@@ -816,7 +816,7 @@
             color: #86efac;
         }
 
-        /* FULLSCREEN BIG SCREEN MODE (Clean Play by default + tiny corner Controls Switch!) */
+        /* FULLSCREEN BIG SCREEN MODE (Starts with Controls ON; flip switch OFF anytime!) */
         body.gm2-fullscreen .gm2-topbar,
         body.gm2-fullscreen .gm2-tablist,
         body.gm2-fullscreen .gm2-shelf-head,
@@ -863,7 +863,7 @@
             box-shadow: 0 4px 14px rgba(2, 6, 23, 0.55);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            opacity: 0.52;
+            opacity: 0.62;
             transition: opacity 0.16s ease, border-color 0.16s ease;
         }
         body.gm2-fullscreen .gm2-fs-dock { display: inline-flex; }
@@ -1101,13 +1101,13 @@
     </dialog>
 
     <div id="gm2-fs-controls-dock" class="gm2-fs-dock" role="region" aria-label="Full screen controls switch" hidden>
-        <button id="btn-gm2-fs-controls" type="button" class="gm2-fs-switch" role="switch" aria-checked="false" aria-label="Show control buttons" title="Show or hide controls in full screen">
+        <button id="btn-gm2-fs-controls" type="button" class="gm2-fs-switch" role="switch" aria-checked="true" aria-label="Hide control buttons" title="Show or hide controls in full screen">
             <span aria-hidden="true">🎛️</span><span>Controls</span>
             <span class="sw-track" aria-hidden="true"><span class="sw-thumb"></span></span>
         </button>
         <button id="btn-gm2-fs-exit" type="button" class="gm2-fs-exit" aria-label="Exit full screen" title="Exit Big Screen">✕</button>
     </div>
 
-    <script src="game-mode2-engine.js?v=7"></script>
+    <script src="game-mode2-engine.js?v=8"></script>
 </body>
 </html>

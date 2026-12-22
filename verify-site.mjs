@@ -857,8 +857,10 @@ try {
     assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
     assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
     assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
-    assert.equal(Core.ATLAS_TILES, 187, 'CubeCraft must have 187 unique 16x16 pixel-art tiles (incl. 2-block-tall Oak Door bottom/top)');
-    assert.equal(Core.BLOCKS.filter(Boolean).length, 167, 'CubeCraft must have 167 Minecraft-style blocks (165 original + Oak Door 166/167 for haunted mode)');
+    assert.equal(Core.ATLAS_TILES, 197, 'CubeCraft must have 197 unique 16x16 pixel-art tiles (incl. Oak Door, Redstone/Lever/Plate/Trapdoor, Fire & Ladder)');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 177, 'CubeCraft must have 177 Minecraft-style blocks (incl. Oak Door 166/167, Redstone 168..175, Fire 176 & Ladder 177)');
+    assert.ok(Core.WOOD_BURNABLE_BLOCKS.has(4) && Core.WOOD_BURNABLE_BLOCKS.has(6) && Core.WOOD_BURNABLE_BLOCKS.has(17) && Core.WOOD_BURNABLE_BLOCKS.has(166) && Core.WOOD_BURNABLE_BLOCKS.has(174) && Core.WOOD_BURNABLE_BLOCKS.has(177), 'WOOD_BURNABLE_BLOCKS must include wood logs, planks, Ladder & wood-made blocks');
+    assert.ok(!Core.WOOD_BURNABLE_BLOCKS.has(1) && !Core.WOOD_BURNABLE_BLOCKS.has(2) && !Core.WOOD_BURNABLE_BLOCKS.has(3) && !Core.WOOD_BURNABLE_BLOCKS.has(9) && !Core.WOOD_BURNABLE_BLOCKS.has(14) && !Core.WOOD_BURNABLE_BLOCKS.has(33), 'WOOD_BURNABLE_BLOCKS must NEVER burn non-wood blocks (grass, dirt, stone, bricks, cobble, wool)');
     assert.equal(Core.MAX_GOD_ORE_PER_WORLD, 10, 'Rainbow God Ore must be limited to strictly 10 per world');
     assert.ok(Core.CH >= 96 && Core.WATER_Y >= 60, `CubeCraft world must be extra deep to Bedrock (CH=${Core.CH}, WATER_Y=${Core.WATER_Y})`);
     assert.ok(Core.OVERWORLD_BIOMES && Core.OVERWORLD_BIOMES.length >= 10, 'CubeCraft must have at least 10 Overworld biomes');
@@ -868,6 +870,12 @@ try {
     assert.ok(foundBiomes.size >= 8, `Overworld must generate at least 8 distinct biomes across map (got ${[...foundBiomes].join(',')})`);
     assert.ok(Core.ITEMS.flint_steel && Core.ITEMS.ender_pearl && Core.ITEMS.eye_ender && Core.ITEMS.bone && Core.ITEMS.gunpowder && Core.ITEMS.blaze_rod && Core.ITEMS.nether_star, 'CubeCraft must include Flint & Steel, Ender Pearl, Eye of Ender, Bone, Gunpowder, Blaze Rod & Nether Star');
     assert.ok(Core.ITEMS.b_157 && Core.ITEMS.b_158 && Core.ITEMS.b_161 && Core.ITEMS.b_162 && Core.ITEMS.b_163 && Core.ITEMS.god_ore, 'CubeCraft must include Piston (157), Sticky Piston (158), Mob Spawner (161), Wither Skull (162) & Rainbow God Ore (163 / god_ore)');
+    assert.ok(Core.ITEMS.b_168 && Core.ITEMS.b_170 && Core.ITEMS.b_172 && Core.ITEMS.b_174, 'CubeCraft must include Redstone Dust (168), Lever (170), Oak Pressure Plate (172) & Oak Trapdoor (174)');
+    assert.equal(Core.BLOCKS[100].item, 'b_168', 'Redstone Ore (100) must drop Redstone Dust (b_168)');
+    assert.equal(Core.BLOCKS[100].dropQty, 4, 'Redstone Ore (100) must drop 4 Redstone Dust');
+    for (const rid of ['lever', 'pressure_plate', 'trapdoor', 'redstone_block', 'redstone_dust']) {
+        assert.ok(Core.RECIPES.some(r => r.id === rid), `CubeCraft RECIPES must include ${rid}`);
+    }
     assert.ok(Core.ITEMS.gold_helmet && Core.ITEMS.iron_chestplate && Core.ITEMS.diamond_leggings && Core.ITEMS.netherite_boots, 'CubeCraft must include wearable Helmet, Chestplate, Leggings & Boots armor');
     assert.ok(Core.ITEMS.egg_creeper && Core.ITEMS.egg_warden && Core.ITEMS.egg_dragon && Core.ITEMS.egg_titan_mech && Core.ITEMS.egg_titan_mech.godOnly, 'CubeCraft must include Mob Spawn Eggs and God Mode Ultra Titan Mech Spawn Egg');
     assert.ok(Core.ITEMS.wheat && Core.ITEMS.wheat.breedAnimal && Core.ITEMS.b_164 && Core.ITEMS.b_164.blockId === 164 && Core.ITEMS.b_164.breedAnimal, 'CubeCraft must include Wheat breeding item + Wheat Crop block (b_164) with breedAnimal');
@@ -1028,24 +1036,29 @@ try {
     assert.ok(reg.getDebugState().hunger > 5, 'Pressing Mine while holding food must eat it and restore hunger immediately');
     assert.equal(reg.getDebugState().hearts, 6, 'Eating food in Survival must NOT insta-heal — it heals slowly over time!');
     assert.ok(reg.getDebugState().foodHealPool > 0, 'Eating food while hurt must queue slow food healing');
-    // Exact 5-minute (300s) Survival hunger drain (-1 hunger every 5 mins) + ONLY eating food heals (slowly!) when hurt!
+    // Exact 5-minute (300s) Survival hunger drain (-0.5 half hunger nugget every 5 mins) + ONLY eating food heals (slowly!) when hurt!
     {
         CC.setMode('survival');
         reg._testSetDayPhase(0.16); // Daytime so night mobs cannot interfere during 5-minute hunger test
         reg._testSetHealthHunger(5, 10);
         assert.equal(reg.getDebugState().hungerDrainSeconds, 300, 'Survival hunger drain interval must be exact 300s (5 minutes)');
+        assert.equal(reg.getDebugState().hungerDrainAmount, 0.5, 'Survival hunger drain amount must be exact 0.5 (half a hunger nugget)');
         // Step 4 min 59 sec (299s) WITHOUT eating food: NO auto-heal AND hunger must still be 10!
         for (let s = 0; s < 1495; s++) reg._testStep(0.2);
         const st4m59 = reg.getDebugState();
         assert.equal(st4m59.hearts, 5, 'In Survival, hurt player must NOT auto-heal without eating food');
         assert.equal(st4m59.hunger, 10, `Hunger must NOT drop before 5 full minutes (at 299s got ${st4m59.hunger})`);
-        // Step 1 more second -> exact 5 minutes (300s): hunger drops by exact 1 (10 -> 9)!
+        // Step 1 more second -> exact 5 minutes (300s): hunger drops by exact 0.5 (half a hunger nugget: 10 -> 9.5)!
         for (let s = 0; s < 5; s++) reg._testStep(0.2);
         const st5m = reg.getDebugState();
-        assert.equal(st5m.hunger, 9, `At exact 5 minutes (300s), hunger must drop by 1 (10 -> ${st5m.hunger})`);
+        assert.equal(st5m.hunger, 9.5, `At exact 5 minutes (300s), hunger must drop by 0.5 (10 -> ${st5m.hunger})`);
         assert.equal(st5m.hearts, 5, 'Hurt player must STILL have 0 passive regen without eating food');
+        // Step another 5 minutes (300s -> 600s total): hunger drops by another 0.5 (9.5 -> 9.0)!
+        for (let s = 0; s < 1500; s++) reg._testStep(0.2);
+        const st10m = reg.getDebugState();
+        assert.equal(st10m.hunger, 9, `At 10 minutes (600s), hunger must drop by 1.0 total (9.5 -> ${st10m.hunger})`);
         // Now eat food -> hunger restores right away, hearts do NOT jump instantly, then heal slowly (+0.5 heart every 2.5s)!
-        const hPreEat = st5m.hearts;
+        const hPreEat = st10m.hearts;
         reg._testGiveAndSelect('steak', 2);
         CC.mine();
         assert.equal(reg.getDebugState().hearts, hPreEat, 'Eating food must NOT heal instantly on the same frame');
@@ -1215,6 +1228,158 @@ try {
     assert.equal(reg._testTogglePiston(20, 56, 20), true, 'Sticky Piston must retract');
     assert.equal(reg._testGetBlock(21, 56, 20), 108, 'Sticky Piston MUST pull Block of Gold back!');
     assert.equal(reg._testGetBlock(22, 56, 20), 0, 'Pulled block old position must become Air');
+
+    // 🔩🔴 6-WAY DIRECTIONAL PISTONS (East/West/North/South/Up/Down) + LEVERS + REDSTONE DUST + PRESSURE PLATES + TRAPDOORS!
+    {
+        CC.setMode('creative');
+        // 1) Verify automatic 6-way piston placement facing ALL 6 sides like Minecraft!
+        const dirChecks = [
+            ['East (+X)',  25.5, 55, 22.5, 0,  0.0,  22, 55, 22, { dx: 1, dy: 0, dz: 0 }],
+            ['West (-X)',  19.5, 55, 22.5, 0,  0.0,  22, 55, 22, { dx: -1, dy: 0, dz: 0 }],
+            ['South (+Z)', 22.5, 55, 25.5, 0,  0.0,  22, 55, 22, { dx: 0, dy: 0, dz: 1 }],
+            ['North (-Z)', 22.5, 55, 19.5, 0,  0.0,  22, 55, 22, { dx: 0, dy: 0, dz: -1 }],
+            ['Up (+Y)',    22.5, 57, 22.5, 0, -1.1,  22, 55, 22, { dx: 0, dy: 1, dz: 0 }],
+            ['Down (-Y)',  22.5, 52, 22.5, 0,  1.1,  22, 55, 22, { dx: 0, dy: -1, dz: 0 }]
+        ];
+        for (const [label, px, py, pz, yaw, pitch, bx, by, bz, exp] of dirChecks) {
+            reg._testMove(px, py, pz, yaw, pitch);
+            const st = reg._testPlacePiston(bx, by, bz, false);
+            assert.deepEqual({ dx: st.dx, dy: st.dy, dz: st.dz }, exp, `Piston placed from ${label} must face ${label}`);
+            assert.deepEqual(Object.assign({}, reg._testGetPistonDir(bx, by, bz)), exp, `world.getBlockDir must store ${label} facing for 3D rendering`);
+        }
+        // Verify 3D chunk mesh actually puts the wooden pusher plate tile (175) on the +X face for an East-facing Piston (NOT locked to +Y top)!
+        {
+            const wP = Core.createInfiniteWorld(777, 'overworld');
+            wP.ensureAround(0, 0, null, 4);
+            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) wP.set(4 + dx, 50 + dy, 4 + dz, 0);
+            wP.set(4, 50, 4, 157);
+            wP.setBlockDir(4, 50, 4, { dx: 1, dy: 0, dz: 0 });
+            const chP = wP.getChunk(0, 0, true);
+            const meshP = Core.buildChunkMesh(wP, chP);
+            const t175Col = 175 % Core.ATLAS_COLS, t175Row = Math.floor(175 / Core.ATLAS_COLS);
+            const uMin = t175Col / Core.ATLAS_COLS, uMax = (t175Col + 1) / Core.ATLAS_COLS;
+            const vMin = t175Row / Core.ATLAS_ROWS, vMax = (t175Row + 1) / Core.ATLAS_ROWS;
+            let eastFacePusherTris = 0, topFacePusherTris = 0;
+            for (let i = 0; i + 17 < meshP.length; i += 18) {
+                const vx0 = meshP[i], vy0 = meshP[i + 1], vz0 = meshP[i + 2], vu0 = meshP[i + 3], vv0 = meshP[i + 4];
+                const vx1 = meshP[i + 6], vy1 = meshP[i + 7], vz1 = meshP[i + 8];
+                const vx2 = meshP[i + 12], vy2 = meshP[i + 13], vz2 = meshP[i + 14];
+                const inBlk = [vx0, vx1, vx2].every(v => v >= 3.99 && v <= 5.01)
+                    && [vy0, vy1, vy2].every(v => v >= 49.99 && v <= 51.01)
+                    && [vz0, vz1, vz2].every(v => v >= 3.99 && v <= 5.01);
+                if (inBlk && vu0 >= uMin && vu0 <= uMax && vv0 >= vMin && vv0 <= vMax) {
+                    if (Math.abs(vx0 - 5) < 0.01 && Math.abs(vx1 - 5) < 0.01 && Math.abs(vx2 - 5) < 0.01) eastFacePusherTris++;
+                    if (Math.abs(vy0 - 51) < 0.01 && Math.abs(vy1 - 51) < 0.01 && Math.abs(vy2 - 51) < 0.01) topFacePusherTris++;
+                }
+            }
+            assert.equal(eastFacePusherTris, 2, 'East-facing (+X) Piston must render its wooden pusher plate (tile 175) on the +X East face (2 triangles)');
+            assert.equal(topFacePusherTris, 0, 'East-facing (+X) Piston must NOT render its pusher plate on the +Y Top face');
+        }
+        // Verify DOWN (-Y) piston pushes a block downward!
+        reg._testSetBlock(22, 55, 22, 0);
+        reg._testSetBlock(22, 54, 22, 6);
+        reg._testSetBlock(22, 53, 22, 0);
+        reg._testPlacePiston(22, 55, 22, false, { dx: 0, dy: -1, dz: 0 });
+        assert.equal(reg._testTogglePiston(22, 55, 22), true, 'Down-facing (-Y) Piston must extend downward');
+        assert.equal(reg._testGetBlock(22, 54, 22), 159, 'Down-facing Piston must place Piston Head below it');
+        assert.equal(reg._testGetBlock(22, 53, 22), 6, 'Down-facing Piston must push Oak Planks downward');
+        assert.equal(reg._testTogglePiston(22, 55, 22), true, 'Down-facing Piston must retract cleanly');
+
+        // 2) Lever + Redstone Dust trail -> powers sideways Sticky Piston (+Z) to push & pull a Diamond Block!
+        for (let x = 28; x <= 48; x++) for (let z = 28; z <= 34; z++) {
+            reg._testSetBlock(x, 54, z, 3); // solid stone floor
+            reg._testSetBlock(x, 55, z, 0);
+            reg._testSetBlock(x, 56, z, 0);
+        }
+        reg._testSetBlock(30, 55, 30, 170); // Lever OFF
+        for (let x = 31; x <= 34; x++) reg._testSetBlock(x, 55, 30, 168); // 4-block Redstone Dust wire
+        reg._testPlacePiston(35, 55, 30, true, { dx: 0, dy: 0, dz: 1 }); // Sticky Piston facing South (+Z)
+        reg._testSetBlock(35, 55, 31, 111); // Diamond Block in front
+        assert.equal(reg._testToggleLever(30, 55, 30), true, 'Tapping Lever must flip it ON');
+        assert.equal(reg._testGetBlock(30, 55, 30), 171, 'Lever must become Lever ON (171)');
+        for (let x = 31; x <= 34; x++) {
+            assert.equal(reg._testGetBlock(x, 55, 30), 169, `Redstone Dust at x=${x} must glow Powered (169)`);
+        }
+        assert.equal(reg._testGetBlock(35, 55, 31), 160, 'Powered Redstone Dust must auto-extend sideways Sticky Piston (+Z)');
+        assert.equal(reg._testGetBlock(35, 55, 32), 111, 'Sideways Sticky Piston must push Diamond Block to z=32');
+        assert.deepEqual(Object.assign({}, reg._testGetPistonDir(35, 55, 31)), { dx: 0, dy: 0, dz: 1 }, 'Extended Sticky Piston Head must carry +Z facing');
+        // Flip Lever OFF -> Dust unpowers & Sticky Piston retracts, pulling Diamond Block back!
+        assert.equal(reg._testToggleLever(30, 55, 30), true, 'Tapping Lever again must flip it OFF');
+        assert.equal(reg._testGetBlock(30, 55, 30), 170, 'Lever must return to Lever OFF (170)');
+        for (let x = 31; x <= 34; x++) {
+            assert.equal(reg._testGetBlock(x, 55, 30), 168, `Redstone Dust at x=${x} must turn Unpowered (168)`);
+        }
+        assert.equal(reg._testGetBlock(35, 55, 31), 111, 'Unpowered Sticky Piston must auto-retract and pull Diamond Block back to z=31');
+        assert.equal(reg._testGetBlock(35, 55, 32), 0, 'Pulled Diamond Block previous cell must be Air');
+
+        // 3) Authentic 15-block Redstone signal distance limit!
+        reg._testSetBlock(30, 55, 33, 170);
+        for (let i = 1; i <= 17; i++) reg._testSetBlock(30 + i, 55, 33, 168);
+        reg._testToggleLever(30, 55, 33);
+        assert.equal(reg._testGetBlock(45, 55, 33), 169, '15th Redstone Dust block from Lever must still be Powered (169)');
+        assert.equal(reg._testGetBlock(46, 55, 33), 168, '16th Redstone Dust block must drop to Unpowered (168)');
+        reg._testToggleLever(30, 55, 33);
+
+        // 4) Oak Trapdoor solid when closed (174), walk-through when open (175), + Pressure Plate auto-opens Trapdoor & 2-block Oak Door!
+        reg._testSetBlock(32, 55, 32, 174); // Closed Oak Trapdoor
+        assert.equal(reg._testIsSolid(32.5, 55.1, 32.5), true, 'Closed Oak Trapdoor (174) must be SOLID');
+        assert.equal(reg._testToggleTrapdoor(32, 55, 32), true, 'Tapping Trapdoor must open it');
+        assert.equal(reg._testGetBlock(32, 55, 32), 175, 'Open Oak Trapdoor must become ID 175');
+        assert.equal(reg._testIsSolid(32.5, 55.1, 32.5), false, 'Open Oak Trapdoor (175) must be walk-through / fall-through');
+        assert.equal(reg._testToggleTrapdoor(32, 55, 32), true, 'Tapping Trapdoor again must close it back to 174');
+        assert.equal(reg._testGetBlock(32, 55, 32), 174, 'Closed Oak Trapdoor must be ID 174');
+        // Pressure Plate at (31, 55, 32) next to Trapdoor (32, 55, 32) AND 2-block Oak Door at (30, 55..56, 32)
+        reg._testSetBlock(31, 55, 32, 172);
+        reg._testRegisterPlate(31, 55, 32);
+        assert.equal(reg._testIsSolid(31.5, 55.1, 32.5), false, 'Pressure Plate (172) must be walk-through non-solid');
+        reg._testSetBlock(30, 55, 32, 166);
+        reg._testSetBlock(30, 56, 32, 166);
+        // Step player onto the Pressure Plate!
+        reg._testMove(31.5, 55.01, 32.5, 0, 0);
+        reg._testStep(0.08);
+        assert.equal(reg._testGetBlock(31, 55, 32), 173, 'Stepping on Pressure Plate must depress it to Pressed (173)');
+        assert.equal(reg._testGetBlock(32, 55, 32), 175, 'Pressed Pressure Plate must automatically OPEN adjacent Oak Trapdoor');
+        assert.equal(reg._testGetBlock(30, 55, 32), 167, 'Pressed Pressure Plate must automatically OPEN Oak Door bottom half');
+        assert.equal(reg._testGetBlock(30, 56, 32), 167, 'Pressed Pressure Plate must automatically OPEN Oak Door top half');
+        // Step off the Pressure Plate and wait > 0.35s release grace!
+        reg._testMove(28.5, 55.01, 28.5, 0, 0);
+        for (let s = 0; s < 10; s++) reg._testStep(0.08);
+        assert.equal(reg._testGetBlock(31, 55, 32), 172, 'Stepping off Pressure Plate must release it back to Idle (172)');
+        assert.equal(reg._testGetBlock(32, 55, 32), 174, 'Released Pressure Plate must automatically CLOSE Oak Trapdoor');
+        assert.equal(reg._testGetBlock(30, 55, 32), 166, 'Released Pressure Plate must automatically CLOSE Oak Door bottom half');
+        assert.equal(reg._testGetBlock(30, 56, 32), 166, 'Released Pressure Plate must automatically CLOSE Oak Door top half');
+
+        // 5) 🔥 Flint & Steel Ground Fire + WOOD-ONLY burning (wood & wood-made blocks burn up and disappear; stone/dirt/grass stay untouched!)
+        for (let x = 38; x <= 44; x++) for (let z = 38; z <= 44; z++) {
+            reg._testSetBlock(x, 54, z, 3); // Stone floor
+            reg._testSetBlock(x, 55, z, 0);
+            reg._testSetBlock(x, 56, z, 0);
+        }
+        reg._testMove(36.5, 55.01, 36.5, 0, 0);
+        // Light fire on bare Stone ground -> fire burns on top, Stone NEVER disappears, fire goes out cleanly!
+        assert.equal(reg._testIgniteFire(40, 55, 40), true, 'Flint & Steel must light Fire (176) on open ground');
+        assert.equal(reg._testGetBlock(40, 55, 40), 176, 'Lit ground cell must become Fire (176)');
+        assert.equal(reg._testIsSolid(40.5, 55.2, 40.5), false, 'Fire (176) must be non-solid walk-through');
+        for (let s = 0; s < 16; s++) reg._testStep(0.3); // 4.8s
+        assert.equal(reg._testGetBlock(40, 54, 40), 3, 'Stone ground under fire must NEVER burn up or disappear');
+        for (let s = 0; s < 25; s++) reg._testStep(0.3); // past 10s maxLife
+        assert.equal(reg._testGetBlock(40, 55, 40), 0, 'Fire on non-wood ground must extinguish cleanly after burning out');
+        assert.equal(reg._testGetBlock(40, 54, 40), 3, 'Stone ground must still be intact after fire extinguishes');
+        // Light fire on wood blocks (Oak Planks 6, Oak Log 4, Oak Trapdoor 174) beside non-wood (Cobblestone 14, Dirt 2)!
+        reg._testSetBlock(42, 55, 40, 6);   // Oak Planks (WOOD!)
+        reg._testSetBlock(42, 56, 40, 4);   // Oak Log stacked on top (WOOD!)
+        reg._testSetBlock(43, 55, 40, 174); // Oak Trapdoor (MADE OF WOOD!)
+        reg._testSetBlock(41, 55, 41, 14);  // Cobblestone (NON-WOOD!)
+        reg._testSetBlock(40, 55, 40, 2);   // Dirt (NON-WOOD!)
+        assert.equal(reg._testIgniteFire(41, 55, 40), true, 'Lighting Fire touching Oak Planks & Cobblestone & Dirt must succeed');
+        for (let s = 0; s < 55; s++) reg._testStep(0.3); // 16.5s -> enough to burn, spread across wood chain & extinguish!
+        assert.equal(reg._testGetBlock(42, 55, 40), 0, 'Oak Planks touched by fire MUST burn up and disappear');
+        assert.equal(reg._testGetBlock(42, 56, 40), 0, 'Adjacent Oak Log MUST catch fire, burn up, and disappear');
+        assert.equal(reg._testGetBlock(43, 55, 40), 0, 'Adjacent Oak Trapdoor (made of wood) MUST burn up and disappear');
+        assert.equal(reg._testGetBlock(41, 55, 41), 14, 'Cobblestone (non-wood) next to fire MUST NOT burn up');
+        assert.equal(reg._testGetBlock(40, 55, 40), 2, 'Dirt (non-wood) next to fire MUST NOT burn up');
+        assert.equal(reg._testGetBlock(42, 54, 40), 3, 'Stone floor under burned wood MUST stay completely intact');
+    }
 
     // Mob Spawner (161): cycling mob type & spawning a Blaze on demand!
     reg._testSetBlock(24, 55, 24, 161);
@@ -2249,11 +2414,13 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=57') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=58') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-pvp"') && gamesHtmlSrc.includes('CubeCraftActions.togglePvpConsent()'), 'games.html must include Allow Punch PvP consent toggle button (#btn-cc-pvp)');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-give"') && gamesHtmlSrc.includes('CubeCraftActions.openGive()') && gamesHtmlSrc.includes('id="cubecraft-give-dialog"') && gamesHtmlSrc.includes('id="cc-give-players"') && gamesHtmlSrc.includes('id="cc-give-items"'), 'games.html must include the 🎁 Give button (#btn-cc-give) and Give Items dialog (#cubecraft-give-dialog)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-hotbar-inv"') && gamesHtmlSrc.includes('CubeCraftActions.openInventory()'), 'games.html must include Bag Inventory button (#btn-cc-hotbar-inv) on the bottom hotbar');
+    assert.ok(gamesHtmlSrc.includes('id="cc-craft-table-locked"') && gamesHtmlSrc.includes('id="cc-craft-recipes-section"'), 'games.html must include the Survival Crafting Table Required notice inside #cubecraft-craft-dialog');
     assert.ok(gamesHtmlSrc.indexOf('id="cc-survival-inv-section"') < gamesHtmlSrc.indexOf('id="cc-armor-section"'), 'Inventory & Hotbar switcher section must appear at the top of the CubeCraft Inventory dialog');
-    assert.ok(gamesHtmlSrc.includes('id="btn-cc-skins"') && gamesHtmlSrc.includes('👕 Skins') && gamesHtmlSrc.includes('id="cubecraft-skins-dialog"') && gamesHtmlSrc.includes('id="cc-skin-preview-canvas"') && gamesHtmlSrc.includes('id="cc-skins-faces-grid"') && gamesHtmlSrc.includes('id="cc-face-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-unlock-face-draw"') && gamesHtmlSrc.includes('id="btn-cc-face-done"') && gamesHtmlSrc.includes('id="btn-cc-face-size-toggle"') && gamesHtmlSrc.includes('id="cc-face-size-input"') && gamesHtmlSrc.includes('id="btn-cc-face-size-apply"') && gamesHtmlSrc.includes('CubeCraftActions.finishCustomFace()') && gamesHtmlSrc.includes('id="cc-outfit-studio"') && gamesHtmlSrc.includes('id="cc-outfit-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-design-shirt"') && gamesHtmlSrc.includes('id="btn-cc-design-pants"') && gamesHtmlSrc.includes('id="btn-cc-design-shoes"') && gamesHtmlSrc.includes('id="btn-cc-outfit-done"') && gamesHtmlSrc.includes('700 💰') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-panel"') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-grid"'), 'games.html must include CubeCraft Skins button, faces grid, 700-coin Face Drawer with Done & ?x? Frame buttons, Custom Shirt/Pants/Shoes Designer Studio, and Rainbow Outfit Upgrades + Level Selector');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-skins"') && gamesHtmlSrc.includes('👕 Skins') && gamesHtmlSrc.includes('id="cubecraft-skins-dialog"') && gamesHtmlSrc.includes('id="cc-skin-preview-canvas"') && gamesHtmlSrc.includes('id="cc-skins-faces-grid"') && gamesHtmlSrc.includes('id="cc-face-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-unlock-face-draw"') && gamesHtmlSrc.includes('id="btn-cc-face-done"') && gamesHtmlSrc.includes('id="cc-face-name-input"') && gamesHtmlSrc.includes('id="cc-face-rename-bar"') && gamesHtmlSrc.includes('id="cc-face-rename-input"') && gamesHtmlSrc.includes('id="btn-cc-face-rename-save"') && gamesHtmlSrc.includes('id="btn-cc-rename-active-face"') && gamesHtmlSrc.includes('CubeCraftActions.openRenameCustomFace()') && gamesHtmlSrc.includes('id="btn-cc-face-size-toggle"') && gamesHtmlSrc.includes('id="cc-face-size-input"') && gamesHtmlSrc.includes('id="btn-cc-face-size-apply"') && gamesHtmlSrc.includes('CubeCraftActions.finishCustomFace()') && gamesHtmlSrc.includes('id="cc-outfit-studio"') && gamesHtmlSrc.includes('id="cc-outfit-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-design-shirt"') && gamesHtmlSrc.includes('id="btn-cc-design-pants"') && gamesHtmlSrc.includes('id="btn-cc-design-shoes"') && gamesHtmlSrc.includes('id="btn-cc-outfit-done"') && gamesHtmlSrc.includes('700 💰') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-panel"') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-grid"'), 'games.html must include CubeCraft Skins button, faces grid, 700-coin Face Drawer with Name/Rename UI, Done & ?x? Frame buttons, Custom Shirt/Pants/Shoes Designer Studio, and Rainbow Outfit Upgrades + Level Selector');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-overlay-dismount"') && gamesHtmlSrc.includes('id="btn-cc-spider-dismount"') && gamesHtmlSrc.includes('CubeCraftActions.dismountSpider()'), 'games.html must expose on-screen and toolbar Get Off Spider buttons');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
@@ -2378,6 +2545,29 @@ try {
         assert.equal(ccGuest.reg.getDebugState().hearts, guestHeartsAfter1, 'Turning Allow Punch OFF must immediately protect Guest from further punches');
         assert.equal(ccGuest.reg.getDebugState().pvpHitsTaken, 1, 'Protected Guest pvpHitsTaken must not increment');
         ccHost.sb.CubeCraftActions.togglePvpConsent(false);
+
+        // 🎁 GIVE ITEMS BUTTON: Host & Guest can give food, blocks, tools, or any item to each other in Survival & Creative!
+        ccHost.sb.CubeCraftActions.setMode('survival');
+        ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+        ccHost.reg._testResetSurvivalInventory();
+        ccGuest.reg._testResetSurvivalInventory();
+        ccHost.reg._testGiveItem('steak', 5);
+        ccHost.reg._testGiveItem('b_6', 10);
+        ccGuest.reg._testGiveItem('apple', 3);
+        const gift1 = ccHost.sb.CubeCraftActions.giveItem(1, 'steak', 3);
+        assert.equal(gift1.ok && gift1.qty === 3 && gift1.itemKey === 'steak', true, 'Host giving 3 Steak to Guest must succeed');
+        assert.equal(ccHost.sb.CubeCraftActions.getInventoryState().inv.steak, 2, 'Host Steak count must drop from 5 to 2 after giving 3');
+        const hostStateWithGift = ccHost.ad.packHostState();
+        ccGuest.ad.applyHostState(hostStateWithGift, 1);
+        assert.equal(ccGuest.sb.CubeCraftActions.getInventoryState().inv.steak, 3, 'Guest must receive exact 3 Steak from Host');
+        ccGuest.ad.applyHostState(hostStateWithGift, 1);
+        assert.equal(ccGuest.sb.CubeCraftActions.getInventoryState().inv.steak, 3, 'Duplicate state packet must NOT double-grant gifted Steak');
+        const gift2 = ccGuest.sb.CubeCraftActions.giveItem(0, 'apple', 2);
+        assert.equal(gift2.ok && gift2.qty === 2 && gift2.itemKey === 'apple', true, 'Guest giving 2 Apples to Host must succeed');
+        assert.equal(ccGuest.sb.CubeCraftActions.getInventoryState().inv.apple, 1, 'Guest Apple count must drop from 3 to 1 after giving 2');
+        ccHost.ad.applyGuestInput(ccGuest.ad.packGuestInput(), 1);
+        assert.equal(ccHost.sb.CubeCraftActions.getInventoryState().inv.apple, 2, 'Host must receive exact 2 Apples from Guest');
+        assert.equal(ccGuest.sb.CubeCraftActions.giveItem(0, 'diamond', 1).ok, false, 'Cannot give an unowned item in Survival');
     }
     // Leaving online match restores Guest's solo mode buttons!
     ccHost.ad.onStopMatch();
@@ -2481,6 +2671,21 @@ try {
         assert.equal(colState.customFaces[2].grid, grid3, 'Face #3 grid must remain unchanged');
         // Switch back to saved Face #1 for free AND verify 3D online sync sends Face #1's exact grid!
         assert.equal(ccHost.sb.CubeCraftActions.selectSkin('faces', done1.id).ok, true, 'Must switch back to saved Face #1 anytime');
+        // 🏷️ Name & rename any saved custom face after making it!
+        assert.equal(ccHost.sb.CubeCraftActions.openRenameCustomFace(done1.id), true, 'Opening rename UI for saved Face #1 must succeed');
+        assert.equal(ccHost.sb.CubeCraftActions.getWardrobeState().renamingFaceId, done1.id, 'Wardrobe must track which saved face is being renamed');
+        assert.equal(ccHost.sb.CubeCraftActions.renameCustomFace(done1.id, '   ').ok, false, 'Empty/whitespace custom face name must be rejected');
+        const ren1 = ccHost.sb.CubeCraftActions.renameCustomFace(done1.id, '  Super   Cole  ');
+        assert.equal(ren1.ok && ren1.id === done1.id && ren1.name === 'Super Cole', true, 'Renaming saved Face #1 must tidy spaces and return the new name');
+        assert.equal(ccHost.sb.CubeCraftActions.getWardrobeState().renamingFaceId, null, 'Renaming must close the inline rename state after saving');
+        assert.equal(ccHost.sb.CubeCraftActions.getWardrobeState().activeFace.name, 'Super Cole', 'Equipped active face info must reflect the new name immediately');
+        const savedWardrobeRaw = JSON.parse(ccHost.sb.localStorage.getItem('cube_cubecraft_wardrobe_v1'));
+        assert.equal(savedWardrobeRaw.customFaces.find(cf => cf.id === done1.id).name, 'Super Cole', 'Renamed custom face must persist in localStorage');
+        assert.equal(ccHost.sb.CubeCraftActions.openRenameCustomFace(done3.id), true, 'Opening rename UI for Face #3 must work');
+        assert.equal(ccHost.sb.CubeCraftActions.cancelRenameCustomFace(), true, 'Canceling custom face rename must succeed');
+        assert.equal(ccHost.sb.CubeCraftActions.getWardrobeState().renamingFaceId, null, 'Canceling rename must clear renamingFaceId');
+        const renLong = ccHost.sb.CubeCraftActions.renameCustomFace(done3.id, '123456789012345678901234567890');
+        assert.equal(renLong.ok && renLong.name.length === 24, true, 'Custom face names longer than 24 chars must clamp cleanly to 24 chars');
         ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
         assert.equal(ccGuest.reg.getDebugState().remotePlayers['0'].skin.customFace, drawnGrid, '3D online sync must show the exact selected saved Face #1');
         assert.equal(ccHost.sb.CubeCraftActions.deleteCustomFace(done2.id), true, 'Must delete a saved custom face cleanly');
@@ -2812,6 +3017,57 @@ try {
         assert.equal(CC.getInventoryState().hotbar[1], null, 'Cleared Creative Hotbar slot 2 must be null');
     }
 
+    // 🧰 SURVIVAL CRAFTING TABLE ONLY: In Survival, the ONLY way to craft is by using a placed 🧰 Crafting Table block!
+    {
+        CC.setMode('survival');
+        reg._testResetSurvivalInventory();
+        reg._testGiveItem('b_4', 4); // 4 Oak Logs (enough to craft Oak Planks)
+        assert.equal(CC.isUsingCraftingTable(), false, 'Survival must NOT start at a Crafting Table');
+        assert.equal(CC.openCraft(), false, 'Pressing Craft without looking at a Crafting Table in Survival must be blocked');
+        assert.equal(CC.craftRecipe('planks'), false, 'Survival must BLOCK crafting without using a placed Crafting Table');
+        assert.equal(CC.getInventoryState().inv.b_4, 4, 'Blocked craft attempt must NOT consume Oak Logs');
+        assert.equal(CC.getInventoryState().inv.b_6 || 0, 0, 'Blocked craft attempt must NOT produce Oak Planks');
+        // Opening Inventory in Survival must still NOT allow crafting!
+        assert.equal(CC.openInventory(), true, 'Opening Inventory in Survival must still succeed');
+        assert.equal(CC.isUsingCraftingTable(), false, 'Opening Inventory alone must NOT unlock Crafting Table in Survival');
+        assert.equal(CC.craftRecipe('planks'), false, 'Crafting from Inventory without a Crafting Table must stay blocked in Survival');
+        // Place a real Crafting Table block (17) next to the player and tap/use it -> crafting works!
+        reg._testMove(10.5, undefined, 10.5, 0, 0);
+        const stAt = reg.getDebugState();
+        const tx = Math.floor(stAt.player.x) + 1, ty = Math.floor(stAt.player.y), tz = Math.floor(stAt.player.z);
+        reg._testSetBlock(tx, ty, tz, 17);
+        // Too far away -> rejected
+        reg._testMove(tx + 20, undefined, tz + 20, 0, 0);
+        assert.equal(CC.openCraftingTableAt(tx, ty, tz), false, 'Cannot open a Crafting Table from 20+ blocks away');
+        // Walk next to Crafting Table -> openCraftingTableAt succeeds & crafting succeeds!
+        reg._testMove(tx - 1.5, ty, tz + 0.5, 0, 0);
+        assert.equal(CC.openCraftingTableAt(tx, ty, tz), true, 'Tapping/opening a nearby placed Crafting Table in Survival must succeed');
+        assert.equal(CC.isUsingCraftingTable(), true, 'Using placed Crafting Table must unlock Survival crafting');
+        assert.equal(CC.craftRecipe('planks'), true, 'Crafting Oak Planks at a placed Crafting Table must succeed in Survival');
+        assert.equal(CC.getInventoryState().inv.b_6, 4, 'Crafting at the Crafting Table must produce 4 Oak Planks');
+        // Breaking the Crafting Table immediately revokes Survival crafting!
+        reg._testSetBlock(tx, ty, tz, 0);
+        assert.equal(CC.isUsingCraftingTable(), false, 'Removing the Crafting Table block must immediately revoke Survival crafting');
+        assert.equal(CC.craftRecipe('planks'), false, 'Survival crafting must fail again once the Crafting Table block is gone');
+        // Re-place table, open, then close -> crafting is blocked again once closed!
+        reg._testSetBlock(tx, ty, tz, 17);
+        assert.equal(CC.openCraftingTableAt(tx, ty, tz), true, 'Re-opening replaced Crafting Table must succeed');
+        assert.equal(CC.closeCraft(), true, 'Closing Crafting Table dialog must succeed');
+        assert.equal(CC.isUsingCraftingTable(), false, 'Closing dialog must exit Crafting Table state');
+        assert.equal(CC.craftRecipe('planks'), false, 'Cannot craft after closing the Crafting Table dialog in Survival');
+        // Spawn camp Crafting Table must exist near (0.5, 0.5) so new Survival worlds always have a reachable Crafting Table!
+        const newW = CC.makeWorld('CraftTableTest', 'survival', 'normal');
+        assert.ok(newW && newW.id, 'Fresh Survival world must create cleanly');
+        let foundSpawnTable = false;
+        for (const [cx, cz] of [[3, -2], [2, -2], [3, -1], [2, 2], [3, 2], [-2, -2]]) {
+            for (let y = 1; y < Core.CH - 1; y++) {
+                if (reg._testGetBlock(cx, y, cz) === 17) { foundSpawnTable = true; break; }
+            }
+            if (foundSpawnTable) break;
+        }
+        assert.equal(foundSpawnTable, true, 'Fresh Survival world must place a starter 🧰 Crafting Table near Spawn');
+    }
+
     // 🌊 SLIGHTLY SEE-THROUGH WATER + NO RANDOM SEA LANTERNS UNDER THE SEA!
     {
         assert.ok(Core.WATER_SURFACE_ALPHA >= 0.55 && Core.WATER_SURFACE_ALPHA <= 0.85, `Water alpha must be slightly see-through (0.55..0.85, got ${Core.WATER_SURFACE_ALPHA})`);
@@ -2851,7 +3107,145 @@ try {
         assert.equal(uwSt.waterAlpha, Core.WATER_SURFACE_ALPHA, 'Debug state must expose translucent waterAlpha');
     }
 
-    pass('CubeCraft 3D Minecraft+ (#123): Host/Join 2P-4P Online, OP 999,999-coin 10^18x Mode, Touch-Breed Mechs, 1,000,000x TNT Mech Death, In-Mech Fly, 100,000x Nuke, Skins Wardrobe, Inventory Overflow & Hotbar Switching, Translucent Water & Multiple Infinite Worlds verified');
+    // ☀️🔥 ALL ZOMBIES BURN IN THE SUN + 🦴 BONE-ONLY WOLF TAMING + 🥓 MEAT/FLESH WOLF BREEDING + 🐺 LOYAL FOLLOWING & COMBAT!
+    {
+        // 1. Item metadata: ONLY Bone has tameWolf=true; Raw Porkchop (Ham), Rotten Flesh & all meats have breedWolf=true!
+        const tameItems = Object.keys(Core.ITEMS).filter(k => Core.ITEMS[k] && Core.ITEMS[k].tameWolf);
+        assert.deepEqual(tameItems, ['bone'], `ONLY bone may tame a wild wolf (found: ${tameItems.join(', ')})`);
+        for (const meatKey of ['raw_porkchop', 'cooked_porkchop', 'raw_meat', 'steak', 'raw_mutton', 'cooked_mutton', 'raw_chicken', 'cooked_chicken', 'rotten_flesh']) {
+            assert.equal(Boolean(Core.ITEMS[meatKey] && Core.ITEMS[meatKey].breedWolf), true, `${meatKey} must support breeding tamed wolves (breedWolf=true)`);
+            assert.equal(Boolean(Core.ITEMS[meatKey] && Core.ITEMS[meatKey].tameWolf), false, `${meatKey} must NOT tame wild wolves`);
+        }
+
+        // 2. All Zombies burn in daytime sun (unless sheltered under a solid roof!)
+        CC.setMode('survival');
+        reg._testSetDayPhase(0.20); // Bright midday sun
+        // Build high open-sky arena at y=100 (well above terrain surface!) with open sky on left and stone roof on right
+        for (let x = 18; x <= 38; x++) for (let z = 18; z <= 30; z++) {
+            reg._testSetBlock(x, 100, z, 1);
+            for (let y = 101; y <= Core.CH - 1; y++) reg._testSetBlock(x, y, z, 0);
+        }
+        // Enclosed shaded stone shelter around x=33, z=23 (walls y=101..103 + roof y=104) so shadeZombie stays in shade and isn't chased out or bitten by a tamed wolf!
+        for (let x = 31; x <= 35; x++) for (let z = 21; z <= 25; z++) {
+            reg._testSetBlock(x, 104, z, 3);
+            if (x === 32 || x === 34 || z === 22 || z === 24) {
+                for (let y = 101; y <= 103; y++) reg._testSetBlock(x, y, z, 3);
+            }
+        }
+        reg._testSetBlock(33, 101, 23, 0); reg._testSetBlock(33, 102, 23, 0); reg._testSetBlock(33, 103, 23, 0);
+        reg._testMove(20.5, 101.001, 23.5, 0, 0);
+        const sunZombie = reg._testSpawnZombieAt(25.5, 101.001, 23.5, 4);
+        const shadeZombie = reg._testSpawnZombieAt(33.5, 101.001, 23.5, 4);
+        reg._testStep(0.1);
+        assert.equal(Boolean(sunZombie.sunBurning), true, 'Zombie in open daytime sunlight MUST catch fire (sunBurning=true)');
+        assert.equal(Boolean(shadeZombie.sunBurning), false, 'Zombie sheltered under a solid stone roof must NOT burn in the sun');
+        assert.ok(reg.getDebugState().burningZombieCount >= 1, 'Debug state must report burningZombieCount >= 1 for sun-exposed zombies');
+        // Step ~4.5 seconds -> sun-exposed zombie must burn to death (hp <= 0), while shaded zombie survives!
+        for (let s = 0; s < 48; s++) reg._testStep(0.1);
+        assert.ok(sunZombie.hp <= 0, `Sun-exposed zombie must burn to death in sunlight (remaining hp=${sunZombie.hp})`);
+        assert.ok(shadeZombie.hp > 0, `Roof-sheltered zombie must stay alive in shade (hp=${shadeZombie.hp})`);
+        // Also verify Creative-mode spawned zombies burn in the sun too ("all zombies should burn in the sun")!
+        CC.setMode('creative');
+        const creativeSunZ = reg._testSpawnZombieAt(25.5, 101.001, 23.5, 3);
+        reg._testStep(0.1);
+        assert.equal(Boolean(creativeSunZ.sunBurning), true, 'Even in Creative mode, all sun-exposed zombies must burn in the sun');
+        for (let s = 0; s < 35; s++) reg._testStep(0.1);
+        assert.ok(creativeSunZ.hp <= 0, `Creative-mode sun-exposed zombie must also burn up in sunlight (hp=${creativeSunZ.hp})`);
+
+        // 3. Bone-only Wolf Taming + Raw Ham / Rotten Flesh Wolf Breeding!
+        CC.setMode('survival');
+        reg._testSetHealthHunger(10, 10);
+        reg._testMove(21.5, 101.001, 23.5, 0, 0);
+        assert.equal(reg._testTryTameWildWolfWith('raw_porkchop'), false, 'Feeding Raw Porkchop (Raw Ham) to a wild wolf must NOT tame it');
+        assert.equal(reg._testTryTameWildWolfWith('raw_meat'), false, 'Feeding Raw Beef to a wild wolf must NOT tame it');
+        assert.equal(reg._testTryTameWildWolfWith('rotten_flesh'), false, 'Feeding Rotten Flesh to a wild wolf must NOT tame it');
+        assert.equal(reg._testTryTameWildWolfWith('apple'), false, 'Feeding Apple to a wild wolf must NOT tame it');
+        assert.equal(reg._testTryTameWildWolfWith('bone'), true, 'Feeding a Bone to a wild wolf MUST tame it');
+        assert.equal(reg._testBreedTamedWolvesWith('raw_porkchop'), true, 'Feeding Raw Porkchop (Raw Ham) to two tamed wolves must breed a tamed Baby Wolf');
+        assert.ok(reg.getDebugState().tamedBabyWolfCount >= 1, 'Tamed Baby Wolf count must increase after breeding with Raw Porkchop');
+        assert.equal(reg._testBreedTamedWolvesWith('rotten_flesh'), true, 'Feeding Rotten Flesh to two tamed wolves must also breed a tamed Baby Wolf');
+
+        // 4. INSTANT Pet Wolf Teleport ("in no time"): moving far away teleports the tamed wolf right beside you on the VERY FIRST tick!
+        for (let x = 48; x <= 58; x++) for (let z = 19; z <= 27; z++) {
+            reg._testSetBlock(x, 100, z, 1);
+            for (let y = 101; y <= 112; y++) reg._testSetBlock(x, y, z, 0);
+        }
+        reg._testMove(53.5, 101.001, 23.5, 0, 0);
+        reg._testStep(0.05); // Literally 1 single frame (0.05s) — must teleport IMMEDIATELY!
+        const wolfDistInstant = reg._testNearestTamedWolfDist();
+        assert.ok(wolfDistInstant >= 0 && wolfDistInstant <= 4.6, `Far-away pet wolf must teleport right beside player in no time (1 tick: got dist=${wolfDistInstant})`);
+
+        // 5. Tamed Wolf Combat Assistance: helps attack whatever player attacks AND attacks whatever attacks player!
+        const helpAtk = reg._testGetWolfCombatCheck('player_attack');
+        assert.ok(helpAtk.hpAfterWolf < helpAtk.hpAfterPlayerHit || !helpAtk.alive, `Tamed wolf must help attack whatever the player attacks (afterPlayer=${helpAtk.hpAfterPlayerHit}, afterWolf=${helpAtk.hpAfterWolf}, alive=${helpAtk.alive})`);
+        const defendAtk = reg._testGetWolfCombatCheck('mob_attack');
+        assert.ok(defendAtk.hpAfterWolf < defendAtk.hpBeforeWolf || !defendAtk.alive, `Tamed wolf must attack whatever attacks the player (before=${defendAtk.hpBeforeWolf}, after=${defendAtk.hpAfterWolf}, alive=${defendAtk.alive})`);
+
+        // 6. MINECRAFT PIXEL-ART & 3D ISOMETRIC BLOCK PICTURES (NO BORING EMOJIS ON TOOLS, ITEMS, CRAFTING OR BOTTOM HOTBAR!)
+        const allItemKeys = Object.keys(Core.ITEMS);
+        assert.ok(allItemKeys.length >= 200, `CubeCraft must have 200+ items/blocks (got ${allItemKeys.length})`);
+        for (const ik of allItemKeys) {
+            const spInfo = Core.getItemSpriteInfo(ik);
+            assert.ok(spInfo && spInfo.hasArt && typeof spInfo.dataUrl === 'string' && spInfo.dataUrl.startsWith('data:image/'), `Item "${ik}" must have a real Minecraft pixel-art or 3D isometric picture (got ${JSON.stringify(spInfo)})`);
+        }
+        for (const rec of Core.RECIPES) {
+            for (const cell of rec.grid) {
+                if (!cell) continue;
+                const rk = Core.resolveRecipeGridKey(rec, cell);
+                assert.ok(rk && Core.ITEMS[rk] && Core.getItemSpriteInfo(rk).hasArt, `Recipe "${rec.id}" grid cell "${cell}" must map to a real item picture (got ${rk})`);
+            }
+        }
+        // Verify bottom hotbar squares actually render <img class="cc-item-pic cc-hb-pic"> pictures (not emoji+text walls!)
+        const mockSlotBtns = Array.from({ length: 9 }, (_, i) => makeEl(`hb-${i}`, 'button'));
+        const prevQSA = sandbox.document.querySelectorAll;
+        sandbox.document.querySelectorAll = (sel) => (sel === '.cc-hotbar-slot' ? mockSlotBtns : (prevQSA ? prevQSA(sel) : []));
+        CC.setMode('creative');
+        CC.selectSlot(0);
+        sandbox.document.querySelectorAll = prevQSA;
+        assert.ok(mockSlotBtns[0].innerHTML.includes('class="cc-item-pic cc-hb-pic"') && mockSlotBtns[0].innerHTML.includes('src="data:image/'), `Bottom hotbar square 1 must display a real block/tool picture <img> (got ${mockSlotBtns[0].innerHTML})`);
+        assert.ok(mockSlotBtns[8].innerHTML.includes('class="cc-item-pic cc-hb-pic"') && mockSlotBtns[8].innerHTML.includes('Diamond Pickaxe'), `Bottom hotbar square 9 (Diamond Pickaxe) must display its crisp pixel-art tool picture (got ${mockSlotBtns[8].innerHTML})`);
+        assert.ok(gamesHtmlSrc.includes('.cc-item-pic') && gamesHtmlSrc.includes('image-rendering: pixelated') && gamesHtmlSrc.includes('.cc-hb-pic'), 'games.html must style square pixel-art hotbar & item pictures');
+
+        // 7. 🪜 MINECRAFT LADDERS (ID 177): Crafting (7 Sticks -> 3 Ladders), Wall-Mounted 3D Mesh, Climb Up, Hold with Shift & Zero Fall Damage!
+        assert.ok(Core.ITEMS.b_177 && Core.ITEMS.b_177.blockId === 177 && Core.ITEMS.b_177.name === 'Ladder', 'CubeCraft must include Ladder item (b_177 / blockId 177)');
+        assert.ok(Core.RECIPES.some(r => r.id === 'ladder' && r.out === 'b_177' && r.qty === 3 && r.cost.stick === 7), 'CubeCraft RECIPES must include authentic Minecraft Ladder recipe (7 Sticks -> 3 Ladders)');
+        CC.setMode('survival');
+        reg._testResetSurvivalInventory();
+        reg._testGiveItem('stick', 7);
+        reg._testSetBlock(52, 101, 23, 17); // Crafting table right next to player
+        reg._testMove(53.5, 101.001, 23.5, 0, 0);
+        assert.equal(CC.openCraftingTableAt(52, 101, 23), true, 'Must open nearby Crafting Table to craft Ladders');
+        assert.equal(CC.craftRecipe('ladder'), true, 'Crafting Ladders (7 Sticks -> 3 Ladders) must succeed at Crafting Table');
+        assert.equal(CC.getInventoryState().inv.b_177, 3, 'Crafting ladder recipe must give 3 Ladders');
+        CC.closeCraft();
+        // Build a 6-block vertical stone wall at x=56, z=23 (y=101..106) and mount Ladders on its West face (x=55, y=101..106, z=23)
+        for (let y = 101; y <= 106; y++) {
+            reg._testSetBlock(56, y, 23, 3);
+            assert.equal(reg._testPlaceLadder(55, y, 23, { dx: 1, dy: 0, dz: 0 }), true, `Placing Ladder at y=${y} must succeed`);
+        }
+        assert.equal(reg._testIsSolid(55.5, 101.5, 23.5), false, 'Ladder (177) must be non-solid walk-in/climbable');
+        // Stand inside the base of the ladder -> climb UP smoothly by holding Jump!
+        reg._testSetHealthHunger(10, 10);
+        reg._testMove(55.5, 101.001, 23.5, 0, 0);
+        reg._testStep(0.05);
+        assert.equal(reg.getDebugState().onLadder, true, 'Player inside Ladder cell must report onLadder=true');
+        CC.setJumpHold(true);
+        for (let s = 0; s < 18; s++) reg._testStep(0.05); // 0.9s climb up (~4.3 blocks!)
+        CC.setJumpHold(false);
+        const yAfterClimb = reg.getDebugState().player.y;
+        assert.ok(yAfterClimb >= 104.2, `Holding Jump on a Ladder must climb smoothly upward (started 101 -> got ${yAfterClimb})`);
+        // Hold Sneak (Shift) on the ladder -> player must hold position steadily without falling!
+        reg._testSetKey('ShiftLeft', true);
+        for (let s = 0; s < 10; s++) reg._testStep(0.05);
+        reg._testSetKey('ShiftLeft', false);
+        assert.ok(Math.abs(reg.getDebugState().player.y - yAfterClimb) < 0.15, `Holding Shift on a Ladder must hold position steadily (was ${yAfterClimb}, now ${reg.getDebugState().player.y})`);
+        // Drop from high above (y=116) onto the Ladder column -> ZERO fall damage!
+        reg._testMove(55.5, 116.0, 23.5, 0, 0);
+        for (let s = 0; s < 50; s++) reg._testStep(0.05);
+        assert.equal(reg.getDebugState().hearts, 10, `Catching a Ladder from a high drop must deal ZERO fall damage (got hearts=${reg.getDebugState().hearts})`);
+    }
+
+    pass('CubeCraft 3D Minecraft+ (#123): Host/Join 2P-4P Online, OP 999,999-coin 10^18x Mode, Touch-Breed Mechs, 1,000,000x TNT Mech Death, In-Mech Fly, 100,000x Nuke, Skins Wardrobe, Inventory Overflow & Hotbar Switching, Translucent Water, Survival Crafting Table, Redstone/Pistons, Fire, Zombie Sunburn, Wolf AI & Multiple Infinite Worlds verified');
 } catch (err) {
     fail('CubeCraft 3D Minecraft+ VM smoke test', err);
 }
@@ -4997,7 +5391,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v133"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v133');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v134"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v134');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -5153,6 +5547,66 @@ try {
     assert.ok(upHtml.includes('hintSense: 0, timeBank: 0, xpBoost: 0, chromaSkin: 0'), 'universal upgrade defaults must be present');
     assert.ok(upHtml.includes('installUniversalUpgradeTrays') && upHtml.includes('ensureUniversalUpgradeTray'), 'universal upgrade tray installer must exist');
     assert.ok(upHtml.includes('tray-skin-btn') && !upHtml.includes('tray-hint-btn') && !upHtml.includes('tray-rush-btn') && !upHtml.includes('tray-shop-btn'), 'every game panel tray must keep ONLY the Skin button (no Hint, Rush, or Upgrades buttons)');
+    assert.ok(upHtml.includes("#panel-cubecraft > .upgrade-tray { display: none !important; }") && upHtml.includes("resolvedGameId === 'cubecraft' || panel.id === 'panel-cubecraft'"), 'games.html must omit the top generic Skin tray ONLY for CubeCraft while keeping CubeCraft Skins button (#btn-cc-skins)');
+    // Behavioral: ensureUniversalUpgradeTray skips CubeCraft (removing any stale tray) while still injecting the Skin button for every other game
+    {
+        const mTray = upHtml.match(/function ensureUniversalUpgradeTray\b[\s\S]*?\n        \}\n/);
+        assert.ok(mTray, 'must extract ensureUniversalUpgradeTray from games.html');
+        const makeMockPanel = (id, withStaleTray = false) => {
+            const kids = [];
+            const header = { className: 'game-header-bar', nextSibling: null };
+            header.parentNode = null;
+            const panel = {
+                id,
+                classList: { contains: () => true },
+                firstChild: header,
+                children: kids,
+                querySelector(sel) {
+                    if (sel === ':scope > .upgrade-tray') return kids.find(k => k.className === 'upgrade-tray') || null;
+                    if (sel === ':scope > .game-header-bar') return header;
+                    return null;
+                },
+                insertBefore(node) {
+                    node.parentNode = panel;
+                    kids.push(node);
+                    return node;
+                }
+            };
+            header.parentNode = panel;
+            if (withStaleTray) {
+                const stale = { className: 'upgrade-tray', dataset: { game: id.replace('panel-', '') }, remove() { const i = kids.indexOf(stale); if (i >= 0) kids.splice(i, 1); } };
+                kids.push(stale);
+            }
+            return panel;
+        };
+        const traySb = {
+            CUBE_SKINS: { default: { icon: '🧊', name: 'Classic' } },
+            getArcadeUpgrades: () => ({ cubeSkin: 'default', unlockedCubeSkins: ['default'] }),
+            saveArcadeUpgrades: () => {},
+            playSfx: () => {},
+            showToast: () => {},
+            document: {
+                createElement: (tag) => ({
+                    tagName: tag.toUpperCase(),
+                    className: '',
+                    dataset: {},
+                    children: [],
+                    setAttribute() {},
+                    addEventListener() {},
+                    appendChild(c) { this.children.push(c); return c; },
+                    remove() {}
+                })
+            }
+        };
+        vm.runInNewContext(mTray[0], traySb, { filename: 'games-tray.js' });
+        const ccPanel = makeMockPanel('panel-cubecraft', true);
+        traySb.ensureUniversalUpgradeTray(ccPanel, 'cubecraft');
+        assert.equal(ccPanel.children.length, 0, 'CubeCraft must NOT render the generic top Skin tray button');
+        const runnerPanel = makeMockPanel('panel-runner', false);
+        traySb.ensureUniversalUpgradeTray(runnerPanel, 'runner');
+        assert.equal(runnerPanel.children.length, 1, 'Other games (like Cube Runner) must still get the generic top Skin tray button');
+        assert.equal(runnerPanel.children[0].children[0].className, 'upgrade-tray-btn tray-skin-btn', 'Other game panels must keep the tray-skin-btn button');
+    }
     assert.ok(upHtml.includes('cube_rush_until'), 'Rush Time must persist via cube_rush_until');
     assert.ok(upHtml.includes('getEffectiveUpgrades().xpBoost'), 'XP Scholar boost must read effective upgrades');
     // Deleted boring press-the-bar-or-lose games: Tower Stacker (sliding bar) + Squid Tug of War (mash-or-drain)
@@ -5385,36 +5839,36 @@ try {
     fail('4-Day NEW badge expiry verification', err);
 }
 
-// 4v. Clean Full-Screen ("Big") Controls Switch across Game Mode 1, Game Mode 2 & Game Mode 3
+// 4v. Full-Screen ("Big") Controls Switch (Starts ON by default; turning OFF hides extra clutter while ALWAYS keeping Jump & Forwards/Back/Left/Right!)
 try {
     const ghFs = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
     const gm2Fs = fs.readFileSync(path.join(ROOT, 'game-mode2.html'), 'utf8');
     const gm3Fs = fs.readFileSync(path.join(ROOT, 'game-mode3.html'), 'utf8');
-    // Static HTML + CSS checks: unneeded/blocking controls hidden by default in Big Screen & tiny switch dock present
-    assert.ok(ghFs.includes('id="fs-controls-dock"') && ghFs.includes('id="btn-fs-controls-toggle"') && ghFs.includes('role="switch"') && ghFs.includes('id="btn-fs-exit-mini"'), 'games.html must render the small full-screen Controls switch + mini exit dock');
+    assert.ok(ghFs.includes('id="fs-controls-dock"') && ghFs.includes('id="btn-fs-controls-toggle"') && ghFs.includes('role="switch"') && ghFs.includes('id="btn-fs-exit-mini"'), 'games.html must render the full-screen Controls switch + mini exit dock');
     for (const sel of [
         'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .switch-bezel-bar',
         'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .joycon',
         'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .maze-diff-bar',
         'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .upgrade-tray',
         'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-toolbar',
-        'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-dpad',
         'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-mine',
-        'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-jump',
         'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-mech-cockpit-dock'
     ]) {
-        assert.ok(ghFs.includes(sel), `games.html clean full-screen CSS must hide ${sel}`);
+        assert.ok(ghFs.includes(sel), `games.html clean full-screen CSS must hide ${sel} when Controls switch is OFF`);
     }
+    // Essential movement & jump buttons MUST stay visible even when Controls switch is turned OFF!
+    assert.ok(!ghFs.includes('body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-dpad'), 'Forwards/Back/Left/Right D-Pad (.cc-dpad) must STAY VISIBLE when Controls switch is turned OFF');
+    assert.ok(!ghFs.includes('body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-jump'), 'Jump button (.cc-overlay-jump) must STAY VISIBLE when Controls switch is turned OFF');
     assert.ok(!ghFs.includes('body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-dismount'), 'Emergency Get Off Spider button must never be hidden in clean full screen');
-    assert.ok(gm2Fs.includes('id="gm2-fs-controls-dock"') && gm2Fs.includes('id="btn-gm2-fs-controls"') && gm2Fs.includes('body.gm2-fullscreen:not(.gm2-fs-controls-shown) .gm2-hud') && gm2Fs.includes('game-mode2-engine.js?v=7'), 'game-mode2.html must hide HUD in clean fullscreen and expose the Controls switch');
-    assert.ok(gm3Fs.includes('id="gm3-fs-controls-dock"') && gm3Fs.includes('id="btn-gm3-fs-controls"') && gm3Fs.includes('body.gm3-bigscreen:not(.gm3-fs-controls-shown) .gm3-hud') && gm3Fs.includes('game-mode3-engine.js?v=4'), 'game-mode3.html must hide HUD in clean fullscreen and expose the Controls switch');
+    assert.ok(gm2Fs.includes('id="gm2-fs-controls-dock"') && gm2Fs.includes('id="btn-gm2-fs-controls"') && gm2Fs.includes('body.gm2-fullscreen:not(.gm2-fs-controls-shown) .gm2-hud') && gm2Fs.includes('game-mode2-engine.js?v=8'), 'game-mode2.html must expose the Controls switch starting ON');
+    assert.ok(gm3Fs.includes('id="gm3-fs-controls-dock"') && gm3Fs.includes('id="btn-gm3-fs-controls"') && gm3Fs.includes('body.gm3-bigscreen:not(.gm3-fs-controls-shown) .gm3-hud') && gm3Fs.includes('game-mode3-engine.js?v=5'), 'game-mode3.html must expose the Controls switch starting ON');
 
-    // Behavioral VM check for Game Mode 1 fullscreen controls switch lifecycle
+    // Behavioral VM check for Game Mode 1 fullscreen controls switch lifecycle (starts ON!)
     const fsBlock = ghFs.match(/function syncFullscreenControlsDock\(\)[\s\S]*?document\.addEventListener\('webkitfullscreenchange', handleNativeFullscreenChange\);/);
     assert.ok(fsBlock, 'games.html must define full-screen controls switch functions');
     const bodyClasses = new Set();
     const dockEl = { hidden: true };
-    const swAttrs = { 'aria-checked': 'false', 'aria-label': 'Show control buttons' };
+    const swAttrs = { 'aria-checked': 'true', 'aria-label': 'Hide extra control buttons' };
     const swEl = { title: '', setAttribute: (k, v) => { swAttrs[k] = String(v); }, getAttribute: (k) => swAttrs[k] };
     let resizeCount = 0;
     const fsSb = {
@@ -5452,23 +5906,23 @@ try {
     vm.runInContext(fsBlock[0], fsSb, { filename: 'fs-controls.js' });
     await fsSb.enterSwitchFullscreen();
     assert.equal(bodyClasses.has('switch-fullscreen-mode'), true, 'enterSwitchFullscreen must activate Big Screen');
-    assert.equal(bodyClasses.has('switch-fs-controls-shown'), false, 'Controls must default to HIDDEN when entering Big Screen');
-    assert.equal(dockEl.hidden, false, 'Small top-right Controls switch dock must appear in Big Screen');
-    assert.equal(swEl.getAttribute('aria-checked'), 'false', 'Controls switch must start OFF');
-    assert.equal(fsSb.window.toggleFullscreenControls(), true, 'Flipping Controls switch ON must return true');
-    assert.equal(bodyClasses.has('switch-fs-controls-shown'), true, 'Flipping Controls switch ON must reveal all controls');
-    assert.equal(swEl.getAttribute('aria-checked'), 'true', 'Controls switch must report aria-checked=true when ON');
-    assert.ok(resizeCount >= 2, `Toggling Controls switch must dispatch resize for responsive/WebGL canvases (got ${resizeCount})`);
-    assert.equal(fsSb.window.toggleFullscreenControls(), false, 'Flipping Controls switch OFF must hide controls again');
-    assert.equal(bodyClasses.has('switch-fs-controls-shown'), false, 'switch-fs-controls-shown must clear when turned OFF');
+    assert.equal(bodyClasses.has('switch-fs-controls-shown'), true, 'Controls must START ON when entering Big Screen');
+    assert.equal(dockEl.hidden, false, 'Top-right Controls switch dock must appear in Big Screen');
+    assert.equal(swEl.getAttribute('aria-checked'), 'true', 'Controls switch must start ON (aria-checked=true)');
+    assert.equal(fsSb.window.toggleFullscreenControls(), false, 'Flipping Controls switch OFF must return false');
+    assert.equal(bodyClasses.has('switch-fs-controls-shown'), false, 'Flipping Controls switch OFF must clear switch-fs-controls-shown');
+    assert.equal(swEl.getAttribute('aria-checked'), 'false', 'Controls switch must report aria-checked=false when OFF');
+    assert.ok(resizeCount >= 2, `Toggling Controls switch must dispatch resize (got ${resizeCount})`);
+    assert.equal(fsSb.window.toggleFullscreenControls(), true, 'Flipping Controls switch back ON must return true');
+    assert.equal(bodyClasses.has('switch-fs-controls-shown'), true, 'Flipping Controls switch back ON must restore switch-fs-controls-shown');
     await fsSb.exitSwitchFullscreen();
     assert.equal(bodyClasses.has('switch-fullscreen-mode'), false, 'exitSwitchFullscreen must leave Big Screen');
     assert.equal(bodyClasses.has('switch-fs-controls-shown'), false, 'exitSwitchFullscreen must reset controls-shown state');
     assert.equal(dockEl.hidden, true, 'Controls switch dock must hide after exiting Big Screen');
 
-    pass('Clean Full-Screen ("Big") Controls Switch (hides bezel, Joy-Cons, CubeCraft toolbar/overlays, Maze bar & GM2/GM3 HUD by default; 1-tap tiny corner switch shows/hides all + mini exit) verified');
+    pass('Full-Screen Controls Switch (starts ON by default; turning OFF hides extra clutter while keeping Jump + Forwards/Back/Left/Right D-Pad visible) verified');
 } catch (err) {
-    fail('Clean Full-Screen Controls Switch verification', err);
+    fail('Full-Screen Controls Switch verification', err);
 }
 
 // 4w. Site-Wide Persistent Language (site-lang.js) across Main Page, ALL Secret Pages & Subpages

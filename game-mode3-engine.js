@@ -1919,8 +1919,10 @@
             }
         }
         function setGm3Fullscreen(on) {
-            document.body.classList.toggle('gm3-bigscreen', Boolean(on));
-            document.body.classList.remove('gm3-fs-controls-shown');
+            const want = Boolean(on);
+            document.body.classList.toggle('gm3-bigscreen', want);
+            // Start with Controls ON by default when entering big screen!
+            document.body.classList.toggle('gm3-fs-controls-shown', want);
             syncGm3FsUI();
         }
         if (fsBtn) {

@@ -598,7 +598,7 @@
         .gm3-shelf-desc { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
         .gm3-shelf-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 0.78rem; color: #fde047; font-weight: 700; }
 
-        /* BIG SCREEN MODE (Clean Play by default + tiny corner Controls Switch!) */
+        /* BIG SCREEN MODE (Starts with Controls ON; flip switch OFF anytime!) */
         body.gm3-bigscreen .gm3-topbar,
         body.gm3-bigscreen .gm3-tablist,
         body.gm3-bigscreen section,
@@ -625,7 +625,7 @@
             box-shadow: 0 4px 14px rgba(2, 6, 23, 0.55);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            opacity: 0.52;
+            opacity: 0.62;
             transition: opacity 0.16s ease, border-color 0.16s ease;
         }
         body.gm3-bigscreen .gm3-fs-dock { display: inline-flex; }
@@ -846,13 +846,13 @@
     </dialog>
 
     <div id="gm3-fs-controls-dock" class="gm3-fs-dock" role="region" aria-label="Full screen controls switch" hidden>
-        <button id="btn-gm3-fs-controls" type="button" class="gm3-fs-switch" role="switch" aria-checked="false" aria-label="Show control buttons" title="Show or hide controls in full screen">
+        <button id="btn-gm3-fs-controls" type="button" class="gm3-fs-switch" role="switch" aria-checked="true" aria-label="Hide control buttons" title="Show or hide controls in full screen">
             <span aria-hidden="true">🎛️</span><span>Controls</span>
             <span class="sw-track" aria-hidden="true"><span class="sw-thumb"></span></span>
         </button>
         <button id="btn-gm3-fs-exit" type="button" class="gm3-fs-exit" aria-label="Exit full screen" title="Exit Big Screen">✕</button>
     </div>
 
-    <script src="game-mode3-engine.js?v=4"></script>
+    <script src="game-mode3-engine.js?v=5"></script>
 </body>
 </html>

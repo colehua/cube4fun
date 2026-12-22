@@ -3494,8 +3494,10 @@
         }
     }
     function setGm2Fullscreen(on) {
-        document.body.classList.toggle('gm2-fullscreen', Boolean(on));
-        document.body.classList.remove('gm2-fs-controls-shown');
+        const want = Boolean(on);
+        document.body.classList.toggle('gm2-fullscreen', want);
+        // Start with Controls ON by default when entering fullscreen!
+        document.body.classList.toggle('gm2-fs-controls-shown', want);
         syncGm2FsUI();
         setTimeout(resizeCanvas, 60);
     }

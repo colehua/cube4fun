@@ -30,6 +30,14 @@
     const OCEAN_BAY = { x: 76, z: -16, r: 34 }; // Guaranteed scenic Deep Ocean Bay near spawn — home of the KRAKEN!
     const OVERWORLD_BIOMES = ['forest', 'plains', 'desert', 'snow', 'cherry', 'jungle', 'badlands', 'taiga', 'swamp', 'mushroom', 'ocean'];
     const FLAMMABLE_BLOCKS = new Set([4, 5, 6, 17, 26, 29, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 127, 132, 149]);
+    // 🔥 Strictly WOOD & MADE-OF-WOOD blocks that burn up & disappear when lit with Flint & Steel!
+    // Non-wood blocks (Grass, Dirt, Stone, Cobblestone, Bricks, Sand, Wool, Glass, Metal, Obsidian, etc.) NEVER burn up!
+    const WOOD_BURNABLE_BLOCKS = new Set([
+        4, 26, 51, 54, 57, 60, 63, 67,           // All Wood Logs & Bamboo Block
+        6, 49, 52, 55, 58, 61, 64, 66, 68,       // All Wood Planks (Oak, Birch, Spruce, Jungle, Acacia, Dark Oak, Cherry, Mangrove, Bamboo)
+        17, 29, 127, 145, 149,                   // Wood-made blocks: Crafting Table, Oak Chest, Bookshelf, Note Block, Barrel
+        166, 167, 172, 173, 174, 175, 177        // Oak Door, Oak Pressure Plate, Oak Trapdoor, Ladder
+    ]);
     const MAX_HEARTS = 10;  // Authentic Minecraft 10 Hearts (20 HP with crisp half-hearts!)
     const MAX_HUNGER = 10;  // Authentic Minecraft 10 Hunger Drumsticks!
     const DAY_CYCLE_SEC = 180;
@@ -39,7 +47,7 @@
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;  // 16x16 2D power-of-two texture atlas (256x256 px, mobile WebGL safe!)
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 187; // 0..186 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
+    const ATLAS_TILES = 197; // 0..196 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
     const MAX_GOD_ORE_PER_WORLD = 10; // Super-duper rare rainbow God Ore: strictly ONLY 10 in one world!
     const BABY_GROW_SECONDS = 600; // 🍼 Babies (Mech + Animals) take 10 REAL minutes to grow up!
     const BREED_COOLDOWN_MS = 86400000; // 📅 After breeding a baby, the next baby is 1 REAL day later!
@@ -163,7 +171,7 @@
         { id: 97,  item: 'b_97',   name: 'Red Sand',        icon: '🟧', top: 111, side: 111, bot: 111, minTier: 0, toolType: 'none', breakTime: 0.60, hardness: 'Easy', color: '#c25e2c', tags: 'red sand badlands mesa desert' },
         { id: 98,  item: 'b_98',   name: 'Red Sandstone',   icon: '🟧', top: 112, side: 112, bot: 112, minTier: 1, toolType: 'pick', breakTime: 2.20, hardness: 'Medium', color: '#b55427', tags: 'red sandstone badlands mesa temple' },
         { id: 99,  item: 'iron',   name: 'Copper Ore',      icon: '🟠', top: 113, side: 113, bot: 113, minTier: 1, toolType: 'pick', breakTime: 4.80, hardness: 'Hard', color: '#c87148', xp: 3, tags: 'copper orange green ore mine' },
-        { id: 100, item: 'coal',   name: 'Redstone Ore',    icon: '🔴', top: 114, side: 114, bot: 114, minTier: 2, toolType: 'pick', breakTime: 5.50, hardness: 'Hard', color: '#dc2626', emissive: true, xp: 6, tags: 'redstone red ore deep mine power' },
+        { id: 100, item: 'b_168',  dropQty: 4, name: 'Redstone Ore', icon: '🔴', top: 114, side: 114, bot: 114, minTier: 2, toolType: 'pick', breakTime: 5.50, hardness: 'Hard', color: '#dc2626', emissive: true, xp: 6, tags: 'redstone red ore deep mine power dust' },
         { id: 101, item: 'diamond', name: 'Lapis Lazuli Ore', icon: '🔵', top: 115, side: 115, bot: 115, minTier: 2, toolType: 'pick', breakTime: 5.50, hardness: 'Hard', color: '#2563eb', xp: 6, tags: 'lapis blue ore deep enchant mine' },
         { id: 102, item: 'b_114',  name: 'Nether Quartz Ore', icon: '⚪', top: 116, side: 116, bot: 116, minTier: 1, toolType: 'pick', breakTime: 4.50, hardness: 'Hard', color: '#a84a45', xp: 5, tags: 'nether quartz white ore' },
         { id: 103, item: 'b_113',  name: 'Ancient Debris',  icon: '🟤', top: 117, side: 117, bot: 117, minTier: 4, toolType: 'pick', breakTime: 12.0, hardness: 'Ultra Hard', color: '#6b4b41', coinBonus: 12, xp: 18, tags: 'ancient debris netherite rare ore' },
@@ -233,7 +241,18 @@
         { id: 164, item: 'b_164',  name: 'Wheat Crop',       icon: '🌾', top: 183, side: 183, bot: 2,   minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#eab308', tags: 'wheat crop farm plant golden breed cow sheep hay' },
         { id: 165, item: 'b_27',  name: 'Red Bed Foot',     icon: '🛏️', top: 184, side: 32,  bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 0.70, hardness: 'Easy',       color: '#dc2626', tags: 'bed foot sleep night spawn home house pair' },
         { id: 166, item: 'b_166', name: 'Oak Door',         icon: '🚪', top: 7,   side: 185, bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#8a5a2d', door: true, tags: 'door oak door open close house entrance haunted knock two blocks tall' },
-        { id: 167, item: 'b_166', name: 'Open Oak Doorway', icon: '🚪', top: 7,   side: 185, bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#8a5a2d', door: true, transparent: true, tags: 'door open doorway gap house entrance haunted knock two blocks tall' }
+        { id: 167, item: 'b_166', name: 'Open Oak Doorway', icon: '🚪', top: 7,   side: 185, bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#8a5a2d', door: true, transparent: true, noCatalogItem: true, tags: 'door open doorway gap house entrance haunted knock two blocks tall' },
+        // --- REDSTONE MECHANICS: DUST, LEVERS, PRESSURE PLATES & TRAPDOORS (IDs 168..175) ---
+        { id: 168, item: 'b_168', name: 'Redstone Dust',              icon: '🔴', top: 187, side: 187, bot: 187, minTier: 0, toolType: 'none', breakTime: 0.25, hardness: 'Instant', color: '#991b1b', transparent: true, nonSolid: true, redstone: true, tags: 'redstone dust wire circuit power machine piston trap' },
+        { id: 169, item: 'b_168', name: 'Powered Redstone Dust',      icon: '⚡', top: 188, side: 188, bot: 188, minTier: 0, toolType: 'none', breakTime: 0.25, hardness: 'Instant', color: '#ef4444', transparent: true, nonSolid: true, emissive: true, redstone: true, powered: true, noCatalogItem: true, tags: 'redstone dust wire powered lit glow circuit' },
+        { id: 170, item: 'b_170', name: 'Lever',                      icon: '🎚️', top: 189, side: 189, bot: 189, minTier: 0, toolType: 'none', breakTime: 0.45, hardness: 'Easy', color: '#94a3b8', transparent: true, nonSolid: true, lever: true, tags: 'lever switch toggle redstone power piston door trapdoor' },
+        { id: 171, item: 'b_170', name: 'Lever (ON)',                 icon: '🟢', top: 190, side: 190, bot: 190, minTier: 0, toolType: 'none', breakTime: 0.45, hardness: 'Easy', color: '#ef4444', transparent: true, nonSolid: true, emissive: true, lever: true, powered: true, noCatalogItem: true, tags: 'lever switch on active redstone power' },
+        { id: 172, item: 'b_172', name: 'Oak Pressure Plate',         icon: '🟫', top: 191, side: 191, bot: 191, minTier: 0, toolType: 'axe',  breakTime: 0.45, hardness: 'Easy', color: '#b88248', transparent: true, nonSolid: true, pressurePlate: true, tags: 'pressure plate step trigger redstone door trapdoor piston' },
+        { id: 173, item: 'b_172', name: 'Oak Pressure Plate (Pressed)', icon: '🟡', top: 192, side: 192, bot: 192, minTier: 0, toolType: 'axe', breakTime: 0.45, hardness: 'Easy', color: '#ef4444', transparent: true, nonSolid: true, emissive: true, pressurePlate: true, powered: true, noCatalogItem: true, tags: 'pressure plate pressed active redstone power' },
+        { id: 174, item: 'b_174', name: 'Oak Trapdoor',               icon: '🪵', top: 193, side: 194, bot: 193, minTier: 0, toolType: 'axe',  breakTime: 0.90, hardness: 'Easy', color: '#966332', transparent: true, trapdoor: true, tags: 'trapdoor hatch floor door secret pit redstone oak wood' },
+        { id: 175, item: 'b_174', name: 'Open Oak Trapdoor',          icon: '🪟', top: 194, side: 193, bot: 194, minTier: 0, toolType: 'axe',  breakTime: 0.90, hardness: 'Easy', color: '#966332', transparent: true, nonSolid: true, trapdoor: true, noCatalogItem: true, tags: 'trapdoor open hatch floor door pit redstone' },
+        { id: 176, item: null,    name: 'Fire',                       icon: '🔥', top: 195, side: 195, bot: 195, minTier: 0, toolType: 'none', breakTime: 0.15, hardness: 'Instant', color: '#f97316', transparent: true, emissive: true, nonSolid: true, fire: true, noCatalogItem: true, tags: 'fire flame burn flint steel blaze' },
+        { id: 177, item: 'b_177', name: 'Ladder',                     icon: '🪜', top: 196, side: 196, bot: 196, minTier: 0, toolType: 'axe',  breakTime: 0.55, hardness: 'Easy', color: '#a16207', transparent: true, nonSolid: true, ladder: true, tags: 'ladder climb wall wood stairs vertical up down shaft mine house' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
@@ -278,15 +297,16 @@
         gold:         { name: 'Gold Ingot',      icon: '🪙', color: '#facc15', tags: 'gold ingot shiny apple item' },
         emerald:      { name: 'Emerald',         icon: '💚', color: '#10b981', tags: 'emerald gem green rare item' },
         diamond:      { name: 'Diamond',         icon: '💎', color: '#22d3ee', tags: 'gem blue rare armor item' },
-        raw_meat:     { name: 'Raw Beef',        icon: '🥩', food: 1.5, hunger: 3, tameWolf: true, color: '#ef4444', tags: 'meat beef cow food raw cook eat tame wolf' },
-        steak:        { name: 'Cooked Steak',    icon: '🍖', food: 4.0, hunger: 6, tameWolf: true, color: '#b45309', tags: 'steak beef cooked food heal hunger eat tame wolf' },
-        raw_porkchop: { name: 'Raw Porkchop',    icon: '🥓', food: 1.5, hunger: 3, tameWolf: true, color: '#fb7185', tags: 'porkchop pig meat food raw cook eat tame wolf' },
-        cooked_porkchop: { name: 'Cooked Porkchop', icon: '🍖', food: 4.0, hunger: 6, tameWolf: true, color: '#c2410c', tags: 'porkchop pig cooked meat food heal hunger eat' },
-        raw_mutton:   { name: 'Raw Mutton',      icon: '🍖', food: 1.5, hunger: 2, tameWolf: true, color: '#f43f5e', tags: 'mutton sheep meat food raw cook eat tame wolf' },
-        cooked_mutton:{ name: 'Cooked Mutton',   icon: '🍖', food: 3.5, hunger: 5, tameWolf: true, color: '#9a3412', tags: 'mutton sheep cooked meat food heal hunger eat' },
-        raw_chicken:  { name: 'Raw Chicken',     icon: '🍗', food: 1.0, hunger: 2, tameWolf: true, color: '#fda4af', tags: 'chicken poultry meat food raw cook eat tame wolf' },
-        cooked_chicken:{ name: 'Cooked Chicken', icon: '🍗', food: 3.5, hunger: 5, tameWolf: true, color: '#d97706', tags: 'chicken cooked meat food heal hunger eat' },
-        apple:        { name: 'Apple (+2 ❤️)',    icon: '🍎', food: 2.0, hunger: 3, tameWolf: true, color: '#ef4444', tags: 'food heal health hunger eat fruit' },
+        raw_meat:     { name: 'Raw Beef',        icon: '🥩', food: 1.5, hunger: 3, breedWolf: true, color: '#ef4444', tags: 'meat beef cow flesh food raw cook eat breed wolf' },
+        steak:        { name: 'Cooked Steak',    icon: '🍖', food: 4.0, hunger: 6, breedWolf: true, color: '#b45309', tags: 'steak beef cooked meat flesh food heal hunger eat breed wolf' },
+        raw_porkchop: { name: 'Raw Porkchop',    icon: '🥓', food: 1.5, hunger: 3, breedWolf: true, color: '#fb7185', tags: 'porkchop raw ham pig meat flesh food raw cook eat breed wolf' },
+        cooked_porkchop: { name: 'Cooked Porkchop', icon: '🍖', food: 4.0, hunger: 6, breedWolf: true, color: '#c2410c', tags: 'porkchop ham pig cooked meat flesh food heal hunger eat breed wolf' },
+        raw_mutton:   { name: 'Raw Mutton',      icon: '🍖', food: 1.5, hunger: 2, breedWolf: true, color: '#f43f5e', tags: 'mutton sheep meat flesh food raw cook eat breed wolf' },
+        cooked_mutton:{ name: 'Cooked Mutton',   icon: '🍖', food: 3.5, hunger: 5, breedWolf: true, color: '#9a3412', tags: 'mutton sheep cooked meat flesh food heal hunger eat breed wolf' },
+        raw_chicken:  { name: 'Raw Chicken',     icon: '🍗', food: 1.0, hunger: 2, breedWolf: true, color: '#fda4af', tags: 'chicken poultry meat flesh food raw cook eat breed wolf' },
+        cooked_chicken:{ name: 'Cooked Chicken', icon: '🍗', food: 3.5, hunger: 5, breedWolf: true, color: '#d97706', tags: 'chicken cooked meat flesh food heal hunger eat breed wolf' },
+        rotten_flesh: { name: 'Rotten Flesh',    icon: '🥩', food: 0.5, hunger: 2, breedWolf: true, color: '#991b1b', tags: 'rotten flesh zombie meat food eat breed wolf' },
+        apple:        { name: 'Apple (+2 ❤️)',    icon: '🍎', food: 2.0, hunger: 3, color: '#ef4444', tags: 'food heal health hunger eat fruit' },
         golden_apple: { name: 'Golden Apple',    icon: '🍏', food: 10,  hunger: 10, color: '#facc15', tags: 'golden apple super heal full food eat magic' },
         rainbow_apple:{ name: 'Rainbow Apple',   icon: '🌈🍎', food: 10, hunger: 10, curesHorror: true, color: '#ec4899', tags: 'rainbow apple cure horror infected haunted castle chest magic heal' },
         bread:        { name: 'Bread',           icon: '🍞', food: 2.5, hunger: 5, color: '#d97706', tags: 'bread wheat food eat hunger heal' },
@@ -360,10 +380,10 @@
         egg_spider:          { name: 'Spider Spawn Egg',          icon: '🕷️', spawnMob: 'spider',          color: '#334155', tags: 'spawn egg spider normal ride mount pet mob' }
     };
 
-    // Register every expanded Minecraft block (IDs 34..164) in ITEMS so ALL blocks are searchable & placeable!
+    // Register every expanded Minecraft block (IDs 34..175) in ITEMS so ALL player blocks are searchable & placeable!
     for (let bid = 34; bid < BLOCKS.length; bid++) {
         const b = BLOCKS[bid];
-        if (!b) continue;
+        if (!b || b.noCatalogItem) continue;
         const key = 'b_' + bid;
         if (!ITEMS[key]) {
             const extra = bid === 163 ? { breedMech: true, godOnly: true } : (bid === 164 ? { breedAnimal: true } : {});
@@ -382,6 +402,7 @@
         { id: 'chest',       out: 'b_29',          qty: 1, cost: { b_6: 6 },                grid: ['🧱','🧱','🧱','🧱','','🧱','🧱','🧱','🧱'], tip: 'Classic wooden storage chest for bases!' },
         { id: 'bed',         out: 'b_27',          qty: 1, cost: { wool: 2, b_6: 3 },       grid: ['','','','⬜','⬜','⬜','🧱','🧱','🧱'], tip: 'Tap at Night to SLEEP to Sunrise & set Home!' },
         { id: 'oak_door',    out: 'b_166',         qty: 1, cost: { b_6: 3 },                grid: ['🧱','🧱','','🧱','🧱','','🧱','🧱',''], tip: 'Places a full 2-block-tall 🚪 Minecraft Oak Door! Tap either half to OPEN or CLOSE it. In Haunted Mode... someone may KNOCK!' },
+        { id: 'ladder',      out: 'b_177',         qty: 3, cost: { stick: 7 },              grid: ['🥢','','🥢','🥢','🥢','🥢','🥢','','🥢'], tip: 'Classic Minecraft Ladder (7 Sticks -> 3 Ladders)! Place on walls & climb up/down safely (zero fall damage!)' },
         { id: 'spider_potion', out: 'spider_potion', qty: 1, cost: { bone: 1, apple: 1 },   grid: ['','🦴','','','🍎','','','🟣',''], tip: 'Drink to transform Horror Spiders into normal rideable Spiders in ANY mode (no respawn)!' },
         { id: 'horror_potion', out: 'horror_potion', qty: 1, cost: { bone: 1, gunpowder: 1 }, grid: ['','🦴','','','💥','','','🧪',''], tip: 'Drink near Spiders & Animals to turn normal Spiders into giant Horror Spiders and normal Animals into Horror Animals!' },
         { id: 'wood_pick',   out: 'wood_pick',     qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','🧱','','🥢','','','🥢',''], tip: 'Tier 1: Harvests Stone & Coal Ore!' },
@@ -416,8 +437,13 @@
         { id: 'ender_pearl', out: 'ender_pearl',   qty: 2, cost: { diamond: 1, b_16: 1 },   grid: ['','🟣','','🟣','💎','🟣','','🟣',''], tip: 'Throw to teleport wherever it lands!' },
         { id: 'eye_ender',   out: 'eye_ender',     qty: 2, cost: { ender_pearl: 1, gold: 1 }, grid: ['','','','🟣','🪙','','','',''], tip: 'Finds the Stronghold & lights the End Portal!' },
         { id: 'eye_ender_blaze', out: 'eye_ender', qty: 2, cost: { ender_pearl: 1, blaze_rod: 1 }, grid: ['','','','🟣','🔥','','','',''], tip: 'Authentic Ender Pearl + Blaze Rod recipe!' },
-        { id: 'piston',      out: 'b_157',         qty: 1, cost: { b_6: 3, b_14: 4, iron: 1 }, grid: ['🧱','🧱','🧱','🪨','⚙️','🪨','🪨','','🪨'], tip: 'Tap placed Piston to PUSH up to 12 blocks!' },
-        { id: 'sticky_piston', out: 'b_158',       qty: 1, cost: { b_157: 1, b_5: 2 },      grid: ['','🌿','','','🔩','','','🌿',''], tip: 'Sticky Piston PUSHES and PULLS blocks back!' },
+        { id: 'piston',      out: 'b_157',         qty: 1, cost: { b_6: 3, b_14: 4, iron: 1 }, grid: ['🧱','🧱','🧱','🪨','⚙️','🪨','🪨','','🪨'], tip: 'Faces ANY of 6 sides toward you! Power with Lever, Redstone, Pressure Plate, or tap to PUSH up to 12 blocks!' },
+        { id: 'sticky_piston', out: 'b_158',       qty: 1, cost: { b_157: 1, b_5: 2 },      grid: ['','🌿','','','🔩','','','🌿',''], tip: '6-Way Sticky Piston PUSHES and PULLS blocks back with Redstone or tap!' },
+        { id: 'lever',       out: 'b_170',         qty: 1, cost: { b_14: 1, stick: 1 },     grid: ['','','','','🥢','','','🪨',''], tip: 'Tap to flip ON/OFF — powers Redstone Dust, Pistons, Doors, Trapdoors & TNT!' },
+        { id: 'pressure_plate', out: 'b_172',      qty: 1, cost: { b_6: 2 },                grid: ['','','','','','','🧱','🧱',''], tip: 'Step on it (player or mob!) to send Redstone power to Doors, Trapdoors & Pistons!' },
+        { id: 'trapdoor',    out: 'b_174',         qty: 2, cost: { b_6: 6 },                grid: ['','','','🧱','🧱','🧱','🧱','🧱','🧱'], tip: 'Solid wooden floor hatch! Tap or power with Redstone/Pressure Plate to swing OPEN!' },
+        { id: 'redstone_block', out: 'b_109',      qty: 1, cost: { b_168: 4 },              grid: ['🔴','🔴','','🔴','🔴','','','',''], tip: 'Solid power block — constantly powers adjacent Redstone, Pistons, Doors & Trapdoors!' },
+        { id: 'redstone_dust', out: 'b_168',       qty: 9, cost: { b_109: 1 },              grid: ['','','','','🟥','','','',''], tip: 'Lay Redstone Dust trails (up to 15 blocks!) to wire Levers & Plates to Pistons & Traps!' },
         { id: 'mob_spawner', out: 'b_161',         qty: 1, cost: { iron: 6, coal: 2 },      grid: ['⚙️','⚙️','⚙️','⚙️','⚫','⚙️','⚙️','⚫','⚙️'], tip: 'Spawns mobs nearby! Tap to choose which mob!' },
         { id: 'gold_helm',   out: 'gold_helmet',   qty: 1, cost: { gold: 4 },               grid: ['🪙','🪙','🪙','🪙','','🪙','','',''], tip: 'Wear Gold Helmet — Nether Piglins stay friendly!' },
         { id: 'gold_chest',  out: 'gold_chestplate', qty: 1, cost: { gold: 6 },             grid: ['🪙','','🪙','🪙','🪙','🪙','🪙','🪙','🪙'], tip: 'Wear Gold Chestplate (+3 🛡️ & calms Piglins!)' },
@@ -1168,6 +1194,80 @@
                         if (x === 2 || x === 7 || x === 8 || x === 13 || y === 2 || y === 7 || y === 8 || y === 13) return '#5c3818'; // crisp window frame mullions
                         return (y % 4 === 0) ? '#6e4520' : '#966332'; // solid oak top frame
                     }
+                    case 187: { // 🔴 Redstone Dust (Unpowered): dark crimson cross wire trail on stone-slate dust bed
+                        const wire = (x >= 6 && x <= 9) || (y >= 6 && y <= 9);
+                        const core = (x >= 5 && x <= 10 && y >= 5 && y <= 10);
+                        if (core && ((x + y) % 2 === 0)) return '#991b1b';
+                        if (wire) return (x === 7 || y === 7) ? '#7f1d1d' : '#5c1414';
+                        if ((x * 5 + y * 3) % 13 === 0) return '#450a0a';
+                        return '#1e1b24';
+                    }
+                    case 188: { // ⚡ Redstone Dust (Powered): bright glowing crimson-neon wire trail with hot spark core!
+                        const wire = (x >= 6 && x <= 9) || (y >= 6 && y <= 9);
+                        const core = (x >= 5 && x <= 10 && y >= 5 && y <= 10);
+                        if (x >= 7 && x <= 8 && y >= 7 && y <= 8) return '#fef2f2';
+                        if (core) return ((x + y) % 2 === 0) ? '#ff2a2a' : '#ef4444';
+                        if (wire) return (x === 7 || y === 7) ? '#f87171' : '#dc2626';
+                        if ((x + y) % 4 === 0) return '#7f1d1d';
+                        return '#2a0c12';
+                    }
+                    case 189: { // 🎚️ Lever (OFF): cobblestone base plate + angled oak stick leaning left
+                        if (y >= 11) return (x === 0 || x === 15 || y === 15) ? '#334155' : (n < 0.45 ? '#64748b' : '#94a3b8');
+                        const stickX = Math.round(7 - (11 - y) * 0.42);
+                        if (y >= 2 && Math.abs(x - stickX) <= 1) return (x === stickX) ? '#d97706' : '#78350f';
+                        if (y >= 9 && x >= 5 && x <= 10) return '#475569';
+                        return '#1e293b';
+                    }
+                    case 190: { // 🟢 Lever (ON): cobblestone base + flipped oak stick leaning right + glowing redstone switch!
+                        if (y >= 11) return (x >= 6 && x <= 9 && y <= 13) ? '#ef4444' : ((x === 0 || x === 15 || y === 15) ? '#334155' : (n < 0.45 ? '#64748b' : '#94a3b8'));
+                        const stickX = Math.round(8 + (11 - y) * 0.42);
+                        if (y >= 2 && Math.abs(x - stickX) <= 1) return (y <= 4) ? '#fca5a5' : (x === stickX ? '#f59e0b' : '#92400e');
+                        if (y >= 9 && x >= 5 && x <= 10) return '#dc2626';
+                        return '#2b1318';
+                    }
+                    case 191: { // 🟫 Oak Pressure Plate (Idle): crisp beveled oak plank pad
+                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#5c3818';
+                        if (x === 1 || y === 1 || x === 14 || y === 14) return '#8f5d2e';
+                        if (y % 4 === 0) return '#7c4d24';
+                        return n < 0.45 ? '#c68d49' : '#d8a25e';
+                    }
+                    case 192: { // 🟡 Oak Pressure Plate (Pressed): depressed oak pad with bright active redstone rim!
+                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#ef4444';
+                        if (x === 1 || y === 1 || x === 14 || y === 14) return '#facc15';
+                        if (y % 4 === 0) return '#6b421f';
+                        return n < 0.45 ? '#9c6b34' : '#b07b3e';
+                    }
+                    case 193: { // 🪵 Oak Trapdoor Face: classic Minecraft 6-pane wooden hatch + forged iron hinges!
+                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#4a2b13';
+                        if (y <= 2 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12))) return '#cbd5e1'; // iron strap hinges!
+                        const holeX = (x >= 3 && x <= 6) || (x >= 9 && x <= 12);
+                        const holeY = (y >= 3 && y <= 5) || (y >= 7 && y <= 9) || (y >= 11 && y <= 13);
+                        if (holeX && holeY) return ((x === 3 || y === 3 || y === 7 || y === 11) ? '#1e140c' : '#2f1e11');
+                        if (x === 2 || x === 7 || x === 8 || x === 13) return '#6e4520';
+                        return n < 0.45 ? '#a36e3a' : '#ba854b';
+                    }
+                    case 194: { // 🪵 Oak Trapdoor Edge: thin banded oak rim + iron corner rivets
+                        if (x === 0 || x === 15 || y === 0 || y === 15) return '#4a2b13';
+                        if ((x <= 2 || x >= 13) && y >= 5 && y <= 10) return '#94a3b8';
+                        return (y % 3 === 0) ? '#7c4d24' : '#b88248';
+                    }
+                    case 195: { // 🔥 Blazing Fire: glowing Minecraft tongues of white-gold-orange-crimson flame!
+                        const tongue = Math.sin(x * 0.95) * 2.2 + Math.cos(x * 1.9) * 1.4;
+                        const flameTop = 2.6 + tongue;
+                        if (y >= 13) return (x >= 4 && x <= 11) ? '#fef9c3' : '#facc15';
+                        if (y >= 10 && x >= 3 && x <= 12) return (x >= 6 && x <= 9) ? '#ffffff' : '#fde047';
+                        if (y >= 6 && y >= flameTop + 2.5) return ((x + y) % 2 === 0) ? '#fb923c' : '#f97316';
+                        if (y >= flameTop) return ((x + y) % 3 === 0) ? '#f97316' : '#dc2626';
+                        return '#7c2d12';
+                    }
+                    case 196: { // 🪜 Authentic Minecraft Oak Ladder: two shaded vertical rails + 4 horizontal wooden rungs!
+                        const onRail = (x === 2 || x === 3 || x === 12 || x === 13);
+                        const onRung = (y === 2 || y === 3 || y === 6 || y === 7 || y === 10 || y === 11 || y === 14 || y === 15) && x >= 1 && x <= 14;
+                        if (onRung && onRail) return '#5c3415';
+                        if (onRung) return (y % 4 === 2) ? '#ca8a42' : '#8a5220';
+                        if (onRail) return (x === 2 || x === 12) ? '#b87a38' : '#784418';
+                        return '#3b2009';
+                    }
                     default: return '#ff00ff';
                 }
             }
@@ -1187,11 +1287,1012 @@
                 if (idx === 11 && x >= 2 && x <= 13 && y >= 2 && y <= 13 && !(x + y === 6 || x + y === 7 || x + y === 21)) continue;
                 // 🔥 Minecraft-style Torch tile (35): alpha-cutout around the torch stick & flame tip
                 if (idx === 35 && !((x >= 6 && x <= 9 && y >= 7 && y <= 15) || (x >= 5 && x <= 10 && y >= 2 && y <= 6 && Math.hypot(x - 7.5, y - 4.3) < 3.3))) continue;
+                // 🪜 Authentic Minecraft Ladder tile (196): alpha-cutout between wooden rails & rungs so walls show right through!
+                if (idx === 196) {
+                    const isRail = (x === 2 || x === 3 || x === 12 || x === 13);
+                    const isRung = (y === 2 || y === 3 || y === 6 || y === 7 || y === 10 || y === 11 || y === 14 || y === 15) && x >= 1 && x <= 14;
+                    if (!isRail && !isRung) continue;
+                }
                 g.fillStyle = getAtlasPixelColor(idx, x, y);
                 g.fillRect(ox + x, oy + y, 1, 1);
             }
         }
         return c;
+    }
+
+    // -------------------------------------------------------------------------
+    // 2b. MINECRAFT 16x16 PIXEL-ART & 3D ISOMETRIC VOXEL ITEM PICTURE ENGINE
+    //     Every block, tool, sword, pickaxe, axe, armor piece, food, potion,
+    //     crafting material & spawn egg renders a crisp Minecraft-grade picture!
+    // -------------------------------------------------------------------------
+    const TOOL_PALS = {
+        wood:      { o: '#3b2009', d: '#784212', m: '#a16207', l: '#ca8a04', h: '#eab308' },
+        stone:     { o: '#1e293b', d: '#475569', m: '#7c8594', l: '#94a3b8', h: '#cbd5e1' },
+        iron:      { o: '#334155', d: '#94a3b8', m: '#cbd5e1', l: '#e2e8f0', h: '#ffffff' },
+        gold:      { o: '#713f12', d: '#ca8a04', m: '#eab308', l: '#facc15', h: '#fef9c3' },
+        diamond:   { o: '#0c4a6e', d: '#0891b2', m: '#06b6d4', l: '#22d3ee', h: '#cffafe' },
+        netherite: { o: '#09090b', d: '#27272a', m: '#3f3f46', l: '#52525b', h: '#a1a1aa' }
+    };
+    const HANDLE_PAL = { s: '#451a03', w: '#78350f', W: '#a16207', b: '#d97706' };
+
+    const PIXEL_GRIDS = {
+        pickaxe: [
+            '......oooo......',
+            '....oomlhhoo....',
+            '...omlhhmlhho...',
+            '...oooommlhho...',
+            '........omhmo...',
+            '........oWmo....',
+            '.......owWo.oo..',
+            '......owWo......',
+            '.....owWo.......',
+            '....owWo........',
+            '...owWo.........',
+            '..owWo..........',
+            '.owWo...........',
+            '.oWo............',
+            '..o.............',
+            '................'
+        ],
+        axe: [
+            '.......oooo.....',
+            '......omlhho....',
+            '.....omlhhmmo...',
+            '.....omlhmmdo...',
+            '.....omlmmddo...',
+            '......oodWmo....',
+            '.......owWo.....',
+            '......owWo......',
+            '.....owWo.......',
+            '....owWo........',
+            '...owWo.........',
+            '..owWo..........',
+            '.owWo...........',
+            '.oWo............',
+            '..o.............',
+            '................'
+        ],
+        sword: [
+            '............ooo.',
+            '...........omho.',
+            '..........omhlo.',
+            '.........omhlo..',
+            '........omhlo...',
+            '.......omhlo....',
+            '......omhlo.....',
+            '..oo.omhlo......',
+            '..ooomhlo.......',
+            '...oomlo........',
+            '...owWmo........',
+            '..owWoo.........',
+            '.oWWo..oo.......',
+            '.oWo............',
+            '..o.............',
+            '................'
+        ],
+        rainbow_sword: [
+            '............ooo.',
+            '...........o1ho.',
+            '..........o12ho.',
+            '.........o23ho..',
+            '........o34ho...',
+            '.......o45ho....',
+            '......o56ho.....',
+            '..oo.o61ho......',
+            '..ogo12ho.......',
+            '...oggho........',
+            '...oWggo........',
+            '..oWgoo.........',
+            '.opWo..oo.......',
+            '.opo............',
+            '..o.............',
+            '................'
+        ],
+        bow: [
+            '........ooo.....',
+            '.......owWbo....',
+            '......owWo.co...',
+            '.....owWo...co..',
+            '....owWo....co..',
+            '....oWo.....co..',
+            '...oWo......co..',
+            '...oWo......co..',
+            '...oWo......co..',
+            '....oWo.....co..',
+            '....owWo....co..',
+            '.....owWo...co..',
+            '......owWo.co...',
+            '.......owWbo....',
+            '........ooo.....',
+            '................'
+        ],
+        arrow: [
+            '..........oooo..',
+            '..........olho..',
+            '.........olhho..',
+            '........ooWlo...',
+            '.........oWdo...',
+            '........oWo.....',
+            '.......oWo......',
+            '......oWo.......',
+            '.....oWo........',
+            '....oWo.........',
+            '..ooWo..........',
+            '.offWo..........',
+            '.ofWfo..........',
+            '..offo..........',
+            '...oo...........',
+            '................'
+        ],
+        flint_steel: [
+            '................',
+            '.......oooo.....',
+            '......olhhho....',
+            '.....olh..hlo...',
+            '.....ol....lo...',
+            '..yy.ol....lo...',
+            '.yffyol...olo...',
+            '..yffo...olo....',
+            '...oo...olo.....',
+            '...okkkolo......',
+            '..okddklo.......',
+            '..okddko........',
+            '...okkko........',
+            '....ooo.........',
+            '................',
+            '................'
+        ],
+        helmet: [
+            '................',
+            '................',
+            '....oooooooo....',
+            '...olhhhhhmlo...',
+            '..olhmmmmmmmlo..',
+            '..ommdmmmmmdmo..',
+            '..ommmmmmmmmmo..',
+            '..ommoooooommo..',
+            '..ommo....ommo..',
+            '..oddo....oddo..',
+            '..oddo....oddo..',
+            '...oo......oo...',
+            '................',
+            '................',
+            '................',
+            '................'
+        ],
+        chestplate: [
+            '................',
+            '..ooo......ooo..',
+            '.olhho....ohllo.',
+            '.omhmoooooohmmo.',
+            '.ommmhllllhmmmo.',
+            '.ommmmmmmmmmmmo.',
+            '.odmmmmmmmmmdmo.',
+            '..oommmllmmmoo..',
+            '...ommmmmmmmo...',
+            '...ommdmmdmmo...',
+            '...ommmmmmmmo...',
+            '...odmmmmmdmo...',
+            '...oddddddddo...',
+            '....oooooooo....',
+            '................',
+            '................'
+        ],
+        leggings: [
+            '................',
+            '...oooooooooo...',
+            '..olhhhhhhhhlo..',
+            '..ommmmmmmmmmo..',
+            '..ommmmoommmmo..',
+            '..ommmmoommmmo..',
+            '..omlmoooolmmo..',
+            '..ommo....ommo..',
+            '..ommo....ommo..',
+            '..omdo....odmo..',
+            '..oddo....oddo..',
+            '..oddo....oddo..',
+            '..oddo....oddo..',
+            '...oo......oo...',
+            '................',
+            '................'
+        ],
+        boots: [
+            '................',
+            '................',
+            '................',
+            '................',
+            '..oooo....oooo..',
+            '..olmo....omlo..',
+            '..ommo....ommo..',
+            '..ommo....ommo..',
+            '.oommo....ommoo.',
+            '.olhmo....omhlo.',
+            '.ommmo....ommmo.',
+            '.odddo....odddo.',
+            '..oooo....oooo..',
+            '................',
+            '................',
+            '................'
+        ],
+        stick: [
+            '............oo..',
+            '...........oWbo.',
+            '..........owWbo.',
+            '.........owWbo..',
+            '........owWbo...',
+            '.......owWbo....',
+            '......owWbo.....',
+            '.....owWbo......',
+            '....owWbo.......',
+            '...owWbo........',
+            '..owWbo.........',
+            '.owWbo..........',
+            '.owbo...........',
+            '..oo............',
+            '................',
+            '................'
+        ],
+        bone: [
+            '..........ooo...',
+            '.........ohhoo..',
+            '.........ohllho.',
+            '........oohllho.',
+            '.......oohlloo..',
+            '......oohllo....',
+            '.....oohllo.....',
+            '....oohllo......',
+            '...oohllo.......',
+            '..oohlloo.......',
+            '.oohllho........',
+            '.ohllhho........',
+            '..oohho.........',
+            '...ooo..........',
+            '................',
+            '................'
+        ],
+        ingot: [
+            '................',
+            '................',
+            '................',
+            '......oooooo....',
+            '....oohhhhhho...',
+            '...ohhhllllmmo..',
+            '..ohhllllmmmmdo.',
+            '.ohllllmmmmdddo.',
+            '.olllmmmmddddoo.',
+            '.odmmmmdddddoo..',
+            '..oddddddddoo...',
+            '...ooooooooo....',
+            '................',
+            '................',
+            '................',
+            '................'
+        ],
+        diamond: [
+            '................',
+            '.....oooooo.....',
+            '...oolhhhhloo...',
+            '..olhhhlllmmdo..',
+            '.olhhlllmmmmddo.',
+            '.olhlllmmmmdddo.',
+            '.omlllmmmmddddo.',
+            '..ommmmmmddddo..',
+            '...ommmmddddo...',
+            '....ommmdddo....',
+            '.....ommddo.....',
+            '......omdo......',
+            '.......oo.......',
+            '................',
+            '................',
+            '................'
+        ],
+        emerald: [
+            '................',
+            '.....oooooo.....',
+            '....olhhhhlo....',
+            '...olhhlllmmo...',
+            '..olhhlllmmmdo..',
+            '..olhlllmmmddo..',
+            '..olllllmmmddo..',
+            '..omlllmmmmddo..',
+            '..ommmmmmmdddo..',
+            '...ommmmmdddo...',
+            '....ommmdddo....',
+            '.....oodddo.....',
+            '......oooo......',
+            '................',
+            '................',
+            '................'
+        ],
+        coal: [
+            '................',
+            '.....ooooo......',
+            '...oolmmmmo.....',
+            '..olmmdddmmo....',
+            '..omdddkkddmo...',
+            '.olmdkkddkddmo..',
+            '.omddkddddkkdo..',
+            '.omddddkddkkdo..',
+            '..odddkkddkddo..',
+            '..oddkkkkkddo...',
+            '...odddddkdo....',
+            '....oooooo......',
+            '................',
+            '................',
+            '................',
+            '................'
+        ],
+        apple: [
+            '........oo......',
+            '.......oWo.oo...',
+            '........oogggo..',
+            '....oooo.oggo...',
+            '...orrrroooo....',
+            '..orhrrrrrrro...',
+            '..orhrrrrrrrrro.',
+            '..orrrrrrrrrrro.',
+            '..orrrrrrrrrddo.',
+            '..orrrrrrrrdddo.',
+            '...orrrrrrddddo.',
+            '...orrrrrddddo..',
+            '....orrrddddo...',
+            '.....oo..ooo....',
+            '................',
+            '................'
+        ],
+        steak: [
+            '................',
+            '................',
+            '....ooooooo.....',
+            '..ooaaffffaoo...',
+            '.oaffrrrrrrfao..',
+            '.ofrrhrrrrrrffo.',
+            '.ofrrrffrrrrrfo.',
+            '.ofrrrrrrrffrfo.',
+            '.ofrrrrrrrdddfo.',
+            '..ofrrrrddddfao.',
+            '...ofrddddddao..',
+            '....oooddddoo...',
+            '.......ooooo....',
+            '................',
+            '................',
+            '................'
+        ],
+        porkchop: [
+            '................',
+            '.......ooooo....',
+            '.....ooffffao...',
+            '....ofhrrrrfao..',
+            '...ofrrrrrrrfao.',
+            '..ofrrffrrrrrfo.',
+            '.ofrrrrrrrffrfo.',
+            '.ofrhrrrrrrrddo.',
+            '.ofrrrrrrrrdddo.',
+            '.ofrrrrrrddddo..',
+            '..offrrdddddo...',
+            '...oooffddoo....',
+            '......oooo......',
+            '................',
+            '................',
+            '................'
+        ],
+        chicken: [
+            '................',
+            '........oooo....',
+            '......oorhhro...',
+            '.....orrhrrrro..',
+            '....orrrrrrrrro.',
+            '....orrrrrrrddo.',
+            '....orrrrrrddddo',
+            '.....orrrrddddo.',
+            '....oowrrddddo..',
+            '...owwwooooo....',
+            '..owwwo.........',
+            '.oowwo..........',
+            '.owwo...........',
+            '..oo............',
+            '................',
+            '................'
+        ],
+        bread: [
+            '................',
+            '................',
+            '................',
+            '.....ooooooo....',
+            '...oohhhllldo...',
+            '..ohhlldhhlldo..',
+            '.ohlldmmhlldmmo.',
+            '.olldmmmmllmmmdo',
+            '.ommmmmmmmmmmddo',
+            '.odmmmmmmmmddddo',
+            '..odddddddddddo.',
+            '...ooooooooooo..',
+            '................',
+            '................',
+            '................',
+            '................'
+        ],
+        melon: [
+            '................',
+            '................',
+            '..........oo....',
+            '.........orro...',
+            '........orrrro..',
+            '.......orkrrrro.',
+            '......orrrrrrrro',
+            '.....orrrkrrrkro',
+            '....orkrrrrrrlgo',
+            '...orrrrrrrrlggo',
+            '..orrrkrrrrlggo.',
+            '..ollllllllggo..',
+            '...oggggggggo...',
+            '....oooooooo....',
+            '................',
+            '................'
+        ],
+        wheat: [
+            '..........oo....',
+            '........ooyyo...',
+            '......ooyhdyyo..',
+            '.....oyhdoyhdo..',
+            '....oyhdooyhdo..',
+            '....oydoyhdoydo.',
+            '...oyhdoydoyhdo.',
+            '...oydoyhdoydo..',
+            '..oyhdooydooo...',
+            '..oydo.oBBBo....',
+            '..ooyBoBBBBBo...',
+            '...oBBooyydo....',
+            '..oydo..ooydo...',
+            '.oydo....oydo...',
+            '..oo......oo....',
+            '................'
+        ],
+        potion: [
+            '......oooo......',
+            '......oWbo......',
+            '.....ooWboo.....',
+            '......oggo......',
+            '.....oggkgo.....',
+            '....oggggggo....',
+            '...ogppppppgo...',
+            '..ogphhpppppgo..',
+            '..ogphppppppgo..',
+            '..ogppppppddgo..',
+            '..ogppppppddgo..',
+            '..ogppppddddgo..',
+            '...ogddddddgo...',
+            '....oggggggo....',
+            '.....oooooo.....',
+            '................'
+        ],
+        orb: [
+            '................',
+            '....oooooooo....',
+            '...oddddddddo...',
+            '..oddmmmmmdddo..',
+            '.oddmllhhlmmddo.',
+            '.odmlhhllmlmddo.',
+            '.odmlhllmmlmddo.',
+            '.odmllllmmmmddo.',
+            '.odmmmmmmmmmddo.',
+            '.odmmmmmmmddddo.',
+            '..odmmmmdddddo..',
+            '...oddddddddo...',
+            '....oooooooo....',
+            '................',
+            '................',
+            '................'
+        ],
+        eye_ender: [
+            '................',
+            '....oooooooo....',
+            '...oddddddddo...',
+            '..oddmmmmmdddo..',
+            '.oddmllkkllmddo.',
+            '.odmllhkkhlmddo.',
+            '.odmlllkkllmddo.',
+            '.odmlllkkllmddo.',
+            '.odmmmmkkmmmddo.',
+            '.odmmmmmmmddddo.',
+            '..odmmmmdddddo..',
+            '...oddddddddo...',
+            '....oooooooo....',
+            '................',
+            '................',
+            '................'
+        ],
+        gunpowder: [
+            '................',
+            '................',
+            '......oooo......',
+            '....oolllloo....',
+            '...ollmllmlmo...',
+            '..olmmddmlmmmo..',
+            '..omddmmdmdmdo..',
+            '.olmdmdmmddmddo.',
+            '.omddmmdddmdddo.',
+            '.odmddddmdddddo.',
+            '..oddddddddddo..',
+            '...oooooooooo...',
+            '................',
+            '................',
+            '................',
+            '................'
+        ],
+        blaze_rod: [
+            '............oo..',
+            '...........oyho.',
+            '..........oyhfo.',
+            '.........oyhfo..',
+            '........oyhfo...',
+            '.......oyhfo....',
+            '......oyhfo.....',
+            '.....oyhfo......',
+            '....oyhfo.......',
+            '...oyhfo........',
+            '..oyhfo.........',
+            '.oyhfo..........',
+            '.oyfo...........',
+            '..oo............',
+            '................',
+            '................'
+        ],
+        nether_star: [
+            '.......oo.......',
+            '......ohho......',
+            '......ohho......',
+            '.....oyhhyo.....',
+            '.....oyhhyo.....',
+            '...ooyhhhhyoo...',
+            '.oohhhhhhhhhhoo.',
+            'ohhhhhhwwhhhhhho',
+            '.oohhhhhhhhhhoo.',
+            '...ooyhhhhyoo...',
+            '.....oyhhyo.....',
+            '.....oyhhyo.....',
+            '......ohho......',
+            '......ohho......',
+            '.......oo.......',
+            '................'
+        ],
+        egg: [
+            '................',
+            '.....oooooo.....',
+            '....obbbbboo....',
+            '...obhbbssbbo...',
+            '..obhhbbssbbbo..',
+            '..obhbbbbbbbbo..',
+            '.obbbssbbbbssbo.',
+            '.obbbssbbbbssbo.',
+            '.obbbbbbbbbbbbo.',
+            '.obbbbbbssbbbbo.',
+            '.obssbbbssbbbdo.',
+            '..obssbbbbbbddo.',
+            '..obbbbbbbdddo..',
+            '...ooddddddoo...',
+            '....oooooooo....',
+            '................'
+        ],
+        torch: [
+            '......oooo......',
+            '.....offffo.....',
+            '....ofyhhyfo....',
+            '....ofyhhyfo....',
+            '.....ofyyfo.....',
+            '......oWbo......',
+            '......owWo......',
+            '......owWo......',
+            '......owWo......',
+            '......owWo......',
+            '......owWo......',
+            '......owWo......',
+            '......owWo......',
+            '......owWo......',
+            '......oooo......',
+            '................'
+        ],
+        door: [
+            '....oooooooo....',
+            '....oWWWWWWo....',
+            '....oWooooWo....',
+            '....oWo..oWo....',
+            '....oWooooWo....',
+            '....oWo..oWo....',
+            '....oWooooWo....',
+            '....oWWwwWWo....',
+            '....oWwwWkoo....',
+            '....oWwwWWko....',
+            '....oWwwWWWo....',
+            '....oWwwWWWo....',
+            '....oWwwWWWo....',
+            '....oWwwWWWo....',
+            '....oooooooo....',
+            '................'
+        ],
+        redstone_dust: [
+            '................',
+            '................',
+            '......oooo......',
+            '.....orrrro.....',
+            '...oorhrrrroo...',
+            '..orrrrhrrrrro..',
+            '..orrrrdrrrrro..',
+            '.orhrddrrrhrddo.',
+            '.orrrdrrrrrrddo.',
+            '.odrrrrddrrrrdo.',
+            '..odddrrrrdddo..',
+            '...ooddddddoo...',
+            '.....oooooo.....',
+            '................',
+            '................',
+            '................'
+        ],
+        lever: [
+            '...........oo...',
+            '..........orro..',
+            '.........oWbo...',
+            '........owWo....',
+            '.......owWo.....',
+            '......owWo......',
+            '.....owWo.......',
+            '....owWo........',
+            '...ooooooo......',
+            '..olllmmmdo.....',
+            '..olmmddmdo.....',
+            '..omddmdddo.....',
+            '..odddddddo.....',
+            '...ooooooo......',
+            '................',
+            '................'
+        ],
+        trapdoor: [
+            '................',
+            '.oooooooooooooo.',
+            '.oWWWWWWWWWWWWo.',
+            '.oWooooWWooooWo.',
+            '.oWo..oWWo..oWo.',
+            '.oWo..oWWo..oWo.',
+            '.oWooooWWooooWo.',
+            '.oWWwwWWWWwwWWo.',
+            '.oWooooWWooooWo.',
+            '.oWo..oWWo..oWo.',
+            '.oWo..oWWo..oWo.',
+            '.oWooooWWooooWo.',
+            '.oWkwwwwwwwwkWo.',
+            '.oooooooooooooo.',
+            '................',
+            '................'
+        ],
+        bed: [
+            '................',
+            '................',
+            '................',
+            '....oooooooo....',
+            '...ohhhhrrrro...',
+            '..ohhhllrrrrro..',
+            '.oohllrrrrrrrro.',
+            '.oWWrrrrrrrrrro.',
+            '.oWWrrrrrrrdddo.',
+            '.oWWWWWWWWddddo.',
+            '.oWWoWWWWWWoWWo.',
+            '.oWWo......oWWo.',
+            '..oo........oo..',
+            '................',
+            '................',
+            '................'
+        ],
+        fire: [
+            '.......oo.......',
+            '......orro......',
+            '.....orffo..oo..',
+            '..oo.offyo.orro.',
+            '.orrofyhfo.offo.',
+            '.offofyhyfoffyo.',
+            '.ofyooyhhyfyhfo.',
+            '.ofyhfyhhyyhhyo.',
+            '.ofyhyyhwwhyhyo.',
+            '.offyyhwwwyyffo.',
+            '..offyhwwhyffo..',
+            '..orrfyyyyfrro..',
+            '...oorrrrrroo...',
+            '.....oooooo.....',
+            '................',
+            '................'
+        ],
+        ladder: [
+            '..ooo......ooo..',
+            '..oWwo....oWwo..',
+            '.ooWboooooobWoo.',
+            '.oWbbbbbbbbbbWo.',
+            '.ooWwwooooowWoo.',
+            '..oWwo....oWwo..',
+            '.ooWboooooobWoo.',
+            '.oWbbbbbbbbbbWo.',
+            '.ooWwwooooowWoo.',
+            '..oWwo....oWwo..',
+            '.ooWboooooobWoo.',
+            '.oWbbbbbbbbbbWo.',
+            '.ooWwwooooowWoo.',
+            '..oWwo....oWwo..',
+            '..oWwo....oWwo..',
+            '..ooo......ooo..'
+        ]
+    };
+
+    const SPAWN_EGG_PALS = {
+        egg_pig:             { b: '#f9a8d4', h: '#fce7f3', s: '#db2777', d: '#be185d' },
+        egg_cow:             { b: '#78350f', h: '#a16207', s: '#f1f5f9', d: '#451a03' },
+        egg_sheep:           { b: '#f1f5f9', h: '#ffffff', s: '#fde68a', d: '#cbd5e1' },
+        egg_chicken:         { b: '#f8fafc', h: '#ffffff', s: '#ef4444', d: '#cbd5e1' },
+        egg_wolf:            { b: '#cbd5e1', h: '#f1f5f9', s: '#a16207', d: '#64748b' },
+        egg_zombie:          { b: '#0d9488', h: '#2dd4bf', s: '#4ade80', d: '#115e59' },
+        egg_skeleton:        { b: '#e2e8f0', h: '#ffffff', s: '#64748b', d: '#94a3b8' },
+        egg_creeper:         { b: '#22c55e', h: '#86efac', s: '#0f172a', d: '#15803d' },
+        egg_wither_skeleton: { b: '#27272a', h: '#52525b', s: '#71717a', d: '#09090b' },
+        egg_piglin:          { b: '#d97706', h: '#fbbf24', s: '#fef08a', d: '#92400e' },
+        egg_blaze:           { b: '#f59e0b', h: '#fef08a', s: '#ea580c', d: '#b45309' },
+        egg_enderman:        { b: '#18181b', h: '#3f3f46', s: '#c084fc', d: '#09090b' },
+        egg_warden:          { b: '#0f2933', h: '#155e75', s: '#22d3ee', d: '#082f49' },
+        egg_wither:          { b: '#1e1b4b', h: '#4338ca', s: '#e879f9', d: '#09090b' },
+        egg_dragon:          { b: '#18181b', h: '#3b0764', s: '#e879f9', d: '#09090b' },
+        egg_titan_mech:      { b: '#0284c7', h: '#38bdf8', s: '#facc15', d: '#075985' },
+        egg_villager:        { b: '#92400e', h: '#b45309', s: '#10b981', d: '#451a03' },
+        egg_ghost:           { b: '#e9d5ff', h: '#ffffff', s: '#9333ea', d: '#a855f7' },
+        egg_chicken_jockey:  { b: '#22c55e', h: '#86efac', s: '#f8fafc', d: '#15803d' },
+        egg_godzilla:        { b: '#1e3a8a', h: '#3b82f6', s: '#22d3ee', d: '#0f172a' },
+        egg_kraken:          { b: '#9f1239', h: '#fb7185', s: '#38bdf8', d: '#4c0519' },
+        egg_spider:          { b: '#334155', h: '#64748b', s: '#ef4444', d: '#0f172a' }
+    };
+
+    function getPixelSpecForItem(itemKey) {
+        const it = ITEMS[itemKey];
+        if (!it) return null;
+        // Special iconic flat/entity blocks look even better as crisp 16x16 Minecraft sprites!
+        if (itemKey === 'b_30') return { grid: PIXEL_GRIDS.torch, pal: Object.assign({ o: '#1c1917', f: '#f97316', y: '#facc15', h: '#fef9c3' }, HANDLE_PAL) };
+        if (itemKey === 'b_164' || itemKey === 'wheat') return { grid: PIXEL_GRIDS.wheat, pal: { o: '#422006', y: '#eab308', h: '#fef08a', d: '#a16207', B: '#b45309' } };
+        if (itemKey === 'b_166' || itemKey === 'b_167') return { grid: PIXEL_GRIDS.door, pal: { o: '#2e1606', W: '#b46927', w: '#8a4b16', k: '#475569' } };
+        if (itemKey === 'b_168' || itemKey === 'b_169') return { grid: PIXEL_GRIDS.redstone_dust, pal: { o: '#450a0a', r: '#dc2626', h: '#ff6b6b', d: '#991b1b' } };
+        if (itemKey === 'b_170' || itemKey === 'b_171') return { grid: PIXEL_GRIDS.lever, pal: Object.assign({ o: '#1e293b', r: '#ef4444', l: '#94a3b8', m: '#64748b', d: '#475569' }, HANDLE_PAL) };
+        if (itemKey === 'b_174' || itemKey === 'b_175') return { grid: PIXEL_GRIDS.trapdoor, pal: { o: '#2e1606', W: '#b46927', w: '#8a4b16', k: '#475569' } };
+        if (itemKey === 'b_27' || itemKey === 'b_165') return { grid: PIXEL_GRIDS.bed, pal: { o: '#1e1b18', h: '#ffffff', l: '#e2e8f0', r: '#dc2626', d: '#991b1b', W: '#a16207' } };
+        if (itemKey === 'b_176') return { grid: PIXEL_GRIDS.fire, pal: { o: '#7c2d12', r: '#dc2626', f: '#f97316', y: '#facc15', h: '#fef08a', w: '#ffffff' } };
+        if (itemKey === 'b_177') return { grid: PIXEL_GRIDS.ladder, pal: Object.assign({ o: '#2e1606' }, HANDLE_PAL) };
+        // Tools & Weapons
+        if (itemKey === 'wood_pick') return { grid: PIXEL_GRIDS.pickaxe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.wood) };
+        if (itemKey === 'stone_pick') return { grid: PIXEL_GRIDS.pickaxe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.stone) };
+        if (itemKey === 'iron_pick') return { grid: PIXEL_GRIDS.pickaxe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.iron) };
+        if (itemKey === 'diamond_pick') return { grid: PIXEL_GRIDS.pickaxe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.diamond) };
+        if (itemKey === 'wood_axe') return { grid: PIXEL_GRIDS.axe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.wood) };
+        if (itemKey === 'iron_axe') return { grid: PIXEL_GRIDS.axe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.iron) };
+        if (itemKey === 'wood_sword') return { grid: PIXEL_GRIDS.sword, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.wood) };
+        if (itemKey === 'stone_sword') return { grid: PIXEL_GRIDS.sword, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.stone) };
+        if (itemKey === 'iron_sword') return { grid: PIXEL_GRIDS.sword, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.iron) };
+        if (itemKey === 'diamond_sword') return { grid: PIXEL_GRIDS.sword, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.diamond) };
+        if (itemKey === 'rainbow_sword') return { grid: PIXEL_GRIDS.rainbow_sword, pal: { o: '#1e1b4b', 1: '#ef4444', 2: '#f97316', 3: '#facc15', 4: '#22c55e', 5: '#38bdf8', 6: '#a855f7', h: '#ffffff', g: '#facc15', W: '#78350f', p: '#ec4899' } };
+        if (itemKey === 'bow') return { grid: PIXEL_GRIDS.bow, pal: Object.assign({ o: '#2e1606', c: '#e2e8f0' }, HANDLE_PAL) };
+        if (itemKey === 'arrow') return { grid: PIXEL_GRIDS.arrow, pal: Object.assign({ o: '#1e293b', l: '#cbd5e1', h: '#ffffff', d: '#64748b', f: '#f8fafc' }, HANDLE_PAL) };
+        if (itemKey === 'flint_steel') return { grid: PIXEL_GRIDS.flint_steel, pal: { o: '#0f172a', l: '#cbd5e1', h: '#ffffff', k: '#334155', d: '#64748b', f: '#f97316', y: '#fef08a' } };
+        // Wearable Armor (All 18 pieces!)
+        if (it.armor) {
+            const tierPal = TOOL_PALS[it.armorTier] || TOOL_PALS.iron;
+            const slotName = it.armorSlot || 'chestplate';
+            const gKey = PIXEL_GRIDS[slotName] ? slotName : 'chestplate';
+            return { grid: PIXEL_GRIDS[gKey], pal: tierPal };
+        }
+        // Crafting Items & Gems
+        if (itemKey === 'stick') return { grid: PIXEL_GRIDS.stick, pal: Object.assign({ o: '#2e1606' }, HANDLE_PAL) };
+        if (itemKey === 'bone') return { grid: PIXEL_GRIDS.bone, pal: { o: '#475569', h: '#ffffff', l: '#e2e8f0' } };
+        if (itemKey === 'coal') return { grid: PIXEL_GRIDS.coal, pal: { o: '#020617', l: '#475569', m: '#334155', d: '#1e293b', k: '#0f172a' } };
+        if (itemKey === 'iron') return { grid: PIXEL_GRIDS.ingot, pal: TOOL_PALS.iron };
+        if (itemKey === 'gold') return { grid: PIXEL_GRIDS.ingot, pal: TOOL_PALS.gold };
+        if (itemKey === 'diamond') return { grid: PIXEL_GRIDS.diamond, pal: TOOL_PALS.diamond };
+        if (itemKey === 'emerald') return { grid: PIXEL_GRIDS.emerald, pal: { o: '#064e3b', d: '#059669', m: '#10b981', l: '#34d399', h: '#d1fae5' } };
+        if (itemKey === 'ender_pearl') return { grid: PIXEL_GRIDS.orb, pal: { o: '#042f2e', d: '#0f766e', m: '#14b8a6', l: '#5eead4', h: '#f0fdfa' } };
+        if (itemKey === 'eye_ender') return { grid: PIXEL_GRIDS.eye_ender, pal: { o: '#052e16', d: '#15803d', m: '#22c55e', l: '#86efac', h: '#fef08a', k: '#09090b' } };
+        if (itemKey === 'gunpowder') return { grid: PIXEL_GRIDS.gunpowder, pal: { o: '#0f172a', l: '#94a3b8', m: '#64748b', d: '#334155' } };
+        if (itemKey === 'blaze_rod') return { grid: PIXEL_GRIDS.blaze_rod, pal: { o: '#7c2d12', f: '#f97316', y: '#facc15', h: '#fef9c3' } };
+        if (itemKey === 'nether_star') return { grid: PIXEL_GRIDS.nether_star, pal: { o: '#854d0e', y: '#fde047', h: '#fef9c3', w: '#ffffff' } };
+        // Foods, Meats & Potions
+        if (itemKey === 'raw_meat') return { grid: PIXEL_GRIDS.steak, pal: { o: '#450a0a', a: '#fca5a5', f: '#fecaca', r: '#dc2626', h: '#f87171', d: '#991b1b' } };
+        if (itemKey === 'steak') return { grid: PIXEL_GRIDS.steak, pal: { o: '#271206', a: '#92400e', f: '#d97706', r: '#7c2d12', h: '#b45309', d: '#451a03' } };
+        if (itemKey === 'raw_porkchop') return { grid: PIXEL_GRIDS.porkchop, pal: { o: '#701a34', a: '#fce7f3', f: '#fbcfe8', r: '#fb7185', h: '#fda4af', d: '#e11d48' } };
+        if (itemKey === 'cooked_porkchop') return { grid: PIXEL_GRIDS.porkchop, pal: { o: '#431407', a: '#fde68a', f: '#fbbf24', r: '#c2410c', h: '#f97316', d: '#7c2d12' } };
+        if (itemKey === 'raw_mutton') return { grid: PIXEL_GRIDS.porkchop, pal: { o: '#4c0519', a: '#fff1f2', f: '#fecdd3', r: '#e11d48', h: '#fb7185', d: '#9f1239' } };
+        if (itemKey === 'cooked_mutton') return { grid: PIXEL_GRIDS.porkchop, pal: { o: '#290f05', a: '#fed7aa', f: '#d97706', r: '#9a3412', h: '#c2410c', d: '#5c2008' } };
+        if (itemKey === 'raw_chicken') return { grid: PIXEL_GRIDS.chicken, pal: { o: '#7c2d3e', r: '#fecdd3', h: '#fff1f2', d: '#fda4af', w: '#f8fafc' } };
+        if (itemKey === 'cooked_chicken') return { grid: PIXEL_GRIDS.chicken, pal: { o: '#451a03', r: '#d97706', h: '#fbbf24', d: '#92400e', w: '#fef3c7' } };
+        if (itemKey === 'rotten_flesh') return { grid: PIXEL_GRIDS.steak, pal: { o: '#2c0b0e', a: '#65a30d', f: '#4d7c0f', r: '#991b1b', h: '#b91c1c', d: '#450a0a' } };
+        if (itemKey === 'apple') return { grid: PIXEL_GRIDS.apple, pal: { o: '#450a0a', W: '#78350f', g: '#22c55e', r: '#ef4444', h: '#fca5a5', d: '#b91c1c' } };
+        if (itemKey === 'golden_apple') return { grid: PIXEL_GRIDS.apple, pal: { o: '#713f12', W: '#854d0e', g: '#fef08a', r: '#facc15', h: '#ffffff', d: '#ca8a04' } };
+        if (itemKey === 'rainbow_apple') return { grid: PIXEL_GRIDS.apple, pal: { o: '#3b0764', W: '#facc15', g: '#22d3ee', r: '#ec4899', h: '#ffffff', d: '#8b5cf6' } };
+        if (itemKey === 'bread') return { grid: PIXEL_GRIDS.bread, pal: { o: '#451a03', h: '#fde68a', l: '#f59e0b', m: '#d97706', d: '#92400e' } };
+        if (itemKey === 'melon_slice') return { grid: PIXEL_GRIDS.melon, pal: { o: '#14532d', g: '#16a34a', l: '#86efac', r: '#ef4444', k: '#1e1b18' } };
+        if (itemKey === 'spider_potion') return { grid: PIXEL_GRIDS.potion, pal: Object.assign({ o: '#1e1b4b', g: '#bae6fd', k: '#38bdf8', p: '#a855f7', h: '#f5d0fe', d: '#6b21a8' }, HANDLE_PAL) };
+        if (itemKey === 'horror_potion') return { grid: PIXEL_GRIDS.potion, pal: Object.assign({ o: '#1c0508', g: '#cbd5e1', k: '#64748b', p: '#dc2626', h: '#fca5a5', d: '#7f1d1d' }, HANDLE_PAL) };
+        // Spawn Eggs (ALL 22 mob spawn eggs!)
+        if (it.spawnMob) {
+            const ep = SPAWN_EGG_PALS[itemKey] || { b: it.color || '#cbd5e1', h: '#ffffff', s: '#334155', d: '#475569' };
+            return { grid: PIXEL_GRIDS.egg, pal: Object.assign({ o: '#0f172a' }, ep) };
+        }
+        return null;
+    }
+
+    function paintPixelGrid(ctx, grid, pal, ox, oy, cellPx) {
+        for (let r = 0; r < grid.length; r++) {
+            const row = grid[r];
+            for (let c = 0; c < row.length; c++) {
+                const ch = row[c];
+                if (ch === '.' || ch === ' ') continue;
+                const col = pal[ch];
+                if (!col) continue;
+                ctx.fillStyle = col;
+                ctx.fillRect(ox + c * cellPx, oy + r * cellPx, cellPx, cellPx);
+            }
+        }
+    }
+
+    function drawIsoBlockSprite(ctx, atlas, bDef, size) {
+        const s = size;
+        const flatSlab = (bDef.id === 172 || bDef.id === 173);
+        const hScale = flatSlab ? 0.34 : 1.0;
+        const sz = s * 0.44;
+        const cx = s * 0.5;
+        const cy = flatSlab ? (s * 0.62) : (s * 0.48);
+        const tX = (bDef.top % ATLAS_COLS) * 16, tY = Math.floor(bDef.top / ATLAS_COLS) * 16;
+        const sX = (bDef.side % ATLAS_COLS) * 16, sY = Math.floor(bDef.side / ATLAS_COLS) * 16;
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        // Left face
+        ctx.save();
+        ctx.transform(0.866, 0.44, 0, hScale, cx - sz * 0.866, cy - sz * 0.04);
+        ctx.drawImage(atlas, sX, sY, 16, 16, 0, 0, sz, sz);
+        ctx.fillStyle = 'rgba(0,0,0,0.14)';
+        ctx.fillRect(0, 0, sz, sz);
+        ctx.restore();
+        // Right face (shaded)
+        ctx.save();
+        ctx.transform(0.866, -0.44, 0, hScale, cx, cy + sz * 0.40);
+        ctx.drawImage(atlas, sX, sY, 16, 16, 0, 0, sz, sz);
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.fillRect(0, 0, sz, sz);
+        ctx.restore();
+        // Top face (brightest)
+        ctx.save();
+        ctx.transform(0.866, -0.44, 0.866, 0.44, cx - sz * 0.866, cy - sz * 0.04);
+        ctx.drawImage(atlas, tX, tY, 16, 16, 0, 0, sz, sz);
+        ctx.restore();
+        // Crisp Minecraft-style subtle dark bevel outline around the cube
+        ctx.strokeStyle = 'rgba(2, 6, 23, 0.55)';
+        ctx.lineWidth = Math.max(1, s * 0.032);
+        const topY = cy - sz * 0.48;
+        const midY = cy - sz * 0.04;
+        const botY = cy + sz * (0.40 + hScale);
+        const sideBotY = midY + sz * hScale;
+        ctx.beginPath();
+        ctx.moveTo(cx, topY);
+        ctx.lineTo(cx + sz * 0.866, midY);
+        ctx.lineTo(cx + sz * 0.866, sideBotY);
+        ctx.lineTo(cx, botY);
+        ctx.lineTo(cx - sz * 0.866, sideBotY);
+        ctx.lineTo(cx - sz * 0.866, midY);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    let sharedAtlasCanvas = null;
+    function getSharedAtlasCanvas() {
+        if (!sharedAtlasCanvas && typeof document !== 'undefined') sharedAtlasCanvas = buildTextureAtlasCanvas();
+        return sharedAtlasCanvas;
+    }
+
+    function drawItemSpriteOnCtx(ctx, itemKey, ox, oy, size, atlasOverride = null) {
+        const it = ITEMS[itemKey];
+        if (!it || !ctx) return false;
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        const spec = getPixelSpecForItem(itemKey);
+        if (spec) {
+            const cellPx = size / 16;
+            paintPixelGrid(ctx, spec.grid, spec.pal, ox, oy, cellPx);
+            ctx.restore();
+            return true;
+        }
+        if (it.blockId && BLOCKS[it.blockId]) {
+            const atlas = atlasOverride || getSharedAtlasCanvas();
+            if (atlas) {
+                ctx.translate(ox, oy);
+                drawIsoBlockSprite(ctx, atlas, BLOCKS[it.blockId], size);
+                ctx.restore();
+                return true;
+            }
+        }
+        ctx.restore();
+        return false;
+    }
+
+    const itemPictureUrlCache = new Map();
+    function buildSvgFallbackDataUrl(itemKey) {
+        const it = ITEMS[itemKey];
+        if (!it) return '';
+        const spec = getPixelSpecForItem(itemKey);
+        if (spec) {
+            let rects = '';
+            for (let r = 0; r < spec.grid.length; r++) {
+                const row = spec.grid[r];
+                for (let c = 0; c < row.length; c++) {
+                    const col = spec.pal[row[c]];
+                    if (col) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="${col}"/>`;
+                }
+            }
+            return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`)}`;
+        }
+        const col = it.color || '#64748b';
+        return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="8,1 15,5 8,9 1,5" fill="${col}"/><polygon points="1,5 8,9 8,15 1,11" fill="${col}" fill-opacity="0.82"/><polygon points="15,5 8,9 8,15 15,11" fill="${col}" fill-opacity="0.62"/></svg>`)}`;
+    }
+
+    function getItemPictureDataURL(itemKey, atlasOverride = null) {
+        if (!itemKey || !ITEMS[itemKey]) return '';
+        if (itemPictureUrlCache.has(itemKey)) return itemPictureUrlCache.get(itemKey);
+        let url = '';
+        if (typeof document !== 'undefined') {
+            const c = document.createElement('canvas');
+            c.width = 32;
+            c.height = 32;
+            const g = c.getContext && c.getContext('2d');
+            if (g && drawItemSpriteOnCtx(g, itemKey, 0, 0, 32, atlasOverride) && typeof c.toDataURL === 'function') {
+                url = c.toDataURL('image/png');
+            }
+        }
+        if (!url) url = buildSvgFallbackDataUrl(itemKey);
+        itemPictureUrlCache.set(itemKey, url);
+        return url;
+    }
+
+    function getItemSpriteInfo(itemKey) {
+        const it = ITEMS[itemKey];
+        if (!it) return null;
+        const spec = getPixelSpecForItem(itemKey);
+        const kind = spec ? (it.spawnMob ? 'spawn_egg' : (it.armor ? 'armor' : (it.toolType ? 'tool' : (it.food ? 'food' : (it.blockId ? 'block_sprite' : 'item_sprite'))))) : (it.blockId && BLOCKS[it.blockId] ? 'block_iso3d' : 'unknown');
+        const dataUrl = getItemPictureDataURL(itemKey);
+        return { key: itemKey, kind, hasArt: kind !== 'unknown' && Boolean(dataUrl), dataUrl };
+    }
+
+    function itemIconImgHtml(itemKey, extraClass = '', altText = null, atlasOverride = null) {
+        const it = ITEMS[itemKey];
+        if (!it) return '';
+        const url = getItemPictureDataURL(itemKey, atlasOverride);
+        const safeAlt = String(altText || it.name || itemKey).replace(/"/g, '&quot;');
+        return `<img class="cc-item-pic${extraClass ? ' ' + extraClass : ''}" src="${url}" alt="${safeAlt}" draggable="false">`;
+    }
+
+    const RECIPE_GRID_EMOJI_MAP = {
+        '🪵': 'b_4', '🧱': 'b_6', '🪨': 'b_14', '🥢': 'stick', '⚫': 'coal', '⚙️': 'iron',
+        '🪙': 'gold', '💎': 'diamond', '💚': 'emerald', '⬜': 'wool', '🟨': 'b_7',
+        '🔥': 'blaze_rod', '💥': 'gunpowder', '🦴': 'bone', '🍎': 'apple', '🥩': 'raw_meat',
+        '🥓': 'raw_porkchop', '🍖': 'raw_mutton', '🍗': 'raw_chicken', '🌾': 'wheat',
+        '🪟': 'b_10', '⭐': 'nether_star', '💡': 'b_11', '⬛': 'b_113', '🌿': 'b_5',
+        '🔩': 'b_157', '🔴': 'b_168', '🟥': 'b_109', '🧪': 'horror_potion'
+    };
+    function resolveRecipeGridKey(recipe, cellSym) {
+        if (!cellSym) return null;
+        if (ITEMS[cellSym]) return cellSym;
+        if (recipe && recipe.cost) {
+            const costKeys = Object.keys(recipe.cost);
+            for (const ck of costKeys) {
+                if (ITEMS[ck] && ITEMS[ck].icon === cellSym) return ck;
+            }
+            if (cellSym === '🟣') {
+                if (recipe.cost.ender_pearl) return 'ender_pearl';
+                if (recipe.cost.b_16) return 'b_16';
+                if (recipe.out === 'spider_potion') return 'spider_potion';
+            }
+            if (cellSym === '🪵' && recipe.cost.b_26) return 'b_26';
+            if (cellSym === '🪨' && recipe.cost.b_69) return 'b_69';
+        }
+        if (cellSym === '🟣') return 'b_16';
+        return RECIPE_GRID_EMOJI_MAP[cellSym] || null;
     }
 
     // -------------------------------------------------------------------------
@@ -1269,6 +2370,7 @@
         const dimension = (dim === 'nether' || dim === 'end') ? dim : 'overworld';
         const chunks = new Map();
         const edits = new Map();
+        const blockDirs = new Map(); // eKey -> { dx, dy, dz } for 6-way oriented Pistons & Piston Heads!
         const chunkEdits = new Map(); // Per-chunk index of edits so chunk streaming stays O(1) even with 40k+ edits!
         const origEditsSet = edits.set.bind(edits);
         const origEditsDel = edits.delete.bind(edits);
@@ -2552,6 +3654,24 @@
             return true;
         }
 
+        function getBlockDir(wx, wy, wz) {
+            return blockDirs.get(eKey(wx, wy, wz)) || null;
+        }
+
+        function setBlockDir(wx, wy, wz, dir) {
+            if (!dir) { blockDirs.delete(eKey(wx, wy, wz)); return; }
+            blockDirs.set(eKey(wx, wy, wz), { dx: dir.dx || 0, dy: dir.dy || 0, dz: dir.dz || 0 });
+            const ch = getChunk(floorDiv(wx, CS), floorDiv(wz, CS), false);
+            if (ch) ch.dirty = true;
+        }
+
+        function deleteBlockDir(wx, wy, wz) {
+            if (blockDirs.delete(eKey(wx, wy, wz))) {
+                const ch = getChunk(floorDiv(wx, CS), floorDiv(wz, CS), false);
+                if (ch) ch.dirty = true;
+            }
+        }
+
         // Authentic Minecraft-style Water & Lava cellular liquid flow (gravity falls + lateral spread + Obsidian/Cobblestone + Wood burns in Lava!)
         function stepFluids(allowWater = true, allowLava = true, maxCells = 48) {
             const reactions = [];
@@ -2709,8 +3829,8 @@
         }
 
         function isMobFloorBlock(id) {
-            // Never allow animals or hostiles to stand on Air(0), Logs(4,26), Leaves(5), Water(8), Cactus(19), Lava(25), or Portals(153,156)!
-            return id !== 0 && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26 && id !== 153 && id !== 156;
+            // Never allow animals or hostiles to stand on Air(0), Logs(4,26), Leaves(5), Water(8), Cactus(19), Lava(25), Portals(153,156), Open Door(167), Redstone/Lever/Plates(168..173), Open Trapdoor(175), or Fire(176)!
+            return id !== 0 && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26 && id !== 153 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176;
         }
 
         function hasTreeDirectlyUnder(ix, floorY, iz) {
@@ -2845,14 +3965,14 @@
         }
 
         return {
-            seed, dimension, chunks, edits, craters, fluidLevels, fluidQueue,
+            seed, dimension, chunks, edits, blockDirs, craters, fluidLevels, fluidQueue,
             godOreSpots, enableGodOre, markGodOreMined, getRemainingGodOre, rainbowChestSpot, villages,
             oceanZones, hauntedCastles, enableHauntedCastles, disableHauntedCastles,
             isHauntedCastlesEnabled: () => hauntedCastlesEnabled,
             getWildMechTrail: () => wildMechTrail,
             setWildMechTrail, stampWildTrailInChunk,
             isGodOreEnabled: () => godOreEnabled,
-            get, set, getChunk, isChunkLoadedAt, ensureAround, getFluidLevel, stepFluids, enqueueFluidArea,
+            get, set, getBlockDir, setBlockDir, deleteBlockDir, getChunk, isChunkLoadedAt, ensureAround, getFluidLevel, stepFluids, enqueueFluidArea,
             groundHeight, estimateGroundY, isMobFloorBlock, mobColumnGround, mobStepY, findSafeMobSpot,
             getBiomeAt: (x, z) => (dimension === 'nether' ? 'nether' : (dimension === 'end' ? 'end' : getBiomeAt(x, z, seed)))
         };
@@ -2933,6 +4053,22 @@
                     }
                     const openDoor = (id === 167);
                     const openDoorWallX = openDoor && (isOpaqueAt(wx - 1, y, wz) || isOpaqueAt(wx + 1, y, wz));
+                    const isPistonBody = (id === 157 || id === 158);
+                    const isPistonHead = (id === 159 || id === 160);
+                    const pDir = (isPistonBody || isPistonHead)
+                        ? ((typeof world.getBlockDir === 'function' && world.getBlockDir(wx, y, wz)) || { dx: 0, dy: 1, dz: 0 })
+                        : null;
+                    const isRedstoneDust = (id === 168 || id === 169);
+                    const isLeverBlk = (id === 170 || id === 171);
+                    const isPlateBlk = (id === 172 || id === 173);
+                    const isClosedTrap = (id === 174);
+                    const isOpenTrap = (id === 175);
+                    const isFireBlk = (id === 176);
+                    const isLadderBlk = (id === 177);
+                    const ladderDir = isLadderBlk
+                        ? ((typeof world.getBlockDir === 'function' && world.getBlockDir(wx, y, wz)) || { dx: 0, dy: 0, dz: -1 })
+                        : null;
+                    const isCustomSubBox = openDoor || isRedstoneDust || isLeverBlk || isPlateBlk || isClosedTrap || isOpenTrap || isPistonHead || isFireBlk || isLadderBlk;
                     for (let fi = 0; fi < 6; fi++) {
                         const f = FACES[fi];
                         const nxDir = f.dir[0], nyDir = f.dir[1], nzDir = f.dir[2];
@@ -2947,6 +4083,9 @@
                         if (openDoor) {
                             // Open Oak Door leaf (167): only cull the vertical join between its own bottom & top halves!
                             if (nyDir !== 0 && nid === 167) continue;
+                        } else if (isCustomSubBox) {
+                            // Custom thin/inset redstone, fire & trapdoor shapes stay crisp against solid neighbors (skip bottom face on floor mats & fire)
+                            if ((isRedstoneDust || isPlateBlk || isFireBlk) && nyDir === -1) continue;
                         } else if (nid !== 0) {
                             const ndef = BLOCKS[nid];
                             if (ndef && (!ndef.transparent || nid === id)) continue;
@@ -2954,7 +4093,21 @@
                         if (y < minY) minY = y;
                         if (y + 1 > maxY) maxY = y + 1;
                         let tile = def[f.tex];
+                        let pistonSideOriented = false;
                         if (isDoorBlk && f.tex === 'side') tile = doorTopHalf ? 186 : 185;
+                        else if (pDir) {
+                            const isFront = (nxDir === pDir.dx && nyDir === pDir.dy && nzDir === pDir.dz);
+                            const isBack = (nxDir === -pDir.dx && nyDir === -pDir.dy && nzDir === -pDir.dz);
+                            if (isPistonBody) {
+                                if (isFront) tile = (id === 158 ? 177 : 175);
+                                else if (isBack) tile = 15;
+                                else { tile = 176; pistonSideOriented = true; }
+                            } else {
+                                if (isFront) tile = (id === 160 ? 177 : 175);
+                                else if (isBack) tile = 175;
+                                else { tile = (id === 160 ? 179 : 178); pistonSideOriented = true; }
+                            }
+                        }
                         const tCol = tile % ATLAS_COLS;
                         const tRow = Math.floor(tile / ATLAS_COLS);
                         const u0 = (tCol + 0.015) / ATLAS_COLS;
@@ -2970,7 +4123,7 @@
                         // Smooth 4-corner Minecraft Vertex Ambient Occlusion (AO) for rich crisp 3D depth!
                         const fx = wx + nxDir, fy = ny, fz = wz + nzDir;
                         let ao0 = 1, ao1 = 1, ao2 = 1, ao3 = 1;
-                        if (!def.emissive && !def.transparent) {
+                        if (!def.emissive && !def.transparent && !isCustomSubBox) {
                             for (let vi = 0; vi < 4; vi++) {
                                 const p = f.v[vi];
                                 const sx = p[0] ? 1 : -1, sy = p[1] ? 1 : -1, sz = p[2] ? 1 : -1;
@@ -3009,23 +4162,85 @@
                             const vi = QUAD_IDX[qi];
                             const p = f.v[vi];
                             const uv = QUAD_UV[vi];
-                            const xx = openDoor ? (wx + (openDoorWallX ? (p[0] ? 0.15 : 0.01) : (p[0] ? 0.99 : 0.01))) : (wx + p[0]);
-                            const yy = (isLiquid && p[1] === 1) ? y + liquidTopH : y + p[1];
-                            const zz = openDoor ? (wz + (openDoorWallX ? (p[2] ? 0.99 : 0.01) : (p[2] ? 0.15 : 0.01))) : (wz + p[2]);
+                            let xx = wx + p[0];
+                            let yy = (isLiquid && p[1] === 1) ? y + liquidTopH : y + p[1];
+                            let zz = wz + p[2];
+                            if (openDoor) {
+                                xx = wx + (openDoorWallX ? (p[0] ? 0.15 : 0.01) : (p[0] ? 0.99 : 0.01));
+                                zz = wz + (openDoorWallX ? (p[2] ? 0.99 : 0.01) : (p[2] ? 0.15 : 0.01));
+                            } else if (isRedstoneDust) {
+                                xx = wx + (p[0] ? 0.96 : 0.04);
+                                yy = y + (p[1] ? 0.07 : 0.01);
+                                zz = wz + (p[2] ? 0.96 : 0.04);
+                            } else if (isLeverBlk) {
+                                const onShift = (id === 171 && p[1]) ? 0.12 : (id === 170 && p[1] ? -0.10 : 0);
+                                xx = wx + (p[0] ? 0.70 : 0.30) + onShift;
+                                yy = y + (p[1] ? 0.56 : 0.0);
+                                zz = wz + (p[2] ? 0.70 : 0.30);
+                            } else if (isPlateBlk) {
+                                xx = wx + (p[0] ? 0.92 : 0.08);
+                                yy = y + (p[1] ? (id === 173 ? 0.04 : 0.11) : 0.0);
+                                zz = wz + (p[2] ? 0.92 : 0.08);
+                            } else if (isClosedTrap) {
+                                xx = wx + (p[0] ? 0.99 : 0.01);
+                                yy = y + (p[1] ? 0.20 : 0.0);
+                                zz = wz + (p[2] ? 0.99 : 0.01);
+                            } else if (isOpenTrap) {
+                                xx = wx + (p[0] ? 0.99 : 0.01);
+                                yy = y + (p[1] ? 0.99 : 0.01);
+                                zz = wz + (p[2] ? 0.20 : 0.01);
+                            } else if (isFireBlk) {
+                                // Flickering tapered 3D flame pyramid rising off the ground!
+                                const inset = p[1] ? 0.24 : 0.06;
+                                xx = wx + (p[0] ? (1.0 - inset) : inset);
+                                yy = y + (p[1] ? 0.78 : 0.0);
+                                zz = wz + (p[2] ? (1.0 - inset) : inset);
+                            } else if (isLadderBlk && ladderDir) {
+                                // 🪜 Thin wall-mounted Minecraft Ladder panel flush against its attached wall!
+                                if (ladderDir.dx > 0) {
+                                    xx = wx + (p[0] ? 0.99 : 0.87);
+                                    zz = wz + (p[2] ? 0.98 : 0.02);
+                                } else if (ladderDir.dx < 0) {
+                                    xx = wx + (p[0] ? 0.13 : 0.01);
+                                    zz = wz + (p[2] ? 0.98 : 0.02);
+                                } else if (ladderDir.dz > 0) {
+                                    xx = wx + (p[0] ? 0.98 : 0.02);
+                                    zz = wz + (p[2] ? 0.99 : 0.87);
+                                } else {
+                                    xx = wx + (p[0] ? 0.98 : 0.02);
+                                    zz = wz + (p[2] ? 0.13 : 0.01);
+                                }
+                                yy = y + p[1];
+                            } else if (isPistonHead && pDir) {
+                                xx = wx + (pDir.dx === 0 ? (p[0] ? 0.94 : 0.06) : p[0]);
+                                yy = y + (pDir.dy === 0 ? (p[1] ? 0.94 : 0.06) : p[1]);
+                                zz = wz + (pDir.dz === 0 ? (p[2] ? 0.94 : 0.06) : p[2]);
+                            }
+                            let uCoord = uv[0] === 0 ? u0 : u1;
+                            let vCoord = uv[1] === 0 ? v0 : v1;
+                            if (pistonSideOriented && pDir) {
+                                const frontProj = (pDir.dx === 1 ? p[0] : (pDir.dx === -1 ? 1 - p[0] : 0))
+                                    + (pDir.dy === 1 ? p[1] : (pDir.dy === -1 ? 1 - p[1] : 0))
+                                    + (pDir.dz === 1 ? p[2] : (pDir.dz === -1 ? 1 - p[2] : 0));
+                                const sideProj = (nxDir === 0 && pDir.dx === 0) ? p[0]
+                                    : ((nyDir === 0 && pDir.dy === 0) ? p[1] : p[2]);
+                                uCoord = sideProj ? u1 : u0;
+                                vCoord = frontProj ? v0 : v1;
+                            }
                             const aov = vi === 0 ? ao0 : (vi === 1 ? ao1 : (vi === 2 ? ao2 : ao3));
                             if (isWaterBlk) {
                                 buf[waterOutLen++] = xx;
                                 buf[waterOutLen++] = yy;
                                 buf[waterOutLen++] = zz;
-                                buf[waterOutLen++] = uv[0] === 0 ? u0 : u1;
-                                buf[waterOutLen++] = uv[1] === 0 ? v0 : v1;
+                                buf[waterOutLen++] = uCoord;
+                                buf[waterOutLen++] = vCoord;
                                 buf[waterOutLen++] = baseLight * aov;
                             } else {
                                 buf[outLen++] = xx;
                                 buf[outLen++] = yy;
                                 buf[outLen++] = zz;
-                                buf[outLen++] = uv[0] === 0 ? u0 : u1;
-                                buf[outLen++] = uv[1] === 0 ? v0 : v1;
+                                buf[outLen++] = uCoord;
+                                buf[outLen++] = vCoord;
                                 buf[outLen++] = baseLight * aov;
                             }
                         }
@@ -3120,8 +4335,9 @@
 
     // Export Core for automated unit tests!
     global.CubeCraftCore = {
-        CS, CH, WATER_Y, WATER_SURFACE_ALPHA, CLOUD_Y, STRONGHOLD, ANCIENT_CITY, OVERWORLD_BIOMES, FLAMMABLE_BLOCKS, MAX_HEARTS, MAX_HUNGER, MAX_GOD_ORE_PER_WORLD, ATLAS_COLS, ATLAS_ROWS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
-        createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState, getAtlasPixelColor, getBiomeAt
+        CS, CH, WATER_Y, WATER_SURFACE_ALPHA, CLOUD_Y, STRONGHOLD, ANCIENT_CITY, OVERWORLD_BIOMES, FLAMMABLE_BLOCKS, WOOD_BURNABLE_BLOCKS, MAX_HEARTS, MAX_HUNGER, MAX_GOD_ORE_PER_WORLD, ATLAS_COLS, ATLAS_ROWS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
+        createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState, getAtlasPixelColor, getBiomeAt,
+        getItemPictureDataURL, getItemSpriteInfo, resolveRecipeGridKey
     };
 
     // -------------------------------------------------------------------------
@@ -3275,6 +4491,8 @@
         }
 
         const atlasCanvas = buildTextureAtlasCanvas();
+        sharedAtlasCanvas = atlasCanvas;
+        let lastToastSlot = -1, lastToastKey = null, heldToastTimer = 0, heldToastText = '';
         function initGlResources() {
             if (!gl) return;
             if (!isWebGL2 && typeof gl.getExtension === 'function') {
@@ -4058,6 +5276,12 @@
         let pvpHitsDealt = 0;
         let pvpHitsTaken = 0;
         let pvpPunchCd = 0;
+        // 🎁 Online Item Gifting: give your food, blocks, tools, armor, or ANY item to another online player!
+        let onlineGifts = [];
+        let pendingGuestGifts = [];
+        let giftSeq = 0;
+        let processedGiftIds = new Set();
+        let selectedGiveSlot = null;
         const hostAppliedGuestSeq = Object.create(null);
 
         function isOnlineGuest() {
@@ -4251,7 +5475,18 @@
         let scannerTarget = null;
         let hoveredMechPart = null;
         let hoveredMechObj = null;
-        const pistonState = new Map();   // "x,y,z" -> { dx, dy, dz, extended, sticky }
+        const pistonState = new Map();        // "x,y,z" -> { dx, dy, dz, extended, sticky, redstonePowered }
+        const pressurePlates = new Set();     // "x,y,z" of placed Pressure Plates (172/173)
+        const plateReleaseTimers = new Map(); // "x,y,z" -> remaining release hold seconds
+        const redstoneDoorState = new Map();  // "x,baseY,z" -> last redstone powered boolean
+        const redstoneTrapdoorState = new Map(); // "x,y,z" -> last redstone powered boolean
+        let plateScanT = 0;
+        // 🔥 Flint & Steel Ground Fire & Wood-Only Burning Engine!
+        const activeFires = new Map();      // "x,y,z" -> { x, y, z, age, maxLife, spreadCd }
+        const woodBurnProgress = new Map(); // "x,y,z" -> accumulated burn seconds (disappears at >= 2.0s)
+        const MAX_ACTIVE_FIRES = 48;
+        let fireTickT = 0;
+        let playerFireDmgCd = 0;
         const spawnerConfig = new Map(); // "x,y,z" -> { mobType, timer }
         let spawnerScanT = 0;
         const ARMOR_SLOTS = [
@@ -4319,7 +5554,11 @@
         let weather = 'clear', weatherTimer = 95;
         let hurtCd = 0, hurtFlash = 0, regenTimer = 0, foodHealPool = 0, handSwing = 0, elapsed = 0;
         const FOOD_HEAL_INTERVAL = 2.5; // Slow food-only healing in Survival (+0.5 heart every 2.5s)
-        const HUNGER_DRAIN_SECONDS = 300; // Exact Survival hunger drain: -1 hunger every 5 minutes (300 seconds)
+        const HUNGER_DRAIN_SECONDS = 300; // Exact Survival hunger drain: -0.5 (half a hunger nugget) every 5 minutes (300 seconds)
+        const HUNGER_DRAIN_AMOUNT = 0.5;
+        let lastMobAttackedPlayer = null; // Mob that last attacked the player -> tamed wolves attack it!
+        let lastMobPlayerAttacked = null; // Mob that the player last attacked -> tamed wolves help attack it!
+        let currentUpdatingMob = null;    // Currently updating mob in updateMobs(dt) for automatic aggressor tracking
         let walkBob = 0, footstepCd = 0, fallPeakY = WATER_Y + 8, airDrainT = 0;
         let portalCooldown = 0, waterTickT = 0, lavaTickT = 0;
         const DOUBLE_JUMP_MS = 380;
@@ -4736,8 +5975,12 @@
             return { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5 };
         }
 
-        function damagePlayer(rawDmg, msg, ignoreArmor = false, isPvp = false) {
+        function damagePlayer(rawDmg, msg, ignoreArmor = false, isPvp = false, attackerMob = null) {
             if (rawDmg <= 0) return;
+            const aggressor = attackerMob || currentUpdatingMob;
+            if (!isPvp && aggressor && mobs.includes(aggressor) && !(aggressor.type === 'wolf' && aggressor.tamed)) {
+                lastMobAttackedPlayer = aggressor;
+            }
             if (isPvp) {
                 if (!pvpConsent) return; // Double-checked receiver consent guard!
             } else if (godMode || opMode || mode !== 'survival') {
@@ -5412,6 +6655,24 @@
             return false;
         }
 
+        // ☀️ Sunlight exposure check: Overworld daytime, clear sky, not in water, and no solid opaque block overhead!
+        function isExposedToSun(x, y, z) {
+            if (dimension !== 'overworld') return false;
+            if (weather === 'rain') return false;
+            const sky = getSkyState(dayPhase);
+            if (sky.nightFactor >= 0.35) return false;
+            const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+            if (world.get(ix, iy, iz) === 8 || world.get(ix, iy + 1, iz) === 8) return false;
+            const topY = CH - 1;
+            for (let cy = iy + 2; cy <= topY; cy++) {
+                const bid = world.get(ix, cy, iz);
+                if (!bid) continue;
+                const bDef = BLOCKS[bid];
+                if (bDef && ((!bDef.transparent && !bDef.nonSolid) || bid === 8)) return false;
+            }
+            return true;
+        }
+
         // Mobs: Passive animals + Tameable Wolves in Day & Night; HOSTILES (Skeletons, Creepers & Zombies at Overworld Night; Endermen ONLY in The End!)
         function syncNightZombies(announceDayBurn = false) {
             if (dimension === 'end' || dimension === 'nether') return;
@@ -5422,9 +6683,16 @@
 
             if (!allowHostiles) {
                 if (prevH > 0) {
-                    mobs = mobs.filter(m => !isNightSurfaceHostile(m));
-                    if (announceDayBurn) {
-                        addPopup('☀️ Night mobs vanished in sunlight!', '#fde047');
+                    const clearHard = (mode !== 'survival' || diff.maxZombies <= 0);
+                    if (clearHard) {
+                        mobs = mobs.filter(m => !isNightSurfaceHostile(m));
+                    } else {
+                        // In daytime Survival, KEEP surface zombies alive so they visibly catch fire & burn up in the sun!
+                        const hadZombies = mobs.some(m => m && m.type === 'zombie');
+                        mobs = mobs.filter(m => !(isNightSurfaceHostile(m) && m.type !== 'zombie'));
+                        if (announceDayBurn) {
+                            addPopup(hadZombies ? '☀️🔥 SUNRISE! ZOMBIES ARE BURNING IN THE SUN!' : '☀️ Night mobs vanished in sunlight!', hadZombies ? '#f97316' : '#fde047');
+                        }
                     }
                 }
                 return;
@@ -6051,7 +7319,9 @@
             const square = (i) => {
                 const s = slots[i];
                 const it = s ? ITEMS[s.id] : null;
-                const inner = it ? `<span style="font-size:23px;line-height:1;">${it.icon}</span>${s.qty > 1 ? `<b style="position:absolute;right:3px;bottom:2px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;">${s.qty}</b>` : ''}` : '<span style="opacity:.22;font-size:18px;">·</span>';
+                const inner = it
+                    ? `${itemIconImgHtml(s.id, 'cc-chest-pic', it.name, atlasCanvas)}${s.qty > 1 ? `<b style="position:absolute;right:3px;bottom:2px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;">${s.qty}</b>` : ''}`
+                    : '<span style="opacity:.22;font-size:18px;">·</span>';
                 const title = it ? `${it.name} ×${s.qty} — click to take 1` : 'Empty square — click to store 1 of your held item';
                 return `<button type="button" data-chest-slot="${i}" title="${title}" aria-label="${title}" style="position:relative;aspect-ratio:1;background:#2b1d0e;border:2px solid #000;border-radius:6px;box-shadow:inset 2px 2px 0 #6b4423,inset -2px -2px 0 #120a02;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;">${inner}</button>`;
             };
@@ -7946,44 +9216,102 @@
         }
 
         // ---------------------------------------------------------------------
-        // 5c. PISTONS, STICKY PISTONS & MOB SPAWNERS
+        // 5c. 6-WAY PISTONS, STICKY PISTONS, REDSTONE CIRCUITS, LEVERS, PRESSURE PLATES, TRAPDOORS & MOB SPAWNERS
         // ---------------------------------------------------------------------
+        const ORTHO_6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+        const HORIZ_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+        function formatFacingLabel(dx, dy, dz) {
+            if (dy === 1) return 'UP (+Y)';
+            if (dy === -1) return 'DOWN (-Y)';
+            if (dx === 1) return 'EAST (+X)';
+            if (dx === -1) return 'WEST (-X)';
+            if (dz === 1) return 'SOUTH (+Z)';
+            if (dz === -1) return 'NORTH (-Z)';
+            return 'UP (+Y)';
+        }
+
+        function normalizeFacingDir(dir) {
+            if (!dir || typeof dir !== 'object') return null;
+            const dx = Math.sign(Number(dir.dx) || 0);
+            const dy = Math.sign(Number(dir.dy) || 0);
+            const dz = Math.sign(Number(dir.dz) || 0);
+            if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) !== 1) return null;
+            return { dx, dy, dz };
+        }
+
         function isMovableByPiston(id) {
-            return id !== 0 && id !== 8 && id !== 21 && id !== 16 && id !== 25 && id !== 153 && id !== 154 && id !== 155 && id !== 156 && id !== 159 && id !== 160 && id !== 161;
+            return id !== 0 && id !== 8 && id !== 21 && id !== 16 && id !== 25 && id !== 153 && id !== 154 && id !== 155 && id !== 156 && id !== 159 && id !== 160 && id !== 161 && id !== 166 && id !== 167 && (id < 168 || id > 173) && id !== 176;
         }
 
-        function recordPlacedPiston(x, y, z, sticky) {
+        function computePistonFacingFromPlayer(x, y, z) {
             const vx = player.x - (x + 0.5);
-            const vy = (player.y + 1.4) - (y + 0.5);
+            const vy = (player.y + 1.52) - (y + 0.5);
             const vz = player.z - (z + 0.5);
-            let dx = 0, dy = 0, dz = 0;
-            if (Math.abs(vy) >= Math.abs(vx) && Math.abs(vy) >= Math.abs(vz)) {
-                dy = vy >= 0 ? 1 : -1;
-            } else if (Math.abs(vx) >= Math.abs(vz)) {
-                dx = vx >= 0 ? 1 : -1;
-            } else {
-                dz = vz >= 0 ? 1 : -1;
+            const horizDist = Math.hypot(vx, vz);
+            // Authentic Minecraft 6-way piston placement:
+            // Faces UP when looking steeply down or standing closely above;
+            // Faces DOWN when looking steeply up or standing directly below;
+            // Otherwise faces HORIZONTALLY (East/West/North/South) toward the player!
+            if (player.pitch < -0.75 || (horizDist < 1.35 && vy > 1.20)) {
+                return { dx: 0, dy: 1, dz: 0 };
             }
-            pistonState.set(`${x},${y},${z}`, { dx, dy, dz, extended: false, sticky: Boolean(sticky) });
+            if (player.pitch > 0.75 || (horizDist < 1.35 && vy < -0.60)) {
+                return { dx: 0, dy: -1, dz: 0 };
+            }
+            if (Math.abs(vx) >= Math.abs(vz)) {
+                return { dx: vx >= 0 ? 1 : -1, dy: 0, dz: 0 };
+            }
+            return { dx: 0, dy: 0, dz: vz >= 0 ? 1 : -1 };
         }
 
-        function togglePistonAt(x, y, z, dirOverride = null) {
-            const bid = world.get(x, y, z);
-            if (bid !== 157 && bid !== 158) return false;
-            const sticky = (bid === 158);
+        function recordPlacedPiston(x, y, z, sticky, explicitDir = null) {
+            const dir = normalizeFacingDir(explicitDir) || computePistonFacingFromPlayer(x, y, z);
+            const st = { dx: dir.dx, dy: dir.dy, dz: dir.dz, extended: false, sticky: Boolean(sticky), redstonePowered: false };
+            pistonState.set(`${x},${y},${z}`, st);
+            if (typeof world.setBlockDir === 'function') world.setBlockDir(x, y, z, dir);
+            return st;
+        }
+
+        function ensurePistonEntry(x, y, z, sticky) {
             const key = `${x},${y},${z}`;
             let st = pistonState.get(key);
             if (!st) {
-                st = { dx: 0, dy: 1, dz: 0, extended: false, sticky };
+                const savedDir = (typeof world.getBlockDir === 'function' && world.getBlockDir(x, y, z)) || { dx: 0, dy: 1, dz: 0 };
+                st = { dx: savedDir.dx, dy: savedDir.dy, dz: savedDir.dz, extended: false, sticky: Boolean(sticky), redstonePowered: false };
                 pistonState.set(key, st);
             }
-            if (dirOverride) { st.dx = dirOverride.dx; st.dy = dirOverride.dy; st.dz = dirOverride.dz; }
-            st.sticky = sticky;
+            st.sticky = Boolean(sticky);
+            if (typeof world.setBlockDir === 'function') world.setBlockDir(x, y, z, { dx: st.dx, dy: st.dy, dz: st.dz });
+            return st;
+        }
+
+        function setPistonFacingAt(x, y, z, dir) {
+            const bid = world.get(x, y, z);
+            if (bid !== 157 && bid !== 158) return false;
+            const norm = normalizeFacingDir(dir);
+            if (!norm) return false;
+            const st = ensurePistonEntry(x, y, z, bid === 158);
+            if (st.extended) setPistonExtended(x, y, z, false, { silent: true });
+            st.dx = norm.dx; st.dy = norm.dy; st.dz = norm.dz;
+            if (typeof world.setBlockDir === 'function') world.setBlockDir(x, y, z, norm);
+            return true;
+        }
+
+        function setPistonExtended(x, y, z, wantExtended, opts = null) {
+            const bid = world.get(x, y, z);
+            if (bid !== 157 && bid !== 158) return false;
+            const sticky = (bid === 158);
+            const st = ensurePistonEntry(x, y, z, sticky);
+            const want = Boolean(wantExtended);
+            if (st.extended === want) return true;
             const { dx, dy, dz } = st;
             const headId = sticky ? 160 : 159;
+            const silent = Boolean(opts && opts.silent);
+            const fromRedstone = Boolean(opts && opts.fromRedstone);
 
-            if (!st.extended) {
-                // Scan up to 12 pushable blocks in front of the piston!
+            if (want) {
+                // Scan up to 12 pushable blocks in front of the piston along (dx, dy, dz)!
                 const chain = [];
                 let canPush = false;
                 for (let step = 1; step <= 12; step++) {
@@ -7995,50 +9323,545 @@
                     chain.push({ x: cx, y: cy, z: cz, id: cid });
                 }
                 if (!canPush) {
-                    playCraftSfx('hit');
-                    addPopup('🔩 Piston blocked (unmovable or >12 blocks)!', '#fb923c');
+                    if (!silent && !fromRedstone) {
+                        playCraftSfx('hit');
+                        addPopup('🔩 Piston blocked (unmovable or >12 blocks)!', '#fb923c');
+                    }
                     return false;
                 }
+                let pushedRedstoneBlock = null;
                 for (let i = chain.length - 1; i >= 0; i--) {
                     const b = chain[i];
-                    world.set(b.x + dx, b.y + dy, b.z + dz, b.id);
+                    const nx = b.x + dx, ny = b.y + dy, nz = b.z + dz;
+                    world.set(nx, ny, nz, b.id);
+                    recordOnlineBlockEdit(nx, ny, nz, b.id);
+                    if (b.id === 109) pushedRedstoneBlock = { x: nx, y: ny, z: nz };
                     if (b.id === 157 || b.id === 158) {
                         const moved = pistonState.get(`${b.x},${b.y},${b.z}`);
-                        if (moved) { pistonState.delete(`${b.x},${b.y},${b.z}`); pistonState.set(`${b.x + dx},${b.y + dy},${b.z + dz}`, moved); }
+                        if (moved) {
+                            pistonState.delete(`${b.x},${b.y},${b.z}`);
+                            pistonState.set(`${nx},${ny},${nz}`, moved);
+                            if (typeof world.deleteBlockDir === 'function') world.deleteBlockDir(b.x, b.y, b.z);
+                            if (typeof world.setBlockDir === 'function') world.setBlockDir(nx, ny, nz, { dx: moved.dx, dy: moved.dy, dz: moved.dz });
+                        }
                     }
                 }
-                world.set(x + dx, y + dy, z + dz, headId);
+                const hx = x + dx, hy = y + dy, hz = z + dz;
+                world.set(hx, hy, hz, headId);
+                recordOnlineBlockEdit(hx, hy, hz, headId);
+                if (typeof world.setBlockDir === 'function') world.setBlockDir(hx, hy, hz, { dx, dy, dz });
                 st.extended = true;
-                // Launch player upward if standing right on an UP-pushing piston!
+                // Push / launch player if standing right in the piston's path!
                 if (dy === 1 && Math.abs(player.x - (x + 0.5)) < 1.0 && Math.abs(player.z - (z + 0.5)) < 1.0 && player.y >= y && player.y <= y + chain.length + 2.5) {
                     player.y += 1.05;
                     player.vy = 10.5;
+                } else if ((dx !== 0 || dz !== 0) && Math.abs(player.x - (hx + 0.5)) < 0.85 && Math.abs(player.z - (hz + 0.5)) < 0.85 && player.y >= hy - 1.5 && player.y <= hy + 1.0) {
+                    const nextPx = player.x + dx * 0.95;
+                    const nextPz = player.z + dz * 0.95;
+                    if (!playerCollides(nextPx, player.y, nextPz)) { player.x = nextPx; player.z = nextPz; }
                 }
-                playCraftSfx('piston');
-                spawnBreakParticles(sticky ? '#4ade80' : '#d6a461', 10);
-                addPopup(sticky ? `🟢 Sticky Piston Extended! (Pushed ${chain.length})` : `🔩 Piston Extended! (Pushed ${chain.length})`, sticky ? '#4ade80' : '#facc15');
+                if (!silent) {
+                    playCraftSfx('piston');
+                    spawnBreakParticles(sticky ? '#4ade80' : '#d6a461', 10);
+                    if (!fromRedstone) {
+                        addPopup(sticky ? `🟢 Sticky Piston Extended ${formatFacingLabel(dx, dy, dz)}! (Pushed ${chain.length})` : `🔩 Piston Extended ${formatFacingLabel(dx, dy, dz)}! (Pushed ${chain.length})`, sticky ? '#4ade80' : '#facc15');
+                    }
+                }
+                if (pushedRedstoneBlock) propagateRedstoneFrom(pushedRedstoneBlock.x, pushedRedstoneBlock.y, pushedRedstoneBlock.z, (opts && opts.depth ? opts.depth : 0) + 1);
                 return true;
             } else {
                 // Retract piston head; Sticky Piston pulls attached block 1 step back!
                 const hx = x + dx, hy = y + dy, hz = z + dz;
                 if (world.get(hx, hy, hz) === 159 || world.get(hx, hy, hz) === 160) {
                     world.set(hx, hy, hz, 0);
+                    recordOnlineBlockEdit(hx, hy, hz, 0);
+                    if (typeof world.deleteBlockDir === 'function') world.deleteBlockDir(hx, hy, hz);
                 }
                 let pulled = false;
+                let pulledRedstoneBlock = null;
                 if (sticky) {
                     const px = x + dx * 2, py = y + dy * 2, pz = z + dz * 2;
                     const pid = world.get(px, py, pz);
                     if (isMovableByPiston(pid)) {
                         world.set(hx, hy, hz, pid);
                         world.set(px, py, pz, 0);
+                        recordOnlineBlockEdit(hx, hy, hz, pid);
+                        recordOnlineBlockEdit(px, py, pz, 0);
+                        if (pid === 109) pulledRedstoneBlock = { x: px, y: py, z: pz, nx: hx, ny: hy, nz: hz };
+                        if (pid === 157 || pid === 158) {
+                            const moved = pistonState.get(`${px},${py},${pz}`);
+                            if (moved) {
+                                pistonState.delete(`${px},${py},${pz}`);
+                                pistonState.set(`${hx},${hy},${hz}`, moved);
+                                if (typeof world.deleteBlockDir === 'function') world.deleteBlockDir(px, py, pz);
+                                if (typeof world.setBlockDir === 'function') world.setBlockDir(hx, hy, hz, { dx: moved.dx, dy: moved.dy, dz: moved.dz });
+                            }
+                        }
                         pulled = true;
                     }
                 }
                 st.extended = false;
-                playCraftSfx('piston');
-                spawnBreakParticles(sticky ? '#4ade80' : '#94a3b8', 8);
-                addPopup(pulled ? '🟢 Sticky Piston Pulled Block Back!' : (sticky ? '🟢 Sticky Piston Retracted!' : '🔩 Piston Retracted!'), sticky ? '#4ade80' : '#cbd5e1');
+                if (!silent) {
+                    playCraftSfx('piston');
+                    spawnBreakParticles(sticky ? '#4ade80' : '#94a3b8', 8);
+                    if (!fromRedstone) {
+                        addPopup(pulled ? '🟢 Sticky Piston Pulled Block Back!' : (sticky ? '🟢 Sticky Piston Retracted!' : '🔩 Piston Retracted!'), sticky ? '#4ade80' : '#cbd5e1');
+                    }
+                }
+                if (pulledRedstoneBlock) {
+                    propagateRedstoneFrom(pulledRedstoneBlock.x, pulledRedstoneBlock.y, pulledRedstoneBlock.z, (opts && opts.depth ? opts.depth : 0) + 1);
+                    propagateRedstoneFrom(pulledRedstoneBlock.nx, pulledRedstoneBlock.ny, pulledRedstoneBlock.nz, (opts && opts.depth ? opts.depth : 0) + 1);
+                }
                 return true;
+            }
+        }
+
+        function togglePistonAt(x, y, z, dirOverride = null) {
+            const bid = world.get(x, y, z);
+            if (bid !== 157 && bid !== 158) return false;
+            const st = ensurePistonEntry(x, y, z, bid === 158);
+            const norm = normalizeFacingDir(dirOverride);
+            if (norm) {
+                st.dx = norm.dx; st.dy = norm.dy; st.dz = norm.dz;
+                if (typeof world.setBlockDir === 'function') world.setBlockDir(x, y, z, norm);
+            }
+            return setPistonExtended(x, y, z, !st.extended);
+        }
+
+        // 🔴⚡ REDSTONE POWER PROPAGATION, LEVERS, PRESSURE PLATES & OAK TRAPDOORS!
+        function isRedstoneDustId(id) { return id === 168 || id === 169; }
+        function isRedstoneSourceId(id) { return id === 171 || id === 173 || id === 109; }
+        function isOpaqueSolidRedstoneCarrier(id) {
+            if (id <= 0) return false;
+            const d = BLOCKS[id];
+            return Boolean(d && !d.transparent && !d.nonSolid);
+        }
+        function isStronglyPoweredCarrier(x, y, z) {
+            if (!isOpaqueSolidRedstoneCarrier(world.get(x, y, z))) return false;
+            // A solid block directly under an active Lever (171) or pressed Pressure Plate (173) carries power!
+            const above = world.get(x, y + 1, z);
+            if (above === 171 || above === 173) return true;
+            return false;
+        }
+        function isBlockPoweredByRedstone(x, y, z) {
+            for (const [ox, oy, oz] of ORTHO_6) {
+                const nx = x + ox, ny = y + oy, nz = z + oz;
+                const nid = world.get(nx, ny, nz);
+                if (nid === 171 || nid === 173 || nid === 109 || nid === 169) return true;
+                if (isStronglyPoweredCarrier(nx, ny, nz)) return true;
+            }
+            return false;
+        }
+        function getRedstonePowerAt(x, y, z) {
+            const id = world.get(x, y, z);
+            if (id === 171 || id === 173 || id === 109) return 15;
+            if (id === 169) return 15;
+            if (id === 168) return 0;
+            return isBlockPoweredByRedstone(x, y, z) ? 15 : 0;
+        }
+
+        function setTrapdoorOpenAt(x, y, z, wantOpen, fromRedstone = false) {
+            const id = world.get(x, y, z);
+            if (id !== 174 && id !== 175) return false;
+            const nextId = wantOpen ? 175 : 174;
+            if (id === nextId) return true;
+            world.set(x, y, z, nextId);
+            recordOnlineBlockEdit(x, y, z, nextId);
+            playCraftSfx(wantOpen ? 'dooropen' : 'doorclose');
+            spawnBreakParticles('#b45309', 6);
+            if (!fromRedstone) {
+                addPopup(wantOpen ? '🪟 Trapdoor opened!' : '🪵 Trapdoor closed!', '#fbbf24');
+            }
+            return true;
+        }
+
+        function toggleTrapdoorAt(x, y, z) {
+            const id = world.get(x, y, z);
+            if (id !== 174 && id !== 175) return false;
+            return setTrapdoorOpenAt(x, y, z, id === 174, false);
+        }
+
+        function toggleLeverAt(x, y, z) {
+            const id = world.get(x, y, z);
+            if (id !== 170 && id !== 171) return false;
+            const nowOn = (id === 170);
+            const nextId = nowOn ? 171 : 170;
+            world.set(x, y, z, nextId);
+            recordOnlineBlockEdit(x, y, z, nextId);
+            playCraftSfx('place');
+            spawnBreakParticles(nowOn ? '#ef4444' : '#94a3b8', 8);
+            addPopup(nowOn ? '🟢 Lever ON — Redstone Powered!' : '🎚️ Lever OFF', nowOn ? '#ef4444' : '#cbd5e1');
+            propagateRedstoneFrom(x, y, z, 0);
+            return true;
+        }
+
+        function propagateRedstoneFrom(ox, oy, oz, depth = 0) {
+            if (depth > 2) return;
+            const dustMap = new Map(); // key -> { x, y, z }
+            const dustQueue = [];
+            const visited = new Set();
+            const addDustSeed = (x, y, z) => {
+                if (y <= 0 || y >= CH - 1) return;
+                const k = `${x},${y},${z}`;
+                if (visited.has(k)) return;
+                visited.add(k);
+                const id = world.get(x, y, z);
+                if (isRedstoneDustId(id)) {
+                    dustMap.set(k, { x, y, z });
+                    dustQueue.push({ x, y, z, hops: 0 });
+                }
+            };
+
+            // Seed local area (direct neighbors + neighbors of solid block beneath a lever/plate)
+            const seedCenters = [[ox, oy, oz]];
+            if (oy > 1) seedCenters.push([ox, oy - 1, oz]);
+            for (const [cx, cy, cz] of seedCenters) {
+                addDustSeed(cx, cy, cz);
+                for (const [dx, dy, dz] of ORTHO_6) addDustSeed(cx + dx, cy + dy, cz + dz);
+                for (const [hx, hz] of HORIZ_4) {
+                    addDustSeed(cx + hx, cy + 1, cz + hz);
+                    addDustSeed(cx + hx, cy - 1, cz + hz);
+                }
+            }
+
+            // Collect connected Redstone Dust network (up to 24 hops, stepping up/down 1-block ledges like Minecraft!)
+            while (dustQueue.length > 0 && dustMap.size < 256) {
+                const cur = dustQueue.shift();
+                if (cur.hops >= 24) continue;
+                for (const [hx, hz] of HORIZ_4) {
+                    const nx = cur.x + hx, nz = cur.z + hz;
+                    const cands = [[nx, cur.y, nz]];
+                    if (!isOpaqueSolidRedstoneCarrier(world.get(cur.x, cur.y + 1, cur.z))) cands.push([nx, cur.y + 1, nz]);
+                    if (!isOpaqueSolidRedstoneCarrier(world.get(nx, cur.y, nz))) cands.push([nx, cur.y - 1, nz]);
+                    for (const [tx, ty, tz] of cands) {
+                        if (ty <= 0 || ty >= CH - 1) continue;
+                        const tk = `${tx},${ty},${tz}`;
+                        if (visited.has(tk)) continue;
+                        visited.add(tk);
+                        if (isRedstoneDustId(world.get(tx, ty, tz))) {
+                            dustMap.set(tk, { x: tx, y: ty, z: tz });
+                            dustQueue.push({ x: tx, y: ty, z: tz, hops: cur.hops + 1 });
+                        }
+                    }
+                }
+            }
+
+            // Compute exact 0..15 Redstone signal strength across the dust cluster!
+            const powerMap = new Map(); // key -> 1..15
+            const pQueue = [];
+            for (const [k, cell] of dustMap.entries()) {
+                let directSrc = false;
+                for (const [dx, dy, dz] of ORTHO_6) {
+                    const nx = cell.x + dx, ny = cell.y + dy, nz = cell.z + dz;
+                    const nid = world.get(nx, ny, nz);
+                    if (isRedstoneSourceId(nid) || isStronglyPoweredCarrier(nx, ny, nz)) {
+                        directSrc = true;
+                        break;
+                    }
+                }
+                if (directSrc) {
+                    powerMap.set(k, 15);
+                    pQueue.push({ x: cell.x, y: cell.y, z: cell.z, p: 15 });
+                }
+            }
+            while (pQueue.length > 0) {
+                const cur = pQueue.shift();
+                if (cur.p <= 1) continue;
+                const np = cur.p - 1;
+                for (const [hx, hz] of HORIZ_4) {
+                    const nx = cur.x + hx, nz = cur.z + hz;
+                    const cands = [[nx, cur.y, nz]];
+                    if (!isOpaqueSolidRedstoneCarrier(world.get(cur.x, cur.y + 1, cur.z))) cands.push([nx, cur.y + 1, nz]);
+                    if (!isOpaqueSolidRedstoneCarrier(world.get(nx, cur.y, nz))) cands.push([nx, cur.y - 1, nz]);
+                    for (const [tx, ty, tz] of cands) {
+                        const tk = `${tx},${ty},${tz}`;
+                        if (!dustMap.has(tk)) continue;
+                        if ((powerMap.get(tk) || 0) < np) {
+                            powerMap.set(tk, np);
+                            pQueue.push({ x: tx, y: ty, z: tz, p: np });
+                        }
+                    }
+                }
+            }
+
+            // Flip every Redstone Dust cell between Unpowered (168) and Powered Glowing (169)!
+            for (const [k, cell] of dustMap.entries()) {
+                const wantId = (powerMap.get(k) || 0) > 0 ? 169 : 168;
+                if (world.get(cell.x, cell.y, cell.z) !== wantId) {
+                    world.set(cell.x, cell.y, cell.z, wantId);
+                    recordOnlineBlockEdit(cell.x, cell.y, cell.z, wantId);
+                }
+            }
+
+            // Gather all nearby Redstone Devices (Pistons, Doors, Trapdoors, TNT) touched by the circuit!
+            const deviceSet = new Map();
+            const collectDevicesAround = (cx, cy, cz) => {
+                const pts = [[cx, cy, cz]];
+                for (const [dx, dy, dz] of ORTHO_6) pts.push([cx + dx, cy + dy, cz + dz]);
+                for (const [px, py, pz] of pts) {
+                    if (py <= 0 || py >= CH - 1) continue;
+                    const id = world.get(px, py, pz);
+                    if (id === 157 || id === 158 || id === 166 || id === 167 || id === 174 || id === 175 || id === 22) {
+                        deviceSet.set(`${px},${py},${pz}`, { x: px, y: py, z: pz, id });
+                    }
+                }
+            };
+            collectDevicesAround(ox, oy, oz);
+            if (oy > 1) collectDevicesAround(ox, oy - 1, oz);
+            for (const cell of dustMap.values()) collectDevicesAround(cell.x, cell.y, cell.z);
+
+            const seenDoors = new Set();
+            for (const dev of deviceSet.values()) {
+                const curId = world.get(dev.x, dev.y, dev.z);
+                if (curId === 157 || curId === 158) {
+                    const pwr = isBlockPoweredByRedstone(dev.x, dev.y, dev.z);
+                    const st = ensurePistonEntry(dev.x, dev.y, dev.z, curId === 158);
+                    if (pwr && !st.redstonePowered) {
+                        st.redstonePowered = true;
+                        if (!st.extended) setPistonExtended(dev.x, dev.y, dev.z, true, { fromRedstone: true, depth });
+                    } else if (!pwr && st.redstonePowered) {
+                        st.redstonePowered = false;
+                        if (st.extended) setPistonExtended(dev.x, dev.y, dev.z, false, { fromRedstone: true, depth });
+                    }
+                } else if (curId === 174 || curId === 175) {
+                    const tk = `${dev.x},${dev.y},${dev.z}`;
+                    const pwr = isBlockPoweredByRedstone(dev.x, dev.y, dev.z);
+                    const prev = Boolean(redstoneTrapdoorState.get(tk));
+                    if (pwr !== prev) {
+                        redstoneTrapdoorState.set(tk, pwr);
+                        setTrapdoorOpenAt(dev.x, dev.y, dev.z, pwr, true);
+                    }
+                } else if (curId === 166 || curId === 167) {
+                    const pairYs = getDoorPairYs(dev.x, dev.y, dev.z);
+                    const baseY = pairYs[0];
+                    const dk = `${dev.x},${baseY},${dev.z}`;
+                    if (seenDoors.has(dk)) continue;
+                    seenDoors.add(dk);
+                    const pwr = pairYs.some(py => isBlockPoweredByRedstone(dev.x, py, dev.z));
+                    const prev = Boolean(redstoneDoorState.get(dk));
+                    if (pwr !== prev) {
+                        redstoneDoorState.set(dk, pwr);
+                        setDoorOpenAt(dev.x, baseY, dev.z, pwr, true);
+                    }
+                } else if (curId === 22) {
+                    if (isBlockPoweredByRedstone(dev.x, dev.y, dev.z)) {
+                        igniteTNT(dev.x, dev.y, dev.z, 2.6, true);
+                    }
+                }
+            }
+        }
+
+        function updatePressurePlates(dt) {
+            if (pressurePlates.size === 0) return;
+            plateScanT += dt;
+            if (plateScanT < 0.05) return;
+            const stepDt = plateScanT;
+            plateScanT = 0;
+            for (const key of Array.from(pressurePlates)) {
+                const parts = key.split(',');
+                const px = Number(parts[0]), py = Number(parts[1]), pz = Number(parts[2]);
+                const curId = world.get(px, py, pz);
+                if (curId !== 172 && curId !== 173) {
+                    pressurePlates.delete(key);
+                    plateReleaseTimers.delete(key);
+                    continue;
+                }
+                let pressedNow = (Math.abs(player.x - (px + 0.5)) < 0.68 && Math.abs(player.z - (pz + 0.5)) < 0.68 && player.y >= py - 0.18 && player.y <= py + 0.48);
+                if (!pressedNow) {
+                    for (let i = 0; i < mobs.length; i++) {
+                        const m = mobs[i];
+                        if (!m || m.hp <= 0) continue;
+                        if (Math.abs(m.x - (px + 0.5)) < 0.72 && Math.abs(m.z - (pz + 0.5)) < 0.72 && m.y >= py - 0.25 && m.y <= py + 0.55) {
+                            pressedNow = true;
+                            break;
+                        }
+                    }
+                }
+                if (pressedNow) {
+                    plateReleaseTimers.set(key, 0.35);
+                    if (curId === 172) {
+                        world.set(px, py, pz, 173);
+                        recordOnlineBlockEdit(px, py, pz, 173);
+                        playCraftSfx('place');
+                        propagateRedstoneFrom(px, py, pz, 0);
+                    }
+                } else if (curId === 173) {
+                    const rem = (plateReleaseTimers.get(key) || 0) - stepDt;
+                    if (rem > 0) {
+                        plateReleaseTimers.set(key, rem);
+                    } else {
+                        plateReleaseTimers.delete(key);
+                        world.set(px, py, pz, 172);
+                        recordOnlineBlockEdit(px, py, pz, 172);
+                        playCraftSfx('place');
+                        propagateRedstoneFrom(px, py, pz, 0);
+                    }
+                }
+            }
+        }
+
+        // 🔥 FLINT & STEEL GROUND FIRE + WOOD-ONLY BURNING ENGINE (burns wood & wood-made blocks completely away; leaves stone/dirt/grass/non-wood untouched!)
+        function isBurnableWoodAt(x, y, z) {
+            const id = world.get(x, y, z);
+            if (!WOOD_BURNABLE_BLOCKS.has(id)) return false;
+            if (id === 29 && isRainbowChestAt(x, y, z)) return false; // Never destroy the unique buried Rainbow Sword chest!
+            return true;
+        }
+
+        function igniteGroundFireAt(x, y, z, opts = null) {
+            const fx = Math.floor(x), fy = Math.floor(y), fz = Math.floor(z);
+            if (fy <= 0 || fy >= CH - 1) return false;
+            if (world.get(fx, fy, fz) !== 0) return false;
+            for (const [ox, oy, oz] of ORTHO_6) {
+                if (world.get(fx + ox, fy + oy, fz + oz) === 8) return false; // Water blocks fire!
+            }
+            const silent = Boolean(opts && opts.silent);
+            if (activeFires.size >= MAX_ACTIVE_FIRES) {
+                const oldestKey = activeFires.keys().next().value;
+                if (oldestKey) {
+                    const old = activeFires.get(oldestKey);
+                    activeFires.delete(oldestKey);
+                    if (old && world.get(old.x, old.y, old.z) === 176) {
+                        world.set(old.x, old.y, old.z, 0);
+                        recordOnlineBlockEdit(old.x, old.y, old.z, 0);
+                    }
+                }
+            }
+            world.set(fx, fy, fz, 176);
+            recordOnlineBlockEdit(fx, fy, fz, 176);
+            const underId = world.get(fx, fy - 1, fz);
+            const nearWood = ORTHO_6.some(([ox, oy, oz]) => isBurnableWoodAt(fx + ox, fy + oy, fz + oz));
+            const maxLife = (underId === 15 || underId === 16) ? 25.0 : 10.0;
+            activeFires.set(`${fx},${fy},${fz}`, { x: fx, y: fy, z: fz, age: 0, maxLife, spreadCd: 0.75 });
+            if (!silent) {
+                playCraftSfx('place');
+                spawnBreakParticles('#f97316', 12);
+                spawnBreakParticles('#fde047', 8);
+                addPopup(nearWood ? '🔥 WOOD CAUGHT FIRE!' : '🔥 LIT FIRE ON THE GROUND!', '#fb923c');
+                announceStatus(nearWood
+                    ? '🔥 Wood caught fire! Wooden blocks will burn up and disappear — non-wood ground stays safe!'
+                    : '🔥 Fire lit on the ground with Flint & Steel!');
+            }
+            return true;
+        }
+
+        function updateFires(dt) {
+            if (playerFireDmgCd > 0) playerFireDmgCd = Math.max(0, playerFireDmgCd - dt);
+            if (activeFires.size === 0) return;
+            fireTickT += dt;
+            if (fireTickT < 0.25) return;
+            const stepDt = fireTickT;
+            fireTickT = 0;
+
+            const toIgnite = [];
+            const burnedWoodKeys = new Set();
+
+            for (const [fk, f] of Array.from(activeFires.entries())) {
+                if (world.get(f.x, f.y, f.z) !== 176) {
+                    activeFires.delete(fk);
+                    continue;
+                }
+                // Water immediately puts fire out!
+                let touchingWater = false;
+                for (const [ox, oy, oz] of ORTHO_6) {
+                    if (world.get(f.x + ox, f.y + oy, f.z + oz) === 8) { touchingWater = true; break; }
+                }
+                if (touchingWater) {
+                    activeFires.delete(fk);
+                    world.set(f.x, f.y, f.z, 0);
+                    recordOnlineBlockEdit(f.x, f.y, f.z, 0);
+                    continue;
+                }
+
+                // Check all 6 adjacent blocks for WOOD / MADE-OF-WOOD blocks!
+                const adjWood = [];
+                for (const [ox, oy, oz] of ORTHO_6) {
+                    const wx = f.x + ox, wy = f.y + oy, wz = f.z + oz;
+                    if (isBurnableWoodAt(wx, wy, wz)) adjWood.push([wx, wy, wz]);
+                }
+
+                // Burn ONLY adjacent wood blocks — after ~2.0s of fire, the wood block burns up & disappears completely!
+                for (const [wx, wy, wz] of adjWood) {
+                    const wk = `${wx},${wy},${wz}`;
+                    if (burnedWoodKeys.has(wk)) continue;
+                    const nextProg = (woodBurnProgress.get(wk) || 0) + stepDt;
+                    if (nextProg >= 2.0) {
+                        burnedWoodKeys.add(wk);
+                        woodBurnProgress.delete(wk);
+                        const wid = world.get(wx, wy, wz);
+                        const doorYs = isDoorBlockId(wid) ? getDoorPairYs(wx, wy, wz) : null;
+                        world.set(wx, wy, wz, 0);
+                        recordOnlineBlockEdit(wx, wy, wz, 0);
+                        if (doorYs) {
+                            for (const dy of doorYs) {
+                                if (dy !== wy && isDoorBlockId(world.get(wx, dy, wz))) {
+                                    world.set(wx, dy, wz, 0);
+                                    recordOnlineBlockEdit(wx, dy, wz, 0);
+                                }
+                            }
+                        }
+                        if (wid === 172 || wid === 173) {
+                            pressurePlates.delete(wk);
+                            plateReleaseTimers.delete(wk);
+                            propagateRedstoneFrom(wx, wy, wz, 0);
+                        } else if (wid === 174 || wid === 175) {
+                            redstoneTrapdoorState.delete(wk);
+                        } else if (wid === 166 || wid === 167) {
+                            redstoneDoorState.delete(`${wx},${doorYs ? doorYs[0] : wy},${wz}`);
+                        }
+                        spawnBreakParticles('#fb923c', 8);
+                        // If more wood touches the burned spot, leave a flame there so wooden walls/trees finish burning cleanly!
+                        const stillMoreWood = ORTHO_6.some(([ox, oy, oz]) => isBurnableWoodAt(wx + ox, wy + oy, wz + oz));
+                        if (stillMoreWood && activeFires.size + toIgnite.length < MAX_ACTIVE_FIRES) {
+                            toIgnite.push([wx, wy, wz]);
+                        }
+                    } else {
+                        woodBurnProgress.set(wk, nextProg);
+                    }
+                }
+
+                // Spread flame onto air touching adjacent wood blocks!
+                if (adjWood.length > 0) {
+                    f.spreadCd -= stepDt;
+                    if (f.spreadCd <= 0 && activeFires.size + toIgnite.length < MAX_ACTIVE_FIRES) {
+                        f.spreadCd = 0.85;
+                        for (const [wx, wy, wz] of adjWood) {
+                            for (const [ox, oy, oz] of [[0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) {
+                                const sx = wx + ox, sy = wy + oy, sz = wz + oz;
+                                if (sy > 0 && sy < CH - 1 && world.get(sx, sy, sz) === 0 && !activeFires.has(`${sx},${sy},${sz}`)) {
+                                    toIgnite.push([sx, sy, sz]);
+                                    break;
+                                }
+                            }
+                            if (activeFires.size + toIgnite.length >= MAX_ACTIVE_FIRES) break;
+                        }
+                    }
+                }
+
+                // Mild fire damage if Survival player stands directly inside flame
+                if (mode === 'survival' && !godMode && playerFireDmgCd <= 0 &&
+                    Math.abs(player.x - (f.x + 0.5)) < 0.65 && Math.abs(player.z - (f.z + 0.5)) < 0.65 &&
+                    player.y >= f.y - 0.25 && player.y <= f.y + 0.85) {
+                    playerFireDmgCd = 1.1;
+                    damagePlayer(0.5, '🔥 Touched Fire!');
+                }
+
+                // Extinguish fire naturally once its wood fuel is gone (or maxLife expires on non-wood ground)
+                const underNow = world.get(f.x, f.y - 1, f.z);
+                const anyWoodNow = ORTHO_6.some(([ox, oy, oz]) => isBurnableWoodAt(f.x + ox, f.y + oy, f.z + oz));
+                f.age += stepDt;
+                if ((!anyWoodNow && underNow === 0) || (!anyWoodNow && f.age >= f.maxLife)) {
+                    activeFires.delete(fk);
+                    if (world.get(f.x, f.y, f.z) === 176) {
+                        world.set(f.x, f.y, f.z, 0);
+                        recordOnlineBlockEdit(f.x, f.y, f.z, 0);
+                    }
+                }
+            }
+
+            for (const [ix, iy, iz] of toIgnite) {
+                if (activeFires.size >= MAX_ACTIVE_FIRES) break;
+                igniteGroundFireAt(ix, iy, iz, { silent: true });
             }
         }
 
@@ -8155,18 +9978,34 @@
 
         function syncHotbarDOM() {
             const list = activeHotbarList();
+            const curHeldK = list[selectedSlot] || null;
+            if (active && (selectedSlot !== lastToastSlot || curHeldK !== lastToastKey)) {
+                lastToastSlot = selectedSlot;
+                lastToastKey = curHeldK;
+                if (curHeldK && ITEMS[curHeldK]) {
+                    heldToastText = ITEMS[curHeldK].name;
+                    heldToastTimer = 2.2;
+                } else {
+                    heldToastText = '';
+                    heldToastTimer = 0;
+                }
+            }
             document.querySelectorAll('.cc-hotbar-slot').forEach((btn, idx) => {
                 const k = list[idx];
                 const it = k ? ITEMS[k] : null;
                 btn.setAttribute('aria-pressed', idx === selectedSlot ? 'true' : 'false');
+                if (btn.classList) btn.classList.toggle('is-empty', !it);
                 if (it) {
                     const cnt = mode === 'creative' ? '∞' : (inv[k] || 0);
-                    const badge = it.toolType ? '' : ` ×${cnt}`;
-                    btn.textContent = `${idx + 1} ${it.icon} ${it.name.split(' ')[0]}${badge}`;
-                    btn.title = `${idx + 1}: ${it.name}${mode === 'survival' && !it.toolType ? ' (' + cnt + ')' : ''}`;
+                    const showCnt = !it.toolType && !it.armor;
+                    const ariaTxt = `${idx + 1}: ${it.name}${mode === 'survival' && showCnt ? ' (' + cnt + ')' : ''}`;
+                    btn.innerHTML = `<span class="cc-hb-num">${idx + 1}</span>${itemIconImgHtml(k, 'cc-hb-pic', it.name, atlasCanvas)}${showCnt ? `<span class="cc-hb-cnt">${cnt}</span>` : ''}`;
+                    btn.title = ariaTxt;
+                    btn.setAttribute('aria-label', ariaTxt);
                 } else {
-                    btn.textContent = `${idx + 1} · Empty`;
+                    btn.innerHTML = `<span class="cc-hb-num">${idx + 1}</span><span class="cc-hb-empty">·</span>`;
                     btn.title = `Slot ${idx + 1} (Empty — Mine blocks to collect!)`;
+                    btn.setAttribute('aria-label', `Slot ${idx + 1}: Empty`);
                 }
             });
             const bagUsed = countBagItems(activeBagList());
@@ -8276,7 +10115,7 @@
                 ? `⚡ GOD MODE • 🤖 MECH`
                 : (mode === 'creative'
                     ? (flyMode ? `FLY 🕊️ • Lv${xpLevel}` : `CREATIVE • Lv${xpLevel}`)
-                    : `❤️ ${hearts}/${MAX_HEARTS} • 🛡️${armor} • Lv${xpLevel}`));
+                    : `❤️ ${hearts}/${MAX_HEARTS} • 🍗${Number(hunger.toFixed(1))} • 🛡️${armor} • Lv${xpLevel}`));
             H_API.saveBestScore(BEST_KEY, totalScore, 'cubecraft-best');
 
             const setP = (id, val) => { const el = document.getElementById(id); if (el) el.setAttribute('aria-pressed', val ? 'true' : 'false'); };
@@ -8413,9 +10252,15 @@
                 weatherBtn.textContent = weather === 'rain' ? '🌧️ Rain' : '☀️ Clear';
             }
             const craftToolBtn = document.getElementById('btn-cc-toolbar-craft');
-            if (craftToolBtn) craftToolBtn.textContent = mode === 'creative' ? '🔍 Blocks (E)' : '⚒️ Craft (E)';
+            if (craftToolBtn) {
+                craftToolBtn.hidden = (mode !== 'creative');
+                craftToolBtn.textContent = '🔍 Blocks (E)';
+            }
             const craftActBtn = document.getElementById('btn-cc-craft');
-            if (craftActBtn) craftActBtn.textContent = mode === 'creative' ? '🔍 SEARCH BLOCKS (E)' : '⚒️ CRAFT (E)';
+            if (craftActBtn) {
+                craftActBtn.hidden = (mode !== 'creative');
+                craftActBtn.textContent = '🔍 SEARCH BLOCKS (E)';
+            }
             const ovJumpBtn = document.getElementById('btn-cc-overlay-jump');
             if (ovJumpBtn) {
                 const flyingNow = ridingMech ? Boolean(activeTm && activeTm.flying) : ((mode === 'creative' || godMode || opMode) && flyMode);
@@ -8457,8 +10302,49 @@
         // ---------------------------------------------------------------------
         // 6. CRAFTING & CREATIVE BLOCK SEARCH DIALOG (<dialog closedby="any">)
         // ---------------------------------------------------------------------
+        let usingCraftingTable = false;
+        let activeCraftingTablePos = null;
+
+        function ensureSpawnCraftingTable() {
+            const candidates = [[3, -2], [2, -2], [3, -1], [2, 2], [3, 2], [-2, -2]];
+            for (const [cx, cz] of candidates) {
+                const gy = world.groundHeight(cx + 0.5, cz + 0.5);
+                if (gy < 1 || gy >= CH - 2) continue;
+                const below = world.get(cx, gy - 1, cz);
+                const at = world.get(cx, gy, cz);
+                if (at === 17) return { x: cx, y: gy, z: cz };
+                if (at === 0 && below > 0 && below !== 8 && below !== 5) {
+                    world.set(cx, gy, cz, 17);
+                    return { x: cx, y: gy, z: cz };
+                }
+            }
+            // Guaranteed fallback right near spawn (3, -2) even on a steep tree/water spawn!
+            const fy = Math.max(2, Math.min(CH - 3, world.groundHeight(3.5, -1.5)));
+            if (world.get(3, fy - 1, -2) === 0 || world.get(3, fy - 1, -2) === 8) world.set(3, fy - 1, -2, 6);
+            world.set(3, fy, -2, 17);
+            return { x: 3, y: fy, z: -2 };
+        }
+
+        function isUsingValidCraftingTable() {
+            if (!usingCraftingTable || !activeCraftingTablePos) return false;
+            const { x, y, z } = activeCraftingTablePos;
+            if (world.get(x, y, z) !== 17) {
+                usingCraftingTable = false;
+                activeCraftingTablePos = null;
+                return false;
+            }
+            const dist = Math.hypot((x + 0.5) - player.x, (y + 0.5) - (player.y + 1.0), (z + 0.5) - player.z);
+            if (dist > 8.5) {
+                usingCraftingTable = false;
+                activeCraftingTablePos = null;
+                return false;
+            }
+            return true;
+        }
+
         function canCraftRecipe(r) {
             if (mode === 'creative') return true;
+            if (!isUsingValidCraftingTable()) return false;
             for (const [k, need] of Object.entries(r.cost)) {
                 if ((inv[k] || 0) < need) return false;
             }
@@ -8467,7 +10353,15 @@
 
         function craftRecipe(recipeId) {
             const r = RECIPES.find(x => x.id === recipeId);
-            if (!r || !canCraftRecipe(r)) return false;
+            if (!r) return false;
+            if (mode === 'survival' && !isUsingValidCraftingTable()) {
+                playCraftSfx('hit');
+                const msg = '🧰 In Survival Mode, the ONLY way to craft is to tap or right-click a placed 🧰 Crafting Table block!';
+                addPopup('🧰 USE A CRAFTING TABLE TO CRAFT!', '#fbbf24');
+                announceStatus(msg);
+                return false;
+            }
+            if (!canCraftRecipe(r)) return false;
             if (mode === 'survival') {
                 for (const [k, need] of Object.entries(r.cost)) consumeItem(k, need);
             }
@@ -8575,7 +10469,7 @@
                 return `
                     <div class="cc-cat-card-wrap">
                         <button type="button" class="cc-cat-card${isHeld ? ' active' : ''}" data-cat-equip="${k}">
-                            <span class="cc-cat-icon" style="background:${it.color || '#334155'}">${it.icon}</span>
+                            <span class="cc-cat-icon">${itemIconImgHtml(k, 'cc-cat-pic', it.name, atlasCanvas)}</span>
                             <span class="cc-cat-meta">
                                 <span class="cc-cat-name">${it.name}</span>
                                 <span class="cc-cat-kind">${kind} • ∞${inBag ? ' • 🎒' : ''}</span>
@@ -8653,11 +10547,14 @@
             const armorSummary = dlg.querySelector('#cc-armor-summary');
             const invBox = dlg.querySelector('#cc-craft-inv');
             const recBox = dlg.querySelector('#cc-craft-recipes');
+            const recLockedEl = dlg.querySelector('#cc-craft-table-locked');
+            const atTable = isUsingValidCraftingTable();
+            const canCraftHere = (mode === 'creative') || atTable;
 
             if (titleEl) {
                 titleEl.textContent = mode === 'creative'
                     ? '🎒 Inventory, Wearable Armor & Creative Catalog'
-                    : '🎒 Inventory, Wearable Armor & Crafting Table';
+                    : (atTable ? '🧰 Crafting Table (3×3), Inventory & Armor' : '🎒 Inventory & Wearable Armor');
             }
             if (creativeSec) creativeSec.hidden = (mode !== 'creative');
             if (survivalInvSec) survivalInvSec.hidden = false;
@@ -8672,7 +10569,7 @@
                     const k = equippedArmor[s.id];
                     const it = k ? ITEMS[k] : null;
                     if (it) {
-                        return `<button type="button" class="cc-armor-slot equipped" data-unequip-armor="${s.id}" title="Click to unequip ${it.name}"><span class="cc-armor-ico" style="background:${it.color || '#334155'}">${it.icon}</span><span class="cc-armor-txt"><strong>${s.label}</strong><small>${it.name} (+${it.armor} 🛡️)</small></span></button>`;
+                        return `<button type="button" class="cc-armor-slot equipped" data-unequip-armor="${s.id}" title="Click to unequip ${it.name}"><span class="cc-armor-ico">${itemIconImgHtml(k, 'cc-armor-pic', it.name, atlasCanvas)}</span><span class="cc-armor-txt"><strong>${s.label}</strong><small>${it.name} (+${it.armor} 🛡️)</small></span></button>`;
                     }
                     return `<div class="cc-armor-slot empty"><span class="cc-armor-ico">${s.icon}</span><span class="cc-armor-txt"><strong>${s.label}</strong><small>Empty — Craft or Wear Armor</small></span></div>`;
                 }).join('');
@@ -8682,7 +10579,7 @@
                     ? `<div class="cc-armor-quick">${wearableKeys.map(k => {
                         const it = ITEMS[k];
                         const worn = equippedArmor[it.armorSlot || 'chestplate'] === k;
-                        return `<button type="button" class="cc-inv-pill${worn ? ' active' : ''}" data-wear-armor="${k}">${it.icon} ${worn ? 'Wearing ' : 'Wear '}${it.name} (+${it.armor}🛡️)</button>`;
+                        return `<button type="button" class="cc-inv-pill${worn ? ' active' : ''}" data-wear-armor="${k}">${itemIconImgHtml(k, 'cc-pill-pic', it.name, atlasCanvas)} ${worn ? 'Wearing ' : 'Wear '}${it.name} (+${it.armor}🛡️)</button>`;
                     }).join('')}</div>`
                     : '';
                 armorBox.innerHTML = `<div class="cc-armor-grid">${slotsHtml}</div>${quickWearHtml}`;
@@ -8711,7 +10608,7 @@
                     eggBox.innerHTML = eggKeys.map(k => {
                         const it = ITEMS[k];
                         const isH = heldNow === k;
-                        return `<button type="button" class="cc-inv-pill${isH ? ' active' : ''}" data-egg-equip="${k}" style="border-color:${it.color || '#38bdf8'}">${it.icon} ${it.name}</button>`;
+                        return `<button type="button" class="cc-inv-pill${isH ? ' active' : ''}" data-egg-equip="${k}" style="border-color:${it.color || '#38bdf8'}">${itemIconImgHtml(k, 'cc-pill-pic', it.name, atlasCanvas)} ${it.name}</button>`;
                     }).join('');
                     eggBox.querySelectorAll('[data-egg-equip]').forEach(btn => {
                         btn.addEventListener('click', () => {
@@ -8778,7 +10675,7 @@
                     return `<button type="button" class="${cls}" data-inv-zone="${zone}" data-inv-idx="${idx}" draggable="${it ? 'true' : 'false'}" title="${titleText}" aria-label="${titleText}" aria-pressed="${isPicked ? 'true' : 'false'}">`
                         + (zone === 'hotbar' ? `<span class="cc-slot-num">${idx + 1}</span>` : '')
                         + (it
-                            ? `<span class="cc-slot-ico" style="background:${it.color || 'rgba(51,65,85,0.7)'}">${it.icon}</span><span class="cc-slot-name">${shortName}</span>${showCnt ? `<span class="cc-slot-cnt">${mode === 'creative' ? '∞' : cnt}</span>` : ''}`
+                            ? `<span class="cc-slot-ico">${itemIconImgHtml(itemKey, 'cc-slot-pic', it.name, atlasCanvas)}</span><span class="cc-slot-name">${shortName}</span>${showCnt ? `<span class="cc-slot-cnt">${mode === 'creative' ? '∞' : cnt}</span>` : ''}`
                             : `<span class="cc-slot-empty-dot">·</span>`)
                         + `</button>`;
                 };
@@ -8887,40 +10784,103 @@
                 const tidyEl = invBox.querySelector('[data-inv-tidy]');
                 if (tidyEl) tidyEl.addEventListener('click', () => tidyInventoryBag());
             }
+            if (recLockedEl) {
+                recLockedEl.hidden = canCraftHere;
+                if (!canCraftHere) {
+                    const ownedTables = inv.b_17 || 0;
+                    recLockedEl.innerHTML = ownedTables > 0
+                        ? `🧰 <strong>Crafting Table Required!</strong> You have <strong>${ownedTables} 🧰 Crafting Table</strong> in your inventory — place it on the ground and tap or right-click it to craft!`
+                        : `🧰 <strong>Crafting Table Required!</strong> In Survival Mode, the ONLY way to craft is to tap or right-click a placed <strong>🧰 Crafting Table</strong> block! (Find one right by Spawn or inside Villages — mine it with your hand to carry it anywhere!)`;
+                }
+            }
             if (recBox) {
-                recBox.innerHTML = RECIPES.map(r => {
-                    const ok = canCraftRecipe(r);
-                    const outIt = ITEMS[r.out];
-                    const costHtml = Object.entries(r.cost).map(([ck, need]) => {
-                        const have = mode === 'creative' ? need : (inv[ck] || 0);
-                        const cls = have >= need ? 'ok' : 'low';
-                        return `<span class="cc-cost ${cls}">${ITEMS[ck].icon} ${ITEMS[ck].name} ${have}/${need}</span>`;
-                    }).join(' ');
-                    const gridHtml = r.grid.map(cell => `<span class="cc-gcell">${cell}</span>`).join('');
-                    return `
-                        <div class="cc-rec-card ${ok ? 'can' : ''}">
-                            <div class="cc-g3">${gridHtml}</div>
-                            <div class="cc-rec-info">
-                                <div class="cc-rec-name">${outIt.icon} ${outIt.name}${r.qty > 1 ? ' ×' + r.qty : ''}</div>
-                                <div class="cc-rec-tip">${r.tip}</div>
-                                <div class="cc-rec-costs">${costHtml}</div>
+                recBox.hidden = !canCraftHere;
+                if (!canCraftHere) {
+                    recBox.innerHTML = '';
+                } else {
+                    recBox.innerHTML = RECIPES.map(r => {
+                        const ok = canCraftRecipe(r);
+                        const outIt = ITEMS[r.out];
+                        const costHtml = Object.entries(r.cost).map(([ck, need]) => {
+                            const have = mode === 'creative' ? need : (inv[ck] || 0);
+                            const cls = have >= need ? 'ok' : 'low';
+                            return `<span class="cc-cost ${cls}">${itemIconImgHtml(ck, 'cc-cost-pic', ITEMS[ck].name, atlasCanvas)} ${ITEMS[ck].name} ${have}/${need}</span>`;
+                        }).join(' ');
+                        const gridHtml = r.grid.map(cell => {
+                            const gKey = resolveRecipeGridKey(r, cell);
+                            if (gKey && ITEMS[gKey]) {
+                                return `<span class="cc-gcell" title="${ITEMS[gKey].name}">${itemIconImgHtml(gKey, 'cc-gcell-pic', ITEMS[gKey].name, atlasCanvas)}</span>`;
+                            }
+                            return `<span class="cc-gcell">${cell}</span>`;
+                        }).join('');
+                        return `
+                            <div class="cc-rec-card ${ok ? 'can' : ''}">
+                                <div class="cc-g3">${gridHtml}</div>
+                                <div class="cc-rec-info">
+                                    <div class="cc-rec-name">${itemIconImgHtml(r.out, 'cc-rec-out-pic', outIt.name, atlasCanvas)}<span>${outIt.name}${r.qty > 1 ? ' ×' + r.qty : ''}</span></div>
+                                    <div class="cc-rec-tip">${r.tip}</div>
+                                    <div class="cc-rec-costs">${costHtml}</div>
+                                </div>
+                                <button type="button" class="cc-craft-btn" data-craft="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>⚒️ Craft</button>
                             </div>
-                            <button type="button" class="cc-craft-btn" data-craft="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>⚒️ Craft</button>
-                        </div>
-                    `;
-                }).join('');
-                recBox.querySelectorAll('[data-craft]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        if (btn.getAttribute('aria-disabled') === 'true') return;
-                        craftRecipe(btn.getAttribute('data-craft'));
+                        `;
+                    }).join('');
+                    recBox.querySelectorAll('[data-craft]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            if (btn.getAttribute('aria-disabled') === 'true') return;
+                            craftRecipe(btn.getAttribute('data-craft'));
+                        });
                     });
-                });
+                }
             }
         }
 
-        function openCraftDialog(focusTarget = 'inventory') {
+        function openCraftDialog(focusTarget = 'inventory', tablePos = null) {
+            if (mode === 'survival') {
+                if (focusTarget === 'table') {
+                    const tp = tablePos && typeof tablePos.x === 'number'
+                        ? { x: Math.floor(tablePos.x), y: Math.floor(tablePos.y), z: Math.floor(tablePos.z) }
+                        : null;
+                    if (!tp || world.get(tp.x, tp.y, tp.z) !== 17) {
+                        usingCraftingTable = false;
+                        activeCraftingTablePos = null;
+                        playCraftSfx('hit');
+                        addPopup('🧰 TAP A PLACED CRAFTING TABLE TO CRAFT!', '#fbbf24');
+                        return false;
+                    }
+                    const dist = Math.hypot((tp.x + 0.5) - player.x, (tp.y + 0.5) - (player.y + 1.0), (tp.z + 0.5) - player.z);
+                    if (dist > 8.5) {
+                        usingCraftingTable = false;
+                        activeCraftingTablePos = null;
+                        playCraftSfx('hit');
+                        addPopup('🧰 WALK CLOSER TO THE CRAFTING TABLE!', '#fbbf24');
+                        return false;
+                    }
+                    usingCraftingTable = true;
+                    activeCraftingTablePos = tp;
+                } else if (focusTarget === 'craft') {
+                    if (targetHit && targetHit.hit && targetHit.hit.id === 17) {
+                        usingCraftingTable = true;
+                        activeCraftingTablePos = { x: targetHit.hit.x, y: targetHit.hit.y, z: targetHit.hit.z };
+                    } else {
+                        usingCraftingTable = false;
+                        activeCraftingTablePos = null;
+                        playCraftSfx('hit');
+                        const msg = '🧰 In Survival Mode, the ONLY way to craft is to tap or right-click a placed 🧰 Crafting Table block!';
+                        addPopup('🧰 USE A CRAFTING TABLE TO CRAFT!', '#fbbf24');
+                        announceStatus(msg);
+                        return false;
+                    }
+                } else {
+                    usingCraftingTable = false;
+                    activeCraftingTablePos = null;
+                }
+            } else {
+                usingCraftingTable = false;
+                activeCraftingTablePos = null;
+            }
             const dlg = document.getElementById('cubecraft-craft-dialog');
-            if (!dlg) return;
+            if (!dlg) return true;
             if (document.pointerLockElement === glCanvas && document.exitPointerLock) {
                 document.exitPointerLock();
             }
@@ -8934,15 +10894,26 @@
             if (mode === 'creative' && focusTarget === 'craft') {
                 const inp = dlg.querySelector('#cc-creative-search');
                 if (inp) { inp.focus(); inp.select(); }
+            } else if (focusTarget === 'table') {
+                const recSec = dlg.querySelector('#cc-craft-recipes-section');
+                if (recSec && typeof recSec.scrollIntoView === 'function') {
+                    try { recSec.scrollIntoView({ block: 'start' }); } catch (_) {}
+                }
             } else if (body) {
                 body.scrollTop = 0;
             }
+            return true;
         }
 
         // Dialog light-dismiss Safari fallback + IME-safe Creative Search Enter handling
         const craftDlgEl = document.getElementById('cubecraft-craft-dialog');
         if (craftDlgEl) {
-            craftDlgEl.addEventListener('close', () => { craftDlgEl.returnValue = ''; invSelectedSlot = null; });
+            craftDlgEl.addEventListener('close', () => {
+                craftDlgEl.returnValue = '';
+                invSelectedSlot = null;
+                usingCraftingTable = false;
+                activeCraftingTablePos = null;
+            });
             if (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype)) {
                 const outside = (e) => {
                     const r = craftDlgEl.getBoundingClientRect();
@@ -9059,6 +11030,8 @@
                 name: currentWorldName,
                 seed: ow.seed,
                 edits: editArr,
+                pistonDirs: ow && ow.blockDirs ? Array.from(ow.blockDirs.entries()).slice(-500) : [],
+                pistonState: Array.from(pistonState.entries()).slice(-500),
                 craters: ow && Array.isArray(ow.craters) ? ow.craters.slice(-24) : [],
                 netherEdits,
                 endEdits,
@@ -9144,8 +11117,33 @@
                     if (cr && typeof cr.cx === 'number') world.craters.push(Object.assign({}, cr));
                 }
             }
+            pistonState.clear();
+            pressurePlates.clear();
+            plateReleaseTimers.clear();
+            redstoneDoorState.clear();
+            redstoneTrapdoorState.clear();
+            activeFires.clear();
+            woodBurnProgress.clear();
             if (Array.isArray(d.edits)) {
-                for (const [k, v] of d.edits) world.edits.set(k, v);
+                for (const [k, v] of d.edits) {
+                    world.edits.set(k, v);
+                    if (v === 172 || v === 173) pressurePlates.add(k);
+                    if (v === 176) {
+                        const pts = k.split(',');
+                        if (pts.length === 3) activeFires.set(k, { x: Number(pts[0]), y: Number(pts[1]), z: Number(pts[2]), age: 0, maxLife: 10.0, spreadCd: 0.75 });
+                    }
+                }
+            }
+            if (Array.isArray(d.pistonDirs) && world.blockDirs) {
+                for (const [k, dir] of d.pistonDirs) {
+                    const norm = normalizeFacingDir(dir);
+                    if (norm) world.blockDirs.set(k, norm);
+                }
+            }
+            if (Array.isArray(d.pistonState)) {
+                for (const [k, st] of d.pistonState) {
+                    if (st && typeof st.dx === 'number') pistonState.set(k, Object.assign({ redstonePowered: false }, st));
+                }
             }
             if (Array.isArray(d.godOreMined) && Array.isArray(world.godOreSpots)) {
                 for (let i = 0; i < Math.min(d.godOreMined.length, world.godOreSpots.length); i++) {
@@ -9250,6 +11248,7 @@
             blocksMined = d.mined || 0; blocksPlaced = d.placed || 0;
             diamondsFound = d.diamonds || 0; craftedCount = d.crafted || 0;
             clearMiningCracks(); mineBtnHeld = false; mineAimPt = null;
+            usingCraftingTable = false; activeCraftingTablePos = null;
             if (gl) {
                 for (const ch of world.chunks.values()) {
                     uploadChunkToGpu(ch, buildChunkMesh(world, ch));
@@ -9322,6 +11321,7 @@
             world.ensureAround(0.5, 0.5, gl, 25);
 
             // Force immediate upload of starter chunks so brand-new hills appear instantly!
+            ensureSpawnCraftingTable();
             if (gl) {
                 for (const ch of world.chunks.values()) {
                     uploadChunkToGpu(ch, buildChunkMesh(world, ch));
@@ -9331,13 +11331,14 @@
             const spawnY = world.groundHeight(0.5, 0.5) + 0.001;
             player = { x: 0.5, y: spawnY, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null };
             active = true; paused = false; flyMode = false;
+            usingCraftingTable = false; activeCraftingTablePos = null;
             isNight = false; dayPhase = 0.16; skyTargetPhase = null;
             hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
             godMode = false; titanMech = null; wildMech = null; babyMech = null; summonedMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
             godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false; horrorSpiderCured = false; clearSpiderClimb(0); chestStore = {}; openChestPos = null; doorKnockDoneHouses.clear(); resetDoorKnock(25);
             scannerAlertTimer = 0; scannerTarget = null; scannerCooldown = 0; stompCd = 0;
-            pistonState.clear(); spawnerConfig.clear();
+            pistonState.clear(); pressurePlates.clear(); plateReleaseTimers.clear(); redstoneDoorState.clear(); redstoneTrapdoorState.clear(); activeFires.clear(); woodBurnProgress.clear(); spawnerConfig.clear();
             homePos = null; weather = 'clear'; weatherTimer = 95; fallPeakY = spawnY;
             hurtCd = 0; regenTimer = 0; foodHealPool = 0; hungerDrainT = 0;
             primedTnts = []; arrows = []; enderProjs = [];
@@ -9538,6 +11539,7 @@
         let faceDrawTool = 'paint'; // 'paint' | 'erase'
         let faceDrawPointerDown = false;
         let faceDrawWired = false;
+        let renamingFaceId = null;
         const faceUndoStack = [];
         let outfitDesignSlot = 'shirt'; // 'shirt' | 'pants' | 'shoes'
         let outfitDrawColorIdx = '8';   // vibrant Gold Yellow default brush for designing clothes!
@@ -9579,9 +11581,11 @@
             wardrobe.customFaceSize = detectGridSize(g);
             wardrobe.customFace = g;
             wardrobe.face = 'face_custom';
+            const nameInp = document.getElementById('cc-face-name-input');
+            if (nameInp && typeof nameInp.value === 'string') nameInp.value = savedCf.name || '';
             saveWardrobeState();
             playCraftSfx('place');
-            setSkinsMessage(`✏️ Loaded "${savedCf.name}" (${wardrobe.customFaceSize}×${wardrobe.customFaceSize}) onto the drawing canvas! Edit & click Done to save!`, '#7dd3fc');
+            setSkinsMessage(`✏️ Loaded "${savedCf.name}" (${wardrobe.customFaceSize}×${wardrobe.customFaceSize}) onto the drawing canvas! Edit, type a name, & click Done to save!`, '#7dd3fc');
             renderSkinsDialog();
             return true;
         }
@@ -9775,17 +11779,20 @@
             setSkinsMessage(`📋 Copied ${srcFace.name} onto your ${S}×${S} drawing canvas!`, '#7dd3fc');
             return setCustomFaceGrid(resampleFaceGrid(srcFace.grid, S));
         }
+        function sanitizeCustomFaceName(raw) {
+            return String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, 24);
+        }
         function finishCustomFace(optionalName = '') {
             if (!wardrobe.customFaceUnlocked) {
                 return unlockFaceDrawer();
             }
             const nameInp = document.getElementById('cc-face-name-input');
-            const rawName = (typeof optionalName === 'string' && optionalName.trim())
-                ? optionalName.trim()
-                : (nameInp && typeof nameInp.value === 'string' ? nameInp.value.trim() : '');
+            const cleanOptional = (typeof optionalName === 'string') ? sanitizeCustomFaceName(optionalName) : '';
+            const cleanInput = (nameInp && typeof nameInp.value === 'string') ? sanitizeCustomFaceName(nameInp.value) : '';
+            const rawName = cleanOptional || cleanInput;
             const num = Math.max(1, Number(wardrobe.nextCustomFaceNum) || (wardrobe.customFaces.length + 1));
             const id = `face_custom_${num}`;
-            const name = (rawName || `My Face #${num}`).slice(0, 24);
+            const name = rawName || `My Face #${num}`;
             const S = wardrobe.customFaceSize || detectGridSize(wardrobe.customFace);
             const grid = sanitizeFaceGrid(wardrobe.customFace, S);
             wardrobe.nextCustomFaceNum = num + 1;
@@ -9797,7 +11804,7 @@
             saveWardrobeState();
             playCraftSfx('levelup');
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
-            const msg = `✅ Saved "${name}" (${S}×${S}) to your Face Collection (${wardrobe.customFaces.length} saved)! Draw another face & click Done anytime!`;
+            const msg = `✅ Saved "${name}" (${S}×${S}) to your Face Collection (${wardrobe.customFaces.length} saved)! Tap 🏷️ anytime to rename it or draw another face!`;
             setSkinsMessage(msg, '#4ade80');
             addPopup(`🎨 SAVED ${name.toUpperCase()}!`, '#4ade80');
             announceStatus(msg);
@@ -9808,11 +11815,81 @@
             }
             return { ok: true, id, name, grid, size: S, equipped: id, count: wardrobe.customFaces.length };
         }
+        function renameCustomFace(faceId, newName) {
+            if (!wardrobe.customFaceUnlocked || !Array.isArray(wardrobe.customFaces)) {
+                return { ok: false, reason: 'locked' };
+            }
+            const targetId = (typeof faceId === 'string' && faceId) ? faceId : (renamingFaceId || wardrobe.face);
+            const savedCf = findSavedCustomFace(targetId);
+            if (!savedCf) {
+                return { ok: false, reason: 'not_found' };
+            }
+            const cleanName = sanitizeCustomFaceName(newName);
+            if (!cleanName) {
+                playCraftSfx('hit');
+                const errMsg = '🏷️ Type a name for your face first!';
+                setSkinsMessage(errMsg, '#fda4af');
+                announceStatus(errMsg);
+                return { ok: false, reason: 'empty_name', id: savedCf.id };
+            }
+            const oldName = savedCf.name;
+            savedCf.name = cleanName;
+            renamingFaceId = null;
+            saveWardrobeState();
+            playCraftSfx('levelup');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
+            const msg = `🏷️ Named your face "${cleanName}"!`;
+            setSkinsMessage(msg, '#4ade80');
+            addPopup(`🏷️ ${cleanName.toUpperCase()}!`, '#c084fc');
+            announceStatus(msg);
+            renderSkinsDialog();
+            renderHUD();
+            return { ok: true, id: savedCf.id, oldName, name: cleanName };
+        }
+        function openRenameCustomFace(faceId) {
+            if (!wardrobe.customFaceUnlocked) return unlockFaceDrawer();
+            let targetId = (typeof faceId === 'string' && faceId) ? faceId : wardrobe.face;
+            let savedCf = findSavedCustomFace(targetId);
+            if (!savedCf && Array.isArray(wardrobe.customFaces) && wardrobe.customFaces.length > 0) {
+                savedCf = wardrobe.customFaces[wardrobe.customFaces.length - 1];
+            }
+            if (!savedCf) {
+                const msg = '🎨 Draw a face and press ✅ Done first, then you can name or rename it anytime!';
+                setSkinsMessage(msg, '#fde047');
+                announceStatus(msg);
+                return false;
+            }
+            renamingFaceId = savedCf.id;
+            renderSkinsDialog();
+            const inp = document.getElementById('cc-face-rename-input');
+            if (inp) {
+                inp.value = savedCf.name || '';
+                if (typeof inp.focus === 'function') inp.focus();
+                if (typeof inp.select === 'function') inp.select();
+            }
+            const bar = document.getElementById('cc-face-rename-bar');
+            if (bar && typeof bar.scrollIntoView === 'function') {
+                try { bar.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {}
+            }
+            setSkinsMessage(`🏷️ Type a new name for "${savedCf.name}" and click ✅ Save Name!`, '#e9d5ff');
+            return true;
+        }
+        function cancelRenameCustomFace() {
+            renamingFaceId = null;
+            renderSkinsDialog();
+            return true;
+        }
+        function submitRenameCustomFace() {
+            const inp = document.getElementById('cc-face-rename-input');
+            const val = inp && typeof inp.value === 'string' ? inp.value : '';
+            return renameCustomFace(renamingFaceId || wardrobe.face, val);
+        }
         function deleteCustomFace(faceId) {
             if (!wardrobe.customFaceUnlocked || !Array.isArray(wardrobe.customFaces)) return false;
             const idx = wardrobe.customFaces.findIndex(cf => cf.id === faceId);
             if (idx < 0) return false;
             const removed = wardrobe.customFaces.splice(idx, 1)[0];
+            if (renamingFaceId === faceId) renamingFaceId = null;
             if (wardrobe.face === faceId) {
                 const fallback = wardrobe.customFaces.length > 0 ? wardrobe.customFaces[wardrobe.customFaces.length - 1].id : 'face_classic';
                 wardrobe.face = fallback;
@@ -9941,6 +12018,15 @@
                 sizeForm.addEventListener('submit', (ev) => {
                     ev.preventDefault();
                     applyFaceGridSizeFromInput();
+                });
+            }
+            const faceNameInp = document.getElementById('cc-face-name-input');
+            if (faceNameInp) {
+                faceNameInp.addEventListener('keydown', (ev) => {
+                    if (ev.key === 'Enter') {
+                        ev.preventDefault();
+                        finishCustomFace();
+                    }
                 });
             }
         }
@@ -10594,13 +12680,31 @@
                 const nSaved = Array.isArray(wardrobe.customFaces) ? wardrobe.customFaces.length : 0;
                 faceCountBadge.textContent = nSaved > 0 ? ` • 🎨 ${nSaved} Drawn Face${nSaved === 1 ? '' : 's'} Saved!` : '';
             }
+            const renameActiveBtn = document.getElementById('btn-cc-rename-active-face');
+            if (renameActiveBtn) {
+                const activeSaved = wardrobe.customFaceUnlocked ? findSavedCustomFace(wardrobe.face) : null;
+                renameActiveBtn.hidden = !activeSaved;
+                if (activeSaved) {
+                    renameActiveBtn.textContent = `🏷️ Rename "${activeSaved.name}"`;
+                }
+            }
+            const renameBar = document.getElementById('cc-face-rename-bar');
+            const renameTitle = document.getElementById('cc-face-rename-title');
+            const renameTarget = (wardrobe.customFaceUnlocked && renamingFaceId) ? findSavedCustomFace(renamingFaceId) : null;
+            if (!renameTarget) renamingFaceId = null;
+            if (renameBar) {
+                renameBar.hidden = !renameTarget;
+                if (renameTarget && renameTitle) {
+                    renameTitle.textContent = `🏷️ Name / Rename Face: "${renameTarget.name}"`;
+                }
+            }
             if (facesGrid && typeof document.createElement === 'function') {
                 facesGrid.innerHTML = '';
                 const faceEntries = [];
                 if (wardrobe.customFaceUnlocked) {
                     if (Array.isArray(wardrobe.customFaces)) {
                         for (const cf of wardrobe.customFaces) {
-                            faceEntries.push({ id: cf.id, name: `🎨 ${cf.name}`, cost: 0, grid: cf.grid, isCustom: true, isSavedCustom: true });
+                            faceEntries.push({ id: cf.id, rawName: cf.name, name: `🎨 ${cf.name}`, cost: 0, grid: cf.grid, isCustom: true, isSavedCustom: true });
                         }
                     }
                     faceEntries.push({ id: 'face_custom', name: '🖌️ Drawing Pad', cost: 0, grid: wardrobe.customFace, isCustom: true, isSavedCustom: false });
@@ -10620,24 +12724,57 @@
                         editBtn.className = 'cc-skin-card-edit';
                         editBtn.setAttribute('role', 'button');
                         editBtn.setAttribute('tabindex', '0');
-                        editBtn.title = `Edit ${item.name} in Face Drawer`;
-                        editBtn.setAttribute('aria-label', `Edit ${item.name}`);
+                        editBtn.title = `Edit ${item.rawName || item.name} in Face Drawer`;
+                        editBtn.setAttribute('aria-label', `Edit ${item.rawName || item.name}`);
                         editBtn.textContent = '✏️';
                         editBtn.addEventListener('click', (ev) => {
                             ev.stopPropagation();
                             editCustomFace(item.id);
                         });
+                        editBtn.addEventListener('keydown', (ev) => {
+                            if (ev.key === 'Enter' || ev.key === ' ') {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                editCustomFace(item.id);
+                            }
+                        });
                         btn.appendChild(editBtn);
+                        const renameBtn = document.createElement('span');
+                        renameBtn.className = 'cc-skin-card-rename';
+                        renameBtn.setAttribute('role', 'button');
+                        renameBtn.setAttribute('tabindex', '0');
+                        renameBtn.title = `Name or rename ${item.rawName || item.name}`;
+                        renameBtn.setAttribute('aria-label', `Rename ${item.rawName || item.name}`);
+                        renameBtn.textContent = '🏷️';
+                        renameBtn.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            openRenameCustomFace(item.id);
+                        });
+                        renameBtn.addEventListener('keydown', (ev) => {
+                            if (ev.key === 'Enter' || ev.key === ' ') {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                openRenameCustomFace(item.id);
+                            }
+                        });
+                        btn.appendChild(renameBtn);
                         const delBtn = document.createElement('span');
                         delBtn.className = 'cc-skin-card-del';
                         delBtn.setAttribute('role', 'button');
                         delBtn.setAttribute('tabindex', '0');
-                        delBtn.title = `Delete ${item.name}`;
-                        delBtn.setAttribute('aria-label', `Delete ${item.name}`);
+                        delBtn.title = `Delete ${item.rawName || item.name}`;
+                        delBtn.setAttribute('aria-label', `Delete ${item.rawName || item.name}`);
                         delBtn.textContent = '✕';
                         delBtn.addEventListener('click', (ev) => {
                             ev.stopPropagation();
                             deleteCustomFace(item.id);
+                        });
+                        delBtn.addEventListener('keydown', (ev) => {
+                            if (ev.key === 'Enter' || ev.key === ' ') {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                deleteCustomFace(item.id);
+                            }
                         });
                         btn.appendChild(delBtn);
                     }
@@ -10868,14 +13005,263 @@
             }
             return true;
         }
-        if (skinsDlgEl && (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype))) {
-            const outsideS = (e) => {
-                const r = skinsDlgEl.getBoundingClientRect();
+        if (skinsDlgEl) {
+            skinsDlgEl.addEventListener('close', () => { renamingFaceId = null; });
+            if (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype)) {
+                const outsideS = (e) => {
+                    const r = skinsDlgEl.getBoundingClientRect();
+                    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                };
+                let downOutS = false;
+                skinsDlgEl.addEventListener('pointerdown', (e) => { downOutS = outsideS(e); });
+                skinsDlgEl.addEventListener('pointerup', (e) => { if (downOutS && outsideS(e)) skinsDlgEl.close(); });
+            }
+        }
+        const faceRenameFormEl = document.getElementById('cc-face-rename-form');
+        if (faceRenameFormEl) {
+            faceRenameFormEl.addEventListener('submit', (ev) => {
+                ev.preventDefault();
+                submitRenameCustomFace();
+            });
+        }
+        const faceRenameInpEl = document.getElementById('cc-face-rename-input');
+        if (faceRenameInpEl) {
+            faceRenameInpEl.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape') {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    cancelRenameCustomFace();
+                }
+            });
+        }
+
+        const giveDlgEl = document.getElementById('cubecraft-give-dialog');
+        function getGiveTargets() {
+            const out = [];
+            if (!onlineActive) return out;
+            for (const sk of Object.keys(remotePlayers)) {
+                const slotNum = Number(sk);
+                if (!Number.isFinite(slotNum) || slotNum === onlineSlot) continue;
+                const rp = remotePlayers[sk];
+                if (!rp) continue;
+                out.push({ slot: slotNum, name: rp.name || ('Player ' + (slotNum + 1)), avatar: rp.avatar || '🎮' });
+            }
+            out.sort((a, b) => a.slot - b.slot);
+            return out;
+        }
+        function getMyOnlineName() {
+            const me = onlineRoster.find(r => r && r.slot === onlineSlot) || onlineRoster[onlineSlot];
+            if (me && me.name) return me.name;
+            return onlineRole === 'host' ? 'Host' : ('Player ' + (onlineSlot + 1));
+        }
+        function giveItemToPlayer(targetSlot, itemKey = null, qtyArg = 1) {
+            if (!onlineActive) {
+                playCraftSfx('hit');
+                const msg = '🌐 Join or Host an online world (🏠 Host / Join) to give items to another player!';
+                addPopup('🌐 JOIN ONLINE TO GIVE ITEMS!', '#fbbf24');
+                announceStatus(msg);
+                return { ok: false, reason: 'not_online' };
+            }
+            const tSlot = Number(targetSlot);
+            const rp = remotePlayers[String(tSlot)];
+            if (!rp || tSlot === onlineSlot) {
+                playCraftSfx('hit');
+                addPopup('👥 PICK ANOTHER ONLINE PLAYER!', '#fbbf24');
+                return { ok: false, reason: 'no_target' };
+            }
+            const key = itemKey || getHeldItemKey();
+            const it = key ? ITEMS[key] : null;
+            if (!it) {
+                playCraftSfx('hit');
+                addPopup('🎒 PICK AN ITEM TO GIVE!', '#fbbf24');
+                return { ok: false, reason: 'invalid_item' };
+            }
+            let sendQty = 1;
+            if (mode === 'survival') {
+                const have = inv[key] || 0;
+                if (have <= 0) {
+                    playCraftSfx('hit');
+                    addPopup(`🎒 You don't have any ${it.name} to give!`, '#fb7185');
+                    return { ok: false, reason: 'not_owned' };
+                }
+                sendQty = (qtyArg === 'all') ? have : Math.min(have, Math.max(1, Math.floor(Number(qtyArg) || 1)));
+                if (!consumeItem(key, sendQty)) return { ok: false, reason: 'consume_failed' };
+            } else {
+                sendQty = (qtyArg === 'all') ? 16 : Math.max(1, Math.min(64, Math.floor(Number(qtyArg) || 1)));
+            }
+            giftSeq++;
+            const giftId = `gift_${onlineSlot}_${giftSeq}_${Date.now()}`;
+            const senderName = getMyOnlineName();
+            const gift = [giftId, onlineSlot, senderName, tSlot, key, sendQty];
+            if (onlineRole === 'host') {
+                onlineGifts.push(gift);
+                if (onlineGifts.length > 40) onlineGifts.shift();
+            } else {
+                pendingGuestGifts.push(gift);
+                if (pendingGuestGifts.length > 40) pendingGuestGifts.shift();
+            }
+            playCraftSfx('levelup');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
+            const msg = `🎁 Gave ${sendQty}× ${it.icon} ${it.name} to ${rp.name || 'Friend'}!`;
+            addPopup(`🎁 GAVE +${sendQty} ${it.icon} ${it.name} TO ${(rp.name || 'FRIEND').toUpperCase()}!`, '#4ade80');
+            announceStatus(msg);
+            syncHUD();
+            if (giveDlgEl && giveDlgEl.open) renderGiveDialog(msg);
+            if (global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return { ok: true, id: giftId, fromSlot: onlineSlot, toSlot: tSlot, itemKey: key, qty: sendQty, targetName: rp.name || 'Friend' };
+        }
+        function receiveOnlineGift(gift) {
+            if (!Array.isArray(gift) || gift.length < 6) return false;
+            const [giftId, fromSlot, fromName, toSlot, itemKey, rawQty] = gift;
+            if (!giftId || Number(toSlot) !== onlineSlot) return false;
+            if (processedGiftIds.has(giftId)) return false;
+            processedGiftIds.add(giftId);
+            if (processedGiftIds.size > 120) {
+                const first = processedGiftIds.values().next().value;
+                if (first) processedGiftIds.delete(first);
+            }
+            const it = ITEMS[itemKey];
+            const qty = Math.max(1, Math.min(999, Math.floor(Number(rawQty) || 1)));
+            if (!it) return false;
+            const addRes = addItem(itemKey, qty, { silent: true });
+            if (mode === 'creative' && !creativeHotbar.includes(itemKey) && !creativeBag.includes(itemKey)) {
+                equipCreativeBlock(itemKey, { toBag: true });
+            }
+            playCraftSfx('levelup');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
+            const bagNote = (mode === 'survival' && addRes && addRes.zone === 'bag') ? ' (→ 🎒 Inventory!)' : '';
+            const who = String(fromName || ('Player ' + (Number(fromSlot) + 1)));
+            const msg = `🎁 ${who} gave you +${qty} ${it.icon} ${it.name}${bagNote}!`;
+            addPopup(`🎁 ${who.toUpperCase()} GAVE YOU +${qty} ${it.icon} ${it.name}!`, '#4ade80');
+            announceStatus(msg);
+            syncHUD();
+            if (craftDlgEl && craftDlgEl.open) renderCraftDialog();
+            if (giveDlgEl && giveDlgEl.open) renderGiveDialog(msg);
+            return true;
+        }
+        function renderGiveDialog(statusMsg = '') {
+            if (!giveDlgEl) return;
+            const statusEl = giveDlgEl.querySelector('#cc-give-status');
+            const playersEl = giveDlgEl.querySelector('#cc-give-players');
+            const heldSec = giveDlgEl.querySelector('#cc-give-held-section');
+            const heldRow = giveDlgEl.querySelector('#cc-give-held-row');
+            const itemsEl = giveDlgEl.querySelector('#cc-give-items');
+            const targets = getGiveTargets();
+            if (targets.length === 0) {
+                selectedGiveSlot = null;
+            } else if (selectedGiveSlot === null || !targets.some(t => t.slot === selectedGiveSlot)) {
+                selectedGiveSlot = targets[0].slot;
+            }
+            if (statusEl) {
+                if (statusMsg) statusEl.textContent = statusMsg;
+                else if (targets.length === 0) statusEl.textContent = '🌐 Join or Host an online world (🏠 Host / Join) with a friend first — then tap 🎁 Give to share food, blocks, tools & items!';
+                else {
+                    const curT = targets.find(t => t.slot === selectedGiveSlot) || targets[0];
+                    statusEl.textContent = `🎁 Giving to ${curT.avatar} ${curT.name} — tap Give 1, Give 5, or Give All on any food, block, or item below!`;
+                }
+            }
+            if (playersEl) {
+                if (targets.length === 0) {
+                    playersEl.innerHTML = `<button type="button" class="cc-give-player-btn is-active" onclick="document.getElementById('cubecraft-give-dialog')?.close(); if(window.CubeJoin) CubeJoin.openLobby('cubecraft');">🏠 Open Host / Join Online</button>`;
+                } else {
+                    playersEl.innerHTML = targets.map(t =>
+                        `<button type="button" class="cc-give-player-btn${t.slot === selectedGiveSlot ? ' is-active' : ''}" data-give-slot="${t.slot}" aria-pressed="${t.slot === selectedGiveSlot ? 'true' : 'false'}">${t.avatar} ${t.name}</button>`
+                    ).join('');
+                    playersEl.querySelectorAll('[data-give-slot]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            selectedGiveSlot = Number(btn.getAttribute('data-give-slot'));
+                            renderGiveDialog();
+                        });
+                    });
+                }
+            }
+            const heldK = getHeldItemKey();
+            const heldIt = heldK ? ITEMS[heldK] : null;
+            const canGiveHeld = Boolean(targets.length > 0 && heldIt && (mode === 'creative' || (inv[heldK] || 0) > 0));
+            if (heldSec && heldRow) {
+                heldSec.hidden = !canGiveHeld;
+                if (canGiveHeld) {
+                    const hCnt = mode === 'creative' ? '∞' : (inv[heldK] || 0);
+                    heldRow.innerHTML = `
+                        <button type="button" class="cc-give-send-btn" data-quick-give="1">🎁 Give 1 ${itemIconImgHtml(heldK, 'cc-pill-pic', heldIt.name, atlasCanvas)} ${heldIt.name} (${hCnt})</button>
+                        <button type="button" class="cc-give-send-btn" data-quick-give="5">🎁 Give 5</button>
+                        <button type="button" class="cc-give-send-btn" data-quick-give="all">🎁 Give ${mode === 'creative' ? '16' : 'All'}</button>
+                    `;
+                    heldRow.querySelectorAll('[data-quick-give]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const q = btn.getAttribute('data-quick-give');
+                            giveItemToPlayer(selectedGiveSlot, heldK, q === 'all' ? 'all' : Number(q));
+                        });
+                    });
+                }
+            }
+            if (itemsEl) {
+                let keysList = [];
+                if (mode === 'survival') {
+                    keysList = Object.keys(inv).filter(k => (inv[k] || 0) > 0 && ITEMS[k]);
+                } else {
+                    const seen = new Set();
+                    for (const k of [...creativeHotbar, ...creativeBag, 'steak', 'golden_apple', 'apple', 'b_6', 'b_14', 'b_22', 'flint_steel', 'b_157', 'b_158', 'b_168', 'b_170', 'b_172', 'b_174', 'diamond_sword']) {
+                        if (k && ITEMS[k] && !seen.has(k)) { seen.add(k); keysList.push(k); }
+                    }
+                }
+                if (keysList.length === 0) {
+                    itemsEl.innerHTML = '<div style="font-size:0.82rem;color:#94a3b8;padding:8px;">Your bag is empty — mine blocks or gather food first to give them to a friend!</div>';
+                } else {
+                    itemsEl.innerHTML = keysList.map(k => {
+                        const it = ITEMS[k];
+                        const cnt = mode === 'creative' ? '∞' : (inv[k] || 0);
+                        const dis = targets.length === 0 ? ' disabled style="opacity:0.45;cursor:not-allowed;"' : '';
+                        return `<div class="cc-give-item-row">
+                            <div class="cc-give-item-meta">
+                                ${itemIconImgHtml(k, 'cc-give-pic', it.name, atlasCanvas)}
+                                <div style="min-width:0;">
+                                    <div class="cc-give-item-name">${it.name}</div>
+                                    <div class="cc-give-item-qty">Owned: ${cnt}</div>
+                                </div>
+                            </div>
+                            <div class="cc-give-qty-btns">
+                                <button type="button" class="cc-give-send-btn" data-give-item="${k}" data-give-qty="1"${dis}>+1</button>
+                                <button type="button" class="cc-give-send-btn" data-give-item="${k}" data-give-qty="5"${dis}>+5</button>
+                                <button type="button" class="cc-give-send-btn" data-give-item="${k}" data-give-qty="all"${dis}>${mode === 'creative' ? '+16' : 'All'}</button>
+                            </div>
+                        </div>`;
+                    }).join('');
+                    itemsEl.querySelectorAll('[data-give-item]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const k = btn.getAttribute('data-give-item');
+                            const q = btn.getAttribute('data-give-qty');
+                            giveItemToPlayer(selectedGiveSlot, k, q === 'all' ? 'all' : Number(q));
+                        });
+                    });
+                }
+            }
+        }
+        function openGiveDialog() {
+            if (!giveDlgEl) return false;
+            if (document.pointerLockElement === glCanvas && document.exitPointerLock) {
+                document.exitPointerLock();
+            }
+            mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false;
+            Object.keys(keys).forEach(k => { keys[k] = false; });
+            renderGiveDialog();
+            if (typeof giveDlgEl.showModal === 'function') {
+                if (!giveDlgEl.open) giveDlgEl.showModal();
+            } else {
+                giveDlgEl.setAttribute('open', '');
+            }
+            return true;
+        }
+        if (giveDlgEl && (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype))) {
+            const outsideG = (e) => {
+                const r = giveDlgEl.getBoundingClientRect();
                 return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
             };
-            let downOutS = false;
-            skinsDlgEl.addEventListener('pointerdown', (e) => { downOutS = outsideS(e); });
-            skinsDlgEl.addEventListener('pointerup', (e) => { if (downOutS && outsideS(e)) skinsDlgEl.close(); });
+            let downOutG = false;
+            giveDlgEl.addEventListener('pointerdown', (e) => { downOutG = outsideG(e); });
+            giveDlgEl.addEventListener('pointerup', (e) => { if (downOutG && outsideG(e)) giveDlgEl.close(); });
         }
 
         const worldsDlgEl = document.getElementById('cubecraft-worlds-dialog');
@@ -11294,8 +13680,11 @@
                 if (doorKnockKey) doorKnockDoneHouses.add(doorKnockKey);
                 resetDoorKnock(90); // 🕴️ Watcher banished — event over (no death text!)
             }
+            if (lastMobAttackedPlayer === m) lastMobAttackedPlayer = null;
+            if (lastMobPlayerAttacked === m) lastMobPlayerAttacked = null;
             if (m.type === 'zombie') {
                 H_API.safeCoins(10, 'Night Zombie Defeated!', 'cubecraft', true);
+                addItem('rotten_flesh', 1);
                 addItem('iron', 1);
                 awardXP(10);
                 playCraftSfx('diamond');
@@ -11440,12 +13829,13 @@
             }
             syncHUD();
         }
-        function findMobOnRay(ray, maxDist = 6.2) {
+        function findMobOnRay(ray, maxDist = 6.2, filterFn = null) {
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode && active);
             const ex = player.x, ey = player.y + (sneaking ? 1.32 : 1.52), ez = player.z;
             let bestMob = null, bestIdx = -1, bestT = maxDist;
             for (let i = mobs.length - 1; i >= 0; i--) {
                 const m = mobs[i];
+                if (filterFn && !filterFn(m)) continue;
                 const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
                 const effMax = m.type === 'godzilla' ? Math.max(maxDist, 32) : (m.type === 'horror_boss' ? Math.max(maxDist, 14) : (m.type === 'kraken' ? Math.max(maxDist, 10) : maxDist));
                 const mx = m.x - ex, my = (m.y + meta.cy + (m.hopY || 0)) - ey, mz = m.z - ez;
@@ -11575,6 +13965,133 @@
             return true;
         }
 
+        // 🐺❤️ MINECRAFT WOLF BREEDING (Raw Ham / Raw Porkchop / Rotten Flesh / Any Meat or Flesh) & INSTANT TELEPORT FOLLOWING!
+        function teleportWolfNearPlayer(m, withFx = true) {
+            if (!m) return false;
+            // Teleport right beside / slightly behind the player so the loyal wolf never blocks your forward view!
+            const fwdYaw = Math.atan2(-Math.sin(player.yaw), -Math.cos(player.yaw));
+            const tryAngles = [Math.PI * 0.75, -Math.PI * 0.75, Math.PI, Math.PI * 0.5, -Math.PI * 0.5, 0];
+            for (const off of tryAngles) {
+                const ang = fwdYaw + off;
+                const spot = world.findSafeMobSpot(player.x, player.z, 1.4, 3.0, ang);
+                if (spot && Number.isFinite(spot.x) && Number.isFinite(spot.y) && Number.isFinite(spot.z)) {
+                    const sd = Math.hypot(spot.x - player.x, spot.z - player.z);
+                    if (sd <= 4.5) {
+                        m.x = spot.x; m.y = spot.y; m.z = spot.z;
+                        m.stuckTimer = 0;
+                        m.hopVy = Math.max(m.hopVy || 0, 2.8);
+                        m.yaw = Math.atan2(player.x - m.x, player.z - m.z);
+                        if (withFx) spawnBreakParticles('#38bdf8', 7);
+                        return true;
+                    }
+                }
+            }
+            // Failsafe snap right beside player even on bridges, towers, or flying over oceans!
+            const fx = player.x + Math.cos(player.yaw) * 1.6;
+            const fz = player.z - Math.sin(player.yaw) * 1.6;
+            const gy = world.mobColumnGround(fx, fz, false);
+            m.x = fx;
+            m.z = fz;
+            m.y = (gy !== null && gy !== undefined && Math.abs(gy - player.y) <= 4.5) ? gy : player.y;
+            m.stuckTimer = 0;
+            m.hopVy = Math.max(m.hopVy || 0, 2.8);
+            m.yaw = Math.atan2(player.x - m.x, player.z - m.z);
+            if (withFx) spawnBreakParticles('#38bdf8', 7);
+            return true;
+        }
+        function stepWolfToward(m, tx, tz, speed, dt) {
+            const dx = tx - m.x, dz = tz - m.z;
+            const d = Math.hypot(dx, dz);
+            if (d < 0.05) return true;
+            const baseAng = Math.atan2(dx, dz);
+            m.yaw = baseAng;
+            const step = Math.min(d, speed * dt);
+            const offsets = [0, 0.55, -0.55, 1.05, -1.05, 1.5, -1.5];
+            for (const off of offsets) {
+                const ang = baseAng + off;
+                const nx = m.x + Math.sin(ang) * step;
+                const nz = m.z + Math.cos(ang) * step;
+                let ny = world.mobStepY(nx, nz, m.y);
+                if (ny === null || ny === undefined) ny = world.mobStepY(nx, nz, m.y + 1);
+                if (ny !== null && ny !== undefined) {
+                    m.x = nx; m.z = nz; m.y = ny;
+                    m.stuckTimer = 0;
+                    return true;
+                }
+            }
+            m.stuckTimer = (m.stuckTimer || 0) + dt;
+            return false;
+        }
+        function breedWolves(a, b) {
+            if (!a || !b || a === b || a.type !== 'wolf' || b.type !== 'wolf' || !a.tamed || !b.tamed || a.isBaby || b.isBaby) return false;
+            const bx = (a.x + b.x) * 0.5, bz = (a.z + b.z) * 0.5;
+            world.ensureAround(bx, bz, gl, 4);
+            let by = world.mobStepY(bx, bz, Math.max(a.y, b.y));
+            if (by === null || by === undefined) by = world.mobColumnGround(bx, bz, false);
+            if (by === null || by === undefined) by = Math.max(a.y, b.y);
+            const baby = {
+                type: 'wolf', face: 'normal', tamed: true, angry: false,
+                x: bx, y: by, z: bz, yaw: Math.random() * Math.PI * 2,
+                hp: 10, maxHp: 10, timer: 1.5, hurt: 0, hopY: 0, hopVy: 3.8, fleeTimer: 0, biteCd: 0, stuckTimer: 0,
+                isBaby: true, bornAt: Date.now(), growth: 0
+            };
+            mobs.push(baby);
+            a.inLove = 0; b.inLove = 0;
+            const cdUntil = Date.now() + 5000;
+            a.wolfBreedCdUntil = cdUntil;
+            b.wolfBreedCdUntil = cdUntil;
+            playCraftSfx('levelup');
+            playCraftSfx('tame');
+            spawnBreakParticles('#f472b6', 18);
+            spawnBreakParticles('#fb7185', 14);
+            addPopup('🐺❤️👶 BABY WOLF PUPPY BORN! IT IS TAMED & FOLLOWS YOU!', '#f472b6');
+            announceStatus('🐺❤️👶 Two tamed Wolves bred with Raw Ham / Flesh made a loyal tamed Baby Wolf puppy!');
+            syncHUD();
+            return true;
+        }
+        function tryFeedWolfMeat(m) {
+            if (!m || m.type !== 'wolf') return false;
+            const heldK = getHeldItemKey();
+            const heldIt = heldK ? ITEMS[heldK] : null;
+            if (!heldIt || !heldIt.breedWolf) return false;
+            if (!m.tamed) {
+                addPopup('🦴 USE A BONE TO TAME A WILD WOLF! (Meat/Flesh breeds tamed wolves!)', '#facc15');
+                announceStatus('🦴 Wild Wolves can ONLY be tamed with a Bone! Feed Raw Ham (Raw Porkchop) or any Flesh/Meat to TAMED wolves to breed them.');
+                playCraftSfx('place');
+                return true;
+            }
+            if (m.isBaby) {
+                addPopup(`🐺🍼 BABY WOLF IS TOO LITTLE TO BREED YET! (${Math.round(getMobGrowth(m) * 100)}% GROWN)`, '#facc15');
+                return true;
+            }
+            if (m.wolfBreedCdUntil && Date.now() < m.wolfBreedCdUntil) {
+                addPopup('🐺💤 Wolf just bred — wait a few seconds!', '#facc15');
+                return true;
+            }
+            if (mode !== 'creative' && !opMode) {
+                if (!consumeItem(heldK, 1)) return true;
+            }
+            m.hp = Math.min(m.maxHp || 10, (m.hp || 10) + 3);
+            m.inLove = 25;
+            m.hopVy = 4.0;
+            handSwing = 1.0;
+            playCraftSfx('tame');
+            spawnBreakParticles('#f472b6', 14);
+            spawnBreakParticles('#fb7185', 10);
+            addPopup(`🐺❤️ FED ${heldIt.icon} ${heldIt.name.toUpperCase()} TO YOUR WOLF! (LOVE MODE!)`, '#f472b6');
+            announceStatus(`🐺❤️ Fed ${heldIt.name} to your tamed Wolf! Feed a second tamed Wolf Raw Ham or any Flesh/Meat to breed a Puppy!`);
+            let partner = null, partnerD = 20;
+            for (const o of mobs) {
+                if (o === m || o.type !== 'wolf' || !o.tamed || o.isBaby || (o.inLove || 0) <= 0) continue;
+                if (o.wolfBreedCdUntil && Date.now() < o.wolfBreedCdUntil) continue;
+                const d = Math.hypot(o.x - m.x, o.z - m.z);
+                if (d < partnerD) { partnerD = d; partner = o; }
+            }
+            if (partner) breedWolves(m, partner);
+            syncHUD();
+            return true;
+        }
+
         function togglePvpConsent(forceVal) {
             const next = typeof forceVal === 'boolean' ? forceVal : !pvpConsent;
             pvpConsent = next;
@@ -11700,14 +14217,27 @@
             if (isHoldingGodOre()) return false; // 🌈 God Ore CANNOT hit anything — ONLY used to breed Titan Mechs!
             if (krakenWrappedBy) struggleKrakenWrap(1);
             if (onlineActive && punchRemotePlayerByRay(ray)) return true;
-            const hit = findMobOnRay(ray, 6.2);
+            const heldK = getHeldItemKey();
+            const heldIt = heldK ? ITEMS[heldK] : null;
+            // 🌾🐮 Holding Wheat targets farm animals directly so your pet wolf never body-blocks breeding!
+            if (isHoldingWheat()) {
+                const farmHit = findMobOnRay(ray, 6.2, mm => BREEDABLE_ANIMALS.has(mm.type));
+                if (farmHit) return tryFeedWheatToMob(farmHit.mob);
+            }
+            let hit = null;
+            if (heldIt && heldIt.tameWolf) {
+                hit = findMobOnRay(ray, 6.2, mm => mm.type === 'wolf' && !mm.tamed && !mm.angry);
+            } else if (heldIt && heldIt.breedWolf) {
+                hit = findMobOnRay(ray, 6.2, mm => mm.type === 'wolf');
+            }
+            if (!hit) {
+                hit = findMobOnRay(ray, 6.2, mm => !(mm.type === 'wolf' && mm.tamed)) || findMobOnRay(ray, 6.2);
+            }
             if (!hit) return false;
             const m = hit.mob;
             if (m.type === 'godzilla') m.provoked = true;
             if (m.type === 'kraken' && krakenWrappedBy === m) struggleKrakenWrap(1);
             const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
-            const heldK = getHeldItemKey();
-            const heldIt = heldK ? ITEMS[heldK] : null;
             // 🌾🐮 MINECRAFT COW BREEDING: holding Wheat (or Wheat Crop) and tapping a farm animal FEEDS it — NEVER hits!
             if (isHoldingWheat() && BREEDABLE_ANIMALS.has(m.type)) {
                 return tryFeedWheatToMob(m);
@@ -11737,26 +14267,31 @@
                 announceStatus('🧑‍🌾 Villager says hello! Hold an Emerald and tap a Villager to trade it for Bread + Wheat.');
                 return true;
             }
-            // Friendly Minecraft Wolf Taming! Tap a calm wild Wolf with Meat to tame it as your bodyguard!
+            // Friendly Minecraft Wolf Taming (BONE ONLY!) & Wolf Breeding (Raw Ham / Any Flesh or Meat)!
             if (m.type === 'wolf' && !m.tamed && !m.angry && heldIt && heldIt.tameWolf) {
-                if (mode === 'creative' || consumeItem(heldK, 1)) {
+                if (mode === 'creative' || opMode || consumeItem(heldK, 1)) {
                     m.tamed = true;
                     m.angry = false;
                     m.hp = 10;
+                    m.maxHp = 10;
                     m.hopVy = 4.2;
+                    m.stuckTimer = 0;
                     playCraftSfx('tame');
                     awardXP(6);
                     spawnBreakParticles('#ef4444', 14);
-                    addPopup('🐺❤️ WOLF TAMED! IT PROTECTS YOU!', '#4ade80');
-                    announceStatus('🐺 You tamed a friendly Wolf! It follows you & attacks Night Monsters!');
+                    addPopup('🐺❤️ WOLF TAMED WITH BONE! IT FOLLOWS & FIGHTS WITH YOU!', '#4ade80');
+                    announceStatus('🐺 You tamed a loyal Wolf with a Bone! It follows you everywhere, attacks anything that hits you, and helps attack whatever you hit! Feed Raw Ham/Flesh to breed!');
                     syncHUD();
                     return true;
                 }
             }
+            if (m.type === 'wolf' && heldIt && heldIt.breedWolf) {
+                return tryFeedWolfMeat(m);
+            }
             if (m.type === 'wolf' && m.tamed) {
                 m.hopVy = 3.6;
                 playCraftSfx('tame');
-                addPopup('🐺❤️ Good Wolf! (Bodyguard Active)', '#f472b6');
+                addPopup('🐺❤️ Loyal Wolf! (Follows & fights with you • Feed Meat/Flesh to breed!)', '#f472b6');
                 return true;
             }
             // Piglin Gold Bartering! Holding Gold Ingot and tapping a Nether Piglin trades for Ender Pearls / Obsidian / Blaze Rods!
@@ -11785,6 +14320,9 @@
             const dealt = opPow(baseDealt);
             handSwing = 1.0;
             m.hp -= dealt;
+            if (!(m.type === 'wolf' && m.tamed) && m.hp > 0) {
+                lastMobPlayerAttacked = m;
+            }
             m.hurt = 0.42;
             m.hopVy = 4.6;
             m.hopY = Math.max(m.hopY || 0, 0.08);
@@ -11850,6 +14388,50 @@
             // 🚪 Breaking the haunted-event door ends the knock event (the Watcher is loose now!)
             if ((id === 166 || id === 167) && doorKnockPos && x === doorKnockPos.x && z === doorKnockPos.z && Math.abs(y - doorKnockPos.y) <= 1) {
                 resetDoorKnock(60);
+            }
+            // 🔩 Breaking a Piston cleans up its facing & extended Piston Head; breaking a Piston Head retracts its parent!
+            if (id === 157 || id === 158) {
+                const pk = `${x},${y},${z}`;
+                const st = pistonState.get(pk);
+                if (st && st.extended) {
+                    const hx = x + st.dx, hy = y + st.dy, hz = z + st.dz;
+                    if (world.get(hx, hy, hz) === 159 || world.get(hx, hy, hz) === 160) {
+                        world.set(hx, hy, hz, 0);
+                        recordOnlineBlockEdit(hx, hy, hz, 0);
+                        if (typeof world.deleteBlockDir === 'function') world.deleteBlockDir(hx, hy, hz);
+                    }
+                }
+                pistonState.delete(pk);
+                if (typeof world.deleteBlockDir === 'function') world.deleteBlockDir(x, y, z);
+            } else if (id === 159 || id === 160) {
+                if (typeof world.deleteBlockDir === 'function') world.deleteBlockDir(x, y, z);
+                for (const [ox, oy, oz] of ORTHO_6) {
+                    const px = x + ox, py = y + oy, pz = z + oz;
+                    const pst = pistonState.get(`${px},${py},${pz}`);
+                    if (pst && pst.extended && px + pst.dx === x && py + pst.dy === y && pz + pst.dz === z) {
+                        pst.extended = false;
+                    }
+                }
+            }
+            if (id === 172 || id === 173) {
+                pressurePlates.delete(`${x},${y},${z}`);
+                plateReleaseTimers.delete(`${x},${y},${z}`);
+            }
+            if (id === 174 || id === 175) {
+                redstoneTrapdoorState.delete(`${x},${y},${z}`);
+            }
+            if (id === 166 || id === 167) {
+                redstoneDoorState.delete(`${x},${doorBreakYs ? doorBreakYs[0] : y},${z}`);
+            }
+            if (id === 176) {
+                activeFires.delete(`${x},${y},${z}`);
+            }
+            if (id === 177 && typeof world.deleteBlockDir === 'function') {
+                world.deleteBlockDir(x, y, z);
+            }
+            woodBurnProgress.delete(`${x},${y},${z}`);
+            if (id === 109 || (id >= 168 && id <= 173) || id === 157 || id === 158) {
+                propagateRedstoneFrom(x, y, z, 0);
             }
             // 🛏️ Breaking either half of a bed removes BOTH blocks (head 27 + foot 165)!
             if (id === 27 || id === 165) {
@@ -11927,17 +14509,18 @@
             } else {
                 if (mode === 'survival') {
                     if (def.item) {
-                        addItem(def.item, 1);
+                        const dropQty = def.dropQty || 1;
+                        addItem(def.item, dropQty);
                         const dropIt = ITEMS[def.item];
                         if (def.xp) awardXP(def.xp);
                         if (def.coinBonus) {
                             if (id === 12) diamondsFound++;
                             playCraftSfx('diamond');
                             H_API.safeCoins(def.coinBonus, `${def.name} Harvested!`, 'cubecraft', true);
-                            addPopup(`${dropIt.icon} +1 ${dropIt.name} • +${def.coinBonus} 💰${def.xp ? ' +' + def.xp + ' XP' : ''}!`, '#22d3ee');
+                            addPopup(`${dropIt.icon} +${dropQty} ${dropIt.name} • +${def.coinBonus} 💰${def.xp ? ' +' + def.xp + ' XP' : ''}!`, '#22d3ee');
                         } else {
                             playCraftSfx('mine');
-                            addPopup(`+1 ${dropIt.icon} ${dropIt.name}${def.xp ? ' +' + def.xp + ' XP' : ''}`, '#f8fafc');
+                            addPopup(`+${dropQty} ${dropIt.icon} ${dropIt.name}${def.xp ? ' +' + def.xp + ' XP' : ''}`, '#f8fafc');
                         }
                     } else {
                         playCraftSfx('mine');
@@ -12169,9 +14752,13 @@
                 return; // NEVER hit or mine when holding Rainbow God Ore!
             }
             if (isHoldingFood()) {
-                // Taming a calm untamed wolf with food still works if looking straight at it
-                const mHit = findMobOnRay(lookDir(), 6.2);
-                if (mHit && mHit.mob.type === 'wolf' && !mHit.mob.tamed && !mHit.mob.angry) { attackMobIfTargeted(); return; }
+                // Feeding Raw Ham / Meat / Flesh to a Wolf breeds tamed wolves (and reminds to use a Bone on wild wolves!)
+                const heldKFood = getHeldItemKey();
+                const heldItFood = heldKFood ? ITEMS[heldKFood] : null;
+                if (heldItFood && heldItFood.breedWolf) {
+                    const mHit = findMobOnRay(lookDir(), 6.2);
+                    if (mHit && mHit.mob.type === 'wolf') { tryFeedWolfMeat(mHit.mob); return; }
+                }
                 eatHeldFood();
                 return;
             }
@@ -12222,11 +14809,12 @@
             return { x, y, topY: y + 1, z };
         }
 
-        function toggleDoorAt(x, y, z) {
+        function setDoorOpenAt(x, y, z, wantOpen, fromRedstone = false) {
             const id = world.get(x, y, z);
             if (!isDoorBlockId(id)) return false;
-            const nowOpen = id === 166;
+            const nowOpen = Boolean(wantOpen);
             const nextId = nowOpen ? 167 : 166;
+            if (id === nextId) return true;
             const pairYs = getDoorPairYs(x, y, z);
             for (const py of pairYs) {
                 world.set(x, py, z, nextId);
@@ -12234,10 +14822,16 @@
             }
             playCraftSfx(nowOpen ? 'dooropen' : 'doorclose');
             spawnBreakParticles('#b45309', 6);
-            addPopup(nowOpen ? '🚪 Door opened!' : '🚪 Door closed!', '#fbbf24');
+            if (!fromRedstone) addPopup(nowOpen ? '🚪 Door opened!' : '🚪 Door closed!', '#fbbf24');
             onDoorToggled(x, pairYs[0], z, nowOpen);
             syncHUD();
             return true;
+        }
+
+        function toggleDoorAt(x, y, z) {
+            const id = world.get(x, y, z);
+            if (!isDoorBlockId(id)) return false;
+            return setDoorOpenAt(x, y, z, id === 166, false);
         }
 
         function resetDoorKnock(cooldown) {
@@ -12629,11 +15223,18 @@
                 // 🌈 No Mech nearby & aiming at the ground: fall through so you can PLACE God Ore blocks
                 // (place 10 in a straight line on the ground to spawn a Mech!).
             }
-            // 0. Holding a Bone (or Wolf-taming Meat) & right-clicking/using on a wild Wolf tames it into your loyal pet!
+            // 0. Holding a Bone (ONLY Bone!) & right-clicking/using on a wild Wolf tames it into your loyal pet!
             if (heldIt && heldIt.tameWolf) {
                 const wolfHit = findMobOnRay(aimRay, 6.2);
                 if (wolfHit && wolfHit.mob.type === 'wolf' && !wolfHit.mob.tamed && !wolfHit.mob.angry) {
                     return attackMobByRay(aimRay);
+                }
+            }
+            // 0_wb. Holding Raw Ham / Raw Porkchop / Rotten Flesh / any Meat & using on a Wolf breeds tamed wolves (never tames wild wolves!)
+            if (heldIt && heldIt.breedWolf) {
+                const wolfHit = findMobOnRay(aimRay, 6.2);
+                if (wolfHit && wolfHit.mob.type === 'wolf') {
+                    return tryFeedWolfMeat(wolfHit.mob);
                 }
             }
             // 0a. Holding Gold Ingot near a Piglin barters for Nether loot!
@@ -12653,6 +15254,14 @@
                 const spHit = findMobOnRay(aimRay, 6.0);
                 if (spHit && (spHit.mob.type === 'spider' || spHit.mob.type === 'horror_spider')) return mountSpider(spHit.mob);
             }
+            // 0aa. Tapping / Right-clicking a Lever (170/171) flips Redstone power ON/OFF!
+            if (hit && (hit.hit.id === 170 || hit.hit.id === 171)) {
+                return toggleLeverAt(hit.hit.x, hit.hit.y, hit.hit.z);
+            }
+            // 0aaa2. Tapping / Right-clicking an Oak Trapdoor (174/175) swings it OPEN or CLOSED!
+            if (hit && (hit.hit.id === 174 || hit.hit.id === 175)) {
+                return toggleTrapdoorAt(hit.hit.x, hit.hit.y, hit.hit.z);
+            }
             // 0aa. Tapping / Right-clicking a Piston (157) or Sticky Piston (158) extends/retracts it!
             if (hit && (hit.hit.id === 157 || hit.hit.id === 158)) {
                 return togglePistonAt(hit.hit.x, hit.hit.y, hit.hit.z);
@@ -12661,23 +15270,21 @@
             if (hit && hit.hit.id === 161) {
                 return cycleSpawnerAt(hit.hit.x, hit.hit.y, hit.hit.z);
             }
-            // 0b. Holding Flint & Steel: lights Obsidian Nether Portals AND ignites TNT blocks!
+            // 0b. Holding Flint & Steel: ignites TNT, lights Obsidian Nether Portals, OR sets the ground/wood on FIRE!
             if (heldK === 'flint_steel' && hit) {
                 if (hit.hit.id === 22) {
                     return igniteTNT(hit.hit.x, hit.hit.y, hit.hit.z, 2.6, true);
                 }
-                if (hit.hit.id === 16) {
-                    if (tryLightNetherPortal(hit.hit.x, hit.hit.y, hit.hit.z)) return true;
-                    playCraftSfx('hit');
-                    spawnBreakParticles('#f97316', 8);
-                    addPopup('🔥 Build a closed Obsidian frame (4×5) to light a Nether Portal!', '#fb923c');
-                    announceStatus('🔥 Build a closed Obsidian rectangular frame (at least 3×4 or 4×5) and use Flint & Steel on the inner Obsidian!');
+                if (hit.hit.id === 16 && tryLightNetherPortal(hit.hit.x, hit.hit.y, hit.hit.z)) {
+                    return true;
+                }
+                if (igniteGroundFireAt(hit.prev.x, hit.prev.y, hit.prev.z)) {
+                    handSwing = 1.0;
                     return true;
                 }
                 playCraftSfx('hit');
-                spawnBreakParticles('#f97316', 6);
-                addPopup('🔥 Use Flint & Steel on an Obsidian Portal Frame or TNT!', '#fb923c');
-                return true;
+                addPopup('🔥 Aim at open ground or wood to light Fire!', '#fb923c');
+                return false;
             }
             // 0c. Holding Eye of Ender on an empty End Portal Frame (154) inserts it (all 12 open the End Portal!)
             if (heldK === 'eye_ender' && hit && hit.hit.id === 154) {
@@ -12698,9 +15305,9 @@
             if (hit && hit.hit.id === 29) {
                 return openChestAt(hit.hit.x, hit.hit.y, hit.hit.z);
             }
-            // 2b. Tapping / Right-clicking a Crafting Table opens Crafting/Backpack!
+            // 2b. Tapping / Right-clicking a Crafting Table opens the 3×3 Crafting Table dialog!
             if (hit && hit.hit.id === 17) {
-                openCraftDialog();
+                openCraftDialog('table', { x: hit.hit.x, y: hit.hit.y, z: hit.hit.z });
                 return true;
             }
             // 3a. Tapping an Oak Door (166 closed / 167 open) OPENS or CLOSES it!
@@ -12749,7 +15356,13 @@
                         return true;
                     }
                 }
-                openCraftDialog();
+                if (mode === 'survival') {
+                    playCraftSfx('hit');
+                    addPopup('🔥 HOLD COAL + RAW MEAT & TAP FURNACE!', '#fb923c');
+                    announceStatus('🔥 Collect Coal & Raw Meat, then tap the Furnace to cook! (Use a 🧰 Crafting Table to craft!)');
+                    return true;
+                }
+                openCraftDialog('inventory');
                 return true;
             }
             // 5. Tapping a Warp Portal teleports to an uncharted distant biome OR back Home!
@@ -12819,7 +15432,8 @@
                 }
             }
             const placeTopY = heldIt.blockId === 166 ? (y + 2) : (y + 1);
-            if (Math.abs((x + 0.5) - player.x) < 0.76 && Math.abs((z + 0.5) - player.z) < 0.76 &&
+            const placingNonSolid = Boolean(BLOCKS[heldIt.blockId] && BLOCKS[heldIt.blockId].nonSolid);
+            if (!placingNonSolid && Math.abs((x + 0.5) - player.x) < 0.76 && Math.abs((z + 0.5) - player.z) < 0.76 &&
                 (placeTopY > player.y + 0.04) && (y < player.y + 1.72)) {
                 addPopup('🧱 Step back a bit to place here!', '#facc15');
                 return false;
@@ -12842,7 +15456,36 @@
                 recordOnlineBlockEdit(x, y, z, heldIt.blockId);
             }
             if (heldIt.blockId === 157 || heldIt.blockId === 158) {
-                recordPlacedPiston(x, y, z, heldIt.blockId === 158);
+                const pst = recordPlacedPiston(x, y, z, heldIt.blockId === 158);
+                addPopup(`${heldIt.blockId === 158 ? '🟢 Sticky Piston' : '🔩 Piston'} facing ${formatFacingLabel(pst.dx, pst.dy, pst.dz)}!`, '#7dd3fc');
+            }
+            if (heldIt.blockId === 177 && typeof world.setBlockDir === 'function') {
+                // 🪜 Attach Ladder flush against the wall you tapped (or inherit stacked ladder / nearest solid wall)!
+                let ldx = hit.hit.x - x, ldz = hit.hit.z - z;
+                if (Math.abs(ldx) + Math.abs(ldz) !== 1) {
+                    const belowDir = (y > 1 && world.get(x, y - 1, z) === 177) ? world.getBlockDir(x, y - 1, z) : null;
+                    if (belowDir && (Math.abs(belowDir.dx) + Math.abs(belowDir.dz) === 1)) {
+                        ldx = belowDir.dx; ldz = belowDir.dz;
+                    } else {
+                        ldx = 0; ldz = 0;
+                        for (const [cx, cz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                            const nb = world.get(x + cx, y, z + cz);
+                            if (nb && !(BLOCKS[nb] && BLOCKS[nb].nonSolid) && nb !== 8 && nb !== 25) { ldx = cx; ldz = cz; break; }
+                        }
+                        if (ldx === 0 && ldz === 0) {
+                            const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+                            if (Math.abs(fx) >= Math.abs(fz)) ldx = fx >= 0 ? 1 : -1;
+                            else ldz = fz >= 0 ? 1 : -1;
+                        }
+                    }
+                }
+                world.setBlockDir(x, y, z, { dx: ldx, dy: 0, dz: ldz });
+            }
+            if (heldIt.blockId === 172) {
+                pressurePlates.add(`${x},${y},${z}`);
+            }
+            if (heldIt.blockId === 109 || heldIt.blockId === 157 || heldIt.blockId === 158 || heldIt.blockId === 166 || heldIt.blockId === 168 || heldIt.blockId === 170 || heldIt.blockId === 172 || heldIt.blockId === 174 || heldIt.blockId === 22) {
+                propagateRedstoneFrom(x, y, z, 0);
             }
             if (heldIt.blockId === 161) {
                 getSpawnerEntry(x, y, z);
@@ -12868,7 +15511,24 @@
         // ---------------------------------------------------------------------
         function isSolidAt(x, y, z) {
             const id = world.get(Math.floor(x), Math.floor(y), Math.floor(z));
-            return id !== 0 && id !== 8 && id !== 25 && id !== 153 && id !== 156 && id !== 167; // 167 = open doorway (walk-through)
+            // Walk-through / fall-through: Air(0), Water(8), Lava(25), Portals(153,156), Open Door(167), Redstone Dust(168,169), Lever(170,171), Pressure Plate(172,173), Open Trapdoor(175), Fire(176), Ladder(177)!
+            // Closed Oak Trapdoor (174) IS solid so you walk across it until it opens!
+            return id !== 0 && id !== 8 && id !== 25 && id !== 153 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177;
+        }
+
+        function isPlayerOnLadder(px = player.x, py = player.y, pz = player.z) {
+            const r = 0.28;
+            for (const oy of [0.12, 0.95]) {
+                const y = Math.floor(py + oy);
+                if (
+                    world.get(Math.floor(px), y, Math.floor(pz)) === 177 ||
+                    world.get(Math.floor(px - r), y, Math.floor(pz)) === 177 ||
+                    world.get(Math.floor(px + r), y, Math.floor(pz)) === 177 ||
+                    world.get(Math.floor(px), y, Math.floor(pz - r)) === 177 ||
+                    world.get(Math.floor(px), y, Math.floor(pz + r)) === 177
+                ) return true;
+            }
+            return false;
         }
 
         function isSolidUnder(px, footY, pz) {
@@ -12996,11 +15656,38 @@
             }
             updateKingStatus(dt);
 
+            try {
             for (let mi = mobs.length - 1; mi >= 0; mi--) {
                 const m = mobs[mi];
                 if (!m) continue;
+                currentUpdatingMob = m;
                 if (m.hurt > 0) m.hurt = Math.max(0, m.hurt - dt);
                 if ((m.inLove || 0) > 0) m.inLove = Math.max(0, m.inLove - dt);
+                // ☀️🔥 ALL ZOMBIES BURN IN THE SUN (Overworld daytime, clear sky, not in water, no solid roof above — in ALL modes)!
+                if (m.type === 'zombie' || m.type === 'chicken_jockey') {
+                    if (isExposedToSun(m.x, m.y, m.z)) {
+                        m.sunBurning = true;
+                        m.sunBurnTick = (m.sunBurnTick || 0) + dt;
+                        if (m.sunBurnTick >= 0.85) {
+                            m.sunBurnTick -= 0.85;
+                            m.hp -= 1;
+                            m.hurt = 0.35;
+                            if (Math.hypot(m.x - player.x, m.z - player.z) < 28) {
+                                spawnBreakParticles('#f97316', 4);
+                                spawnBreakParticles('#facc15', 3);
+                            }
+                            if (m.hp <= 0) {
+                                const nearP = Math.hypot(m.x - player.x, m.z - player.z) < 28;
+                                handleMobDeath(m, mi);
+                                if (nearP) addPopup('☀️🔥 ZOMBIE BURNED IN THE SUN!', '#fb923c');
+                                continue;
+                            }
+                        }
+                    } else {
+                        m.sunBurning = false;
+                        m.sunBurnTick = 0;
+                    }
+                }
                 // 🍼 Baby animals grow up over 10 REAL minutes (wall-clock)!
                 if (m.isBaby) {
                     m.growth = getMobGrowth(m);
@@ -13073,7 +15760,7 @@
                             arrows.push({
                                 x: m.x, y: m.y + 1.5, z: m.z,
                                 vx: (dx / len) * 18, vy: (dy / len) * 18, vz: (dz / len) * 18,
-                                owner: 'wither', dmg: Math.max(2.0, diff.dmg * 2.5), life: 3.4
+                                owner: 'wither', ownerMob: m, dmg: Math.max(2.0, diff.dmg * 2.5), life: 3.4
                             });
                             playCraftSfx('boom');
                         }
@@ -13098,7 +15785,7 @@
                             arrows.push({
                                 x: m.x, y: m.y + 1.0, z: m.z,
                                 vx: (dx / len) * 15, vy: (dy / len) * 15, vz: (dz / len) * 15,
-                                owner: 'blaze', dmg: Math.max(1.0, diff.dmg * 1.5), life: 3.0
+                                owner: 'blaze', ownerMob: m, dmg: Math.max(1.0, diff.dmg * 1.5), life: 3.0
                             });
                             playCraftSfx('hiss');
                         }
@@ -13287,7 +15974,7 @@
                                 arrows.push({
                                     x: m.x, y: m.y + 4.2, z: m.z,
                                     vx: vx * 19, vy: (bdy / len) * 19, vz: vz * 19,
-                                    owner: 'horror_boss', dmg: Math.max(2.5, diff.dmg * 2.5 * (m.dmgMul || 1)), life: 3.6
+                                    owner: 'horror_boss', ownerMob: m, dmg: Math.max(2.5, diff.dmg * 2.5 * (m.dmgMul || 1)), life: 3.6
                                 });
                             }
                             playCraftSfx('boom');
@@ -13552,9 +16239,9 @@
                 }
                 m.wrappedByKraken = null;
                 const maxMobDist = m.spawnedByEgg ? 68 : 36;
-                if (m.type !== 'villager' && Math.hypot(m.x - player.x, m.z - player.z) > maxMobDist) {
+                if (m.type !== 'villager' && !(m.type === 'wolf' && m.tamed) && Math.hypot(m.x - player.x, m.z - player.z) > maxMobDist) {
                     const a = Math.random() * Math.PI * 2;
-                    const spot = world.findSafeMobSpot(player.x, player.z, m.tamed ? 3 : 11, m.tamed ? 6 : 20, a);
+                    const spot = world.findSafeMobSpot(player.x, player.z, 11, 20, a);
                     m.x = spot.x; m.y = spot.y; m.z = spot.z;
                 }
                 // Safety guard: NEVER let any mob stand on trees, leaves, cacti, water, lava, or inside trunks!
@@ -13564,46 +16251,88 @@
                     const safeY = world.mobColumnGround(m.x, m.z, false);
                     if (safeY !== null) {
                         m.y = safeY;
+                    } else if (m.type === 'wolf' && m.tamed) {
+                        teleportWolfNearPlayer(m);
                     } else {
                         const spot = world.findSafeMobSpot(player.x, player.z, 6, 16, Math.random() * Math.PI * 2);
                         m.x = spot.x; m.y = spot.y; m.z = spot.z;
                     }
                 }
                 if (m.type === 'wolf' && m.tamed && active && !paused) {
-                    // Tamed Wolf bodyguard: charges nearest Night Monster or trots loyally beside you!
-                    let targetIdx = -1, bestHD = 16;
-                    for (let hi = 0; hi < mobs.length; hi++) {
-                        if (!isHostileMob(mobs[hi])) continue;
-                        const hd = Math.hypot(mobs[hi].x - m.x, mobs[hi].z - m.z);
-                        if (hd < bestHD) { bestHD = hd; targetIdx = hi; }
+                    // 🐺❤️ LOYAL TAMED WOLF:
+                    // 1) Breeds with nearby in-love tamed wolf (fed Raw Ham / Meat / Flesh)
+                    // 2) Attacks whatever attacked you -> helps attack whatever you hit -> guards against nearby hostiles!
+                    // 3) Reliably follows right beside you (obstacle steering + Minecraft teleport when far or blocked)!
+                    if ((m.inLove || 0) > 0 && !m.isBaby) {
+                        let lovePartnerW = null, loveDW = 20;
+                        for (const o of mobs) {
+                            if (o === m || o.type !== 'wolf' || !o.tamed || o.isBaby || (o.inLove || 0) <= 0) continue;
+                            if (o.wolfBreedCdUntil && Date.now() < o.wolfBreedCdUntil) continue;
+                            const od = Math.hypot(o.x - m.x, o.z - m.z);
+                            if (od < loveDW) { loveDW = od; lovePartnerW = o; }
+                        }
+                        if (lovePartnerW) {
+                            if (loveDW < 2.4) { breedWolves(m, lovePartnerW); continue; }
+                            stepWolfToward(m, lovePartnerW.x, lovePartnerW.z, 3.6, dt);
+                            continue;
+                        }
                     }
-                    if (targetIdx >= 0) {
-                        const hm = mobs[targetIdx];
-                        const dx = hm.x - m.x, dz = hm.z - m.z, d = Math.hypot(dx, dz) || 1;
-                        m.yaw = Math.atan2(dx, dz);
-                        if (d > 1.1) {
-                            const nx = m.x + (dx / d) * 3.8 * dt, nz = m.z + (dz / d) * 3.8 * dt;
-                            const ny = world.mobStepY(nx, nz, m.y);
-                            if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
-                        } else if (m.biteCd <= 0) {
-                            m.biteCd = 0.85;
-                            m.hopVy = 3.2;
-                            hm.hp -= 3;
-                            hm.hurt = 0.35;
-                            playCraftSfx('animal_hit');
-                            if (hm.hp <= 0) {
-                                handleMobDeath(hm, targetIdx);
-                                if (targetIdx < mi) mi--;
+                    const isValidWolfTarget = (cand) => Boolean(
+                        cand && cand !== m && mobs.includes(cand) && cand.hp > 0
+                        && !(cand.type === 'wolf' && cand.tamed) && cand.type !== 'villager'
+                    );
+                    if (lastMobAttackedPlayer && !isValidWolfTarget(lastMobAttackedPlayer)) lastMobAttackedPlayer = null;
+                    if (lastMobPlayerAttacked && !isValidWolfTarget(lastMobPlayerAttacked)) lastMobPlayerAttacked = null;
+                    let combatTarget = null;
+                    if (!m.isBaby) {
+                        if (lastMobAttackedPlayer && Math.hypot(lastMobAttackedPlayer.x - player.x, lastMobAttackedPlayer.z - player.z) < 28) {
+                            combatTarget = lastMobAttackedPlayer;
+                        } else if (lastMobPlayerAttacked && Math.hypot(lastMobPlayerAttacked.x - player.x, lastMobPlayerAttacked.z - player.z) < 28) {
+                            combatTarget = lastMobPlayerAttacked;
+                        } else {
+                            let bestHD = 14;
+                            for (let hi = 0; hi < mobs.length; hi++) {
+                                const cand = mobs[hi];
+                                if (!isHostileMob(cand) || cand.hp <= 0) continue;
+                                const hd = Math.hypot(cand.x - m.x, cand.z - m.z);
+                                if (hd < bestHD) { bestHD = hd; combatTarget = cand; }
                             }
                         }
-                    } else {
-                        const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
-                        if (d > 3.2) {
-                            m.yaw = Math.atan2(dx, dz);
-                            const nx = m.x + (dx / d) * 3.4 * dt, nz = m.z + (dz / d) * 3.4 * dt;
-                            const ny = world.mobStepY(nx, nz, m.y);
-                            if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                    }
+                    const pDistW = Math.hypot(player.x - m.x, player.z - m.z);
+                    const pDyW = Math.abs(player.y - m.y);
+                    // ⚡ INSTANT PET WOLF TELEPORT: if your pet wolf is too far away, it teleports right beside you in no time!
+                    if (pDistW > 12 || pDyW > 5.0 || (!combatTarget && (pDistW > 10 || pDyW > 4.2 || ((m.stuckTimer || 0) > 0.65 && pDistW > 4.5)))) {
+                        teleportWolfNearPlayer(m, true);
+                    } else if (combatTarget) {
+                        const dx = combatTarget.x - m.x, dz = combatTarget.z - m.z, d = Math.hypot(dx, dz) || 1;
+                        m.yaw = Math.atan2(dx, dz);
+                        if (d > 1.5) {
+                            const moved = stepWolfToward(m, combatTarget.x, combatTarget.z, 5.4, dt);
+                            if (!moved && (m.stuckTimer || 0) > 0.9 && d < 18) {
+                                const tSpot = world.findSafeMobSpot(combatTarget.x, combatTarget.z, 0.8, 2.2, Math.random() * Math.PI * 2);
+                                if (tSpot) { m.x = tSpot.x; m.y = tSpot.y; m.z = tSpot.z; m.stuckTimer = 0; }
+                            }
+                        } else if (m.biteCd <= 0) {
+                            m.biteCd = 0.72;
+                            m.hopVy = 3.4;
+                            combatTarget.hp -= 4;
+                            combatTarget.hurt = 0.38;
+                            playCraftSfx('animal_hit');
+                            spawnBreakParticles('#ef4444', 6);
+                            if (combatTarget.hp <= 0) {
+                                const targetIdx = mobs.indexOf(combatTarget);
+                                if (targetIdx >= 0) {
+                                    handleMobDeath(combatTarget, targetIdx);
+                                    if (targetIdx < mi) mi--;
+                                }
+                                if (lastMobAttackedPlayer === combatTarget) lastMobAttackedPlayer = null;
+                                if (lastMobPlayerAttacked === combatTarget) lastMobPlayerAttacked = null;
+                            }
                         }
+                    } else if (pDistW > 2.2) {
+                        const followSpd = pDistW > 6 ? 5.6 : 4.2;
+                        stepWolfToward(m, player.x, player.z, followSpd, dt);
                     }
                 } else if (m.type === 'wolf' && m.angry && active && !paused) {
                     // Authentic Minecraft Angry Wolf: chases you at sprint speed and bites back!
@@ -13816,7 +16545,7 @@
                             arrows.push({
                                 x: m.x, y: m.y + 1.35, z: m.z,
                                 vx: (dx / len) * 14, vy: (dy / len) * 14 + 1.4, vz: (dz / len) * 14,
-                                owner: 'skeleton', dmg: diff.dmg, life: 2.8
+                                owner: 'skeleton', ownerMob: m, dmg: diff.dmg, life: 2.8
                             });
                             playCraftSfx('bow');
                         }
@@ -13854,7 +16583,7 @@
                             arrows.push({
                                 x: m.x, y: m.y + 1.8, z: m.z,
                                 vx: (dx / len) * 20, vy: (dy / len) * 20, vz: (dz / len) * 20,
-                                owner: 'warden', dmg: 3.0, life: 2.2
+                                owner: 'warden', ownerMob: m, dmg: 3.0, life: 2.2
                             });
                             playCraftSfx('laser');
                         }
@@ -13960,6 +16689,9 @@
                     }
                 }
             }
+            } finally {
+                currentUpdatingMob = null;
+            }
         }
 
         function checkCactusDamage() {
@@ -14028,6 +16760,7 @@
                         if (Math.hypot(m.x - ar.x, (m.y + meta.cy) - ar.y, m.z - ar.z) < meta.rad + 0.25) {
                             const arrowDmg = opPow(ar.dmg);
                             m.hp -= arrowDmg;
+                            if (!(m.type === 'wolf' && m.tamed) && m.hp > 0) lastMobPlayerAttacked = m;
                             m.hurt = 0.42;
                             m.hopVy = 4.2;
                             if (m.type === 'wolf' && !m.tamed) provokeWolf(m);
@@ -14049,18 +16782,18 @@
                             if (ar.owner === 'horror_boss') {
                                 spawnBreakParticles('#dc2626', 18);
                                 cameraShake = Math.max(cameraShake, 0.7);
-                                damagePlayer(ar.dmg, '🩸👁️ NIGHTMARE ORB!');
+                                damagePlayer(ar.dmg, '🩸👁️ NIGHTMARE ORB!', false, false, ar.ownerMob || null);
                             } else if (ar.owner === 'blaze') {
                                 spawnBreakParticles('#f97316', 14);
-                                damagePlayer(ar.dmg, '🔥 BLAZE FIREBALL!');
+                                damagePlayer(ar.dmg, '🔥 BLAZE FIREBALL!', false, false, ar.ownerMob || null);
                             } else if (ar.owner === 'wither') {
                                 spawnBreakParticles('#a855f7', 16);
-                                damagePlayer(ar.dmg, '💀 WITHER SKULL BLAST!');
+                                damagePlayer(ar.dmg, '💀 WITHER SKULL BLAST!', false, false, ar.ownerMob || null);
                             } else if (ar.owner === 'warden') {
                                 spawnBreakParticles('#22d3ee', 18);
-                                damagePlayer(ar.dmg, '🌌 WARDEN SONIC BOOM!');
+                                damagePlayer(ar.dmg, '🌌 WARDEN SONIC BOOM!', false, false, ar.ownerMob || null);
                             } else {
-                                damagePlayer(ar.dmg, '🏹 SKELETON ARROW!');
+                                damagePlayer(ar.dmg, '🏹 SKELETON ARROW!', false, false, ar.ownerMob || null);
                             }
                         }
                         arrows.splice(i, 1);
@@ -14072,6 +16805,7 @@
         function update(dt) {
             elapsed += dt;
             if (handSwing > 0) handSwing = Math.max(0, handSwing - dt * 5.5);
+            if (heldToastTimer > 0) heldToastTimer = Math.max(0, heldToastTimer - dt);
             if (hurtCd > 0) hurtCd = Math.max(0, hurtCd - dt);
             if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt);
             if (portalCooldown > 0) portalCooldown = Math.max(0, portalCooldown - dt);
@@ -14108,6 +16842,9 @@
             if (craftDlgEl && craftDlgEl.open) return;
             if (worldsDlgEl && worldsDlgEl.open) return;
             if (skinsDlgEl && skinsDlgEl.open) return;
+            if (giveDlgEl && giveDlgEl.open) return;
+            updatePressurePlates(dt);
+            updateFires(dt);
 
             // Continuous gradual Day -> Sunset -> Dusk -> Night -> Dawn -> Sunrise cycle!
             if (skyTargetPhase !== null) {
@@ -14288,15 +17025,14 @@
                                 if (snyX !== null && snyX !== undefined) { spider.x = snx; spider.y = snyX; }
                                 const snyZ = world.mobStepY(spider.x, snz, spider.y);
                                 if (snyZ !== null && snyZ !== undefined) { spider.z = snz; spider.y = snyZ; }
-                                // Fallback for agile spider crossing water/slopes/tree edges so rider never gets stuck
+                                // Authentic Minecraft Spider wall/hill climbing so a mounted Spider never gets stuck on walls, cliffs, or trees!
                                 if ((snyX === null || snyX === undefined) && (snyZ === null || snyZ === undefined)) {
                                     const gyF = world.isChunkLoadedAt(snx, snz) ? world.groundHeight(snx, snz) : world.estimateGroundY(snx, snz);
                                     const targetY = Number.isFinite(gyF) ? Math.max(gyF, WATER_Y) : spider.y;
-                                    if (Math.abs(targetY - spider.y) <= 2.5) {
-                                        spider.x = snx;
-                                        spider.z = snz;
-                                        spider.y = targetY;
-                                    }
+                                    spider.x = snx;
+                                    spider.z = snz;
+                                    const dyS = targetY - spider.y;
+                                    spider.y += Math.sign(dyS) * Math.min(Math.abs(dyS), spiderSpd * 1.15 * dt);
                                 }
                             }
                         }
@@ -14419,13 +17155,13 @@
                 syncHUD();
             }
 
-            // Survival Hunger drain: exact -1 hunger every 5 minutes (300 seconds)!
+            // Survival Hunger drain: exact -0.5 (half a hunger nugget) every 5 minutes (300 seconds)!
             if (mode === 'survival') {
                 hungerDrainT += dt;
                 while (hungerDrainT + 1e-6 >= HUNGER_DRAIN_SECONDS) {
                     hungerDrainT = Math.max(0, hungerDrainT - HUNGER_DRAIN_SECONDS);
                     if (hunger > 0) {
-                        hunger = Math.max(0, Number((hunger - 1).toFixed(2)));
+                        hunger = Math.max(0, Number((hunger - HUNGER_DRAIN_AMOUNT).toFixed(2)));
                         syncHUD();
                     }
                 }
@@ -14433,6 +17169,7 @@
 
             const inWater = world.get(Math.floor(player.x), Math.floor(player.y + 0.4), Math.floor(player.z)) === 8;
             const headInWater = world.get(Math.floor(player.x), Math.floor(player.y + 1.48), Math.floor(player.z)) === 8;
+            const onLadder = !flyMode && isPlayerOnLadder();
 
             // Underwater Oxygen Bubbles!
             if (headInWater && mode === 'survival') {
@@ -14449,7 +17186,7 @@
 
             const onFloorNow = !flyMode && isSolidUnder(player.x, player.y - 0.07, player.z) && player.vy <= 0.1;
             player.grounded = onFloorNow;
-            if (flyMode || inWater) {
+            if (flyMode || inWater || onLadder) {
                 fallPeakY = player.y;
             } else if (!onFloorNow) {
                 fallPeakY = Math.max(fallPeakY, player.y);
@@ -14482,6 +17219,24 @@
                 if (holdingJump) fy += 7.5;
                 if (keys.ShiftLeft || keys.ShiftRight || keys.KeyC || flyDownBtnHeld) fy -= 7.5;
                 player.vy = fy;
+            } else if (onLadder) {
+                // 🪜 Authentic Minecraft Ladder climbing: Space/Jump or W/Forward climbs UP, Shift holds dead still, S/Back climbs DOWN, ZERO fall damage!
+                const climbUp = holdingJump || fwd > 0.15;
+                const climbDown = (fwd < -0.15 || flyDownBtnHeld) && !sneaking;
+                if (climbUp) {
+                    player.vy = 4.8;
+                    footstepCd -= dt;
+                    if (footstepCd <= 0) { footstepCd = 0.25; playCraftSfx('step'); }
+                } else if (sneaking) {
+                    player.vy = 0;
+                } else if (climbDown) {
+                    player.vy = -3.6;
+                    footstepCd -= dt;
+                    if (footstepCd <= 0) { footstepCd = 0.28; playCraftSfx('step'); }
+                } else {
+                    player.vy = onFloorNow ? 0 : -1.8;
+                }
+                mx *= 0.62; mz *= 0.62;
             } else if (inWater) {
                 player.vy = Math.max(-2.4, player.vy - 9 * dt);
                 if (holdingJump) player.vy = 4.4;
@@ -16203,8 +18958,18 @@
                         pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.26, 1.28, 0.52, 'normal', true);
                     }
                 }
-                // ❤️ Floating 3D LOVE HEARTS above farm animals fed Wheat (Minecraft breeding mode)!
-                if (BREEDABLE_ANIMALS.has(m.type) && (m.inLove || 0) > 0) {
+                // ☀️🔥 Flickering 3D SUNLIGHT FLAMES around burning Zombies!
+                if (m.sunBurning) {
+                    const fWave = Math.sin(elapsed * 22 + m.x * 3) * 0.08;
+                    const fWave2 = Math.cos(elapsed * 19 + m.z * 3) * 0.08;
+                    B(-0.42 + fWave, 0.12, -0.32, 0.20, 0.92 + fWave, 0.20, [1.0, 0.42, 0.05]);
+                    B( 0.22 - fWave, 0.16,  0.14, 0.20, 0.98 - fWave, 0.20, [1.0, 0.56, 0.08]);
+                    B(-0.18 + fWave2, 0.60, -0.38, 0.36, 0.96 + fWave2, 0.18, [1.0, 0.82, 0.14]);
+                    B(-0.24 - fWave2, 0.72,  0.24, 0.48, 0.86 - fWave2, 0.16, [0.98, 0.32, 0.04]);
+                    B(-0.22 + fWave, 1.56, -0.22, 0.44, 0.46 + Math.abs(fWave), 0.44, [1.0, 0.88, 0.22]);
+                }
+                // ❤️ Floating 3D LOVE HEARTS above farm animals fed Wheat OR tamed wolves fed Meat/Flesh!
+                if ((BREEDABLE_ANIMALS.has(m.type) || (m.type === 'wolf' && m.tamed)) && (m.inLove || 0) > 0) {
                     const heartBob = Math.sin(elapsed * 6.0 + m.x) * 0.09;
                     const hTop = ((ANIMAL_META[m.type] || ANIMAL_META.cow).cy + 0.62 + heartBob) / Math.max(0.2, mScale);
                     B(-0.16, hTop, 0.02, 0.13, 0.13, 0.05, [1.0, 0.22, 0.55]);
@@ -16530,12 +19295,27 @@
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
                 hctx.beginPath(); hctx.roundRect(10, hungY, hw, 18, 8); hctx.fill();
                 for (let i = 0; i < MAX_HUNGER; i++) {
-                    const filled = hunger >= i + 0.5;
+                    const remH = Math.max(0, Math.min(1, hunger - i));
                     const dx = 22 + i * 16, dy = hungY + 9;
-                    hctx.fillStyle = filled ? '#d97706' : '#334155';
-                    hctx.beginPath(); hctx.arc(dx - 1.5, dy, 4.2, 0, Math.PI * 2); hctx.fill();
-                    hctx.fillStyle = filled ? '#fef3c7' : '#475569';
-                    hctx.fillRect(dx + 1.5, dy - 1.5, 4.5, 3);
+                    if (remH >= 0.75) {
+                        hctx.fillStyle = '#d97706';
+                        hctx.beginPath(); hctx.arc(dx - 1.5, dy, 4.2, 0, Math.PI * 2); hctx.fill();
+                        hctx.fillStyle = '#fef3c7';
+                        hctx.fillRect(dx + 1.5, dy - 1.5, 4.5, 3);
+                    } else if (remH >= 0.25) {
+                        // Crisp HALF hunger nugget (left half amber, right half slate)
+                        hctx.fillStyle = '#334155';
+                        hctx.beginPath(); hctx.arc(dx - 1.5, dy, 4.2, 0, Math.PI * 2); hctx.fill();
+                        hctx.fillStyle = '#d97706';
+                        hctx.beginPath(); hctx.arc(dx - 1.5, dy, 4.2, Math.PI * 0.5, Math.PI * 1.5); hctx.closePath(); hctx.fill();
+                        hctx.fillStyle = '#475569';
+                        hctx.fillRect(dx + 1.5, dy - 1.5, 4.5, 3);
+                    } else {
+                        hctx.fillStyle = '#334155';
+                        hctx.beginPath(); hctx.arc(dx - 1.5, dy, 4.2, 0, Math.PI * 2); hctx.fill();
+                        hctx.fillStyle = '#475569';
+                        hctx.fillRect(dx + 1.5, dy - 1.5, 4.5, 3);
+                    }
                 }
                 // Armor Shield Pill (when wearing Iron / Gold / Diamond / Netherite Armor!)
                 if (armor > 0) {
@@ -17059,14 +19839,19 @@
                 let txt = `${meta.icon} ${meta.name} (${hm.hp} ❤️)  •  Click to Hit!`;
                 let bg = 'rgba(153, 27, 27, 0.82)';
                 if (hm.type === 'wolf' && hm.tamed) {
-                    txt = `🐺❤️ Your Tamed Wolf (${hm.hp} ❤️)  •  Bodyguard Active!`;
+                    txt = (heldIt0 && heldIt0.breedWolf)
+                        ? `🐺❤️ Your Tamed Wolf  •  Click with ${heldIt0.icon} to BREED!`
+                        : `🐺❤️ Your Tamed Wolf (${hm.hp} ❤️)  •  Follows & Fights With You!`;
                     bg = 'rgba(22, 101, 52, 0.85)';
                 } else if (hm.type === 'wolf' && hm.angry) {
                     txt = `🐺💢 Angry Wolf (${hm.hp} ❤️)  •  ATTACKING YOU!`;
                     bg = 'rgba(185, 28, 28, 0.92)';
                 } else if (hm.type === 'wolf' && heldIt0 && heldIt0.tameWolf) {
-                    txt = `🐺 Wild Wolf  •  Click with ${heldIt0.icon} to TAME!`;
+                    txt = `🐺 Wild Wolf  •  Click with 🦴 Bone to TAME!`;
                     bg = 'rgba(14, 116, 144, 0.86)';
+                } else if (hm.type === 'wolf' && heldIt0 && heldIt0.breedWolf) {
+                    txt = `🐺 Wild Wolf  •  Use a 🦴 Bone to TAME first!`;
+                    bg = 'rgba(180, 83, 9, 0.88)';
                 } else if ((hm.type === 'spider' || hm.type === 'horror_spider') && !player.ridingSpider) {
                     txt = hm.type === 'horror_spider'
                         ? `🕷️ Horror Spider Mother • Walk up its LEGS to climb & control, or drink 🟣 Spider Potion!`
@@ -17162,19 +19947,33 @@
                 }
                 hctx.beginPath(); hctx.roundRect(-8, 32, 28, 34, 6); hctx.fill(); hctx.stroke();
             }
-            if (held.blockId && BLOCKS[held.blockId]) {
+            if (heldK && getPixelSpecForItem(heldK)) {
+                drawItemSpriteOnCtx(hctx, heldK, -28, -32, 56, atlasCanvas);
+            } else if (held.blockId && BLOCKS[held.blockId]) {
                 const bDef = BLOCKS[held.blockId];
                 drawHeldBlock3D(bDef.top, bDef.side);
-            } else {
-                hctx.fillStyle = held.color || '#64748b';
-                hctx.strokeStyle = 'rgba(15, 23, 42, 0.88)';
-                hctx.lineWidth = 3;
-                hctx.beginPath(); hctx.roundRect(-24, -24, 48, 48, 10); hctx.fill(); hctx.stroke();
-                hctx.font = '24px sans-serif';
-                hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
-                hctx.fillText(held.icon, 0, 2);
+            } else if (heldK) {
+                drawItemSpriteOnCtx(hctx, heldK, -28, -32, 56, atlasCanvas);
             }
             hctx.restore();
+
+            // Authentic Minecraft-style Held Item Name label fading softly above bottom center when switching slots!
+            if (heldToastTimer > 0 && heldToastText) {
+                hctx.save();
+                hctx.globalAlpha = Math.min(1, heldToastTimer / 0.55);
+                hctx.font = '800 13px DynaPuff, Outfit, sans-serif';
+                hctx.textAlign = 'center';
+                hctx.textBaseline = 'middle';
+                const twH = Math.ceil(hctx.measureText(heldToastText).width) + 22;
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+                hctx.beginPath(); hctx.roundRect(W / 2 - twH / 2, H - 30, twH, 22, 9); hctx.fill();
+                hctx.lineWidth = 3;
+                hctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+                hctx.strokeText(heldToastText, W / 2, H - 19);
+                hctx.fillStyle = '#fef9c3';
+                hctx.fillText(heldToastText, W / 2, H - 19);
+                hctx.restore();
+            }
 
             for (const p of breakParts) {
                 hctx.save(); hctx.globalAlpha = Math.max(0, p.life / 0.45);
@@ -17198,13 +19997,15 @@
             const loaded = tryLoadSavedWorld();
             if (!loaded) {
                 world.ensureAround(0.5, 0.5, gl, 25);
+                ensureSpawnCraftingTable();
+                usingCraftingTable = false; activeCraftingTablePos = null;
                 player = { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null };
                 hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
             godMode = false; titanMech = null; wildMech = null; babyMech = null; summonedMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
             godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false; chestStore = {}; openChestPos = null;
             scannerAlertTimer = 0; scannerTarget = null; scannerCooldown = 0; stompCd = 0;
-            pistonState.clear(); spawnerConfig.clear();
+            pistonState.clear(); pressurePlates.clear(); plateReleaseTimers.clear(); redstoneDoorState.clear(); redstoneTrapdoorState.clear(); activeFires.clear(); woodBurnProgress.clear(); spawnerConfig.clear();
                 homePos = null; weather = 'clear'; fallPeakY = player.y;
                 isNight = false; dayPhase = 0.16; skyTargetPhase = null;
                 resetSurvivalInventory();
@@ -17265,6 +20066,8 @@
                 if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('Survival / Creative mode');
                 mode = (m === 'creative') ? 'creative' : 'survival';
                 invSelectedSlot = null;
+                usingCraftingTable = false;
+                activeCraftingTablePos = null;
                 if (mode === 'survival') { flyMode = false; flyDownBtnHeld = false; hearts = Math.min(MAX_HEARTS, Math.max(1, hearts)); }
                 lastJumpBtnTap = 0; lastSpaceTap = 0;
                 syncNightZombies(false);
@@ -17403,6 +20206,15 @@
             shootBow: () => shootPlayerBow(),
             openCraft: () => openCraftDialog('craft'),
             openInventory: () => openCraftDialog('inventory'),
+            openCraftingTableAt: (x, y, z) => openCraftDialog('table', { x, y, z }),
+            isUsingCraftingTable: () => isUsingValidCraftingTable(),
+            closeCraft: () => {
+                usingCraftingTable = false;
+                activeCraftingTablePos = null;
+                const d = document.getElementById('cubecraft-craft-dialog');
+                if (d && d.open && typeof d.close === 'function') d.close();
+                return true;
+            },
             swapInventorySlots,
             quickMoveInventorySlot,
             clearCreativeSlot,
@@ -17436,6 +20248,12 @@
             equipArmor: (k) => equipArmorPiece(k, mode === 'survival'),
             unequipArmor: (s) => unequipArmorSlot(s),
             togglePiston: (x, y, z, d) => togglePistonAt(x, y, z, d),
+            setPistonFacing: (x, y, z, d) => setPistonFacingAt(x, y, z, d),
+            getPistonDir: (x, y, z) => (typeof world.getBlockDir === 'function' ? world.getBlockDir(x, y, z) : null),
+            toggleLever: (x, y, z) => toggleLeverAt(x, y, z),
+            toggleTrapdoor: (x, y, z) => toggleTrapdoorAt(x, y, z),
+            getRedstonePowerAt: (x, y, z) => getRedstonePowerAt(x, y, z),
+            propagateRedstone: (x, y, z) => propagateRedstoneFrom(x, y, z, 0),
             cycleSpawner: (x, y, z, t) => cycleSpawnerAt(x, y, z, t),
             craftRecipe,
             equipCreativeBlock,
@@ -17445,6 +20263,10 @@
             openWorlds: () => openWorldsDialog(false),
             openMakeWorld: () => openWorldsDialog(true),
             openSkins: () => openSkinsDialog(),
+            openGive: () => openGiveDialog(),
+            giveItem: (targetSlot, itemKey, qty) => giveItemToPlayer(targetSlot, itemKey, qty),
+            getGiveTargets: () => getGiveTargets(),
+            igniteFireAt: (x, y, z) => igniteGroundFireAt(x, y, z),
             togglePvpConsent: (v) => togglePvpConsent(v),
             getPvpConsent: () => Boolean(pvpConsent),
             selectSkin: (cat, id) => selectOrBuyWardrobeItem(cat, id),
@@ -17454,6 +20276,10 @@
             unlockFaceDrawer: () => unlockFaceDrawer(),
             equipCustomFace: () => equipCustomFace(),
             finishCustomFace: (name) => finishCustomFace(name),
+            renameCustomFace: (id, name) => renameCustomFace(id, name),
+            openRenameCustomFace: (id) => openRenameCustomFace(id),
+            cancelRenameCustomFace: () => cancelRenameCustomFace(),
+            submitRenameCustomFace: () => submitRenameCustomFace(),
             deleteCustomFace: (id) => deleteCustomFace(id),
             editCustomFace: (id) => editCustomFace(id),
             undoCustomFace: () => undoCustomFace(),
@@ -17489,6 +20315,8 @@
                 customFaceMaxSize: FACE_GRID_MAX,
                 customFaces: Array.isArray(wardrobe.customFaces) ? wardrobe.customFaces.map(cf => Object.assign({}, cf)) : [],
                 customFaceCount: Array.isArray(wardrobe.customFaces) ? wardrobe.customFaces.length : 0,
+                activeFace: getActiveFaceInfo(),
+                renamingFaceId,
                 customFaceCost: CUSTOM_FACE_COST,
                 outfitDesignSlot,
                 customDrafts: {
@@ -17575,6 +20403,7 @@
             }
             if (worldsDlgEl && worldsDlgEl.open) return;
             if (skinsDlgEl && skinsDlgEl.open) return;
+            if (giveDlgEl && giveDlgEl.open) return;
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
             if (e.code === 'KeyP') { togglePause(); return; }
             if (!active && (e.code === 'Space' || e.code === 'Enter')) { start(); return; }
@@ -17853,9 +20682,13 @@
             const ptrHit = raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 7.5);
             const heldK = getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
-            // Holding Food: pressing ALWAYS eats it and NEVER mines blocks!
+            // Holding Food: pressing eats it — EXCEPT when tapping a Furnace OR feeding Raw Ham / Meat / Flesh to a Wolf!
             if (heldIt && heldIt.food) {
-                if (ptrHit && ptrHit.hit.id === 28) {
+                const foodRay = locked ? lookDir() : screenRayDir(pt.x, pt.y);
+                const wolfTap = heldIt.breedWolf ? findMobOnRay(foodRay, 6.2) : null;
+                if (wolfTap && wolfTap.mob.type === 'wolf') {
+                    tryFeedWolfMeat(wolfTap.mob);
+                } else if (ptrHit && ptrHit.hit.id === 28) {
                     placeOrUseAction(ptrHit, true, locked ? null : pt);
                 } else {
                     eatHeldFood();
@@ -17986,6 +20819,7 @@
 
         // Boot natural scenic preview
         world.ensureAround(0.5, 0.5, gl, 25);
+        ensureSpawnCraftingTable();
         player.y = world.groundHeight(0.5, 0.5) + 0.001;
         resetSurvivalInventory();
         spawnMobsAround(0.5, 0.5);
@@ -18065,7 +20899,17 @@
                 selectedSlot = 0;
                 syncHUD();
             },
+            _testResetSurvivalInventory() {
+                resetSurvivalInventory();
+                selectedSlot = 0;
+                syncHUD();
+            },
             _testAddItem(itemKey, count = 1) {
+                const res = addItem(itemKey, count);
+                syncHUD();
+                return res;
+            },
+            _testGiveItem(itemKey, count = 1) {
                 const res = addItem(itemKey, count);
                 syncHUD();
                 return res;
@@ -18101,6 +20945,96 @@
                 player.yaw = -Math.PI / 2; player.pitch = -0.50;
                 return placeOrUseAction(null, false, null);
             },
+            _testTryTameWildWolfWith(itemKey) {
+                let w = mobs.find(m => m.type === 'wolf' && !m.tamed);
+                if (!w) {
+                    w = { type: 'wolf', face: 'normal', tamed: false, angry: false, x: player.x + 1.8, y: player.y, z: player.z, yaw: 0, hp: 6, maxHp: 6, timer: 2, hurt: 0, biteCd: 0 };
+                    mobs.push(w);
+                }
+                w.angry = false;
+                w.x = player.x + 1.8; w.z = player.z; w.y = player.y;
+                addItem(itemKey, 2);
+                if (mode === 'creative') creativeHotbar[selectedSlot] = itemKey;
+                else survivalHotbar[selectedSlot] = itemKey;
+                player.yaw = -Math.PI / 2; player.pitch = -0.45;
+                placeOrUseAction(null, false, null);
+                if (!w.tamed) attackMobByRay(lookDir());
+                return Boolean(w.tamed);
+            },
+            _testBreedTamedWolvesWith(itemKey = 'raw_porkchop') {
+                while (mobs.filter(m => m.type === 'wolf' && m.tamed && !m.isBaby).length < 2) {
+                    mobs.push({
+                        type: 'wolf', face: 'normal', tamed: true, angry: false,
+                        x: player.x + 1.5, y: player.y, z: player.z + 1.0, yaw: 0,
+                        hp: 10, maxHp: 10, timer: 2, hurt: 0, biteCd: 0, stuckTimer: 0
+                    });
+                }
+                const pair = mobs.filter(m => m.type === 'wolf' && m.tamed && !m.isBaby).slice(0, 2);
+                pair[0].x = player.x + 1.5; pair[0].y = player.y; pair[0].z = player.z; pair[0].wolfBreedCdUntil = 0;
+                pair[1].x = player.x + 2.4; pair[1].y = player.y; pair[1].z = player.z; pair[1].wolfBreedCdUntil = 0;
+                addItem(itemKey, 4);
+                if (mode === 'creative') creativeHotbar[selectedSlot] = itemKey;
+                else survivalHotbar[selectedSlot] = itemKey;
+                const beforeBabies = mobs.filter(m => m.type === 'wolf' && m.tamed && m.isBaby).length;
+                tryFeedWolfMeat(pair[0]);
+                tryFeedWolfMeat(pair[1]);
+                return mobs.filter(m => m.type === 'wolf' && m.tamed && m.isBaby).length > beforeBabies;
+            },
+            _testSpawnZombieAt(x, y, z, hp = 4) {
+                weather = 'clear';
+                const zMob = { type: 'zombie', x, y, z, yaw: 0, hp, maxHp: hp, timer: 0, hurt: 0, biteCd: 0, spawnedByEgg: true };
+                mobs.push(zMob);
+                return zMob;
+            },
+            _testGetWolfCombatCheck(scenario = 'player_attack') {
+                // Ensure a single adult tamed wolf stands right beside the player
+                for (const m of mobs) { if (m.type === 'wolf' && m.tamed) { m.x = player.x + 1.2; m.y = player.y; m.z = player.z; m.isBaby = false; m.biteCd = 0; } }
+                if (!mobs.some(m => m.type === 'wolf' && m.tamed)) {
+                    mobs.push({ type: 'wolf', face: 'normal', tamed: true, angry: false, x: player.x + 1.2, y: player.y, z: player.z, yaw: 0, hp: 10, maxHp: 10, timer: 2, hurt: 0, biteCd: 0, stuckTimer: 0 });
+                }
+                if (scenario === 'player_attack') {
+                    // Spawn a passive pig in front of player and hit it -> tamed wolf must help attack & kill it!
+                    const pig = { type: 'pig', face: 'normal', tamed: false, x: player.x + 2.2, y: player.y, z: player.z, yaw: 0, hp: 12, maxHp: 12, timer: 2, hurt: 0, biteCd: 0, fleeTimer: 0 };
+                    mobs.push(pig);
+                    survivalHotbar[selectedSlot] = null;
+                    creativeHotbar[selectedSlot] = null;
+                    const dyPig = (pig.y + (ANIMAL_META.pig.cy || 0.52)) - (player.y + 1.52);
+                    const distPig = Math.hypot(2.2, dyPig) || 1;
+                    player.yaw = -Math.PI / 2;
+                    player.pitch = Math.asin(Math.max(-1, Math.min(1, dyPig / distPig)));
+                    attackMobByRay(lookDir());
+                    const hpAfterPlayerHit = pig.hp;
+                    for (let s = 0; s < 55; s++) update(0.1);
+                    return { hpAfterPlayerHit, hpAfterWolf: pig.hp, alive: mobs.includes(pig) };
+                } else {
+                    // Spawn a foe that attacks the player -> tamed wolf must attack & kill it!
+                    const foe = { type: 'pig', face: 'normal', tamed: false, x: player.x + 2.2, y: player.y, z: player.z, yaw: 0, hp: 12, maxHp: 12, timer: 2, hurt: 0, biteCd: 0, fleeTimer: 0 };
+                    mobs.push(foe);
+                    const prevMode = mode;
+                    mode = 'survival';
+                    damagePlayer(0.5, 'TEST FOE HIT', true, false, foe);
+                    const hpBeforeWolf = foe.hp;
+                    for (let s = 0; s < 55; s++) update(0.1);
+                    mode = prevMode;
+                    return { hpBeforeWolf, hpAfterWolf: foe.hp, alive: mobs.includes(foe) };
+                }
+            },
+            _testNearestTamedWolfDist() {
+                let best = Infinity;
+                for (const m of mobs) {
+                    if (m.type === 'wolf' && m.tamed) {
+                        const d = Math.hypot(m.x - player.x, m.z - player.z);
+                        if (d < best) best = d;
+                    }
+                }
+                return Number.isFinite(best) ? Number(best.toFixed(2)) : -1;
+            },
+            _testPlaceLadder(x, y, z, wallDir = { dx: 1, dy: 0, dz: 0 }) {
+                world.set(x, y, z, 177);
+                if (typeof world.setBlockDir === 'function') world.setBlockDir(x, y, z, { dx: wallDir.dx || 0, dy: 0, dz: wallDir.dz || 0 });
+                return world.get(x, y, z) === 177;
+            },
+            _testSetKey(code, on) { keys[code] = Boolean(on); },
             _testKillHostileType(type) {
                 const idx = mobs.findIndex(m => m.type === type);
                 if (idx < 0) return false;
@@ -18126,6 +21060,22 @@
             _testSyncAncientCity() { syncAncientCityWarden(); return mobs.filter(m => m.type === 'warden').length; },
             _testTravelDimension(dim) { return travelToDimension(dim); },
             _testTogglePiston(x, y, z, dir) { return togglePistonAt(x, y, z, dir); },
+            _testPlacePiston(x, y, z, sticky, dir) {
+                const bid = sticky ? 158 : 157;
+                world.set(x, y, z, bid);
+                const st = recordPlacedPiston(x, y, z, Boolean(sticky), dir || null);
+                propagateRedstoneFrom(x, y, z, 0);
+                return st;
+            },
+            _testGetPistonDir(x, y, z) { return typeof world.getBlockDir === 'function' ? world.getBlockDir(x, y, z) : null; },
+            _testToggleLever(x, y, z) { return toggleLeverAt(x, y, z); },
+            _testToggleTrapdoor(x, y, z) { return toggleTrapdoorAt(x, y, z); },
+            _testRegisterPlate(x, y, z) { pressurePlates.add(`${x},${y},${z}`); return true; },
+            _testGetRedstonePower(x, y, z) { return getRedstonePowerAt(x, y, z); },
+            _testPropagateRedstone(x, y, z) { propagateRedstoneFrom(x, y, z, 0); return true; },
+            _testIsSolid(x, y, z) { return isSolidAt(x, y, z); },
+            _testIgniteFire(x, y, z) { return igniteGroundFireAt(x, y, z); },
+            _testGetActiveFireCount() { return activeFires.size; },
             _testCycleSpawner(x, y, z, mobType) { return cycleSpawnerAt(x, y, z, mobType); },
             _testSpawnFromSpawner(x, y, z, mobType) { return spawnMobFromSpawner(x, y, z, mobType); },
             _testEquipArmor(itemKey) { return equipArmorPiece(itemKey, false); },
@@ -18680,14 +21630,16 @@
                 loadedChunks: world.chunks.size,
                 biome: world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)),
                 blocksMined, blocksPlaced, diamondsFound, craftedCount, hearts, maxHearts: MAX_HEARTS,
-                hunger: Number(hunger.toFixed(1)), maxHunger: MAX_HUNGER, hungerDrainSeconds: HUNGER_DRAIN_SECONDS, foodHealPool, armor, xp, xpLevel, air: Math.round(air),
+                hunger: Number(hunger.toFixed(1)), maxHunger: MAX_HUNGER, hungerDrainSeconds: HUNGER_DRAIN_SECONDS, hungerDrainAmount: HUNGER_DRAIN_AMOUNT, foodHealPool, armor, xp, xpLevel, air: Math.round(air),
                 weather, homePos: homePos ? Object.assign({}, homePos) : null,
                 tamedWolfCount: mobs.filter(m => m.type === 'wolf' && m.tamed).length,
+                tamedBabyWolfCount: mobs.filter(m => m.type === 'wolf' && m.tamed && m.isBaby).length,
                 hostileCount: mobs.filter(isHostileMob).length,
                 arrowCount: arrows.length,
                 zombieCount: mobs.filter(m => m.type === 'zombie').length,
+                burningZombieCount: mobs.filter(m => (m.type === 'zombie' || m.type === 'chicken_jockey') && m.sunBurning).length,
                 zombies: mobs.filter(isHostileMob).map(m => ({
-                    type: m.type, x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)), hp: m.hp, hurt: Number((m.hurt || 0).toFixed(2)),
+                    type: m.type, x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)), hp: m.hp, hurt: Number((m.hurt || 0).toFixed(2)), sunBurning: Boolean(m.sunBurning),
                     groundId: world.get(Math.floor(m.x), Math.floor(m.y) - 1, Math.floor(m.z)),
                     bodyId: world.get(Math.floor(m.x), Math.floor(m.y), Math.floor(m.z))
                 })),
@@ -18711,6 +21663,7 @@
                 heldItem: getHeldItemKey(),
                 waterAlpha: WATER_SURFACE_ALPHA,
                 eyeInWater: world.get(Math.floor(player.x), Math.floor(player.y + 1.52), Math.floor(player.z)) === 8,
+                onLadder: !flyMode && isPlayerOnLadder(),
                 inv: Object.assign({}, inv),
                 hotbar: activeHotbarList().slice(),
                 bag: activeBagList().slice(),
@@ -18759,6 +21712,13 @@
                     guestAppliedCraters = 0;
                     pendingGuestEdits = [];
                     guestLocalSeq = 0;
+                    onlinePvpHits = [];
+                    pendingGuestPvpHits = [];
+                    processedPvpHitIds = new Set();
+                    onlineGifts = [];
+                    pendingGuestGifts = [];
+                    processedGiftIds = new Set();
+                    selectedGiveSlot = null;
                     onlineSeedApplied = (onlineRole === 'host') ? world.seed : null;
                     for (const k of Object.keys(hostAppliedGuestSeq)) delete hostAppliedGuestSeq[k];
                     if (!active) {
@@ -18793,6 +21753,10 @@
                     onlinePvpHits = [];
                     pendingGuestPvpHits = [];
                     processedPvpHitIds = new Set();
+                    onlineGifts = [];
+                    pendingGuestGifts = [];
+                    processedGiftIds = new Set();
+                    selectedGiveSlot = null;
                     onlineSeedApplied = null;
                     if (wasGuest && opMode && !opOwned) {
                         opMode = false;
@@ -18835,6 +21799,7 @@
                         opMode,
                         players: playersOut,
                         pvpHits: onlinePvpHits.slice(-24),
+                        gifts: onlineGifts.slice(-24),
                         edits: onlineEditLog.slice(-60),
                         craters: Array.isArray(world.craters) ? world.craters.slice(-12) : []
                     };
@@ -18873,6 +21838,19 @@
                             }
                         }
                     }
+                    if (Array.isArray(inp.gifts)) {
+                        for (const gift of inp.gifts) {
+                            if (!Array.isArray(gift) || gift.length < 6) continue;
+                            const [giftId, , , targetSlot] = gift;
+                            if (Number(targetSlot) === 0) {
+                                receiveOnlineGift(gift);
+                            } else if (giftId && !onlineGifts.some(g => g[0] === giftId)) {
+                                // Relay Guest-to-Guest item gifts in 3P/4P rooms!
+                                onlineGifts.push(gift);
+                                if (onlineGifts.length > 40) onlineGifts.shift();
+                            }
+                        }
+                    }
                     if (Array.isArray(inp.edits)) {
                         let lastS = hostAppliedGuestSeq[key] || 0;
                         for (const ed of inp.edits) {
@@ -18899,6 +21877,7 @@
                         skin: getMyWardrobePayload(),
                         pvpConsent: Boolean(pvpConsent),
                         pvpHits: pendingGuestPvpHits.slice(-24),
+                        gifts: pendingGuestGifts.slice(-24),
                         edits: editsOut
                     };
                 },
@@ -18982,6 +21961,11 @@
                     if (Array.isArray(st.pvpHits)) {
                         for (const hit of st.pvpHits) {
                             receivePvpPunch(hit);
+                        }
+                    }
+                    if (Array.isArray(st.gifts)) {
+                        for (const gift of st.gifts) {
+                            receiveOnlineGift(gift);
                         }
                     }
                     if (Array.isArray(st.edits)) {
