@@ -786,6 +786,14 @@ try {
     assert.ok(gamesHtml.includes('Play NPC Mode (vs 10 NPCs)'), 'Red Light must keep NPC Mode option');
     assert.ok(gamesHtml.includes('arcade-multiplayer.js'), 'games.html must load arcade-multiplayer.js');
 
+    // Host/Join cloud-save verification must exist in ALL THREE lobby systems
+    // (CubeJoin generic, Battle bespoke, Redlight bespoke) — a silently
+    // dropped PATCH in any of them produced the exact user report:
+    // Host saw "Room LIVE", dad typed the code, guest got "code not found".
+    const battleSrcCheck = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-n.js'), 'utf8');
+    assert.ok(mpSrcCheck.includes('confirmHostRoomInCloud') && battleSrcCheck.includes('confirmHostRoomInCloud') && rlSrc.includes('mpConfirmHostRoomInCloud'), 'All 3 lobby systems must verify the cloud room save before claiming LIVE');
+    assert.ok(mpSrcCheck.includes('readRoomWithStatus') && battleSrcCheck.includes('readRoomWithStatus') && rlSrc.includes('mpCloudReadWithStatus'), 'All 3 lobby systems must use status-aware room lookups (transient 429 is not "not found")');
+
     hostSb.CubeJoin.leaveRoom(false);
     guestSb.CubeJoin.leaveRoom(false);
 
@@ -836,6 +844,79 @@ try {
         assert.equal(guestReg.getDebugState().onlineRole, 'guest', 'CubeCraft Guest onlineRole must be string "guest", not matchCtx object');
         ccHost.CubeJoin.leaveRoom(false);
         ccGuest.CubeJoin.leaveRoom(false);
+    }
+    // Regression (real user report): Host creates a code, dad types it, guest
+    // screen says "no code called that" even though Host made it. Root cause
+    // chain against real Firestore: writes returned 429 RESOURCE_EXHAUSTED
+    // (quota) while reads still worked, and every lobby swallowed the failed
+    // PATCH — Host UI claimed LIVE from localStorage alone, guest (other
+    // device, no local copy) correctly got 404 and reported "not found".
+    {
+        const makeFlakyCloudClient = (fetchImpl) => {
+            const { sandbox: sb } = makeBaseSandbox('logbalance');
+            const ownStore = new Map();
+            sb.localStorage = {
+                getItem: (k) => (ownStore.has(k) ? ownStore.get(k) : null),
+                setItem: (k, v) => ownStore.set(k, String(v)),
+                removeItem: (k) => ownStore.delete(k)
+            };
+            sb.CUBE_FIREBASE_CONFIG = { projectId: 'cube4fun-eefe2' };
+            sb.document.querySelectorAll = () => [];
+            sb.fetch = fetchImpl;
+            vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sb, { filename: 'arcade-3d-fx.js' });
+            vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8'), sb, { filename: 'arcade-multiplayer.js' });
+            vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-o.js'), 'utf8'), sb, { filename: 'arcade-extra-games-o.js' });
+            return sb;
+        };
+        // Host side: every PATCH is rejected with 429 (Firestore quota) exactly
+        // like the live incident. Host must NOT enter host_waiting/LIVE and
+        // must explain honestly instead of sharing a phantom code.
+        const quotaFetch = async (url, init = {}) => (init.method === 'PATCH')
+            ? { ok: false, status: 429, json: async () => ({}) }
+            : { ok: false, status: 404, json: async () => ({}) };
+        const qHost = makeFlakyCloudClient(quotaFetch);
+        qHost.CubeJoin.openLobby('logbalance');
+        qHost.CubeJoin.openHostSetup();
+        assert.equal(await qHost.CubeJoin.setHostCode('QUOTA9'), false, 'Host must refuse to go LIVE when the cloud save fails with 429');
+        assert.notEqual(qHost.CubeJoin.getState().uiView, 'host_waiting', 'Host must stay on host_setup when the cloud save fails');
+        assert.ok(/cloud/i.test(qHost.CubeJoin.getState().lastError), `Host must honestly explain the failed cloud save, got: ${qHost.CubeJoin.getState().lastError}`);
+
+        // Guest side: transient 429 on lookup must NOT be misreported as a
+        // plain "room not found" (the room may exist; we just cannot ask).
+        const qGuest = makeFlakyCloudClient(async () => ({ ok: false, status: 429, json: async () => ({}) }));
+        qGuest.CubeJoin.openLobby('logbalance');
+        qGuest.CubeJoin.openJoinSetup();
+        assert.equal(await qGuest.CubeJoin.sendJoinRequest('QUOTA9', 'Alex'), false);
+        assert.ok(!qGuest.CubeJoin.getState().lastError.includes('not found'), `Transient 429 must not be reported as not-found, got: ${qGuest.CubeJoin.getState().lastError}`);
+        assert.ok(/room server/i.test(qGuest.CubeJoin.getState().lastError), 'Guest transient error must point at the room server/retry');
+
+        // Guest retry window: room appears in the cloud a moment after the
+        // first lookups (Host was mid "Set Code") — join must still succeed.
+        const delayedDocs = new Map();
+        let delayGets = 0;
+        const delayedFetch = async (url, init = {}) => {
+            const docId = decodeURIComponent(String(url).split('/documents/')[1].split('?')[0]);
+            if ((init.method || 'GET') === 'PATCH') {
+                const body = JSON.parse(init.body);
+                const cur = delayedDocs.get(docId) || { fields: {} };
+                Object.assign(cur.fields, body.fields);
+                delayedDocs.set(docId, cur);
+                return { ok: true, status: 200, json: async () => cur };
+            }
+            delayGets++;
+            if (delayGets === 2) {
+                delayedDocs.set(docId, { fields: { hostJson: { stringValue: JSON.stringify({ status: 'waiting', code: 'DELAY9', sessionId: 's_delay', targetPlayers: 2, hostId: 'host_delay', hostName: 'Host', roster: [{ slot: 0, clientId: 'host_delay', name: 'Host' }], kickedIds: [] }) } } });
+                return { ok: false, status: 404, json: async () => ({}) };
+            }
+            const doc = delayedDocs.get(docId);
+            if (!doc) return { ok: false, status: 404, json: async () => ({}) };
+            return { ok: true, status: 200, json: async () => doc };
+        };
+        const dGuest = makeFlakyCloudClient(delayedFetch);
+        dGuest.CubeJoin.openLobby('logbalance');
+        dGuest.CubeJoin.openJoinSetup();
+        assert.equal(await dGuest.CubeJoin.sendJoinRequest('DELAY9', 'Alex'), true, 'Guest must keep looking and join a room that appears moments later');
+        assert.equal(dGuest.CubeJoin.getState().uiView, 'join_waiting', 'Delayed-room guest must land in join_waiting');
     }
     pass('Unified Battle-style CubeJoin: 2-client Host/Join/Error/Auto-Start (Log Balance + CubeCraft 3D with 1h clock-skew guard) + Red Light Firebase/HTML verified');
 } catch (err) {
@@ -2462,7 +2543,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=60') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=8') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=61') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     const mpSlotSrc = fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8');
     assert.ok(mpSlotSrc.includes("slotSuffix ? ('__' + slotSuffix) : ''") && mpSlotSrc.includes('liveSlotDoc: true'), 'arcade-multiplayer.js must write Guest live updates to dedicated zero-contention per-slot Firestore docs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-pvp"') && gamesHtmlSrc.includes('CubeCraftActions.togglePvpConsent()'), 'games.html must include Allow Punch PvP consent toggle button (#btn-cc-pvp)');
@@ -3156,6 +3237,36 @@ try {
         assert.ok(tidyCount >= 2, 'Tidy Bag must report compacted items');
         assert.equal(CC.getInventoryState().bag[0] !== null && CC.getInventoryState().bag[1] !== null, true, 'Tidy Bag must compact Inventory items to the front slots');
 
+        // 🗑️ DELETE (throw away): frees a slot held by a useless tool/food so
+        // the player is never stuck "cooked" with a full inventory that
+        // cannot take new blocks. Every copy of the tapped type goes.
+        {
+            const fillLast = reg._testAddItem('b_178', 1);
+            assert.equal(fillLast.zone, 'hotbar', 'Pickup must fill the last empty Hotbar slot');
+            assert.equal(CC.getInventoryState().hotbar.filter(k => k).length, 9, 'Hotbar must be full (9/9) before the Delete test');
+            const delHotIdx = 4;
+            const delKey = CC.getInventoryState().hotbar[delHotIdx];
+            assert.ok(delKey && (CC.getInventoryState().inv[delKey] || 0) >= 1, 'Delete target slot must hold a real counted item');
+            assert.equal(CC.deleteInventorySlotItem('hotbar', delHotIdx), true, 'Survival Delete must succeed on a filled slot');
+            const afterDel = CC.getInventoryState();
+            assert.equal(afterDel.inv[delKey] || 0, 0, 'Deleted item count must drop to zero (every copy thrown away)');
+            assert.equal(afterDel.hotbar.includes(delKey), false, 'Deleted item must leave the Hotbar layout');
+            assert.equal(afterDel.bag.includes(delKey), false, 'Deleted item must leave the Inventory Bag too');
+            assert.equal(afterDel.hotbar[delHotIdx], null, 'Freed hotbar slot must be empty');
+            assert.equal(CC.deleteInventorySlotItem('hotbar', delHotIdx), false, 'Deleting an empty slot must be a safe no-op');
+            assert.equal(CC.deleteInventorySlotItem('nowhere', 0), false, 'Deleting an invalid zone must be a safe no-op');
+            const refill = reg._testAddItem('b_29', 1);
+            assert.equal(refill.zone, 'hotbar', 'New pickup must fill the freed hotbar slot instead of overflowing to the Bag');
+            assert.equal(refill.idx, delHotIdx, 'New pickup must land in the exact freed slot');
+            assert.equal(CC.getInventoryState().hotbar[delHotIdx], 'b_29', 'Freed slot must now hold the new item');
+            // The Delete BUTTON must double-check every time (source-level UI
+            // contract: first press arms, explicit Yes deletes, Keep cancels).
+            const ccDelSrc = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8');
+            assert.ok(ccDelSrc.includes('function deleteInventorySlotItem'), 'CubeCraft must expose a real delete/throw-away inventory action');
+            assert.ok(ccDelSrc.includes('data-inv-delete-yes') && ccDelSrc.includes('✅ Yes, Delete') && ccDelSrc.includes('data-inv-delete-no') && ccDelSrc.includes('✕ Keep it'), 'Inventory Delete must double-check with Yes, Delete / Keep it confirmation every time');
+            assert.ok(ccDelSrc.includes('invDeleteConfirmSlot'), 'Inventory Delete must require the armed double-check state before deleting');
+        }
+
         // Save & reload preserves BOTH Hotbar AND Inventory Bag slot layouts!
         const snapBeforeSave = CC.getInventoryState();
         const savedInvWorld = CC.save(true);
@@ -3195,6 +3306,8 @@ try {
         assert.equal(cSt.bag[doorBagIdx], oldSlot1, 'Old Creative Hotbar slot 2 block must switch into Creative Inventory');
         assert.equal(CC.clearCreativeSlot('hotbar', 1), true, 'Creative Clear Slot must empty Hotbar slot 2');
         assert.equal(CC.getInventoryState().hotbar[1], null, 'Cleared Creative Hotbar slot 2 must be null');
+        assert.equal(CC.deleteInventorySlotItem('hotbar', 0), true, 'Creative Delete must clear the tapped layout slot');
+        assert.equal(CC.getInventoryState().hotbar[0], null, 'Creative Delete must empty Hotbar slot 1');
         reg._testDeleteWorld(freshCreativeW.id);
     }
 
@@ -3701,6 +3814,21 @@ try {
     assert.ok(cHR.roster.some(r => r.name === 'Sam' && r.slot === 1), `Host roster must include cloud guest Sam, got ${JSON.stringify(cHR.roster)}`);
     await cGuest._poll();
     assert.equal(cGuest.__getBattleState().uiView, 'playing', 'Cloud-only Guest must auto-start with the Host');
+
+    // Regression: Battle host must NOT claim LIVE when the cloud save fails
+    // with 429 quota — the exact "dad typed my code, no such code" report.
+    {
+        const qBattle = makeCloudBattleClient();
+        qBattle.fetch = async (url, init = {}) => (init.method === 'PATCH')
+            ? { ok: false, status: 429, json: async () => ({}) }
+            : { ok: false, status: 404, json: async () => ({}) };
+        qBattle.BattleActions.openHostSetup();
+        qBattle.document.getElementById('battle-host-code-input').value = 'QUOTA7';
+        assert.equal(await qBattle.BattleActions.setHostCode(), false, 'Battle host must refuse LIVE when cloud save fails (429)');
+        const qBattleState = qBattle.__getBattleState();
+        assert.equal(qBattleState.uiView, 'host_setup', 'Battle host must stay on host_setup after a failed cloud save');
+        assert.ok(/cloud/i.test(qBattleState.lastLobbyError), `Battle host must explain the cloud-save failure honestly, got: ${qBattleState.lastLobbyError}`);
+    }
 
     pass(`Battle... (#187): Dynamic shifting arena walls verified across 12 solo rounds (${seenLayouts.size} layouts) + 2-client Host/Guest start & rematch sync + cloud-only join!`);
 } catch (err) {
@@ -5706,7 +5834,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v136"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v136');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v138"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v138');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -5930,7 +6058,7 @@ try {
     }
     const packCSrcNow = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-c.js'), 'utf8');
     assert.ok(!packCSrcNow.includes('initTugwarGame'), 'Pack C must not contain the deleted Tug of War engine');
-    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=21') && upHtml.includes('arcade-extra-games-a.js?v=28'), 'cache-busters must be bumped for Pack A/C changes');
+    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=21') && upHtml.includes('arcade-extra-games-a.js?v=29'), 'cache-busters must be bumped for Pack A/C changes');
 
     // Behavioral: Rush doubles coin rewards; XP Scholar multiplies XP (extracted real functions)
     {

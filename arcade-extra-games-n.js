@@ -576,70 +576,147 @@
             }
         }
 
+        function cloudRetryDelayMs(res, attempt) {
+            // Respect Retry-After (seconds) on a Firestore 429 quota response,
+            // capped so lobby creation can never hang forever.
+            try {
+                const ra = res && res.headers && typeof res.headers.get === 'function' ? res.headers.get('Retry-After') : null;
+                const secs = Number(ra);
+                if (ra && Number.isFinite(secs) && secs >= 0) return Math.min(8000, Math.max(300, secs * 1000));
+            } catch (_) {}
+            return [350, 900, 2000][Math.min(attempt, 2)];
+        }
+
+        // Returns Promise<boolean>: true only when the PATCH really landed in
+        // Firestore (or local-only mode with no fetch). Room creation MUST
+        // check this — a silently dropped PATCH used to show a "LIVE" room
+        // on the Host screen that no other device could ever find.
         async function flushCloudFieldQueue(qKey) {
             const q = cloudWriteQueue[qKey];
-            if (!q || q.busy) return;
-            q.busy = true;
-            try {
-                while (q.pending) {
-                    const next = q.pending;
-                    q.pending = null;
-                    const payload = {
-                        fields: {
-                            [next.fieldName]: { stringValue: JSON.stringify(next.objVal) },
-                            updatedAt: { integerValue: String(Date.now()) }
-                        }
-                    };
-                    // Retry once on a failed/thrown PATCH instead of dropping
-                    // the write silently (a dropped guest join used to look
-                    // exactly like "joined" on the guest device).
-                    for (let attempt = 0; attempt < 2; attempt++) {
-                        try {
-                            const res = await fetch(roomDocUrl(next.code, [next.fieldName, 'updatedAt']), {
-                                method: 'PATCH',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify(payload)
-                            });
-                            if (res && res.ok) break;
-                        } catch (_) {}
-                        if (attempt === 0) await new Promise(r => setTimeout(r, 500));
-                    }
-                }
-            } finally {
-                q.busy = false;
+            if (!q) return true;
+            if (q.busy) {
+                if (q.drainPromise) { try { await q.drainPromise; } catch (_) {} }
+                return q.lastOk !== false;
             }
+            q.busy = true;
+            q.drainPromise = (async () => {
+                let lastOk = true;
+                try {
+                    while (q.pending) {
+                        const next = q.pending;
+                        q.pending = null;
+                        if (typeof fetch !== 'function') { q.lastOk = true; lastOk = true; continue; }
+                        const payload = {
+                            fields: {
+                                [next.fieldName]: { stringValue: JSON.stringify(next.objVal) },
+                                updatedAt: { integerValue: String(Date.now()) }
+                            }
+                        };
+                        // Retry with backoff on a failed/thrown PATCH instead
+                        // of dropping the write silently (a dropped guest join
+                        // used to look exactly like "joined" on the guest
+                        // device, and a dropped hostJson looked LIVE to Host).
+                        let ok = false;
+                        for (let attempt = 0; attempt < 4; attempt++) {
+                            try {
+                                const res = await fetch(roomDocUrl(next.code, [next.fieldName, 'updatedAt']), {
+                                    method: 'PATCH',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(payload)
+                                });
+                                if (res && res.ok) { ok = true; break; }
+                                if (attempt < 3) await new Promise(r => setTimeout(r, cloudRetryDelayMs(res, attempt)));
+                            } catch (_) {
+                                if (attempt < 3) await new Promise(r => setTimeout(r, cloudRetryDelayMs(null, attempt)));
+                            }
+                        }
+                        q.lastOk = ok;
+                        lastOk = ok;
+                    }
+                } finally {
+                    q.busy = false;
+                    q.drainPromise = null;
+                }
+                return lastOk;
+            })();
+            return q.drainPromise;
         }
 
         function writeCloudField(code, fieldName, objVal) {
             writeLocalRoomField(code, fieldName, objVal);
             const qKey = code + '|' + fieldName;
-            if (!cloudWriteQueue[qKey]) cloudWriteQueue[qKey] = { busy: false, pending: null };
+            if (!cloudWriteQueue[qKey]) cloudWriteQueue[qKey] = { busy: false, pending: null, drainPromise: null, lastOk: true };
             cloudWriteQueue[qKey].pending = { code, fieldName, objVal };
             return flushCloudFieldQueue(qKey);
         }
 
-        async function readRoom(code) {
-            const local = readLocalRoom(code);
-            const allFields = ['hostJson', 'p2Json', 'p3Json', 'p4Json'];
+        // Status-aware cloud read: 'ok' | 'missing' (404) | 'transient'
+        // (429/5xx/network — room may exist, we just could not ask) |
+        // 'offline' (no fetch). Conflating transient with missing made
+        // guests report a live room as "not found" when Firestore was busy.
+        async function fetchCloudDocWithStatus(code) {
+            if (typeof fetch !== 'function') return { fields: null, status: 'offline' };
             try {
                 const res = await fetch(roomDocUrl(code), { method: 'GET', cache: 'no-store' });
-                if (res.ok) {
-                    const doc = await res.json();
-                    const f = (doc && doc.fields) || {};
-                    const parsed = { updatedAt: Number((f.updatedAt && f.updatedAt.integerValue) || 0) };
-                    for (const fn of allFields) {
-                        let cloudVal = null;
-                        if (f[fn] && f[fn].stringValue) {
-                            try { cloudVal = JSON.parse(f[fn].stringValue); } catch (_) {}
+                if (!res || !res.ok) return { fields: null, status: res && res.status === 404 ? 'missing' : 'transient' };
+                const doc = await res.json();
+                return { fields: (doc && doc.fields) || null, status: 'ok' };
+            } catch (_) {
+                return { fields: null, status: 'transient' };
+            }
+        }
+
+        async function readRoomWithStatus(code) {
+            const local = readLocalRoom(code);
+            const allFields = ['hostJson', 'p2Json', 'p3Json', 'p4Json'];
+            let cloudStatus = 'offline';
+            if (typeof fetch === 'function') {
+                try {
+                    const r = await fetchCloudDocWithStatus(code);
+                    cloudStatus = r.status;
+                    if (r.fields) {
+                        const f = r.fields;
+                        const parsed = { updatedAt: Number((f.updatedAt && f.updatedAt.integerValue) || 0) };
+                        for (const fn of allFields) {
+                            let cloudVal = null;
+                            if (f[fn] && f[fn].stringValue) {
+                                try { cloudVal = JSON.parse(f[fn].stringValue); } catch (_) {}
+                            }
+                            const locVal = (local && local[fn]) || null;
+                            // Trust live Firestore cloudVal over stale localStorage so cross-device clock skew never hides a guest join or host start!
+                            parsed[fn] = cloudVal || locVal;
                         }
-                        const locVal = (local && local[fn]) || null;
-                        // Trust live Firestore cloudVal over stale localStorage so cross-device clock skew never hides a guest join or host start!
-                        parsed[fn] = cloudVal || locVal;
+                        return { room: parsed, cloudStatus };
                     }
-                    return parsed;
+                } catch (_) {}
+            }
+            return { room: local, cloudStatus };
+        }
+
+        async function readRoom(code) {
+            return (await readRoomWithStatus(code)).room;
+        }
+
+        // Proof another device can find this room: a pure cloud GET shows
+        // our hostJson (matching code + session). Local-only mode: the
+        // local hostJson is the proof (localStorage IS the transport).
+        async function confirmHostRoomInCloud(code, sessionId) {
+            if (typeof fetch !== 'function') {
+                const local = readLocalRoom(code);
+                return Boolean(local && local.hostJson && local.hostJson.code === code
+                    && (!sessionId || !local.hostJson.sessionId || local.hostJson.sessionId === sessionId));
+            }
+            for (let attempt = 0; attempt < 3; attempt++) {
+                const r = await fetchCloudDocWithStatus(code);
+                if (r.status === 'ok' && r.fields && r.fields.hostJson && r.fields.hostJson.stringValue) {
+                    try {
+                        const h = JSON.parse(r.fields.hostJson.stringValue);
+                        if (h && h.code === code && (!sessionId || !h.sessionId || h.sessionId === sessionId)) return true;
+                    } catch (_) {}
                 }
-            } catch (_) {}
-            return local;
+                if (attempt < 2) await new Promise(res => setTimeout(res, 500 + attempt * 700));
+            }
+            return false;
         }
 
         // ---------------------------------------------------------------------
@@ -1684,17 +1761,34 @@
                 lastLobbyError = '';
                 kickedIds = [];
                 roster = [{ slot: 0, clientId: myClientId, name: myName, avatar: getMyAvatarEmoji() }];
-                uiView = 'host_waiting';
                 try { localStorage.removeItem(LOCAL_PREFIX + roomCode); } catch (_) {}
+                // Save hostJson FIRST and prove it landed in the cloud before
+                // ever claiming LIVE. Previously the guest fields were cleared
+                // first and hostJson last with every failure swallowed, so a
+                // 429/network blip left a phantom "live" room on the Host
+                // screen that every other device reported as not found.
+                lastLobbyError = '☁️ Saving room to the cloud…';
+                syncLobbyUI();
+                const hostSaved = await writeCloudField(roomCode, 'hostJson', packHostWaitingState());
+                const confirmed = hostSaved ? await confirmHostRoomInCloud(roomCode, roomSessionId) : false;
+                if (!confirmed) {
+                    uiView = 'host_setup';
+                    lastLobbyError = '⚠️ Could not save this room to the cloud — check your internet (Firestore may be busy or out of quota, wait a few seconds), then press "Set Code" again. Do NOT share the code yet: players can only find a room that is really saved!';
+                    safeSfx('bonk');
+                    syncLobbyUI();
+                    return false;
+                }
                 for (const fn of GUEST_FIELDS) {
                     await writeCloudField(roomCode, fn, { clientId: '', sessionId: roomSessionId, ts: Date.now() });
                 }
-                await writeCloudField(roomCode, 'hostJson', packHostWaitingState());
+                uiView = 'host_waiting';
+                lastLobbyError = '';
                 safeSfx('score');
                 const m = MODE_META[selectedHostMode] || MODE_META.normal;
                 setElText('battle-status', `📡 Room "${roomCode}" (${targetPlayers}P • ${m.badge}) is LIVE! Auto-starts as soon as ${targetPlayers} players join!`);
                 syncLobbyUI();
                 startPolling(300);
+                return true;
             },
             async kickSlot(slotIdx) {
                 if (role !== 'host' || uiView !== 'host_waiting' || slotIdx <= 0) return;
@@ -1753,9 +1847,29 @@
                 roomCode = clean;
                 role = 'guest';
                 lastLobbyError = '';
-                const existing = await readRoom(roomCode);
+                // Look the room up patiently: the Host may still be saving it
+                // right now, and a 429/network blip must not be misreported
+                // as "no such code" when the Host did everything right.
+                let existing = null;
+                let cloudStatus = 'offline';
+                const joinRetryDelays = [0, 700, 1400, 2400];
+                for (let attempt = 0; attempt < joinRetryDelays.length; attempt++) {
+                    if (attempt > 0) {
+                        if (roomCode !== clean || role !== 'guest') return;
+                        lastLobbyError = `🔎 Looking for room "${clean}"… make sure the Host pressed "Set Code" first!`;
+                        syncLobbyUI();
+                        await new Promise(r => setTimeout(r, joinRetryDelays[attempt]));
+                        if (roomCode !== clean || role !== 'guest') return;
+                    }
+                    const res = await readRoomWithStatus(roomCode);
+                    existing = res.room;
+                    cloudStatus = res.cloudStatus;
+                    if (existing && existing.hostJson && existing.hostJson.code === clean) break;
+                }
                 if (!existing || !existing.hostJson || existing.hostJson.code !== roomCode) {
-                    lastLobbyError = `❌ Room "${roomCode}" not found! Ask the Host to press "Set Code" first.`;
+                    lastLobbyError = cloudStatus === 'transient'
+                        ? '❌ Could not reach the room server — Firestore may be busy right now. Check your internet, keep the Host\'s room open, wait a few seconds, then tap Join again!'
+                        : `❌ Room "${roomCode}" not found! Ask the Host to press "Set Code" first.`;
                     safeSfx('bonk');
                     syncLobbyUI();
                     return;

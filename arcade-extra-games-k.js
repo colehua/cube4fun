@@ -6433,6 +6433,7 @@
         let creativeHotbar = CREATIVE_DEFAULT_HOTBAR.slice();
         let creativeBag = new Array(INV_BAG_SLOTS).fill(null);
         let invSelectedSlot = null; // null | { zone: 'hotbar' | 'bag', idx: number }
+        let invDeleteConfirmSlot = null; // null | { zone, idx, itemKey } — armed by 🗑️ Delete, requires a second explicit Yes tap EVERY time
         let lastOverflowToastAt = 0;
 
         function ensureBagCapacity(bag) {
@@ -6550,6 +6551,7 @@
             survivalHotbar = new Array(9).fill(null);
             survivalBag = new Array(INV_BAG_SLOTS).fill(null);
             invSelectedSlot = null;
+            invDeleteConfirmSlot = null;
         }
 
         function addItem(itemKey, count = 1, opts = null) {
@@ -6682,6 +6684,44 @@
             if (dlg && dlg.open) renderCraftDialog();
             return true;
         }
+        // 🗑️ DELETE (throw away): the ONLY way to free a Survival slot held by
+        // a useless tool/food/block. Removes EVERY owned copy of the tapped
+        // item type (plus a worn copy of the same armor piece, so it can
+        // never resurrect the stack on unequip) and nulls its hotbar/bag
+        // slot. The UI always double-checks first (invDeleteConfirmSlot);
+        // this core function is only reached from the explicit Yes button.
+        function deleteInventorySlotItem(zone, idx) {
+            if (mode === 'creative') {
+                invDeleteConfirmSlot = null;
+                return clearCreativeSlot(zone, idx);
+            }
+            reconcileSurvivalInventory();
+            const arr = zone === 'hotbar' ? survivalHotbar : (zone === 'bag' ? survivalBag : null);
+            const i = Math.floor(Number(idx));
+            if (!arr || i < 0 || i >= arr.length || !arr[i]) return false;
+            const itemKey = arr[i];
+            const it = ITEMS[itemKey];
+            const count = inv[itemKey] || 0;
+            let wornSlot = null;
+            for (const s of Object.keys(equippedArmor)) if (equippedArmor[s] === itemKey) wornSlot = s;
+            if (wornSlot) {
+                equippedArmor[wornSlot] = null;
+                recomputeArmor();
+            }
+            delete inv[itemKey];
+            for (let h = 0; h < survivalHotbar.length; h++) if (survivalHotbar[h] === itemKey) survivalHotbar[h] = null;
+            for (let b = 0; b < survivalBag.length; b++) if (survivalBag[b] === itemKey) survivalBag[b] = null;
+            ensureBagCapacity(survivalBag);
+            invSelectedSlot = null;
+            invDeleteConfirmSlot = null;
+            playCraftSfx('place');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('light');
+            if (it) announceStatus(`🗑️ Deleted ${it.icon} ${it.name} ×${count} — slot freed! Mine or pick up blocks to fill it.`);
+            syncHUD();
+            const dlg = document.getElementById('cubecraft-craft-dialog');
+            if (dlg && dlg.open) renderCraftDialog();
+            return true;
+        }
         function tidyInventoryBag() {
             if (mode === 'creative') reconcileCreativeInventory();
             else reconcileSurvivalInventory();
@@ -6690,6 +6730,7 @@
             for (let i = 0; i < bag.length; i++) bag[i] = i < items.length ? items[i] : null;
             ensureBagCapacity(bag);
             invSelectedSlot = null;
+            invDeleteConfirmSlot = null;
             playCraftSfx('place');
             announceStatus(`✨ Tidied your Inventory Backpack (${items.length} item${items.length === 1 ? '' : 's'})!`);
             syncHUD();
@@ -11428,6 +11469,9 @@
         }
 
         function handleInventorySlotClick(zone, idx, shiftKey = false) {
+            // Tapping any slot cancels an armed delete-confirm: deletion can
+            // only happen from the explicit Yes button, never by accident.
+            invDeleteConfirmSlot = null;
             if (shiftKey) {
                 invSelectedSlot = null;
                 quickMoveInventorySlot(zone, idx);
@@ -11583,6 +11627,11 @@
                     const selArr = invSelectedSlot.zone === 'hotbar' ? hotbar : bag;
                     if (invSelectedSlot.idx < 0 || invSelectedSlot.idx >= selArr.length) invSelectedSlot = null;
                 }
+                if (invDeleteConfirmSlot) {
+                    const cArr = invDeleteConfirmSlot.zone === 'hotbar' ? hotbar : bag;
+                    const cItem = cArr[invDeleteConfirmSlot.idx] || null;
+                    if (!invSelectedSlot || invSelectedSlot.zone !== invDeleteConfirmSlot.zone || invSelectedSlot.idx !== invDeleteConfirmSlot.idx || cItem !== invDeleteConfirmSlot.itemKey) invDeleteConfirmSlot = null;
+                }
                 const pickedKey = invSelectedSlot
                     ? ((invSelectedSlot.zone === 'hotbar' ? hotbar : bag)[invSelectedSlot.idx] || null)
                     : null;
@@ -11597,7 +11646,7 @@
                     const shortName = it ? it.name.split(' ')[0] : '';
                     const slotLabel = zone === 'hotbar' ? `Hotbar Slot ${idx + 1}` : `Inventory Slot ${idx + 1}`;
                     const titleText = it
-                        ? `${slotLabel}: ${it.name}${mode === 'survival' ? ` (×${cnt})` : ' (∞)'} — Tap to pick up & switch, Shift+Click to quick-move, or drag & drop!`
+                        ? `${slotLabel}: ${it.name}${mode === 'survival' ? ` (×${cnt})` : ' (∞)'} — Tap to pick up & switch, Shift+Click to quick-move, drag & drop, or pick it & press 🗑️ Delete to throw it away!`
                         : `${slotLabel}: Empty — Tap after picking an item to move it here!`;
                     const cls = [
                         'cc-slot-cell',
@@ -11626,10 +11675,28 @@
                     const wearBtn = (pickedIt && pickedIt.armor)
                         ? `<button type="button" class="cc-inv-act-btn is-wear" data-inv-wear="${pickedKey}">🛡️ Wear Armor</button>`
                         : '';
-                    const clearBtn = (mode === 'creative' && pickedIt)
-                        ? `<button type="button" class="cc-inv-act-btn is-danger" data-inv-clear="${invSelectedSlot.zone}:${invSelectedSlot.idx}">🗑️ Clear</button>`
-                        : '';
-                    barHtml = `<div id="cc-inv-swap-bar" class="cc-inv-swap-bar is-active"><span class="cc-inv-swap-msg">${labelHtml}</span><span class="cc-inv-swap-btns">${quickBtn}${wearBtn}${clearBtn}<button type="button" class="cc-inv-act-btn" data-inv-cancel>✕ Cancel</button></span></div>`;
+                    // 🗑️ Delete: present in BOTH Survival & Creative. Pressing
+                    // it only ARMS a double-check ("Yes, Delete / Keep it") —
+                    // the throw-away itself needs that second explicit tap,
+                    // every single time, so a stray tap can never lose items.
+                    const deleteArmed = Boolean(pickedIt && invDeleteConfirmSlot
+                        && invDeleteConfirmSlot.zone === invSelectedSlot.zone
+                        && invDeleteConfirmSlot.idx === invSelectedSlot.idx
+                        && invDeleteConfirmSlot.itemKey === pickedKey);
+                    if (deleteArmed) {
+                        const worn = Object.keys(equippedArmor).some(s => equippedArmor[s] === pickedKey);
+                        const countNote = mode === 'creative' ? '' : ` ×${inv[pickedKey] || 0}`;
+                        const wornNote = worn ? ' (including the copy you are wearing)' : '';
+                        const consequence = mode === 'creative'
+                            ? 'it leaves your layout (re-add it from the catalog anytime)'
+                            : `you lose every copy${wornNote}`;
+                        barHtml = `<div id="cc-inv-swap-bar" class="cc-inv-swap-bar is-active"><span class="cc-inv-swap-msg">⚠️ <strong>Delete ${pickedIt.icon} ${pickedIt.name}${countNote} forever?</strong> This frees its slot — ${consequence}!</span><span class="cc-inv-swap-btns"><button type="button" class="cc-inv-act-btn is-danger" data-inv-delete-yes="${invSelectedSlot.zone}:${invSelectedSlot.idx}">✅ Yes, Delete</button><button type="button" class="cc-inv-act-btn is-accent" data-inv-delete-no>✕ Keep it</button></span></div>`;
+                    } else {
+                        const deleteBtn = pickedIt
+                            ? `<button type="button" class="cc-inv-act-btn is-danger" data-inv-delete="${invSelectedSlot.zone}:${invSelectedSlot.idx}" title="Throw away ${pickedIt.name} to free this slot (asks you to double-check first)">🗑️ Delete</button>`
+                            : '';
+                        barHtml = `<div id="cc-inv-swap-bar" class="cc-inv-swap-bar is-active"><span class="cc-inv-swap-msg">${labelHtml}</span><span class="cc-inv-swap-btns">${quickBtn}${wearBtn}${deleteBtn}<button type="button" class="cc-inv-act-btn" data-inv-cancel>✕ Cancel</button></span></div>`;
+                    }
                 } else {
                     const tip = bagUsed > 0
                         ? `🎒 <strong>${bagUsed} item${bagUsed === 1 ? '' : 's'}</strong> in your Inventory! Tap any block in your Inventory, then tap a Hotbar slot (1–9) to <strong>SWITCH</strong> them (or drag &amp; drop!).`
@@ -11706,14 +11773,32 @@
                     equipArmorPiece(wearEl.getAttribute('data-inv-wear'), mode === 'survival');
                     renderCraftDialog();
                 });
-                const clearEl = invBox.querySelector('[data-inv-clear]');
-                if (clearEl) clearEl.addEventListener('click', () => {
-                    const [z, iStr] = clearEl.getAttribute('data-inv-clear').split(':');
-                    clearCreativeSlot(z, Number(iStr));
+                const deleteEl = invBox.querySelector('[data-inv-delete]');
+                if (deleteEl) deleteEl.addEventListener('click', () => {
+                    const [z, iStr] = deleteEl.getAttribute('data-inv-delete').split(':');
+                    const delArr = z === 'hotbar' ? activeHotbarList() : activeBagList();
+                    const delKey = delArr[Number(iStr)] || null;
+                    if (!delKey) { invDeleteConfirmSlot = null; renderCraftDialog(); return; }
+                    // First press ONLY arms the double-check; nothing is
+                    // deleted until the explicit Yes button below is tapped.
+                    invDeleteConfirmSlot = { zone: z, idx: Number(iStr), itemKey: delKey };
+                    playCraftSfx('place');
+                    renderCraftDialog();
+                });
+                const deleteYesEl = invBox.querySelector('[data-inv-delete-yes]');
+                if (deleteYesEl) deleteYesEl.addEventListener('click', () => {
+                    const [z, iStr] = deleteYesEl.getAttribute('data-inv-delete-yes').split(':');
+                    deleteInventorySlotItem(z, Number(iStr));
+                });
+                const deleteNoEl = invBox.querySelector('[data-inv-delete-no]');
+                if (deleteNoEl) deleteNoEl.addEventListener('click', () => {
+                    invDeleteConfirmSlot = null;
+                    renderCraftDialog();
                 });
                 const cancelEl = invBox.querySelector('[data-inv-cancel]');
                 if (cancelEl) cancelEl.addEventListener('click', () => {
                     invSelectedSlot = null;
+                    invDeleteConfirmSlot = null;
                     renderCraftDialog();
                 });
                 const tidyEl = invBox.querySelector('[data-inv-tidy]');
@@ -21846,6 +21931,7 @@
             swapInventorySlots,
             quickMoveInventorySlot,
             clearCreativeSlot,
+            deleteInventorySlotItem,
             tidyInventoryBag,
             getInventoryState: () => ({
                 mode,

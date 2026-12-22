@@ -199,67 +199,113 @@
         }
     }
 
+    function cloudRetryDelayMs(res, attempt) {
+        // Respect Retry-After (seconds) when Firestore sends it on a 429 quota
+        // response, capped so lobby creation can never hang forever.
+        try {
+            const ra = res && res.headers && typeof res.headers.get === 'function' ? res.headers.get('Retry-After') : null;
+            const secs = Number(ra);
+            if (ra && Number.isFinite(secs) && secs >= 0) return Math.min(8000, Math.max(300, secs * 1000));
+        } catch (_) {}
+        return [350, 900, 2000, 4000][Math.min(attempt, 3)];
+    }
+
+    // Returns a Promise<boolean>: true only when the PATCH really landed in
+    // Firestore (or local-only mode with no fetch). Creation/join writes MUST
+    // check this — a silently dropped PATCH used to show the Host a "LIVE"
+    // room that no other device could ever find ("code not found" on join).
     async function flushCloudFieldQueue(qKey) {
         const q = cloudWriteQueue[qKey];
-        if (!q || q.busy) return;
-        q.busy = true;
-        try {
-            while (q.pending) {
-                const next = q.pending;
-                q.pending = null;
-                if (typeof fetch !== 'function') continue;
-                const strVal = JSON.stringify(next.objVal);
-                const slotSuffix = next.liveSlotDoc && next.fieldName !== 'hostJson' ? next.fieldName : '';
-                const fieldsObj = { [next.fieldName]: { stringValue: strVal } };
-                const maskFields = [next.fieldName];
-                // Avoid writing shared updatedAt during live gameplay ticks so Host & Guests never contend on Firestore!
-                if (!next.liveSlotDoc) {
-                    fieldsObj.updatedAt = { integerValue: String(Date.now()) };
-                    maskFields.push('updatedAt');
-                }
-                const payload = { fields: fieldsObj };
-                for (let attempt = 0; attempt < 3; attempt++) {
-                    try {
-                        const res = await fetch(roomDocUrl(next.gameId, next.code, maskFields, slotSuffix), {
-                            method: 'PATCH',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-                        if (res && res.ok) break;
-                    } catch (_) {}
-                    if (attempt < 2) await new Promise(r => setTimeout(r, 180 + Math.floor(Math.random() * 140)));
-                }
-            }
-        } finally {
-            q.busy = false;
+        if (!q) return true;
+        if (q.busy) {
+            // A drain is already running and will pick up q.pending; wait for
+            // it so awaited writes report the real result instead of instant ok.
+            if (q.drainPromise) { try { await q.drainPromise; } catch (_) {} }
+            return q.lastOk !== false;
         }
+        q.busy = true;
+        q.drainPromise = (async () => {
+            let lastOk = true;
+            try {
+                while (q.pending) {
+                    const next = q.pending;
+                    q.pending = null;
+                    if (typeof fetch !== 'function') { q.lastOk = true; lastOk = true; continue; }
+                    const strVal = JSON.stringify(next.objVal);
+                    const slotSuffix = next.liveSlotDoc && next.fieldName !== 'hostJson' ? next.fieldName : '';
+                    const fieldsObj = { [next.fieldName]: { stringValue: strVal } };
+                    const maskFields = [next.fieldName];
+                    // Avoid writing shared updatedAt during live gameplay ticks so Host & Guests never contend on Firestore!
+                    if (!next.liveSlotDoc) {
+                        fieldsObj.updatedAt = { integerValue: String(Date.now()) };
+                        maskFields.push('updatedAt');
+                    }
+                    const payload = { fields: fieldsObj };
+                    // Live ticks are superseded by the next tick, so 2 quick
+                    // tries; lobby/join writes get patient backed-off retries
+                    // (429 quota/network blips must not silently lose a room).
+                    const maxAttempts = next.liveSlotDoc ? 2 : 4;
+                    let ok = false;
+                    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                        try {
+                            const res = await fetch(roomDocUrl(next.gameId, next.code, maskFields, slotSuffix), {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                            });
+                            if (res && res.ok) { ok = true; break; }
+                            if (attempt < maxAttempts - 1) await new Promise(r => setTimeout(r, cloudRetryDelayMs(res, attempt)));
+                        } catch (_) {
+                            if (attempt < maxAttempts - 1) await new Promise(r => setTimeout(r, cloudRetryDelayMs(null, attempt)));
+                        }
+                    }
+                    q.lastOk = ok;
+                    lastOk = ok;
+                }
+            } finally {
+                q.busy = false;
+                q.drainPromise = null;
+            }
+            return lastOk;
+        })();
+        return q.drainPromise;
     }
 
     function writeCloudField(gameId, code, fieldName, objVal, opts) {
-        if (!gameId || !code) return Promise.resolve();
+        if (!gameId || !code) return Promise.resolve(false);
         writeLocalRoomField(gameId, code, fieldName, objVal);
         const liveSlotDoc = Boolean(opts && opts.liveSlotDoc);
         const qKey = gameId + '|' + code + '|' + fieldName + (liveSlotDoc ? '|live' : '');
-        if (!cloudWriteQueue[qKey]) cloudWriteQueue[qKey] = { busy: false, pending: null };
+        if (!cloudWriteQueue[qKey]) cloudWriteQueue[qKey] = { busy: false, pending: null, drainPromise: null, lastOk: true };
         cloudWriteQueue[qKey].pending = { gameId, code, fieldName, objVal, liveSlotDoc };
         return flushCloudFieldQueue(qKey);
     }
 
-    async function fetchCloudDocFields(gameId, code, slotSuffix) {
-        if (typeof fetch !== 'function') return null;
+    // Status-aware cloud read: 'ok' | 'missing' (404) | 'transient' (429/5xx/
+    // network — room may exist, we just could not ask) | 'offline' (no fetch).
+    // Conflating transient with missing is what made guests report a live
+    // room as "not found" whenever Firestore was busy or out of quota.
+    async function fetchCloudDocWithStatus(gameId, code, slotSuffix) {
+        if (typeof fetch !== 'function') return { fields: null, status: 'offline' };
         try {
             const res = await fetch(roomDocUrl(gameId, code, null, slotSuffix), { method: 'GET', cache: 'no-store' });
-            if (!res || !res.ok) return null;
+            if (!res || !res.ok) return { fields: null, status: res && res.status === 404 ? 'missing' : 'transient' };
             const doc = await res.json();
-            return (doc && doc.fields) || null;
+            return { fields: (doc && doc.fields) || null, status: 'ok' };
         } catch (_) {
-            return null;
+            return { fields: null, status: 'transient' };
         }
     }
 
-    async function readRoom(gameId, code) {
+    async function fetchCloudDocFields(gameId, code, slotSuffix) {
+        const r = await fetchCloudDocWithStatus(gameId, code, slotSuffix);
+        return r.fields;
+    }
+
+    async function readRoomWithStatus(gameId, code) {
         const local = readLocalRoom(gameId, code);
         const allFields = ['hostJson', 'p2Json', 'p3Json', 'p4Json'];
+        let cloudStatus = 'offline';
         if (typeof fetch === 'function') {
             try {
                 // During live gameplay, Host & multi-guest rooms also read each Guest's dedicated zero-contention slot doc in parallel!
@@ -272,10 +318,12 @@
                         if (TEAM_META[s]) guestFieldsToRead.push(TEAM_META[s].field);
                     }
                 }
-                const [baseFields, ...slotFieldDocs] = await Promise.all([
-                    fetchCloudDocFields(gameId, code, ''),
-                    ...guestFieldsToRead.map(fn => fetchCloudDocFields(gameId, code, fn))
+                const [base, ...slotFieldDocs] = await Promise.all([
+                    fetchCloudDocWithStatus(gameId, code, ''),
+                    ...guestFieldsToRead.map(fn => fetchCloudDocWithStatus(gameId, code, fn).then(r => r.fields))
                 ]);
+                cloudStatus = base.status;
+                const baseFields = base.fields;
                 if (baseFields || slotFieldDocs.some(Boolean)) {
                     const f = baseFields || {};
                     const parsed = { updatedAt: Number((f.updatedAt && f.updatedAt.integerValue) || 0) };
@@ -297,11 +345,37 @@
                         // When Firestore returns a live value, trust cloudVal over stale localStorage so cross-device clock skew or old sessions never mask a real join or match start!
                         parsed[fn] = cloudVal || locVal;
                     }
-                    return parsed;
+                    return { room: parsed, cloudStatus };
                 }
             } catch (_) {}
         }
-        return local;
+        return { room: local, cloudStatus };
+    }
+
+    async function readRoom(gameId, code) {
+        return (await readRoomWithStatus(gameId, code)).room;
+    }
+
+    // Proof another device can find this room: a pure cloud GET shows our
+    // hostJson (matching code + session). In local-only mode (no fetch)
+    // localStorage IS the transport, so the local hostJson is the proof.
+    async function confirmHostRoomInCloud(code, sessionId) {
+        if (typeof fetch !== 'function') {
+            const local = readLocalRoom(S.gameId, code);
+            return Boolean(local && local.hostJson && local.hostJson.code === code
+                && (!sessionId || !local.hostJson.sessionId || local.hostJson.sessionId === sessionId));
+        }
+        for (let attempt = 0; attempt < 3; attempt++) {
+            const r = await fetchCloudDocWithStatus(S.gameId, code, '');
+            if (r.status === 'ok' && r.fields && r.fields.hostJson && r.fields.hostJson.stringValue) {
+                try {
+                    const h = JSON.parse(r.fields.hostJson.stringValue);
+                    if (h && h.code === code && (!sessionId || !h.sessionId || h.sessionId === sessionId)) return true;
+                } catch (_) {}
+            }
+            if (attempt < 2) await new Promise(res => setTimeout(res, 500 + attempt * 700));
+        }
+        return false;
     }
 
     // -------------------------------------------------------------------------
@@ -1478,13 +1552,29 @@
             S.lastError = '';
             S.kickedIds = [];
             S.roster = [{ slot: 0, clientId: myClientId, name: S.myName, avatar: getMyAvatarEmoji() }];
-            S.uiView = 'host_waiting';
 
             try { localStorage.removeItem(LOCAL_PREFIX + roomKey(S.gameId, S.roomCode)); } catch (_) {}
+            // Save hostJson FIRST and prove it landed in the cloud before the
+            // Host is ever shown as LIVE. Previously the guest fields were
+            // cleared first and hostJson last with every failure swallowed, so
+            // a 429/network blip left a phantom "live" room on the Host screen
+            // that every other device correctly reported as not found.
+            S.lastError = '☁️ Saving room to the cloud…';
+            syncLobbyUI();
+            const hostSaved = await writeCloudField(S.gameId, S.roomCode, 'hostJson', packHostWaitingState());
+            const confirmed = hostSaved ? await confirmHostRoomInCloud(S.roomCode, S.roomSessionId) : false;
+            if (!confirmed) {
+                S.uiView = 'host_setup';
+                S.lastError = '⚠️ Could not save this room to the cloud — check your internet (Firestore may be busy or out of quota, wait a few seconds), then press "Set Code" again. Do NOT share the code yet: players can only find a room that is really saved!';
+                safeSfx('bonk');
+                syncLobbyUI();
+                return false;
+            }
             for (const fn of GUEST_FIELDS) {
                 await writeCloudField(S.gameId, S.roomCode, fn, { clientId: '', sessionId: S.roomSessionId, ts: Date.now() });
             }
-            await writeCloudField(S.gameId, S.roomCode, 'hostJson', packHostWaitingState());
+            S.uiView = 'host_waiting';
+            S.lastError = '';
             safeSfx('score');
             syncLobbyUI();
             stopTimers();
@@ -1563,9 +1653,29 @@
             S.role = 'guest';
             S.lastError = '';
 
-            const existing = await readRoom(S.gameId, S.roomCode);
-            if (!existing || !existing.hostJson || existing.hostJson.code !== S.roomCode) {
-                S.lastError = `❌ Room "${S.roomCode}" not found! Ask the Host to press "Set Code" first.`;
+            // Look the room up patiently: the Host may still be saving it
+            // right now, and a 429/network blip must not be misreported as
+            // "no such code" when the Host did everything right.
+            let existing = null;
+            let cloudStatus = 'offline';
+            const joinRetryDelays = [0, 700, 1400, 2400];
+            for (let attempt = 0; attempt < joinRetryDelays.length; attempt++) {
+                if (attempt > 0) {
+                    if (S.roomCode !== clean || S.role !== 'guest') return false;
+                    S.lastError = `🔎 Looking for room "${clean}"… make sure the Host pressed "Set Code" in this exact same game!`;
+                    syncLobbyUI();
+                    await new Promise(r => setTimeout(r, joinRetryDelays[attempt]));
+                    if (S.roomCode !== clean || S.role !== 'guest') return false;
+                }
+                const res = await readRoomWithStatus(S.gameId, clean);
+                existing = res.room;
+                cloudStatus = res.cloudStatus;
+                if (existing && existing.hostJson && existing.hostJson.code === clean) break;
+            }
+            if (!existing || !existing.hostJson || existing.hostJson.code !== clean) {
+                S.lastError = cloudStatus === 'transient'
+                    ? '❌ Could not reach the room server — Firestore may be busy right now. Check your internet, keep the Host\'s room open, wait a few seconds, then tap Join again!'
+                    : `❌ Room "${clean}" not found! Ask the Host to press "Set Code" first — in this exact same game.`;
                 S.roomCode = '';
                 safeSfx('bonk');
                 syncLobbyUI();
@@ -1620,7 +1730,7 @@
             S.uiView = 'join_waiting';
             syncLobbyUI();
 
-            await writeCloudField(S.gameId, S.roomCode, TEAM_META[chosenSlot].field, {
+            const slotSaved = await writeCloudField(S.gameId, S.roomCode, TEAM_META[chosenSlot].field, {
                 ts: Date.now(),
                 sessionId: S.roomSessionId,
                 clientId: myClientId,
@@ -1629,6 +1739,14 @@
                 avatar: S.myAvatar,
                 matchId: ''
             });
+            if (slotSaved === false && typeof fetch === 'function') {
+                S.lastError = '❌ Could not reach the room server — your join was not saved. Wait a few seconds and tap Join again!';
+                S.uiView = 'join_setup';
+                S.roomCode = '';
+                safeSfx('bonk');
+                syncLobbyUI();
+                return false;
+            }
             S.lastJoinHeartbeatTs = Date.now();
             safeSfx('score');
             stopTimers();

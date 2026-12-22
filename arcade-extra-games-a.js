@@ -3315,7 +3315,23 @@
             } catch (_) {}
         }
 
-        function mpCloudWriteFields(code, fieldObj) {
+        function mpRetryDelayMs(res, attempt) {
+            // Respect Retry-After (seconds) on a Firestore 429 quota response,
+            // capped so lobby creation can never hang forever.
+            try {
+                const ra = res && res.headers && typeof res.headers.get === 'function' ? res.headers.get('Retry-After') : null;
+                const secs = Number(ra);
+                if (ra && Number.isFinite(secs) && secs >= 0) return Math.min(8000, Math.max(300, secs * 1000));
+            } catch (_) {}
+            return [350, 900, 2000][Math.min(attempt, 2)];
+        }
+
+        // Returns Promise<boolean> for THIS write: true only when the PATCH
+        // really landed in Firestore (or local-only mode). Live sync writes
+        // default to 2 quick tries (next tick supersedes); room creation and
+        // join claims pass { maxAttempts: 4 } with patient backoff so a
+        // 429/network blip cannot silently lose the whole room.
+        function mpCloudWriteFields(code, fieldObj, opts) {
             if (!code) return Promise.resolve(false);
             const keys = Object.keys(fieldObj);
             if (!keys.length) return Promise.resolve(false);
@@ -3328,36 +3344,83 @@
                 maskParams.push('updateMask.fieldPaths=' + encodeURIComponent(k));
             }
             const url = `${mpFsUrl(code)}?${maskParams.join('&')}`;
-            mpCloudWriteQueue = mpCloudWriteQueue.then(() =>
-                fetch(url, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ fields })
-                }).then(r => r.ok).catch(() => false)
-            );
+            const maxAttempts = Math.max(1, Math.min(4, Math.floor(Number(opts && opts.maxAttempts) || 2)));
+            const attemptWrite = async () => {
+                for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                    try {
+                        const r = await fetch(url, {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ fields })
+                        });
+                        if (r && r.ok) return true;
+                        if (attempt < maxAttempts - 1) await new Promise(res => setTimeout(res, mpRetryDelayMs(r, attempt)));
+                    } catch (_) {
+                        if (attempt < maxAttempts - 1) await new Promise(res => setTimeout(res, mpRetryDelayMs(null, attempt)));
+                    }
+                }
+                return false;
+            };
+            mpCloudWriteQueue = mpCloudWriteQueue.then(attemptWrite).catch(() => false);
             return mpCloudWriteQueue;
         }
 
-        function mpCloudRead(code) {
-            if (!code) return Promise.resolve(null);
+        // Status-aware cloud read: 'ok' | 'missing' (404) | 'transient'
+        // (429/5xx/network — room may exist, we just could not ask) |
+        // 'offline' (no fetch). Conflating transient with missing made
+        // guests report a live room as "not found" when Firestore was busy.
+        function mpCloudReadWithStatus(code) {
+            if (!code) return Promise.resolve({ doc: null, cloudStatus: 'missing' });
             const localDoc = mpReadLocalDoc(code);
-            if (typeof fetch !== 'function') return Promise.resolve(localDoc);
+            if (typeof fetch !== 'function') return Promise.resolve({ doc: localDoc, cloudStatus: 'offline' });
             return fetch(mpFsUrl(code), { cache: 'no-store' })
-                .then(r => r.ok ? r.json() : null)
-                .then((cloudDoc) => {
-                    if (!cloudDoc || !cloudDoc.fields) return localDoc;
-                    if (!localDoc || !localDoc.fields) return cloudDoc;
-                    const merged = { fields: Object.assign({}, cloudDoc.fields) };
-                    for (const fn of RL_SLOT_FIELDS) {
-                        const cObj = mpParseJson(mpGetFieldStr(cloudDoc, fn));
-                        const lObj = mpParseJson(mpGetFieldStr(localDoc, fn));
-                        if (lObj && (!cObj || (lObj.ts || 0) > (cObj.ts || 0))) {
-                            merged.fields[fn] = localDoc.fields[fn];
-                        }
+                .then(r => {
+                    if (!r || !r.ok) {
+                        return { doc: localDoc, cloudStatus: r && r.status === 404 ? 'missing' : 'transient' };
                     }
-                    return merged;
+                    return r.json()
+                        .then((cloudDoc) => {
+                            if (!cloudDoc || !cloudDoc.fields) return { doc: localDoc, cloudStatus: 'ok' };
+                            if (!localDoc || !localDoc.fields) return { doc: cloudDoc, cloudStatus: 'ok' };
+                            const merged = { fields: Object.assign({}, cloudDoc.fields) };
+                            for (const fn of RL_SLOT_FIELDS) {
+                                const cObj = mpParseJson(mpGetFieldStr(cloudDoc, fn));
+                                const lObj = mpParseJson(mpGetFieldStr(localDoc, fn));
+                                if (lObj && (!cObj || (lObj.ts || 0) > (cObj.ts || 0))) {
+                                    merged.fields[fn] = localDoc.fields[fn];
+                                }
+                            }
+                            return { doc: merged, cloudStatus: 'ok' };
+                        })
+                        .catch(() => ({ doc: localDoc, cloudStatus: 'transient' }));
                 })
-                .catch(() => localDoc);
+                .catch(() => ({ doc: localDoc, cloudStatus: 'transient' }));
+        }
+
+        function mpCloudRead(code) {
+            return mpCloudReadWithStatus(code).then(r => r.doc);
+        }
+
+        // Proof another device can find this room: a PURE cloud GET (no
+        // local merge, which would mask a failed PATCH) shows our hostJson.
+        async function mpConfirmHostRoomInCloud(code) {
+            if (typeof fetch !== 'function') {
+                const localDoc = mpReadLocalDoc(code);
+                const hs = localDoc ? mpParseJson(mpGetFieldStr(localDoc, 'hostJson')) : null;
+                return Boolean(hs && hs.code === code && hs.hostId === mpClientId);
+            }
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const r = await fetch(mpFsUrl(code), { cache: 'no-store' });
+                    if (r && r.ok) {
+                        const d = await r.json();
+                        const hs = mpParseJson(mpGetFieldStr(d, 'hostJson'));
+                        if (hs && hs.code === code && hs.hostId === mpClientId && hs.status === 'waiting') return true;
+                    }
+                } catch (_) {}
+                if (attempt < 2) await new Promise(res => setTimeout(res, 500 + attempt * 700));
+            }
+            return false;
         }
 
         function mpEnsureBc() {
@@ -3973,13 +4036,13 @@
                 if (codeInp) codeInp.value = randomRoomCode();
                 safeSfx('tick');
             },
-            confirmHostCode() {
+            async confirmHostCode() {
                 safeAudio();
                 const codeInp = document.getElementById('rl-host-code-input');
                 const code = cleanCode(codeInp ? codeInp.value : '');
                 if (code.length < 2) {
                     mpSetError('⚠️ Please type a code with at least 2 letters or numbers!');
-                    return;
+                    return false;
                 }
                 if (codeInp) codeInp.value = code;
                 const nameInp = document.getElementById('rl-name-input');
@@ -3994,25 +4057,44 @@
                 mpMySlot = 0;
                 mpMatchId = '';
                 mpRoster = [{ id: mpClientId, name: mpMyName, slot: 0 }];
-
-                setElText('rl-active-code-display', code);
-                mpShowOverlay(true);
-                mpShowView('rl-view-host-wait');
-                mpRenderRosterLists();
                 mpEnsureBc();
 
                 // Initialize room cleanly (clearing stale p2/p3/p4 fields for reused codes)
                 try { localStorage.removeItem(RL_LOCAL_PREFIX + code); } catch (_) {}
                 const initSnap = mpBuildHostSnapshot({ status: 'waiting' });
                 mpSendBc({ type: 'host_sync', snap: initSnap });
-                mpCloudWriteFields(code, {
+                // Save the room FIRST and prove it landed in the cloud before
+                // showing "Room live!". This write used to be fire-and-forget
+                // with zero retries: one 429/network blip left a phantom live
+                // room on the Host screen that every other device correctly
+                // reported as "code not found".
+                mpSetError('☁️ Saving room to the cloud…');
+                const hostSaved = await mpCloudWriteFields(code, {
                     hostJson: JSON.stringify(initSnap),
                     p2Json: '',
                     p3Json: '',
                     p4Json: ''
-                });
+                }, { maxAttempts: 4 });
+                const confirmed = hostSaved ? await mpConfirmHostRoomInCloud(code) : false;
+                if (!confirmed) {
+                    mpRole = null;
+                    mpRoomCode = '';
+                    mpRoomStatus = 'idle';
+                    mpRoster = [];
+                    mpShowOverlay(true);
+                    mpShowView('rl-view-host-setup');
+                    mpSetError('⚠️ Could not save this room to the cloud — check your internet (Firestore may be busy or out of quota, wait a few seconds), then press "Set Code" again. Do NOT share the code yet: players can only find a room that is really saved!');
+                    safeSfx('bonk');
+                    return false;
+                }
+                mpSetError('');
+                setElText('rl-active-code-display', code);
+                mpShowOverlay(true);
+                mpShowView('rl-view-host-wait');
+                mpRenderRosterLists();
                 mpStartPolling();
                 safeSfx('score');
+                return true;
             },
             kickSlot(slot) {
                 if (mpRole !== 'host' || mpRoomStatus !== 'waiting' || slot < 1) return;
@@ -4065,13 +4147,32 @@
                 try { localStorage.setItem(RL_CUSTOM_NAME_KEY, mpMyName); } catch (_) {}
 
                 mpSetError('');
-                const doc = await mpCloudRead(code);
-                const hostSnap = doc ? mpParseJson(mpGetFieldStr(doc, 'hostJson')) : null;
+                // Look the room up patiently: the Host may still be saving it
+                // right now, and a 429/network blip must not be misreported
+                // as "no such code" when the Host did everything right.
+                let doc = null;
+                let hostSnap = null;
+                let cloudStatus = 'offline';
+                const joinRetryDelays = [0, 700, 1400, 2400];
+                for (let attempt = 0; attempt < joinRetryDelays.length; attempt++) {
+                    if (attempt > 0) {
+                        mpSetError(`🔎 Looking for room "${code}"… make sure the Host pressed "Set Code" first!`);
+                        await new Promise(res => setTimeout(res, joinRetryDelays[attempt]));
+                    }
+                    const readRes = await mpCloudReadWithStatus(code);
+                    doc = readRes.doc;
+                    cloudStatus = readRes.cloudStatus;
+                    hostSnap = doc ? mpParseJson(mpGetFieldStr(doc, 'hostJson')) : null;
+                    if (hostSnap && hostSnap.code === code) break;
+                }
                 if (!hostSnap || hostSnap.code !== code) {
-                    mpSetError(`❌ Room "${code}" not found! Ask the Host to press "Set Code" first.`);
+                    mpSetError(cloudStatus === 'transient'
+                        ? '❌ Could not reach the room server — Firestore may be busy right now. Check your internet, keep the Host\'s room open, wait a few seconds, then tap Join again!'
+                        : `❌ Room "${code}" not found! Ask the Host to press "Set Code" first.`);
                     safeSfx('bonk');
                     return;
                 }
+                mpSetError('');
                 if (hostSnap.status === 'closed') {
                     mpSetError(`❌ Room "${code}" was closed by the Host!`);
                     safeSfx('bonk');
@@ -4119,9 +4220,20 @@
                 mpEnsureBc();
                 mpLastJoinReqAt = Date.now();
                 mpSendBc({ type: 'join_req', name: mpMyName });
-                await mpCloudWriteFields(code, {
+                const claimSaved = await mpCloudWriteFields(code, {
                     [RL_SLOT_FIELDS[freeSlot]]: JSON.stringify({ joinClaim: { id: mpClientId, name: mpMyName, code, ts: Date.now() }, ts: Date.now() })
-                });
+                }, { maxAttempts: 4 });
+                if (claimSaved === false && typeof fetch === 'function') {
+                    mpRole = null;
+                    mpRoomCode = '';
+                    mpRoomStatus = 'idle';
+                    mpRoster = [];
+                    mpShowOverlay(true);
+                    mpShowView('rl-view-join-setup');
+                    mpSetError('❌ Could not reach the room server — your join was not saved. Wait a few seconds and tap Join again!');
+                    safeSfx('bonk');
+                    return;
+                }
                 safeSfx('score');
                 mpStartPolling();
             },
