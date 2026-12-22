@@ -3427,8 +3427,11 @@
                 }
 
                 // 🏰 GRAND MINECRAFT NETHER FORTRESS BUILDER (the ONLY place Nether Bricks 118 are used in The Nether!)
-                // Main Nether Fortress sits cleanly North of spawn at center (0, 27, -23) with South Blaze Spawner bastion at (0, 28, -11),
-                // plus repeating Fortresses every 96 blocks across the infinite Nether!
+                // COLOSSAL fortresses (~80 blocks across): twin 7-wide bridges, a 29x23 Keep with a
+                // Great Hall upper tier + FOUR 5x5 corner towers, a 9x9 bubbling Lava Well, and FOUR
+                // 9x9 Blaze Spawner balconies (South/East/West keep their classic spots, plus a new
+                // North bastion). Main Nether Fortress sits cleanly North of spawn at center (0, 27, -23)
+                // with South Blaze Spawner bastion at (0, 28, -11), plus repeating Fortresses every 96 blocks!
                 const stampNetherFortress = (fcx, fcz, isMain) => {
                     const deckY = 27;
                     const putF = (wx, wy, wz, id) => {
@@ -3437,93 +3440,150 @@
                         setL(lx, wy, lz, id);
                     };
                     // Quick chunk bounding-box skip so distant fortresses cost ~0 CPU
-                    if (baseX + CS - 1 < fcx - 20 || baseX > fcx + 20 || baseZ + CS - 1 < fcz - 16 || baseZ > fcz + 16) return;
+                    if (baseX + CS - 1 < fcx - 48 || baseX > fcx + 48 || baseZ + CS - 1 < fcz - 40 || baseZ > fcz + 40) return;
 
-                    // 1) Main North-South Elevated Nether Brick Bridge (z = fcz-13 .. fcz+14, x = fcx-2 .. fcx+2)
-                    for (let dz = -13; dz <= 14; dz++) {
-                        for (let dx = -2; dx <= 2; dx++) {
+                    // 1) Main North-South Elevated Nether Brick Bridge (z = fcz-30 .. fcz+32, x = fcx-3 .. fcx+3)
+                    for (let dz = -30; dz <= 32; dz++) {
+                        for (let dx = -3; dx <= 3; dx++) {
                             const wx = fcx + dx, wz = fcz + dz;
                             putF(wx, deckY - 1, wz, 118); // Thick Nether Brick bridge deck
                             putF(wx, deckY, wz, 118);
-                            for (let py = deckY + 1; py <= deckY + 8; py++) putF(wx, py, wz, 0);
+                            for (let py = deckY + 1; py <= deckY + 16; py++) putF(wx, py, wz, 0);
                             // Classic Minecraft notched Nether Brick bridge parapets along left/right edges
-                            if (Math.abs(dx) === 2 && Math.abs(dz) > 4 && dz < 11) {
+                            if (Math.abs(dx) === 3 && Math.abs(dz) > 6 && dz < 29) {
                                 putF(wx, deckY + 1, wz, 118);
                                 if ((dz & 1) === 0) putF(wx, deckY + 2, wz, 118);
                             }
                         }
                     }
-                    // 2) East-West Cross Bridge Wing (x = fcx-17 .. fcx+17, z = fcz-2 .. fcz+2)
-                    for (let dx = -17; dx <= 17; dx++) {
-                        for (let dz = -2; dz <= 2; dz++) {
+                    // 2) East-West Cross Bridge Wing (x = fcx-40 .. fcx+40, z = fcz-3 .. fcz+3)
+                    for (let dx = -40; dx <= 40; dx++) {
+                        for (let dz = -3; dz <= 3; dz++) {
                             const wx = fcx + dx, wz = fcz + dz;
                             putF(wx, deckY - 1, wz, 118);
                             putF(wx, deckY, wz, 118);
-                            for (let py = deckY + 1; py <= deckY + 8; py++) putF(wx, py, wz, 0);
-                            if (Math.abs(dz) === 2 && Math.abs(dx) > 6 && Math.abs(dx) < 12) {
+                            for (let py = deckY + 1; py <= deckY + 16; py++) putF(wx, py, wz, 0);
+                            if (Math.abs(dz) === 3 && Math.abs(dx) > 18 && Math.abs(dx) < 37) {
                                 putF(wx, deckY + 1, wz, 118);
                                 if ((dx & 1) === 0) putF(wx, deckY + 2, wz, 118);
                             }
                         }
                     }
-                    // 3) Central Nether Fortress Keep & Bubbling Lava Well Room (dx = -6..6, dz = -5..5, y = deckY..deckY+8)
-                    for (let dx = -6; dx <= 6; dx++) {
-                        for (let dz = -5; dz <= 5; dz++) {
+                    // 3) Central Nether Fortress Keep (dx = -14..14, dz = -11..11): 12-high walls, roof slab, battlements
+                    for (let dx = -14; dx <= 14; dx++) {
+                        for (let dz = -11; dz <= 11; dz++) {
                             const wx = fcx + dx, wz = fcz + dz;
                             putF(wx, deckY - 1, wz, 118);
                             putF(wx, deckY, wz, 118);
-                            for (let py = deckY + 1; py <= deckY + 8; py++) putF(wx, py, wz, 0);
-                            const onWall = (Math.abs(dx) === 6 || Math.abs(dz) === 5);
-                            const isArchDoor = (Math.abs(dx) <= 1 && Math.abs(dz) === 5) || (Math.abs(dz) <= 1 && Math.abs(dx) === 6);
+                            for (let py = deckY + 1; py <= deckY + 16; py++) putF(wx, py, wz, 0);
+                            const onWall = (Math.abs(dx) === 14 || Math.abs(dz) === 11);
+                            const isArchDoor = (Math.abs(dx) <= 1 && Math.abs(dz) === 11) || (Math.abs(dz) <= 1 && Math.abs(dx) === 14);
                             if (onWall) {
-                                for (let py = deckY + 1; py <= deckY + 6; py++) {
+                                for (let py = deckY + 1; py <= deckY + 11; py++) {
                                     if (isArchDoor && py <= deckY + 4) continue; // Tall fortress entrance arches!
                                     // Iconic Nether Fortress window embrasures!
-                                    if (!isArchDoor && py >= deckY + 2 && py <= deckY + 4 && ((Math.abs(dx) === 6 && Math.abs(dz) === 3) || (Math.abs(dz) === 5 && Math.abs(dx) === 3))) continue;
+                                    if (!isArchDoor && py >= deckY + 3 && py <= deckY + 6 && ((Math.abs(dx) === 14 && (Math.abs(dz) === 3 || Math.abs(dz) === 7)) || (Math.abs(dz) === 11 && (Math.abs(dx) === 4 || Math.abs(dx) === 8)))) continue;
                                     putF(wx, py, wz, 118);
                                 }
+                                putF(wx, deckY + 12, wz, 118);
                                 // Roofline crenellations on top of Keep
-                                putF(wx, deckY + 7, wz, ((dx + dz) & 1) === 0 ? 118 : 0);
+                                putF(wx, deckY + 13, wz, ((dx + dz) & 1) === 0 ? 118 : 0);
                             }
-                            // Vaulted Nether Brick roof
-                            putF(wx, deckY + 6, wz, 118);
+                            // Roof slab becomes the Great Hall floor (open stairwell hole at the center)
+                            if (!(Math.abs(dx) <= 1 && Math.abs(dz) <= 1)) putF(wx, deckY + 12, wz, 118);
                         }
                     }
-                    // Central Bubbling Lava Well inside the Fortress Keep + Glowstone corner braziers + Fortress Treasure Chest!
-                    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+                    // Grand hall interior columns (floor to roof slab)
+                    for (const [colX, colZ] of [[-11, -8], [11, -8], [-11, 8], [11, 8]]) {
+                        for (let py = deckY + 1; py <= deckY + 11; py++) putF(fcx + colX, py, fcz + colZ, 118);
+                    }
+                    // 3b) Great Hall upper tier crowning the Keep roof (dx = -7..7, dz = -5..5): walls to deckY+18, vaulted roof deckY+19, glowstone finials
+                    for (let dx = -7; dx <= 7; dx++) {
+                        for (let dz = -5; dz <= 5; dz++) {
+                            const wx = fcx + dx, wz = fcz + dz;
+                            for (let py = deckY + 13; py <= deckY + 18; py++) putF(wx, py, wz, 0);
+                            const onWall = (Math.abs(dx) === 7 || Math.abs(dz) === 5);
+                            if (onWall) {
+                                for (let py = deckY + 13; py <= deckY + 18; py++) {
+                                    if (py >= deckY + 15 && py <= deckY + 17 && ((Math.abs(dx) === 7 && Math.abs(dz) === 2) || (Math.abs(dz) === 5 && Math.abs(dx) === 3))) continue;
+                                    putF(wx, py, wz, 118);
+                                }
+                                putF(wx, deckY + 20, wz, ((dx + dz) & 1) === 0 ? 118 : 0);
+                            }
+                            const isCorner = Math.abs(dx) === 7 && Math.abs(dz) === 5;
+                            putF(wx, deckY + 19, wz, isCorner ? 11 : 118);
+                            if (isCorner) putF(wx, deckY + 20, wz, 11); // Glowstone finial beacons on the crown corners
+                        }
+                    }
+                    // 3c) Four colossal 5x5 corner towers swallowing the Keep corners (walls to deckY+15, battlements/glowstone at deckY+16)
+                    for (const [tx0, tz0] of [[12, 9], [-16, 9], [12, -13], [-16, -13]]) {
+                        for (let dx = tx0; dx <= tx0 + 4; dx++) {
+                            for (let dz = tz0; dz <= tz0 + 4; dz++) {
+                                const wx = fcx + dx, wz = fcz + dz;
+                                putF(wx, deckY - 1, wz, 118);
+                                putF(wx, deckY, wz, 118);
+                                for (let py = deckY + 1; py <= deckY + 15; py++) putF(wx, py, wz, 0);
+                                const ring = dx === tx0 || dx === tx0 + 4 || dz === tz0 || dz === tz0 + 4;
+                                const isCorner = (dx === tx0 || dx === tx0 + 4) && (dz === tz0 || dz === tz0 + 4);
+                                if (ring) {
+                                    for (let py = deckY + 1; py <= deckY + 15; py++) {
+                                        if (py >= deckY + 6 && py <= deckY + 7 && ((dx === tx0 || dx === tx0 + 4) && dz === tz0 + 2)) continue; // Tower window slits (east/west faces)
+                                        if (py >= deckY + 6 && py <= deckY + 7 && ((dz === tz0 || dz === tz0 + 4) && dx === tx0 + 2)) continue; // Tower window slits (north/south faces)
+                                        putF(wx, py, wz, 118);
+                                    }
+                                    putF(wx, deckY + 16, wz, isCorner ? 11 : (((dx + dz) & 1) === 0 ? 118 : 0));
+                                }
+                            }
+                        }
+                    }
+                    // Central Bubbling Lava Well inside the Fortress Keep + Glowstone braziers + Fortress Treasure Chest!
+                    for (let dx = -4; dx <= 4; dx++) for (let dz = -4; dz <= 4; dz++) {
                         const wx = fcx + dx, wz = fcz + dz;
-                        const rim = Math.abs(dx) === 2 || Math.abs(dz) === 2;
+                        const rim = Math.abs(dx) === 4 || Math.abs(dz) === 4;
                         if (rim) putF(wx, deckY + 1, wz, 118);
                         else {
                             putF(wx, deckY, wz, 25); // Glowing Lava Well!
                             putF(wx, deckY + 1, wz, 0);
                         }
                     }
-                    for (const [gx, gz] of [[-4, -3], [4, -3], [-4, 3], [4, 3]]) {
+                    for (const [gx, gz] of [[-6, -5], [6, -5], [-6, 5], [6, 5]]) {
                         putF(fcx + gx, deckY + 1, fcz + gz, 118);
                         putF(fcx + gx, deckY + 2, fcz + gz, 11); // Glowstone fortress braziers
                     }
                     putF(fcx + 4, deckY + 1, fcz, 29); // Nether Fortress Treasure Chest!
 
-                    // 4) Iconic Open-Air Blaze Spawner Balconies (South Entrance at (0, 28, -11) on Main Fortress + East & West Towers!)
-                    const blazeRooms = isMain
-                        ? [[fcx, deckY + 1, fcz + 12], [fcx + 14, deckY + 1, fcz], [fcx - 14, deckY + 1, fcz]]
-                        : [[fcx, deckY + 1, fcz + 12], [fcx + 14, deckY + 1, fcz]];
+                    // 4) Iconic Open-Air Blaze Spawner Balconies: FOUR 9x9 bastions on EVERY fortress
+                    // (South Entrance at (0, 28, -11) relative + East & West Wings keep their classic
+                    // spots, plus a brand-new North bastion at fcz-29 guarding the long bridge!)
+                    const blazeRooms = [
+                        [fcx, deckY + 1, fcz + 12],
+                        [fcx + 14, deckY + 1, fcz],
+                        [fcx - 14, deckY + 1, fcz],
+                        [fcx, deckY + 1, fcz - 29]
+                    ];
                     for (const [sx, sy, sz] of blazeRooms) {
-                        for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
+                        for (let dx = -4; dx <= 4; dx++) for (let dz = -4; dz <= 4; dz++) {
                             const wx = sx + dx, wz = sz + dz;
                             putF(wx, sy - 2, wz, 118);
                             putF(wx, sy - 1, wz, 118);
                             for (let py = sy; py <= sy + 6; py++) putF(wx, py, wz, 0);
-                            const edge = Math.abs(dx) === 3 || Math.abs(dz) === 3;
-                            const entryGap = (Math.abs(dx) <= 1 && Math.abs(dz) === 3) || (Math.abs(dz) <= 1 && Math.abs(dx) === 3);
+                            const edge = Math.abs(dx) === 4 || Math.abs(dz) === 4;
+                            const entryGap = (Math.abs(dx) <= 1 && Math.abs(dz) === 4) || (Math.abs(dz) <= 1 && Math.abs(dx) === 4);
                             if (edge && !entryGap) {
                                 putF(wx, sy, wz, 118);
                                 if (((dx + dz) & 1) === 0) putF(wx, sy + 1, wz, 118); // Battlements!
                             }
-                            if (Math.abs(dx) === 2 && Math.abs(dz) === 2) putF(wx, sy, wz, 11); // Corner Glowstone beacons
+                            if (Math.abs(dx) === 3 && Math.abs(dz) === 3) putF(wx, sy, wz, 11); // Corner Glowstone beacons
                         }
                         putF(sx, sy, sz, 161); // 🔥 Glowing Blaze Mob Spawner!
+                    }
+
+                    // 5) Chunky support pillars FUSED INTO the fortress (under Keep corners, both
+                    // bridge midpoints & the cross-bridge ends) — never standalone random pillars!
+                    for (const [px2, pz2] of [[-12, -9], [12, -9], [-12, 9], [12, 9], [0, -24], [0, 24], [-32, 0], [32, 0]]) {
+                        for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+                            for (let py = 14; py <= deckY - 2; py++) putF(fcx + px2 + dx, py, fcz + pz2 + dz, 118);
+                        }
                     }
                 };
                 // Stamp Main Nether Fortress directly North of arrival portal (center (0, 27, -23) -> South Blaze Spawner at (0, 28, -11)!)
@@ -6983,7 +7043,7 @@
                     });
                 }
                 // Blazes stationed right around the Nether Fortress Blaze Spawners!
-                const blazeSpots = [[0.5, 29.8, -11.5], [2.5, 30.2, -13.5], [14.5, 29.8, -23.5], [-14.5, 29.8, -23.5]];
+                const blazeSpots = [[0.5, 29.8, -11.5], [2.5, 30.2, -13.5], [14.5, 29.8, -23.5], [-14.5, 29.8, -23.5], [0.5, 29.8, -52.5], [-2.5, 30.2, -50.5]];
                 for (let b = 0; b < blazeSpots.length; b++) {
                     const [bx, by, bz] = blazeSpots[b];
                     mobs.push({

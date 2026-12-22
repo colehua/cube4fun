@@ -1252,7 +1252,7 @@ try {
     assert.equal(reg._testTravelDimension('nether'), true, 'Stepping into Nether Portal must enter The Nether');
     assert.equal(reg.getDebugState().dimension, 'nether', 'Dimension must switch to nether');
     // Nether must spawn ALL authentic Minecraft Nether mobs (Ghasts, Blazes, Wither Skeletons, Piglins, Piglin Brute, Zombified Piglins, Magma Cubes, Hoglins, Striders, NO Endermen!),
-    // build a real Nether Fortress with 3 Blaze Spawners & Lava Well Keep, and have ZERO random standalone Nether Brick pillars outside the Fortress!
+    // build a real COLOSSAL Nether Fortress with FOUR Blaze Spawners per Fortress & Lava Well Keep, and have ZERO random standalone Nether Brick pillars outside the Fortress!
     const netherSt = reg.getDebugState();
     assert.ok(netherSt.ghastCount >= 3, `The Nether must spawn Ghasts (got ${netherSt.ghastCount})`);
     assert.ok(netherSt.witherSkeletonCount >= 3, `The Nether must spawn Wither Skeletons (got ${netherSt.witherSkeletonCount})`);
@@ -1269,6 +1269,26 @@ try {
     assert.equal(reg._testGetBlock(-14, 28, -23), 161, 'Nether Fortress West Wing must have a Blaze Mob Spawner (161)');
     assert.equal(reg._testGetBlock(0, 27, -23), 25, 'Nether Fortress Central Keep must have a glowing Lava Well (25)');
     assert.equal(reg._testGetBlock(4, 28, -23), 29, 'Nether Fortress Central Keep must have a Treasure Chest (29)');
+    // 🏰 COLOSSAL scaling: ~80-block footprint, 4th North bastion, Great Hall crown + corner towers!
+    // (world.get only sees streamed chunks, so distant asserts walk the player there first)
+    assert.equal(reg._testGetBlock(40, 27, -23), 118, 'Colossal Fortress East-West bridge must reach 40 blocks east of the Keep');
+    assert.equal(reg._testGetBlock(0, 27, 9), 118, 'Colossal Fortress main bridge must reach 32 blocks south of the Keep');
+    assert.equal(reg._testGetBlock(14, 32, -26), 0, 'Colossal Keep window embrasure must be open air (east wall, dz=-3)');
+    assert.equal(reg._testGetBlock(14, 30, -23), 0, 'Colossal Keep east arch doorway must be open air');
+    assert.equal(reg._testGetBlock(7, 47, -28), 11, 'Great Hall crown corner must carry a Glowstone finial (11)');
+    reg._testMove(0.5, 28, -52, 0, 0);
+    for (let s = 0; s < 10; s++) reg._testStep(0.1);
+    assert.equal(reg._testGetBlock(0, 28, -52), 161, 'Colossal Nether Fortress North Bastion must have a Blaze Mob Spawner (161)');
+    assert.equal(reg._testGetBlock(0, 27, -53), 118, 'Colossal Fortress main bridge must reach 30 blocks north of the Keep');
+    reg._testMove(16.5, 28, -36, 0, 0);
+    for (let s = 0; s < 10; s++) reg._testStep(0.1);
+    assert.equal(reg._testGetBlock(16, 43, -36), 11, 'Colossal corner tower top corner must carry a Glowstone finial (11)');
+    reg._testSetBlock(-41, 40, -23, 118); // force-generate the west-bridge-end chunk (outside test streaming radius)
+    assert.equal(reg._testGetBlock(-40, 27, -23), 118, 'Colossal Fortress East-West bridge must reach 40 blocks west of the Keep');
+    reg._testSetBlock(111, 40, -23, 118); // force-generate the repeating-fortress chunk 96 blocks east
+    assert.equal(reg._testGetBlock(110, 28, -23), 161, 'Repeating Fortress 96 blocks east must also have its East Blaze Spawner (161)');
+    reg._testMove(0.5, 28, 0.5, 0, 0); // walk back to the arrival portal for the asserts below
+    for (let s = 0; s < 10; s++) reg._testStep(0.1);
     // Verify ZERO random standalone Nether Brick support pillars outside the Nether Fortress!
     for (const [px, pz] of [[14, 14], [28, 28], [-28, 14], [14, 28], [-14, 14]]) {
         for (let py = 20; py <= 52; py++) {
@@ -2543,7 +2563,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=61') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=62') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     const mpSlotSrc = fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8');
     assert.ok(mpSlotSrc.includes("slotSuffix ? ('__' + slotSuffix) : ''") && mpSlotSrc.includes('liveSlotDoc: true'), 'arcade-multiplayer.js must write Guest live updates to dedicated zero-contention per-slot Firestore docs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-pvp"') && gamesHtmlSrc.includes('CubeCraftActions.togglePvpConsent()'), 'games.html must include Allow Punch PvP consent toggle button (#btn-cc-pvp)');
@@ -5834,7 +5854,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v138"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v138');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v139"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v139');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
