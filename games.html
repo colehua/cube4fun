@@ -34,7 +34,7 @@
     <script src="arcade-accounts.js?v=sync18"></script>
     <script src="arcade-3d-fx.js?v=9"></script>
     <script src="arcade-realism-fx.js?v=4"></script>
-    <script src="arcade-multiplayer.js?v=7"></script>
+    <script src="arcade-multiplayer.js?v=8"></script>
     <script src="arcade-likes-history.js?v=3"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
@@ -5027,6 +5027,70 @@
             border-color: #fde047;
             box-shadow: 0 0 0 2px #0f172a, 0 0 10px #fde047;
             transform: scale(1.1);
+        }
+        .cc-shade-picker {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px 9px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1.5px solid rgba(250, 204, 21, 0.55);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+        .cc-shade-picker[hidden] { display: none !important; }
+        .cc-shade-header {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.74rem;
+            font-weight: 900;
+            color: #fef08a;
+        }
+        .cc-shade-active-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            flex-shrink: 0;
+        }
+        .cc-shade-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 4px;
+        }
+        .cc-shade-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 4px 2px;
+            border-radius: 7px;
+            border: 1.5px solid rgba(148, 163, 184, 0.38);
+            background: rgba(30, 41, 59, 0.9);
+            color: #e2e8f0;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .cc-shade-btn.is-active {
+            border-color: #fde047;
+            background: rgba(250, 204, 21, 0.22);
+            box-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
+            transform: translateY(-1px);
+        }
+        .cc-shade-chip {
+            width: 100%;
+            height: 22px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+        .cc-shade-label {
+            font-size: 0.58rem;
+            line-height: 1.1;
+            font-weight: 800;
+            text-align: center;
+            color: #f8fafc;
+            word-break: break-word;
         }
         .cc-face-name-row {
             display: flex;
@@ -13320,6 +13384,7 @@
                         <button id="btn-cc-toolbar-craft" type="button" class="cc-tool-btn" hidden onclick="CubeCraftActions.openCraft()" title="Open Creative Block Search (E)">🔍 Blocks (E)</button>
                         <button id="btn-cc-skins" type="button" class="cc-tool-btn" style="border-color:#f472b6;background:linear-gradient(135deg,rgba(190,24,93,0.42),rgba(30,41,59,0.92));color:#fdf2f8;" onclick="CubeCraftActions.openSkins()" title="Switch Faces, Draw Your Own Face (700 coins), Rainbow Outfits &amp; Upgrades!">👕 Skins</button>
                         <button id="btn-cc-give" type="button" class="cc-tool-btn" style="border-color:#4ade80;background:linear-gradient(135deg,rgba(21,128,61,0.45),rgba(30,41,59,0.92));color:#dcfce7;" onclick="CubeCraftActions.openGive()" title="Give food, blocks, tools, or any item to another online player!">🎁 Give</button>
+                        <button id="btn-cc-find-friend" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleFriendFinder()" title="Show a big glowing arrow pointing straight to your online friend(s) — even through walls and hills!">🧭 Find Friend: OFF</button>
                         <button id="btn-cc-pvp" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.togglePvpConsent()" title="Choose whether online friends can punch &amp; hurt you (OFF = Safe, ON = Friends can punch you!)">🛡️ Allow Punch: OFF</button>
                         <button id="btn-cc-fly" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleFly()" title="Toggle Fly Mode in Creative (F or double-click Jump / Space)">🕊️ Fly</button>
                         <button id="btn-cc-night" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleNight()" title="Toggle Day / Night Sky (T — Hostiles only come out at Night!)">🌙 Night</button>
@@ -13553,7 +13618,7 @@
                             <div class="cc-craft-sec-label" style="margin:0;">🎨 Draw Your Own Custom Faces (700 💰 — Unlock Once, Click "Done" to Save &amp; Make As Many As You Want!)</div>
                             <div id="cc-face-draw-locked" class="cc-face-lock-row">
                                 <div style="font-size:0.82rem;color:#e2e8f0;max-width:340px;">
-                                    Paint your own 8×8 pixel faces with 16 colors! Click Done to save each face to your collection and make as many as you want!
+                                    Paint your own pixel faces with 16 colors and 7 light-to-dark shades each (Mega Light to Mega Dark — 112 shades)! Click Done to save each face and make as many as you want!
                                 </div>
                                 <button id="btn-cc-unlock-face-draw" type="button" class="cc-face-unlock-btn" onclick="CubeCraftActions.unlockFaceDrawer()">🎨 Unlock Face Drawer • 700 💰</button>
                             </div>
@@ -13562,6 +13627,7 @@
                                 <div class="cc-face-editor-controls">
                                     <div style="font-size:0.78rem;font-weight:800;color:#e9d5ff;">Tap or drag to draw a face, give it a name, choose any <strong>?×?</strong> square frame for more or less detail, then press <strong>Done</strong>!</div>
                                     <div id="cc-face-palette" class="cc-face-palette" role="group" aria-label="Face drawing colors"></div>
+                                    <div id="cc-face-shades" class="cc-shade-picker" role="group" aria-label="Face color light and dark shades" hidden></div>
                                     <div class="cc-face-tools-row">
                                         <button id="btn-cc-face-paint" type="button" class="cc-face-tool-btn is-active">🖌️ Paint</button>
                                         <button id="btn-cc-face-erase" type="button" class="cc-face-tool-btn">🧽 Skin Eraser</button>
@@ -13614,6 +13680,7 @@
                                 <div class="cc-face-editor-controls">
                                     <div id="cc-outfit-designer-hint" style="font-size:0.78rem;font-weight:800;color:#bae6fd;">Drawing your custom <strong>Shirt</strong> — tap or drag on the grid, choose any <strong>?×?</strong> frame, then click <strong>✅ Done</strong>!</div>
                                     <div id="cc-outfit-palette" class="cc-face-palette" role="group" aria-label="Outfit design colors"></div>
+                                    <div id="cc-outfit-shades" class="cc-shade-picker" role="group" aria-label="Outfit color light and dark shades" hidden></div>
                                     <div class="cc-face-tools-row">
                                         <button id="btn-cc-outfit-paint" type="button" class="cc-face-tool-btn is-active">🖌️ Paint</button>
                                         <button id="btn-cc-outfit-erase" type="button" class="cc-face-tool-btn">🧽 Eraser</button>
@@ -43304,7 +43371,7 @@
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=21"></script>
     <script src="arcade-extra-games-j.js?v=4"></script>
-    <script src="arcade-extra-games-k.js?v=59"></script>
+    <script src="arcade-extra-games-k.js?v=60"></script>
     <script src="arcade-extra-games-l.js?v=10"></script>
     <script src="arcade-extra-games-m.js?v=3"></script>
     <script src="arcade-extra-games-n.js?v=13"></script>

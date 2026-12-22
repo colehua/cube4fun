@@ -1329,146 +1329,210 @@
     }
 
     // -------------------------------------------------------------------------
-    // 2b. MINECRAFT 16x16 PIXEL-ART & 3D ISOMETRIC VOXEL ITEM PICTURE ENGINE
-    //     Every block, tool, sword, pickaxe, axe, armor piece, food, potion,
-    //     crafting material & spawn egg renders a crisp Minecraft-grade picture!
+    // 2b. MINECRAFT HD 24x24 & 16x16 PIXEL-ART & 3D ISOMETRIC VOXEL ITEM PICTURE ENGINE
+    //     Every block, tool, sword, pickaxe, axe, armor piece, food (especially
+    //     crispy roasted & raw chicken legs!), potion, crafting material & spawn
+    //     egg renders a crisp high-detail Minecraft-grade picture!
     // -------------------------------------------------------------------------
     const TOOL_PALS = {
-        wood:      { o: '#3b2009', d: '#784212', m: '#a16207', l: '#ca8a04', h: '#eab308' },
-        stone:     { o: '#1e293b', d: '#475569', m: '#7c8594', l: '#94a3b8', h: '#cbd5e1' },
-        iron:      { o: '#334155', d: '#94a3b8', m: '#cbd5e1', l: '#e2e8f0', h: '#ffffff' },
-        gold:      { o: '#713f12', d: '#ca8a04', m: '#eab308', l: '#facc15', h: '#fef9c3' },
-        diamond:   { o: '#0c4a6e', d: '#0891b2', m: '#06b6d4', l: '#22d3ee', h: '#cffafe' },
-        netherite: { o: '#09090b', d: '#27272a', m: '#3f3f46', l: '#52525b', h: '#a1a1aa' }
+        wood:      { o: '#3b2009', d: '#784212', m: '#a16207', l: '#ca8a04', h: '#eab308', g: '#fef08a', c: '#5c2d0c' },
+        stone:     { o: '#1e293b', d: '#475569', m: '#7c8594', l: '#94a3b8', h: '#cbd5e1', g: '#f8fafc', c: '#334155' },
+        iron:      { o: '#1e293b', d: '#64748b', m: '#94a3b8', l: '#cbd5e1', h: '#f1f5f9', g: '#ffffff', c: '#475569' },
+        gold:      { o: '#713f12', d: '#b45309', m: '#eab308', l: '#facc15', h: '#fef08a', g: '#ffffff', c: '#92400e' },
+        diamond:   { o: '#083344', d: '#0e7490', m: '#06b6d4', l: '#22d3ee', h: '#a5f3fc', g: '#ffffff', c: '#155e75' },
+        netherite: { o: '#09090b', d: '#27272a', m: '#3f3f46', l: '#52525b', h: '#a1a1aa', g: '#e4e4e7', c: '#18181b' }
     };
-    const HANDLE_PAL = { s: '#451a03', w: '#78350f', W: '#a16207', b: '#d97706' };
+    const HANDLE_PAL = { s: '#451a03', w: '#78350f', W: '#a16207', b: '#d97706', k: '#291003' };
 
     const PIXEL_GRIDS = {
+        // ⛏️ FORGED HD 24x24 PICKAXE (beveled razor edge, binding collar, grained wood shaft & pommel)
         pickaxe: [
-            '......oooo......',
-            '....oomlhhoo....',
-            '...omlhhmlhho...',
-            '...oooommlhho...',
-            '........omhmo...',
-            '........oWmo....',
-            '.......owWo.oo..',
-            '......owWo......',
-            '.....owWo.......',
-            '....owWo........',
-            '...owWo.........',
-            '..owWo..........',
-            '.owWo...........',
-            '.oWo............',
-            '..o.............',
-            '................'
+            '........................',
+            '.........ooooooo........',
+            '.......oomllghhhhoo.....',
+            '.....oomlghhhmllghhho...',
+            '....omlghhmmmmmmlghhho..',
+            '....oooddmmmccmmmlghhho.',
+            '......ooo..occcmmmlghho.',
+            '............owWcmmmlgho.',
+            '...........owWbcommldho.',
+            '..........owWbo..omldo..',
+            '.........owWbo....omdo..',
+            '........owWbo......oo...',
+            '.......owWbo............',
+            '......owWbo.............',
+            '.....owWbo..............',
+            '....owWbo...............',
+            '...owWbo................',
+            '..owWbo.................',
+            '.owWbo..................',
+            '.owbo...................',
+            '.osoo...................',
+            '..oo....................',
+            '........................',
+            '........................'
         ],
+        // 🪓 BEARDED HD 24x24 AXE (curved razor blade, sculpted bevel cheek, wrapped eye & haft)
         axe: [
-            '.......oooo.....',
-            '......omlhho....',
-            '.....omlhhmmo...',
-            '.....omlhmmdo...',
-            '.....omlmmddo...',
-            '......oodWmo....',
-            '.......owWo.....',
-            '......owWo......',
-            '.....owWo.......',
-            '....owWo........',
-            '...owWo.........',
-            '..owWo..........',
-            '.owWo...........',
-            '.oWo............',
-            '..o.............',
-            '................'
+            '........................',
+            '...........oooooo.......',
+            '.........oomlghhho......',
+            '........omlghhhmmlo.....',
+            '.......omlghhmmmmmdo....',
+            '......omlghhmmmmmmddo...',
+            '......omlghmmmmmmccdo...',
+            '......omlgmmmmmmcccdo...',
+            '.......omllmmmmowWco....',
+            '........oommddowWbo.....',
+            '.........ooooowWbo......',
+            '............owWbo.......',
+            '...........owWbo........',
+            '..........owWbo.........',
+            '.........owWbo..........',
+            '........owWbo...........',
+            '.......owWbo............',
+            '......owWbo.............',
+            '.....owWbo..............',
+            '....owWbo...............',
+            '...owWbo................',
+            '...owbo.................',
+            '...ooo..................',
+            '........................'
         ],
+        // 🗡️ GLEAMING HD 24x24 BROADSWORD (razor glint edge, beveled fuller ridge, ornate crossguard & pommel)
         sword: [
-            '............ooo.',
-            '...........omho.',
-            '..........omhlo.',
-            '.........omhlo..',
-            '........omhlo...',
-            '.......omhlo....',
-            '......omhlo.....',
-            '..oo.omhlo......',
-            '..ooomhlo.......',
-            '...oomlo........',
-            '...owWmo........',
-            '..owWoo.........',
-            '.oWWo..oo.......',
-            '.oWo............',
-            '..o.............',
-            '................'
+            '........................',
+            '...................oooo.',
+            '..................omgho.',
+            '.................omghlo.',
+            '................omghlmo.',
+            '...............omghlmdo.',
+            '..............omghlmdo..',
+            '.............omghlmdo...',
+            '............omghlmdo....',
+            '...........omghlmdo.....',
+            '..........omghlmdo......',
+            '....ooo..omghlmdo.......',
+            '...ochooomghlmdo........',
+            '....occhmghlmdo.........',
+            '.....oocchmldo..........',
+            '......owWccoo...........',
+            '.....owWbcco............',
+            '....owWbo.occho.........',
+            '...owWbo...ocho.........',
+            '..oWWbo.....oo..........',
+            '.ocbho..................',
+            '.ocdo...................',
+            '..oo....................',
+            '........................'
         ],
+        // 🌈🗡️ MYTHIC HD 24x24 RAINBOW SWORD (6-color prismatic blade, gold guard, ruby pommel & sparkles)
         rainbow_sword: [
-            '............ooo.',
-            '...........o1ho.',
-            '..........o12ho.',
-            '.........o23ho..',
-            '........o34ho...',
-            '.......o45ho....',
-            '......o56ho.....',
-            '..oo.o61ho......',
-            '..ogo12ho.......',
-            '...oggho........',
-            '...oWggo........',
-            '..oWgoo.........',
-            '.opWo..oo.......',
-            '.opo............',
-            '..o.............',
-            '................'
+            '........................',
+            '...................oooo.',
+            '........q.........o1hgo.',
+            '.................o12hgo.',
+            '................o123hdo.',
+            '...............o234hdo..',
+            '..............o345hdo...',
+            '.............o456hdo....',
+            '............o561hdo..q..',
+            '...........o612hdo......',
+            '..........o123hdo.......',
+            '....ooo..o234hdo........',
+            '...oygyoo345hdo.........',
+            '....oyyg456hdo..........',
+            '.....ooyyggdo...........',
+            '......owWyyo............',
+            '.....owWbyyo............',
+            '....owWbo.oygyo.........',
+            '...owWbo...oyyo.........',
+            '..oWWbo.....oo..........',
+            '.oppho..................',
+            '.oppo...................',
+            '..oo....................',
+            '........................'
         ],
+        // 🏹 LAMINATED HD 24x24 RECURVE BOW (curved wood limbs, leather center grip, horn nocks & taut string)
         bow: [
-            '........ooo.....',
-            '.......owWbo....',
-            '......owWo.co...',
-            '.....owWo...co..',
-            '....owWo....co..',
-            '....oWo.....co..',
-            '...oWo......co..',
-            '...oWo......co..',
-            '...oWo......co..',
-            '....oWo.....co..',
-            '....owWo....co..',
-            '.....owWo...co..',
-            '......owWo.co...',
-            '.......owWbo....',
-            '........ooo.....',
-            '................'
+            '........................',
+            '.............oooo.......',
+            '...........oottbbo......',
+            '..........otwWbo.co.....',
+            '.........owWbo...co.....',
+            '........owWbo.....co....',
+            '.......owWbo......co....',
+            '......owWbo.......co....',
+            '.....owWbo........co....',
+            '.....owWo.........co....',
+            '....oLLWo.........co....',
+            '....oLLWo.........co....',
+            '....oLLWo.........co....',
+            '....oLLWo.........co....',
+            '.....owWo.........co....',
+            '.....owWbo........co....',
+            '......owWbo.......co....',
+            '.......owWbo......co....',
+            '........owWbo.....co....',
+            '.........owWbo...co.....',
+            '..........otwWbo.co.....',
+            '...........oottbbo......',
+            '.............oooo.......',
+            '........................'
         ],
+        // ➶ BROADHEAD HD 24x24 ARROW (faceted steel tip, sinew wrap, wood shaft & feathered fletching)
         arrow: [
-            '..........oooo..',
-            '..........olho..',
-            '.........olhho..',
-            '........ooWlo...',
-            '.........oWdo...',
-            '........oWo.....',
-            '.......oWo......',
-            '......oWo.......',
-            '.....oWo........',
-            '....oWo.........',
-            '..ooWo..........',
-            '.offWo..........',
-            '.ofWfo..........',
-            '..offo..........',
-            '...oo...........',
-            '................'
+            '........................',
+            '.................ooooo..',
+            '................olghho..',
+            '...............olghhho..',
+            '..............olghhlmo..',
+            '.............oollhlmdo..',
+            '..............oWkkmdo...',
+            '.............owWkooo....',
+            '............owWbo.......',
+            '...........owWbo........',
+            '..........owWbo.........',
+            '.........owWbo..........',
+            '........owWbo...........',
+            '.......owWbo............',
+            '......owWbo.............',
+            '....ooowWbo.............',
+            '...offfwWbo.............',
+            '..offcfwWboo............',
+            '..offfwWfffo............',
+            '...ooowWffco............',
+            '.....owWffo.............',
+            '......oooo..............',
+            '........................',
+            '........................'
         ],
+        // 🔥 HD 24x24 FLINT & STEEL (polished C-steel striker, faceted dark flint & glowing spark burst)
         flint_steel: [
-            '................',
-            '.......oooo.....',
-            '......olhhho....',
-            '.....olh..hlo...',
-            '.....ol....lo...',
-            '..yy.ol....lo...',
-            '.yffyol...olo...',
-            '..yffo...olo....',
-            '...oo...olo.....',
-            '...okkkolo......',
-            '..okddklo.......',
-            '..okddko........',
-            '...okkko........',
-            '....ooo.........',
-            '................',
-            '................'
+            '........................',
+            '...........ooooooo......',
+            '.........oollghhhho.....',
+            '........olghhhmmhhlo....',
+            '.......olghmmo..omhlo...',
+            '.......olhmo......ohlo..',
+            '....w..olmo.......omlo..',
+            '..yfw..olmo.......omlo..',
+            '.yffwy.olmo......omlo...',
+            '..yffw.olmo.....omlo....',
+            '...yfy..oo.....omlo.....',
+            '....y...ooo...omlo......',
+            '.......okKko.omlo.......',
+            '......okKKskkmdo........',
+            '.....okKKsskkdo.........',
+            '....okKsskkkdo..........',
+            '...okKsskkkdo...........',
+            '...oksskkkdo............',
+            '...okkkkkdo.............',
+            '....okkkdo..............',
+            '.....oooo...............',
+            '........................',
+            '........................',
+            '........................'
         ],
         helmet: [
             '................',
@@ -1650,113 +1714,275 @@
             '................',
             '................'
         ],
+        // 🍎 GLOSSY HD 24x24 ORCHARD APPLE & GOLDEN APPLE
         apple: [
-            '........oo......',
-            '.......oWo.oo...',
-            '........oogggo..',
-            '....oooo.oggo...',
-            '...orrrroooo....',
-            '..orhrrrrrrro...',
-            '..orhrrrrrrrrro.',
-            '..orrrrrrrrrrro.',
-            '..orrrrrrrrrddo.',
-            '..orrrrrrrrdddo.',
-            '...orrrrrrddddo.',
-            '...orrrrrddddo..',
-            '....orrrddddo...',
-            '.....oo..ooo....',
-            '................',
-            '................'
+            '........................',
+            '............ooo.........',
+            '...........oWbo..ooo....',
+            '..........oWWo..oGGgo...',
+            '..........ooWo.oGggGgo..',
+            '...........ooWoGggGgo...',
+            '......ooooo.ooWoooo.....',
+            '....oorrrrrrooorrrroo...',
+            '...orhSSSSrrrrrrrrrrro..',
+            '..orhSShhrrrrrrrrrrrrro.',
+            '..orhSShrrrrrrrrrrrrdro.',
+            '..orhShrrrrrrrrrrrrddro.',
+            '..orhrrrrrrrrrrrrrrdddo.',
+            '..orrrrrrrrrrrrrrrddddo.',
+            '..orrrrrrrrrrrrrrrddddo.',
+            '..orrrrrrrrrrrrrrdddddo.',
+            '...orrrrrrrrrrrrdddddo..',
+            '...orrrrrrrrrrrddddddo..',
+            '....orrrrrrrrrddddddo...',
+            '.....orrrrrrrddddddo....',
+            '......oorrrrdddddoo.....',
+            '........ooo..oooo.......',
+            '........................',
+            '........................'
         ],
+        // 🌈🍎 MYTHIC HD 24x24 RAINBOW APPLE (6-band rainbow + sparkling stars)
+        rainbow_apple: [
+            '........................',
+            '....q.......ooo.........',
+            '...........oWbo..ooo....',
+            '..........oWWo..oGGgo...',
+            '..........ooWo.oGggGgo..',
+            '...........ooWoGggGgo...',
+            '......ooooo.ooWoooo..q..',
+            '....oo111111ooo1111oo...',
+            '...o1hSSSS11111111111o..',
+            '..o1hSShh1122222222222o.',
+            '..o2hSSh2222222222222do.',
+            '..o2hSh2233333333333ddo.',
+            '..o3h33333333333333dddo.',
+            '..o333344444444444ddddo.',
+            '..o444444444444444ddddo.',
+            '..o44455555555555dddddo.',
+            '...o555555555555dddddo..',
+            '...o55666666666ddddddo..',
+            '....o666666666ddddddo...',
+            '.....o6666666ddddddo....',
+            '......oo6666dddddoo..q..',
+            '........ooo..oooo.......',
+            '........................',
+            '........................'
+        ],
+        // 🥩 THICK MARBLED HD 24x24 RIBEYE STEAK / RAW BEEF
         steak: [
-            '................',
-            '................',
-            '....ooooooo.....',
-            '..ooaaffffaoo...',
-            '.oaffrrrrrrfao..',
-            '.ofrrhrrrrrrffo.',
-            '.ofrrrffrrrrrfo.',
-            '.ofrrrrrrrffrfo.',
-            '.ofrrrrrrrdddfo.',
-            '..ofrrrrddddfao.',
-            '...ofrddddddao..',
-            '....oooddddoo...',
-            '.......ooooo....',
-            '................',
-            '................',
-            '................'
+            '........................',
+            '........................',
+            '........................',
+            '.......oooooooooo.......',
+            '.....ooaaafffffaaoo.....',
+            '....oafgghhrrrrfffaoo...',
+            '...oafghrrrrrrsrrfffao..',
+            '..oafhrrrrffrrrrrrsffo..',
+            '..ofrrrrffhrrrrrrsrrffo.',
+            '..ofrrrffrrrrrrmmrrrrfo.',
+            '..ofrrrrrrrsrmmmmffrrfo.',
+            '..ofrrrrmmmmmmmffmmrrfo.',
+            '..ofrrmmmmsmmmmmmmdmmfo.',
+            '..oormmmffmmmmmmddddmfo.',
+            '...oormmmmmmmddddddmdfo.',
+            '....oormmmmddddsddddfao.',
+            '.....oooddddddddddffao..',
+            '.......ooodddddddddoo...',
+            '.........ooodddddoo.....',
+            '...........oooooo.......',
+            '........................',
+            '........................',
+            '........................',
+            '........................'
         ],
+        // 🥓 CURVED BONE-IN HD 24x24 PORKCHOP
         porkchop: [
-            '................',
-            '.......ooooo....',
-            '.....ooffffao...',
-            '....ofhrrrrfao..',
-            '...ofrrrrrrrfao.',
-            '..ofrrffrrrrrfo.',
-            '.ofrrrrrrrffrfo.',
-            '.ofrhrrrrrrrddo.',
-            '.ofrrrrrrrrdddo.',
-            '.ofrrrrrrddddo..',
-            '..offrrdddddo...',
-            '...oooffddoo....',
-            '......oooo......',
-            '................',
-            '................',
-            '................'
+            '........................',
+            '........................',
+            '..........oooooooo......',
+            '........oowwwbbffaoo....',
+            '......oowwbbffhrrffao...',
+            '.....oowbffghhrrrrffao..',
+            '....oowbfghrrrrsrrrffo..',
+            '...oowbfhrrrrffrrrrrffo.',
+            '..oowbfrrrrrffrrrrrmmfo.',
+            '..owbfrrrsrrrrrrmmmmmfo.',
+            '..owbfrrrrrrmmmmmmmmdfo.',
+            '..owbfrrrmmmmsmmmmdddo..',
+            '..owbfrrmmmffmmmmddddo..',
+            '...owbfrrmmmmmmmddddo...',
+            '...oowbfmmmmmmmddddo....',
+            '....ooafffmmmdddddo.....',
+            '......ooaaffddddoo......',
+            '........oooodddoo.......',
+            '..........ooooo.........',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................'
         ],
-        chicken: [
-            '................',
-            '........oooo....',
-            '......oorhhro...',
-            '.....orrhrrrro..',
-            '....orrrrrrrrro.',
-            '....orrrrrrrddo.',
-            '....orrrrrrddddo',
-            '.....orrrrddddo.',
-            '....oowrrddddo..',
-            '...owwwooooo....',
-            '..owwwo.........',
-            '.oowwo..........',
-            '.owwo...........',
-            '..oo............',
-            '................',
-            '................'
+        // 🍖 DEDICATED HD 24x24 FRENCHED MUTTON / LAMB CHOP (protruding white chop bone!)
+        mutton: [
+            '........................',
+            '........................',
+            '....BBB.................',
+            '...BwwbB................',
+            '...BwwbbB...............',
+            '....BwwbbB..............',
+            '.....BwwbbB..oooooo.....',
+            '......BwwbBooaaffffoo...',
+            '.......Bbbkaffghhrrffo..',
+            '........BBafgghrrrrrffo.',
+            '........oafhrrrrsrrrffo.',
+            '.......oafhrrrffrrrrrfo.',
+            '.......ofrrrrffrrrrrmfo.',
+            '.......ofrrrrrrrrmmmmfo.',
+            '.......ofrrrsrmmmmmmdfo.',
+            '........ormmmmmmmmddddo.',
+            '........ormmmmmddddddo..',
+            '.........ormmmddddddo...',
+            '..........oodddddddo....',
+            '...........ooodddoo.....',
+            '.............oooo.......',
+            '........................',
+            '........................',
+            '........................'
         ],
+        // 🍗 CROWN JEWEL #1: HD 24x24 CRISPY ROASTED CHICKEN LEG (DRUMSTICK — 14-color glaze, sear, cuff & twin-knuckle bone!)
+        cooked_chicken: [
+            '........................',
+            '............oooooo......',
+            '..........oohhhhlloo....',
+            '.........ohggghhllllo...',
+            '........ohgghhlllrrllo..',
+            '.......ohghhllrrsrrrllo.',
+            '.......ohllrrrrrrrsrrro.',
+            '......oollrrrrrrrrmmrrmo',
+            '......olllrrsrrrmmmmmdmo',
+            '......ollrrrrrrmmmmmmddo',
+            '......olrrrrrmmmsmmdmdo.',
+            '......orrrrmmmmmmmddddo.',
+            '......orrmmmmmmddddsdo..',
+            '.....oorrmmmmdddddsdo...',
+            '.....ottrrmmddddddoo....',
+            '....BBccttdddooooo......',
+            '.BBB.BwwbcccBBB.........',
+            'BwwBBwwbbkBB............',
+            'BwwbbwbbkB..............',
+            'BBbbbbkbBB..............',
+            '..BBbwbbB...............',
+            '..BkkbbbB...............',
+            '...BkkkB................',
+            '....BBB.................'
+        ],
+        // 🍗 CROWN JEWEL #2: HD 24x24 FRESH RAW CHICKEN LEG (DRUMSTICK — 14-color glossy raw poultry & twin-knuckle bone!)
+        raw_chicken: [
+            '........................',
+            '.............ooooo......',
+            '...........oohhhlloo....',
+            '.........oohggghllllo...',
+            '........ohggghlllrrllo..',
+            '........ohghllrrrrrrllo.',
+            '.......oohllrrrrrrrrrro.',
+            '.......olllrrrrrrrmmrmmo',
+            '.......ollrrrrrrmmmmmmdo',
+            '......oolrrrrrmmmmmmmddo',
+            '......olrrrrmmmmmmmmddo.',
+            '......orrrrmmmmmmmddddo.',
+            '......orrmmmmmmmdddddo..',
+            '.....oosrmmmmmdddddoo...',
+            '.....ottsrmmdddddoo.....',
+            '....BBccttsdooooo.......',
+            '.BBB.BwwbcccBBB.........',
+            'BwwBBwwbbkBB............',
+            'BwwbbwbbkB..............',
+            'BBbbbbkbBB..............',
+            '..BBbwbbB...............',
+            '..BkkbbbB...............',
+            '...BkkkB................',
+            '....BBB.................'
+        ],
+        // 🧟 DEDICATED HD 24x24 ROTTEN ZOMBIE FLESH (jagged torn meat & eerie lime decay!)
+        rotten_flesh: [
+            '........................',
+            '........................',
+            '.............oooo.......',
+            '...........oorhhro......',
+            '..........orrrpppro.....',
+            '........oorrrpvppdro....',
+            '.......orttrrrppddro....',
+            '......ortttrrrrrdddo....',
+            '......orrrrddrrrrddo....',
+            '.....oorppprddrrddo.....',
+            '....orppvpprrddddo......',
+            '....orpppprrrdddo.......',
+            '...oorrrrrrddddoo.......',
+            '...orttrrrdddpppo.......',
+            '..ortttrrdddppvpo.......',
+            '..orrrrrddddpppo........',
+            '..orrrdddddddoo.........',
+            '...orddddddoo...........',
+            '...oordddoo.............',
+            '.....oooo...............',
+            '........................',
+            '........................',
+            '........................',
+            '........................'
+        ],
+        // 🍞 WARM CRUSTY HD 24x24 ARTISAN BAKERY BREAD LOAF
         bread: [
-            '................',
-            '................',
-            '................',
-            '.....ooooooo....',
-            '...oohhhllldo...',
-            '..ohhlldhhlldo..',
-            '.ohlldmmhlldmmo.',
-            '.olldmmmmllmmmdo',
-            '.ommmmmmmmmmmddo',
-            '.odmmmmmmmmddddo',
-            '..odddddddddddo.',
-            '...ooooooooooo..',
-            '................',
-            '................',
-            '................',
-            '................'
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........................',
+            '........oooooooo........',
+            '.....ooohhhlllhhhoo.....',
+            '....ohhggllldhhggllo....',
+            '...ohgglldlmmhgglldlo...',
+            '..ohglldmmmmhglldmmllo..',
+            '..olldmmmmmllldmmmmmmro.',
+            '.oolmmmmmmmmmmmmmmmmmrro',
+            '.olmmmmmmhhggmmmmmmmmrdo',
+            '.ommmmmmmhglldmmmmmmmdo.',
+            '.ommmmmmmlldmmmmmmmmddo.',
+            '.odmmmmmmmmmmmmmmmmdddo.',
+            '..odmmmmmmmmmmmmmmddddo.',
+            '..oodddddddddddddddddo..',
+            '....ooodddddddddddooo...',
+            '.......ooooooooooo......',
+            '........................',
+            '........................',
+            '........................',
+            '........................'
         ],
+        // 🍉 JUICY HD 24x24 WATERMELON SLICE (glossy flesh, seeds, pale pith & striped rind)
         melon: [
-            '................',
-            '................',
-            '..........oo....',
-            '.........orro...',
-            '........orrrro..',
-            '.......orkrrrro.',
-            '......orrrrrrrro',
-            '.....orrrkrrrkro',
-            '....orkrrrrrrlgo',
-            '...orrrrrrrrlggo',
-            '..orrrkrrrrlggo.',
-            '..ollllllllggo..',
-            '...oggggggggo...',
-            '....oooooooo....',
-            '................',
-            '................'
+            '........................',
+            '........................',
+            '................ooo.....',
+            '...............orro.....',
+            '..............orhrro....',
+            '.............orhgrrro...',
+            '............orhrkrrrpo..',
+            '...........orrrrrkrrplo.',
+            '..........orhrrrrrrplGo.',
+            '.........orrrkrrrrplGdo.',
+            '........orhrrrrrrplGGGo.',
+            '.......orrrrrkrrplGdGGo.',
+            '......orrrkrrrrplGGdGo..',
+            '.....orhrrrrrrplGdGGo...',
+            '....orrrrrkrrplGGdGo....',
+            '...orrrkrrrrplGdGGo.....',
+            '...orrrrrrrplGGdGo......',
+            '...oppppppplGdGGo.......',
+            '....ooollllGGdGo........',
+            '......ooGGGGGGoo........',
+            '........ooooooo.........',
+            '........................',
+            '........................',
+            '........................'
         ],
         wheat: [
             '..........oo....',
@@ -1776,23 +2002,32 @@
             '..oo......oo....',
             '................'
         ],
+        // 🧪 HD 24x24 ALCHEMIST POTION FLASK (wood cork, glass reflection & glowing bubbles)
         potion: [
-            '......oooo......',
-            '......oWbo......',
-            '.....ooWboo.....',
-            '......oggo......',
-            '.....oggkgo.....',
-            '....oggggggo....',
-            '...ogppppppgo...',
-            '..ogphhpppppgo..',
-            '..ogphppppppgo..',
-            '..ogppppppddgo..',
-            '..ogppppppddgo..',
-            '..ogppppddddgo..',
-            '...ogddddddgo...',
-            '....oggggggo....',
-            '.....oooooo.....',
-            '................'
+            '........................',
+            '.........oooooo.........',
+            '.........oCbbCo.........',
+            '.........ocCCco.........',
+            '........ooCbbCoo........',
+            '........oGggggGo........',
+            '.........oGggGo.........',
+            '.........oGggGo.........',
+            '........oGggggGo........',
+            '.......oGggggggGo.......',
+            '......oGgpppppggGo......',
+            '.....oGgphhhppppgGo.....',
+            '....oGgpwhhppppppgGo....',
+            '....oGgphhppppwppdgGo...',
+            '....oGgphppppppppdgGo...',
+            '....oGgppppppwppddgGo...',
+            '....oGgppppppppdddgGo...',
+            '....oGgpppppppddddgGo...',
+            '.....oGgpppppddddgGo....',
+            '......oGgdddddddgGo.....',
+            '.......oGgggggggGo......',
+            '........oGGGGGGGo.......',
+            '.........ooooooo........',
+            '........................'
         ],
         orb: [
             '................',
@@ -2122,10 +2357,10 @@
         if (itemKey === 'stone_sword') return { grid: PIXEL_GRIDS.sword, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.stone) };
         if (itemKey === 'iron_sword') return { grid: PIXEL_GRIDS.sword, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.iron) };
         if (itemKey === 'diamond_sword') return { grid: PIXEL_GRIDS.sword, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.diamond) };
-        if (itemKey === 'rainbow_sword') return { grid: PIXEL_GRIDS.rainbow_sword, pal: { o: '#1e1b4b', 1: '#ef4444', 2: '#f97316', 3: '#facc15', 4: '#22c55e', 5: '#38bdf8', 6: '#a855f7', h: '#ffffff', g: '#facc15', W: '#78350f', p: '#ec4899' } };
-        if (itemKey === 'bow') return { grid: PIXEL_GRIDS.bow, pal: Object.assign({ o: '#2e1606', c: '#e2e8f0' }, HANDLE_PAL) };
-        if (itemKey === 'arrow') return { grid: PIXEL_GRIDS.arrow, pal: Object.assign({ o: '#1e293b', l: '#cbd5e1', h: '#ffffff', d: '#64748b', f: '#f8fafc' }, HANDLE_PAL) };
-        if (itemKey === 'flint_steel') return { grid: PIXEL_GRIDS.flint_steel, pal: { o: '#0f172a', l: '#cbd5e1', h: '#ffffff', k: '#334155', d: '#64748b', f: '#f97316', y: '#fef08a' } };
+        if (itemKey === 'rainbow_sword') return { grid: PIXEL_GRIDS.rainbow_sword, pal: Object.assign({}, HANDLE_PAL, { o: '#1e1b4b', 1: '#ef4444', 2: '#f97316', 3: '#facc15', 4: '#22c55e', 5: '#38bdf8', 6: '#a855f7', h: '#ffffff', g: '#fef08a', y: '#eab308', p: '#ec4899', q: '#fef08a', d: '#4c1d95' }) };
+        if (itemKey === 'bow') return { grid: PIXEL_GRIDS.bow, pal: Object.assign({}, HANDLE_PAL, { o: '#2e1606', c: '#e2e8f0', t: '#fef3c7', L: '#92400e' }) };
+        if (itemKey === 'arrow') return { grid: PIXEL_GRIDS.arrow, pal: Object.assign({}, HANDLE_PAL, { o: '#1e293b', g: '#ffffff', h: '#f1f5f9', l: '#cbd5e1', m: '#94a3b8', d: '#64748b', f: '#f8fafc', c: '#cbd5e1', k: '#451a03' }) };
+        if (itemKey === 'flint_steel') return { grid: PIXEL_GRIDS.flint_steel, pal: { o: '#0f172a', g: '#ffffff', h: '#f1f5f9', l: '#cbd5e1', m: '#94a3b8', d: '#475569', k: '#1e293b', K: '#334155', s: '#64748b', w: '#ffffff', y: '#fef08a', f: '#f97316' } };
         // Wearable Armor (All 18 pieces!)
         if (it.armor) {
             const tierPal = TOOL_PALS[it.armorTier] || TOOL_PALS.iron;
@@ -2146,23 +2381,23 @@
         if (itemKey === 'gunpowder') return { grid: PIXEL_GRIDS.gunpowder, pal: { o: '#0f172a', l: '#94a3b8', m: '#64748b', d: '#334155' } };
         if (itemKey === 'blaze_rod') return { grid: PIXEL_GRIDS.blaze_rod, pal: { o: '#7c2d12', f: '#f97316', y: '#facc15', h: '#fef9c3' } };
         if (itemKey === 'nether_star') return { grid: PIXEL_GRIDS.nether_star, pal: { o: '#854d0e', y: '#fde047', h: '#fef9c3', w: '#ffffff' } };
-        // Foods, Meats & Potions
-        if (itemKey === 'raw_meat') return { grid: PIXEL_GRIDS.steak, pal: { o: '#450a0a', a: '#fca5a5', f: '#fecaca', r: '#dc2626', h: '#f87171', d: '#991b1b' } };
-        if (itemKey === 'steak') return { grid: PIXEL_GRIDS.steak, pal: { o: '#271206', a: '#92400e', f: '#d97706', r: '#7c2d12', h: '#b45309', d: '#451a03' } };
-        if (itemKey === 'raw_porkchop') return { grid: PIXEL_GRIDS.porkchop, pal: { o: '#701a34', a: '#fce7f3', f: '#fbcfe8', r: '#fb7185', h: '#fda4af', d: '#e11d48' } };
-        if (itemKey === 'cooked_porkchop') return { grid: PIXEL_GRIDS.porkchop, pal: { o: '#431407', a: '#fde68a', f: '#fbbf24', r: '#c2410c', h: '#f97316', d: '#7c2d12' } };
-        if (itemKey === 'raw_mutton') return { grid: PIXEL_GRIDS.porkchop, pal: { o: '#4c0519', a: '#fff1f2', f: '#fecdd3', r: '#e11d48', h: '#fb7185', d: '#9f1239' } };
-        if (itemKey === 'cooked_mutton') return { grid: PIXEL_GRIDS.porkchop, pal: { o: '#290f05', a: '#fed7aa', f: '#d97706', r: '#9a3412', h: '#c2410c', d: '#5c2008' } };
-        if (itemKey === 'raw_chicken') return { grid: PIXEL_GRIDS.chicken, pal: { o: '#7c2d3e', r: '#fecdd3', h: '#fff1f2', d: '#fda4af', w: '#f8fafc' } };
-        if (itemKey === 'cooked_chicken') return { grid: PIXEL_GRIDS.chicken, pal: { o: '#451a03', r: '#d97706', h: '#fbbf24', d: '#92400e', w: '#fef3c7' } };
-        if (itemKey === 'rotten_flesh') return { grid: PIXEL_GRIDS.steak, pal: { o: '#2c0b0e', a: '#65a30d', f: '#4d7c0f', r: '#991b1b', h: '#b91c1c', d: '#450a0a' } };
-        if (itemKey === 'apple') return { grid: PIXEL_GRIDS.apple, pal: { o: '#450a0a', W: '#78350f', g: '#22c55e', r: '#ef4444', h: '#fca5a5', d: '#b91c1c' } };
-        if (itemKey === 'golden_apple') return { grid: PIXEL_GRIDS.apple, pal: { o: '#713f12', W: '#854d0e', g: '#fef08a', r: '#facc15', h: '#ffffff', d: '#ca8a04' } };
-        if (itemKey === 'rainbow_apple') return { grid: PIXEL_GRIDS.apple, pal: { o: '#3b0764', W: '#facc15', g: '#22d3ee', r: '#ec4899', h: '#ffffff', d: '#8b5cf6' } };
-        if (itemKey === 'bread') return { grid: PIXEL_GRIDS.bread, pal: { o: '#451a03', h: '#fde68a', l: '#f59e0b', m: '#d97706', d: '#92400e' } };
-        if (itemKey === 'melon_slice') return { grid: PIXEL_GRIDS.melon, pal: { o: '#14532d', g: '#16a34a', l: '#86efac', r: '#ef4444', k: '#1e1b18' } };
-        if (itemKey === 'spider_potion') return { grid: PIXEL_GRIDS.potion, pal: Object.assign({ o: '#1e1b4b', g: '#bae6fd', k: '#38bdf8', p: '#a855f7', h: '#f5d0fe', d: '#6b21a8' }, HANDLE_PAL) };
-        if (itemKey === 'horror_potion') return { grid: PIXEL_GRIDS.potion, pal: Object.assign({ o: '#1c0508', g: '#cbd5e1', k: '#64748b', p: '#dc2626', h: '#fca5a5', d: '#7f1d1d' }, HANDLE_PAL) };
+        // Foods, Meats & Potions (ALL upgraded to HD 24x24 with gourmet multi-tone shading — especially Chicken Legs!)
+        if (itemKey === 'raw_meat') return { grid: PIXEL_GRIDS.steak, pal: { o: '#450a0a', a: '#fca5a5', f: '#fee2e2', g: '#ffffff', h: '#f87171', r: '#dc2626', m: '#b91c1c', d: '#7f1d1d', s: '#991b1b' } };
+        if (itemKey === 'steak') return { grid: PIXEL_GRIDS.steak, pal: { o: '#271005', a: '#92400e', f: '#e5a95c', g: '#fef08a', h: '#d97706', r: '#9a3412', m: '#7c2d12', d: '#451a03', s: '#2e0f04' } };
+        if (itemKey === 'raw_porkchop') return { grid: PIXEL_GRIDS.porkchop, pal: { o: '#701a34', w: '#ffffff', b: '#f8fafc', a: '#fce7f3', f: '#fbcfe8', g: '#ffffff', h: '#fda4af', r: '#fb7185', m: '#f43f5e', d: '#be123c', s: '#9f1239' } };
+        if (itemKey === 'cooked_porkchop') return { grid: PIXEL_GRIDS.porkchop, pal: { o: '#431407', w: '#ffffff', b: '#f1f5f9', a: '#fde68a', f: '#fbbf24', g: '#fef9c3', h: '#f97316', r: '#d97706', m: '#b45309', d: '#7c2d12', s: '#5c1d0c' } };
+        if (itemKey === 'raw_mutton') return { grid: PIXEL_GRIDS.mutton, pal: { o: '#4c0519', B: '#475569', w: '#ffffff', b: '#f8fafc', k: '#cbd5e1', a: '#fff1f2', f: '#fecdd3', g: '#ffffff', h: '#fb7185', r: '#e11d48', m: '#be123c', d: '#881337', s: '#9f1239' } };
+        if (itemKey === 'cooked_mutton') return { grid: PIXEL_GRIDS.mutton, pal: { o: '#290f05', B: '#475569', w: '#ffffff', b: '#f1f5f9', k: '#cbd5e1', a: '#fed7aa', f: '#f59e0b', g: '#fef08a', h: '#ea580c', r: '#9a3412', m: '#7c2d12', d: '#451a03', s: '#3b1504' } };
+        if (itemKey === 'raw_chicken') return { grid: PIXEL_GRIDS.raw_chicken, pal: { o: '#6b2137', s: '#e11d48', d: '#fb7185', m: '#fda4af', r: '#fecdd3', l: '#ffe4e6', h: '#fff1f2', g: '#ffffff', t: '#fef2f2', c: '#f3d5d8', B: '#475569', w: '#ffffff', b: '#f8fafc', k: '#cbd5e1' } };
+        if (itemKey === 'cooked_chicken') return { grid: PIXEL_GRIDS.cooked_chicken, pal: { o: '#3b1504', s: '#5c2108', d: '#85340b', m: '#b45309', r: '#d97706', l: '#f59e0b', h: '#fbbf24', g: '#fef08a', t: '#fde68a', c: '#d6b88d', B: '#475569', w: '#ffffff', b: '#f1f5f9', k: '#cbd5e1' } };
+        if (itemKey === 'rotten_flesh') return { grid: PIXEL_GRIDS.rotten_flesh, pal: { o: '#2c0b0e', r: '#991b1b', h: '#b91c1c', d: '#450a0a', t: '#d97706', p: '#65a30d', v: '#a3e635' } };
+        if (itemKey === 'apple') return { grid: PIXEL_GRIDS.apple, pal: { o: '#450a0a', W: '#78350f', b: '#a16207', G: '#15803d', g: '#4ade80', r: '#ef4444', h: '#fca5a5', S: '#ffffff', d: '#b91c1c' } };
+        if (itemKey === 'golden_apple') return { grid: PIXEL_GRIDS.apple, pal: { o: '#713f12', W: '#854d0e', b: '#ca8a04', G: '#eab308', g: '#fef08a', r: '#facc15', h: '#fef9c3', S: '#ffffff', d: '#b45309' } };
+        if (itemKey === 'rainbow_apple') return { grid: PIXEL_GRIDS.rainbow_apple, pal: { o: '#3b0764', W: '#facc15', b: '#fef08a', G: '#0891b2', g: '#22d3ee', S: '#ffffff', h: '#fdf2f8', d: '#4c1d95', q: '#fef08a', 1: '#ef4444', 2: '#f97316', 3: '#facc15', 4: '#22c55e', 5: '#38bdf8', 6: '#a855f7' } };
+        if (itemKey === 'bread') return { grid: PIXEL_GRIDS.bread, pal: { o: '#451a03', g: '#fef9c3', h: '#fde68a', l: '#f59e0b', m: '#d97706', r: '#b45309', d: '#78350f' } };
+        if (itemKey === 'melon_slice') return { grid: PIXEL_GRIDS.melon, pal: { o: '#14532d', G: '#16a34a', d: '#15803d', l: '#86efac', p: '#dcfce7', r: '#ef4444', h: '#fb7185', g: '#fecdd3', k: '#1c1917' } };
+        if (itemKey === 'spider_potion') return { grid: PIXEL_GRIDS.potion, pal: { o: '#1e1b4b', c: '#78350f', C: '#a16207', b: '#d97706', G: '#7dd3fc', g: '#e0f2fe', p: '#a855f7', h: '#f5d0fe', d: '#6b21a8', w: '#ffffff' } };
+        if (itemKey === 'horror_potion') return { grid: PIXEL_GRIDS.potion, pal: { o: '#1c0508', c: '#451a03', C: '#78350f', b: '#b45309', G: '#94a3b8', g: '#e2e8f0', p: '#dc2626', h: '#fca5a5', d: '#7f1d1d', w: '#ffffff' } };
         // Spawn Eggs (ALL 22 mob spawn eggs!)
         if (it.spawnMob) {
             const ep = SPAWN_EGG_PALS[itemKey] || { b: it.color || '#cbd5e1', h: '#ffffff', s: '#334155', d: '#475569' };
@@ -2174,13 +2409,18 @@
     function paintPixelGrid(ctx, grid, pal, ox, oy, cellPx) {
         for (let r = 0; r < grid.length; r++) {
             const row = grid[r];
+            const y0 = oy + Math.floor(r * cellPx);
+            const y1 = oy + Math.floor((r + 1) * cellPx);
+            const h = Math.max(1, y1 - y0);
             for (let c = 0; c < row.length; c++) {
                 const ch = row[c];
                 if (ch === '.' || ch === ' ') continue;
                 const col = pal[ch];
                 if (!col) continue;
+                const x0 = ox + Math.floor(c * cellPx);
+                const x1 = ox + Math.floor((c + 1) * cellPx);
                 ctx.fillStyle = col;
-                ctx.fillRect(ox + c * cellPx, oy + r * cellPx, cellPx, cellPx);
+                ctx.fillRect(x0, y0, Math.max(1, x1 - x0), h);
             }
         }
     }
@@ -2247,7 +2487,8 @@
         ctx.imageSmoothingEnabled = false;
         const spec = getPixelSpecForItem(itemKey);
         if (spec) {
-            const cellPx = size / 16;
+            const gridSize = spec.grid.length || 16;
+            const cellPx = size / gridSize;
             paintPixelGrid(ctx, spec.grid, spec.pal, ox, oy, cellPx);
             ctx.restore();
             return true;
@@ -2271,6 +2512,7 @@
         if (!it) return '';
         const spec = getPixelSpecForItem(itemKey);
         if (spec) {
+            const gridSize = spec.grid.length || 16;
             let rects = '';
             for (let r = 0; r < spec.grid.length; r++) {
                 const row = spec.grid[r];
@@ -2279,7 +2521,7 @@
                     if (col) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="${col}"/>`;
                 }
             }
-            return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`)}`;
+            return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${gridSize} ${gridSize}" shape-rendering="crispEdges">${rects}</svg>`)}`;
         }
         const col = it.color || '#64748b';
         return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="8,1 15,5 8,9 1,5" fill="${col}"/><polygon points="1,5 8,9 8,15 1,11" fill="${col}" fill-opacity="0.82"/><polygon points="15,5 8,9 8,15 15,11" fill="${col}" fill-opacity="0.62"/></svg>`)}`;
@@ -2291,10 +2533,11 @@
         let url = '';
         if (typeof document !== 'undefined') {
             const c = document.createElement('canvas');
-            c.width = 32;
-            c.height = 32;
+            // 48x48 divides evenly by BOTH 16x16 (3px/cell) AND HD 24x24 (2px/cell) with zero blur!
+            c.width = 48;
+            c.height = 48;
             const g = c.getContext && c.getContext('2d');
-            if (g && drawItemSpriteOnCtx(g, itemKey, 0, 0, 32, atlasOverride) && typeof c.toDataURL === 'function') {
+            if (g && drawItemSpriteOnCtx(g, itemKey, 0, 0, 48, atlasOverride) && typeof c.toDataURL === 'function') {
                 url = c.toDataURL('image/png');
             }
         }
@@ -2309,7 +2552,24 @@
         const spec = getPixelSpecForItem(itemKey);
         const kind = spec ? (it.spawnMob ? 'spawn_egg' : (it.armor ? 'armor' : (it.toolType ? 'tool' : (it.food ? 'food' : (it.blockId ? 'block_sprite' : 'item_sprite'))))) : (it.blockId && BLOCKS[it.blockId] ? 'block_iso3d' : 'unknown');
         const dataUrl = getItemPictureDataURL(itemKey);
-        return { key: itemKey, kind, hasArt: kind !== 'unknown' && Boolean(dataUrl), dataUrl };
+        let gridSize = 0, colorCount = 0, pixelCount = 0, unmappedCount = 0, square = true;
+        if (spec && Array.isArray(spec.grid)) {
+            gridSize = spec.grid.length;
+            const usedCols = new Set();
+            for (let r = 0; r < spec.grid.length; r++) {
+                const row = spec.grid[r];
+                if (row.length !== gridSize) square = false;
+                for (let c = 0; c < row.length; c++) {
+                    const ch = row[c];
+                    if (ch === '.' || ch === ' ') continue;
+                    pixelCount++;
+                    if (spec.pal[ch]) usedCols.add(spec.pal[ch]);
+                    else unmappedCount++;
+                }
+            }
+            colorCount = usedCols.size;
+        }
+        return { key: itemKey, kind, hasArt: kind !== 'unknown' && Boolean(dataUrl), dataUrl, gridSize, colorCount, pixelCount, unmappedCount, square };
     }
 
     function itemIconImgHtml(itemKey, extraClass = '', altText = null, atlasOverride = null) {
@@ -4987,7 +5247,73 @@
             { idx: 'e', name: 'Silver',     hex: '#94a3b8' },
             { idx: 'f', name: 'Gold',       hex: '#eab308' }
         ];
-        const FACE_PALETTE_MAP = Object.fromEntries(FACE_PALETTE.map(p => [p.idx, p.hex]));
+        const FACE_PALETTE_SHADE_LEVELS = [
+            { tier: 0, key: 'mega_light',  prefix: 'Mega Light',  shortLabel: 'Mega Light',  dir: 'light', amount: 0.80 },
+            { tier: 1, key: 'super_light', prefix: 'Super Light', shortLabel: 'Super Light', dir: 'light', amount: 0.56 },
+            { tier: 2, key: 'light',       prefix: 'Light',       shortLabel: 'Light',       dir: 'light', amount: 0.28 },
+            { tier: 3, key: 'base',        prefix: '',            shortLabel: '',            dir: 'base',  amount: 0.00 },
+            { tier: 4, key: 'dark',        prefix: 'Dark',        shortLabel: 'Dark',        dir: 'dark',  amount: 0.28 },
+            { tier: 5, key: 'super_dark',  prefix: 'Super Dark',  shortLabel: 'Super Dark',  dir: 'dark',  amount: 0.54 },
+            { tier: 6, key: 'mega_dark',   prefix: 'Mega Dark',   shortLabel: 'Mega Dark',   dir: 'dark',  amount: 0.78 }
+        ];
+        function mixHexColor(hexA, hexB, t) {
+            const a = String(hexA || '#000000').replace('#', '');
+            const b = String(hexB || '#ffffff').replace('#', '');
+            const r1 = parseInt(a.slice(0, 2), 16) || 0, g1 = parseInt(a.slice(2, 4), 16) || 0, b1 = parseInt(a.slice(4, 6), 16) || 0;
+            const r2 = parseInt(b.slice(0, 2), 16) || 0, g2 = parseInt(b.slice(2, 4), 16) || 0, b2 = parseInt(b.slice(4, 6), 16) || 0;
+            const cl = Math.max(0, Math.min(1, Number(t) || 0));
+            const r = Math.round(r1 + (r2 - r1) * cl);
+            const g = Math.round(g1 + (g2 - g1) * cl);
+            const bl = Math.round(b1 + (b2 - b1) * cl);
+            return '#' + [r, g, bl].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+        }
+        const FACE_PALETTE_SHADES = Object.create(null);
+        const FACE_PALETTE_ALL = [];
+        const FACE_PALETTE_MAP = Object.create(null);
+        const FACE_PALETTE_META = Object.create(null);
+        const WHITE_SHADE_HEXES = ['#ffffff', '#f7fbff', '#edf4fb', '#ffffff', '#cbd5e1', '#94a3b8', '#475569'];
+        FACE_PALETTE.forEach((baseCol, basePos) => {
+            const list = [];
+            let extraSlot = 0;
+            for (const lv of FACE_PALETTE_SHADE_LEVELS) {
+                const isBase = lv.tier === 3;
+                const token = isBase ? baseCol.idx : String.fromCharCode(0xE000 + basePos * 6 + extraSlot++);
+                let shadeHex;
+                if (baseCol.hex.toLowerCase() === '#ffffff') {
+                    shadeHex = WHITE_SHADE_HEXES[lv.tier];
+                } else if (lv.dir === 'light') {
+                    shadeHex = mixHexColor(baseCol.hex, '#ffffff', lv.amount);
+                } else if (lv.dir === 'dark') {
+                    shadeHex = mixHexColor(baseCol.hex, '#000000', lv.amount);
+                } else {
+                    shadeHex = baseCol.hex;
+                }
+                const fullName = lv.prefix ? `${lv.prefix} ${baseCol.name}` : baseCol.name;
+                const entry = {
+                    idx: token,
+                    baseIdx: baseCol.idx,
+                    tier: lv.tier,
+                    key: lv.key,
+                    name: fullName,
+                    shortLabel: lv.shortLabel || baseCol.name,
+                    hex: shadeHex
+                };
+                list.push(entry);
+                FACE_PALETTE_ALL.push(entry);
+                FACE_PALETTE_MAP[token] = shadeHex;
+                FACE_PALETTE_META[token] = entry;
+            }
+            FACE_PALETTE_SHADES[baseCol.idx] = list;
+        });
+        function normalizePaletteToken(raw) {
+            if (raw === null || raw === undefined) return null;
+            const s = String(raw);
+            if (!s) return null;
+            if (FACE_PALETTE_MAP[s]) return s;
+            const low = s.toLowerCase();
+            if (FACE_PALETTE_MAP[low]) return low;
+            return null;
+        }
         const DEFAULT_CUSTOM_FACE_GRID =
             '33333333' +
             '33333333' +
@@ -5110,7 +5436,14 @@
             return out;
         }
         function sanitizeFaceGrid(raw, targetSize = null) {
-            const clean = typeof raw === 'string' ? raw.toLowerCase().replace(/[^0-9a-f]/g, '') : '';
+            let clean = '';
+            if (typeof raw === 'string') {
+                for (let i = 0; i < raw.length; i++) {
+                    const ch = raw[i];
+                    const norm = (ch >= 'A' && ch <= 'F') ? ch.toLowerCase() : ch;
+                    if (FACE_PALETTE_MAP[norm]) clean += norm;
+                }
+            }
             if (targetSize !== null && targetSize !== undefined) {
                 const dst = Math.max(FACE_GRID_MIN, Math.min(FACE_GRID_MAX, Math.floor(Number(targetSize) || 8)));
                 const need = dst * dst;
@@ -5296,7 +5629,7 @@
         function closestPaletteIdxForHex(hex) {
             const rgb = hexToRgb01(hex || '#2563eb');
             let best = 'b', bestD = 99;
-            for (const c of FACE_PALETTE) {
+            for (const c of FACE_PALETTE_ALL) {
                 const cr = hexToRgb01(c.hex);
                 const d = (rgb[0] - cr[0]) ** 2 + (rgb[1] - cr[1]) ** 2 + (rgb[2] - cr[2]) ** 2;
                 if (d < bestD) { bestD = d; best = c.idx; }
@@ -5523,6 +5856,173 @@
         let giftSeq = 0;
         let processedGiftIds = new Set();
         let selectedGiveSlot = null;
+        let nextMobNetId = 1;
+        let pendingGuestMobActions = []; // [actId, kind, nid, a1, a2, a3, a4]
+        let processedMobActionIds = new Set();
+        let onlineSkinTick = 0;
+        let lastSentSkinSig = '';
+        function ensureMobNid(m) {
+            if (m && !m._nid) m._nid = nextMobNetId++;
+            return m ? m._nid : 0;
+        }
+        function packCompactSkin(forceFull = false) {
+            const full = getMyWardrobePayload();
+            const sig = JSON.stringify(full);
+            onlineSkinTick++;
+            if (forceFull || sig !== lastSentSkinSig || (onlineSkinTick % 16 === 1)) {
+                lastSentSkinSig = sig;
+                return full;
+            }
+            return { face: full.face, shirt: full.shirt, pants: full.pants, shoes: full.shoes, _compact: 1 };
+        }
+        function mergeRemoteSkin(prevSkin, incoming) {
+            if (!incoming || typeof incoming !== 'object') return prevSkin || null;
+            if (incoming._compact && prevSkin && typeof prevSkin === 'object') {
+                return Object.assign({}, prevSkin, {
+                    face: incoming.face || prevSkin.face,
+                    shirt: incoming.shirt || prevSkin.shirt,
+                    pants: incoming.pants || prevSkin.pants,
+                    shoes: incoming.shoes || prevSkin.shoes
+                });
+            }
+            return incoming;
+        }
+        function packOnlineMobs() {
+            const out = [];
+            const lim = Math.min(mobs.length, 48);
+            for (let i = 0; i < lim; i++) {
+                const m = mobs[i];
+                if (!m || !m.type) continue;
+                const nid = ensureMobNid(m);
+                const flags =
+                    (m.tamed ? 1 : 0) |
+                    (m.angry ? 2 : 0) |
+                    (m.isBaby ? 4 : 0) |
+                    (m.horrorAnimal ? 8 : 0) |
+                    (m.sunBurning ? 16 : 0) |
+                    ((m.hurt || 0) > 0.05 ? 32 : 0) |
+                    (m.onLava ? 64 : 0) |
+                    ((m.inLove || 0) > 0 ? 128 : 0);
+                out.push([
+                    nid,
+                    m.type,
+                    Number((m.x || 0).toFixed(2)),
+                    Number((m.y || 0).toFixed(2)),
+                    Number((m.z || 0).toFixed(2)),
+                    Number((m.yaw || 0).toFixed(2)),
+                    Math.max(1, Math.round(m.hp || 1)),
+                    Math.max(1, Math.round(m.maxHp || m.hp || 1)),
+                    flags,
+                    m.face || 'normal',
+                    Number((m.hopY || 0).toFixed(2)),
+                    m.isBaby ? Number(getMobGrowth(m).toFixed(2)) : 1
+                ]);
+            }
+            return out;
+        }
+        function applyOnlineMobs(packed) {
+            if (!Array.isArray(packed)) return;
+            const prevByNid = new Map();
+            for (const m of mobs) {
+                if (m && m._nid) prevByNid.set(m._nid, m);
+            }
+            const nextMobs = [];
+            for (const row of packed) {
+                if (!Array.isArray(row) || row.length < 9) continue;
+                const [nid, type, tx, ty, tz, tyaw, hp, maxHp, flags, face, hopY, growth] = row;
+                const tamed = Boolean(flags & 1);
+                const angry = Boolean(flags & 2);
+                const isBaby = Boolean(flags & 4);
+                const horrorAnimal = Boolean(flags & 8);
+                const sunBurning = Boolean(flags & 16);
+                const hurtFlag = Boolean(flags & 32);
+                const onLava = Boolean(flags & 64);
+                const inLoveFlag = Boolean(flags & 128);
+                let m = prevByNid.get(nid);
+                if (m && m.type === type) {
+                    const jumpD = Math.hypot(tx - m.x, ty - m.y, tz - m.z);
+                    if (jumpD > 10) { m.x = tx; m.y = ty; m.z = tz; m.yaw = tyaw; }
+                    if (Math.hypot(tx - (m._tx ?? m.x), tz - (m._tz ?? m.z)) > 0.02) m._moveT = 0.45;
+                    m._tx = tx; m._ty = ty; m._tz = tz; m._tyaw = tyaw;
+                    m.hp = hp; m.maxHp = maxHp;
+                    m.tamed = tamed; m.angry = angry; m.isBaby = isBaby; m.horrorAnimal = horrorAnimal;
+                    m.sunBurning = sunBurning; m.onLava = onLava;
+                    m.inLove = inLoveFlag ? Math.max(m.inLove || 0, 2.0) : 0;
+                    m.face = face || 'normal';
+                    m.hopY = Number(hopY) || 0;
+                    if (hurtFlag && (m.hurt || 0) <= 0.05) m.hurt = 0.36;
+                    if (isBaby) m.growth = Number(growth) || 0;
+                    m.moving = Boolean((m._moveT || 0) > 0);
+                } else {
+                    m = {
+                        _nid: nid, type, face: face || 'normal',
+                        x: tx, y: ty, z: tz, _tx: tx, _ty: ty, _tz: tz,
+                        yaw: tyaw || 0, _tyaw: tyaw || 0,
+                        hp, maxHp, tamed, angry, isBaby, horrorAnimal, sunBurning, onLava,
+                        inLove: inLoveFlag ? 2.0 : 0,
+                        hurt: hurtFlag ? 0.36 : 0,
+                        hopY: Number(hopY) || 0, hopVy: 0,
+                        growth: isBaby ? (Number(growth) || 0) : 1,
+                        height: type === 'horror_spider' ? 132 : (type === 'godzilla' ? 70 : undefined),
+                        timer: 1.5, fuse: 0, shootCd: 2.0, biteCd: 0, tpCd: 0,
+                        _moveT: 0, moving: false
+                    };
+                }
+                nextMobs.push(m);
+            }
+            mobs = nextMobs;
+        }
+        function queueGuestMobAction(kind, mobNid, a1 = 0, a2 = 0, a3 = 0, a4 = 0) {
+            if (!isOnlineGuest()) return;
+            const actId = `${onlineSlot}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+            pendingGuestMobActions.push([actId, kind, mobNid || 0, a1, a2, a3, a4]);
+            if (pendingGuestMobActions.length > 24) pendingGuestMobActions.shift();
+            if (global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+        }
+        function applyGuestMobActions(actions) {
+            if (!Array.isArray(actions) || onlineRole !== 'host') return;
+            let changed = false;
+            for (const act of actions) {
+                if (!Array.isArray(act) || act.length < 3) continue;
+                const [actId, kind, nid, a1, a2, a3, a4] = act;
+                if (!actId || processedMobActionIds.has(actId)) continue;
+                processedMobActionIds.add(actId);
+                if (kind === 'hit') {
+                    const idx = mobs.findIndex(m => m && m._nid === nid);
+                    if (idx >= 0) {
+                        const m = mobs[idx];
+                        const dmg = Math.max(1, Number(a1) || 1);
+                        m.hp -= dmg;
+                        m.hurt = 0.42;
+                        m.hopVy = 4.2;
+                        if (m.hp <= 0) handleMobDeath(m, idx);
+                        changed = true;
+                    }
+                } else if (kind === 'tame') {
+                    const m = mobs.find(mm => mm && mm._nid === nid && mm.type === 'wolf');
+                    if (m && !m.tamed) {
+                        m.tamed = true; m.angry = false; m.hp = 10; m.maxHp = 10;
+                        changed = true;
+                    }
+                } else if (kind === 'spawn' && typeof a1 === 'string' && ITEMS[a1] && ITEMS[a1].spawnMob) {
+                    const mType = ITEMS[a1].spawnMob;
+                    const sx = Number(a2) || player.x, sy = Number(a3) || player.y, sz = Number(a4) || player.z;
+                    const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, spider: 8, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, piglin_brute: 16, zombified_piglin: 9, blaze: 8, ghast: 10, magma_cube: 7, hoglin: 12, strider: 6, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
+                    const mHp = hpMap[mType] || 6;
+                    mobs.push({
+                        _nid: nextMobNetId++, type: mType, face: 'normal', tamed: false, angry: false, spawnedByEgg: true,
+                        x: sx, y: sy, z: sz, hoverBaseY: sy, yaw: 0, hp: mHp, maxHp: mHp,
+                        timer: 1.5, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, fuse: 0, shootCd: 2.0, biteCd: 0, tpCd: 0
+                    });
+                    changed = true;
+                }
+            }
+            if (changed && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+        }
         const hostAppliedGuestSeq = Object.create(null);
 
         function isOnlineGuest() {
@@ -5806,15 +6306,122 @@
         let lastSpaceTap = 0, lastWTap = 0, sprinting = false, fovCur = 68;
         let lastJumpBtnTap = 0, lastJumpBtnDownAt = 0, lastJumpBtnUpAt = 0;
 
-        // Rock-solid Jump, Creative Double-Click Fly, Direct-Pointer Mining & Animal Hit state
+        // Rock-solid Jump, Creative Double-Click Fly, Direct-Pointer Mining, Hold-to-Eat & Friend Finder state
         let coyoteTimer = 0, jumpBufferTimer = 0, jumpBtnHeld = false, flyDownBtnHeld = false, mineBtnHeld = false;
         let mineAimPt = null, hoveredMob = null;
         let miningTargetKey = '', miningTargetBlock = null, miningProgress = 0, miningDecayGrace = 0;
+        const EAT_HOLD_DURATION = 1.5; // Must keep pressing & holding continuously for 1.5s to eat food (no accidental tap-eating!)
+        let eatBtnHeld = false, eatPointerId = null, eatHoldProgress = 0, eatHoldItemKey = '', eatCrunchTick = 0;
+        let friendFinderOn = false; // 🧭 Toggleable Friend Finder Arrow showing where online friend(s) are!
         function clearMiningCracks() {
             miningProgress = 0;
             miningTargetBlock = null;
             miningTargetKey = '';
             miningDecayGrace = 0;
+        }
+        function cancelEatingHold() {
+            eatBtnHeld = false;
+            eatPointerId = null;
+            eatHoldProgress = 0;
+            eatHoldItemKey = '';
+            eatCrunchTick = 0;
+        }
+        function startEatingHold(pointerId = null) {
+            const hk = getHeldItemKey();
+            if (!hk || !ITEMS[hk] || !ITEMS[hk].food) return false;
+            clearMiningCracks();
+            mineBtnHeld = false;
+            mineAimPt = null;
+            tapPending = null;
+            eatBtnHeld = true;
+            eatPointerId = pointerId;
+            if (eatHoldItemKey !== hk) {
+                eatHoldItemKey = hk;
+                eatHoldProgress = 0;
+                eatCrunchTick = 0;
+            }
+            return true;
+        }
+        function stepHoldEating(dt) {
+            const hk = getHeldItemKey();
+            const it = hk ? ITEMS[hk] : null;
+            if (!it || !it.food) { cancelEatingHold(); return false; }
+            if (hk !== eatHoldItemKey) {
+                eatHoldItemKey = hk;
+                eatHoldProgress = 0;
+                eatCrunchTick = 0;
+            }
+            eatHoldProgress = Math.min(1, eatHoldProgress + dt / EAT_HOLD_DURATION);
+            eatCrunchTick += dt;
+            handSwing = Math.max(handSwing, 0.25 + 0.50 * Math.abs(Math.sin(elapsed * 22)));
+            if (eatCrunchTick >= 0.28) {
+                eatCrunchTick = 0;
+                playCraftSfx('hit');
+                spawnBreakParticles(it.color || '#fb923c', 3);
+            }
+            if (eatHoldProgress >= 1.0) {
+                const ate = eatHeldFood();
+                cancelEatingHold();
+                return ate;
+            }
+            return false;
+        }
+        function getFriendPointerInfo() {
+            if (!onlineActive) return [];
+            const fwdX = -Math.sin(player.yaw), fwdZ = -Math.cos(player.yaw);
+            const rightX = Math.cos(player.yaw), rightZ = -Math.sin(player.yaw);
+            const list = [];
+            for (const sk of Object.keys(remotePlayers)) {
+                const rp = remotePlayers[sk];
+                if (!rp || Number(sk) === onlineSlot) continue;
+                const dx = rp.x - player.x;
+                const dy = rp.y - player.y;
+                const dz = rp.z - player.z;
+                const dist = Math.hypot(dx, dy, dz);
+                const dotRight = dx * rightX + dz * rightZ;
+                const dotFwd = dx * fwdX + dz * fwdZ;
+                const angleRad = Math.atan2(dotRight, dotFwd);
+                let direction = 'Ahead';
+                if (Math.abs(angleRad) > Math.PI * 0.72) direction = 'Behind You';
+                else if (angleRad > 0.42) direction = 'Turn Right';
+                else if (angleRad < -0.42) direction = 'Turn Left';
+                const wx = rp.x, wy = rp.y + 2.25, wz = rp.z;
+                const cx = vpMat16[0] * wx + vpMat16[4] * wy + vpMat16[8] * wz + vpMat16[12];
+                const cy = vpMat16[1] * wx + vpMat16[5] * wy + vpMat16[9] * wz + vpMat16[13];
+                const cw = vpMat16[3] * wx + vpMat16[7] * wy + vpMat16[11] * wz + vpMat16[15];
+                const onScreen = cw > 0.15 && Math.abs(cx / cw) <= 0.96 && Math.abs(cy / cw) <= 0.94;
+                list.push({
+                    slot: Number(sk),
+                    name: rp.name || 'Friend',
+                    dist: Number(dist.toFixed(1)),
+                    dy: Math.round(dy),
+                    angleRad: Number(angleRad.toFixed(3)),
+                    direction,
+                    onScreen
+                });
+            }
+            list.sort((a, b) => a.dist - b.dist);
+            return list;
+        }
+        function toggleFriendFinder(forceState) {
+            friendFinderOn = (typeof forceState === 'boolean') ? forceState : !friendFinderOn;
+            syncHUD();
+            const ptrs = getFriendPointerInfo();
+            if (friendFinderOn) {
+                if (ptrs.length > 0) {
+                    const f = ptrs[0];
+                    addPopup(`🧭 FRIEND ARROW ON → ${f.name} (${Math.round(f.dist)}m • ${f.direction})!`, '#38bdf8');
+                    announceStatus(`🧭 Friend Arrow ON! Follow the glowing arrow to ${f.name} (${Math.round(f.dist)} blocks away, ${f.direction})!`);
+                } else {
+                    addPopup('🧭 FRIEND ARROW ON! Join a friend online with Host/Join!', '#38bdf8');
+                    announceStatus('🧭 Friend Arrow ON! Join a friend with 🏠 Host / Join and a glowing arrow will point right to them!');
+                }
+            } else {
+                addPopup('🧭 Friend Arrow OFF', '#94a3b8');
+                announceStatus('🧭 Friend Arrow turned OFF.');
+            }
+            renderHUD();
+            return friendFinderOn;
         }
 
         // Survival & Creative Inventories (9-slot Bottom Hotbar + 27-slot Minecraft-style Inventory Backpack!)
@@ -6979,6 +7586,7 @@
 
         // Mobs: Passive animals + Tameable Wolves in Day & Night; HOSTILES (Skeletons, Creepers & Zombies at Overworld Night; Endermen ONLY in The End!)
         function syncNightZombies(announceDayBurn = false) {
+            if (isOnlineGuest()) return;
             if (dimension === 'end' || dimension === 'nether') return;
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
             const allowHostiles = isNight && mode === 'survival' && diff.maxZombies > 0;
@@ -8968,6 +9576,9 @@
                 hp: mHp, maxHp: mHp, timer: 1.5, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, fuse: 0, shootCd: 2.0, biteCd: 0, tpCd: 0
             };
             mobs.push(eggMob);
+            if (isOnlineGuest()) {
+                queueGuestMobAction('spawn', 0, itemKey, Number(sx.toFixed(2)), Number(spawnY.toFixed(2)), Number(sz.toFixed(2)));
+            }
             // ☠️ Haunted Mode outbreak starts with EXACTLY ONE horror animal — newly spawned
             // farm animals stay normal until the infected horror animal touches them!
             if (hauntedMode && HORROR_ANIMAL_TYPES.has(mType)) {
@@ -10227,7 +10838,7 @@
         }
 
         function stepMobSpawners(dt) {
-            if (!active || paused) return;
+            if (!active || paused || isOnlineGuest()) return;
             spawnerScanT += dt;
             if (spawnerScanT < 0.85) return;
             const stepDt = spawnerScanT;
@@ -10252,6 +10863,7 @@
         const FACE_STYLES = ['derp_cross', 'derp_wide', 'normal', 'derp_shock', 'derp_blep', 'normal'];
 
         function spawnMobsAround(px, pz) {
+            if (isOnlineGuest()) return;
             mobs = [];
             // Lively Minecraft ecosystem: Pigs, Cows, Sheep, Chickens & Tameable Wolves — strictly on open ground!
             const animalTypes = ['pig', 'cow', 'sheep', 'chicken', 'wolf', 'pig', 'cow', 'sheep', 'chicken', 'wolf'];
@@ -10476,6 +11088,16 @@
                     pvpBtnEl.style.borderColor = pvpConsent ? '#ef4444' : '';
                     pvpBtnEl.style.background = pvpConsent ? 'linear-gradient(135deg,rgba(220,38,38,0.55),rgba(124,45,18,0.88))' : '';
                     pvpBtnEl.style.color = pvpConsent ? '#fef2f2' : '';
+                }
+            }
+            const ffBtnEl = document.getElementById('btn-cc-find-friend');
+            if (ffBtnEl) {
+                ffBtnEl.textContent = friendFinderOn ? '🧭 Find Friend: ON' : '🧭 Find Friend: OFF';
+                ffBtnEl.setAttribute('aria-pressed', friendFinderOn ? 'true' : 'false');
+                if (ffBtnEl.style) {
+                    ffBtnEl.style.borderColor = friendFinderOn ? '#38bdf8' : '';
+                    ffBtnEl.style.background = friendFinderOn ? 'linear-gradient(135deg,rgba(2,132,199,0.65),rgba(14,116,144,0.9))' : '';
+                    ffBtnEl.style.color = friendFinderOn ? '#f0f9ff' : '';
                 }
             }
             const activeTm = getActiveMech();
@@ -11852,6 +12474,7 @@
 
         const skinsDlgEl = document.getElementById('cubecraft-skins-dialog');
         let faceDrawColorIdx = '4'; // default Black brush for drawing eyes/mouths
+        let faceShadeFamilyIdx = null; // opened base color family ('0'..'f') showing 7 light/dark shades!
         let faceDrawTool = 'paint'; // 'paint' | 'erase'
         let faceDrawPointerDown = false;
         let faceDrawWired = false;
@@ -11859,6 +12482,7 @@
         const faceUndoStack = [];
         let outfitDesignSlot = 'shirt'; // 'shirt' | 'pants' | 'shoes'
         let outfitDrawColorIdx = '8';   // vibrant Gold Yellow default brush for designing clothes!
+        let outfitShadeFamilyIdx = null; // opened base color family ('0'..'f') showing 7 light/dark shades!
         let outfitDrawTool = 'paint';   // 'paint' | 'erase'
         let outfitDrawPointerDown = false;
         let outfitDrawWired = false;
@@ -12036,13 +12660,140 @@
             }
             return nextOpen;
         }
+        function resolveShadeChoice(target, shadeArg, baseIdxOverride = null) {
+            // Accepts exact shade token, tier number (0..6), shade key ('mega_light'..'mega_dark'), or shade name ('Mega Light Red')!
+            const direct = normalizePaletteToken(shadeArg);
+            if (direct) return FACE_PALETTE_META[direct];
+            const fam = normalizePaletteToken(baseIdxOverride)
+                || (target === 'face' ? faceShadeFamilyIdx : outfitShadeFamilyIdx)
+                || (FACE_PALETTE_META[target === 'face' ? faceDrawColorIdx : outfitDrawColorIdx] || {}).baseIdx
+                || '6';
+            const list = FACE_PALETTE_SHADES[fam];
+            if (Array.isArray(list)) {
+                if (typeof shadeArg === 'number' && list[shadeArg]) return list[shadeArg];
+                const low = String(shadeArg || '').trim().toLowerCase();
+                const hit = list.find(s => s.key === low || s.name.toLowerCase() === low || s.shortLabel.toLowerCase() === low);
+                if (hit) return hit;
+            }
+            const lowAll = String(shadeArg || '').trim().toLowerCase();
+            return FACE_PALETTE_ALL.find(s => s.name.toLowerCase() === lowAll) || null;
+        }
+        function selectFaceColorFamily(baseIdx) {
+            const norm = normalizePaletteToken(baseIdx);
+            if (!norm || !FACE_PALETTE_SHADES[norm]) return false;
+            faceShadeFamilyIdx = norm;
+            faceDrawColorIdx = norm;
+            faceDrawTool = 'paint';
+            const btnPaint = document.getElementById('btn-cc-face-paint');
+            const btnErase = document.getElementById('btn-cc-face-erase');
+            if (btnPaint) btnPaint.classList.add('is-active');
+            if (btnErase) btnErase.classList.remove('is-active');
+            const meta = FACE_PALETTE_META[norm];
+            setSkinsMessage(`🎨 Pick a shade of ${meta.name}: Mega Light → Super Light → Light → ${meta.name} → Dark → Super Dark → Mega Dark!`, '#f5d0fe');
+            renderSkinsDialog();
+            return true;
+        }
+        function selectFaceShade(shadeArg, baseIdxOverride = null) {
+            const entry = resolveShadeChoice('face', shadeArg, baseIdxOverride);
+            if (!entry) return false;
+            faceShadeFamilyIdx = entry.baseIdx;
+            faceDrawColorIdx = entry.idx;
+            faceDrawTool = 'paint';
+            const btnPaint = document.getElementById('btn-cc-face-paint');
+            const btnErase = document.getElementById('btn-cc-face-erase');
+            if (btnPaint) btnPaint.classList.add('is-active');
+            if (btnErase) btnErase.classList.remove('is-active');
+            setSkinsMessage(`🖌️ Selected ${entry.name} — tap or drag on the Face canvas to paint with it!`, '#fde047');
+            renderSkinsDialog();
+            return true;
+        }
+        function selectOutfitColorFamily(baseIdx) {
+            const norm = normalizePaletteToken(baseIdx);
+            if (!norm || !FACE_PALETTE_SHADES[norm]) return false;
+            outfitShadeFamilyIdx = norm;
+            outfitDrawColorIdx = norm;
+            outfitDrawTool = 'paint';
+            const bp = document.getElementById('btn-cc-outfit-paint');
+            const be = document.getElementById('btn-cc-outfit-erase');
+            if (bp) bp.classList.add('is-active');
+            if (be) be.classList.remove('is-active');
+            const meta = FACE_PALETTE_META[norm];
+            setSkinsMessage(`🎨 Pick a shade of ${meta.name}: Mega Light → Super Light → Light → ${meta.name} → Dark → Super Dark → Mega Dark!`, '#bae6fd');
+            renderSkinsDialog();
+            return true;
+        }
+        function selectOutfitShade(shadeArg, baseIdxOverride = null) {
+            const entry = resolveShadeChoice('outfit', shadeArg, baseIdxOverride);
+            if (!entry) return false;
+            outfitShadeFamilyIdx = entry.baseIdx;
+            outfitDrawColorIdx = entry.idx;
+            outfitDrawTool = 'paint';
+            const bp = document.getElementById('btn-cc-outfit-paint');
+            const be = document.getElementById('btn-cc-outfit-erase');
+            if (bp) bp.classList.add('is-active');
+            if (be) be.classList.remove('is-active');
+            setSkinsMessage(`🖌️ Selected ${entry.name} — tap or drag on the ${outfitDesignSlot} canvas to paint with it!`, '#fde047');
+            renderSkinsDialog();
+            return true;
+        }
+        function renderShadePicker(containerId, familyIdx, activeColorIdx, isPaintTool, onSelectShade) {
+            const wrap = document.getElementById(containerId);
+            if (!wrap || typeof document.createElement !== 'function') return;
+            const shades = familyIdx && FACE_PALETTE_SHADES[familyIdx];
+            if (!shades) {
+                wrap.hidden = true;
+                wrap.innerHTML = '';
+                return;
+            }
+            wrap.hidden = false;
+            wrap.innerHTML = '';
+            const baseMeta = FACE_PALETTE_META[familyIdx];
+            const activeMeta = FACE_PALETTE_META[activeColorIdx] || baseMeta;
+            const hdr = document.createElement('div');
+            hdr.className = 'cc-shade-header';
+            const swatchDot = document.createElement('span');
+            swatchDot.className = 'cc-shade-active-dot';
+            swatchDot.style.background = activeMeta.hex;
+            const titleTxt = document.createElement('span');
+            titleTxt.className = 'cc-shade-title';
+            titleTxt.textContent = `Shades of ${baseMeta.name} • Using: ${activeMeta.name}`;
+            hdr.appendChild(swatchDot);
+            hdr.appendChild(titleTxt);
+            wrap.appendChild(hdr);
+            const grid = document.createElement('div');
+            grid.className = 'cc-shade-grid';
+            for (const sh of shades) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const active = Boolean(isPaintTool && activeColorIdx === sh.idx);
+                btn.className = 'cc-shade-btn' + (active ? ' is-active' : '');
+                btn.title = sh.name;
+                btn.setAttribute('aria-label', sh.name);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                btn.setAttribute('data-shade-tier', String(sh.tier));
+                btn.setAttribute('data-shade-key', `${sh.baseIdx}:${sh.key}`);
+                btn.setAttribute('data-shade-token', sh.idx);
+                const chip = document.createElement('span');
+                chip.className = 'cc-shade-chip';
+                chip.style.background = sh.hex;
+                const lbl = document.createElement('span');
+                lbl.className = 'cc-shade-label';
+                lbl.textContent = sh.shortLabel;
+                btn.appendChild(chip);
+                btn.appendChild(lbl);
+                btn.addEventListener('click', () => onSelectShade(sh.idx, sh.baseIdx));
+                grid.appendChild(btn);
+            }
+            wrap.appendChild(grid);
+        }
+
         function setCustomFacePixel(col, row, colorIdx = null) {
             if (!wardrobe.customFaceUnlocked) return false;
             const S = wardrobe.customFaceSize || detectGridSize(wardrobe.customFace);
             const cx = Math.floor(Number(col)), ry = Math.floor(Number(row));
             if (cx < 0 || cx >= S || ry < 0 || ry >= S) return false;
-            const idx = String(colorIdx !== null ? colorIdx : (faceDrawTool === 'erase' ? '0' : faceDrawColorIdx)).toLowerCase();
-            if (!FACE_PALETTE_MAP[idx]) return false;
+            const idx = normalizePaletteToken(colorIdx !== null ? colorIdx : (faceDrawTool === 'erase' ? '0' : faceDrawColorIdx));
+            if (!idx || !FACE_PALETTE_MAP[idx]) return false;
             const cur = sanitizeFaceGrid(wardrobe.customFace, S);
             const pos = ry * S + cx;
             if (cur[pos] === idx) return true;
@@ -12074,8 +12825,8 @@
         }
         function fillCustomFace(colorIdx = null) {
             if (!wardrobe.customFaceUnlocked) return false;
-            const idx = String(colorIdx !== null ? colorIdx : faceDrawColorIdx).toLowerCase();
-            if (!FACE_PALETTE_MAP[idx]) return false;
+            const idx = normalizePaletteToken(colorIdx !== null ? colorIdx : faceDrawColorIdx);
+            if (!idx || !FACE_PALETTE_MAP[idx]) return false;
             const S = wardrobe.customFaceSize || 8;
             return setCustomFaceGrid(idx.repeat(S * S));
         }
@@ -12434,8 +13185,8 @@
             const cx = Math.floor(Number(col)), ry = Math.floor(Number(row));
             if (cx < 0 || cx >= S || ry < 0 || ry >= S) return false;
             const eraseIdx = OUTFIT_BASE_COLOR[slot] || 'b';
-            const idx = String(colorIdx !== null ? colorIdx : (outfitDrawTool === 'erase' ? eraseIdx : outfitDrawColorIdx)).toLowerCase();
-            if (!FACE_PALETTE_MAP[idx]) return false;
+            const idx = normalizePaletteToken(colorIdx !== null ? colorIdx : (outfitDrawTool === 'erase' ? eraseIdx : outfitDrawColorIdx));
+            if (!idx || !FACE_PALETTE_MAP[idx]) return false;
             const cur = sanitizeFaceGrid(wardrobe.customDrafts[slot], S);
             const pos = ry * S + cx;
             if (cur[pos] === idx) return true;
@@ -12468,8 +13219,8 @@
         }
         function fillCustomOutfit(slotArg, colorIdx = null) {
             const slot = normalizeOutfitSlot(slotArg);
-            const idx = String(colorIdx !== null ? colorIdx : outfitDrawColorIdx).toLowerCase();
-            if (!FACE_PALETTE_MAP[idx]) return false;
+            const idx = normalizePaletteToken(colorIdx !== null ? colorIdx : outfitDrawColorIdx);
+            if (!idx || !FACE_PALETTE_MAP[idx]) return false;
             const S = wardrobe.customOutfitSizes[slot] || 8;
             return setCustomOutfitGrid(slot, idx.repeat(S * S));
         }
@@ -13132,28 +13883,22 @@
                     if (chip.classList) chip.classList.toggle('is-active', chipSz === curFaceSz);
                 });
                 const palEl = document.getElementById('cc-face-palette');
+                const activeFaceFam = (FACE_PALETTE_META[faceDrawColorIdx] || {}).baseIdx || faceDrawColorIdx;
                 if (palEl && typeof document.createElement === 'function') {
                     palEl.innerHTML = '';
                     for (const col of FACE_PALETTE) {
                         const sw = document.createElement('button');
                         sw.type = 'button';
-                        sw.className = 'cc-face-swatch' + (faceDrawTool === 'paint' && faceDrawColorIdx === col.idx ? ' is-active' : '');
+                        sw.className = 'cc-face-swatch' + (faceDrawTool === 'paint' && activeFaceFam === col.idx ? ' is-active' : '');
                         sw.style.background = col.hex;
-                        sw.title = col.name;
+                        sw.title = `${col.name} — tap to open Mega Light to Mega Dark shades!`;
                         sw.setAttribute('aria-label', col.name);
                         sw.setAttribute('data-face-color', col.idx);
-                        sw.addEventListener('click', () => {
-                            faceDrawColorIdx = col.idx;
-                            faceDrawTool = 'paint';
-                            const btnPaint = document.getElementById('btn-cc-face-paint');
-                            const btnErase = document.getElementById('btn-cc-face-erase');
-                            if (btnPaint) btnPaint.classList.add('is-active');
-                            if (btnErase) btnErase.classList.remove('is-active');
-                            renderSkinsDialog();
-                        });
+                        sw.addEventListener('click', () => selectFaceColorFamily(col.idx));
                         palEl.appendChild(sw);
                     }
                 }
+                renderShadePicker('cc-face-shades', faceShadeFamilyIdx, faceDrawColorIdx, faceDrawTool === 'paint', selectFaceShade);
                 renderFaceDrawCanvas();
             }
 
@@ -13183,28 +13928,22 @@
             if (pLongBtn) pLongBtn.classList.toggle('is-active', wardrobe.customDraftPantsStyle !== 'shorts');
             if (pShortBtn) pShortBtn.classList.toggle('is-active', wardrobe.customDraftPantsStyle === 'shorts');
             const outfitPalEl = document.getElementById('cc-outfit-palette');
+            const activeOutfitFam = (FACE_PALETTE_META[outfitDrawColorIdx] || {}).baseIdx || outfitDrawColorIdx;
             if (outfitPalEl && typeof document.createElement === 'function') {
                 outfitPalEl.innerHTML = '';
                 for (const col of FACE_PALETTE) {
                     const sw = document.createElement('button');
                     sw.type = 'button';
-                    sw.className = 'cc-face-swatch' + (outfitDrawTool === 'paint' && outfitDrawColorIdx === col.idx ? ' is-active' : '');
+                    sw.className = 'cc-face-swatch' + (outfitDrawTool === 'paint' && activeOutfitFam === col.idx ? ' is-active' : '');
                     sw.style.background = col.hex;
-                    sw.title = col.name;
+                    sw.title = `${col.name} — tap to open Mega Light to Mega Dark shades!`;
                     sw.setAttribute('aria-label', col.name);
                     sw.setAttribute('data-outfit-color', col.idx);
-                    sw.addEventListener('click', () => {
-                        outfitDrawColorIdx = col.idx;
-                        outfitDrawTool = 'paint';
-                        const bp = document.getElementById('btn-cc-outfit-paint');
-                        const be = document.getElementById('btn-cc-outfit-erase');
-                        if (bp) bp.classList.add('is-active');
-                        if (be) be.classList.remove('is-active');
-                        renderSkinsDialog();
-                    });
+                    sw.addEventListener('click', () => selectOutfitColorFamily(col.idx));
                     outfitPalEl.appendChild(sw);
                 }
             }
+            renderShadePicker('cc-outfit-shades', outfitShadeFamilyIdx, outfitDrawColorIdx, outfitDrawTool === 'paint', selectOutfitShade);
             const outfitHintEl = document.getElementById('cc-outfit-designer-hint');
             if (outfitHintEl) {
                 const lbl = outfitDesignSlot === 'shirt' ? 'Shirt' : (outfitDesignSlot === 'pants' ? (wardrobe.customDraftPantsStyle === 'shorts' ? 'Shorts' : 'Long Pants') : 'Shoes');
@@ -14632,6 +15371,7 @@
                     m.maxHp = 10;
                     m.hopVy = 4.2;
                     m.stuckTimer = 0;
+                    if (isOnlineGuest() && m._nid) queueGuestMobAction('tame', m._nid);
                     playCraftSfx('tame');
                     awardXP(6);
                     spawnBreakParticles('#ef4444', 14);
@@ -14675,6 +15415,9 @@
             const baseDealt = Math.max(1, Math.round(rawHit));
             const dealt = opPow(baseDealt);
             handSwing = 1.0;
+            if (isOnlineGuest() && m._nid) {
+                queueGuestMobAction('hit', m._nid, dealt);
+            }
             m.hp -= dealt;
             if (!(m.type === 'wolf' && m.tamed) && m.hp > 0) {
                 lastMobPlayerAttacked = m;
@@ -15115,7 +15858,8 @@
                     const mHit = findMobOnRay(lookDir(), 6.2);
                     if (mHit && mHit.mob.type === 'wolf') { tryFeedWolfMeat(mHit.mob); return; }
                 }
-                eatHeldFood();
+                // Authentic Minecraft Hold-to-Eat: a single tap MUST NOT accidentally eat food — keep pressing & holding!
+                addPopup(`🍖 Keep holding screen to eat ${heldItFood ? heldItFood.name : 'food'}!`, '#fde047');
                 return;
             }
             if (attackMobIfTargeted()) return;
@@ -15761,9 +16505,10 @@
                 equipArmorPiece(heldK, mode === 'survival');
                 return true;
             }
-            // 8. Eating Food always eats when pressed (in Survival OR Creative — NEVER falls through to mining or "is a tool"!)
+            // 8. Eating Food requires continuous Hold-to-Eat (NEVER accidentally eats on a quick single tap!)
             if (heldIt && heldIt.food) {
-                return eatHeldFood();
+                if (showHints) addPopup(`🍖 Keep holding screen to eat ${heldIt.name}!`, '#fde047');
+                return false;
             }
             // 9. Place Block right where you tapped / aimed!
             if (!hit || !heldIt || !heldIt.blockId) {
@@ -15984,6 +16729,26 @@
             } else {
                 regenTimer = 0;
                 if (hearts >= MAX_HEARTS) foodHealPool = 0;
+            }
+            // 🌐 ONLINE GUEST AUTHORITATIVE MOB INTERPOLATION:
+            // Host owns all shared mobs so Host & Guest ALWAYS see the exact same Pigs, Chickens, Cows, Wolves, Zombies & Nether mobs!
+            if (isOnlineGuest()) {
+                const mLerp = Math.min(1, dt * 12);
+                for (let mi = 0; mi < mobs.length; mi++) {
+                    const m = mobs[mi];
+                    if (!m) continue;
+                    if (m.hurt > 0) m.hurt = Math.max(0, m.hurt - dt);
+                    if ((m._moveT || 0) > 0) m._moveT = Math.max(0, m._moveT - dt);
+                    if (typeof m._tx === 'number') {
+                        m.x += (m._tx - m.x) * mLerp;
+                        m.y += (m._ty - m.y) * mLerp;
+                        m.z += (m._tz - m.z) * mLerp;
+                        const dYaw = (((m._tyaw || 0) - (m.yaw || 0) + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+                        m.yaw = (m.yaw || 0) + dYaw * mLerp;
+                        m.moving = (m._moveT || 0) > 0 || Math.hypot(m._tx - m.x, m._tz - m.z) > 0.04;
+                    }
+                }
+                return;
             }
             // Enforce Night-Only Hostiles & Difficulty cap continuously!
             syncNightZombies(false);
@@ -17403,15 +18168,21 @@
             fovCur += (targetFov - fovCur) * Math.min(1, dt * 10);
 
             if (pvpPunchCd > 0) pvpPunchCd = Math.max(0, pvpPunchCd - dt);
-            // Smoothly interpolate online multiplayer friends' 3D avatars!
+            // Smoothly interpolate online multiplayer friends' 3D avatars (position, elevation, shortest-path yaw & walking stride)!
             if (onlineActive) {
+                const lerp = Math.min(1, dt * 12);
                 for (const sk of Object.keys(remotePlayers)) {
                     const rp = remotePlayers[sk];
                     if (!rp) continue;
-                    const lerp = Math.min(1, dt * 10);
                     rp.x += (rp.tx - rp.x) * lerp;
                     rp.y += (rp.ty - rp.y) * lerp;
                     rp.z += (rp.tz - rp.z) * lerp;
+                    if (typeof rp.tyaw === 'number') {
+                        const dYaw = ((rp.tyaw - (rp.yaw || 0) + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+                        rp.yaw = (rp.yaw || 0) + dYaw * lerp;
+                    }
+                    if ((rp.moveTimer || 0) > 0) rp.moveTimer = Math.max(0, rp.moveTimer - dt);
+                    rp.moving = (rp.moveTimer || 0) > 0 || Math.hypot(rp.tx - rp.x, rp.tz - rp.z) > 0.05;
                     if (rp.hurt > 0) rp.hurt = Math.max(0, rp.hurt - dt);
                 }
             }
@@ -17822,7 +18593,7 @@
                         clearMiningCracks();
                     } else if (isHoldingFood()) {
                         tapPending = null;
-                        eatHeldFood();
+                        startEatingHold(null);
                     } else {
                         tapPending.armedMine = true;
                         const holdRay = screenRayDir(tapPending.pt.x, tapPending.pt.y);
@@ -17851,11 +18622,18 @@
             hoveredMechPart = mechLookHit ? mechLookHit.part : null;
             hoveredMechObj = mechLookHit ? mechLookHit.mech : null;
             const holdingMineNow = Boolean(mineBtnHeld || keys.KeyM || keys.KeyQ);
-            if (holdingMineNow) {
-                stepProgressiveMining(dt);
-            } else if (miningProgress > 0 || miningTargetBlock || miningTargetKey) {
-                // Stopping mining clears block cracks right away — zero lingering cracks!
+            const holdingEatNow = Boolean(eatBtnHeld || (holdingMineNow && isHoldingFood()));
+            if (holdingEatNow && isHoldingFood()) {
                 clearMiningCracks();
+                stepHoldEating(dt);
+            } else {
+                if (eatHoldProgress > 0 || eatBtnHeld) cancelEatingHold();
+                if (holdingMineNow) {
+                    stepProgressiveMining(dt);
+                } else if (miningProgress > 0 || miningTargetBlock || miningTargetKey) {
+                    // Stopping mining clears block cracks right away — zero lingering cracks!
+                    clearMiningCracks();
+                }
             }
 
             // Authentic Minecraft Water & Lava fluid leaking/flowing simulation!
@@ -19964,32 +20742,86 @@
                     const rem = Math.max(0, Math.min(1, hearts - i));
                     drawHeart(22 + i * 16, 49.5, rem >= 0.75 ? 1 : (rem >= 0.25 ? 0.5 : 0));
                 }
-                // Hunger Drumsticks pill right below Hearts
+                // 🍗 Hunger Drumsticks pill right below Hearts — crisp detailed roasted chicken legs with twin-knuckle bones!
                 const hungY = 63;
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
                 hctx.beginPath(); hctx.roundRect(10, hungY, hw, 18, 8); hctx.fill();
-                for (let i = 0; i < MAX_HUNGER; i++) {
-                    const remH = Math.max(0, Math.min(1, hunger - i));
-                    const dx = 22 + i * 16, dy = hungY + 9;
-                    if (remH >= 0.75) {
+                const drawHungerDrumstick = (dx, dy, state) => {
+                    hctx.save();
+                    hctx.translate(dx, dy);
+                    // Crispy dark outline for the drumstick silhouette
+                    const full = state >= 0.75;
+                    const half = !full && state >= 0.25;
+                    // White twin-knuckle bone extending down-right (or muted slate if empty/half)
+                    hctx.fillStyle = full ? '#475569' : '#1e293b';
+                    hctx.fillRect(0.6, -1.8, 5.2, 3.6);
+                    hctx.beginPath();
+                    hctx.arc(5.6, -1.5, 2.0, 0, Math.PI * 2);
+                    hctx.arc(5.6, 1.5, 2.0, 0, Math.PI * 2);
+                    hctx.fill();
+                    hctx.fillStyle = full ? '#f8fafc' : '#475569';
+                    hctx.fillRect(1.0, -1.0, 4.3, 2.0);
+                    hctx.beginPath();
+                    hctx.arc(5.5, -1.3, 1.25, 0, Math.PI * 2);
+                    hctx.arc(5.5, 1.3, 1.25, 0, Math.PI * 2);
+                    hctx.fill();
+                    // Plump teardrop chicken-leg meat bulb (outline + golden-brown roast + honey-glaze highlight + sear spot!)
+                    hctx.fillStyle = full || half ? '#3b1504' : '#1e293b';
+                    hctx.beginPath();
+                    hctx.ellipse(-2.0, 0, 5.1, 4.3, -0.18, 0, Math.PI * 2);
+                    hctx.fill();
+                    if (full) {
                         hctx.fillStyle = '#d97706';
-                        hctx.beginPath(); hctx.arc(dx - 1.5, dy, 4.2, 0, Math.PI * 2); hctx.fill();
-                        hctx.fillStyle = '#fef3c7';
-                        hctx.fillRect(dx + 1.5, dy - 1.5, 4.5, 3);
-                    } else if (remH >= 0.25) {
-                        // Crisp HALF hunger nugget (left half amber, right half slate)
+                        hctx.beginPath();
+                        hctx.ellipse(-2.0, 0, 4.1, 3.3, -0.18, 0, Math.PI * 2);
+                        hctx.fill();
+                        // Crispy bottom roast shadow
+                        hctx.fillStyle = '#92400e';
+                        hctx.beginPath();
+                        hctx.ellipse(-1.4, 1.2, 3.2, 1.5, -0.12, 0, Math.PI * 2);
+                        hctx.fill();
+                        // Honey-amber top shine & glossy specular highlight
+                        hctx.fillStyle = '#fbbf24';
+                        hctx.beginPath();
+                        hctx.ellipse(-3.0, -1.2, 2.2, 1.1, -0.25, 0, Math.PI * 2);
+                        hctx.fill();
+                        hctx.fillStyle = '#fef08a';
+                        hctx.fillRect(-4.2, -2.0, 1.6, 1.1);
+                        // Savory meat cuff right where bone meets meat
+                        hctx.fillStyle = '#fde68a';
+                        hctx.fillRect(1.1, -1.4, 1.2, 2.8);
+                    } else if (half) {
+                        // Crisp HALF roasted chicken leg (left half golden-brown roasted, right half empty slate!)
                         hctx.fillStyle = '#334155';
-                        hctx.beginPath(); hctx.arc(dx - 1.5, dy, 4.2, 0, Math.PI * 2); hctx.fill();
+                        hctx.beginPath();
+                        hctx.ellipse(-2.0, 0, 4.1, 3.3, -0.18, 0, Math.PI * 2);
+                        hctx.fill();
+                        hctx.save();
+                        hctx.beginPath();
+                        hctx.rect(-8, -6, 6.2, 12);
+                        hctx.clip();
                         hctx.fillStyle = '#d97706';
-                        hctx.beginPath(); hctx.arc(dx - 1.5, dy, 4.2, Math.PI * 0.5, Math.PI * 1.5); hctx.closePath(); hctx.fill();
-                        hctx.fillStyle = '#475569';
-                        hctx.fillRect(dx + 1.5, dy - 1.5, 4.5, 3);
+                        hctx.beginPath();
+                        hctx.ellipse(-2.0, 0, 4.1, 3.3, -0.18, 0, Math.PI * 2);
+                        hctx.fill();
+                        hctx.fillStyle = '#fbbf24';
+                        hctx.beginPath();
+                        hctx.ellipse(-3.0, -1.2, 2.2, 1.1, -0.25, 0, Math.PI * 2);
+                        hctx.fill();
+                        hctx.fillStyle = '#fef08a';
+                        hctx.fillRect(-4.2, -2.0, 1.6, 1.1);
+                        hctx.restore();
                     } else {
                         hctx.fillStyle = '#334155';
-                        hctx.beginPath(); hctx.arc(dx - 1.5, dy, 4.2, 0, Math.PI * 2); hctx.fill();
-                        hctx.fillStyle = '#475569';
-                        hctx.fillRect(dx + 1.5, dy - 1.5, 4.5, 3);
+                        hctx.beginPath();
+                        hctx.ellipse(-2.0, 0, 4.1, 3.3, -0.18, 0, Math.PI * 2);
+                        hctx.fill();
                     }
+                    hctx.restore();
+                };
+                for (let i = 0; i < MAX_HUNGER; i++) {
+                    const remH = Math.max(0, Math.min(1, hunger - i));
+                    drawHungerDrumstick(22 + i * 16, hungY + 9, remH);
                 }
                 // Armor Shield Pill (when wearing Iron / Gold / Diamond / Netherite Armor!)
                 if (armor > 0) {
@@ -20331,6 +21163,14 @@
                         hctx.arc(mx0 + 5 + (rdx + rad) * cell, my0 + 5 + (rdz + rad) * cell, 3.6, 0, Math.PI * 2);
                         hctx.fill();
                         hctx.strokeStyle = '#ffffff'; hctx.lineWidth = 1.2; hctx.stroke();
+                        if (friendFinderOn) {
+                            const pulseR = 5.5 + 3.0 * Math.abs(Math.sin(elapsed * 6));
+                            hctx.strokeStyle = '#fde047';
+                            hctx.lineWidth = 1.6;
+                            hctx.beginPath();
+                            hctx.arc(mx0 + 5 + (rdx + rad) * cell, my0 + 5 + (rdz + rad) * cell, pulseR, 0, Math.PI * 2);
+                            hctx.stroke();
+                        }
                     }
                 }
                 // Player facing arrow at radar center + crisp N / E / S / W cardinal compass indicators!
@@ -20398,8 +21238,26 @@
                         if (Math.abs(ndcX) <= 0.98 && Math.abs(ndcY) <= 0.96) {
                             const sx = Math.max(tw / 2 + 8, Math.min(W - tw / 2 - 8, (ndcX * 0.5 + 0.5) * W));
                             const sy = Math.max(24, Math.min(H - 36, (0.5 - ndcY * 0.5) * H));
+                            if (friendFinderOn) {
+                                // 🧭 Bright X-Ray Friend Beacon & Bouncing Downward Arrow (visible even through walls/hills!)
+                                const bounce = Math.sin(elapsed * 7) * 5;
+                                hctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+                                hctx.lineWidth = 3;
+                                hctx.setLineDash([5, 4]);
+                                hctx.beginPath(); hctx.moveTo(sx, Math.max(8, sy - 64)); hctx.lineTo(sx, sy + 16); hctx.stroke();
+                                hctx.setLineDash([]);
+                                hctx.fillStyle = '#fde047';
+                                hctx.strokeStyle = '#0f172a';
+                                hctx.lineWidth = 2;
+                                hctx.beginPath();
+                                hctx.moveTo(sx, sy - 14 + bounce);
+                                hctx.lineTo(sx - 11, sy - 30 + bounce);
+                                hctx.lineTo(sx + 11, sy - 30 + bounce);
+                                hctx.closePath();
+                                hctx.fill(); hctx.stroke();
+                            }
                             hctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
-                            hctx.strokeStyle = col; hctx.lineWidth = 2;
+                            hctx.strokeStyle = friendFinderOn ? '#fde047' : col; hctx.lineWidth = friendFinderOn ? 2.5 : 2;
                             hctx.beginPath(); hctx.roundRect(sx - tw / 2, sy - 11, tw, 22, 11); hctx.fill(); hctx.stroke();
                             hctx.fillStyle = '#ffffff'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
                             hctx.fillText(label, sx, sy);
@@ -20418,12 +21276,50 @@
                     const ex = onRight ? (W - ew - 10) : 10;
                     const ey = Math.min(H - 64, 92 + offIdx * 28);
                     offIdx++;
-                    hctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
-                    hctx.strokeStyle = col; hctx.lineWidth = 1.8;
+                    hctx.fillStyle = friendFinderOn ? 'rgba(12, 74, 110, 0.94)' : 'rgba(2, 6, 23, 0.82)';
+                    hctx.strokeStyle = friendFinderOn ? '#fde047' : col; hctx.lineWidth = friendFinderOn ? 2.4 : 1.8;
                     hctx.beginPath(); hctx.roundRect(ex, ey, ew, 22, 11); hctx.fill(); hctx.stroke();
                     hctx.fillStyle = '#ffffff'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
                     hctx.fillText(edgeLbl, ex + ew / 2, ey + 11);
                     hctx.restore();
+                }
+                // 🧭 BIG TOP-CENTER ROTATING FRIEND FINDER COMPASS ARROW when 🧭 Find Friend is ON!
+                if (friendFinderOn) {
+                    const ptrs = getFriendPointerInfo();
+                    if (ptrs.length > 0) {
+                        const nearF = ptrs[0];
+                        const elev = nearF.dy >= 2 ? ` • ▲ ${nearF.dy} up` : (nearF.dy <= -2 ? ` • ▼ ${Math.abs(nearF.dy)} down` : '');
+                        const fTxt = `🧭 ${nearF.name} • ${Math.round(nearF.dist)}m • ${nearF.direction}${elev}`;
+                        hctx.save();
+                        hctx.font = '900 12.5px Outfit, sans-serif';
+                        const fw = Math.min(W - 24, Math.ceil(hctx.measureText(fTxt).width) + 56);
+                        const fx = Math.round(W / 2 - fw / 2);
+                        const fy = 54;
+                        hctx.fillStyle = 'rgba(2, 6, 23, 0.90)';
+                        hctx.strokeStyle = '#38bdf8';
+                        hctx.lineWidth = 2.4;
+                        hctx.beginPath(); hctx.roundRect(fx, fy, fw, 32, 16); hctx.fill(); hctx.stroke();
+                        // Rotating glowing gold directional arrow pointing straight toward your friend!
+                        hctx.save();
+                        hctx.translate(fx + 20, fy + 16);
+                        hctx.rotate(nearF.angleRad);
+                        hctx.fillStyle = '#fde047';
+                        hctx.strokeStyle = '#0f172a';
+                        hctx.lineWidth = 1.6;
+                        hctx.beginPath();
+                        hctx.moveTo(0, -10);
+                        hctx.lineTo(8, 8);
+                        hctx.lineTo(0, 4);
+                        hctx.lineTo(-8, 8);
+                        hctx.closePath();
+                        hctx.fill(); hctx.stroke();
+                        hctx.restore();
+                        hctx.fillStyle = '#f0f9ff';
+                        hctx.textAlign = 'left';
+                        hctx.textBaseline = 'middle';
+                        hctx.fillText(fTxt, fx + 36, fy + 16, fw - 44);
+                        hctx.restore();
+                    }
                 }
             }
 
@@ -20509,6 +21405,24 @@
                 hctx.beginPath(); hctx.roundRect(W / 2 - cw / 2, H / 2 + 32, cw, 18, 6); hctx.fill();
                 hctx.fillStyle = '#ffffff';
                 hctx.fillText(crackTxt, W / 2, H / 2 + 41);
+                hctx.restore();
+            } else if (eatBtnHeld && eatHoldProgress > 0.01 && isHoldingFood()) {
+                // 🍖 Authentic Minecraft Hold-to-Eat Progress Bar under Crosshair!
+                const eatPct = Math.min(100, Math.round(eatHoldProgress * 100));
+                const eIt = ITEMS[getHeldItemKey()];
+                hctx.save();
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
+                hctx.beginPath(); hctx.roundRect(W / 2 - 58, H / 2 + 16, 116, 14, 5); hctx.fill();
+                hctx.fillStyle = eatHoldProgress > 0.7 ? '#4ade80' : '#f59e0b';
+                hctx.beginPath(); hctx.roundRect(W / 2 - 55, H / 2 + 19, 110 * Math.min(1, eatHoldProgress), 8, 3); hctx.fill();
+                hctx.font = '800 10.5px Outfit, sans-serif';
+                hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                const eatTxt = `${eIt ? eIt.icon : '🍖'} Eating ${eIt ? eIt.name : 'Food'}... (${eatPct}%)`;
+                const ew2 = Math.ceil(hctx.measureText(eatTxt).width) + 16;
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+                hctx.beginPath(); hctx.roundRect(W / 2 - ew2 / 2, H / 2 + 32, ew2, 18, 6); hctx.fill();
+                hctx.fillStyle = '#fef08a';
+                hctx.fillText(eatTxt, W / 2, H / 2 + 41);
                 hctx.restore();
             }
 
@@ -20747,7 +21661,7 @@
         function togglePause() {
             if (!active) return;
             paused = !paused;
-            mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null;
+            mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null; cancelEatingHold();
             lastJumpBtnTap = 0; lastSpaceTap = 0;
             clearDpadVisuals();
             if (paused && document.pointerLockElement === glCanvas && document.exitPointerLock) document.exitPointerLock();
@@ -20756,7 +21670,7 @@
         }
 
         function stop() {
-            active = false; paused = false; mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null;
+            active = false; paused = false; mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null; cancelEatingHold();
             lastJumpBtnTap = 0; lastSpaceTap = 0;
             moveJoy.active = false; lookDrag.active = false;
             clearDpadVisuals();
@@ -20826,8 +21740,15 @@
                 if (!fromHostSync) pushHostOnlineNow();
                 return true;
             },
-            selectSlot(i) { selectedSlot = Math.max(0, Math.min(8, i)); syncHUD(); },
+            selectSlot(i) { selectedSlot = Math.max(0, Math.min(8, i)); cancelEatingHold(); syncHUD(); },
             mine: singleTapMine,
+            setEatHold(on) {
+                if (on) return startEatingHold(null);
+                cancelEatingHold();
+                return false;
+            },
+            toggleFriendFinder: (v) => toggleFriendFinder(v),
+            getFriendPointerInfo: () => getFriendPointerInfo(),
             setMineHold(on) {
                 mineAimPt = null;
                 if (on && isHoldingGodOre()) {
@@ -20836,6 +21757,11 @@
                     singleTapMine();
                     return;
                 }
+                if (on && isHoldingFood()) {
+                    startEatingHold(null);
+                    return;
+                }
+                if (!on && eatBtnHeld) cancelEatingHold();
                 mineBtnHeld = Boolean(on);
                 if (on) {
                     if (attackMobIfTargeted()) {
@@ -21008,6 +21934,15 @@
             equipCustomOutfit: (slot) => equipCustomOutfit(slot),
             finishCustomOutfit: (slot, name) => finishCustomOutfit(slot, name),
             deleteCustomOutfit: (slot, id) => deleteCustomOutfit(slot, id),
+            selectFaceColorFamily: (baseIdx) => selectFaceColorFamily(baseIdx),
+            selectFaceShade: (shadeArg, baseIdx) => selectFaceShade(shadeArg, baseIdx),
+            selectOutfitColorFamily: (baseIdx) => selectOutfitColorFamily(baseIdx),
+            selectOutfitShade: (shadeArg, baseIdx) => selectOutfitShade(shadeArg, baseIdx),
+            getColorShades: (baseIdx) => {
+                const norm = normalizePaletteToken(baseIdx);
+                const list = norm && FACE_PALETTE_SHADES[norm];
+                return Array.isArray(list) ? list.map(s => Object.assign({}, s)) : [];
+            },
             getWardrobeState: () => ({
                 face: wardrobe.face,
                 customFaceUnlocked: Boolean(wardrobe.customFaceUnlocked),
@@ -21050,7 +21985,13 @@
                 rainbowStats: getRainbowOutfitStats(),
                 rainbowUpgradeCosts: Object.assign({}, RAINBOW_UPGRADE_COSTS),
                 catalog: WARDROBE_CATALOG,
-                palette: FACE_PALETTE
+                palette: FACE_PALETTE,
+                paletteShades: FACE_PALETTE_SHADES,
+                paletteMap: FACE_PALETTE_MAP,
+                activeFaceColor: FACE_PALETTE_META[faceDrawColorIdx] ? Object.assign({}, FACE_PALETTE_META[faceDrawColorIdx]) : null,
+                activeFaceShadeFamily: faceShadeFamilyIdx,
+                activeOutfitColor: FACE_PALETTE_META[outfitDrawColorIdx] ? Object.assign({}, FACE_PALETTE_META[outfitDrawColorIdx]) : null,
+                activeOutfitShadeFamily: outfitShadeFamilyIdx
             }),
             makeWorld: (name, m, d) => createNamedWorld(name, m, d),
             loadWorld: (id) => loadWorldById(id),
@@ -21346,6 +22287,12 @@
                     return;
                 }
                 const rcHit = locked ? targetHit : raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 7.5);
+                if (earlyHeldIt && earlyHeldIt.food && !(rcHit && rcHit.hit.id === 28)) {
+                    const wolfTapRc = earlyHeldIt.breedWolf ? findMobOnRay(ray, 6.2) : null;
+                    if (wolfTapRc && wolfTapRc.mob.type === 'wolf') tryFeedWolfMeat(wolfTapRc.mob);
+                    else startEatingHold(e.pointerId);
+                    return;
+                }
                 placeOrUseAction(rcHit || targetHit, true, locked ? null : pt);
                 return;
             }
@@ -21384,7 +22331,8 @@
             const ptrHit = raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 7.5);
             const heldK = getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
-            // Holding Food: pressing eats it — EXCEPT when tapping a Furnace OR feeding Raw Ham / Meat / Flesh to a Wolf!
+            // Holding Food: keep pressing & holding the screen to eat (like mining a block — NEVER eats accidentally on a quick tap!)
+            // Exceptions: tapping a Furnace smelts food, and tapping a Wolf with Raw Ham / Meat / Flesh feeds the Wolf!
             if (heldIt && heldIt.food) {
                 const foodRay = locked ? lookDir() : screenRayDir(pt.x, pt.y);
                 const wolfTap = heldIt.breedWolf ? findMobOnRay(foodRay, 6.2) : null;
@@ -21393,7 +22341,7 @@
                 } else if (ptrHit && ptrHit.hit.id === 28) {
                     placeOrUseAction(ptrHit, true, locked ? null : pt);
                 } else {
-                    eatHeldFood();
+                    startEatingHold(e.pointerId);
                 }
                 mineBtnHeld = false;
                 mineAimPt = null;
@@ -21457,8 +22405,8 @@
             }
             if (lookDrag.active && e.pointerId === lookDrag.id) {
                 const totalDist = Math.hypot(e.clientX - lookDrag.startX, e.clientY - lookDrag.startY);
-                const dragThreshold = mineBtnHeld ? 30 : 16;
-                // Ignore small finger/trackpad tremor so tapping to place or holding to mine never gets canceled!
+                const dragThreshold = (mineBtnHeld || eatBtnHeld) ? 30 : 16;
+                // Ignore small finger/trackpad tremor so tapping to place, holding to mine, or holding to eat never gets canceled!
                 if (!lookDrag.moved) {
                     if (totalDist <= dragThreshold) return;
                     lookDrag.moved = true;
@@ -21466,6 +22414,7 @@
                     mineAimPt = null;
                     tapPending = null;
                     clearMiningCracks();
+                    cancelEatingHold();
                     lookDrag.lx = e.clientX;
                     lookDrag.ly = e.clientY;
                     return;
@@ -21490,6 +22439,9 @@
                     const freshHit = raycastVoxel(world, player.x, eyeY, player.z, tapRay.x, tapRay.y, tapRay.z, 7.5);
                     placeOrUseAction(freshHit || tp.hit, false, tp.pt);
                 }
+            }
+            if (eatBtnHeld && (eatPointerId === null || e.pointerId === eatPointerId || e.button === 0 || e.button === 2)) {
+                cancelEatingHold();
             }
             if (lookDrag.active && e.pointerId === lookDrag.id) {
                 lookDrag.active = false;
@@ -22371,6 +23323,11 @@
                 })),
                 primedTntCount: primedTnts.length,
                 miningProgress: Number(miningProgress.toFixed(2)),
+                eatHoldDuration: EAT_HOLD_DURATION,
+                eatHoldProgress: Number(eatHoldProgress.toFixed(2)),
+                isEating: Boolean(eatBtnHeld && eatHoldProgress > 0),
+                friendFinderOn: Boolean(friendFinderOn),
+                friendPointers: getFriendPointerInfo(),
                 mineBtnHeld,
                 dpadInput: { fwd: dpadInput.fwd, str: dpadInput.str },
                 crackStage: miningProgress > 0.03 ? Math.min(10, Math.ceil(miningProgress * 10)) : 0,
@@ -22399,6 +23356,8 @@
                 allowSolo: true,
                 allowLocal2P: false,
                 allowMultiCount: true,
+                pollMs: 140,
+                syncMs: 160,
                 onStartMatch(ctxOrRole, rosterArg, matchIdArg, mySlotArg) {
                     const isObj = Boolean(ctxOrRole && typeof ctxOrRole === 'object');
                     const role = isObj ? ctxOrRole.role : ctxOrRole;
@@ -22432,6 +23391,10 @@
                     onlineGifts = [];
                     pendingGuestGifts = [];
                     processedGiftIds = new Set();
+                    pendingGuestMobActions = [];
+                    processedMobActionIds = new Set();
+                    onlineSkinTick = 0;
+                    lastSentSkinSig = '';
                     selectedGiveSlot = null;
                     onlineSeedApplied = (onlineRole === 'host') ? world.seed : null;
                     for (const k of Object.keys(hostAppliedGuestSeq)) delete hostAppliedGuestSeq[k];
@@ -22470,6 +23433,8 @@
                     onlineGifts = [];
                     pendingGuestGifts = [];
                     processedGiftIds = new Set();
+                    pendingGuestMobActions = [];
+                    processedMobActionIds = new Set();
                     selectedGiveSlot = null;
                     onlineSeedApplied = null;
                     if (wasGuest && opMode && !opOwned) {
@@ -22485,7 +23450,7 @@
                         x: Number(player.x.toFixed(2)), y: Number(player.y.toFixed(2)), z: Number(player.z.toFixed(2)),
                         yaw: Number(player.yaw.toFixed(2)), pitch: Number(player.pitch.toFixed(2)),
                         name: myEntry.name || 'Host', avatar: myEntry.avatar || '😎', ridingMech: Boolean(ridingMech),
-                        skin: getMyWardrobePayload(),
+                        skin: packCompactSkin(false),
                         pvpConsent: Boolean(pvpConsent)
                     };
                     for (const sk of Object.keys(remotePlayers)) {
@@ -22493,7 +23458,7 @@
                         if (!rp || sk === '0') continue;
                         playersOut[sk] = {
                             x: Number(rp.tx.toFixed(2)), y: Number(rp.ty.toFixed(2)), z: Number(rp.tz.toFixed(2)),
-                            yaw: Number((rp.yaw || 0).toFixed(2)), pitch: Number((rp.pitch || 0).toFixed(2)),
+                            yaw: Number(((typeof rp.tyaw === 'number' ? rp.tyaw : rp.yaw) || 0).toFixed(2)), pitch: Number((rp.pitch || 0).toFixed(2)),
                             name: rp.name || ('P' + (Number(sk) + 1)), avatar: rp.avatar || '🎮', ridingMech: Boolean(rp.ridingMech),
                             skin: rp.skin || null,
                             pvpConsent: Boolean(rp.pvpConsent)
@@ -22512,6 +23477,8 @@
                         hauntedMode,
                         opMode,
                         players: playersOut,
+                        mobs: packOnlineMobs(),
+                        tnts: primedTnts.slice(0, 12).map(t => [Number(t.x.toFixed(1)), Number(t.y.toFixed(1)), Number(t.z.toFixed(1)), Number((t.fuse || 0).toFixed(2))]),
                         pvpHits: onlinePvpHits.slice(-24),
                         gifts: onlineGifts.slice(-24),
                         edits: onlineEditLog.slice(-60),
@@ -22525,19 +23492,26 @@
                     const entry = onlineRoster.find(r => r && r.slot === s) || onlineRoster[s] || { name: 'Player ' + (s + 1), avatar: '🎮' };
                     const prev = remotePlayers[key];
                     const tx = Number(inp.x) || 0.5, ty = Number(inp.y) || (WATER_Y + 4), tz = Number(inp.z) || 0.5;
+                    const tyaw = Number(inp.yaw) || 0;
                     if (!prev) {
-                        remotePlayers[key] = { x: tx, y: ty, z: tz, tx, ty, tz, yaw: Number(inp.yaw) || 0, pitch: Number(inp.pitch) || 0, name: inp.name || entry.name, avatar: inp.avatar || entry.avatar, ridingMech: Boolean(inp.ridingMech), skin: inp.skin || null, pvpConsent: Boolean(inp.pvpConsent), hurt: 0, moving: false };
+                        remotePlayers[key] = { x: tx, y: ty, z: tz, tx, ty, tz, yaw: tyaw, tyaw, pitch: Number(inp.pitch) || 0, name: inp.name || entry.name, avatar: inp.avatar || entry.avatar, ridingMech: Boolean(inp.ridingMech), skin: mergeRemoteSkin(null, inp.skin), pvpConsent: Boolean(inp.pvpConsent), hurt: 0, moveTimer: 0, moving: false };
                     } else {
-                        const jumpDist = Math.hypot(tx - prev.x, tz - prev.z);
-                        prev.moving = Math.hypot(tx - prev.tx, tz - prev.tz) > 0.03;
+                        const jumpDist = Math.hypot(tx - prev.x, ty - prev.y, tz - prev.z);
+                        if (Math.hypot(tx - prev.tx, ty - prev.ty, tz - prev.tz) > 0.02) {
+                            prev.moveTimer = 0.48;
+                            prev.moving = true;
+                        }
                         prev.tx = tx; prev.ty = ty; prev.tz = tz;
-                        if (jumpDist > 12) { prev.x = tx; prev.y = ty; prev.z = tz; }
-                        prev.yaw = Number(inp.yaw) || 0; prev.pitch = Number(inp.pitch) || 0;
+                        if (jumpDist > 14) { prev.x = tx; prev.y = ty; prev.z = tz; prev.yaw = tyaw; }
+                        prev.tyaw = tyaw; prev.pitch = Number(inp.pitch) || 0;
                         if (inp.name) prev.name = inp.name;
                         if (inp.avatar) prev.avatar = inp.avatar;
-                        if (inp.skin) prev.skin = inp.skin;
+                        if (inp.skin) prev.skin = mergeRemoteSkin(prev.skin, inp.skin);
                         prev.pvpConsent = Boolean(inp.pvpConsent);
                         prev.ridingMech = Boolean(inp.ridingMech);
+                    }
+                    if (Array.isArray(inp.mobActions)) {
+                        applyGuestMobActions(inp.mobActions);
                     }
                     if (Array.isArray(inp.pvpHits)) {
                         for (const hit of inp.pvpHits) {
@@ -22588,10 +23562,11 @@
                         x: Number(player.x.toFixed(2)), y: Number(player.y.toFixed(2)), z: Number(player.z.toFixed(2)),
                         yaw: Number(player.yaw.toFixed(2)), pitch: Number(player.pitch.toFixed(2)),
                         name: me.name || 'Guest', avatar: me.avatar || '🎮', ridingMech: Boolean(ridingMech),
-                        skin: getMyWardrobePayload(),
+                        skin: packCompactSkin(false),
                         pvpConsent: Boolean(pvpConsent),
                         pvpHits: pendingGuestPvpHits.slice(-24),
                         gifts: pendingGuestGifts.slice(-24),
+                        mobActions: pendingGuestMobActions.slice(-24),
                         edits: editsOut
                     };
                 },
@@ -22656,21 +23631,32 @@
                             const p = st.players[sk];
                             if (!p) continue;
                             const prev = remotePlayers[sk];
+                            const pyaw = Number(p.yaw) || 0;
                             if (!prev) {
-                                remotePlayers[sk] = { x: p.x, y: p.y, z: p.z, tx: p.x, ty: p.y, tz: p.z, yaw: p.yaw || 0, pitch: p.pitch || 0, name: p.name || 'Friend', avatar: p.avatar || '😎', ridingMech: Boolean(p.ridingMech), skin: p.skin || null, pvpConsent: Boolean(p.pvpConsent), hurt: 0, moving: false };
+                                remotePlayers[sk] = { x: p.x, y: p.y, z: p.z, tx: p.x, ty: p.y, tz: p.z, yaw: pyaw, tyaw: pyaw, pitch: p.pitch || 0, name: p.name || 'Friend', avatar: p.avatar || '😎', ridingMech: Boolean(p.ridingMech), skin: mergeRemoteSkin(null, p.skin), pvpConsent: Boolean(p.pvpConsent), hurt: 0, moveTimer: 0, moving: false };
                             } else {
-                                const jumpDist = Math.hypot(p.x - prev.x, p.z - prev.z);
-                                prev.moving = Math.hypot(p.x - prev.tx, p.z - prev.tz) > 0.03;
+                                const jumpDist = Math.hypot(p.x - prev.x, p.y - prev.y, p.z - prev.z);
+                                if (Math.hypot(p.x - prev.tx, p.y - prev.ty, p.z - prev.tz) > 0.02) {
+                                    prev.moveTimer = 0.48;
+                                    prev.moving = true;
+                                }
                                 prev.tx = p.x; prev.ty = p.y; prev.tz = p.z;
-                                if (jumpDist > 12) { prev.x = p.x; prev.y = p.y; prev.z = p.z; }
-                                prev.yaw = p.yaw || 0; prev.pitch = p.pitch || 0;
+                                if (jumpDist > 14) { prev.x = p.x; prev.y = p.y; prev.z = p.z; prev.yaw = pyaw; }
+                                prev.tyaw = pyaw; prev.pitch = p.pitch || 0;
                                 if (p.name) prev.name = p.name;
                                 if (p.avatar) prev.avatar = p.avatar;
-                                if (p.skin) prev.skin = p.skin;
+                                if (p.skin) prev.skin = mergeRemoteSkin(prev.skin, p.skin);
                                 prev.pvpConsent = Boolean(p.pvpConsent);
                                 prev.ridingMech = Boolean(p.ridingMech);
                             }
                         }
+                    }
+                    // 5) Sync ALL authoritative world mobs (Pigs, Chickens, Cows, Wolves, Zombies, Nether mobs, etc.) so Host & Guest ALWAYS see the exact same creatures!
+                    if (Array.isArray(st.mobs)) {
+                        applyOnlineMobs(st.mobs);
+                    }
+                    if (Array.isArray(st.tnts)) {
+                        primedTnts = st.tnts.map(t => ({ x: t[0], y: t[1], z: t[2], fuse: t[3] }));
                     }
                     if (Array.isArray(st.pvpHits)) {
                         for (const hit of st.pvpHits) {

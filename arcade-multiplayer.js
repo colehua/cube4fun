@@ -172,8 +172,8 @@
         return `${String(gameId || 'game').replace(/[^a-z0-9_-]/gi, '')}_${code}`;
     }
 
-    function roomDocUrl(gameId, code, maskFields) {
-        const docId = 'room_' + roomKey(gameId, code);
+    function roomDocUrl(gameId, code, maskFields, slotSuffix) {
+        const docId = 'room_' + roomKey(gameId, code) + (slotSuffix ? ('__' + slotSuffix) : '');
         let u = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(getFirebaseProject())}/databases/(default)/documents/${ROOM_COLLECTION}/${encodeURIComponent(docId)}`;
         if (maskFields && maskFields.length) {
             u += '?' + maskFields.map(f => `updateMask.fieldPaths=${encodeURIComponent(f)}`).join('&');
@@ -208,36 +208,53 @@
                 const next = q.pending;
                 q.pending = null;
                 if (typeof fetch !== 'function') continue;
-                    const payload = {
-                        fields: {
-                            [next.fieldName]: { stringValue: JSON.stringify(next.objVal) },
-                            updatedAt: { integerValue: String(Date.now()) }
-                        }
-                    };
-                    for (let attempt = 0; attempt < 3; attempt++) {
-                        try {
-                            const res = await fetch(roomDocUrl(next.gameId, next.code, [next.fieldName, 'updatedAt']), {
-                                method: 'PATCH',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify(payload)
-                            });
-                            if (res && res.ok) break;
-                        } catch (_) {}
-                        if (attempt < 2) await new Promise(r => setTimeout(r, 320));
-                    }
+                const strVal = JSON.stringify(next.objVal);
+                const slotSuffix = next.liveSlotDoc && next.fieldName !== 'hostJson' ? next.fieldName : '';
+                const fieldsObj = { [next.fieldName]: { stringValue: strVal } };
+                const maskFields = [next.fieldName];
+                // Avoid writing shared updatedAt during live gameplay ticks so Host & Guests never contend on Firestore!
+                if (!next.liveSlotDoc) {
+                    fieldsObj.updatedAt = { integerValue: String(Date.now()) };
+                    maskFields.push('updatedAt');
+                }
+                const payload = { fields: fieldsObj };
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    try {
+                        const res = await fetch(roomDocUrl(next.gameId, next.code, maskFields, slotSuffix), {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (res && res.ok) break;
+                    } catch (_) {}
+                    if (attempt < 2) await new Promise(r => setTimeout(r, 180 + Math.floor(Math.random() * 140)));
+                }
             }
         } finally {
             q.busy = false;
         }
     }
 
-    function writeCloudField(gameId, code, fieldName, objVal) {
+    function writeCloudField(gameId, code, fieldName, objVal, opts) {
         if (!gameId || !code) return Promise.resolve();
         writeLocalRoomField(gameId, code, fieldName, objVal);
-        const qKey = gameId + '|' + code + '|' + fieldName;
+        const liveSlotDoc = Boolean(opts && opts.liveSlotDoc);
+        const qKey = gameId + '|' + code + '|' + fieldName + (liveSlotDoc ? '|live' : '');
         if (!cloudWriteQueue[qKey]) cloudWriteQueue[qKey] = { busy: false, pending: null };
-        cloudWriteQueue[qKey].pending = { gameId, code, fieldName, objVal };
+        cloudWriteQueue[qKey].pending = { gameId, code, fieldName, objVal, liveSlotDoc };
         return flushCloudFieldQueue(qKey);
+    }
+
+    async function fetchCloudDocFields(gameId, code, slotSuffix) {
+        if (typeof fetch !== 'function') return null;
+        try {
+            const res = await fetch(roomDocUrl(gameId, code, null, slotSuffix), { method: 'GET', cache: 'no-store' });
+            if (!res || !res.ok) return null;
+            const doc = await res.json();
+            return (doc && doc.fields) || null;
+        } catch (_) {
+            return null;
+        }
     }
 
     async function readRoom(gameId, code) {
@@ -245,15 +262,36 @@
         const allFields = ['hostJson', 'p2Json', 'p3Json', 'p4Json'];
         if (typeof fetch === 'function') {
             try {
-                const res = await fetch(roomDocUrl(gameId, code), { method: 'GET', cache: 'no-store' });
-                if (res.ok) {
-                    const doc = await res.json();
-                    const f = (doc && doc.fields) || {};
+                // During live gameplay, Host & multi-guest rooms also read each Guest's dedicated zero-contention slot doc in parallel!
+                const wantGuestSlotDocs = S.uiView === 'playing' && S.roomCode === code && S.gameId === gameId;
+                const guestFieldsToRead = [];
+                if (wantGuestSlotDocs && (S.role === 'host' || S.mode === 'score')) {
+                    const maxSlot = Math.max(2, Math.min(4, S.roster.length || S.targetPlayers || 2));
+                    for (let s = 1; s < maxSlot; s++) {
+                        if (S.role === 'guest' && s === S.mySlot) continue;
+                        if (TEAM_META[s]) guestFieldsToRead.push(TEAM_META[s].field);
+                    }
+                }
+                const [baseFields, ...slotFieldDocs] = await Promise.all([
+                    fetchCloudDocFields(gameId, code, ''),
+                    ...guestFieldsToRead.map(fn => fetchCloudDocFields(gameId, code, fn))
+                ]);
+                if (baseFields || slotFieldDocs.some(Boolean)) {
+                    const f = baseFields || {};
                     const parsed = { updatedAt: Number((f.updatedAt && f.updatedAt.integerValue) || 0) };
                     for (const fn of allFields) {
                         let cloudVal = null;
                         if (f[fn] && f[fn].stringValue) {
                             try { cloudVal = JSON.parse(f[fn].stringValue); } catch (_) {}
+                        }
+                        const slotIdx = guestFieldsToRead.indexOf(fn);
+                        if (slotIdx >= 0 && slotFieldDocs[slotIdx] && slotFieldDocs[slotIdx][fn] && slotFieldDocs[slotIdx][fn].stringValue) {
+                            try {
+                                const liveVal = JSON.parse(slotFieldDocs[slotIdx][fn].stringValue);
+                                if (liveVal && (!cloudVal || (Number(liveVal.ts) || 0) >= (Number(cloudVal.ts) || 0))) {
+                                    cloudVal = liveVal;
+                                }
+                            } catch (_) {}
                         }
                         const locVal = (local && local[fn]) || null;
                         // When Firestore returns a live value, trust cloudVal over stale localStorage so cross-device clock skew or old sessions never mask a real join or match start!
@@ -1053,10 +1091,14 @@
             try { console.error('[CubeJoin] onStartMatch error:', err); } catch (_) {}
         }
 
-        // Start fast match polling & state sync!
+        // Start fast, zero-contention match polling & state sync!
         stopTimers();
-        const pollMs = S.mode === 'online2p' ? 95 : 420;
-        const syncMs = S.mode === 'online2p' ? 95 : 450;
+        const pollMs = (S.mode === 'online2p' && adapter && typeof adapter.pollMs === 'number')
+            ? adapter.pollMs
+            : (S.mode === 'online2p' ? 95 : 420);
+        const syncMs = (S.mode === 'online2p' && adapter && typeof adapter.syncMs === 'number')
+            ? adapter.syncMs
+            : (S.mode === 'online2p' ? 95 : 450);
 
         S.pollTimer = setInterval(pollRoomTick, pollMs);
         S.syncTimer = setInterval(() => {
@@ -1066,23 +1108,23 @@
                     S.liveScores[0] = { score: readLiveScoreForGame(S.gameId), ts: Date.now() };
                     renderLiveBar();
                 }
-                writeCloudField(S.gameId, S.roomCode, 'hostJson', packHostPlayingState());
+                writeCloudField(S.gameId, S.roomCode, 'hostJson', packHostPlayingState(), { liveSlotDoc: true });
             } else if (S.role === 'guest') {
                 const field = TEAM_META[S.mySlot] ? TEAM_META[S.mySlot].field : 'p2Json';
                 if (S.mode === 'score') {
                     S.liveScores[S.mySlot] = { score: readLiveScoreForGame(S.gameId), ts: Date.now() };
                     renderLiveBar();
                 }
-                writeCloudField(S.gameId, S.roomCode, field, packGuestPlayingState());
+                writeCloudField(S.gameId, S.roomCode, field, packGuestPlayingState(), { liveSlotDoc: true });
             }
         }, syncMs);
 
-        // Push initial state immediately
+        // Push initial state immediately (hostJson on base room doc so Guest transitions out of join_waiting, guest live slot doc!)
         if (S.role === 'host') {
             writeCloudField(S.gameId, S.roomCode, 'hostJson', packHostPlayingState());
         } else {
             const field = TEAM_META[S.mySlot] ? TEAM_META[S.mySlot].field : 'p2Json';
-            writeCloudField(S.gameId, S.roomCode, field, packGuestPlayingState());
+            writeCloudField(S.gameId, S.roomCode, field, packGuestPlayingState(), { liveSlotDoc: true });
         }
     }
 
@@ -1301,10 +1343,10 @@
         pushNow(gameId) {
             if (!S.roomCode || S.uiView !== 'playing' || (gameId && S.gameId !== gameId)) return;
             if (S.role === 'host') {
-                writeCloudField(S.gameId, S.roomCode, 'hostJson', packHostPlayingState());
+                writeCloudField(S.gameId, S.roomCode, 'hostJson', packHostPlayingState(), { liveSlotDoc: true });
             } else if (S.role === 'guest') {
                 const field = TEAM_META[S.mySlot] ? TEAM_META[S.mySlot].field : 'p2Json';
-                writeCloudField(S.gameId, S.roomCode, field, packGuestPlayingState());
+                writeCloudField(S.gameId, S.roomCode, field, packGuestPlayingState(), { liveSlotDoc: true });
             }
         },
 

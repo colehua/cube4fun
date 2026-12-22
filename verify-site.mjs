@@ -1025,15 +1025,34 @@ try {
     assert.ok((invAfter.wool || 0) > (invBefore.wool || 0) && (invAfter.raw_mutton || 0) > (invBefore.raw_mutton || 0), 'Killing Sheep must drop White Wool block + Raw Mutton');
     assert.ok((invAfter.raw_chicken || 0) > (invBefore.raw_chicken || 0), 'Killing Chicken must drop Raw Chicken');
 
-    // Holding food MUST NOT mine blocks — pressing Mine eats the food instead!
+    // 🍖 HOLD-TO-EAT: Holding food MUST NOT mine blocks AND a quick single tap MUST NOT accidentally eat food — must keep pressing & holding (1.5s like mining)!
     for (let y = 41; y <= 46; y++) reg._testSetBlock(3, y, 3, 0);
     reg._testSetBlock(3, 40, 3, 2); // Dirt block
     reg._testSetHealthHunger(6, 5);
     reg._testGiveAndSelect('raw_porkchop', 3);
     reg._testMove(3.5, 41.2, 3.5, 0, -Math.PI / 2);
+    const porkBefore = reg.getDebugState().inv.raw_porkchop;
     CC.mine();
-    assert.equal(reg._testGetBlock(3, 40, 3), 2, 'Pressing Mine while holding food must NOT break the block');
-    assert.ok(reg.getDebugState().hunger > 5, 'Pressing Mine while holding food must eat it and restore hunger immediately');
+    assert.equal(reg._testGetBlock(3, 40, 3), 2, 'Tapping Mine while holding food must NOT break the block');
+    assert.equal(reg.getDebugState().hunger, 5, 'Single quick tap must NOT accidentally eat food');
+    assert.equal(reg.getDebugState().inv.raw_porkchop, porkBefore, 'Single quick tap must NOT consume food');
+    CC.place();
+    assert.equal(reg.getDebugState().inv.raw_porkchop, porkBefore, 'Single quick place tap must NOT accidentally consume food');
+    // Partial hold (< 1.5s) then releasing early MUST cancel safely with ZERO food consumed!
+    assert.equal(CC.setEatHold(true), true, 'Starting Hold-to-Eat while holding food must succeed');
+    for (let s = 0; s < 6; s++) reg._testStep(0.1); // 0.6s partial hold
+    assert.ok(reg.getDebugState().isEating && reg.getDebugState().eatHoldProgress > 0.25 && reg.getDebugState().eatHoldProgress < 0.85, `Mid-hold must show live eating progress (got ${reg.getDebugState().eatHoldProgress})`);
+    CC.setEatHold(false);
+    assert.equal(reg.getDebugState().isEating, false, 'Releasing early must cancel eating');
+    assert.equal(reg.getDebugState().inv.raw_porkchop, porkBefore, 'Releasing before 1.5s must NOT accidentally consume food');
+    assert.equal(reg.getDebugState().hunger, 5, 'Releasing before 1.5s must NOT change hunger');
+    // Continuous hold for 1.5s (same mechanic as holding to mine!) finishes eating cleanly!
+    CC.setMineHold(true);
+    for (let s = 0; s < 16; s++) reg._testStep(0.1); // 1.6s continuous hold -> eats!
+    CC.setMineHold(false);
+    assert.equal(reg._testGetBlock(3, 40, 3), 2, 'Holding Mine while holding food must eat, NEVER break blocks');
+    assert.equal(reg.getDebugState().inv.raw_porkchop, porkBefore - 1, 'Continuous 1.5s hold must consume exact 1 food item');
+    assert.ok(reg.getDebugState().hunger > 5, 'Continuous 1.5s hold must eat food and restore hunger');
     assert.equal(reg.getDebugState().hearts, 6, 'Eating food in Survival must NOT insta-heal — it heals slowly over time!');
     assert.ok(reg.getDebugState().foodHealPool > 0, 'Eating food while hurt must queue slow food healing');
     // Exact 5-minute (300s) Survival hunger drain (-0.5 half hunger nugget every 5 mins) + ONLY eating food heals (slowly!) when hurt!
@@ -1057,10 +1076,12 @@ try {
         for (let s = 0; s < 1500; s++) reg._testStep(0.2);
         const st10m = reg.getDebugState();
         assert.equal(st10m.hunger, 9, `At 10 minutes (600s), hunger must drop by 1.0 total (9.5 -> ${st10m.hunger})`);
-        // Now eat food -> hunger restores right away, hearts do NOT jump instantly, then heal slowly (+0.5 heart every 2.5s)!
+        // Now eat food via continuous 1.5s hold -> hunger restores right away, hearts do NOT jump instantly, then heal slowly (+0.5 heart every 2.5s)!
         const hPreEat = st10m.hearts;
         reg._testGiveAndSelect('steak', 2);
-        CC.mine();
+        CC.setEatHold(true);
+        for (let s = 0; s < 16; s++) reg._testStep(0.1);
+        CC.setEatHold(false);
         assert.equal(reg.getDebugState().hearts, hPreEat, 'Eating food must NOT heal instantly on the same frame');
         assert.ok(reg.getDebugState().foodHealPool >= 4, 'Eating Cooked Steak must queue slow healing');
         for (let s = 0; s < 26; s++) reg._testStep(0.1); // 2.6s -> +0.5 heart slow tick!
@@ -2441,14 +2462,18 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=59') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=60') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=8') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    const mpSlotSrc = fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8');
+    assert.ok(mpSlotSrc.includes("slotSuffix ? ('__' + slotSuffix) : ''") && mpSlotSrc.includes('liveSlotDoc: true'), 'arcade-multiplayer.js must write Guest live updates to dedicated zero-contention per-slot Firestore docs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-pvp"') && gamesHtmlSrc.includes('CubeCraftActions.togglePvpConsent()'), 'games.html must include Allow Punch PvP consent toggle button (#btn-cc-pvp)');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-find-friend"') && gamesHtmlSrc.includes('CubeCraftActions.toggleFriendFinder()'), 'games.html must include Find Friend Arrow toggle button (#btn-cc-find-friend)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-give"') && gamesHtmlSrc.includes('CubeCraftActions.openGive()') && gamesHtmlSrc.includes('id="cubecraft-give-dialog"') && gamesHtmlSrc.includes('id="cc-give-players"') && gamesHtmlSrc.includes('id="cc-give-items"'), 'games.html must include the 🎁 Give button (#btn-cc-give) and Give Items dialog (#cubecraft-give-dialog)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-hotbar-inv"') && gamesHtmlSrc.includes('CubeCraftActions.openInventory()'), 'games.html must include Bag Inventory button (#btn-cc-hotbar-inv) on the bottom hotbar');
     assert.ok(gamesHtmlSrc.includes('id="cc-craft-table-locked"') && gamesHtmlSrc.includes('id="cc-craft-recipes-section"'), 'games.html must include the Survival Crafting Table Required notice inside #cubecraft-craft-dialog');
     assert.ok(gamesHtmlSrc.indexOf('id="cc-survival-inv-section"') < gamesHtmlSrc.indexOf('id="cc-armor-section"'), 'Inventory & Hotbar switcher section must appear at the top of the CubeCraft Inventory dialog');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-skins"') && gamesHtmlSrc.includes('👕 Skins') && gamesHtmlSrc.includes('id="cubecraft-skins-dialog"') && gamesHtmlSrc.includes('id="cc-skin-preview-canvas"') && gamesHtmlSrc.includes('id="cc-skins-faces-grid"') && gamesHtmlSrc.includes('id="cc-face-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-unlock-face-draw"') && gamesHtmlSrc.includes('id="btn-cc-face-done"') && gamesHtmlSrc.includes('id="cc-face-name-input"') && gamesHtmlSrc.includes('id="cc-face-rename-bar"') && gamesHtmlSrc.includes('id="cc-face-rename-input"') && gamesHtmlSrc.includes('id="btn-cc-face-rename-save"') && gamesHtmlSrc.includes('id="btn-cc-rename-active-face"') && gamesHtmlSrc.includes('CubeCraftActions.openRenameCustomFace()') && gamesHtmlSrc.includes('id="btn-cc-face-size-toggle"') && gamesHtmlSrc.includes('id="cc-face-size-input"') && gamesHtmlSrc.includes('id="btn-cc-face-size-apply"') && gamesHtmlSrc.includes('CubeCraftActions.finishCustomFace()') && gamesHtmlSrc.includes('id="cc-outfit-studio"') && gamesHtmlSrc.includes('id="cc-outfit-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-design-shirt"') && gamesHtmlSrc.includes('id="btn-cc-design-pants"') && gamesHtmlSrc.includes('id="btn-cc-design-shoes"') && gamesHtmlSrc.includes('id="btn-cc-outfit-done"') && gamesHtmlSrc.includes('700 💰') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-panel"') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-grid"'), 'games.html must include CubeCraft Skins button, faces grid, 700-coin Face Drawer with Name/Rename UI, Done & ?x? Frame buttons, Custom Shirt/Pants/Shoes Designer Studio, and Rainbow Outfit Upgrades + Level Selector');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-overlay-dismount"') && gamesHtmlSrc.includes('id="btn-cc-spider-dismount"') && gamesHtmlSrc.includes('CubeCraftActions.dismountSpider()'), 'games.html must expose on-screen and toolbar Get Off Spider buttons');
+    assert.ok(gamesHtmlSrc.includes('id="cc-face-shades"') && gamesHtmlSrc.includes('id="cc-outfit-shades"') && gamesHtmlSrc.includes('.cc-shade-picker'), 'games.html must render the 7-level Color Shade Picker below both Face and Outfit palettes');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
@@ -2572,6 +2597,84 @@ try {
         assert.equal(ccGuest.reg.getDebugState().hearts, guestHeartsAfter1, 'Turning Allow Punch OFF must immediately protect Guest from further punches');
         assert.equal(ccGuest.reg.getDebugState().pvpHitsTaken, 1, 'Protected Guest pvpHitsTaken must not increment');
         ccHost.sb.CubeCraftActions.togglePvpConsent(false);
+
+        // 🧭 FRIEND FINDER ARROW BUTTON: toggle ON/OFF and verify live directional arrow angle + direction toward online friend!
+        {
+            const hostFF = ccHost.sb.CubeCraftActions;
+            assert.equal(ccHost.reg.getDebugState().friendFinderOn, false, 'Friend Finder Arrow must start OFF');
+            assert.equal(hostFF.toggleFriendFinder(true), true, 'Clicking Find Friend button must turn Friend Arrow ON');
+            assert.equal(ccHost.reg.getDebugState().friendFinderOn, true, 'Debug state must report friendFinderOn=true');
+            // Place Host at (0, 76, 0) facing North (yaw=0 -> forward -Z, right +X) and Guest 20 blocks East at (20, 80, 0)
+            ccHost.reg._testMove(0.5, 76, 0.5, 0, 0);
+            ccGuest.reg._testMove(20.5, 80, 0.5, 0, 0);
+            ccHost.ad.applyGuestInput(ccGuest.ad.packGuestInput(), 1);
+            const ptrRight = hostFF.getFriendPointerInfo();
+            assert.equal(ptrRight.length, 1, 'Friend Finder must track the connected online friend');
+            assert.equal(ptrRight[0].name, 'Daddy', 'Friend Finder must display exact friend name');
+            assert.ok(ptrRight[0].dist >= 19 && ptrRight[0].dist <= 22, `Friend Finder must measure exact distance (~20.4m, got ${ptrRight[0].dist})`);
+            assert.equal(ptrRight[0].dy, 4, 'Friend Finder must report +4 blocks elevation difference');
+            assert.equal(ptrRight[0].direction, 'Turn Right', `Friend East while facing North must report Turn Right (got ${ptrRight[0].direction})`);
+            // Turn Host to face East (yaw = -PI/2 -> forward +X) -> arrow points Straight Ahead!
+            ccHost.reg._testMove(0.5, 76, 0.5, -Math.PI / 2, 0);
+            const ptrAhead = hostFF.getFriendPointerInfo()[0];
+            assert.equal(ptrAhead.direction, 'Ahead', `Facing friend directly must report Ahead (got ${ptrAhead.direction})`);
+            assert.ok(Math.abs(ptrAhead.angleRad) < 0.2, `Facing friend directly must have arrow angle ~0 rad (got ${ptrAhead.angleRad})`);
+            // Turn Host to face West (yaw = +PI/2 -> forward -X) -> arrow points Behind You!
+            ccHost.reg._testMove(0.5, 76, 0.5, Math.PI / 2, 0);
+            const ptrBehind = hostFF.getFriendPointerInfo()[0];
+            assert.equal(ptrBehind.direction, 'Behind You', `Facing away from friend must report Behind You (got ${ptrBehind.direction})`);
+            assert.equal(hostFF.toggleFriendFinder(false), false, 'Clicking Find Friend button again must turn Friend Arrow OFF');
+            assert.equal(ccHost.reg.getDebugState().friendFinderOn, false, 'Debug state must report friendFinderOn=false');
+        }
+
+        // 🏃‍♂️🐷🐔 LIVE REMOTE MOVEMENT & 100% SHARED AUTHORITATIVE MOBS (Host & Guest ALWAYS see each other moving AND see the exact same Pigs, Chickens & mobs!)
+        {
+            // 1) Host walks 5 blocks East -> Guest MUST see Host smoothly move to the new position (never frozen!)
+            ccHost.reg._testMove(1.5, 76, 1.5, 0, 0);
+            ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+            for (let s = 0; s < 12; s++) ccGuest.reg._testStep(0.05);
+            const hPosBefore = ccGuest.reg.getDebugState().remotePlayers['0'];
+            ccHost.reg._testMove(6.5, 76, 1.5, -0.6, 0);
+            ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+            for (let s = 0; s < 16; s++) ccGuest.reg._testStep(0.05);
+            const hPosAfter = ccGuest.reg.getDebugState().remotePlayers['0'];
+            assert.ok(hPosAfter.x > hPosBefore.x + 3.8 && Math.abs(hPosAfter.x - 6.5) < 0.6, `Guest must see Host move smoothly from ${hPosBefore.x} to ~6.5 (got ${hPosAfter.x})`);
+
+            // 2) Guest walks 6 blocks North -> Host MUST see Guest smoothly move to the new position!
+            ccGuest.reg._testMove(2.5, 76, 3.5, 0, 0);
+            ccHost.ad.applyGuestInput(ccGuest.ad.packGuestInput(), 1);
+            for (let s = 0; s < 12; s++) ccHost.reg._testStep(0.05);
+            const gPosBefore = ccHost.reg.getDebugState().remotePlayers['1'];
+            ccGuest.reg._testMove(2.5, 76, -2.5, 0.4, 0);
+            ccHost.ad.applyGuestInput(ccGuest.ad.packGuestInput(), 1);
+            for (let s = 0; s < 16; s++) ccHost.reg._testStep(0.05);
+            const gPosAfter = ccHost.reg.getDebugState().remotePlayers['1'];
+            assert.ok(gPosAfter.z < gPosBefore.z - 4.5 && Math.abs(gPosAfter.z - (-2.5)) < 0.6, `Host must see Guest move smoothly from ${gPosBefore.z} to ~-2.5 (got ${gPosAfter.z})`);
+
+            // 3) Shared Mobs: Host spawns a Pig -> Guest MUST see the EXACT same mob list (same Pig count, Chicken count & positions — NO phantom local mobs!)
+            ccHost.sb.CubeCraftActions.setMode('creative');
+            ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+            const hostPigsBefore = ccHost.reg.getDebugState().animals.filter(a => a.type === 'pig').length;
+            assert.equal(ccHost.reg._testUseSpawnEgg('egg_pig'), true, 'Host spawning a Pig must succeed');
+            const hostStMobs = ccHost.ad.packHostState();
+            assert.ok(Array.isArray(hostStMobs.mobs) && hostStMobs.mobs.length >= 1, 'packHostState must include authoritative shared mobs array');
+            ccGuest.ad.applyHostState(hostStMobs, 1);
+            for (let s = 0; s < 12; s++) ccGuest.reg._testStep(0.05);
+            const hostAnimals1 = ccHost.reg.getDebugState().animals;
+            const guestAnimals1 = ccGuest.reg.getDebugState().animals;
+            assert.equal(guestAnimals1.filter(a => a.type === 'pig').length, hostAnimals1.filter(a => a.type === 'pig').length, 'Guest must see the EXACT same number of Pigs as Host');
+            assert.ok(guestAnimals1.filter(a => a.type === 'pig').length > hostPigsBefore, 'Host-spawned Pig must appear on Guest screen');
+            assert.equal(guestAnimals1.filter(a => a.type === 'chicken').length, hostAnimals1.filter(a => a.type === 'chicken').length, 'Guest must see the EXACT same number of Chickens as Host (no phantom local Chickens!)');
+
+            // 4) Guest uses a Chicken Spawn Egg -> relayed to Host -> BOTH Host & Guest see the EXACT same new Chicken!
+            const hostChickensBefore = hostAnimals1.filter(a => a.type === 'chicken').length;
+            assert.equal(ccGuest.reg._testUseSpawnEgg('egg_chicken'), true, 'Guest spawning a Chicken must succeed');
+            ccHost.ad.applyGuestInput(ccGuest.ad.packGuestInput(), 1);
+            const hostChickensAfter = ccHost.reg.getDebugState().animals.filter(a => a.type === 'chicken').length;
+            assert.equal(hostChickensAfter, hostChickensBefore + 1, 'Host must receive Guest-spawned Chicken so both see it!');
+            ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+            assert.equal(ccGuest.reg.getDebugState().animals.filter(a => a.type === 'chicken').length, hostChickensAfter, 'Guest and Host must agree on exact Chicken count after round-trip sync');
+        }
 
         // 🎁 GIVE ITEMS BUTTON: Host & Guest can give food, blocks, tools, or any item to each other in Survival & Creative!
         ccHost.sb.CubeCraftActions.setMode('survival');
@@ -2810,6 +2913,45 @@ try {
             assert.equal(hostCC.undoCustomOutfit('shirt'), true, 'Outfit Designer Undo must step back cleanly');
             assert.equal(hostCC.editCustomOutfit('shirt', doneSh1.id), true, 'Editing saved Fire Tee must load it into the designer');
             assert.equal(hostCC.setCustomOutfitGridSize('shirt', 8).size, 8, 'Restoring Shirt frame to 8x8 must work');
+            // 🎨🌈 7-LEVEL COLOR SHADE PICKER (Mega Light -> Super Light -> Light -> Base -> Dark -> Super Dark -> Mega Dark for EVERY Skins color!)
+            {
+                const redShades = hostCC.getColorShades('6');
+                assert.equal(redShades.length, 7, 'Pressing Red must expose all 7 light-to-dark shades');
+                assert.deepEqual(
+                    Array.from(redShades, s => s.name),
+                    ['Mega Light Red', 'Super Light Red', 'Light Red', 'Red', 'Dark Red', 'Super Dark Red', 'Mega Dark Red'],
+                    'Red shades must follow exact Mega Light -> Super Light -> Light -> Red -> Dark -> Super Dark -> Mega Dark order'
+                );
+                const lumOf = (hex) => {
+                    const h = hex.replace('#', '');
+                    return 0.299 * parseInt(h.slice(0, 2), 16) + 0.587 * parseInt(h.slice(2, 4), 16) + 0.114 * parseInt(h.slice(4, 6), 16);
+                };
+                for (let si = 0; si < redShades.length - 1; si++) {
+                    assert.ok(lumOf(redShades[si].hex) > lumOf(redShades[si + 1].hex), `Shade ${redShades[si].name} (${redShades[si].hex}) must be brighter than ${redShades[si + 1].name} (${redShades[si + 1].hex})`);
+                }
+                const wShadeCheck = hostCC.getWardrobeState();
+                assert.equal(Object.keys(wShadeCheck.paletteMap).length, 112, '16 base colors x 7 shades must expose 112 usable palette colors');
+                // Face Drawer: press Red -> select Mega Light Red -> paint pixel (2,2) -> verify exact shade token & hex persist!
+                assert.equal(hostCC.selectFaceColorFamily('6'), true, 'Pressing Red in Face Drawer must open Red shades');
+                assert.equal(hostCC.getWardrobeState().activeFaceShadeFamily, '6', 'Face Drawer active shade family must be Red (6)');
+                assert.equal(hostCC.selectFaceShade('mega_light'), true, 'Selecting Mega Light Red in Face Drawer must succeed');
+                assert.equal(hostCC.getWardrobeState().activeFaceColor.name, 'Mega Light Red', 'Active Face color must be Mega Light Red');
+                assert.equal(hostCC.setCustomFacePixel(2, 2), true, 'Painting pixel (2,2) with Mega Light Red must succeed');
+                const faceAfterShade = hostCC.getWardrobeState();
+                const faceSzNow = faceAfterShade.customFaceSize || 8;
+                const paintedFaceTok = faceAfterShade.customFace[2 * faceSzNow + 2];
+                assert.equal(paintedFaceTok, redShades[0].idx, 'Painted Face pixel must store exact Mega Light Red shade token');
+                assert.equal(faceAfterShade.paletteMap[paintedFaceTok], redShades[0].hex, 'Painted Mega Light Red token must resolve to Mega Light Red hex');
+                // Outfit Designer: press Red -> select Super Dark Red -> fill custom Shirt -> verify active shirt hex becomes Super Dark Red, then test Mega Dark Red too!
+                assert.equal(hostCC.selectOutfitColorFamily('6'), true, 'Pressing Red in Outfit Designer must open Red shades');
+                assert.equal(hostCC.getWardrobeState().activeOutfitShadeFamily, '6', 'Outfit Designer active shade family must be Red (6)');
+                assert.equal(hostCC.selectOutfitShade('super_dark'), true, 'Selecting Super Dark Red in Outfit Designer must succeed');
+                assert.equal(hostCC.fillCustomOutfit('shirt'), true, 'Filling custom Shirt with Super Dark Red must succeed');
+                assert.equal(hostCC.getWardrobeState().activeOutfit.shirt.hex, redShades[5].hex, 'Custom Shirt active hex must match Super Dark Red');
+                assert.equal(hostCC.selectOutfitShade('mega_dark'), true, 'Selecting Mega Dark Red in Outfit Designer must succeed');
+                assert.equal(hostCC.setCustomOutfitPixel('shirt', 0, 0), true, 'Painting Shirt pixel (0,0) with Mega Dark Red must succeed');
+                assert.equal(hostCC.getWardrobeState().customDrafts.shirt[0], redShades[6].idx, 'Shirt pixel (0,0) must store exact Mega Dark Red shade token');
+            }
             // Delete 2nd custom pants cleanly & restore normal non-custom outfit before Rainbow tests
             assert.equal(hostCC.deleteCustomOutfit('pants', donePa2.id), true, 'Must delete saved custom Pants cleanly');
             assert.equal(hostCC.getWardrobeState().customOutfits.pants.length, 1, 'Custom Pants count must drop to 1 after deletion');
@@ -3220,13 +3362,42 @@ try {
         const defendAtk = reg._testGetWolfCombatCheck('mob_attack');
         assert.ok(defendAtk.hpAfterWolf < defendAtk.hpBeforeWolf || !defendAtk.alive, `Tamed wolf must attack whatever attacks the player (before=${defendAtk.hpBeforeWolf}, after=${defendAtk.hpAfterWolf}, alive=${defendAtk.alive})`);
 
-        // 6. MINECRAFT PIXEL-ART & 3D ISOMETRIC BLOCK PICTURES (NO BORING EMOJIS ON TOOLS, ITEMS, CRAFTING OR BOTTOM HOTBAR!)
+        // 6. MINECRAFT HD 24x24 & 16x16 PIXEL-ART & 3D ISOMETRIC BLOCK PICTURES (UPGRADED CHICKEN LEGS, FOODS & TOOLS!)
         const allItemKeys = Object.keys(Core.ITEMS);
         assert.ok(allItemKeys.length >= 200, `CubeCraft must have 200+ items/blocks (got ${allItemKeys.length})`);
         for (const ik of allItemKeys) {
             const spInfo = Core.getItemSpriteInfo(ik);
             assert.ok(spInfo && spInfo.hasArt && typeof spInfo.dataUrl === 'string' && spInfo.dataUrl.startsWith('data:image/'), `Item "${ik}" must have a real Minecraft pixel-art or 3D isometric picture (got ${JSON.stringify(spInfo)})`);
+            if (spInfo.gridSize > 0) {
+                assert.equal(spInfo.square, true, `Pixel-art item "${ik}" must have a valid square grid (gridSize=${spInfo.gridSize})`);
+                assert.equal(spInfo.unmappedCount, 0, `Pixel-art item "${ik}" must have 0 unmapped palette characters (got ${spInfo.unmappedCount})`);
+            }
         }
+        // Verify HD 24x24 upgraded Foods (especially Chicken Legs!) & Tools with rich multi-tone shading & distinct shapes!
+        const hdFoods = ['cooked_chicken', 'raw_chicken', 'steak', 'raw_meat', 'cooked_porkchop', 'raw_porkchop', 'cooked_mutton', 'raw_mutton', 'rotten_flesh', 'apple', 'golden_apple', 'rainbow_apple', 'bread', 'melon_slice', 'spider_potion', 'horror_potion'];
+        for (const fk of hdFoods) {
+            const info = Core.getItemSpriteInfo(fk);
+            assert.equal(info.gridSize, 24, `Food "${fk}" must be upgraded to HD 24x24 pixel art (got ${info.gridSize})`);
+            assert.ok(info.colorCount >= 7, `Food "${fk}" must have rich multi-tone shading (>=7 colors, got ${info.colorCount})`);
+            assert.ok(info.pixelCount >= 180, `Food "${fk}" must have high pixel detail (>=180 pixels, got ${info.pixelCount})`);
+        }
+        const cookedCh = Core.getItemSpriteInfo('cooked_chicken');
+        const rawCh = Core.getItemSpriteInfo('raw_chicken');
+        assert.ok(cookedCh.colorCount >= 12 && cookedCh.pixelCount >= 260, `Cooked Chicken Leg must have gourmet 12+ color 24x24 shading (colors=${cookedCh.colorCount}, px=${cookedCh.pixelCount})`);
+        assert.ok(rawCh.colorCount >= 12 && rawCh.pixelCount >= 260, `Raw Chicken Leg must have 12+ color 24x24 shading (colors=${rawCh.colorCount}, px=${rawCh.pixelCount})`);
+        assert.notEqual(cookedCh.dataUrl, rawCh.dataUrl, 'Cooked and Raw Chicken Legs must have distinct dedicated pictures');
+        assert.notEqual(Core.getItemSpriteInfo('cooked_mutton').dataUrl, Core.getItemSpriteInfo('cooked_porkchop').dataUrl, 'Mutton must have its own dedicated lamb-chop picture distinct from Porkchop');
+        assert.notEqual(Core.getItemSpriteInfo('rotten_flesh').dataUrl, Core.getItemSpriteInfo('steak').dataUrl, 'Rotten Flesh must have its own dedicated tattered picture distinct from Steak');
+        assert.notEqual(Core.getItemSpriteInfo('rainbow_apple').dataUrl, Core.getItemSpriteInfo('apple').dataUrl, 'Rainbow Apple must have its own prismatic rainbow picture');
+        const hdTools = ['wood_pick', 'stone_pick', 'iron_pick', 'diamond_pick', 'wood_axe', 'iron_axe', 'wood_sword', 'stone_sword', 'iron_sword', 'diamond_sword', 'rainbow_sword', 'bow', 'arrow', 'flint_steel'];
+        for (const tk of hdTools) {
+            const info = Core.getItemSpriteInfo(tk);
+            assert.equal(info.gridSize, 24, `Tool "${tk}" must be upgraded to HD 24x24 pixel art (got ${info.gridSize})`);
+            assert.ok(info.colorCount >= 7, `Tool "${tk}" must have rich multi-tone metallic/wood shading (>=7 colors, got ${info.colorCount})`);
+            assert.ok(info.pixelCount >= 130, `Tool "${tk}" must have high pixel detail (>=130 pixels, got ${info.pixelCount})`);
+        }
+        const ccSrcPic = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8');
+        assert.ok(ccSrcPic.includes('drawHungerDrumstick') && ccSrcPic.includes('c.width = 48;'), 'HUD Hunger bar must render detailed twin-knuckle chicken legs and sprites must render crisp 48x48 data URLs');
         for (const rec of Core.RECIPES) {
             for (const cell of rec.grid) {
                 if (!cell) continue;
@@ -5535,7 +5706,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v135"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v135');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v136"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v136');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
