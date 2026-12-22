@@ -857,9 +857,9 @@ try {
     assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
     assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
     assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
-    assert.equal(Core.ATLAS_TILES, 197, 'CubeCraft must have 197 unique 16x16 pixel-art tiles (incl. Oak Door, Redstone/Lever/Plate/Trapdoor, Fire & Ladder)');
-    assert.equal(Core.BLOCKS.filter(Boolean).length, 177, 'CubeCraft must have 177 Minecraft-style blocks (incl. Oak Door 166/167, Redstone 168..175, Fire 176 & Ladder 177)');
-    assert.ok(Core.WOOD_BURNABLE_BLOCKS.has(4) && Core.WOOD_BURNABLE_BLOCKS.has(6) && Core.WOOD_BURNABLE_BLOCKS.has(17) && Core.WOOD_BURNABLE_BLOCKS.has(166) && Core.WOOD_BURNABLE_BLOCKS.has(174) && Core.WOOD_BURNABLE_BLOCKS.has(177), 'WOOD_BURNABLE_BLOCKS must include wood logs, planks, Ladder & wood-made blocks');
+    assert.equal(Core.ATLAS_TILES, 198, 'CubeCraft must have 198 unique 16x16 pixel-art tiles (incl. Oak Door, Redstone/Lever/Plate/Trapdoor, Fire, Ladder & Oak Fence)');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 178, 'CubeCraft must have 178 Minecraft-style blocks (incl. Oak Door 166/167, Redstone 168..175, Fire 176, Ladder 177 & Oak Fence 178)');
+    assert.ok(Core.WOOD_BURNABLE_BLOCKS.has(4) && Core.WOOD_BURNABLE_BLOCKS.has(6) && Core.WOOD_BURNABLE_BLOCKS.has(17) && Core.WOOD_BURNABLE_BLOCKS.has(166) && Core.WOOD_BURNABLE_BLOCKS.has(174) && Core.WOOD_BURNABLE_BLOCKS.has(177) && Core.WOOD_BURNABLE_BLOCKS.has(178), 'WOOD_BURNABLE_BLOCKS must include wood logs, planks, Ladder, Oak Fence & wood-made blocks');
     assert.ok(!Core.WOOD_BURNABLE_BLOCKS.has(1) && !Core.WOOD_BURNABLE_BLOCKS.has(2) && !Core.WOOD_BURNABLE_BLOCKS.has(3) && !Core.WOOD_BURNABLE_BLOCKS.has(9) && !Core.WOOD_BURNABLE_BLOCKS.has(14) && !Core.WOOD_BURNABLE_BLOCKS.has(33), 'WOOD_BURNABLE_BLOCKS must NEVER burn non-wood blocks (grass, dirt, stone, bricks, cobble, wool)');
     assert.equal(Core.MAX_GOD_ORE_PER_WORLD, 10, 'Rainbow God Ore must be limited to strictly 10 per world');
     assert.ok(Core.CH >= 96 && Core.WATER_Y >= 60, `CubeCraft world must be extra deep to Bedrock (CH=${Core.CH}, WATER_Y=${Core.WATER_Y})`);
@@ -1149,13 +1149,40 @@ try {
     assert.equal(reg._testGetBlock(15, 51, 14), 153, 'Lit Nether Portal interior must contain Nether Portal blocks (153)');
     assert.equal(reg._testTravelDimension('nether'), true, 'Stepping into Nether Portal must enter The Nether');
     assert.equal(reg.getDebugState().dimension, 'nether', 'Dimension must switch to nether');
-    // Nether must spawn Wither Skeletons, Piglins & Blazes (NO random Endermen!) AND a Blaze Mob Spawner at (0, 28, -11)!
+    // Nether must spawn ALL authentic Minecraft Nether mobs (Ghasts, Blazes, Wither Skeletons, Piglins, Piglin Brute, Zombified Piglins, Magma Cubes, Hoglins, Striders, NO Endermen!),
+    // build a real Nether Fortress with 3 Blaze Spawners & Lava Well Keep, and have ZERO random standalone Nether Brick pillars outside the Fortress!
     const netherSt = reg.getDebugState();
+    assert.ok(netherSt.ghastCount >= 3, `The Nether must spawn Ghasts (got ${netherSt.ghastCount})`);
     assert.ok(netherSt.witherSkeletonCount >= 3, `The Nether must spawn Wither Skeletons (got ${netherSt.witherSkeletonCount})`);
     assert.ok(netherSt.piglinCount >= 3, `The Nether must spawn Piglins (got ${netherSt.piglinCount})`);
-    assert.ok(netherSt.blazeCount >= 3, `The Nether must spawn Blazes (got ${netherSt.blazeCount})`);
+    assert.ok(netherSt.piglinBruteCount >= 1, `The Nether Fortress must spawn a Piglin Brute (got ${netherSt.piglinBruteCount})`);
+    assert.ok(netherSt.zombifiedPiglinCount >= 3, `The Nether must spawn Zombified Piglins (got ${netherSt.zombifiedPiglinCount})`);
+    assert.ok(netherSt.blazeCount >= 4, `The Nether must spawn Blazes (got ${netherSt.blazeCount})`);
+    assert.ok(netherSt.magmaCubeCount >= 2, `The Nether must spawn Magma Cubes (got ${netherSt.magmaCubeCount})`);
+    assert.ok(netherSt.hoglinCount >= 2, `The Nether must spawn Hoglins (got ${netherSt.hoglinCount})`);
+    assert.ok(netherSt.striderCount >= 2, `The Nether must spawn Striders (got ${netherSt.striderCount})`);
     assert.equal(netherSt.endermanCount, 0, 'Endermen must NOT spawn randomly in The Nether (The End only!)');
-    assert.equal(reg._testGetBlock(0, 28, -11), 161, 'The Nether Fortress platform must have a Mob Spawner (161)');
+    assert.equal(reg._testGetBlock(0, 28, -11), 161, 'Nether Fortress South Bastion must have a Blaze Mob Spawner (161)');
+    assert.equal(reg._testGetBlock(14, 28, -23), 161, 'Nether Fortress East Wing must have a Blaze Mob Spawner (161)');
+    assert.equal(reg._testGetBlock(-14, 28, -23), 161, 'Nether Fortress West Wing must have a Blaze Mob Spawner (161)');
+    assert.equal(reg._testGetBlock(0, 27, -23), 25, 'Nether Fortress Central Keep must have a glowing Lava Well (25)');
+    assert.equal(reg._testGetBlock(4, 28, -23), 29, 'Nether Fortress Central Keep must have a Treasure Chest (29)');
+    // Verify ZERO random standalone Nether Brick support pillars outside the Nether Fortress!
+    for (const [px, pz] of [[14, 14], [28, 28], [-28, 14], [14, 28], [-14, 14]]) {
+        for (let py = 20; py <= 52; py++) {
+            assert.notEqual(reg._testGetBlock(px, py, pz), 118, `No random standalone Nether Brick support pillar allowed at (${px}, ${py}, ${pz})`);
+        }
+    }
+    // Verify Creative Mode in The Nether keeps ALL mobs VISIBLE inside the cavern (y < 52 — NEVER shot above the roof to WATER_Y=64!)
+    CC.setMode('creative');
+    for (let s = 0; s < 25; s++) reg._testStep(0.1);
+    const netherCreativeSt = reg.getDebugState();
+    assert.ok(netherCreativeSt.ghastCount >= 3 && netherCreativeSt.blazeCount >= 4 && netherCreativeSt.piglinCount >= 3 && netherCreativeSt.witherSkeletonCount >= 3, 'Nether mobs must remain spawned and visible in Creative mode');
+    for (const nm of netherCreativeSt.netherMobYs) {
+        assert.ok(nm.y >= 16 && nm.y <= 52, `Creative-mode Nether mob ${nm.type} must stay visible inside cavern (got y=${nm.y})`);
+    }
+    CC.setMode('survival');
+    assert.equal(reg._testKillHostileType('ghast'), true, 'Must defeat a Nether Ghast');
     assert.equal(reg._testKillHostileType('wither_skeleton'), true, 'Must defeat a Nether Wither Skeleton');
     assert.ok((reg.getDebugState().inv.b_162 || 0) >= 1, 'Defeating a Wither Skeleton must drop a Wither Skeleton Skull (b_162)');
     assert.equal(reg._testKillHostileType('piglin'), true, 'Must defeat a Nether Piglin');
@@ -2414,7 +2441,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=58') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=59') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-pvp"') && gamesHtmlSrc.includes('CubeCraftActions.togglePvpConsent()'), 'games.html must include Allow Punch PvP consent toggle button (#btn-cc-pvp)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-give"') && gamesHtmlSrc.includes('CubeCraftActions.openGive()') && gamesHtmlSrc.includes('id="cubecraft-give-dialog"') && gamesHtmlSrc.includes('id="cc-give-players"') && gamesHtmlSrc.includes('id="cc-give-items"'), 'games.html must include the 🎁 Give button (#btn-cc-give) and Give Items dialog (#cubecraft-give-dialog)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-hotbar-inv"') && gamesHtmlSrc.includes('CubeCraftActions.openInventory()'), 'games.html must include Bag Inventory button (#btn-cc-hotbar-inv) on the bottom hotbar');
@@ -2996,8 +3023,19 @@ try {
         assert.deepEqual(snapAfterLoad.hotbar, snapBeforeSave.hotbar, 'Reloaded world must keep exact Hotbar slots');
         assert.deepEqual(snapAfterLoad.bag, snapBeforeSave.bag, 'Reloaded world must keep exact Inventory Bag slots');
 
-        // Creative Mode: full 9-slot Hotbar overflows displaced block into Creative Inventory Bag + switching works!
+        // Creative Mode: starts with ALL 9 bottom hotbar squares completely EMPTY (null); once filled, 10th block overflows into Creative Inventory Bag + switching works!
+        assert.equal(Core.CREATIVE_DEFAULT_HOTBAR.length, 9, 'Creative default hotbar must have 9 slots');
+        assert.equal(Core.CREATIVE_DEFAULT_HOTBAR.every(s => s === null), true, 'Creative Mode must start with ALL 9 bottom hotbar squares completely empty (nothing pre-filled)');
+        const freshCreativeW = reg._testCreateWorld('Fresh Empty Creative', 'creative', 'normal');
+        assert.ok(freshCreativeW && freshCreativeW.id, 'Must create fresh Creative world');
+        assert.equal(CC.getInventoryState().hotbar.every(s => s === null), true, 'Fresh Creative world must start with ALL 9 bottom hotbar squares empty');
         CC.setMode('creative');
+        // Fill all 9 Creative hotbar squares first, then test overflow on slot 0!
+        const nineBlocks = ['b_1', 'b_6', 'b_16', 'wool', 'b_22', 'b_14', 'b_30', 'b_11', 'b_178'];
+        for (let i = 0; i < 9; i++) {
+            CC.selectSlot(i);
+            assert.equal(CC.equipCreativeBlock(nineBlocks[i]), true, `Equipping ${nineBlocks[i]} in empty Creative slot ${i + 1} must succeed`);
+        }
         CC.selectSlot(0);
         const oldCreativeSlot0 = CC.getInventoryState().hotbar[0];
         assert.equal(CC.equipCreativeBlock('b_29'), true, 'Creative equip Oak Chest must succeed');
@@ -3015,6 +3053,7 @@ try {
         assert.equal(cSt.bag[doorBagIdx], oldSlot1, 'Old Creative Hotbar slot 2 block must switch into Creative Inventory');
         assert.equal(CC.clearCreativeSlot('hotbar', 1), true, 'Creative Clear Slot must empty Hotbar slot 2');
         assert.equal(CC.getInventoryState().hotbar[1], null, 'Cleared Creative Hotbar slot 2 must be null');
+        reg._testDeleteWorld(freshCreativeW.id);
     }
 
     // 🧰 SURVIVAL CRAFTING TABLE ONLY: In Survival, the ONLY way to craft is by using a placed 🧰 Crafting Table block!
@@ -3201,6 +3240,10 @@ try {
         sandbox.document.querySelectorAll = (sel) => (sel === '.cc-hotbar-slot' ? mockSlotBtns : (prevQSA ? prevQSA(sel) : []));
         CC.setMode('creative');
         CC.selectSlot(0);
+        CC.equipCreativeBlock('b_1');
+        CC.selectSlot(8);
+        CC.equipCreativeBlock('diamond_pick');
+        CC.selectSlot(0);
         sandbox.document.querySelectorAll = prevQSA;
         assert.ok(mockSlotBtns[0].innerHTML.includes('class="cc-item-pic cc-hb-pic"') && mockSlotBtns[0].innerHTML.includes('src="data:image/'), `Bottom hotbar square 1 must display a real block/tool picture <img> (got ${mockSlotBtns[0].innerHTML})`);
         assert.ok(mockSlotBtns[8].innerHTML.includes('class="cc-item-pic cc-hb-pic"') && mockSlotBtns[8].innerHTML.includes('Diamond Pickaxe'), `Bottom hotbar square 9 (Diamond Pickaxe) must display its crisp pixel-art tool picture (got ${mockSlotBtns[8].innerHTML})`);
@@ -3243,6 +3286,107 @@ try {
         reg._testMove(55.5, 116.0, 23.5, 0, 0);
         for (let s = 0; s < 50; s++) reg._testStep(0.05);
         assert.equal(reg.getDebugState().hearts, 10, `Catching a Ladder from a high drop must deal ZERO fall damage (got hearts=${reg.getDebugState().hearts})`);
+
+        // 🪵 AUTHENTIC MINECRAFT OAK FENCE (178): pixel-art icon, crafting recipe (4 Planks + 2 Sticks -> 3 Fences), 1.5-block animal pen barrier & auto-connecting 3D horizontal cross-rails!
+        assert.ok(Core.ITEMS.b_178 && Core.ITEMS.b_178.blockId === 178 && Core.ITEMS.b_178.name === 'Oak Fence', 'CubeCraft must include Oak Fence item (b_178 / blockId 178)');
+        assert.equal(Core.getItemSpriteInfo('b_178').hasArt, true, 'Oak Fence (b_178) must have a crisp pixel-art sprite');
+        assert.ok(Core.RECIPES.some(r => r.id === 'fence' && r.out === 'b_178' && r.qty === 3 && r.cost.b_6 === 4 && r.cost.stick === 2), 'CubeCraft RECIPES must include Oak Fence recipe (4 Oak Planks + 2 Sticks -> 3 Oak Fences)');
+        reg._testResetSurvivalInventory();
+        reg._testGiveItem('b_6', 4);
+        reg._testGiveItem('stick', 2);
+        reg._testSetBlock(52, 101, 23, 17);
+        reg._testMove(53.5, 101.001, 23.5, 0, 0);
+        assert.equal(CC.openCraftingTableAt(52, 101, 23), true, 'Must open nearby Crafting Table to craft Oak Fences');
+        assert.equal(CC.craftRecipe('fence'), true, 'Crafting Oak Fences (4 Planks + 2 Sticks -> 3 Fences) must succeed');
+        assert.equal(CC.getInventoryState().inv.b_178, 3, 'Crafting fence recipe must yield 3 Oak Fences');
+        CC.closeCraft();
+        // Verify 1.5-block fence barrier collision (blocks jumping over single fence while allowing space above +0.52)
+        for (let y = 101; y <= 104; y++) {
+            reg._testSetBlock(60, y, 24, 0);
+            reg._testSetBlock(61, y, 24, 0);
+        }
+        reg._testSetBlock(60, 101, 24, 178);
+        assert.equal(reg._testIsSolid(60.5, 101.5, 24.5), true, 'Oak Fence post itself must be solid');
+        assert.equal(reg._testIsSolid(60.5, 102.25, 24.5), true, 'Oak Fence must enforce a 1.5-block tall barrier so mobs/players cannot jump straight over');
+        assert.equal(reg._testIsSolid(60.5, 102.6, 24.5), false, 'Space above the 1.5-block Oak Fence barrier must stay open');
+        // Verify auto-connecting 3D horizontal cross-rails in buildChunkMesh
+        const wFence = Core.createInfiniteWorld(9090, 'overworld');
+        wFence.ensureAround(6, 6, null, 2);
+        const chFence = wFence.getChunk(0, 0);
+        for (let fx = 4; fx <= 8; fx++) for (let fy = 120; fy <= 122; fy++) for (let fz = 4; fz <= 8; fz++) wFence.set(fx, fy, fz, 0);
+        const baseFenceFloats = Core.buildChunkMesh(wFence, chFence).length;
+        wFence.set(6, 121, 6, 178);
+        const loneFenceDelta = Core.buildChunkMesh(wFence, chFence).length - baseFenceFloats;
+        wFence.set(7, 121, 6, 178);
+        const pairFenceDelta = Core.buildChunkMesh(wFence, chFence).length - baseFenceFloats;
+        assert.ok(loneFenceDelta >= 216, `Lone Oak Fence post must emit 3D post mesh (got delta=${loneFenceDelta})`);
+        assert.ok(pairFenceDelta > loneFenceDelta * 2, `Adjacent Oak Fences must emit extra auto-connecting 3D horizontal cross-rails (lone=${loneFenceDelta}, pair=${pairFenceDelta})`);
+
+        // 🔥 EXACT MINECRAFT 3D TORCHES (id 30): non-solid walk-through, 2/16 x 2/16 x 10/16 slender upright floor stick & 22° angled wall torch!
+        assert.equal(Core.BLOCKS[30].nonSolid, true, 'Minecraft Torch (30) must be nonSolid (walk-through)');
+        assert.equal(Core.BLOCKS[30].torch, true, 'Minecraft Torch (30) must be flagged torch:true');
+        reg._testPlaceTorch(62, 101, 24, { dx: 0, dy: -1, dz: 0 });
+        assert.equal(reg._testIsSolid(62.5, 101.3, 24.5), false, 'Player must walk cleanly through Minecraft Torches');
+        wFence.set(6, 121, 6, 0); wFence.set(7, 121, 6, 0);
+        const baseTorchLen = Core.buildChunkMesh(wFence, chFence).length;
+        wFence.set(5, 121, 5, 30);
+        wFence.setBlockDir(5, 121, 5, { dx: 0, dy: -1, dz: 0 });
+        const floorTorchMesh = Core.buildChunkMesh(wFence, chFence);
+        const floorTorchVerts = [];
+        for (let i = baseTorchLen; i < floorTorchMesh.length; i += 6) {
+            const vx = floorTorchMesh[i], vy = floorTorchMesh[i + 1], vz = floorTorchMesh[i + 2];
+            if (vx >= 5 && vx <= 6 && vy >= 121 && vy <= 122 && vz >= 5 && vz <= 6) floorTorchVerts.push([vx - 5, vy - 121, vz - 5]);
+        }
+        assert.ok(floorTorchVerts.length >= 36, `Floor Torch must emit 3D stick geometry (got ${floorTorchVerts.length} verts)`);
+        const minTX = Math.min(...floorTorchVerts.map(v => v[0])), maxTX = Math.max(...floorTorchVerts.map(v => v[0]));
+        const maxTY = Math.max(...floorTorchVerts.map(v => v[1]));
+        assert.ok(minTX >= 0.42 && maxTX <= 0.58 && maxTY <= 0.64, `Floor Torch must be a slender 2/16x10/16 Minecraft stick, not a giant 1x1 cube (x=${minTX.toFixed(3)}..${maxTX.toFixed(3)}, maxY=${maxTY.toFixed(3)})`);
+        // Angled Wall Torch leaning off +X wall!
+        wFence.setBlockDir(5, 121, 5, { dx: 1, dy: 0, dz: 0 });
+        const wallTorchMesh = Core.buildChunkMesh(wFence, chFence);
+        let topSumX = 0, topCnt = 0, botSumX = 0, botCnt = 0;
+        for (let i = baseTorchLen; i < wallTorchMesh.length; i += 6) {
+            const vx = wallTorchMesh[i] - 5, vy = wallTorchMesh[i + 1] - 121, vz = wallTorchMesh[i + 2] - 5;
+            if (vx >= 0 && vx <= 1 && vy >= 0 && vy <= 1 && vz >= 0 && vz <= 1) {
+                if (vy > 0.7) { topSumX += vx; topCnt++; }
+                else if (vy < 0.25) { botSumX += vx; botCnt++; }
+            }
+        }
+        assert.ok(topCnt > 0 && botCnt > 0 && (botSumX / botCnt) > (topSumX / topCnt) + 0.15, `Wall Torch on +X wall must lean cleanly away from the wall (botX=${(botSumX / Math.max(1, botCnt)).toFixed(3)}, topX=${(topSumX / Math.max(1, topCnt)).toFixed(3)})`);
+
+        // 🚪🪟 SEE-THROUGH OAK DOOR WINDOWS (id 166/167, tile 186): transparent 4-pane glass windows + thin door slab while closed door remains SOLID!
+        assert.equal(Core.BLOCKS[166].transparent, true, 'Closed Oak Door (166) must be transparent:true so blocks behind its 4 glass windows render visibly');
+        assert.equal(Core.isAtlasPixelTransparent(186, 5, 5), true, 'Oak Door top-left window pane must be genuinely transparent see-through glass');
+        assert.equal(Core.isAtlasPixelTransparent(186, 11, 5), true, 'Oak Door top-right window pane must be genuinely transparent see-through glass');
+        assert.equal(Core.isAtlasPixelTransparent(186, 5, 11), true, 'Oak Door bottom-left window pane must be genuinely transparent see-through glass');
+        assert.equal(Core.isAtlasPixelTransparent(186, 11, 11), true, 'Oak Door bottom-right window pane must be genuinely transparent see-through glass');
+        assert.equal(Core.isAtlasPixelTransparent(186, 7, 7), false, 'Oak Door center wood mullion crossbar must remain solid opaque');
+        assert.equal(Core.isAtlasPixelTransparent(185, 5, 5), false, 'Oak Door bottom wood panel must remain solid opaque');
+        reg._testSetBlock(64, 101, 24, 166);
+        reg._testSetBlock(64, 102, 24, 166);
+        assert.equal(reg._testIsSolid(64.5, 101.5, 24.5), true, 'Closed Oak Door (166) must STILL be solid even though its glass windows are see-through');
+        // Verify closed Oak Door (166) renders as a thin Minecraft door panel (0.18 thick, not a full 1.0 cube)
+        wFence.set(5, 121, 5, 0);
+        wFence.set(4, 121, 5, 3); wFence.set(6, 121, 5, 3); // walls along -X/+X doorway jambs
+        wFence.set(5, 121, 5, 166);
+        const doorMesh = Core.buildChunkMesh(wFence, chFence);
+        const doorZs = [];
+        for (let i = 0; i < doorMesh.length; i += 6) {
+            const vx = doorMesh[i], vy = doorMesh[i + 1], vz = doorMesh[i + 2];
+            if (vx >= 5 && vx <= 6 && vy >= 121 && vy <= 122 && vz > 5.05 && vz < 5.95) doorZs.push(vz - 5);
+        }
+        assert.ok(doorZs.length >= 12 && (Math.max(...doorZs) - Math.min(...doorZs)) <= 0.22, `Closed Oak Door (166) must be a thin Minecraft door slab (thickness=${doorZs.length ? (Math.max(...doorZs) - Math.min(...doorZs)).toFixed(3) : 'none'})`);
+
+        // 🥚 Verify all 6 new Minecraft Nether Spawn Eggs exist with crisp pixel-art sprites!
+        for (const ek of ['egg_ghast', 'egg_zombified_piglin', 'egg_piglin_brute', 'egg_magma_cube', 'egg_hoglin', 'egg_strider']) {
+            assert.ok(Core.ITEMS[ek] && Core.ITEMS[ek].spawnMob, `CubeCraft must include ${ek}`);
+            assert.equal(Core.getItemSpriteInfo(ek).hasArt, true, `${ek} must render a crisp pixel-art Spawn Egg picture`);
+        }
+
+        // Verify upgraded CubeCraft 3D visuals (living animated mob limbs/wagging wolf tails, 40-star night sky, fire embers & N/E/S/W radar compass)
+        const ccSrcCheck = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8');
+        assert.ok(ccSrcCheck.includes('tailWag') && ccSrcCheck.includes('legSwing') && ccSrcCheck.includes('wingFlap'), 'CubeCraft 3D mobs must include animated leg swings, chicken wing flaps & wagging tamed wolf tails');
+        assert.ok(ccSrcCheck.includes("hctx.fillText('N'") && ccSrcCheck.includes("hctx.fillText('E'") && ccSrcCheck.includes("hctx.fillText('S'") && ccSrcCheck.includes("hctx.fillText('W'") && ccSrcCheck.includes('1.5-Block Animal Pen Barrier!'), 'CubeCraft HUD must render N/E/S/W radar compass & Oak Fence crosshair callout');
     }
 
     pass('CubeCraft 3D Minecraft+ (#123): Host/Join 2P-4P Online, OP 999,999-coin 10^18x Mode, Touch-Breed Mechs, 1,000,000x TNT Mech Death, In-Mech Fly, 100,000x Nuke, Skins Wardrobe, Inventory Overflow & Hotbar Switching, Translucent Water, Survival Crafting Table, Redstone/Pistons, Fire, Zombie Sunburn, Wolf AI & Multiple Infinite Worlds verified');
@@ -5383,15 +5527,15 @@ try {
     const realismPath = path.join(ROOT, 'arcade-realism-fx.js');
     assert.ok(fs.existsSync(realismPath), 'arcade-realism-fx.js must exist');
     const realismSrc = fs.readFileSync(realismPath, 'utf8');
-    for (const needle of ['contrast(1.085)', 'saturate(1.16)', 'box-shadow: 0 14px 34px', '.game-panel canvas', '#gm2-canvas', '#gm3-canvas', 'games-picker-item', 'game-tab-btn', 'CubeRealism']) {
+    for (const needle of ['contrast(1.085)', 'saturate(1.16)', 'box-shadow: 0 14px 34px', '.game-panel canvas', '#gm2-canvas', '#gm3-canvas', 'games-picker-item', 'game-tab-btn', '.gm2-shelf-card', '.gm3-shelf-card', 'prefers-reduced-motion', 'CubeRealism']) {
         assert.ok(realismSrc.includes(needle), `arcade-realism-fx.js must contain ${needle}`);
     }
     for (const page of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
-        assert.ok(fs.readFileSync(path.join(ROOT, page), 'utf8').includes('arcade-realism-fx.js?v=3'), `${page} must load arcade-realism-fx.js?v=3`);
+        assert.ok(fs.readFileSync(path.join(ROOT, page), 'utf8').includes('arcade-realism-fx.js?v=4'), `${page} must load arcade-realism-fx.js?v=4`);
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v134"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v134');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v135"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v135');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -5404,10 +5548,10 @@ try {
     };
     const rSandbox = { document: rDoc, window: {} };
     vm.runInNewContext(realismSrc, rSandbox, { filename: 'arcade-realism-fx.js' });
-    assert.equal(rSandbox.window.CubeRealism.version, 2, 'CubeRealism exposes version 2');
+    assert.equal(rSandbox.window.CubeRealism.version, 3, 'CubeRealism exposes version 3');
     assert.ok(rootClasses.includes('cube-realism-on'), 'Realism layer marks html.cube-realism-on');
     assert.ok(injectedStyles.length === 1 && injectedStyles[0].id === 'cube-realism-fx-style' && injectedStyles[0].textContent.includes('saturate(1.16)'), 'Realism layer injects the filmic tone stylesheet');
-    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, CubeCraft shader-grade anti-blink exemption, wired across GM1/GM2/GM3/Vault & sw.js v133) verified');
+    pass('Visual Realism Polish v3 (photo-tone, hover card lift, reduced-motion guard, CubeCraft anti-blink exemption, wired across GM1/GM2/GM3/Vault & sw.js v135) verified');
 } catch (err) {
     fail('Visual Realism Polish verification', err);
 }
@@ -5860,8 +6004,40 @@ try {
     assert.ok(!ghFs.includes('body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-dpad'), 'Forwards/Back/Left/Right D-Pad (.cc-dpad) must STAY VISIBLE when Controls switch is turned OFF');
     assert.ok(!ghFs.includes('body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-jump'), 'Jump button (.cc-overlay-jump) must STAY VISIBLE when Controls switch is turned OFF');
     assert.ok(!ghFs.includes('body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-dismount'), 'Emergency Get Off Spider button must never be hidden in clean full screen');
-    assert.ok(gm2Fs.includes('id="gm2-fs-controls-dock"') && gm2Fs.includes('id="btn-gm2-fs-controls"') && gm2Fs.includes('body.gm2-fullscreen:not(.gm2-fs-controls-shown) .gm2-hud') && gm2Fs.includes('game-mode2-engine.js?v=8'), 'game-mode2.html must expose the Controls switch starting ON');
-    assert.ok(gm3Fs.includes('id="gm3-fs-controls-dock"') && gm3Fs.includes('id="btn-gm3-fs-controls"') && gm3Fs.includes('body.gm3-bigscreen:not(.gm3-fs-controls-shown) .gm3-hud') && gm3Fs.includes('game-mode3-engine.js?v=5'), 'game-mode3.html must expose the Controls switch starting ON');
+    assert.ok(gm2Fs.includes('id="gm2-fs-controls-dock"') && gm2Fs.includes('id="btn-gm2-fs-controls"') && gm2Fs.includes('body.gm2-fullscreen:not(.gm2-fs-controls-shown) .gm2-hud') && gm2Fs.includes('game-mode2-engine.js?v=9'), 'game-mode2.html must expose the Controls switch starting ON');
+    assert.ok(gm3Fs.includes('id="gm3-fs-controls-dock"') && gm3Fs.includes('id="btn-gm3-fs-controls"') && gm3Fs.includes('body.gm3-bigscreen:not(.gm3-fs-controls-shown) .gm3-hud') && gm3Fs.includes('game-mode3-engine.js?v=6'), 'game-mode3.html must expose the Controls switch starting ON');
+    const gm2EngSrc = fs.readFileSync(path.join(ROOT, 'game-mode2-engine.js'), 'utf8');
+    const gm3EngSrc = fs.readFileSync(path.join(ROOT, 'game-mode3-engine.js'), 'utf8');
+    assert.ok(gm2EngSrc.includes('🏆 NEW BEST!') && gm2EngSrc.includes('⭐ STAR UNLOCKED!') && gm2EngSrc.includes('runNewBestShown'), 'game-mode2-engine.js must trigger live NEW BEST & star-unlock celebrations mid-run');
+    assert.ok(gm3EngSrc.includes('🏆 NEW BEST!') && gm3EngSrc.includes('⭐ STAR UNLOCKED!') && gm3EngSrc.includes("e.code === 'KeyP' || e.code === 'Escape'"), 'game-mode3-engine.js must trigger live NEW BEST & star-unlock celebrations and support Escape pause');
+    // Verify upgraded Quick-Jump Palette in theme.js (GM2/GM3 destinations + multi-word fuzzy token search)
+    const themeQjSrc = fs.readFileSync(path.join(ROOT, 'theme.js'), 'utf8');
+    const qjWin = {
+        addEventListener() {},
+        dispatchEvent() {},
+        location: { pathname: '/index.html', href: 'index.html' },
+        matchMedia: () => ({ matches: false, addEventListener() {} }),
+        CustomEvent: function CustomEvent(t, d) { this.type = t; this.detail = d && d.detail; }
+    };
+    qjWin.window = qjWin;
+    const qjDoc = {
+        readyState: 'complete',
+        head: { appendChild() {} },
+        body: { classList: { toggle() {}, contains: () => false }, appendChild() {} },
+        documentElement: { classList: { add() {}, toggle() {}, contains: () => false }, appendChild() {} },
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        getElementById: () => null,
+        createElement: () => ({ style: {}, setAttribute() {}, classList: { add() {}, toggle() {} }, addEventListener() {}, append() {}, appendChild() {}, replaceChildren() {} }),
+        addEventListener() {}
+    };
+    const qjSb = { window: qjWin, document: qjDoc, localStorage: { getItem: () => null, setItem() {} }, console, HTMLButtonElement: { prototype: {} }, HTMLDialogElement: { prototype: {} }, Event: function Event(t) { this.type = t; } };
+    vm.runInNewContext(themeQjSrc, qjSb, { filename: 'theme.js' });
+    assert.ok(qjWin.CubeQuickJump && Array.isArray(qjWin.CubeQuickJump.destinations), 'theme.js must expose window.CubeQuickJump');
+    assert.ok(qjWin.CubeQuickJump.destinations.some(d => d.href === 'game-mode2.html') && qjWin.CubeQuickJump.destinations.some(d => d.href === 'game-mode3.html'), 'Quick-Jump destinations must include Game Mode 2 & Secret Game Mode 3');
+    assert.ok(qjWin.CubeQuickJump.filter('secret vault').some(d => d.href === 'game-mode3.html'), 'Quick-Jump multi-word search "secret vault" must match game-mode3.html');
+    assert.ok(qjWin.CubeQuickJump.filter('deluxe orbit').some(d => d.href === 'game-mode2.html'), 'Quick-Jump multi-word search "deluxe orbit" must match game-mode2.html');
+    assert.ok(qjWin.CubeQuickJump.filter('cubecraft fence').some(d => d.href === 'games.html'), 'Quick-Jump multi-word search "cubecraft fence" must match games.html');
 
     // Behavioral VM check for Game Mode 1 fullscreen controls switch lifecycle (starts ON!)
     const fsBlock = ghFs.match(/function syncFullscreenControlsDock\(\)[\s\S]*?document\.addEventListener\('webkitfullscreenchange', handleNativeFullscreenChange\);/);

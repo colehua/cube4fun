@@ -172,8 +172,20 @@
         { icon: '🔤', title: 'Notation Guide', desc: 'Learn R, U, F, L, D, B, wide moves & slice notation', href: 'notation.html', keys: 'notation moves letters prime' },
         { icon: '📰', title: 'Cubing News & Updates', desc: 'Latest speedcubing updates & cube price tracker', href: 'news.html', keys: 'news updates cube prices' },
         { icon: '✍️', title: "Cole's Blog", desc: 'Stories, competition recaps & cubing thoughts', href: 'blog.html', keys: 'blog posts articles cole' },
-        { icon: '🚀', title: "Agent Cole's Cube Arcade", desc: '200 unique games (including Mint Detective, Untangle, Boomerang Blitz, Magnet Flip, Shadow Heist, Beat Maker DJ, Gravity Slingshot, Rail Switcher, Alchemy Lab, Make Your Game AI-style maker, CubeCraft 3D 152-block Minecraft, Log Balance 2P, Best Drawing 2P/3P/5P, Battle... Multiplayer & all 9 Squid Games!), 30 fun videos (Ep 11-30 are brand-new 5-minute comedy cartoons!), unified coin bank & mega upgrade shop', href: 'games.html', keys: 'games arcade switch 200 3d mode mintdetective mint detective balance scale counterfeit coin untangle graph nodes crossings boomerang blitz curved throw balloon carnival polarity magnet flip shadowmaze shadow heist stealth flashlight beatmaker beat maker dj music sequencer orbitsling gravity slingshot planet rail railswitch rail switcher train alchemylab alchemy lab potion cauldron log balance logbalance minecraft 2p battle multiplayer host join cubecraft coverrun cover run sniper trainescape floorislava siegecatapult ufoabduct pirateship snowboard mazeescape smashfest smash fest brawl vampire angry jetpack fruit billiards climb laser sumo baseball boxing skate ski surf tennis bmx f1 mech zombie wizard pirate ninja bomber turret dungeon gladiator alien mine connect4 battleship checkers blocks wordle stuff bestdrawing best drawing mygame make your game maker create custom mahjong sudoku nonogram burger sushi lemonade farm claw gravity tron piano rope helix draw bossrush runner hopper circle roblox obby slither redlight squid dalgona marbles glassbridge squidfinal mingle pentathlon ddakji suika parking rhythm asteroids holeio digdug pacmaze volleyball plinko jetski colorsort dragon tank tower defense soccer hockey pinball bowling knife miner clicker flappy 2048 pvz zombotany crush jump golf fish pizza archery blackjack yahtzee reversi samurai taco lander whale firewall videos shop' }
+        { icon: '🚀', title: "Agent Cole's Cube Arcade", desc: '200 unique games including CubeCraft 3D (178-block Minecraft+ with Redstone, 6-Way Pistons, Ladders, Oak Fences, Wolf AI & Pixel-Art Icons), Best Drawing, Battle... Multiplayer, all 9 Squid Games, 30 comedy cartoons, unified coin bank & mega upgrade shop', href: 'games.html', keys: 'games arcade switch 200 3d mode mintdetective mint detective balance scale counterfeit coin untangle graph nodes crossings boomerang blitz curved throw balloon carnival polarity magnet flip shadowmaze shadow heist stealth flashlight beatmaker beat maker dj music sequencer orbitsling gravity slingshot planet rail railswitch rail switcher train alchemylab alchemy lab potion cauldron log balance logbalance minecraft 2p battle multiplayer host join cubecraft redstone piston ladder fence wolf zombie survival creative coverrun cover run sniper trainescape floorislava siegecatapult ufoabduct pirateship snowboard mazeescape smashfest smash fest brawl vampire angry jetpack fruit billiards climb laser sumo baseball boxing skate ski surf tennis bmx f1 mech zombie wizard pirate ninja bomber turret dungeon gladiator alien mine connect4 battleship checkers blocks wordle stuff bestdrawing best drawing mygame make your game maker create custom mahjong sudoku nonogram burger sushi lemonade farm claw gravity tron piano rope helix draw bossrush runner hopper circle roblox obby slither redlight squid dalgona marbles glassbridge squidfinal mingle pentathlon ddakji suika parking rhythm asteroids holeio digdug pacmaze volleyball plinko jetski colorsort dragon tank tower defense soccer hockey pinball bowling knife miner clicker flappy 2048 pvz zombotany crush jump golf fish pizza archery blackjack yahtzee reversi samurai taco lander whale firewall videos shop' },
+        { icon: '🌌', title: 'Game Mode 2 — Deluxe Arcade', desc: '6 deluxe 3D-ready arcade exclusives: Orbit Dash, Prism Breaker, Neon Stack 3D, Sky Hopper, Vortex Drift & Lumina Chain', href: 'game-mode2.html', keys: 'game mode 2 gm2 deluxe orbit dash prism breaker neon stack 3d sky hopper vortex drift lumina chain stars' },
+        { icon: '🔐', title: 'Secret Game Mode 3 — Vault', desc: '6 high-voltage secret vault exclusives: Vault Laser, Cyber Pinball, Dragon Raid, Drift Apex, Crystal Drop & Shadow Arena', href: 'game-mode3.html', keys: 'game mode 3 gm3 secret vault laser cyber pinball dragon raid drift apex crystal drop shadow arena' }
     ];
+
+    function filterDestinations(query) {
+        const q = (query || '').trim().toLowerCase();
+        if (!q) return SITE_DESTINATIONS;
+        const tokens = q.split(/\s+/).filter(Boolean);
+        return SITE_DESTINATIONS.filter(item => {
+            const hay = (item.title + ' ' + item.desc + ' ' + item.keys).toLowerCase();
+            return tokens.every(tok => hay.includes(tok));
+        });
+    }
 
     function buildQuickJumpDialog() {
         let dlg = document.getElementById('c4f-quick-nav');
@@ -241,12 +253,7 @@
         let currentItems = SITE_DESTINATIONS;
 
         function renderList(query) {
-            const q = (query || '').trim().toLowerCase();
-            currentItems = q
-                ? SITE_DESTINATIONS.filter(item =>
-                    (item.title + ' ' + item.desc + ' ' + item.keys).toLowerCase().includes(q)
-                  )
-                : SITE_DESTINATIONS;
+            currentItems = filterDestinations(query);
             activeIndex = 0;
 
             if (currentItems.length === 0) {
@@ -356,6 +363,12 @@
             dlg.setAttribute('open', '');
         }
         if (input) input.focus();
+    };
+
+    window.CubeQuickJump = {
+        destinations: SITE_DESTINATIONS,
+        filter: filterDestinations,
+        open: window.openQuickJump
     };
 
     function attachQuickJumpFooterTrigger() {

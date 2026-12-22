@@ -1711,18 +1711,40 @@
             }
         }
 
+        let runBestStart = 0;
+        let runNewBestShown = false;
+        let runStarsReached = 0;
+
         const api = {
             updateHUD(scoreVal, bestVal, extraText) {
+                const numScore = Math.floor(scoreVal || 0);
                 const sEl = document.getElementById('gm3-score-val');
                 const bEl = document.getElementById('gm3-best-val');
                 const eEl = document.getElementById('gm3-extra-val');
-                if (sEl) sEl.textContent = String(Math.floor(scoreVal || 0));
-                if (bEl) bEl.textContent = String(Math.max(Math.floor(scoreVal || 0), Math.floor(bestVal || 0)));
+                if (sEl) sEl.textContent = String(numScore);
+                if (bEl) bEl.textContent = String(Math.max(numScore, Math.floor(bestVal || 0)));
                 if (eEl && extraText !== undefined) eEl.textContent = String(extraText);
-                const lit = getStarsFor(activeId, scoreVal || 0);
+                const lit = getStarsFor(activeId, numScore);
                 for (let i = 1; i <= 3; i++) {
                     const pip = document.getElementById(`gm3-star-${i}`);
                     if (pip) pip.classList.toggle('lit', i <= lit);
+                }
+                if (modeState === 'playing' && numScore > 0) {
+                    if (lit > runStarsReached) {
+                        runStarsReached = lit;
+                        const label = lit === 3 ? '⭐⭐⭐ 3 STARS!' : (lit === 2 ? '⭐⭐ 2 STARS!' : '⭐ STAR UNLOCKED!');
+                        FX.pop(W * 0.5, 88, label, '#fde047', 24);
+                        FX.burst(W * 0.5, 92, '#fde047', 18, 220);
+                        SFX.fanfare();
+                    }
+                    if (!runNewBestShown && runBestStart > 0 && numScore > runBestStart) {
+                        runNewBestShown = true;
+                        FX.pop(W * 0.5, 128, '🏆 NEW BEST!', '#38bdf8', 26);
+                        FX.burst(W * 0.5, 128, '#38bdf8', 22, 240);
+                        SFX.fanfare();
+                        const liveBadge = document.getElementById('gm3-live-badge');
+                        if (liveBadge) liveBadge.textContent = '🏆 NEW BEST!';
+                    }
                 }
             },
             gameOver(finalScore, earnedCoins) {
@@ -1775,6 +1797,9 @@
         function startCurrentGame() {
             SFX.ensure();
             modeState = 'playing';
+            runBestStart = getBest(activeId);
+            runNewBestShown = false;
+            runStarsReached = 0;
             if (overlayEl) overlayEl.hidden = true;
             if (pauseBtn) pauseBtn.textContent = '⏸ Pause';
             const badge = document.getElementById('gm3-live-badge');
@@ -1827,6 +1852,9 @@
             const ht = document.getElementById('gm3-controls-hint'); if (ht) ht.textContent = meta.hint;
 
             activeGame = FACTORIES[activeId](api);
+            runBestStart = getBest(activeId);
+            runNewBestShown = false;
+            runStarsReached = 0;
             activeGame.init();
             if (autoStart) startCurrentGame();
             else showReadyOverlay(meta);
@@ -1963,7 +1991,7 @@
             if (document.querySelector('dialog[open]')) return;
             const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-            if (e.code === 'KeyP') {
+            if (e.code === 'KeyP' || e.code === 'Escape') {
                 if (modeState === 'playing' || modeState === 'paused') { e.preventDefault(); togglePause(); return; }
             }
             if (e.code === 'KeyR' && modeState !== 'idle') { e.preventDefault(); startCurrentGame(); return; }

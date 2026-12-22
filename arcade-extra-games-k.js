@@ -36,7 +36,7 @@
         4, 26, 51, 54, 57, 60, 63, 67,           // All Wood Logs & Bamboo Block
         6, 49, 52, 55, 58, 61, 64, 66, 68,       // All Wood Planks (Oak, Birch, Spruce, Jungle, Acacia, Dark Oak, Cherry, Mangrove, Bamboo)
         17, 29, 127, 145, 149,                   // Wood-made blocks: Crafting Table, Oak Chest, Bookshelf, Note Block, Barrel
-        166, 167, 172, 173, 174, 175, 177        // Oak Door, Oak Pressure Plate, Oak Trapdoor, Ladder
+        166, 167, 172, 173, 174, 175, 177, 178   // Oak Door, Oak Pressure Plate, Oak Trapdoor, Ladder, Oak Fence
     ]);
     const MAX_HEARTS = 10;  // Authentic Minecraft 10 Hearts (20 HP with crisp half-hearts!)
     const MAX_HUNGER = 10;  // Authentic Minecraft 10 Hunger Drumsticks!
@@ -47,7 +47,7 @@
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;  // 16x16 2D power-of-two texture atlas (256x256 px, mobile WebGL safe!)
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 197; // 0..196 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
+    const ATLAS_TILES = 198; // 0..197 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
     const MAX_GOD_ORE_PER_WORLD = 10; // Super-duper rare rainbow God Ore: strictly ONLY 10 in one world!
     const BABY_GROW_SECONDS = 600; // 🍼 Babies (Mech + Animals) take 10 REAL minutes to grow up!
     const BREED_COOLDOWN_MS = 86400000; // 📅 After breeding a baby, the next baby is 1 REAL day later!
@@ -97,7 +97,7 @@
         { id: 27, item: 'b_27',    name: 'Red Bed',        icon: '🛏️', top: 31, side: 32, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 0.70, hardness: 'Easy',       color: '#dc2626', tags: 'bed sleep night spawn home heal house' },
         { id: 28, item: 'b_28',    name: 'Furnace',        icon: '🔥', top: 15, side: 33, bot: 15, minTier: 1,  toolType: 'pick', breakTime: 2.80, hardness: 'Medium',     color: '#fb923c', emissive: true, tags: 'furnace smelt cook oven steak stone house' },
         { id: 29, item: 'b_29',    name: 'Oak Chest',      icon: '📦', top: 7,  side: 34, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.45, hardness: 'Medium',     color: '#b45309', tags: 'chest storage box loot house' },
-        { id: 30, item: 'b_30',    name: 'Torch',          icon: '🔥', top: 35, side: 35, bot: 35, minTier: 0,  toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#333333', emissive: true, transparent: true, tags: 'torch light bright cave night minecraft-style placeable on walls ceilings' },
+        { id: 30, item: 'b_30',    name: 'Torch',          icon: '🔥', top: 35, side: 35, bot: 35, minTier: 0,  toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#8f5d2e', emissive: true, transparent: true, nonSolid: true, torch: true, tags: 'torch light bright cave night minecraft-style placeable on walls floor' },
         { id: 31, item: 'b_31',    name: 'Stone Bricks',   icon: '🏰', top: 36, side: 36, bot: 36, minTier: 1,  toolType: 'pick', breakTime: 3.60, hardness: 'Hard',       color: '#94a3b8', tags: 'stone bricks castle fortress house build' },
         { id: 32, item: 'b_32',    name: 'Warp Portal',    icon: '🌀', top: 37, side: 37, bot: 37, minTier: 3,  toolType: 'pick', breakTime: 3.20, hardness: 'Magic',      color: '#c084fc', emissive: true, tags: 'portal nether warp teleport magic purple' },
         // --- ALL 16 MINECRAFT WOOL BLOCKS (IDs 33..48 — REAL BLOCKS, NEVER TOOLS!) ---
@@ -240,7 +240,7 @@
         { id: 163, item: 'god_ore', name: 'God Ore',              icon: '🌈', top: 182, side: 182, bot: 182, minTier: 0, toolType: 'pick', breakTime: 2.20, hardness: 'Mythic Rare (10/World)', color: '#ec4899', emissive: true, coinBonus: 25, xp: 40, godOnly: true, tags: 'god ore rainbow rare breed titan mech baby prism mythic' },
         { id: 164, item: 'b_164',  name: 'Wheat Crop',       icon: '🌾', top: 183, side: 183, bot: 2,   minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#eab308', tags: 'wheat crop farm plant golden breed cow sheep hay' },
         { id: 165, item: 'b_27',  name: 'Red Bed Foot',     icon: '🛏️', top: 184, side: 32,  bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 0.70, hardness: 'Easy',       color: '#dc2626', tags: 'bed foot sleep night spawn home house pair' },
-        { id: 166, item: 'b_166', name: 'Oak Door',         icon: '🚪', top: 7,   side: 185, bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#8a5a2d', door: true, tags: 'door oak door open close house entrance haunted knock two blocks tall' },
+        { id: 166, item: 'b_166', name: 'Oak Door',         icon: '🚪', top: 7,   side: 185, bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#8a5a2d', door: true, transparent: true, tags: 'door oak door open close house entrance haunted knock two blocks tall glass window' },
         { id: 167, item: 'b_166', name: 'Open Oak Doorway', icon: '🚪', top: 7,   side: 185, bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#8a5a2d', door: true, transparent: true, noCatalogItem: true, tags: 'door open doorway gap house entrance haunted knock two blocks tall' },
         // --- REDSTONE MECHANICS: DUST, LEVERS, PRESSURE PLATES & TRAPDOORS (IDs 168..175) ---
         { id: 168, item: 'b_168', name: 'Redstone Dust',              icon: '🔴', top: 187, side: 187, bot: 187, minTier: 0, toolType: 'none', breakTime: 0.25, hardness: 'Instant', color: '#991b1b', transparent: true, nonSolid: true, redstone: true, tags: 'redstone dust wire circuit power machine piston trap' },
@@ -252,7 +252,8 @@
         { id: 174, item: 'b_174', name: 'Oak Trapdoor',               icon: '🪵', top: 193, side: 194, bot: 193, minTier: 0, toolType: 'axe',  breakTime: 0.90, hardness: 'Easy', color: '#966332', transparent: true, trapdoor: true, tags: 'trapdoor hatch floor door secret pit redstone oak wood' },
         { id: 175, item: 'b_174', name: 'Open Oak Trapdoor',          icon: '🪟', top: 194, side: 193, bot: 194, minTier: 0, toolType: 'axe',  breakTime: 0.90, hardness: 'Easy', color: '#966332', transparent: true, nonSolid: true, trapdoor: true, noCatalogItem: true, tags: 'trapdoor open hatch floor door pit redstone' },
         { id: 176, item: null,    name: 'Fire',                       icon: '🔥', top: 195, side: 195, bot: 195, minTier: 0, toolType: 'none', breakTime: 0.15, hardness: 'Instant', color: '#f97316', transparent: true, emissive: true, nonSolid: true, fire: true, noCatalogItem: true, tags: 'fire flame burn flint steel blaze' },
-        { id: 177, item: 'b_177', name: 'Ladder',                     icon: '🪜', top: 196, side: 196, bot: 196, minTier: 0, toolType: 'axe',  breakTime: 0.55, hardness: 'Easy', color: '#a16207', transparent: true, nonSolid: true, ladder: true, tags: 'ladder climb wall wood stairs vertical up down shaft mine house' }
+        { id: 177, item: 'b_177', name: 'Ladder',                     icon: '🪜', top: 196, side: 196, bot: 196, minTier: 0, toolType: 'axe',  breakTime: 0.55, hardness: 'Easy', color: '#a16207', transparent: true, nonSolid: true, ladder: true, tags: 'ladder climb wall wood stairs vertical up down shaft mine house' },
+        { id: 178, item: 'b_178', name: 'Oak Fence',                  icon: '🪵', top: 197, side: 197, bot: 197, minTier: 0, toolType: 'axe',  breakTime: 1.15, hardness: 'Medium', color: '#a16207', transparent: true, fence: true, tags: 'fence oak wood pen farm animal barrier post yard wall' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
@@ -366,7 +367,13 @@
         egg_creeper:         { name: 'Creeper Spawn Egg',         icon: '🥚', spawnMob: 'creeper',         color: '#16a34a', tags: 'spawn egg creeper boom monster mob' },
         egg_wither_skeleton: { name: 'Wither Skeleton Spawn Egg', icon: '🥚', spawnMob: 'wither_skeleton', color: '#3f3f46', tags: 'spawn egg wither skeleton skull nether mob' },
         egg_piglin:          { name: 'Piglin Spawn Egg',          icon: '🥚', spawnMob: 'piglin',          color: '#f59e0b', tags: 'spawn egg piglin nether gold mob' },
-        egg_blaze:           { name: 'Blaze Spawn Egg',           icon: '🥚', spawnMob: 'blaze',           color: '#f97316', tags: 'spawn egg blaze nether fire mob' },
+        egg_piglin_brute:    { name: 'Piglin Brute Spawn Egg',    icon: '🥚', spawnMob: 'piglin_brute',    color: '#78350f', tags: 'spawn egg piglin brute nether fortress axe mob' },
+        egg_zombified_piglin:{ name: 'Zombified Piglin Spawn Egg',icon: '🥚', spawnMob: 'zombified_piglin',color: '#ec4899', tags: 'spawn egg zombified piglin zombie pigman nether gold mob' },
+        egg_blaze:           { name: 'Blaze Spawn Egg',           icon: '🥚', spawnMob: 'blaze',           color: '#f97316', tags: 'spawn egg blaze nether fire fortress mob' },
+        egg_ghast:           { name: 'Ghast Spawn Egg',           icon: '🥚', spawnMob: 'ghast',           color: '#f1f5f9', tags: 'spawn egg ghast nether flying fireball white mob' },
+        egg_magma_cube:      { name: 'Magma Cube Spawn Egg',      icon: '🥚', spawnMob: 'magma_cube',      color: '#ea580c', tags: 'spawn egg magma cube nether lava slime hop mob' },
+        egg_hoglin:          { name: 'Hoglin Spawn Egg',          icon: '🥚', spawnMob: 'hoglin',          color: '#b45309', tags: 'spawn egg hoglin nether boar tusk crimson mob' },
+        egg_strider:         { name: 'Strider Spawn Egg',         icon: '🥚', spawnMob: 'strider',         color: '#dc2626', tags: 'spawn egg strider nether lava walker mob' },
         egg_enderman:        { name: 'Enderman Spawn Egg',        icon: '🥚', spawnMob: 'enderman',        color: '#7e22ce', tags: 'spawn egg enderman end pearl mob' },
         egg_warden:          { name: 'Warden Spawn Egg',          icon: '🥚', spawnMob: 'warden',          color: '#0e7490', tags: 'spawn egg warden ancient city boss mob' },
         egg_wither:          { name: 'Wither Spawn Egg',          icon: '🥚', spawnMob: 'wither',          color: '#581c87', tags: 'spawn egg wither boss nether star mob' },
@@ -403,6 +410,7 @@
         { id: 'bed',         out: 'b_27',          qty: 1, cost: { wool: 2, b_6: 3 },       grid: ['','','','⬜','⬜','⬜','🧱','🧱','🧱'], tip: 'Tap at Night to SLEEP to Sunrise & set Home!' },
         { id: 'oak_door',    out: 'b_166',         qty: 1, cost: { b_6: 3 },                grid: ['🧱','🧱','','🧱','🧱','','🧱','🧱',''], tip: 'Places a full 2-block-tall 🚪 Minecraft Oak Door! Tap either half to OPEN or CLOSE it. In Haunted Mode... someone may KNOCK!' },
         { id: 'ladder',      out: 'b_177',         qty: 3, cost: { stick: 7 },              grid: ['🥢','','🥢','🥢','🥢','🥢','🥢','','🥢'], tip: 'Classic Minecraft Ladder (7 Sticks -> 3 Ladders)! Place on walls & climb up/down safely (zero fall damage!)' },
+        { id: 'fence',       out: 'b_178',         qty: 3, cost: { b_6: 4, stick: 2 },      grid: ['','','','🧱','🥢','🧱','🧱','🥢','🧱'], tip: '1.5-block-tall Oak Fence! Auto-connects to walls & keeps farm animals safely penned inside!' },
         { id: 'spider_potion', out: 'spider_potion', qty: 1, cost: { bone: 1, apple: 1 },   grid: ['','🦴','','','🍎','','','🟣',''], tip: 'Drink to transform Horror Spiders into normal rideable Spiders in ANY mode (no respawn)!' },
         { id: 'horror_potion', out: 'horror_potion', qty: 1, cost: { bone: 1, gunpowder: 1 }, grid: ['','🦴','','','💥','','','🧪',''], tip: 'Drink near Spiders & Animals to turn normal Spiders into giant Horror Spiders and normal Animals into Horror Animals!' },
         { id: 'wood_pick',   out: 'wood_pick',     qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','🧱','','🥢','','','🥢',''], tip: 'Tier 1: Harvests Stone & Coal Ore!' },
@@ -469,7 +477,9 @@
         { id: 'trophy',      out: 'b_20',          qty: 1, cost: { diamond: 1, b_11: 2 },   grid: ['','💡','','','💎','','','💡',''], tip: 'Legendary glowing CubeCraft Trophy!' }
     ];
 
-    const CREATIVE_DEFAULT_HOTBAR = ['b_1', 'b_6', 'b_16', 'wool', 'b_22', 'flint_steel', 'ender_pearl', 'eye_ender', 'diamond_pick'];
+    // Creative Mode bottom hotbar starts completely EMPTY (9 empty squares — pick blocks from the Creative Catalog!).
+    const LEGACY_CREATIVE_DEFAULT_HOTBAR = ['b_1', 'b_6', 'b_16', 'wool', 'b_22', 'flint_steel', 'ender_pearl', 'eye_ender', 'diamond_pick'];
+    const CREATIVE_DEFAULT_HOTBAR = [null, null, null, null, null, null, null, null, null];
     // Cleanly group Creative Catalog: ALL 156 Blocks first (ordered by blockId 1..156, incl. all 16 Wools!), then Foods, then Tools/Weapons/Armor, then Crafting Items!
     const CREATIVE_CATALOG_KEYS = (() => {
         const keys = Object.keys(ITEMS);
@@ -750,20 +760,23 @@
                 if ((x % 4 === 2 && y % 4 === 2)) return '#e8b06a'; // stud highlights
                 return (y % 3 === 0) ? '#92400e' : '#c2782e';
             }
-            case 35: { // Minecraft-style Torch: dark charred oak base (#333333), wooden stick shaft & blazing glowing flame tip!
-                if (y >= 2 && y <= 6 && x >= 5 && x <= 10) {
-                    const df = Math.hypot(x - 7.5, y - 4.3);
-                    if (df < 1.5) return '#ffffff';
-                    if (df < 2.4) return '#fef08a';
-                    if (df < 3.2) return '#fb923c';
-                    return '#dc2626';
+            case 35: { // Authentic Minecraft 3D Torch Stick: bright glowing white-yellow-orange flame head at top (y=0..3) & crisp oak stick shaft (y=4..15)!
+                if (y <= 1) {
+                    return (x >= 4 && x <= 11) ? '#ffffff' : '#fef08a';
                 }
-                if (x >= 6 && x <= 9 && y >= 7 && y <= 15) {
-                    if (y >= 13) return (x === 6 || x === 9) ? '#262626' : '#333333'; // dark charred Minecraft torch base
-                    if (x === 6 || x === 9) return '#52341b';
-                    return (y % 2 === 0) ? '#7c4e29' : '#6b4222';
+                if (y === 2) {
+                    if (x >= 5 && x <= 10) return '#fef08a';
+                    return (x >= 2 && x <= 13) ? '#facc15' : '#fb923c';
                 }
-                return '#1e1b18';
+                if (y === 3) {
+                    if (x >= 4 && x <= 11) return '#fb923c';
+                    return '#ea580c'; // glowing ember collar where flame meets oak stick
+                }
+                if (y === 4) return (x === 0 || x === 15) ? '#3b2210' : '#4a2b13'; // charred top of wood stick
+                if (x === 0 || x === 15 || y === 15) return '#3b2210'; // crisp Minecraft wooden stick bevel
+                if (x === 1 || x === 14) return '#5c3818';
+                if (y % 3 === 0 && n < 0.5) return '#8f5d2e';
+                return ((x + y) % 2 === 0) ? '#7c4e29' : '#6b4222';
             }
             case 36: { // Stone Bricks: crisp beveled castle masonry with clean mortar joints!
                 const r = Math.floor(y / 4);
@@ -1268,10 +1281,34 @@
                         if (onRail) return (x === 2 || x === 12) ? '#b87a38' : '#784418';
                         return '#3b2009';
                     }
+                    case 197: { // 🪵 Authentic Minecraft Oak Fence wood post & rail grain!
+                        if (x === 0 || x === 15 || y === 0 || y === 15) return '#5c3415';
+                        if (y % 4 === 0) return '#784418';
+                        return ((x + y * 3) % 5 === 0) ? '#ca8a42' : '#a86f34';
+                    }
                     default: return '#ff00ff';
                 }
             }
         }
+    }
+
+    function isAtlasPixelTransparent(idx, x, y) {
+        // 🪟 Glass tile (11): leave the center fully transparent so you can see through glass (frame + shine streaks stay opaque)
+        if (idx === 11 && x >= 2 && x <= 13 && y >= 2 && y <= 13 && !(x + y === 6 || x + y === 7 || x + y === 21)) return true;
+        // 🚪 Oak Door TOP Half (186): leave the 4 upper window panes genuinely see-through (keep oak frame, cross mullions & subtle 1px glass corner glints!)
+        if (idx === 186) {
+            const inWinX = (x >= 3 && x <= 6) || (x >= 9 && x <= 12);
+            const inWinY = (y >= 3 && y <= 6) || (y >= 9 && y <= 12);
+            const isGlint = (x === 4 && y === 4) || (x === 10 && y === 4) || (x === 4 && y === 10) || (x === 10 && y === 10);
+            if (inWinX && inWinY && !isGlint) return true;
+        }
+        // 🪜 Authentic Minecraft Ladder tile (196): alpha-cutout between wooden rails & rungs so walls show right through!
+        if (idx === 196) {
+            const isRail = (x === 2 || x === 3 || x === 12 || x === 13);
+            const isRung = (y === 2 || y === 3 || y === 6 || y === 7 || y === 10 || y === 11 || y === 14 || y === 15) && x >= 1 && x <= 14;
+            if (!isRail && !isRung) return true;
+        }
+        return false;
     }
 
     function buildTextureAtlasCanvas() {
@@ -1283,16 +1320,7 @@
             const ox = (idx % ATLAS_COLS) * 16;
             const oy = Math.floor(idx / ATLAS_COLS) * 16;
             for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-                // 🪟 Glass tile (11): leave the center fully transparent so you can see through glass (frame + shine streaks stay opaque)
-                if (idx === 11 && x >= 2 && x <= 13 && y >= 2 && y <= 13 && !(x + y === 6 || x + y === 7 || x + y === 21)) continue;
-                // 🔥 Minecraft-style Torch tile (35): alpha-cutout around the torch stick & flame tip
-                if (idx === 35 && !((x >= 6 && x <= 9 && y >= 7 && y <= 15) || (x >= 5 && x <= 10 && y >= 2 && y <= 6 && Math.hypot(x - 7.5, y - 4.3) < 3.3))) continue;
-                // 🪜 Authentic Minecraft Ladder tile (196): alpha-cutout between wooden rails & rungs so walls show right through!
-                if (idx === 196) {
-                    const isRail = (x === 2 || x === 3 || x === 12 || x === 13);
-                    const isRung = (y === 2 || y === 3 || y === 6 || y === 7 || y === 10 || y === 11 || y === 14 || y === 15) && x >= 1 && x <= 14;
-                    if (!isRail && !isRung) continue;
-                }
+                if (isAtlasPixelTransparent(idx, x, y)) continue;
                 g.fillStyle = getAtlasPixelColor(idx, x, y);
                 g.fillRect(ox + x, oy + y, 1, 1);
             }
@@ -2017,6 +2045,24 @@
             '..oWwo....oWwo..',
             '..oWwo....oWwo..',
             '..ooo......ooo..'
+        ],
+        fence: [
+            '................',
+            '..oooo....oooo..',
+            '..oWbo....oWbo..',
+            '.ooWboooooobWoo.',
+            '.oWbbbbbbbbbbWo.',
+            '.oWwwwwwwwwwwWo.',
+            '..oWbo....oWbo..',
+            '..oWbo....oWbo..',
+            '.ooWboooooobWoo.',
+            '.oWbbbbbbbbbbWo.',
+            '.oWwwwwwwwwwwWo.',
+            '..oWbo....oWbo..',
+            '..oWbo....oWbo..',
+            '..oWwo....oWwo..',
+            '..oooo....oooo..',
+            '................'
         ]
     };
 
@@ -2031,7 +2077,13 @@
         egg_creeper:         { b: '#22c55e', h: '#86efac', s: '#0f172a', d: '#15803d' },
         egg_wither_skeleton: { b: '#27272a', h: '#52525b', s: '#71717a', d: '#09090b' },
         egg_piglin:          { b: '#d97706', h: '#fbbf24', s: '#fef08a', d: '#92400e' },
+        egg_piglin_brute:    { b: '#5c2b16', h: '#92400e', s: '#facc15', d: '#2e1606' },
+        egg_zombified_piglin:{ b: '#f472b6', h: '#fbcfe8', s: '#4ade80', d: '#166534' },
         egg_blaze:           { b: '#f59e0b', h: '#fef08a', s: '#ea580c', d: '#b45309' },
+        egg_ghast:           { b: '#f1f5f9', h: '#ffffff', s: '#94a3b8', d: '#cbd5e1' },
+        egg_magma_cube:      { b: '#450a0a', h: '#7f1d1d', s: '#fb923c', d: '#1c0505' },
+        egg_hoglin:          { b: '#b45309', h: '#d97706', s: '#fbcfe8', d: '#78350f' },
+        egg_strider:         { b: '#b91c1c', h: '#ef4444', s: '#475569', d: '#7f1d1d' },
         egg_enderman:        { b: '#18181b', h: '#3f3f46', s: '#c084fc', d: '#09090b' },
         egg_warden:          { b: '#0f2933', h: '#155e75', s: '#22d3ee', d: '#082f49' },
         egg_wither:          { b: '#1e1b4b', h: '#4338ca', s: '#e879f9', d: '#09090b' },
@@ -2058,6 +2110,7 @@
         if (itemKey === 'b_27' || itemKey === 'b_165') return { grid: PIXEL_GRIDS.bed, pal: { o: '#1e1b18', h: '#ffffff', l: '#e2e8f0', r: '#dc2626', d: '#991b1b', W: '#a16207' } };
         if (itemKey === 'b_176') return { grid: PIXEL_GRIDS.fire, pal: { o: '#7c2d12', r: '#dc2626', f: '#f97316', y: '#facc15', h: '#fef08a', w: '#ffffff' } };
         if (itemKey === 'b_177') return { grid: PIXEL_GRIDS.ladder, pal: Object.assign({ o: '#2e1606' }, HANDLE_PAL) };
+        if (itemKey === 'b_178') return { grid: PIXEL_GRIDS.fence, pal: Object.assign({ o: '#2e1606' }, HANDLE_PAL) };
         // Tools & Weapons
         if (itemKey === 'wood_pick') return { grid: PIXEL_GRIDS.pickaxe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.wood) };
         if (itemKey === 'stone_pick') return { grid: PIXEL_GRIDS.pickaxe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.stone) };
@@ -3057,18 +3110,22 @@
             const baseZ = cz * CS;
 
             if (dimension === 'nether') {
-                // 🔥 THE NETHER: Netherrack caverns, molten Lava sea (y<=22), Soul Sand, Magma, Glowstone & Fortress pillars!
+                // 🔥 AUTHENTIC MINECRAFT NETHER:
+                //    Nether Wastes, Soul Sand Valleys, Crimson & Warped Forests, Molten Lava Sea (y<=22),
+                //    Hanging Glowstone clusters, Nether Quartz/Gold/Ancient Debris, and GRAND NETHER FORTRESSES
+                //    with Blaze Spawner balconies & Lava Well Keeps — ZERO random standalone Nether Brick support pillars!
                 const NETHER_LAVA_Y = 22;
                 const NETHER_CEIL_Y = 62;
                 for (let lz = 0; lz < CS; lz++) {
                     for (let lx = 0; lx < CS; lx++) {
                         const wx = baseX + lx;
                         const wz = baseZ + lz;
-                        const nFloor = fbm(wx * 1.15, wz * 1.15, seed + 601);
-                        const nCeil = fbm(wx * 0.9, wz * 0.9, seed + 709);
-                        let floorH = Math.round(17 + nFloor * 17); // 17..34
-                        const ceilH = Math.round(48 + nCeil * 11); // 48..59
-                        // Flat safe landing plateau near origin (0, 28, 0) for arrival Nether Portal
+                        const nFloor = fbm(wx * 1.05, wz * 1.05, seed + 601);
+                        const nCeil = fbm(wx * 0.85, wz * 0.85, seed + 709);
+                        const nBiome = fbm(wx * 0.18, wz * 0.18, seed + 677); // 0..1 Nether biome selector
+                        let floorH = Math.round(16 + nFloor * 17); // 16..33 (wide open Lava seas + rugged Netherrack shelves)
+                        const ceilH = Math.round(50 + nCeil * 10); // 50..60 (soaring cavernous Nether sky for Ghasts!)
+                        // Flat safe landing plateau near origin (0, 27, 0) for arrival Nether Portal
                         const distOrigin = Math.hypot(wx, wz);
                         if (distOrigin < 8) floorH = 27;
                         else if (distOrigin < 12) floorH = Math.round(floorH * 0.4 + 27 * 0.6);
@@ -3079,24 +3136,148 @@
                             if (y <= floorH) {
                                 const r = hash3(wx, y, wz, seed + 613);
                                 if (y <= 14 && r < 0.025) setL(lx, y, lz, 103);      // Ancient Debris!
-                                else if (r < 0.09) setL(lx, y, lz, 102);             // Nether Quartz Ore
-                                else if (y === floorH && y <= NETHER_LAVA_Y + 2 && r < 0.35) setL(lx, y, lz, 119); // Magma shore
-                                else if (y === floorH && r > 0.78 && distOrigin > 7) setL(lx, y, lz, 117); // Soul Sand patches
+                                else if (r < 0.075) setL(lx, y, lz, 102);            // Nether Quartz Ore
+                                else if (r < 0.105 && y < floorH) setL(lx, y, lz, 23); // Nether Gold Ore!
+                                else if (y === floorH && y <= NETHER_LAVA_Y + 2 && r < 0.36) setL(lx, y, lz, 119); // Magma Block lava shores
+                                else if (y === floorH && distOrigin > 8 && nBiome < 0.28) setL(lx, y, lz, 117); // Soul Sand Valley!
+                                else if (y === floorH && distOrigin > 9 && nBiome > 0.72 && nBiome <= 0.86) setL(lx, y, lz, 121); // Crimson Forest floor
+                                else if (y === floorH && distOrigin > 9 && nBiome > 0.86) setL(lx, y, lz, 122); // Warped Forest floor
+                                else if (y === floorH && r > 0.84 && distOrigin > 7) setL(lx, y, lz, 117); // Soul Sand patches
                                 else setL(lx, y, lz, 116);                           // Netherrack
                             } else if (y >= ceilH) {
                                 const gr = hash3(wx, y, wz, seed + 641);
-                                if (y <= ceilH + 1 && gr < 0.06) setL(lx, y, lz, 11); // Hanging Glowstone!
+                                if (y <= ceilH + 2 && gr < 0.055) setL(lx, y, lz, 11); // Hanging Glowstone clusters!
                                 else setL(lx, y, lz, 116);
                             } else if (y <= NETHER_LAVA_Y) {
                                 setL(lx, y, lz, 25); // Glowing Nether Lava Sea!
                             }
                         }
-                        // Occasional Nether Brick Fortress Pillars
-                        if (distOrigin > 10 && Math.abs(wx) % 14 === 0 && Math.abs(wz) % 14 === 0) {
-                            for (let y = floorH + 1; y < ceilH; y++) setL(lx, y, lz, 118);
+                        // Crimson & Warped Giant Nether Fungi on open forest terrain (outside Fortress & Portal)
+                        if (distOrigin > 12 && floorH > NETHER_LAVA_Y + 1 && floorH + 7 < ceilH && (wx < -22 || wx > 22 || wz > -6 || wz < -40)) {
+                            const fHash = hash2(wx, wz, seed + 683);
+                            if (fHash > 0.992 && nBiome > 0.72) {
+                                const isWarped = nBiome > 0.86;
+                                const stemId = isWarped ? 122 : 121;
+                                const stemH = 4 + Math.floor(hash2(wx + 3, wz - 5, seed + 691) * 3);
+                                for (let fy = 1; fy <= stemH; fy++) setL(lx, floorH + fy, lz, stemId);
+                                setL(lx, floorH + stemH + 1, lz, 11); // Glowing Shroomlight cap crown!
+                            }
                         }
                     }
                 }
+
+                // 🏰 GRAND MINECRAFT NETHER FORTRESS BUILDER (the ONLY place Nether Bricks 118 are used in The Nether!)
+                // Main Nether Fortress sits cleanly North of spawn at center (0, 27, -23) with South Blaze Spawner bastion at (0, 28, -11),
+                // plus repeating Fortresses every 96 blocks across the infinite Nether!
+                const stampNetherFortress = (fcx, fcz, isMain) => {
+                    const deckY = 27;
+                    const putF = (wx, wy, wz, id) => {
+                        const lx = wx - baseX, lz = wz - baseZ;
+                        if (lx < 0 || lx >= CS || lz < 0 || lz >= CS || wy < 1 || wy >= CH - 1) return;
+                        setL(lx, wy, lz, id);
+                    };
+                    // Quick chunk bounding-box skip so distant fortresses cost ~0 CPU
+                    if (baseX + CS - 1 < fcx - 20 || baseX > fcx + 20 || baseZ + CS - 1 < fcz - 16 || baseZ > fcz + 16) return;
+
+                    // 1) Main North-South Elevated Nether Brick Bridge (z = fcz-13 .. fcz+14, x = fcx-2 .. fcx+2)
+                    for (let dz = -13; dz <= 14; dz++) {
+                        for (let dx = -2; dx <= 2; dx++) {
+                            const wx = fcx + dx, wz = fcz + dz;
+                            putF(wx, deckY - 1, wz, 118); // Thick Nether Brick bridge deck
+                            putF(wx, deckY, wz, 118);
+                            for (let py = deckY + 1; py <= deckY + 8; py++) putF(wx, py, wz, 0);
+                            // Classic Minecraft notched Nether Brick bridge parapets along left/right edges
+                            if (Math.abs(dx) === 2 && Math.abs(dz) > 4 && dz < 11) {
+                                putF(wx, deckY + 1, wz, 118);
+                                if ((dz & 1) === 0) putF(wx, deckY + 2, wz, 118);
+                            }
+                        }
+                    }
+                    // 2) East-West Cross Bridge Wing (x = fcx-17 .. fcx+17, z = fcz-2 .. fcz+2)
+                    for (let dx = -17; dx <= 17; dx++) {
+                        for (let dz = -2; dz <= 2; dz++) {
+                            const wx = fcx + dx, wz = fcz + dz;
+                            putF(wx, deckY - 1, wz, 118);
+                            putF(wx, deckY, wz, 118);
+                            for (let py = deckY + 1; py <= deckY + 8; py++) putF(wx, py, wz, 0);
+                            if (Math.abs(dz) === 2 && Math.abs(dx) > 6 && Math.abs(dx) < 12) {
+                                putF(wx, deckY + 1, wz, 118);
+                                if ((dx & 1) === 0) putF(wx, deckY + 2, wz, 118);
+                            }
+                        }
+                    }
+                    // 3) Central Nether Fortress Keep & Bubbling Lava Well Room (dx = -6..6, dz = -5..5, y = deckY..deckY+8)
+                    for (let dx = -6; dx <= 6; dx++) {
+                        for (let dz = -5; dz <= 5; dz++) {
+                            const wx = fcx + dx, wz = fcz + dz;
+                            putF(wx, deckY - 1, wz, 118);
+                            putF(wx, deckY, wz, 118);
+                            for (let py = deckY + 1; py <= deckY + 8; py++) putF(wx, py, wz, 0);
+                            const onWall = (Math.abs(dx) === 6 || Math.abs(dz) === 5);
+                            const isArchDoor = (Math.abs(dx) <= 1 && Math.abs(dz) === 5) || (Math.abs(dz) <= 1 && Math.abs(dx) === 6);
+                            if (onWall) {
+                                for (let py = deckY + 1; py <= deckY + 6; py++) {
+                                    if (isArchDoor && py <= deckY + 4) continue; // Tall fortress entrance arches!
+                                    // Iconic Nether Fortress window embrasures!
+                                    if (!isArchDoor && py >= deckY + 2 && py <= deckY + 4 && ((Math.abs(dx) === 6 && Math.abs(dz) === 3) || (Math.abs(dz) === 5 && Math.abs(dx) === 3))) continue;
+                                    putF(wx, py, wz, 118);
+                                }
+                                // Roofline crenellations on top of Keep
+                                putF(wx, deckY + 7, wz, ((dx + dz) & 1) === 0 ? 118 : 0);
+                            }
+                            // Vaulted Nether Brick roof
+                            putF(wx, deckY + 6, wz, 118);
+                        }
+                    }
+                    // Central Bubbling Lava Well inside the Fortress Keep + Glowstone corner braziers + Fortress Treasure Chest!
+                    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+                        const wx = fcx + dx, wz = fcz + dz;
+                        const rim = Math.abs(dx) === 2 || Math.abs(dz) === 2;
+                        if (rim) putF(wx, deckY + 1, wz, 118);
+                        else {
+                            putF(wx, deckY, wz, 25); // Glowing Lava Well!
+                            putF(wx, deckY + 1, wz, 0);
+                        }
+                    }
+                    for (const [gx, gz] of [[-4, -3], [4, -3], [-4, 3], [4, 3]]) {
+                        putF(fcx + gx, deckY + 1, fcz + gz, 118);
+                        putF(fcx + gx, deckY + 2, fcz + gz, 11); // Glowstone fortress braziers
+                    }
+                    putF(fcx + 4, deckY + 1, fcz, 29); // Nether Fortress Treasure Chest!
+
+                    // 4) Iconic Open-Air Blaze Spawner Balconies (South Entrance at (0, 28, -11) on Main Fortress + East & West Towers!)
+                    const blazeRooms = isMain
+                        ? [[fcx, deckY + 1, fcz + 12], [fcx + 14, deckY + 1, fcz], [fcx - 14, deckY + 1, fcz]]
+                        : [[fcx, deckY + 1, fcz + 12], [fcx + 14, deckY + 1, fcz]];
+                    for (const [sx, sy, sz] of blazeRooms) {
+                        for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
+                            const wx = sx + dx, wz = sz + dz;
+                            putF(wx, sy - 2, wz, 118);
+                            putF(wx, sy - 1, wz, 118);
+                            for (let py = sy; py <= sy + 6; py++) putF(wx, py, wz, 0);
+                            const edge = Math.abs(dx) === 3 || Math.abs(dz) === 3;
+                            const entryGap = (Math.abs(dx) <= 1 && Math.abs(dz) === 3) || (Math.abs(dz) <= 1 && Math.abs(dx) === 3);
+                            if (edge && !entryGap) {
+                                putF(wx, sy, wz, 118);
+                                if (((dx + dz) & 1) === 0) putF(wx, sy + 1, wz, 118); // Battlements!
+                            }
+                            if (Math.abs(dx) === 2 && Math.abs(dz) === 2) putF(wx, sy, wz, 11); // Corner Glowstone beacons
+                        }
+                        putF(sx, sy, sz, 161); // 🔥 Glowing Blaze Mob Spawner!
+                    }
+                };
+                // Stamp Main Nether Fortress directly North of arrival portal (center (0, 27, -23) -> South Blaze Spawner at (0, 28, -11)!)
+                stampNetherFortress(0, -23, true);
+                // Stamp repeating infinite Nether Fortresses across distant 96x96 cells
+                const fCellX = Math.round(baseX / 96);
+                const fCellZ = Math.round(baseZ / 96);
+                for (let gx = fCellX - 1; gx <= fCellX + 1; gx++) {
+                    for (let gz = fCellZ - 1; gz <= fCellZ + 1; gz++) {
+                        if (gx === 0 && gz === 0) continue;
+                        stampNetherFortress(gx * 96, gz * 96 - 23, false);
+                    }
+                }
+
                 // Guaranteed Return Obsidian Nether Portal at (-1..2, 28..32, 0) in Nether!
                 for (let px = -1; px <= 2; px++) {
                     for (let py = 27; py <= 32; py++) {
@@ -3107,25 +3288,13 @@
                         setL(lx, py, lz, isEdge ? 16 : 153);
                     }
                 }
-                // Clear space around arrival portal
-                for (let dz = -2; dz <= 4; dz++) for (let dx = -2; dx <= 3; dx++) {
+                // Clear space around arrival portal with a clean Netherrack landing connecting straight toward the Nether Fortress!
+                for (let dz = -7; dz <= 4; dz++) for (let dx = -3; dx <= 3; dx++) {
                     const lx = dx - baseX, lz = dz - baseZ;
                     if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) continue;
                     setL(lx, 27, lz, dz === 0 && dx >= -1 && dx <= 2 ? 16 : 116);
                     if (dz !== 0 || dx < -1 || dx > 2) {
-                        for (let py = 28; py <= 33; py++) setL(lx, py, lz, 0);
-                    }
-                }
-                // 🔥 Nether Fortress Blaze Mob Spawner Platform at (0, 28, -11) & flanking spawners!
-                const netherSpawners = [[0, 28, -11], [14, 28, 12], [-14, 28, -12]];
-                for (const [sx, sy, sz] of netherSpawners) {
-                    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
-                        const lx = (sx + dx) - baseX, lz = (sz + dz) - baseZ;
-                        if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) continue;
-                        setL(lx, sy - 1, lz, 118); // Nether Bricks platform
-                        for (let py = sy; py <= sy + 4; py++) setL(lx, py, lz, 0);
-                        if (dx === 0 && dz === 0) setL(lx, sy, lz, 161); // Glowing Blaze Mob Spawner!
-                        if (Math.abs(dx) === 2 && Math.abs(dz) === 2) setL(lx, sy, lz, 11); // Glowstone corner torches
+                        for (let py = 28; py <= 34; py++) setL(lx, py, lz, 0);
                     }
                 }
             } else if (dimension === 'end') {
@@ -3829,8 +3998,8 @@
         }
 
         function isMobFloorBlock(id) {
-            // Never allow animals or hostiles to stand on Air(0), Logs(4,26), Leaves(5), Water(8), Cactus(19), Lava(25), Portals(153,156), Open Door(167), Redstone/Lever/Plates(168..173), Open Trapdoor(175), or Fire(176)!
-            return id !== 0 && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26 && id !== 153 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176;
+            // Never allow animals or hostiles to stand on Air(0), Logs(4,26), Leaves(5), Water(8), Cactus(19), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone/Lever/Plates(168..173), Open Trapdoor(175), Fire(176), Ladder(177), or Oak Fence(178)!
+            return id !== 0 && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26 && id !== 30 && id !== 153 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && id !== 178;
         }
 
         function hasTreeDirectlyUnder(ix, floorY, iz) {
@@ -4052,7 +4221,12 @@
                         doorTopHalf = ((y - baseDoorY) % 2 === 1);
                     }
                     const openDoor = (id === 167);
-                    const openDoorWallX = openDoor && (isOpaqueAt(wx - 1, y, wz) || isOpaqueAt(wx + 1, y, wz));
+                    const closedDoor = (id === 166);
+                    const doorWallX = isDoorBlk && (isOpaqueAt(wx - 1, y, wz) || isOpaqueAt(wx + 1, y, wz));
+                    const isTorchBlk = (id === 30);
+                    const torchDir = isTorchBlk
+                        ? ((typeof world.getBlockDir === 'function' && world.getBlockDir(wx, y, wz)) || { dx: 0, dy: -1, dz: 0 })
+                        : null;
                     const isPistonBody = (id === 157 || id === 158);
                     const isPistonHead = (id === 159 || id === 160);
                     const pDir = (isPistonBody || isPistonHead)
@@ -4065,10 +4239,11 @@
                     const isOpenTrap = (id === 175);
                     const isFireBlk = (id === 176);
                     const isLadderBlk = (id === 177);
+                    const isFenceBlk = (id === 178);
                     const ladderDir = isLadderBlk
                         ? ((typeof world.getBlockDir === 'function' && world.getBlockDir(wx, y, wz)) || { dx: 0, dy: 0, dz: -1 })
                         : null;
-                    const isCustomSubBox = openDoor || isRedstoneDust || isLeverBlk || isPlateBlk || isClosedTrap || isOpenTrap || isPistonHead || isFireBlk || isLadderBlk;
+                    const isCustomSubBox = openDoor || closedDoor || isTorchBlk || isRedstoneDust || isLeverBlk || isPlateBlk || isClosedTrap || isOpenTrap || isPistonHead || isFireBlk || isLadderBlk || isFenceBlk;
                     for (let fi = 0; fi < 6; fi++) {
                         const f = FACES[fi];
                         const nxDir = f.dir[0], nyDir = f.dir[1], nzDir = f.dir[2];
@@ -4080,11 +4255,11 @@
                         else if (nlx >= 0 && nlx < CS && nlz >= 0 && nlz < CS) nid = vox[(ny * CS + nlz) * CS + nlx];
                         else nid = world.get(wx + nxDir, ny, wz + nzDir);
 
-                        if (openDoor) {
-                            // Open Oak Door leaf (167): only cull the vertical join between its own bottom & top halves!
-                            if (nyDir !== 0 && nid === 167) continue;
+                        if (openDoor || closedDoor) {
+                            // Oak Door leaf (166 closed / 167 open): only cull the vertical join between its own bottom & top halves!
+                            if (nyDir !== 0 && nid === id) continue;
                         } else if (isCustomSubBox) {
-                            // Custom thin/inset redstone, fire & trapdoor shapes stay crisp against solid neighbors (skip bottom face on floor mats & fire)
+                            // Custom thin/inset torches, redstone, fire & trapdoor shapes stay crisp against solid neighbors (skip bottom face on floor mats & fire)
                             if ((isRedstoneDust || isPlateBlk || isFireBlk) && nyDir === -1) continue;
                         } else if (nid !== 0) {
                             const ndef = BLOCKS[nid];
@@ -4166,8 +4341,26 @@
                             let yy = (isLiquid && p[1] === 1) ? y + liquidTopH : y + p[1];
                             let zz = wz + p[2];
                             if (openDoor) {
-                                xx = wx + (openDoorWallX ? (p[0] ? 0.15 : 0.01) : (p[0] ? 0.99 : 0.01));
-                                zz = wz + (openDoorWallX ? (p[2] ? 0.99 : 0.01) : (p[2] ? 0.15 : 0.01));
+                                xx = wx + (doorWallX ? (p[0] ? 0.15 : 0.01) : (p[0] ? 0.99 : 0.01));
+                                zz = wz + (doorWallX ? (p[2] ? 0.99 : 0.01) : (p[2] ? 0.15 : 0.01));
+                            } else if (closedDoor) {
+                                // 🚪 Authentic thin Minecraft Oak Door slab (0.18 thick, with see-through 4-pane upper glass windows!)
+                                xx = wx + (doorWallX ? p[0] : (p[0] ? 0.59 : 0.41));
+                                zz = wz + (doorWallX ? (p[2] ? 0.59 : 0.41) : p[2]);
+                            } else if (isTorchBlk) {
+                                // 🔥 Exact Minecraft 3D Torch Stick (2/16 x 2/16 x 10/16 upright on floors, 22-deg angled on walls!)
+                                const isWallTorch = Boolean(torchDir && (torchDir.dx !== 0 || torchDir.dz !== 0));
+                                if (isWallTorch) {
+                                    const leanX = p[1] ? (torchDir.dx * 0.18) : (torchDir.dx * 0.42);
+                                    const leanZ = p[1] ? (torchDir.dz * 0.18) : (torchDir.dz * 0.42);
+                                    xx = wx + (p[0] ? 0.5625 : 0.4375) + leanX;
+                                    yy = y + (p[1] ? 0.78 : 0.18);
+                                    zz = wz + (p[2] ? 0.5625 : 0.4375) + leanZ;
+                                } else {
+                                    xx = wx + (p[0] ? 0.5625 : 0.4375);
+                                    yy = y + (p[1] ? 0.625 : 0.0);
+                                    zz = wz + (p[2] ? 0.5625 : 0.4375);
+                                }
                             } else if (isRedstoneDust) {
                                 xx = wx + (p[0] ? 0.96 : 0.04);
                                 yy = y + (p[1] ? 0.07 : 0.01);
@@ -4211,6 +4404,11 @@
                                     zz = wz + (p[2] ? 0.13 : 0.01);
                                 }
                                 yy = y + p[1];
+                            } else if (isFenceBlk) {
+                                // 🪵 Centered vertical Oak Fence Post (connecting cross-rails emitted right below!)
+                                xx = wx + (p[0] ? 0.63 : 0.37);
+                                yy = y + p[1];
+                                zz = wz + (p[2] ? 0.63 : 0.37);
                             } else if (isPistonHead && pDir) {
                                 xx = wx + (pDir.dx === 0 ? (p[0] ? 0.94 : 0.06) : p[0]);
                                 yy = y + (pDir.dy === 0 ? (p[1] ? 0.94 : 0.06) : p[1]);
@@ -4218,6 +4416,12 @@
                             }
                             let uCoord = uv[0] === 0 ? u0 : u1;
                             let vCoord = uv[1] === 0 ? v0 : v1;
+                            if (isTorchBlk && nyDir === 1) {
+                                // Map top of Minecraft Torch stick straight to its glowing incandescent flame tip!
+                                vCoord = uv[1] === 0 ? v0 : (v0 + (v1 - v0) * 0.18);
+                            } else if (isTorchBlk && nyDir === -1) {
+                                vCoord = uv[1] === 0 ? (v0 + (v1 - v0) * 0.80) : v1;
+                            }
                             if (pistonSideOriented && pDir) {
                                 const frontProj = (pDir.dx === 1 ? p[0] : (pDir.dx === -1 ? 1 - p[0] : 0))
                                     + (pDir.dy === 1 ? p[1] : (pDir.dy === -1 ? 1 - p[1] : 0))
@@ -4243,6 +4447,43 @@
                                 buf[outLen++] = vCoord;
                                 buf[outLen++] = baseLight * aov;
                             }
+                        }
+                    }
+                    // 🪵 Auto-connecting horizontal 3D Oak Fence cross-rails toward adjacent Fences or solid blocks!
+                    if (isFenceBlk) {
+                        const fTile = def.side;
+                        const fu0 = (fTile % ATLAS_COLS) / ATLAS_COLS + 0.001;
+                        const fv0 = Math.floor(fTile / ATLAS_COLS) / ATLAS_ROWS + 0.001;
+                        const fu1 = ((fTile % ATLAS_COLS) + 1) / ATLAS_COLS - 0.001;
+                        const fv1 = (Math.floor(fTile / ATLAS_COLS) + 1) / ATLAS_ROWS - 0.001;
+                        const emitRailBox = (rx0, ry0, rz0, rx1, ry1, rz1) => {
+                            ensureChunkScratch(outLen + 216);
+                            const bufR = chunkMeshScratch;
+                            for (let rfi = 0; rfi < 6; rfi++) {
+                                const rf = FACES[rfi];
+                                const rl = rf.light;
+                                for (let qi = 0; qi < 6; qi++) {
+                                    const vi = QUAD_IDX[qi];
+                                    const vp = rf.v[vi];
+                                    const uv = QUAD_UV[vi];
+                                    bufR[outLen++] = vp[0] ? rx1 : rx0;
+                                    bufR[outLen++] = vp[1] ? ry1 : ry0;
+                                    bufR[outLen++] = vp[2] ? rz1 : rz0;
+                                    bufR[outLen++] = uv[0] ? fu1 : fu0;
+                                    bufR[outLen++] = uv[1] ? fv1 : fv0;
+                                    bufR[outLen++] = rl;
+                                }
+                            }
+                        };
+                        const connectsFence = (cx, cy, cz) => {
+                            const nb = world.get(cx, cy, cz);
+                            return nb === 178 || (nb > 0 && !(BLOCKS[nb] && BLOCKS[nb].nonSolid) && nb !== 8 && nb !== 25);
+                        };
+                        for (const [ry0, ry1] of [[y + 0.28, y + 0.44], [y + 0.68, y + 0.84]]) {
+                            if (connectsFence(wx + 1, y, wz)) emitRailBox(wx + 0.56, ry0, wz + 0.43, wx + 1.0, ry1, wz + 0.57);
+                            if (connectsFence(wx - 1, y, wz)) emitRailBox(wx, ry0, wz + 0.43, wx + 0.44, ry1, wz + 0.57);
+                            if (connectsFence(wx, y, wz + 1)) emitRailBox(wx + 0.43, ry0, wz + 0.56, wx + 0.57, ry1, wz + 1.0);
+                            if (connectsFence(wx, y, wz - 1)) emitRailBox(wx + 0.43, ry0, wz, wx + 0.57, ry1, wz + 0.44);
                         }
                     }
                 }
@@ -4335,8 +4576,8 @@
 
     // Export Core for automated unit tests!
     global.CubeCraftCore = {
-        CS, CH, WATER_Y, WATER_SURFACE_ALPHA, CLOUD_Y, STRONGHOLD, ANCIENT_CITY, OVERWORLD_BIOMES, FLAMMABLE_BLOCKS, WOOD_BURNABLE_BLOCKS, MAX_HEARTS, MAX_HUNGER, MAX_GOD_ORE_PER_WORLD, ATLAS_COLS, ATLAS_ROWS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
-        createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState, getAtlasPixelColor, getBiomeAt,
+        CS, CH, WATER_Y, WATER_SURFACE_ALPHA, CLOUD_Y, STRONGHOLD, ANCIENT_CITY, OVERWORLD_BIOMES, FLAMMABLE_BLOCKS, WOOD_BURNABLE_BLOCKS, MAX_HEARTS, MAX_HUNGER, MAX_GOD_ORE_PER_WORLD, ATLAS_COLS, ATLAS_ROWS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES, CREATIVE_DEFAULT_HOTBAR,
+        createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState, getAtlasPixelColor, isAtlasPixelTransparent, getBiomeAt,
         getItemPictureDataURL, getItemSpriteInfo, resolveRecipeGridKey
     };
 
@@ -4661,7 +4902,7 @@
         const KRAKEN_WRAP_PLAYER_DMG = 1.5;        // 1.5 ❤️ every 0.45s (~3.3 ❤️/sec!)
         const KRAKEN_WRAP_MOB_DPS = 18;            // Rapidly drains wrapped mob prey HP!
         const STRONG_MOB_TYPES = new Set(['warden', 'wither', 'dragon', 'wither_skeleton', 'blaze', 'enderman', 'creeper', 'piglin', 'godzilla', 'kraken', 'horror_boss', 'horror_spider', 'door_watcher']);
-        const CREATIVE_STEALTH_TYPES = new Set(['zombie', 'skeleton', 'creeper', 'spider', 'blaze', 'wither', 'enderman', 'piglin', 'wither_skeleton', 'ghost', 'horror_boss', 'horror_spider', 'kraken', 'godzilla', 'warden', 'chicken_jockey', 'door_watcher']);
+        const CREATIVE_STEALTH_TYPES = new Set(['zombie', 'skeleton', 'creeper', 'spider', 'blaze', 'ghast', 'magma_cube', 'hoglin', 'zombified_piglin', 'piglin_brute', 'wither', 'enderman', 'piglin', 'wither_skeleton', 'ghost', 'horror_boss', 'horror_spider', 'kraken', 'godzilla', 'warden', 'chicken_jockey', 'door_watcher']);
         let lastGodzillaLaserTnt = 0;
         let lastGodzillaLaserDmg = 0;
         let lastGodzillaLaserBlocksBlasted = 0;
@@ -5495,7 +5736,7 @@
             { id: 'leggings',   label: 'Leggings',   icon: '👖' },
             { id: 'boots',      label: 'Boots',      icon: '🥾' }
         ];
-        const SPAWNER_MOBS = ['zombie', 'skeleton', 'creeper', 'wither_skeleton', 'piglin', 'blaze', 'wolf', 'pig'];
+        const SPAWNER_MOBS = ['zombie', 'skeleton', 'creeper', 'wither_skeleton', 'piglin', 'piglin_brute', 'zombified_piglin', 'blaze', 'ghast', 'magma_cube', 'hoglin', 'strider', 'wolf', 'pig'];
 
         function recomputeArmor() {
             let pts = 0;
@@ -6080,15 +6321,78 @@
             } else if (dest === 'nether') {
                 const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
                 const hpBase = Math.max(6, diff.hp || 6);
-                // Authentic Nether population: Wither Skeletons, Piglins, Blazes & Skeletons (Endermen stay in The End!)
-                const netherPool = ['wither_skeleton', 'wither_skeleton', 'wither_skeleton', 'piglin', 'piglin', 'piglin', 'blaze', 'blaze', 'blaze', 'skeleton', 'skeleton'];
+                // 🔥 AUTHENTIC MINECRAFT NETHER ECOSYSTEM (visible in BOTH Creative & Survival!):
+                //    Ghasts soaring overhead, Blazes guarding Nether Fortress Blaze Spawners, Wither Skeletons & Piglin Brute
+                //    patrolling the Fortress, Piglins, Zombified Piglins, hopping Magma Cubes, Hoglins, Lava-walking Striders & Skeletons!
+                //    (Endermen stay strictly in The End!)
+                const ghastSpots = [[0, 41, -18], [-15, 42, -8], [16, 40, -14]];
+                for (let g = 0; g < ghastSpots.length; g++) {
+                    const [gx, gy, gz] = ghastSpots[g];
+                    mobs.push({
+                        type: 'ghast', face: 'normal', x: gx + 0.5, y: gy, z: gz + 0.5,
+                        hoverBaseY: gy, yaw: Math.atan2(player.x - gx, player.z - gz),
+                        hp: 10, maxHp: 10, timer: 2.0 + g, hurt: 0, shootCd: 2.6 + g * 0.7, firingT: 0
+                    });
+                }
+                // Blazes stationed right around the Nether Fortress Blaze Spawners!
+                const blazeSpots = [[0.5, 29.8, -11.5], [2.5, 30.2, -13.5], [14.5, 29.8, -23.5], [-14.5, 29.8, -23.5]];
+                for (let b = 0; b < blazeSpots.length; b++) {
+                    const [bx, by, bz] = blazeSpots[b];
+                    mobs.push({
+                        type: 'blaze', face: 'normal', x: bx, y: by, z: bz,
+                        hoverBaseY: by - 1.2, yaw: b * 1.5, hp: 8, maxHp: 8, timer: 1.5, hurt: 0, shootCd: 1.8 + b * 0.4
+                    });
+                }
+                // Wither Skeletons & Piglin Brute patrolling the Nether Fortress bridges & Keep!
+                const fortressGuards = [
+                    { type: 'wither_skeleton', x: 0.5, y: 28, z: -16.5, hp: 10 },
+                    { type: 'wither_skeleton', x: -4.5, y: 28, z: -23.5, hp: 10 },
+                    { type: 'wither_skeleton', x: 5.5, y: 28, z: -23.5, hp: 10 },
+                    { type: 'piglin_brute', x: 0.5, y: 28, z: -26.5, hp: 16 }
+                ];
+                for (const fg of fortressGuards) {
+                    mobs.push({ type: fg.type, face: 'normal', x: fg.x, y: fg.y, z: fg.z, yaw: 0, hp: fg.hp, maxHp: fg.hp, timer: 1.6, hurt: 0, shootCd: 1.8 });
+                }
+                // Roaming Nether Wastes, Soul Sand & Crimson Forest mobs!
+                const netherPool = [
+                    'piglin', 'piglin', 'piglin',
+                    'zombified_piglin', 'zombified_piglin', 'zombified_piglin',
+                    'magma_cube', 'magma_cube',
+                    'hoglin', 'hoglin',
+                    'skeleton', 'skeleton'
+                ];
                 for (let i = 0; i < netherPool.length; i++) {
                     const a = (i / netherPool.length) * Math.PI * 2 + 0.35;
-                    const spot = world.findSafeMobSpot(player.x, player.z, 8, 20, a);
+                    const spot = world.findSafeMobSpot(player.x, player.z, 7, 21, a);
                     const nType = netherPool[i];
-                    const nHp = nType === 'wither_skeleton' ? 10 : (nType === 'blaze' ? 8 : (nType === 'piglin' ? 7 : hpBase));
-                    mobs.push({ type: nType, x: spot.x, y: nType === 'blaze' ? spot.y + 1.8 : spot.y, z: spot.z, yaw: a, hp: nHp, timer: 0, hurt: 0, fuse: 0, shootCd: 1.8, tpCd: 0, hoverBaseY: spot.y });
+                    const nHp = nType === 'hoglin' ? 12 : (nType === 'zombified_piglin' ? 9 : (nType === 'magma_cube' ? 7 : (nType === 'piglin' ? 7 : hpBase)));
+                    mobs.push({
+                        type: nType, face: 'normal', x: spot.x, y: spot.y, z: spot.z,
+                        yaw: a, hp: nHp, maxHp: nHp, timer: 1.4 + (i % 3), hurt: 0, fuse: 0,
+                        hopY: 0, hopVy: 0, provoked: false, shootCd: 1.8, tpCd: 0, hoverBaseY: spot.y
+                    });
                 }
+                // Striders walking smoothly across the glowing Nether Lava Sea!
+                let stridersPlaced = 0;
+                for (let r = 8; r <= 24 && stridersPlaced < 2; r += 3) {
+                    for (let k = 0; k < 12 && stridersPlaced < 2; k++) {
+                        const ang = k * (Math.PI / 6) + stridersPlaced * 1.1;
+                        const sx = Math.floor(player.x + Math.cos(ang) * r) + 0.5;
+                        const sz = Math.floor(player.z + Math.sin(ang) * r) + 0.5;
+                        if (world.get(Math.floor(sx), 22, Math.floor(sz)) === 25 && world.get(Math.floor(sx), 23, Math.floor(sz)) === 0) {
+                            mobs.push({ type: 'strider', face: 'normal', x: sx, y: 22.85, z: sz, yaw: ang, hp: 6, maxHp: 6, timer: 2.0, hurt: 0 });
+                            stridersPlaced++;
+                        }
+                    }
+                }
+                if (stridersPlaced < 2) {
+                    for (let s = stridersPlaced; s < 2; s++) {
+                        const spot = world.findSafeMobSpot(player.x, player.z, 9, 18, 1.2 + s * 2.1);
+                        mobs.push({ type: 'strider', face: 'normal', x: spot.x, y: spot.y, z: spot.z, yaw: s, hp: 6, maxHp: 6, timer: 2.0, hurt: 0 });
+                    }
+                }
+                // Stock the Main Nether Fortress Treasure Chest at (4, 28, -23) with authentic Nether Fortress loot!
+                ensureChestSlots(4, 28, -23);
             } else if (dest === 'end') {
                 // Iconic End Realm: Ender Dragon + a BUNCH of Endermen (10) ONLY in The End!
                 mobs.push({ type: 'dragon', x: 0.5, y: 53, z: -10, yaw: 0, orbitAng: 0, hp: 40, maxHp: 40, timer: 0, hurt: 0, shootCd: 3.0 });
@@ -6105,7 +6409,7 @@
             if (dest === 'nether') {
                 spawnBreakParticles('#c084fc', 24);
                 addPopup('🔥 ENTERED THE NETHER!', '#f97316');
-                announceStatus('🔥 Welcome to The Nether! Watch out for Lava seas, Skeletons & Creepers! Step back in the portal to return!');
+                announceStatus('🔥 Welcome to The Nether! Explore the Nether Fortress ahead with Blaze Spawners, Ghasts, Blazes, Wither Skeletons, Piglins, Hoglins, Magma Cubes & Striders!');
             } else if (dest === 'end') {
                 spawnBreakParticles('#22c55e', 24);
                 addPopup('🌌 ENTERED THE END! ENDER DRAGON AWAITS!', '#c084fc');
@@ -6146,7 +6450,7 @@
         }
 
         function isHostileMob(m) {
-            return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wither_skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'blaze' || m.type === 'wither' || m.type === 'warden' || m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'chicken_jockey' || m.type === 'godzilla' || m.type === 'kraken' || m.type === 'door_watcher');
+            return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wither_skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'piglin_brute' || m.type === 'zombified_piglin' || m.type === 'blaze' || m.type === 'ghast' || m.type === 'magma_cube' || m.type === 'hoglin' || m.type === 'wither' || m.type === 'warden' || m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'chicken_jockey' || m.type === 'godzilla' || m.type === 'kraken' || m.type === 'door_watcher');
         }
 
         function clearKrakenWrap(grantImmunity = false) {
@@ -7270,6 +7574,14 @@
                 if (rnd() < 0.5) put('diamond', 1);
                 if (rnd() < 0.4) put('golden_apple', 1);
                 if (rnd() < 0.4) put('emerald', 2);
+            } else if (dimension === 'nether') {
+                // 🔥 Authentic Minecraft Nether Fortress Treasure Chest loot!
+                slots[0] = { id: 'blaze_rod', qty: 6 };
+                slots[1] = { id: 'gold', qty: 12 };
+                slots[2] = { id: 'diamond', qty: 3 };
+                slots[3] = { id: 'b_16', qty: 8 };
+                slots[4] = { id: 'golden_apple', qty: 2 };
+                slots[5] = { id: 'b_162', qty: 1 };
             }
             chestStore[key] = slots;
             return slots;
@@ -8644,9 +8956,9 @@
                 world.ensureAround(sx, sz, gl, 2);
                 sy = world.groundHeight(sx, sz);
             }
-            const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, spider: 8, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, blaze: 8, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
+            const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, spider: 8, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, piglin_brute: 16, zombified_piglin: 9, blaze: 8, ghast: 10, magma_cube: 7, hoglin: 12, strider: 6, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
             const mHp = hpMap[mType] || 6;
-            const spawnY = (mType === 'dragon') ? Math.max(sy + 12, player.y + 4) : ((mType === 'wither' || mType === 'blaze' || mType === 'ghost') ? sy + 2.2 : sy);
+            const spawnY = (mType === 'dragon') ? Math.max(sy + 12, player.y + 4) : (mType === 'ghast' ? Math.min(dimension === 'nether' ? 46 : CH - 6, sy + 5.5) : ((mType === 'wither' || mType === 'blaze' || mType === 'ghost') ? sy + 2.2 : sy));
             const eggMob = {
                 type: mType, face: 'normal', tamed: false, angry: false, spawnedByEgg: true,
                 x: sx, y: spawnY, z: sz,
@@ -9895,16 +10207,17 @@
         }
 
         function spawnMobFromSpawner(sx, sy, sz, mobType) {
-            if (mobs.length >= 26) return false;
+            if (mobs.length >= 36) return false;
+            if (mobType === 'blaze' && mobs.filter(m => m.type === 'blaze').length >= 9) return false;
             const offsets = [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, -1]];
             for (const [ox, oz] of offsets) {
                 const mx = sx + ox + 0.5, mz = sz + oz + 0.5;
                 const gy = world.mobStepY(mx, mz, sy) || (world.get(sx + ox, sy, sz + oz) === 0 ? sy : null);
-                if (gy !== null || mobType === 'blaze') {
-                    const my = mobType === 'blaze' ? sy + 1.8 : (gy !== null ? gy : sy + 1);
+                if (gy !== null || mobType === 'blaze' || mobType === 'ghast') {
+                    const my = mobType === 'ghast' ? Math.min(45, sy + 5.0) : (mobType === 'blaze' ? sy + 1.8 : (gy !== null ? gy : sy + 1));
                     const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
-                    const hp = mobType === 'enderman' ? 12 : (mobType === 'blaze' ? 8 : (mobType === 'piglin' ? 7 : Math.max(5, diff.hp || 6)));
-                    mobs.push({ type: mobType, face: 'normal', tamed: false, x: mx, y: my, z: mz, yaw: Math.random() * Math.PI * 2, hp, timer: 1.5, hurt: 0, fuse: 0, shootCd: 1.8, tpCd: 0, hoverBaseY: sy });
+                    const hp = mobType === 'enderman' ? 12 : (mobType === 'piglin_brute' ? 16 : (mobType === 'hoglin' ? 12 : (mobType === 'ghast' ? 10 : (mobType === 'blaze' ? 8 : (mobType === 'piglin' ? 7 : Math.max(5, diff.hp || 6))))));
+                    mobs.push({ type: mobType, face: 'normal', tamed: false, x: mx, y: my, z: mz, yaw: Math.random() * Math.PI * 2, hp, maxHp: hp, timer: 1.5, hurt: 0, fuse: 0, hopY: 0, hopVy: 0, shootCd: 1.8, tpCd: 0, hoverBaseY: mobType === 'ghast' ? my : sy });
                     playCraftSfx('hiss');
                     spawnBreakParticles('#f97316', 10);
                     return true;
@@ -10429,7 +10742,7 @@
                 selectedSlot = existing;
                 announceStatus(`🎨 Selected ${it.icon} ${it.name} in Hotbar Slot ${selectedSlot + 1}!`);
             } else {
-                const emptyHot = creativeHotbar.indexOf(null);
+                const emptyHot = (!creativeHotbar[selectedSlot] ? selectedSlot : creativeHotbar.indexOf(null));
                 if (emptyHot >= 0) {
                     const oldB = creativeBag.indexOf(itemKey);
                     if (oldB >= 0) creativeBag[oldB] = null;
@@ -11199,7 +11512,10 @@
             if (d.inv && typeof d.inv === 'object') Object.assign(inv, d.inv);
             survivalHotbar = (Array.isArray(d.hotbar) && d.hotbar.length === 9) ? d.hotbar.slice() : new Array(9).fill(null);
             survivalBag = Array.isArray(d.survivalBag) ? d.survivalBag.slice() : new Array(INV_BAG_SLOTS).fill(null);
-            creativeHotbar = (Array.isArray(d.creativeHotbar) && d.creativeHotbar.length === 9) ? d.creativeHotbar.slice() : CREATIVE_DEFAULT_HOTBAR.slice();
+            const loadedCh = (Array.isArray(d.creativeHotbar) && d.creativeHotbar.length === 9) ? d.creativeHotbar.slice() : CREATIVE_DEFAULT_HOTBAR.slice();
+            // Migrate untouched legacy pre-filled Creative hotbar to the clean empty 9-slot Creative hotbar!
+            const isLegacyDefaultCh = loadedCh.every((v, idx) => v === LEGACY_CREATIVE_DEFAULT_HOTBAR[idx]);
+            creativeHotbar = isLegacyDefaultCh ? CREATIVE_DEFAULT_HOTBAR.slice() : loadedCh;
             creativeBag = Array.isArray(d.creativeBag) ? d.creativeBag.slice() : new Array(INV_BAG_SLOTS).fill(null);
             invSelectedSlot = null;
             reconcileSurvivalInventory();
@@ -13624,8 +13940,14 @@
             skeleton: { icon: '💀', name: 'Skeleton', cry: 'CLACK!', col: '#e2e8f0', rad: 0.82, cy: 0.95 },
             wither_skeleton: { icon: '🖤', name: 'Wither Skeleton', cry: 'RATTLE!', col: '#3f3f46', rad: 0.88, cy: 1.25 },
             piglin:   { icon: '🐷', name: 'Piglin',   cry: 'SNORT!', col: '#f59e0b', rad: 0.88, cy: 0.96 },
+            piglin_brute: { icon: '🪓', name: 'Piglin Brute', cry: 'GRUNT!', col: '#78350f', rad: 0.94, cy: 1.02 },
+            zombified_piglin: { icon: '🧟', name: 'Zombified Piglin', cry: 'GROAN!', col: '#ec4899', rad: 0.88, cy: 0.96 },
             enderman: { icon: '👾', name: 'Enderman', cry: 'VWOOP!', col: '#a855f7', rad: 0.90, cy: 1.50 },
             blaze:    { icon: '🔥', name: 'Blaze',    cry: 'FWOOSH!', col: '#f97316', rad: 0.92, cy: 1.05 },
+            ghast:    { icon: '👻', name: 'Ghast',    cry: 'WAAAIL!!', col: '#f1f5f9', rad: 2.35, cy: 1.85 },
+            magma_cube: { icon: '🟧', name: 'Magma Cube', cry: 'SQUELCH!', col: '#ea580c', rad: 0.90, cy: 0.65 },
+            hoglin:   { icon: '🐗', name: 'Hoglin',   cry: 'SNORT-CHARGE!', col: '#b45309', rad: 1.15, cy: 0.85 },
+            strider:  { icon: '🟥', name: 'Strider',  cry: 'WARBLE!', col: '#dc2626', rad: 0.82, cy: 0.72 },
             wither:   { icon: '💀', name: 'The Wither', cry: 'WITHER!!', col: '#a855f7', rad: 1.65, cy: 1.45 },
             warden:   { icon: '🌌', name: 'The Warden', cry: 'SHRIEK!!', col: '#22d3ee', rad: 1.35, cy: 1.55 },
             dragon:   { icon: '🐉', name: 'Ender Dragon', cry: 'ROAAAR!', col: '#a855f7', rad: 2.4, cy: 1.4 },
@@ -13725,6 +14047,17 @@
                 addItem('gold', 2);
                 awardXP(14);
                 playCraftSfx('diamond');
+            } else if (m.type === 'piglin_brute') {
+                H_API.safeCoins(24, 'Piglin Brute Defeated!', 'cubecraft', true);
+                addItem('gold', 3);
+                awardXP(22);
+                playCraftSfx('diamond');
+            } else if (m.type === 'zombified_piglin') {
+                H_API.safeCoins(15, 'Zombified Piglin Defeated!', 'cubecraft', true);
+                addItem('rotten_flesh', 2);
+                addItem('gold', 1);
+                awardXP(14);
+                playCraftSfx('diamond');
             } else if (m.type === 'enderman') {
                 H_API.safeCoins(20, 'Enderman Defeated!', 'cubecraft', true);
                 addItem('ender_pearl', 2);
@@ -13735,6 +14068,29 @@
                 addItem('blaze_rod', 2);
                 awardXP(18);
                 playCraftSfx('diamond');
+            } else if (m.type === 'ghast') {
+                H_API.safeCoins(28, 'Nether Ghast Defeated!', 'cubecraft', true);
+                addItem('gunpowder', 2);
+                addItem('gold', 2);
+                awardXP(24);
+                playCraftSfx('levelup');
+                spawnBreakParticles('#f8fafc', 22);
+            } else if (m.type === 'magma_cube') {
+                H_API.safeCoins(16, 'Magma Cube Defeated!', 'cubecraft', true);
+                addItem('coal', 2);
+                addItem('blaze_rod', 1);
+                awardXP(14);
+                playCraftSfx('diamond');
+            } else if (m.type === 'hoglin') {
+                H_API.safeCoins(18, 'Nether Hoglin Defeated!', 'cubecraft', true);
+                addItem('raw_porkchop', 3);
+                awardXP(16);
+                playCraftSfx('diamond');
+            } else if (m.type === 'strider') {
+                H_API.safeCoins(10, 'Strider Defeated', 'cubecraft', true);
+                addItem('coal', 1);
+                awardXP(8);
+                playCraftSfx('place');
             } else if (m.type === 'dragon') {
                 H_API.safeCoins(100, 'Ender Dragon Defeated!', 'cubecraft', true);
                 addItem('ender_pearl', 6);
@@ -14426,7 +14782,7 @@
             if (id === 176) {
                 activeFires.delete(`${x},${y},${z}`);
             }
-            if (id === 177 && typeof world.deleteBlockDir === 'function') {
+            if ((id === 177 || id === 30) && typeof world.deleteBlockDir === 'function') {
                 world.deleteBlockDir(x, y, z);
             }
             woodBurnProgress.delete(`${x},${y},${z}`);
@@ -15459,6 +15815,15 @@
                 const pst = recordPlacedPiston(x, y, z, heldIt.blockId === 158);
                 addPopup(`${heldIt.blockId === 158 ? '🟢 Sticky Piston' : '🔩 Piston'} facing ${formatFacingLabel(pst.dx, pst.dy, pst.dz)}!`, '#7dd3fc');
             }
+            if (heldIt.blockId === 30 && typeof world.setBlockDir === 'function') {
+                // 🔥 Minecraft Torch: stands straight upright on floors, or leans 22° off a wall when placed on a wall face!
+                const tdx = hit.hit.x - x, tdy = hit.hit.y - y, tdz = hit.hit.z - z;
+                if (tdy === 0 && (Math.abs(tdx) + Math.abs(tdz) === 1)) {
+                    world.setBlockDir(x, y, z, { dx: tdx, dy: 0, dz: tdz });
+                } else {
+                    world.setBlockDir(x, y, z, { dx: 0, dy: -1, dz: 0 });
+                }
+            }
             if (heldIt.blockId === 177 && typeof world.setBlockDir === 'function') {
                 // 🪜 Attach Ladder flush against the wall you tapped (or inherit stacked ladder / nearest solid wall)!
                 let ldx = hit.hit.x - x, ldz = hit.hit.z - z;
@@ -15510,10 +15875,13 @@
         // 9. ROCK-SOLID MINECRAFT PHYSICS (ZERO-JITTER JUMP + SNEAK + SPRINT)
         // ---------------------------------------------------------------------
         function isSolidAt(x, y, z) {
-            const id = world.get(Math.floor(x), Math.floor(y), Math.floor(z));
-            // Walk-through / fall-through: Air(0), Water(8), Lava(25), Portals(153,156), Open Door(167), Redstone Dust(168,169), Lever(170,171), Pressure Plate(172,173), Open Trapdoor(175), Fire(176), Ladder(177)!
-            // Closed Oak Trapdoor (174) IS solid so you walk across it until it opens!
-            return id !== 0 && id !== 8 && id !== 25 && id !== 153 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177;
+            const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+            const id = world.get(ix, iy, iz);
+            // Authentic Minecraft 1.5-block-tall Oak Fence barrier: blocks jumping over a single fence post!
+            if (id === 0 && (y - iy) < 0.52 && iy > 0 && world.get(ix, iy - 1, iz) === 178) return true;
+            // Walk-through / fall-through: Air(0), Water(8), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone Dust(168,169), Lever(170,171), Pressure Plate(172,173), Open Trapdoor(175), Fire(176), Ladder(177)!
+            // Closed Oak Door (166), Closed Oak Trapdoor (174) & Oak Fence (178) ARE solid!
+            return id !== 0 && id !== 8 && id !== 25 && id !== 30 && id !== 153 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177;
         }
 
         function isPlayerOnLadder(px = player.x, py = player.y, pz = player.z) {
@@ -15715,19 +16083,38 @@
                 if (((mode === 'creative' && CREATIVE_STEALTH_TYPES.has(m.type) && m.type !== 'door_watcher') || (kingCastleId >= 0 && (m.type === 'horror_boss' || m.type === 'ghost' || m.type === 'horror_spider'))) && !(m.type === 'door_watcher' && m.doorFrozen) && m !== player.ridingSpider) {
                     if (m.type === 'kraken' && m.wrappedPrey === 'player') clearKrakenWrap();
                     if (m.type === 'horror_spider' && m.webbed === 'player') clearSpiderWeb();
-                    if (m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'wither' || m.type === 'blaze') {
+                    if (m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'wither' || m.type === 'blaze' || m.type === 'ghast') {
                         const hb2 = (typeof m.hoverBaseY === 'number') ? m.hoverBaseY : m.y;
-                        m.y = hb2 + Math.sin(elapsed * 2.6 + m.x) * 0.5;
+                        const maxCeil = dimension === 'nether' ? (m.type === 'ghast' ? 45 : 42) : (CH - 4);
+                        m.y = Math.min(maxCeil, hb2 + Math.sin(elapsed * (m.type === 'ghast' ? 1.35 : 2.6) + m.x) * (m.type === 'ghast' ? 1.15 : 0.5));
+                        if (m.type === 'ghast') {
+                            if (m.timer <= 0) { m.timer = 3.5 + Math.random() * 3.5; m.wanderAng = Math.random() * Math.PI * 2; }
+                            const ga = (typeof m.wanderAng === 'number') ? m.wanderAng : (m.yaw || 0);
+                            m.yaw = ga;
+                            const gx2 = m.x + Math.sin(ga) * 1.35 * dt, gz2 = m.z + Math.cos(ga) * 1.35 * dt;
+                            if (Math.hypot(gx2 - player.x, gz2 - player.z) < 42) { m.x = gx2; m.z = gz2; } else m.wanderAng = ga + Math.PI;
+                        }
                     } else if (m.type === 'kraken' || m.type === 'godzilla' || m.type === 'horror_spider') {
                         // Giant bosses idle where they are (their renderers still animate). No stalking in Creative.
                     } else {
-                        if (m.timer <= 0) { m.timer = 2.5 + Math.random() * 3; m.wanderAng = Math.random() * Math.PI * 2; }
+                        if (m.timer <= 0) {
+                            m.timer = (m.type === 'magma_cube' ? 1.2 : 2.5) + Math.random() * 2.6;
+                            m.wanderAng = Math.random() * Math.PI * 2;
+                            if (m.type === 'magma_cube' && (m.hopY || 0) <= 0.02) m.hopVy = 6.2;
+                        }
                         const wa2 = (typeof m.wanderAng === 'number') ? m.wanderAng : (m.yaw || 0);
                         m.yaw = wa2;
-                        m.x += Math.sin(wa2) * 0.9 * dt;
-                        m.z += Math.cos(wa2) * 0.9 * dt;
-                        const gy2 = world.isChunkLoadedAt(Math.floor(m.x), Math.floor(m.z)) ? world.groundHeight(Math.floor(m.x), Math.floor(m.z)) : world.estimateGroundY(Math.floor(m.x), Math.floor(m.z));
-                        if (Number.isFinite(gy2)) m.y += (Math.max(gy2, WATER_Y) - m.y) * Math.min(1, dt * 6);
+                        const nx2 = m.x + Math.sin(wa2) * (m.type === 'magma_cube' ? 1.35 : 0.95) * dt;
+                        const nz2 = m.z + Math.cos(wa2) * (m.type === 'magma_cube' ? 1.35 : 0.95) * dt;
+                        const stepY2 = world.mobStepY(nx2, nz2, m.y);
+                        if (stepY2 !== null) {
+                            m.x = nx2; m.z = nz2; m.y = stepY2;
+                        } else if (dimension === 'overworld') {
+                            const gy2 = world.isChunkLoadedAt(Math.floor(nx2), Math.floor(nz2)) ? world.groundHeight(Math.floor(nx2), Math.floor(nz2)) : world.estimateGroundY(Math.floor(nx2), Math.floor(nz2));
+                            if (Number.isFinite(gy2)) { m.x = nx2; m.z = nz2; m.y += (Math.max(gy2, WATER_Y) - m.y) * Math.min(1, dt * 6); }
+                        } else {
+                            m.wanderAng = wa2 + Math.PI * 0.7;
+                        }
                     }
                     continue;
                 }
@@ -15770,7 +16157,7 @@
                 if (m.type === 'blaze') {
                     // Hovering Nether Blaze: floats smoothly above ground and launches fiery 3D Fireballs!
                     const baseY = (typeof m.hoverBaseY === 'number') ? m.hoverBaseY : m.y;
-                    m.y = baseY + 1.85 + Math.sin(elapsed * 2.8 + m.x) * 0.55;
+                    m.y = Math.min(dimension === 'nether' ? 43 : CH - 4, baseY + 1.85 + Math.sin(elapsed * 2.8 + m.x) * 0.55);
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
                     if (d > 0.3 && d < 28) {
                         m.yaw = Math.atan2(dx, dz);
@@ -15789,6 +16176,51 @@
                             });
                             playCraftSfx('hiss');
                         }
+                    }
+                    continue;
+                }
+                if (m.type === 'ghast') {
+                    // 👻 Iconic Giant Floating Nether Ghast: drifts high across the Nether sky & shoots explosive Fireballs!
+                    const gBase = (typeof m.hoverBaseY === 'number') ? m.hoverBaseY : 40;
+                    m.y = Math.min(dimension === 'nether' ? 45 : CH - 6, gBase + Math.sin(elapsed * 1.45 + m.x * 0.4) * 1.35);
+                    if ((m.firingT || 0) > 0) m.firingT = Math.max(0, m.firingT - dt);
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    if (d > 0.3 && d < 46) {
+                        m.yaw = Math.atan2(dx, dz);
+                        if (d > 14) {
+                            m.x += (dx / d) * 1.8 * dt;
+                            m.z += (dz / d) * 1.8 * dt;
+                        } else if (d < 9) {
+                            m.x -= (dx / d) * 1.4 * dt;
+                            m.z -= (dz / d) * 1.4 * dt;
+                        }
+                        if (m.shootCd <= 0 && active && !paused && mode === 'survival' && !godMode && diff.dmg > 0 && d < 34) {
+                            m.shootCd = Math.max(2.6, diff.cd * 2.8);
+                            m.firingT = 0.65;
+                            const dy = (player.y + 1.0) - (m.y + 1.2);
+                            const len = Math.hypot(dx, dy, dz) || 1;
+                            arrows.push({
+                                x: m.x, y: m.y + 1.2, z: m.z,
+                                vx: (dx / len) * 16, vy: (dy / len) * 16, vz: (dz / len) * 16,
+                                owner: 'ghast', ownerMob: m, dmg: Math.max(2.0, diff.dmg * 2.2), life: 3.8
+                            });
+                            playCraftSfx('boom');
+                        }
+                    }
+                    continue;
+                }
+                if (m.type === 'strider') {
+                    // 🟥🌋 Cute Lava-Walking Nether Strider: glides smoothly over Lava seas (y=22.85) or Nether shores!
+                    if (m.timer <= 0) { m.timer = 2.2 + Math.random() * 2.8; m.yaw += (Math.random() - 0.5) * 1.9; }
+                    const sx2 = m.x + Math.sin(m.yaw) * 1.35 * dt, sz2 = m.z + Math.cos(m.yaw) * 1.35 * dt;
+                    const lavaHere = world.get(Math.floor(sx2), 22, Math.floor(sz2)) === 25 && world.get(Math.floor(sx2), 23, Math.floor(sz2)) === 0;
+                    if (lavaHere) {
+                        m.x = sx2; m.z = sz2; m.y += (22.85 - m.y) * Math.min(1, dt * 8);
+                        m.onLava = true;
+                    } else {
+                        const sy2 = world.mobStepY(sx2, sz2, m.y);
+                        if (sy2 !== null) { m.x = sx2; m.z = sz2; m.y = sy2; m.onLava = false; }
+                        else m.yaw += Math.PI * 0.72;
                     }
                     continue;
                 }
@@ -16607,6 +17039,80 @@
                             damagePlayer(Math.max(1.0, diff.dmg * 1.5), '🐷⚔️ PIGLIN GOLD SWORD!');
                         }
                     }
+                } else if (m.type === 'piglin_brute' && active && !paused) {
+                    // 🪓 Nether Fortress Piglin Brute: always aggressive in Survival (even with Gold Armor!)
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    if (mode === 'survival' && !godMode && d > 0.3 && d < 22) {
+                        m.yaw = Math.atan2(dx, dz);
+                        const nx = m.x + (dx / d) * (diff.speed * 1.2) * dt, nz = m.z + (dz / d) * (diff.speed * 1.2) * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                        if (d < 1.4 && Math.abs(player.y - m.y) < 1.9 && hurtCd <= 0 && diff.dmg > 0) {
+                            hurtCd = diff.cd;
+                            damagePlayer(Math.max(2.0, diff.dmg * 2.1), '🪓 PIGLIN BRUTE GOLDEN AXE!');
+                        }
+                    } else {
+                        if (m.timer <= 0) { m.timer = 2.0 + Math.random() * 2.5; m.yaw += (Math.random() - 0.5) * 1.9; }
+                        const nx = m.x + Math.sin(m.yaw) * 1.2 * dt, nz = m.z + Math.cos(m.yaw) * 1.2 * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; } else m.yaw += Math.PI * 0.65;
+                    }
+                } else if (m.type === 'zombified_piglin' && active && !paused) {
+                    // 🧟🐷 Zombified Piglin: NEUTRAL unless hit/provoked!
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    if (m.hurt > 0) m.provoked = true;
+                    if (m.provoked && mode === 'survival' && !godMode && d > 0.3 && d < 24) {
+                        m.yaw = Math.atan2(dx, dz);
+                        const nx = m.x + (dx / d) * (diff.speed * 1.2) * dt, nz = m.z + (dz / d) * (diff.speed * 1.2) * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                        if (d < 1.35 && Math.abs(player.y - m.y) < 1.8 && hurtCd <= 0 && diff.dmg > 0) {
+                            hurtCd = diff.cd;
+                            damagePlayer(Math.max(1.0, diff.dmg * 1.5), '🧟⚔️ ZOMBIFIED PIGLIN STRIKE!');
+                        }
+                    } else {
+                        if (m.timer <= 0) { m.timer = 2.2 + Math.random() * 2.8; m.yaw += (Math.random() - 0.5) * 1.8; }
+                        const nx = m.x + Math.sin(m.yaw) * 1.1 * dt, nz = m.z + Math.cos(m.yaw) * 1.1 * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; } else m.yaw += Math.PI * 0.65;
+                    }
+                } else if (m.type === 'magma_cube' && active && !paused) {
+                    // 🟧🔥 Bouncing Nether Magma Cube: hops rhythmically & splits open glowing magma layers!
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    if (m.timer <= 0 && (m.hopY || 0) <= 0.02) {
+                        m.timer = 1.05 + Math.random() * 0.7;
+                        m.hopVy = 6.8;
+                        if (mode === 'survival' && !godMode && d < 20) m.yaw = Math.atan2(dx, dz);
+                        else m.yaw += (Math.random() - 0.5) * 2.2;
+                    }
+                    if ((m.hopY || 0) > 0.05) {
+                        const nx = m.x + Math.sin(m.yaw) * 2.8 * dt, nz = m.z + Math.cos(m.yaw) * 2.8 * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                    }
+                    if (d < 1.35 && Math.abs(player.y - m.y) < 1.7 && hurtCd <= 0 && mode === 'survival' && !godMode && diff.dmg > 0) {
+                        hurtCd = diff.cd;
+                        damagePlayer(Math.max(1.0, diff.dmg * 1.4), '🟧🔥 MAGMA CUBE SLAM!');
+                    }
+                } else if (m.type === 'hoglin' && active && !paused) {
+                    // 🐗 Nether Hoglin: big tusked boar that charges & tosses Survival players upward!
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    if (mode === 'survival' && !godMode && d > 0.3 && d < 20) {
+                        m.yaw = Math.atan2(dx, dz);
+                        const nx = m.x + (dx / d) * (diff.speed * 1.25) * dt, nz = m.z + (dz / d) * (diff.speed * 1.25) * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                        if (d < 1.65 && Math.abs(player.y - m.y) < 1.8 && hurtCd <= 0 && diff.dmg > 0) {
+                            hurtCd = diff.cd;
+                            player.vy = Math.max(player.vy, 6.4);
+                            damagePlayer(Math.max(1.5, diff.dmg * 1.8), '🐗 HOGLIN TUSK TOSS!');
+                        }
+                    } else {
+                        if (m.timer <= 0) { m.timer = 2.0 + Math.random() * 2.6; m.yaw += (Math.random() - 0.5) * 1.8; }
+                        const nx = m.x + Math.sin(m.yaw) * 1.3 * dt, nz = m.z + Math.cos(m.yaw) * 1.3 * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; } else m.yaw += Math.PI * 0.7;
+                    }
                 } else if (m.type === 'enderman' && active && !paused) {
                     // Tall Teleporting Enderman: roams eerily, teleports if hurt/provoked or touching Water!
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
@@ -16775,14 +17281,20 @@
                         }
                     }
                     if (hitMob) continue;
-                } else if ((ar.owner === 'skeleton' || ar.owner === 'blaze' || ar.owner === 'wither' || ar.owner === 'warden' || ar.owner === 'horror_boss') && mode === 'survival') {
-                    if (Math.hypot(player.x - ar.x, (player.y + 0.95) - ar.y, player.z - ar.z) < 0.95) {
+                } else if ((ar.owner === 'skeleton' || ar.owner === 'blaze' || ar.owner === 'ghast' || ar.owner === 'wither' || ar.owner === 'warden' || ar.owner === 'horror_boss') && mode === 'survival') {
+                    if (Math.hypot(player.x - ar.x, (player.y + 0.95) - ar.y, player.z - ar.z) < (ar.owner === 'ghast' ? 1.45 : 0.95)) {
                         if (hurtCd <= 0) {
                             hurtCd = 0.8;
                             if (ar.owner === 'horror_boss') {
                                 spawnBreakParticles('#dc2626', 18);
                                 cameraShake = Math.max(cameraShake, 0.7);
                                 damagePlayer(ar.dmg, '🩸👁️ NIGHTMARE ORB!', false, false, ar.ownerMob || null);
+                            } else if (ar.owner === 'ghast') {
+                                spawnBreakParticles('#f97316', 20);
+                                spawnBreakParticles('#fef08a', 12);
+                                cameraShake = Math.max(cameraShake, 0.45);
+                                playCraftSfx('boom');
+                                damagePlayer(ar.dmg, '👻🔥 GHAST FIREBALL BLAST!', false, false, ar.ownerMob || null);
                             } else if (ar.owner === 'blaze') {
                                 spawnBreakParticles('#f97316', 14);
                                 damagePlayer(ar.dmg, '🔥 BLAZE FIREBALL!', false, false, ar.ownerMob || null);
@@ -17753,31 +18265,46 @@
                 const sunSide = Math.sin(orbitAng);
                 if (sunH > -0.25) {
                     const warm = Math.max(0, Math.min(1, (0.45 - sunH) / 0.55));
-                    const sunCol = [1.0, 0.96 - warm * 0.42, 0.58 - warm * 0.44];
-                    pushBox(dynVerts, player.x + sunSide * 44, player.y + 8 + sunH * 42, player.z - 34, 6.2, 6.2, 6.2, sunCol);
+                    const sunX = player.x + sunSide * 44, sunY = player.y + 8 + sunH * 42, sunZ = player.z - 34;
+                    // Multi-layered Radiant Minecraft Sun (outer warm halo + blazing bright white-gold core!)
+                    pushBox(dynVerts, sunX - 1.1, sunY - 1.1, sunZ - 0.3, 8.4, 8.4, 5.6, [1.0, 0.84 - warm * 0.44, 0.36 - warm * 0.30]);
+                    pushBox(dynVerts, sunX, sunY, sunZ, 6.2, 6.2, 6.2, [1.0, 0.98 - warm * 0.24, 0.80 - warm * 0.42]);
                 }
                 const moonH = -sunH;
                 if (moonH > -0.25) {
-                    pushBox(dynVerts, player.x - sunSide * 44, player.y + 8 + moonH * 42, player.z - 34, 5.4, 5.4, 5.4, [0.92, 0.96, 1.0]);
+                    const moonX = player.x - sunSide * 44, moonY = player.y + 8 + moonH * 42, moonZ = player.z - 34;
+                    // Cratered Silver Minecraft Moon with soft moonlight halo!
+                    pushBox(dynVerts, moonX - 0.7, moonY - 0.7, moonZ - 0.3, 6.8, 6.8, 4.8, [0.70, 0.78, 0.94]);
+                    pushBox(dynVerts, moonX, moonY, moonZ, 5.4, 5.4, 5.4, [0.94, 0.97, 1.0]);
+                    pushBox(dynVerts, moonX + 1.1, moonY + 2.8, moonZ + 0.15, 1.4, 1.4, 5.3, [0.76, 0.80, 0.88]);
+                    pushBox(dynVerts, moonX + 3.0, moonY + 1.0, moonZ + 0.15, 1.2, 1.1, 5.3, [0.74, 0.78, 0.86]);
                 }
-                if (skyState.nightFactor > 0.35) {
-                    const starB = Math.min(1, (skyState.nightFactor - 0.35) / 0.45);
-                    for (let s = 0; s < 14; s++) {
-                        const tw = 0.7 + 0.3 * Math.sin(elapsed * 2.4 + s * 1.9);
-                        const sc = [0.92 * starB * tw, 0.95 * starB * tw, 1.0 * starB * tw];
-                        const sx = player.x + Math.sin(s * 2.39) * 46;
-                        const sz = player.z + Math.cos(s * 1.73) * 46;
-                        const sy = player.y + 34 + (s % 4) * 5;
-                        pushBox(dynVerts, sx, sy, sz, 0.65, 0.65, 0.65, sc);
+                if (skyState.nightFactor > 0.30) {
+                    const starB = Math.min(1, (skyState.nightFactor - 0.30) / 0.45);
+                    // 40 Twinkling Multi-Size Night Stars across the sky dome!
+                    for (let s = 0; s < 40; s++) {
+                        const tw = 0.62 + 0.38 * Math.sin(elapsed * (2.1 + (s % 5) * 0.4) + s * 1.9);
+                        const tint = s % 5 === 0 ? [1.0, 0.94, 0.78] : (s % 7 === 0 ? [0.78, 0.90, 1.0] : [0.94, 0.97, 1.0]);
+                        const sc = [tint[0] * starB * tw, tint[1] * starB * tw, tint[2] * starB * tw];
+                        const angS = s * 2.3999632;
+                        const radS = 22 + (s % 7) * 5.2;
+                        const sx = player.x + Math.cos(angS) * radS;
+                        const sz = player.z + Math.sin(angS) * radS;
+                        const sy = player.y + 30 + (s % 6) * 4.5;
+                        const sSz = (s % 4 === 0) ? 0.85 : 0.55;
+                        pushBox(dynVerts, sx, sy, sz, sSz, sSz, sSz, sc);
                     }
                 }
                 // Hide clouds while riding the Mech so clouds NEVER block your cockpit sight!
                 if (!ridingMech) {
                     const cCol = skyState.cloud;
-                    for (let c = 0; c < 7; c++) {
-                        const cx = player.x - 36 + (((c * 13 + elapsed * 0.5) % 72) + 72) % 72;
-                        const cz = player.z - 36 + ((c * 11) % 72);
-                        pushBox(dynVerts, cx, CLOUD_Y + (c % 3) * 2, cz, 6.5, 1.0, 3.8, cCol);
+                    const cHi = [Math.min(1, cCol[0] * 1.08), Math.min(1, cCol[1] * 1.06), Math.min(1, cCol[2] * 1.04)];
+                    for (let c = 0; c < 10; c++) {
+                        const cx = player.x - 42 + (((c * 13 + elapsed * 0.55) % 84) + 84) % 84;
+                        const cz = player.z - 42 + ((c * 17) % 84);
+                        const cy = CLOUD_Y + (c % 3) * 2.2;
+                        pushBox(dynVerts, cx, cy, cz, 7.2, 1.0, 4.2, cCol);
+                        pushBox(dynVerts, cx + 1.2, cy + 0.9, cz + 0.6, 4.8, 0.8, 3.0, cHi);
                     }
                 }
             } else if (dimension === 'end') {
@@ -17786,6 +18313,47 @@
                     const tw = 0.65 + 0.35 * Math.sin(elapsed * 3 + s * 1.7);
                     const sc = s % 2 === 0 ? [0.76 * tw, 0.48 * tw, 0.98 * tw] : [0.42 * tw, 0.92 * tw, 0.98 * tw];
                     pushBox(dynVerts, player.x + Math.sin(s * 2.13) * 48, player.y + 18 + (s % 5) * 6, player.z + Math.cos(s * 1.61) * 48, 0.75, 0.75, 0.75, sc);
+                }
+            }
+            // 🔥 Rising glowing 3D spark embers drifting off live ground Fires (176)!
+            if (activeFires.size > 0) {
+                for (const f of activeFires.values()) {
+                    if (Math.hypot(f.x - player.x, f.z - player.z) > 28) continue;
+                    for (let e = 0; e < 2; e++) {
+                        const phase = ((elapsed * 1.35 + f.x * 0.37 + f.z * 0.53 + e * 0.5) % 1);
+                        const ex = f.x + 0.25 + ((e * 0.42 + Math.sin(elapsed * 4 + f.x + e) * 0.14) % 0.55);
+                        const ey = f.y + 0.3 + phase * 1.35;
+                        const ez = f.z + 0.25 + ((e * 0.36 + Math.cos(elapsed * 3.6 + f.z + e) * 0.14) % 0.55);
+                        const sz = 0.11 * (1 - phase * 0.55);
+                        pushBox(dynVerts, ex, ey, ez, sz, sz, sz, phase < 0.5 ? [1.0, 0.85, 0.22] : [1.0, 0.42, 0.08]);
+                    }
+                }
+            }
+            // 🔥 Authentic Minecraft Torch Flickering Flame Core + Tiny Smoke Wisp above nearby Torches (30) & Blaze Spawners (161)!
+            {
+                const tpx = Math.floor(player.x), tpy = Math.floor(player.y), tpz = Math.floor(player.z);
+                for (let tx = tpx - 10; tx <= tpx + 10; tx++) {
+                    for (let tz = tpz - 10; tz <= tpz + 10; tz++) {
+                        for (let ty = Math.max(1, tpy - 4); ty <= Math.min(CH - 2, tpy + 6); ty++) {
+                            const bid = world.get(tx, ty, tz);
+                            if (bid === 30) {
+                                const td = typeof world.getBlockDir === 'function' ? world.getBlockDir(tx, ty, tz) : null;
+                                const isWall = Boolean(td && (td.dx !== 0 || td.dz !== 0));
+                                const tipX = tx + 0.5 + (isWall ? td.dx * 0.18 : 0);
+                                const tipY = ty + (isWall ? 0.81 : 0.65);
+                                const tipZ = tz + 0.5 + (isWall ? td.dz * 0.18 : 0);
+                                const flk = 0.055 + Math.sin(elapsed * 16 + tx * 3.1 + tz * 2.7) * 0.015;
+                                pushBox(dynVerts, tipX - flk, tipY - flk * 0.5, tipZ - flk, flk * 2, flk * 2.2, flk * 2, [1.0, 0.86, 0.25]);
+                                const smP = ((elapsed * 0.85 + tx * 0.41 + tz * 0.29) % 1);
+                                pushBox(dynVerts, tipX - 0.03 + Math.sin(elapsed * 3 + tx) * 0.03, tipY + 0.10 + smP * 0.32, tipZ - 0.03, 0.06, 0.06, 0.06, smP < 0.35 ? [1.0, 0.55, 0.15] : [0.42, 0.40, 0.42]);
+                            } else if (bid === 161) {
+                                // Fiery spinning spawner flame ember inside Blaze / Mob Spawner cages!
+                                const sa = elapsed * 4.5 + tx + tz;
+                                pushBox(dynVerts, tx + 0.38, ty + 0.34 + Math.sin(sa) * 0.06, tz + 0.38, 0.24, 0.24, 0.24, [1.0, 0.65, 0.12]);
+                                pushBox(dynVerts, tx + 0.5 + Math.cos(sa) * 0.42 - 0.05, ty + 0.45 + Math.sin(sa * 1.7) * 0.25, tz + 0.5 + Math.sin(sa) * 0.42 - 0.05, 0.10, 0.10, 0.10, [1.0, 0.85, 0.22]);
+                            }
+                        }
+                    }
                 }
             }
             // Primed TNT blocks pulsing white/crimson & swelling right before KABOOM!
@@ -17797,7 +18365,10 @@
             }
             // 3D Flying Arrows, Blaze Fireballs, Wither Skulls & Warden Sonic Booms!
             for (const ar of arrows) {
-                if (ar.owner === 'blaze') {
+                if (ar.owner === 'ghast') {
+                    pushBox(dynVerts, ar.x - 0.34, ar.y - 0.34, ar.z - 0.34, 0.68, 0.68, 0.68, [0.98, 0.34, 0.06]);
+                    pushBox(dynVerts, ar.x - 0.20, ar.y - 0.20, ar.z - 0.20, 0.40, 0.40, 0.40, [1.0, 0.94, 0.44]);
+                } else if (ar.owner === 'blaze') {
                     pushBox(dynVerts, ar.x - 0.18, ar.y - 0.18, ar.z - 0.18, 0.36, 0.36, 0.36, [0.98, 0.44, 0.08]);
                     pushBox(dynVerts, ar.x - 0.10, ar.y - 0.10, ar.z - 0.10, 0.20, 0.20, 0.20, [1.0, 0.94, 0.38]);
                 } else if (ar.owner === 'wither') {
@@ -18193,6 +18764,8 @@
             }
             for (const m of mobs) {
                 const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * 0.07 + (m.hopY || 0);
+                const legSwing = Math.sin(elapsed * 8.5 + m.x * 1.9 + m.z * 1.4) * 0.12;
+                const wingFlap = Math.abs(Math.sin(elapsed * 12.5 + m.x * 1.7)) * 0.14;
                 const mScale = getMobScale(m); // 🍼 baby animals render at half size, growing over 10 real minutes!
                 const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y + bob, m.z, m.yaw, lx * mScale, ly * mScale, lz * mScale, sx * mScale, sy * mScale, sz * mScale, col);
                 const hurtTint = m.hurt > 0;
@@ -18207,10 +18780,10 @@
                     B( 0.04, 0.61,  0.82, 0.04, 0.05, 0.02, [0.35, 0.14, 0.20]);
                     B(-0.27, 0.82,  0.46, 0.07, 0.12, 0.12, pSnout);         // ears
                     B( 0.20, 0.82,  0.46, 0.07, 0.12, 0.12, pSnout);
-                    B(-0.28, 0.00, -0.32, 0.16, 0.36, 0.16, pBody);          // 4 legs
-                    B( 0.12, 0.00, -0.32, 0.16, 0.36, 0.16, pBody);
-                    B(-0.28, 0.00,  0.18, 0.16, 0.36, 0.16, pBody);
-                    B( 0.12, 0.00,  0.18, 0.16, 0.36, 0.16, pBody);
+                    B(-0.28, 0.00, -0.32 + legSwing, 0.16, 0.36, 0.16, pBody); // animated 4-leg trot
+                    B( 0.12, 0.00, -0.32 - legSwing, 0.16, 0.36, 0.16, pBody);
+                    B(-0.28, 0.00,  0.18 - legSwing, 0.16, 0.36, 0.16, pBody);
+                    B( 0.12, 0.00,  0.18 + legSwing, 0.16, 0.36, 0.16, pBody);
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.74 * mScale, 0.52 * mScale, 0.44 * mScale, m.face, false); // face plane just inside head front (0.76) so features protrude, never buried
                 } else if (m.type === 'sheep') {
                     const wool = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.28, 0.24, 0.29] : [0.96, 0.97, 0.99]);
@@ -18221,10 +18794,10 @@
                     B(-0.22, 0.52,  0.36, 0.44, 0.40, 0.40, skin);           // beige face
                     B(-0.28, 0.72,  0.44, 0.07, 0.14, 0.12, hoof);           // floppy ears
                     B( 0.21, 0.72,  0.44, 0.07, 0.14, 0.12, hoof);
-                    B(-0.28, 0.00, -0.32, 0.16, 0.38, 0.16, hoof);           // 4 legs
-                    B( 0.12, 0.00, -0.32, 0.16, 0.38, 0.16, hoof);
-                    B(-0.28, 0.00,  0.18, 0.16, 0.38, 0.16, hoof);
-                    B( 0.12, 0.00,  0.18, 0.16, 0.38, 0.16, hoof);
+                    B(-0.28, 0.00, -0.32 + legSwing, 0.16, 0.38, 0.16, hoof); // animated 4-leg trot
+                    B( 0.12, 0.00, -0.32 - legSwing, 0.16, 0.38, 0.16, hoof);
+                    B(-0.28, 0.00,  0.18 - legSwing, 0.16, 0.38, 0.16, hoof);
+                    B( 0.12, 0.00,  0.18 + legSwing, 0.16, 0.38, 0.16, hoof);
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.74 * mScale, 0.52 * mScale, 0.40 * mScale, m.face, false); // head front is 0.76 — plane sits just inside it
                 } else if (m.type === 'cow') {
                     const brown = hurtTint ? [1.0, 0.35, 0.35] : (m.horrorAnimal ? [0.13, 0.08, 0.07] : [0.38, 0.24, 0.16]);
@@ -18238,10 +18811,10 @@
                     B(-0.16, 0.64,  0.82, 0.32, 0.16, 0.06, muzzle);         // cow muzzle
                     B(-0.28, 1.04,  0.54, 0.07, 0.16, 0.07, horn);           // left horn
                     B( 0.21, 1.04,  0.54, 0.07, 0.16, 0.07, horn);           // right horn
-                    B(-0.32, 0.00, -0.38, 0.17, 0.44, 0.17, brown);          // 4 legs
-                    B( 0.15, 0.00, -0.38, 0.17, 0.44, 0.17, brown);
-                    B(-0.32, 0.00,  0.22, 0.17, 0.44, 0.17, patch);
-                    B( 0.15, 0.00,  0.22, 0.17, 0.44, 0.17, brown);
+                    B(-0.32, 0.00, -0.38 + legSwing, 0.17, 0.44, 0.17, brown); // animated 4-leg stride
+                    B( 0.15, 0.00, -0.38 - legSwing, 0.17, 0.44, 0.17, brown);
+                    B(-0.32, 0.00,  0.22 - legSwing, 0.17, 0.44, 0.17, patch);
+                    B( 0.15, 0.00,  0.22 + legSwing, 0.17, 0.44, 0.17, brown);
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.82 * mScale, 0.64 * mScale, 0.46 * mScale, m.face, false); // head front is 0.84 — plane sits just inside it
                 } else if (m.type === 'chicken_jockey') {
                     // 🐔🧟 CHICKEN JOCKEY: speedy Chicken mount + tiny Baby Zombie rider on its back!
@@ -18250,13 +18823,13 @@
                     const jRed = [0.90, 0.16, 0.20];
                     const zSkin = hurtTint ? [1.0, 0.35, 0.35] : (m.hurt > 0 ? [0.5, 0.9, 0.55] : [0.25, 0.78, 0.35]);
                     B(-0.22, 0.24, -0.26, 0.44, 0.36, 0.52, jWhite);           // chicken body (the ride!)
-                    B(-0.27, 0.30, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]); // wings flapping as it races!
-                    B( 0.21, 0.30, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]);
+                    B(-0.27 - wingFlap * 0.5, 0.30 + wingFlap, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]); // flapping wings!
+                    B( 0.21 + wingFlap * 0.5, 0.30 + wingFlap, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]);
                     B(-0.16, 0.48,  0.14, 0.32, 0.34, 0.28, jWhite);           // chicken head
                     B(-0.08, 0.54,  0.40, 0.16, 0.08, 0.12, jBeak);            // beak
                     B(-0.04, 0.45,  0.41, 0.08, 0.10, 0.06, jRed);             // wattle
-                    B(-0.12, 0.00, -0.02, 0.07, 0.25, 0.07, jBeak);            // racing legs
-                    B( 0.05, 0.00, -0.02, 0.07, 0.25, 0.07, jBeak);
+                    B(-0.12, 0.00, -0.02 + legSwing, 0.07, 0.25, 0.07, jBeak); // racing animated legs
+                    B( 0.05, 0.00, -0.02 - legSwing, 0.07, 0.25, 0.07, jBeak);
                     // 🧟 Baby Zombie rider (tiny, sitting astride the chicken, arms reaching forward!)
                     B(-0.15, 0.92, -0.14, 0.30, 0.28, 0.28, zSkin);            // baby zombie head
                     B(-0.11, 1.02,  0.13, 0.06, 0.06, 0.03, [0.08, 0.08, 0.10]); // baby zombie eyes!
@@ -18274,18 +18847,20 @@
                     const beak = m.horrorAnimal ? [0.45, 0.12, 0.08] : [0.98, 0.76, 0.16];
                     const red = [0.90, 0.16, 0.20];
                     B(-0.22, 0.24, -0.26, 0.44, 0.36, 0.52, white);          // plump chicken body
-                    B(-0.27, 0.30, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]); // wings
-                    B( 0.21, 0.30, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]);
+                    B(-0.27 - wingFlap * 0.35, 0.30 + wingFlap * 0.55, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]); // animated wings
+                    B( 0.21 + wingFlap * 0.35, 0.30 + wingFlap * 0.55, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]);
                     B(-0.16, 0.48,  0.14, 0.32, 0.34, 0.28, white);          // head
                     B(-0.08, 0.54,  0.40, 0.16, 0.08, 0.12, beak);           // orange beak!
                     B(-0.04, 0.45,  0.41, 0.08, 0.10, 0.06, red);            // red wattle!
-                    B(-0.12, 0.00, -0.02, 0.07, 0.25, 0.07, beak);           // legs
-                    B( 0.05, 0.00, -0.02, 0.07, 0.25, 0.07, beak);
+                    B(-0.12, 0.00, -0.02 + legSwing, 0.07, 0.25, 0.07, beak); // animated legs
+                    B( 0.05, 0.00, -0.02 - legSwing, 0.07, 0.25, 0.07, beak);
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.40 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false); // head front is 0.42 — plane sits just inside it
                 } else if (m.type === 'wolf') {
                     const fur = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.16, 0.12, 0.15] : (m.angry ? [0.64, 0.60, 0.64] : [0.84, 0.86, 0.90]));
                     const darkFur = m.horrorAnimal ? [0.09, 0.05, 0.08] : (m.angry ? [0.34, 0.30, 0.34] : [0.55, 0.58, 0.64]);
                     const nose = [0.12, 0.12, 0.15];
+                    const tailWag = (m.tamed && !m.horrorAnimal) ? Math.sin(elapsed * 14.0 + m.x) * 0.13 : Math.sin(elapsed * 4.5 + m.x) * 0.03;
+                    const tailLift = (m.tamed && !m.horrorAnimal) ? (0.50 + Math.min(1, (m.hp || 10) / (m.maxHp || 10)) * 0.14) : ((m.angry || m.horrorAnimal) ? 0.62 : 0.56);
                     B(-0.24, 0.34, -0.42, 0.48, 0.40, 0.82, fur);           // sleek wolf body
                     B(-0.26, 0.38,  0.08, 0.52, 0.42, 0.28, darkFur);       // fluffy chest mane
                     if (m.tamed && !m.horrorAnimal) B(-0.27, 0.40, 0.30, 0.54, 0.38, 0.09, [0.92, 0.16, 0.22]); // iconic RED tamed collar!
@@ -18294,11 +18869,11 @@
                     B(-0.06, 0.56,  0.84, 0.12, 0.08, 0.04, nose);          // black nose
                     B(-0.19, 0.82,  0.44, 0.11, 0.15, 0.08, darkFur);       // pointed ears!
                     B( 0.08, 0.82,  0.44, 0.11, 0.15, 0.08, darkFur);
-                    B(-0.07, (m.angry || m.horrorAnimal) ? 0.62 : 0.56, -0.72, 0.14, 0.14, 0.34, darkFur); // wagging / bristled tail
-                    B(-0.20, 0.00, -0.34, 0.13, 0.36, 0.13, fur);           // 4 legs
-                    B( 0.07, 0.00, -0.34, 0.13, 0.36, 0.13, fur);
-                    B(-0.20, 0.00,  0.18, 0.13, 0.36, 0.13, fur);
-                    B( 0.07, 0.00,  0.18, 0.13, 0.36, 0.13, fur);
+                    B(-0.07 + tailWag, tailLift, -0.72, 0.14, 0.14, 0.34, darkFur); // happy wagging / health-angle tail!
+                    B(-0.20, 0.00, -0.34 + legSwing, 0.13, 0.36, 0.13, fur); // animated 4-leg run
+                    B( 0.07, 0.00, -0.34 - legSwing, 0.13, 0.36, 0.13, fur);
+                    B(-0.20, 0.00,  0.18 - legSwing, 0.13, 0.36, 0.13, fur);
+                    B( 0.07, 0.00,  0.18 + legSwing, 0.13, 0.36, 0.13, fur);
                     if (m.angry || m.horrorAnimal) {
                         // Iconic Minecraft Angry / Horror Wolf glowing red eyes + furrowed brow!
                         B(-0.16, 0.64, 0.70, 0.10, 0.08, 0.03, [0.98, 0.10, 0.12]);
@@ -18318,10 +18893,10 @@
                     B(-0.26 * sw + tw, 1.26, -0.26 * sw, 0.52 * sw, 0.52 * sw, 0.52 * sw, cCol);
                     B(-0.24 * sw, 0.42, -0.18 * sw, 0.48 * sw, 0.84, 0.36 * sw, cCol);
                     B(-0.25 * sw, 0.72, -0.19 * sw, 0.50 * sw, 0.22, 0.38 * sw, cDark);
-                    B(-0.26, 0.00, -0.24, 0.20, 0.44, 0.20, cDark);
-                    B( 0.06, 0.00, -0.24, 0.20, 0.44, 0.20, cDark);
-                    B(-0.26, 0.00,  0.04, 0.20, 0.44, 0.20, cDark);
-                    B( 0.06, 0.00,  0.04, 0.20, 0.44, 0.20, cDark);
+                    B(-0.26, 0.00, -0.24 + legSwing * 0.8, 0.20, 0.44, 0.20, cDark);
+                    B( 0.06, 0.00, -0.24 - legSwing * 0.8, 0.20, 0.44, 0.20, cDark);
+                    B(-0.26, 0.00,  0.04 - legSwing * 0.8, 0.20, 0.44, 0.20, cDark);
+                    B( 0.06, 0.00,  0.04 + legSwing * 0.8, 0.20, 0.44, 0.20, cDark);
                     const fz = 0.26 * sw;
                     const eyeCol = isHorror ? [1.0, 0.06, 0.08] : [0.05, 0.07, 0.05];
                     B(-0.18 + tw, 1.54, fz, 0.12, 0.12, 0.03, eyeCol);
@@ -18345,8 +18920,8 @@
                     B(-0.36, 0.96,  0.02, 0.12, 0.13, isHorror ? 0.68 : 0.54, bone);
                     B( 0.24, 0.96,  0.02, 0.12, 0.13, isHorror ? 0.68 : 0.54, bone);
                     B( 0.24, 0.80,  0.50, 0.09, 0.48, 0.09, bowCol);
-                    B(-0.18, 0.00, -0.08, 0.13, 0.60, 0.14, bone);
-                    B( 0.05, 0.00, -0.08, 0.13, 0.60, 0.14, bone);
+                    B(-0.18, 0.00, -0.08 + legSwing, 0.13, 0.60, 0.14, bone);
+                    B( 0.05, 0.00, -0.08 - legSwing, 0.13, 0.60, 0.14, bone);
                     B(-0.17 + tw, 1.50,  0.25, 0.12, 0.11, 0.03, [0.05, 0.03, 0.04]);
                     B( 0.05 + tw, 1.50,  0.25, 0.12, 0.11, 0.03, [0.05, 0.03, 0.04]);
                     B(-0.12 + tw, 1.33 - (isHorror ? Math.abs(Math.sin(elapsed * 14)) * 0.05 : 0), 0.25, 0.24, isHorror ? 0.10 : 0.06, 0.03, [0.12, 0.04, 0.05]);
@@ -18371,8 +18946,8 @@
                     B(-0.40, 1.18, -0.04, 0.14, 0.62, 0.16, wBone);          // left arm
                     B( 0.26, 1.24,  0.04, 0.14, 0.56, 0.24, wBone);          // right sword arm
                     B( 0.28, 1.32,  0.24, 0.09, 0.11, 0.82, wSword);         // dark Stone Sword!
-                    B(-0.20, 0.00, -0.09, 0.15, 0.86, 0.16, wBone);          // tall legs
-                    B( 0.05, 0.00, -0.09, 0.15, 0.86, 0.16, wBone);
+                    B(-0.20, 0.00, -0.09 + legSwing, 0.15, 0.86, 0.16, wBone);          // tall animated legs
+                    B( 0.05, 0.00, -0.09 - legSwing, 0.15, 0.86, 0.16, wBone);
                 } else if (m.type === 'wither') {
                     // Iconic 3-Headed Floating WITHER BOSS!
                     const wBlk = hurtTint ? [1.0, 0.35, 0.55] : [0.12, 0.11, 0.15];
@@ -18474,6 +19049,105 @@
                         const ry = 0.28 + (r % 2) * 0.34 + Math.sin(elapsed * 5 + r) * 0.08;
                         B(rx, ry, rz, 0.12, 0.58, 0.12, bRod);               // spinning Blaze Rods!
                     }
+                } else if (m.type === 'ghast') {
+                    // 👻 Authentic Giant 4x4x4 Minecraft Nether Ghast with weeping face & 9 swaying tentacles!
+                    const gWhite = hurtTint ? [1.0, 0.42, 0.42] : [0.94, 0.94, 0.96];
+                    const gShade = hurtTint ? [0.85, 0.32, 0.32] : [0.82, 0.82, 0.86];
+                    const firing = (m.firingT || 0) > 0;
+                    B(-1.85, 0.90, -1.85, 3.70, 3.70, 3.70, gWhite);         // giant boxy floating Ghast cube!
+                    B(-1.87, 0.90, -1.87, 3.74, 0.28, 3.74, gShade);         // subtle lower rim shading
+                    // Sad tear-streaked eyes (open bright fiery red when shooting a Ghast Fireball!)
+                    B(-1.15, 2.75, 1.86, 0.72, firing ? 0.34 : 0.14, 0.06, firing ? [0.98, 0.18, 0.10] : [0.22, 0.22, 0.26]);
+                    B( 0.43, 2.75, 1.86, 0.72, firing ? 0.34 : 0.14, 0.06, firing ? [0.98, 0.18, 0.10] : [0.22, 0.22, 0.26]);
+                    B(-1.05, 1.95, 1.85, 0.16, 0.80, 0.04, [0.72, 0.74, 0.80]); // weeping tear streaks
+                    B( 0.89, 1.95, 1.85, 0.16, 0.80, 0.04, [0.72, 0.74, 0.80]);
+                    // Ghast mouth (opens wide glowing orange-red when firing!)
+                    B(-0.46, firing ? 1.55 : 1.72, 1.86, 0.92, firing ? 0.82 : 0.46, 0.06, firing ? [0.98, 0.36, 0.10] : [0.28, 0.14, 0.16]);
+                    // 9 animated swaying Ghast tentacles hanging below!
+                    for (let tx = -1; tx <= 1; tx++) {
+                        for (let tz = -1; tz <= 1; tz++) {
+                            const idx = (tx + 1) * 3 + (tz + 1);
+                            const tLen = 1.65 + (idx % 3) * 0.45;
+                            const sway = Math.sin(elapsed * 3.2 + idx * 0.9) * 0.24;
+                            B(tx * 1.15 - 0.18 + sway * 0.35, 0.92 - tLen, tz * 1.15 - 0.18 + sway, 0.36, tLen, 0.36, gShade);
+                        }
+                    }
+                } else if (m.type === 'zombified_piglin') {
+                    // 🧟🐷 Authentic Minecraft Zombified Piglin: half pink snout / half zombie green rot + Golden Sword!
+                    const zPink = hurtTint ? [1.0, 0.35, 0.35] : [0.92, 0.62, 0.62];
+                    const zRot = hurtTint ? [0.85, 0.32, 0.32] : [0.34, 0.56, 0.24];
+                    const zBone = [0.92, 0.92, 0.88];
+                    const zGold = [0.98, 0.82, 0.18];
+                    B(-0.28, 1.28, -0.26, 0.56, 0.50, 0.52, zPink);
+                    B(-0.02, 1.32, -0.27, 0.31, 0.46, 0.54, zRot);           // rotted green right side of skull!
+                    B( 0.06, 1.44,  0.26, 0.18, 0.22, 0.04, zBone);          // exposed skull patch
+                    B(-0.14, 1.32,  0.24, 0.28, 0.18, 0.12, [0.94, 0.54, 0.54]); // piglin snout
+                    B(-0.18, 1.54,  0.26, 0.10, 0.09, 0.03, [0.16, 0.16, 0.18]);
+                    B( 0.08, 1.54,  0.26, 0.10, 0.09, 0.03, [0.98, 0.98, 0.96]);
+                    B(-0.30, 0.58, -0.18, 0.60, 0.72, 0.36, zRot);
+                    B(-0.31, 0.58, -0.19, 0.62, 0.24, 0.38, [0.42, 0.28, 0.14]); // loincloth
+                    B(-0.46, 0.84,  0.04, 0.16, 0.22, 0.52, zPink);          // zombie-raised left arm
+                    B( 0.30, 0.84,  0.04, 0.16, 0.22, 0.52, zRot);           // raised sword arm
+                    B( 0.32, 0.92,  0.48, 0.08, 0.10, 0.68, zGold);          // Golden Sword!
+                    B(-0.26, 0.00, -0.14 + legSwing * 0.5, 0.22, 0.58, 0.26, zPink);
+                    B( 0.04, 0.00, -0.14 - legSwing * 0.5, 0.22, 0.58, 0.26, zRot);
+                } else if (m.type === 'piglin_brute') {
+                    // 🪓🐷 Dark-Armored Nether Fortress Piglin Brute with Gold Bracer & Golden Axe!
+                    const bSkin = hurtTint ? [1.0, 0.35, 0.35] : [0.92, 0.62, 0.52];
+                    const bArmor = [0.18, 0.14, 0.14];
+                    const bGold = [0.98, 0.82, 0.18];
+                    B(-0.30, 1.32, -0.28, 0.60, 0.54, 0.56, bSkin);
+                    B(-0.14, 1.36,  0.26, 0.28, 0.18, 0.12, [0.94, 0.52, 0.48]);
+                    B(-0.20, 1.56,  0.28, 0.12, 0.10, 0.03, [0.98, 0.98, 1.0]); // scarred eye
+                    B( 0.08, 1.56,  0.28, 0.12, 0.10, 0.03, [0.98, 0.98, 1.0]);
+                    B(-0.34, 0.58, -0.22, 0.68, 0.76, 0.44, bArmor);         // dark Nether tunic
+                    B(-0.36, 0.84, -0.24, 0.72, 0.14, 0.48, bGold);          // gold belt & shoulder trim
+                    B(-0.50, 0.70, -0.12, 0.18, 0.60, 0.24, bSkin);
+                    B( 0.32, 0.82,  0.04, 0.18, 0.48, 0.26, bArmor);
+                    B( 0.35, 0.90,  0.24, 0.07, 0.10, 0.62, [0.46, 0.28, 0.12]); // axe handle
+                    B( 0.32, 0.86,  0.66, 0.14, 0.34, 0.24, bGold);          // gleaming Golden Axe head!
+                    B(-0.28, 0.00, -0.15 + legSwing * 0.5, 0.24, 0.58, 0.28, bArmor);
+                    B( 0.04, 0.00, -0.15 - legSwing * 0.5, 0.24, 0.58, 0.28, bArmor);
+                } else if (m.type === 'magma_cube') {
+                    // 🟧🔥 Authentic Minecraft Magma Cube: dark basalt slices that spring open revealing molten orange core when hopping!
+                    const mDark = hurtTint ? [1.0, 0.35, 0.35] : [0.22, 0.07, 0.05];
+                    const mLava = [1.0, 0.58, 0.08];
+                    const mHot = [1.0, 0.92, 0.28];
+                    const split = Math.min(0.28, (m.hopY || 0) * 0.14);
+                    B(-0.46, 0.00, -0.46, 0.92, 0.24, 0.92, mDark);          // bottom crust slice
+                    B(-0.38, 0.22 + split * 0.5, -0.38, 0.76, 0.22, 0.76, mLava); // glowing molten core!
+                    B(-0.46, 0.40 + split, -0.46, 0.92, 0.24, 0.92, mDark);  // mid crust slice
+                    B(-0.46, 0.66 + split * 1.7, -0.46, 0.92, 0.26, 0.92, mDark); // top cap slice
+                    B(-0.28, 0.50 + split * 1.2,  0.46, 0.18, 0.12, 0.04, mHot); // blazing glowing eyes!
+                    B( 0.10, 0.50 + split * 1.2,  0.46, 0.18, 0.12, 0.04, mHot);
+                } else if (m.type === 'hoglin') {
+                    // 🐗 Authentic Minecraft Nether Hoglin: bulky boar, angled flat head, huge curving ivory tusks & mane!
+                    const hBody = hurtTint ? [1.0, 0.38, 0.38] : [0.76, 0.44, 0.36];
+                    const hMane = [0.95, 0.88, 0.78];
+                    const hTusk = [0.98, 0.96, 0.90];
+                    B(-0.56, 0.44, -0.82, 1.12, 0.88, 1.52, hBody);          // bulky hoglin torso
+                    B(-0.10, 1.28, -0.68, 0.20, 0.26, 1.38, hMane);          // bristle ridge mohawk
+                    B(-0.50, 0.66,  0.56, 1.00, 0.62, 0.68, hBody);          // broad angled hoglin head
+                    B(-0.62, 0.58,  0.96, 0.14, 0.44, 0.14, hTusk);          // giant curving left tusk!
+                    B( 0.48, 0.58,  0.96, 0.14, 0.44, 0.14, hTusk);          // giant curving right tusk!
+                    B(-0.34, 1.04,  1.24, 0.12, 0.10, 0.04, [0.98, 0.98, 1.0]); // fierce boar eyes
+                    B( 0.22, 1.04,  1.24, 0.12, 0.10, 0.04, [0.98, 0.98, 1.0]);
+                    B(-0.48, 0.00,  0.28 + legSwing, 0.28, 0.48, 0.28, hBody);
+                    B( 0.20, 0.00,  0.28 - legSwing, 0.28, 0.48, 0.28, hBody);
+                    B(-0.48, 0.00, -0.70 - legSwing, 0.28, 0.48, 0.28, hBody);
+                    B( 0.20, 0.00, -0.70 + legSwing, 0.28, 0.48, 0.28, hBody);
+                } else if (m.type === 'strider') {
+                    // 🟥🌋 Cute Authentic Minecraft Lava-Walking Strider: warm crimson cube (shivers purple off lava!) & white bristles!
+                    const sCol = hurtTint ? [1.0, 0.4, 0.4] : (m.onLava ? [0.84, 0.24, 0.24] : [0.58, 0.42, 0.62]);
+                    const sBristle = [0.86, 0.84, 0.88];
+                    const shiv = m.onLava ? 0 : Math.sin(elapsed * 26 + m.x) * 0.04;
+                    B(-0.44 + shiv, 0.58, -0.44, 0.88, 0.72, 0.88, sCol);    // boxy Strider head-body
+                    B(-0.32 + shiv, 0.86,  0.44, 0.16, 0.14, 0.04, [0.10, 0.08, 0.10]); // cute wide-set eyes
+                    B( 0.16 + shiv, 0.86,  0.44, 0.16, 0.14, 0.04, [0.10, 0.08, 0.10]);
+                    B(-0.68 + shiv, 1.04, -0.26, 0.24, 0.08, 0.52, sBristle);// wispy left bristles
+                    B( 0.44 + shiv, 1.04, -0.26, 0.24, 0.08, 0.52, sBristle);// wispy right bristles
+                    B(-0.30, 0.00, -0.12 + legSwing * 0.6, 0.22, 0.60, 0.24, [0.34, 0.24, 0.28]); // skinny lava-striding legs!
+                    B( 0.08, 0.00, -0.12 - legSwing * 0.6, 0.22, 0.60, 0.24, [0.34, 0.24, 0.28]);
                 } else if (m.type === 'dragon') {
                     // Iconic Voxel Ender Dragon circling over The End!
                     const dBody = hurtTint ? [1.0, 0.35, 0.55] : [0.10, 0.09, 0.13];
@@ -18936,10 +19610,10 @@
                     const pants = isHorror ? [0.06, 0.05, 0.08] : [0.25, 0.22, 0.55];
                     B(-0.26 + tw, 1.28, -0.26, 0.52, 0.52, 0.52, skin);
                     B(-0.30, 0.56, -0.18, 0.60, 0.72, 0.36, shirt);
-                    B(-0.46, 0.98,  0.02, 0.16, 0.18, isHorror ? 0.74 : 0.52, skin);
-                    B( 0.30, 0.98,  0.02, 0.16, 0.18, isHorror ? 0.74 : 0.52, skin);
-                    B(-0.26, 0.00, -0.14, 0.22, 0.58, 0.28, pants);
-                    B( 0.04, 0.00, -0.14, 0.22, 0.58, 0.28, pants);
+                    B(-0.46, 0.98 + legSwing * 0.18,  0.02, 0.16, 0.18, isHorror ? 0.74 : 0.52, skin);
+                    B( 0.30, 0.98 - legSwing * 0.18,  0.02, 0.16, 0.18, isHorror ? 0.74 : 0.52, skin);
+                    B(-0.26, 0.00, -0.14 + legSwing, 0.22, 0.58, 0.28, pants);
+                    B( 0.04, 0.00, -0.14 - legSwing, 0.22, 0.58, 0.28, pants);
                     if (isHorror) {
                         // Exposed blood-stained ribs, glowing red eyes & gaping fanged jaw!
                         B(-0.20, 0.96, 0.18, 0.40, 0.07, 0.05, [0.90, 0.86, 0.80]);
@@ -19659,8 +20333,16 @@
                         hctx.strokeStyle = '#ffffff'; hctx.lineWidth = 1.2; hctx.stroke();
                     }
                 }
-                // Player facing arrow at radar center
+                // Player facing arrow at radar center + crisp N / E / S / W cardinal compass indicators!
                 const rcx = mx0 + mapSz * 0.5, rcy = my0 + mapSz * 0.5;
+                hctx.save();
+                hctx.font = '900 8.5px Outfit, sans-serif';
+                hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                hctx.fillStyle = '#fb7185'; hctx.fillText('N', rcx, my0 + 6);
+                hctx.fillStyle = '#94a3b8'; hctx.fillText('S', rcx, my0 + mapSz - 5);
+                hctx.fillText('W', mx0 + 6, rcy);
+                hctx.fillText('E', mx0 + mapSz - 6, rcy);
+                hctx.restore();
                 hctx.translate(rcx, rcy);
                 hctx.rotate(-player.yaw);
                 hctx.fillStyle = '#ffffff';
@@ -19887,6 +20569,14 @@
                         txt = `${def.icon} ${def.name}  •  Tap to Smelt Steak / Craft!`;
                     } else if (def.id === 29) {
                         txt = `${def.icon} ${def.name}  •  Tap to Open Backpack!`;
+                    } else if (def.id === 170 || def.id === 171) {
+                        txt = `${def.icon} ${def.name}  •  Tap to Flip Redstone ${def.id === 171 ? 'OFF' : 'ON'}!`;
+                    } else if (def.id === 174 || def.id === 175) {
+                        txt = `${def.icon} ${def.name}  •  Tap to ${def.id === 175 ? 'Close' : 'Open'} Hatch!`;
+                    } else if (def.id === 177) {
+                        txt = `${def.icon} ${def.name}  •  Walk in + Hold Jump/W to Climb (Shift to Hold)!`;
+                    } else if (def.id === 178) {
+                        txt = `${def.icon} ${def.name}  •  1.5-Block Animal Pen Barrier!`;
                     } else if (def.id === 32) {
                         txt = `${def.icon} ${def.name}  •  Tap to WARP Biomes!`;
                     } else if (mode === 'survival' && def.minTier > tool.tier) {
@@ -19954,6 +20644,18 @@
                 drawHeldBlock3D(bDef.top, bDef.side);
             } else if (heldK) {
                 drawItemSpriteOnCtx(hctx, heldK, -28, -32, 56, atlasCanvas);
+            }
+            // ✨ Enchanted Mythic Shimmer orbiting Rainbow Sword, Golden/Rainbow Apples, Nether Star & God Ore in 1st-person hand!
+            if (heldK === 'rainbow_sword' || heldK === 'golden_apple' || heldK === 'rainbow_apple' || heldK === 'nether_star' || heldK === 'god_ore') {
+                for (let sp = 0; sp < 4; sp++) {
+                    const angSp = elapsed * 3.6 + sp * (Math.PI * 0.5);
+                    const sx = Math.cos(angSp) * 24;
+                    const sy = -6 + Math.sin(angSp * 1.4) * 18;
+                    const pulse = 2.0 + Math.sin(elapsed * 8 + sp) * 1.1;
+                    hctx.fillStyle = sp % 2 === 0 ? '#fef08a' : (heldK === 'golden_apple' ? '#ffffff' : '#f472b6');
+                    hctx.fillRect(sx - pulse, sy - 0.8, pulse * 2, 1.6);
+                    hctx.fillRect(sx - 0.8, sy - pulse, 1.6, pulse * 2);
+                }
             }
             hctx.restore();
 
@@ -21034,6 +21736,11 @@
                 if (typeof world.setBlockDir === 'function') world.setBlockDir(x, y, z, { dx: wallDir.dx || 0, dy: 0, dz: wallDir.dz || 0 });
                 return world.get(x, y, z) === 177;
             },
+            _testPlaceTorch(x, y, z, wallDir = { dx: 0, dy: -1, dz: 0 }) {
+                world.set(x, y, z, 30);
+                if (typeof world.setBlockDir === 'function') world.setBlockDir(x, y, z, { dx: wallDir.dx || 0, dy: wallDir.dy || 0, dz: wallDir.dz || 0 });
+                return world.get(x, y, z) === 30;
+            },
             _testSetKey(code, on) { keys[code] = Boolean(on); },
             _testKillHostileType(type) {
                 const idx = mobs.findIndex(m => m.type === type);
@@ -21611,11 +22318,18 @@
                 enderProjCount: enderProjs.length,
                 dragonCount: mobs.filter(m => m.type === 'dragon').length,
                 piglinCount: mobs.filter(m => m.type === 'piglin').length,
+                piglinBruteCount: mobs.filter(m => m.type === 'piglin_brute').length,
+                zombifiedPiglinCount: mobs.filter(m => m.type === 'zombified_piglin').length,
                 endermanCount: mobs.filter(m => m.type === 'enderman').length,
                 blazeCount: mobs.filter(m => m.type === 'blaze').length,
+                ghastCount: mobs.filter(m => m.type === 'ghast').length,
+                magmaCubeCount: mobs.filter(m => m.type === 'magma_cube').length,
+                hoglinCount: mobs.filter(m => m.type === 'hoglin').length,
+                striderCount: mobs.filter(m => m.type === 'strider').length,
                 witherSkeletonCount: mobs.filter(m => m.type === 'wither_skeleton').length,
                 witherCount: mobs.filter(m => m.type === 'wither').length,
                 wardenCount: mobs.filter(m => m.type === 'warden').length,
+                netherMobYs: mobs.map(m => ({ type: m.type, y: Number(m.y.toFixed(1)) })),
                 dayPhase: Number(dayPhase.toFixed(3)),
                 nightFactor: Number(skyNow.nightFactor.toFixed(3)),
                 timeLabel: skyNow.label,

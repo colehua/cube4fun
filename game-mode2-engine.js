@@ -3152,17 +3152,39 @@
     let activeGame = null;
     let modeState = 'idle'; // 'idle' | 'playing' | 'paused' | 'gameover'
     let specialAction = null;
+    let runBestStart = 0;
+    let runNewBestShown = false;
+    let runStarsReached = 0;
 
     const api = {
         updateHUD(score, best) {
+            const numScore = Number(score) || 0;
             const sEl = document.getElementById('gm2-score-val');
             const bEl = document.getElementById('gm2-best-val');
             if (sEl) sEl.textContent = String(score);
             if (bEl) bEl.textContent = String(best);
-            const stars = getStarsFor(activeId, score);
+            const stars = getStarsFor(activeId, numScore);
             for (let i = 1; i <= 3; i++) {
                 const pip = document.getElementById(`gm2-star-${i}`);
                 if (pip) pip.classList.toggle('lit', i <= stars);
+            }
+            if (modeState === 'playing' && numScore > 0) {
+                if (stars > runStarsReached) {
+                    runStarsReached = stars;
+                    const label = stars === 3 ? '⭐⭐⭐ 3 STARS!' : (stars === 2 ? '⭐⭐ 2 STARS!' : '⭐ STAR UNLOCKED!');
+                    FX.popup(W * 0.5, 92, label, '#fde047', 24);
+                    FX.burst(W * 0.5, 96, '#fde047', 16, 210, 4.2);
+                    FX.ring(W * 0.5, 96, '#fde047', 84, 3.5);
+                    SFX.fanfare();
+                }
+                if (!runNewBestShown && runBestStart > 0 && numScore > runBestStart) {
+                    runNewBestShown = true;
+                    FX.popup(W * 0.5, 134, '🏆 NEW BEST!', '#38bdf8', 26);
+                    FX.burst(W * 0.5, 134, '#38bdf8', 22, 240, 4.5);
+                    SFX.fanfare();
+                    const liveBadge = document.getElementById('gm2-live-badge');
+                    if (liveBadge) liveBadge.textContent = '🏆 NEW BEST!';
+                }
             }
         },
         setExtra(label, val, visible) {
@@ -3277,6 +3299,9 @@
     function startCurrentGame() {
         SFX.ensure();
         modeState = 'playing';
+        runBestStart = getBest(activeId);
+        runNewBestShown = false;
+        runStarsReached = 0;
         overlayEl.hidden = true;
         pauseBtn.textContent = '⏸ Pause';
         document.getElementById('gm2-live-badge').textContent = 'Live • Playing';
@@ -3332,6 +3357,9 @@
         document.getElementById('gm2-controls-hint').textContent = meta.hint;
 
         activeGame = GAME_FACTORIES[activeId](api);
+        runBestStart = getBest(activeId);
+        runNewBestShown = false;
+        runStarsReached = 0;
         activeGame.init();
         if (autoStart) startCurrentGame();
         else showReadyOverlay(meta);
