@@ -1,26 +1,39 @@
 # Summary
-- What changed:
-  - **Plants vs Cubes, mist level (`games.html`, `sw.js` `cube4fun-app-v144`)**: the mist is now solid. Nobody can see through it.
-    - Zombies, plants, bullets and pop-up texts inside the mist are not drawn at all. A zombie shows up when it walks out of the mist.
-    - The mist covers the right side of every lawn row. The stage tip now tells the player what to do.
-    - Fire Pea and Jalapeño still clear the mist from a row for a short time. Your own taps and the tile frame stay visible.
+- What changed (CubeCraft 3D: `arcade-extra-games-k.js?v=73`, `sw.js` `cube4fun-app-v151`):
+  - **Every block is redrawn**: 193 blocks & items, 238 pictures of 64x64 pixels with natural colours. The pictures are painted only when a block is seen, so the page loads faster. Icons show the same pictures. Stairs, fences, levers, fire and plants have clean shapes.
+  - **Animals**: new detailed bodies (22 moving joints, painted skins) for pig, cow, sheep, chicken, wolf and horse. They walk to places and do not circle. Shadows are much lighter. Animals are darker at night.
+  - **Light and rain**: a place with no light is fully dark. Rain never falls on you under a roof, in a cave or inside a house. The rain sound stops when you pause or close the page.
+  - **Nether**: 5 biomes. Ghasts shoot fireballs. Press a fireball just before it hits you: it flies back and beats the Ghast in one hit. One arrow also beats a Ghast. A sword needs 2-3 hits.
+  - **Endermen**: at most 1 pearl. Look into their eyes and they attack. They teleport when hurt. Water hurts them.
+  - **One netherite**: only the Block of Netherite. Old worlds change their old netherite into it (nothing is lost). The Ender Dragon gives 100 levels.
+  - **Mob Spawner**: only Creative players choose the mob (tap, or tap with a Spawn Egg). In Survival the spawner keeps its own mob. The choice is saved with the world.
+  - **New things from 2026-12-22**: Code button with commands, Starting Tools (1,000,000 coins, in every world), potions, horror potion for all animals and villagers, stair blocks, thicker castle towers, chests in the skulls, rotten flesh and raw meat hurt (Normal and Hard), Eye of Ender pops in 10% of throws, natural iron ore, no crafting table at the start.
+  - **Fixes found by the tests**: an endless loop when the browser gives no texture; the first horror animal could be a Villager and vanish with its village; chosen spawners were lost after a reload and could show up in another world.
 - How verified:
-  - `node verify-site.mjs` on a clean copy (last pushed commit + this change): all blocks pass, 0 failed. New test block: the picture with a zombie in the mist equals the picture without it (21 zombie kinds x 5 rows, 0 different pixels).
+  - `verify-site.mjs` in parts on a frozen copy of these files: all blocks pass, 0 failed. New permanent test blocks 32, 33 and 34 (block pictures, light, rain, netherite, dragon, Code rules, spawner, Ghasts, animals).
+  - Pictures drawn with a software renderer (day, night, Realistic Mode, WebGL1, Nether, End, village): 0 graphics errors. All 10 shader versions compile in high and medium precision.
   - Cole Hua BC rankings (`2026HUAC01`): 36 endpoints checked, 0 errors, 0 differences. `bc-rankings.html` untouched.
-- What to review: play the mist stage in Plants vs Cubes. Zombies must appear only when they leave the mist.
+- What to review: play CubeCraft in the Chromebook Chrome. Look at the blocks, press a Ghast fireball, stand under a roof in the rain.
+- Notes: glass also keeps the rain out. Blaze, Wither and Warden shots cannot be bounced back (only Ghast fireballs).
 - Blockers: None
 
 Status: IN PROGRESS
-Goal / Definition of done: solid mist live (done). Next push: CubeCraft (Ghast fireballs, new animals, full darkness, rain cover, one netherite, Ender Dragon +100 levels, all blocks redrawn).
+Goal / Definition of done: CubeCraft push live (this one). Next pushes: items that drop on the ground, things that stay where you die, tossing blocks; 100 new Candy Rope levels; new Plants vs Cubes art; better looks and more fun for all games.
 Tasks:
-- [x] Plants vs Cubes: mist that nobody can see through
+- [x] CubeCraft: Ghast fireballs, bounce back, arrows one-shot, sword 2-3 hits
+- [x] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
+- [x] CubeCraft: one netherite, Ender Dragon gives 100 levels
+- [x] CubeCraft: every block redrawn with natural colours
+- [x] CubeCraft: Mob Spawner choice only in Creative
+- [x] CubeCraft: all requests of 2026-12-22 finished and tested
 - [x] BC rankings checked: no changes
-- [ ] CubeCraft: Ghasts shoot fireballs, bounce them back, arrows one-shot, sword 2-3 hits
-- [ ] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
-- [ ] CubeCraft: one netherite, Ender Dragon gives 100 levels
-- [ ] CubeCraft: every block redrawn with natural colours
+- [ ] CubeCraft: mined blocks drop on the ground, items and level orbs wait where you die, toss a block
+- [ ] Cut the Candy Rope: no free falls, 100 more super hard levels
+- [ ] Plants vs Cubes: much more realistic plants, zombies and garden
+- [ ] All games: better looks, more fun
 
 Log (newest first, one line each):
+- 2026-12-23: CubeCraft mega push (`k.js?v=73`, sw v151): all blocks redrawn, detailed animals that walk to places, Ghast fireballs you can bounce back, 5 Nether biomes, Endermen like in Minecraft, full darkness, shelter from rain, one netherite, 100 dragon levels, potions, Code button, Starting Tools, stairs, skull chests, Mob Spawner choice only in Creative. BC rankings checked: no changes.
 - 2026-12-23: Plants vs Cubes mist level: the mist is solid now, zombies inside it are fully hidden until they walk out (sw v144). BC rankings checked: no changes.
 - 2026-12-22: Finished interrupted CubeCraft work + Minecraft shelter rain + terrain failsafes + harder Log Balance riddles (`k.js?v=65`, `o.js?v=8`, `sync19`, sw v143): matched mediump uniforms/varyings + COMPILE/LINK fallback + NaN guards + frustum self-heal so terrain/trees can never vanish on strict drivers (only animals showing = world shader rejected); 3D rain/snow filtered per world column (no rain under roofs/leaf canopies/caves, ☔ Dry sheltered, splashes on exposed ground only, thunder, shelter-muffled rain audio, roof drips); herd 10 -> 8; Realistic Mode held-item glow + locked animal colors + realistic Zombies/Skeletons/Creepers/etc behind one-time 300-coin unlock; Log Balance Medium/Hard riddles rewritten devious (30+15, no names/weights); BC rankings checked: no changes (0 diffs/36 endpoints); verify-site.mjs 34/34 pass + HTTP 200 OK; pushed to origin/main.
 - 2026-12-22: Mega CubeCraft upgrade + Cloud Shell sync (`k.js?v=63`, `sync18` across all 4 arcade pages, `sw.js` v140): added `✨ Realistic Mode` (`O`) with WebGL sunlight/animated water-wave/Fresnel/Mie-fog/ACES shaders, volumetric clouds, sunbeams, fireflies & soft ground shadows; upgraded Villagers (4 professions/hats/continuous robes) & all animals (lifelike anatomy, multi-breed Cows/Sheep/Chickens, Timber Wolves, 5-coat Horses w/ flush eye face planes); added Overworld Horse Rescue Cages (`183` Iron Bars + Rescue Chests) + Saddle riding, 4 Saplings (`179..182`) + Bone Meal (`bone_meal`), Survival Crafting-Table-only hand crafting, direct press-on-block-only mining, `100,000 💰` all-at-once Shirt/Pants/Shoes Designer unlock, strict zero-Earth-animals-in-Nether rule + Nether/End Portal animal teleportation, blast-proof Obsidian/Crying Obsidian/God Ore, and Chest stay-open fix (`closedby="closerequest"`) + all 9 bottom Hotbar squares inside Chests; BC rankings checked: no changes (0 diffs/36 endpoints); verify-site.mjs 34/34 pass + HTTP 200 OK; pushed to origin/main.

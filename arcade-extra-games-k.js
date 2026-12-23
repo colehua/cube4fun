@@ -46,9 +46,9 @@
     const SAVE_WORLDS_KEY = 'cube_cubecraft_worlds_v1';
     const DIFF_KEY = 'cube_cubecraft_diff_v3';
     const BEST_KEY = 'cube_cubecraft_best';
-    const ATLAS_COLS = 16;  // 16x16 2D power-of-two texture atlas (256x256 px, mobile WebGL safe!)
+    const ATLAS_COLS = 16;   // all block pictures lie on one sheet of 16 by 16 tiles, 64 pixels each
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 203; // 0..202 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
+    const ATLAS_TILES = 238; // 0..214: one painted material per block face, 215..237: other flavours of grass, sand, stone...
     const MAX_GOD_ORE_PER_WORLD = 10; // Super-duper rare rainbow God Ore: strictly ONLY 10 in one world!
     const BABY_GROW_SECONDS = 600; // 🍼 Babies (Mech + Animals) take 10 REAL minutes to grow up!
     const BREED_COOLDOWN_MS = 86400000; // 📅 After breeding a baby, the next baby is 1 REAL day later!
@@ -83,7 +83,7 @@
         { id: 12, item: 'diamond', name: 'Diamond Ore',    icon: '💎', top: 13, side: 13, bot: 13, minTier: 3,  toolType: 'pick', breakTime: 7.80, hardness: 'Very Hard',  color: '#22d3ee', emissive: true, coinBonus: 5, xp: 12, tags: 'gem blue rare deep mine ore' },
         { id: 13, item: 'coal',    name: 'Coal Ore',       icon: '⚫', top: 14, side: 14, bot: 14, minTier: 1,  toolType: 'pick', breakTime: 4.40, hardness: 'Hard',       color: '#475569', xp: 2, tags: 'fuel dark ore mine tnt' },
         { id: 14, item: 'b_14',    name: 'Cobblestone',    icon: '🪨', top: 15, side: 15, bot: 15, minTier: 1,  toolType: 'pick', breakTime: 3.80, hardness: 'Hard',       color: '#64748b', tags: 'stone rock castle house build' },
-        { id: 15, item: 'iron',    name: 'Iron Ore',       icon: '⚙️', top: 16, side: 16, bot: 16, minTier: 2,  toolType: 'pick', breakTime: 5.80, hardness: 'Hard',       color: '#fdba74', coinBonus: 2, xp: 4, tags: 'metal ore deep mine ingot' },
+        { id: 15, item: 'iron',    name: 'Iron Ore',       icon: '⚙️', top: 16, side: 16, bot: 16, minTier: 2,  toolType: 'pick', breakTime: 5.80, hardness: 'Hard',       color: '#cbb59d', coinBonus: 2, xp: 4, tags: 'metal ore deep mine ingot' },
         { id: 16, item: 'b_16',    name: 'Obsidian',       icon: '🟣', top: 17, side: 17, bot: 17, minTier: 4,  toolType: 'pick', breakTime: 14.0, hardness: 'Ultra Hard', color: '#a855f7', emissive: true, coinBonus: 10, xp: 15, tags: 'purple portal strong deep dark' },
         { id: 17, item: 'b_17',    name: 'Crafting Table', icon: '🧰', top: 18, side: 25, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.40, hardness: 'Medium',     color: '#c2410c', tags: 'workbench craft recipes house' },
         { id: 18, item: 'b_18',    name: 'Snow Block',     icon: '❄️', top: 19, side: 19, bot: 19, minTier: 0,  toolType: 'none', breakTime: 0.45, hardness: 'Super Easy', color: '#f1f5f9', tags: 'ice winter white mountain alpine' },
@@ -94,10 +94,10 @@
         { id: 23, item: 'gold',    name: 'Gold Ore',       icon: '🪙', top: 27, side: 27, bot: 27, minTier: 2,  toolType: 'pick', breakTime: 5.50, hardness: 'Hard',       color: '#facc15', emissive: true, coinBonus: 4, xp: 6, tags: 'gold yellow ore deep mine shiny' },
         { id: 24, item: 'emerald', name: 'Emerald Ore',    icon: '💚', top: 28, side: 28, bot: 28, minTier: 3,  toolType: 'pick', breakTime: 7.20, hardness: 'Very Hard',  color: '#10b981', emissive: true, coinBonus: 8, xp: 14, tags: 'emerald green gem rare deep mountain ore' },
         { id: 25, item: 'b_25',    name: 'Lava',           icon: '🌋', top: 29, side: 29, bot: 29, minTier: 99, toolType: 'none', breakTime: 999,  hardness: 'Molten Lava', color: '#f97316', transparent: true, emissive: true, lava: true, tags: 'lava fire hot magma liquid deep cave' },
-        { id: 26, item: 'b_26',    name: 'Birch Log',      icon: '🪵', top: 5,  side: 30, bot: 5,  minTier: 0,  toolType: 'axe',  breakTime: 1.75, hardness: 'Medium',     color: '#e2e8f0', tags: 'birch white wood tree log forest' },
+        { id: 26, item: 'b_26',    name: 'Birch Log',      icon: '🪵', top: 204, side: 30, bot: 204, minTier: 0,  toolType: 'axe',  breakTime: 1.75, hardness: 'Medium',     color: '#e2e8f0', tags: 'birch white wood tree log forest' },
         { id: 27, item: 'b_27',    name: 'Red Bed',        icon: '🛏️', top: 31, side: 32, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 0.70, hardness: 'Easy',       color: '#dc2626', tags: 'bed sleep night spawn home heal house' },
-        { id: 28, item: 'b_28',    name: 'Furnace',        icon: '🔥', top: 15, side: 33, bot: 15, minTier: 1,  toolType: 'pick', breakTime: 2.80, hardness: 'Medium',     color: '#fb923c', emissive: true, tags: 'furnace smelt cook oven steak stone house' },
-        { id: 29, item: 'b_29',    name: 'Oak Chest',      icon: '📦', top: 7,  side: 34, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.45, hardness: 'Medium',     color: '#b45309', tags: 'chest storage box loot house' },
+        { id: 28, item: 'b_28',    name: 'Furnace',        icon: '🔥', top: 205, side: 33, bot: 205, minTier: 1,  toolType: 'pick', breakTime: 2.80, hardness: 'Medium',     color: '#fb923c', emissive: true, tags: 'furnace smelt cook oven steak stone house' },
+        { id: 29, item: 'b_29',    name: 'Oak Chest',      icon: '📦', top: 206, side: 34, bot: 206, minTier: 0,  toolType: 'axe',  breakTime: 1.45, hardness: 'Medium',     color: '#b45309', tags: 'chest storage box loot house' },
         { id: 30, item: 'b_30',    name: 'Torch',          icon: '🔥', top: 35, side: 35, bot: 35, minTier: 0,  toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#8f5d2e', emissive: true, transparent: true, nonSolid: true, torch: true, tags: 'torch light bright cave night minecraft-style placeable on walls floor' },
         { id: 31, item: 'b_31',    name: 'Stone Bricks',   icon: '🏰', top: 36, side: 36, bot: 36, minTier: 1,  toolType: 'pick', breakTime: 3.60, hardness: 'Hard',       color: '#94a3b8', tags: 'stone bricks castle fortress house build' },
         { id: 32, item: 'b_32',    name: 'Warp Portal',    icon: '🌀', top: 37, side: 37, bot: 37, minTier: 3,  toolType: 'pick', breakTime: 3.20, hardness: 'Magic',      color: '#c084fc', emissive: true, tags: 'portal nether warp teleport magic purple' },
@@ -222,7 +222,7 @@
         { id: 146, item: 'b_146',  name: 'Jukebox',         icon: '💿', top: 163, side: 162, bot: 162, minTier: 0, toolType: 'axe',  breakTime: 1.80, hardness: 'Medium', color: '#6b3020', tags: 'jukebox music disc diamond' },
         { id: 147, item: 'b_147',  name: 'Enchanting Table', icon: '📖', top: 164, side: 165, bot: 17,  minTier: 3, toolType: 'pick', breakTime: 6.00, hardness: 'Very Hard', color: '#7e22ce', emissive: true, tags: 'enchanting table magic book diamond obsidian' },
         { id: 148, item: 'b_148',  name: 'Beacon',          icon: '✨', top: 166, side: 166, bot: 17,  minTier: 1, toolType: 'pick', breakTime: 3.40, hardness: 'Hard', color: '#38bdf8', emissive: true, tags: 'beacon light beam nether star glow' },
-        { id: 149, item: 'b_149',  name: 'Barrel',          icon: '🛢️', top: 7,   side: 167, bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.50, hardness: 'Medium', color: '#85572c', tags: 'barrel storage wood fish chest' },
+        { id: 149, item: 'b_149',  name: 'Barrel',          icon: '🛢️', top: 207, side: 167, bot: 207, minTier: 0, toolType: 'axe',  breakTime: 1.50, hardness: 'Medium', color: '#85572c', tags: 'barrel storage wood fish chest' },
         { id: 150, item: 'b_150',  name: 'Sculk',           icon: '🌌', top: 168, side: 168, bot: 168, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#0f2e3a', emissive: true, tags: 'sculk deep dark warden cyan glow' },
         { id: 151, item: 'b_151',  name: 'Target Block',    icon: '🎯', top: 169, side: 169, bot: 169, minTier: 0, toolType: 'none', breakTime: 0.80, hardness: 'Easy', color: '#ef4444', tags: 'target bullseye bow arrow redstone' },
         { id: 152, item: 'b_152',  name: 'Observer',        icon: '👁️', top: 15,  side: 170, bot: 15,  minTier: 1, toolType: 'pick', breakTime: 3.40, hardness: 'Hard', color: '#52525b', tags: 'observer face redstone machine stone' },
@@ -259,8 +259,20 @@
         { id: 180, item: 'b_180', name: 'Birch Sapling',              icon: '🌿', top: 199, side: 199, bot: 199, minTier: 0, toolType: 'none', breakTime: 0.25, hardness: 'Instant', color: '#86efac', transparent: true, nonSolid: true, sapling: 'birch',  tags: 'sapling birch tree plant grow bone meal seed sprout nature' },
         { id: 181, item: 'b_181', name: 'Spruce Sapling',             icon: '🌲', top: 200, side: 200, bot: 200, minTier: 0, toolType: 'none', breakTime: 0.25, hardness: 'Instant', color: '#15803d', transparent: true, nonSolid: true, sapling: 'spruce', tags: 'sapling spruce pine tree plant grow bone meal seed sprout nature' },
         { id: 182, item: 'b_182', name: 'Cherry Sapling',             icon: '🌸', top: 201, side: 201, bot: 201, minTier: 0, toolType: 'none', breakTime: 0.25, hardness: 'Instant', color: '#f472b6', transparent: true, nonSolid: true, sapling: 'cherry', tags: 'sapling cherry blossom pink tree plant grow bone meal seed sprout nature' },
-        { id: 183, item: 'b_183', name: 'Iron Bars',                  icon: '⛓️', top: 202, side: 202, bot: 202, minTier: 0, toolType: 'pick', breakTime: 1.45, hardness: 'Medium', color: '#94a3b8', transparent: true, ironBars: true, tags: 'iron bars cage prison jail horse rescue fence metal grate' }
+        { id: 183, item: 'b_183', name: 'Iron Bars',                  icon: '⛓️', top: 202, side: 202, bot: 202, minTier: 0, toolType: 'pick', breakTime: 1.45, hardness: 'Medium', color: '#94a3b8', transparent: true, ironBars: true, tags: 'iron bars cage prison jail horse rescue fence metal grate' },
+        // 🪜 STAIR BLOCKS (IDs 184..188): bottom slab + raised back half — walk up them! Facing stored via blockDirs (dx/dz = ascend dir, dy=1 = upside-down!)
+        { id: 184, item: 'b_184', name: 'Oak Stairs',        icon: '🪜', top: 7,  side: 7,  bot: 7,  minTier: 0, toolType: 'axe',  breakTime: 1.35, hardness: 'Medium', color: '#d97706', transparent: true, stairs: true, tags: 'stairs steps oak wood climb walk up house roof' },
+        { id: 185, item: 'b_185', name: 'Spruce Stairs',     icon: '🪜', top: 58, side: 58, bot: 58, minTier: 0, toolType: 'axe',  breakTime: 1.35, hardness: 'Medium', color: '#784b26', transparent: true, stairs: true, tags: 'stairs steps spruce wood climb walk up house roof' },
+        { id: 186, item: 'b_186', name: 'Dark Oak Stairs',   icon: '🪜', top: 70, side: 70, bot: 70, minTier: 0, toolType: 'axe',  breakTime: 1.35, hardness: 'Medium', color: '#4a2e16', transparent: true, stairs: true, tags: 'stairs steps dark oak wood climb mansion house roof' },
+        { id: 187, item: 'b_187', name: 'Stone Bricks Stairs', icon: '🪜', top: 36, side: 36, bot: 36, minTier: 1, toolType: 'pick', breakTime: 3.60, hardness: 'Hard',   color: '#94a3b8', transparent: true, stairs: true, tags: 'stairs steps stone bricks castle climb house roof' },
+        { id: 188, item: 'b_188', name: 'Cobblestone Stairs',  icon: '🪜', top: 15, side: 15, bot: 15, minTier: 1, toolType: 'pick', breakTime: 3.80, hardness: 'Hard',   color: '#64748b', transparent: true, stairs: true, tags: 'stairs steps cobblestone stone climb house roof' },
+        { id: 189, item: 'b_189', name: 'Crimson Nylium',    icon: '🟥', top: 208, side: 209, bot: 130, minTier: 0, toolType: 'pick', breakTime: 0.70, hardness: 'Easy', color: '#8a3049', tags: 'crimson nylium nether forest floor ground' },
+        { id: 190, item: 'b_190', name: 'Warped Nylium',     icon: '🩵', top: 210, side: 211, bot: 130, minTier: 0, toolType: 'pick', breakTime: 0.70, hardness: 'Easy', color: '#3d8b8b', tags: 'warped nylium nether forest floor ground' },
+        { id: 191, item: 'b_191', name: 'Basalt',            icon: '⬛', top: 214, side: 203, bot: 214, minTier: 1, toolType: 'pick', breakTime: 1.80, hardness: 'Medium', color: '#5a554f', tags: 'basalt nether deltas volcanic pillar stone' },
+        { id: 192, item: 'b_192', name: 'Blackstone',        icon: '⬛', top: 212, side: 212, bot: 212, minTier: 1, toolType: 'pick', breakTime: 2.40, hardness: 'Medium', color: '#3f3a3a', tags: 'blackstone nether deltas dark stone building' },
+        { id: 193, item: 'b_193', name: 'Soul Soil',         icon: '🟫', top: 213, side: 213, bot: 213, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#544033', tags: 'soul soil valley nether spooky faces' }
     ];
+    const STAIR_BLOCK_IDS = new Set([184, 185, 186, 187, 188]); // 🪜 stair blocks (mesh + physics + placement orientation)
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
 
@@ -279,8 +291,14 @@
         b_12: { name: 'Diamond Ore',    icon: '💎', blockId: 12, color: '#22d3ee', tags: 'gem blue rare ore block' },
         b_13: { name: 'Coal Ore',       icon: '⚫', blockId: 13, color: '#475569', tags: 'fuel ore dark block' },
         b_14: { name: 'Cobblestone',    icon: '🪨', blockId: 14, color: '#64748b', tags: 'stone rock castle house block' },
-        b_15: { name: 'Iron Ore',       icon: '⚙️', blockId: 15, color: '#fdba74', tags: 'metal ore block' },
+        b_15: { name: 'Iron Ore',       icon: '⚙️', blockId: 15, color: '#cbb59d', tags: 'metal ore block' },
         b_16: { name: 'Obsidian',       icon: '🟣', blockId: 16, color: '#a855f7', tags: 'purple dark portal strong block' },
+        b_113: { name: 'Block of Netherite', icon: '⬛', blockId: 113, color: '#3f383c', tags: 'netherite block vault treasure strongest metal' },
+        b_189: { name: 'Crimson Nylium', icon: '🟥', blockId: 189, color: '#8a3049', tags: 'crimson nylium nether forest floor block' },
+        b_190: { name: 'Warped Nylium', icon: '🩵', blockId: 190, color: '#3d8b8b', tags: 'warped nylium nether forest floor block' },
+        b_191: { name: 'Basalt', icon: '⬛', blockId: 191, color: '#5a554f', tags: 'basalt nether deltas volcanic block' },
+        b_192: { name: 'Blackstone', icon: '⬛', blockId: 192, color: '#3f3a3a', tags: 'blackstone nether deltas dark block' },
+        b_193: { name: 'Soul Soil', icon: '🟫', blockId: 193, color: '#544033', tags: 'soul soil valley nether block' },
         b_17: { name: 'Crafting Table', icon: '🧰', blockId: 17, color: '#c2410c', tags: 'workbench craft house block' },
         b_18: { name: 'Snow Block',     icon: '❄️', blockId: 18, color: '#f1f5f9', tags: 'ice winter white mountain block' },
         b_19: { name: 'Cactus',         icon: '🌵', blockId: 19, color: '#16a34a', tags: 'desert green spike block' },
@@ -304,15 +322,15 @@
         gold:         { name: 'Gold Ingot',      icon: '🪙', color: '#facc15', tags: 'gold ingot shiny apple item' },
         emerald:      { name: 'Emerald',         icon: '💚', color: '#10b981', tags: 'emerald gem green rare item' },
         diamond:      { name: 'Diamond',         icon: '💎', color: '#22d3ee', tags: 'gem blue rare armor item' },
-        raw_meat:     { name: 'Raw Beef',        icon: '🥩', food: 1.5, hunger: 3, breedWolf: true, color: '#ef4444', tags: 'meat beef cow flesh food raw cook eat breed wolf' },
+        raw_meat:     { name: 'Raw Beef',        icon: '🥩', food: 1.5, hunger: 3, breedWolf: true, rawMeat: true, color: '#ef4444', tags: 'meat beef cow flesh food raw cook eat breed wolf' },
         steak:        { name: 'Cooked Steak',    icon: '🍖', food: 4.0, hunger: 6, breedWolf: true, color: '#b45309', tags: 'steak beef cooked meat flesh food heal hunger eat breed wolf' },
-        raw_porkchop: { name: 'Raw Porkchop',    icon: '🥓', food: 1.5, hunger: 3, breedWolf: true, color: '#fb7185', tags: 'porkchop raw ham pig meat flesh food raw cook eat breed wolf' },
+        raw_porkchop: { name: 'Raw Porkchop',    icon: '🥓', food: 1.5, hunger: 3, breedWolf: true, rawMeat: true, color: '#fb7185', tags: 'porkchop raw ham pig meat flesh food raw cook eat breed wolf' },
         cooked_porkchop: { name: 'Cooked Porkchop', icon: '🍖', food: 4.0, hunger: 6, breedWolf: true, color: '#c2410c', tags: 'porkchop ham pig cooked meat flesh food heal hunger eat breed wolf' },
-        raw_mutton:   { name: 'Raw Mutton',      icon: '🍖', food: 1.5, hunger: 2, breedWolf: true, color: '#f43f5e', tags: 'mutton sheep meat flesh food raw cook eat breed wolf' },
+        raw_mutton:   { name: 'Raw Mutton',      icon: '🍖', food: 1.5, hunger: 2, breedWolf: true, rawMeat: true, color: '#f43f5e', tags: 'mutton sheep meat flesh food raw cook eat breed wolf' },
         cooked_mutton:{ name: 'Cooked Mutton',   icon: '🍖', food: 3.5, hunger: 5, breedWolf: true, color: '#9a3412', tags: 'mutton sheep cooked meat flesh food heal hunger eat breed wolf' },
-        raw_chicken:  { name: 'Raw Chicken',     icon: '🍗', food: 1.0, hunger: 2, breedWolf: true, color: '#fda4af', tags: 'chicken poultry meat flesh food raw cook eat breed wolf' },
+        raw_chicken:  { name: 'Raw Chicken',     icon: '🍗', food: 1.0, hunger: 2, breedWolf: true, rawMeat: true, color: '#fda4af', tags: 'chicken poultry meat flesh food raw cook eat breed wolf' },
         cooked_chicken:{ name: 'Cooked Chicken', icon: '🍗', food: 3.5, hunger: 5, breedWolf: true, color: '#d97706', tags: 'chicken cooked meat flesh food heal hunger eat breed wolf' },
-        rotten_flesh: { name: 'Rotten Flesh',    icon: '🥩', food: 0.5, hunger: 2, breedWolf: true, color: '#991b1b', tags: 'rotten flesh zombie meat food eat breed wolf' },
+        rotten_flesh: { name: 'Rotten Flesh',    icon: '🥩', food: 0.5, hunger: 2, breedWolf: true, rotten: true, color: '#991b1b', tags: 'rotten flesh zombie meat food eat breed wolf poison' },
         apple:        { name: 'Apple (+2 ❤️)',    icon: '🍎', food: 2.0, hunger: 3, color: '#ef4444', tags: 'food heal health hunger eat fruit' },
         golden_apple: { name: 'Golden Apple',    icon: '🍏', food: 10,  hunger: 10, color: '#facc15', tags: 'golden apple super heal full food eat magic' },
         rainbow_apple:{ name: 'Rainbow Apple',   icon: '🌈🍎', food: 10, hunger: 10, curesHorror: true, color: '#ec4899', tags: 'rainbow apple cure horror infected haunted castle chest magic heal' },
@@ -360,6 +378,15 @@
         saddle:       { name: 'Saddle',          icon: '🪑', saddleItem: true, color: '#92400e', tags: 'saddle horse ride mount leather cage rescue gear item' },
         spider_potion: { name: 'Spider Potion',   icon: '🟣', food: 1.0, hunger: 1, curesHorror: true, color: '#8b5cf6', tags: 'potion transform horror spider normal spider cure ride eat' },
         horror_potion: { name: 'Horror Potion',   icon: '🧪', food: 1.0, hunger: 1, infectsHorror: true, color: '#dc2626', tags: 'potion horror transform giant spider horror animal monster dark evil brew drink' },
+        // 🧪 BREWED POTIONS (Minecraft-style! Hold-to-drink like all food — then the effect kicks in!)
+        potion_healing:    { name: 'Healing Potion',       icon: '❤️', food: 1.0, hunger: 1, potion: 'healing',     color: '#ef4444', tags: 'potion heal health hearts instant cure drink brew' },
+        potion_regen:      { name: 'Regeneration Potion',  icon: '💗', food: 1.0, hunger: 1, potion: 'regen',       color: '#f472b6', tags: 'potion regeneration regen heal over time drink brew' },
+        potion_swiftness:  { name: 'Swiftness Potion',     icon: '⚡', food: 1.0, hunger: 1, potion: 'swiftness',   color: '#38bdf8', tags: 'potion swiftness speed fast run sprint drink brew' },
+        potion_strength:   { name: 'Strength Potion',      icon: '💪', food: 1.0, hunger: 1, potion: 'strength',    color: '#f97316', tags: 'potion strength attack damage stronger weapon drink brew' },
+        potion_nightvision:{ name: 'Night Vision Potion',  icon: '👀', food: 1.0, hunger: 1, potion: 'nightvision', color: '#facc15', tags: 'potion night vision see dark cave night sight drink brew' },
+        potion_fireresist: { name: 'Fire Resistance Potion', icon: '🔥', food: 1.0, hunger: 1, potion: 'fireresist', color: '#fb9234', tags: 'potion fire resistance lava flame immune drink brew' },
+        potion_waterbreath:{ name: 'Water Breathing Potion', icon: '🫧', food: 1.0, hunger: 1, potion: 'waterbreath', color: '#22d3ee', tags: 'potion water breathing underwater air swim drink brew' },
+        potion_invis:      { name: 'Invisibility Potion',  icon: '👻', food: 1.0, hunger: 1, potion: 'invis',       color: '#cbd5e1', tags: 'potion invisibility invisible ghost sneak hidden mob drink brew' },
         gunpowder:    { name: 'Gunpowder',       icon: '💥', color: '#64748b', tags: 'gunpowder creeper tnt bomb craft item' },
         blaze_rod:    { name: 'Blaze Rod',       icon: '🔥', color: '#f59e0b', tags: 'blaze rod nether fire eye ender craft item' },
         nether_star:  { name: 'Nether Star',     icon: '⭐', color: '#fef08a', tags: 'nether star wither boss drop beacon craft item' },
@@ -431,6 +458,12 @@
         { id: 'oak_door',    out: 'b_166',         qty: 1, cost: { b_6: 3 },                grid: ['🧱','🧱','','🧱','🧱','','🧱','🧱',''], tip: 'Places a full 2-block-tall 🚪 Minecraft Oak Door! Tap either half to OPEN or CLOSE it. In Haunted Mode... someone may KNOCK!' },
         { id: 'ladder',      out: 'b_177',         qty: 3, cost: { stick: 7 },              grid: ['🥢','','🥢','🥢','🥢','🥢','🥢','','🥢'], tip: 'Classic Minecraft Ladder (7 Sticks -> 3 Ladders)! Place on walls & climb up/down safely (zero fall damage!)' },
         { id: 'fence',       out: 'b_178',         qty: 3, cost: { b_6: 4, stick: 2 },      grid: ['','','','🧱','🥢','🧱','🧱','🥢','🧱'], tip: '1.5-block-tall Oak Fence! Auto-connects to walls & keeps farm animals safely penned inside!' },
+        // 🪜 STAIRS recipes: 6 material blocks -> 4 stairs (Minecraft pattern!)
+        { id: 'stairs_oak',        out: 'b_184', qty: 4, cost: { b_6: 6 },  grid: ['🧱','','','🧱','🧱','','🧱','🧱','🧱'], tip: '🪜 Oak Stairs: walk up them! Place on an underside to flip upside-down!' },
+        { id: 'stairs_spruce',     out: 'b_185', qty: 4, cost: { b_52: 6 }, grid: ['🪵','','','🪵','🪵','','🪵','🪵','🪵'], tip: '🪜 Spruce Stairs: cozy cabin steps — walk right up!' },
+        { id: 'stairs_darkoak',    out: 'b_186', qty: 4, cost: { b_61: 6 }, grid: ['🟫','','','🟫','🟫','','🟫','🟫','🟫'], tip: '🪜 Dark Oak Stairs: mansion steps — walk right up!' },
+        { id: 'stairs_stonebricks',out: 'b_187', qty: 4, cost: { b_31: 6 }, grid: ['🏰','','','🏰','🏰','','🏰','🏰','🏰'], tip: '🪜 Stone Bricks Stairs: castle steps — walk right up!' },
+        { id: 'stairs_cobble',     out: 'b_188', qty: 4, cost: { b_14: 6 }, grid: ['🪨','','','🪨','🪨','','🪨','🪨','🪨'], tip: '🪜 Cobblestone Stairs: sturdy steps — walk right up!' },
         { id: 'spider_potion', out: 'spider_potion', qty: 1, cost: { bone: 1, apple: 1 },   grid: ['','🦴','','','🍎','','','🟣',''], tip: 'Drink to transform Horror Spiders into normal rideable Spiders in ANY mode (no respawn)!' },
         { id: 'horror_potion', out: 'horror_potion', qty: 1, cost: { bone: 1, gunpowder: 1 }, grid: ['','🦴','','','💥','','','🧪',''], tip: 'Drink near Spiders & Animals to turn normal Spiders into giant Horror Spiders and normal Animals into Horror Animals!' },
         { id: 'wood_pick',   out: 'wood_pick',     qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','🧱','','🥢','','','🥢',''], tip: 'Tier 1: Harvests Stone & Coal Ore!' },
@@ -463,8 +496,16 @@
         { id: 'flint_steel', out: 'flint_steel',   qty: 1, cost: { iron: 1, coal: 1 },      grid: ['⚙️','','','','⚫','','','',''], tip: 'Light Obsidian Nether Portals & ignite TNT!' },
         { id: 'flint_gravel', out: 'flint_steel',  qty: 1, cost: { iron: 1, b_69: 1 },      grid: ['⚙️','','','','🪨','','','',''], tip: 'Iron + Gravel makes Flint & Steel!' },
         { id: 'ender_pearl', out: 'ender_pearl',   qty: 2, cost: { diamond: 1, b_16: 1 },   grid: ['','🟣','','🟣','💎','🟣','','🟣',''], tip: 'Throw to teleport wherever it lands!' },
-        { id: 'eye_ender',   out: 'eye_ender',     qty: 2, cost: { ender_pearl: 1, gold: 1 }, grid: ['','','','🟣','🪙','','','',''], tip: 'Finds the Stronghold & lights the End Portal!' },
-        { id: 'eye_ender_blaze', out: 'eye_ender', qty: 2, cost: { ender_pearl: 1, blaze_rod: 1 }, grid: ['','','','🟣','🔥','','','',''], tip: 'Authentic Ender Pearl + Blaze Rod recipe!' },
+        { id: 'eye_ender_blaze', out: 'eye_ender', qty: 2, cost: { ender_pearl: 1, blaze_rod: 1 }, grid: ['','','','🟣','🔥','','','',''], tip: '👁️ ONLY WAY to make an Eye of Ender: Ender Pearl + Blaze Rod!' },
+        // 🧪 BREWING recipes (Crafting Table required in Survival like everything else!)
+        { id: 'potion_healing',    out: 'potion_healing',    qty: 1, cost: { melon_slice: 1, gold: 1 },        grid: ['','','','🍉','🪙','','','',''], tip: '🧪❤️ Healing Potion: +4 hearts INSTANTLY!' },
+        { id: 'potion_regen',      out: 'potion_regen',      qty: 1, cost: { apple: 1, bone_meal: 1 },         grid: ['','','','🍎','✨','','','',''], tip: '🧪💗 Regeneration Potion: heals +6 hearts over time!' },
+        { id: 'potion_swiftness',  out: 'potion_swiftness',  qty: 1, cost: { wheat: 1, bone_meal: 1 },         grid: ['','','','🌾','✨','','','',''], tip: '🧪⚡ Swiftness Potion: run 1.6x faster for 30s!' },
+        { id: 'potion_strength',   out: 'potion_strength',   qty: 1, cost: { blaze_rod: 1, iron: 1 },          grid: ['','','','🔥','⚙️','','','',''], tip: '🧪💪 Strength Potion: DOUBLE attack damage for 60s!' },
+        { id: 'potion_nightvision',out: 'potion_nightvision',qty: 1, cost: { golden_apple: 1 },                grid: ['','','','🍏','','','','',''], tip: '🧪👀 Night Vision Potion: see bright at night/underground for 60s!' },
+        { id: 'potion_fireresist', out: 'potion_fireresist', qty: 1, cost: { blaze_rod: 1, coal: 1 },          grid: ['','','','🔥','⚫','','','',''], tip: '🧪🔥 Fire Resistance: lava & fireballs cannot hurt you for 60s!' },
+        { id: 'potion_waterbreath',out: 'potion_waterbreath',qty: 1, cost: { melon_slice: 1, wheat: 1 },       grid: ['','','','🍉','🌾','','','',''], tip: '🧪🫧 Water Breathing: never run out of air underwater for 60s!' },
+        { id: 'potion_invis',      out: 'potion_invis',      qty: 1, cost: { golden_apple: 1, eye_ender: 1 },  grid: ['','','','🍏','👁️','','','',''], tip: '🧪👻 Invisibility: mobs cannot hit you for 45s!' },
         { id: 'piston',      out: 'b_157',         qty: 1, cost: { b_6: 3, b_14: 4, iron: 1 }, grid: ['🧱','🧱','🧱','🪨','⚙️','🪨','🪨','','🪨'], tip: 'Faces ANY of 6 sides toward you! Power with Lever, Redstone, Pressure Plate, or tap to PUSH up to 12 blocks!' },
         { id: 'sticky_piston', out: 'b_158',       qty: 1, cost: { b_157: 1, b_5: 2 },      grid: ['','🌿','','','🔩','','','🌿',''], tip: '6-Way Sticky Piston PUSHES and PULLS blocks back with Redstone or tap!' },
         { id: 'lever',       out: 'b_170',         qty: 1, cost: { b_14: 1, stick: 1 },     grid: ['','','','','🥢','','','🪨',''], tip: 'Tap to flip ON/OFF — powers Redstone Dust, Pistons, Doors, Trapdoors & TNT!' },
@@ -472,7 +513,7 @@
         { id: 'trapdoor',    out: 'b_174',         qty: 2, cost: { b_6: 6 },                grid: ['','','','🧱','🧱','🧱','🧱','🧱','🧱'], tip: 'Solid wooden floor hatch! Tap or power with Redstone/Pressure Plate to swing OPEN!' },
         { id: 'redstone_block', out: 'b_109',      qty: 1, cost: { b_168: 4 },              grid: ['🔴','🔴','','🔴','🔴','','','',''], tip: 'Solid power block — constantly powers adjacent Redstone, Pistons, Doors & Trapdoors!' },
         { id: 'redstone_dust', out: 'b_168',       qty: 9, cost: { b_109: 1 },              grid: ['','','','','🟥','','','',''], tip: 'Lay Redstone Dust trails (up to 15 blocks!) to wire Levers & Plates to Pistons & Traps!' },
-        { id: 'mob_spawner', out: 'b_161',         qty: 1, cost: { iron: 6, coal: 2 },      grid: ['⚙️','⚙️','⚙️','⚙️','⚫','⚙️','⚙️','⚫','⚙️'], tip: 'Spawns mobs nearby! Tap to choose which mob!' },
+        { id: 'mob_spawner', out: 'b_161',         qty: 1, cost: { iron: 6, coal: 2 },      grid: ['⚙️','⚙️','⚙️','⚙️','⚫','⚙️','⚙️','⚫','⚙️'], tip: 'Spawns mobs nearby! In Creative: tap it to choose the mob!' },
         { id: 'gold_helm',   out: 'gold_helmet',   qty: 1, cost: { gold: 4 },               grid: ['🪙','🪙','🪙','🪙','','🪙','','',''], tip: 'Wear Gold Helmet — Nether Piglins stay friendly!' },
         { id: 'gold_chest',  out: 'gold_chestplate', qty: 1, cost: { gold: 6 },             grid: ['🪙','','🪙','🪙','🪙','🪙','🪙','🪙','🪙'], tip: 'Wear Gold Chestplate (+3 🛡️ & calms Piglins!)' },
         { id: 'gold_legs',   out: 'gold_leggings', qty: 1, cost: { gold: 5 },               grid: ['🪙','🪙','🪙','🪙','','🪙','🪙','','🪙'], tip: 'Wear Gold Leggings (+2 🛡️ & calms Piglins!)' },
@@ -538,867 +579,1215 @@
     }
 
     // -------------------------------------------------------------------------
-    // 2. PROCEDURAL 16x16 PIXEL-ART ATLAS (27 UNIQUE TILES — EVERY BLOCK DISTINCT!)
+    // 2. BLOCK ART: every block face is painted as a real material (64x64 pixels): height, light, shade and natural colours
     // -------------------------------------------------------------------------
-    function getAtlasPixelColor(idx, x, y) {
-        const n2 = (px, py, s) => { const v = Math.sin(px * 127.1 + py * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
-        const n = n2(x, y, idx + 1);
-        switch (idx) {
-            case 0: // Grass Top: lush blades + bright clover & tiny sunlit yellow buds
-                if ((x === 3 && y === 4) || (x === 11 && y === 12)) return '#fef08a';
-                if ((x + y * 2) % 6 === 0) return '#229a3b';
-                return n < 0.22 ? '#29a343' : (n < 0.68 ? '#4ad05d' : '#74e870');
-            case 1: { // Grass Side: scalloped overhanging turf over pebble soil
-                const edge = 3 + ((x * 5 + 2) % 3);
-                if (y < edge) return (y === edge - 1) ? '#228b3b' : (n < 0.45 ? '#3ec452' : '#65e066');
-                if ((x === 4 && y === 9) || (x === 12 && y === 13)) return '#a88362';
-                return n < 0.28 ? '#683f22' : (n < 0.74 ? '#845431' : '#9c683f');
-            }
-            case 2: // Dirt: warm sienna soil with distinct tan pebbles & dark root flecks
-                if ((x === 3 && y === 3) || (x === 10 && y === 6) || (x === 6 && y === 12) || (x === 13 && y === 10)) return '#c4a484';
-                if ((x === 4 && y === 4) || (x === 11 && y === 7) || (x === 7 && y === 13)) return '#4d2d16';
-                return n < 0.26 ? '#6b4123' : (n < 0.72 ? '#875633' : '#9e6b43');
-            case 3: // Stone: cool chiseled sedimentary rock layers
-                if (y % 4 === 0 && (x % 5 !== 0)) return '#647080';
-                if (y % 4 === 1 && (x % 6 === 2)) return '#b8c1cc';
-                return n < 0.28 ? '#707b8a' : (n < 0.72 ? '#8d98a7' : '#a6b0bd');
-            case 4: // Oak Log Side: deep vertical grooved walnut bark with knots
-                if ((x === 5 && y >= 6 && y <= 8) || (x === 11 && y >= 10 && y <= 12)) return '#3d220e';
-                if (x % 4 === 0) return '#4b2c13';
-                if (x % 4 === 2) return '#8f5e32';
-                return n < 0.45 ? '#6e4522' : '#7e5028';
-            case 5: { // Oak Log Top: concentric light/dark tree rings inside bark rim
-                const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
-                if (d > 6.3) return '#523015';
-                return Math.floor(d) % 2 === 0 ? '#d4a76a' : '#a87a44';
-            }
-            case 6: { // Oak Leaves: clustered foliage puffs with deep dark twig gaps
-                const hole = ((x % 5 === 0) && (y % 5 === 2)) || ((x % 5 === 3) && (y % 5 === 0));
-                if (hole) return '#0b3b18';
-                if ((x + y) % 4 === 0) return '#4ade80';
-                return n < 0.28 ? '#156b2c' : (n < 0.7 ? '#22963e' : '#34bd52');
-            }
-            case 7: { // Oak Planks: bright golden honey-oak horizontal boards + nail dots
-                if (y % 4 === 0) return '#7c4d20';
-                const joint = (x + Math.floor(y / 4) * 7) % 12 === 0;
-                if (joint) return '#7c4d20';
-                if ((y % 4 === 2) && ((x + Math.floor(y / 4) * 7) % 12 === 1 || (x + Math.floor(y / 4) * 7) % 12 === 11)) return '#5c3614';
-                return (y % 4 === 1) ? '#e0ad68' : (n < 0.45 ? '#c68d49' : '#d69e58');
-            }
-            case 8: { // Sand: creamy warm gold with diagonal wind-blown dune ripples!
-                const wave = Math.sin((x * 0.65) + (y * 0.9));
-                if (wave > 0.65) return '#fef3c7';
-                if (wave < -0.55) return '#d6b669';
-                return n < 0.3 ? '#e5c97b' : '#f5de96';
-            }
-            case 9: { // Water: vivid ocean turquoise with white-cyan wave crests!
-                const crest = ((x + Math.floor(Math.sin(y * 0.8) * 2)) + y * 2) % 8 === 0;
-                if (crest) return '#bae6fd';
-                return (y % 4 === 0) ? '#0284c7' : (n < 0.5 ? '#0ea5e9' : '#38bdf8');
-            }
-            case 10: { // Bricks: staggered terracotta crimson clay with bright mortar & top sheen
-                const row = Math.floor(y / 4);
-                if (y % 4 === 0 || (x + (row % 2) * 4) % 8 === 0) return '#e2e8f0';
-                if (y % 4 === 1) return '#dc5245';
-                return n < 0.4 ? '#9e2e24' : '#be3d31';
-            }
-            case 11: // Glass: crisp pale-cyan beveled frame with sharp diagonal shine streaks
-                if (x === 0 || y === 0 || x === 15 || y === 15) return '#f0f9ff';
-                if (x === 1 || y === 1 || x === 14 || y === 14) return '#93c5fd';
-                if ((x + y === 6 || x + y === 7 || x + y === 21) && x > 2 && x < 13) return '#ffffff';
-                return '#bae6fd';
-            case 12: { // Glowstone: warm amber-bronze honeycomb crystal lantern
-                const web = ((x * 2 + y) % 6 === 0) || ((x - y * 2 + 32) % 7 === 0);
-                if (x === 0 || y === 0 || x === 15 || y === 15) return '#92400e';
-                if (web) return '#d97706';
-                return n < 0.3 ? '#facc15' : (n < 0.72 ? '#fef08a' : '#ffffff');
-            }
-            case 13: { // Diamond Ore: unique faceted diamond-shaped cyan crystal lozenges!
-                const d1 = Math.abs(x - 4) + Math.abs(y - 4) <= 2;
-                const d2 = Math.abs(x - 11) + Math.abs(y - 6) <= 2;
-                const d3 = Math.abs(x - 6) + Math.abs(y - 12) <= 2;
-                const d4 = Math.abs(x - 12) + Math.abs(y - 12) <= 1;
-                if (d1 || d2 || d3 || d4) {
-                    if ((x === 4 && y === 3) || (x === 11 && y === 5) || (x === 6 && y === 11)) return '#ffffff';
-                    return (x + y) % 2 === 0 ? '#06b6d4' : '#67e8f9';
-                }
-                return n < 0.35 ? '#5b6778' : '#7c899c';
-            }
-            case 14: { // Coal Ore: unique diagonal chunky jet-black anthracite seams!
-                const seam1 = Math.abs((x - 2) - (y - 3)) <= 1 && x >= 2 && x <= 7 && y >= 2 && y <= 8;
-                const seam2 = Math.abs((x - 9) - (y - 9)) <= 1 && x >= 8 && x <= 14 && y >= 8 && y <= 14;
-                const lump3 = x >= 10 && x <= 13 && y >= 2 && y <= 4;
-                if (seam1 || seam2 || lump3) return (x + y) % 3 === 0 ? '#334155' : '#090d16';
-                return n < 0.35 ? '#647080' : '#8591a2';
-            }
-            case 15: { // Cobblestone: bold rounded multi-tone river cobbles with dark crevices
-                const bx = (x + (Math.floor(y / 5) % 2) * 3) % 6;
-                const by = y % 5;
-                if (bx === 0 || by === 0 || (bx === 1 && by === 1)) return '#334155';
-                const stoneIdx = (Math.floor((x + (Math.floor(y / 5) % 2) * 3) / 6) * 7 + Math.floor(y / 5) * 3) % 4;
-                if (by === 1) return '#cbd5e1';
-                return ['#64748b', '#94a3b8', '#788496', '#adb8c7'][stoneIdx];
-            }
-            case 16: { // Iron Ore: unique horizontal metallic rusty-champagne iron streaks!
-                const vein1 = (y === 3 || y === 4) && x >= 2 && x <= 8;
-                const vein2 = (y === 8 || y === 9) && x >= 7 && x <= 14;
-                const vein3 = (y === 12 || y === 13) && x >= 2 && x <= 7;
-                if (vein1 || vein2 || vein3) return (y % 2 === 0) ? '#fed7aa' : '#d97706';
-                return n < 0.35 ? '#666d78' : '#89909c';
-            }
-            case 17: { // Obsidian: pitch volcanic glass with glowing diagonal purple/magenta crystal streaks!
-                const streak = ((x + y) === 8 || (x + y) === 19 || (x === y + 4 && x > 6)) && (x % 2 === 0 || y % 2 === 0);
-                if (streak) return '#c084fc';
-                if (n < 0.14) return '#6b21a8';
-                return n < 0.45 ? '#261042' : '#120821';
-            }
-            case 18: // Crafting Table Top: bold oak-framed 3x3 crafting grid with corner rivets
-                if (x === 0 || y === 0 || x === 15 || y === 15) return '#4a2810';
-                if ((x === 1 || x === 14) && (y === 1 || y === 14)) return '#cbd5e1'; // metal rivets!
-                if (x === 5 || x === 10 || y === 5 || y === 10) return '#3b1d0a';
-                return ((Math.floor(x / 5) + Math.floor(y / 5)) % 2 === 0) ? '#e5aa5e' : '#c9883c';
-            case 19: { // Snow Block: frosty white with delicate pale-blue 5-pixel snowflake stars!
-                const sf1 = (Math.abs(x - 4) + Math.abs(y - 5)) <= 1;
-                const sf2 = (Math.abs(x - 11) + Math.abs(y - 11)) <= 1;
-                if (sf1 || sf2) return '#93c5fd';
-                return n < 0.22 ? '#e0f2fe' : '#ffffff';
-            }
-            case 20: { // Bedrock: ultra-distinct chaotic pitch-black & stark pale-silver fractures
-                const bx = Math.floor(x / 2), by = Math.floor(y / 2);
-                const cell = n2(bx, by, 91);
-                const crack = ((x * 3 + y * 5) % 7 === 0) || ((x + by * 3) % 9 === 0);
-                if (crack || cell < 0.32) return '#090b10';
-                if (cell < 0.56) return '#1f2430';
-                if (cell < 0.80) return '#424a59';
-                return '#a6b0bf';
-            }
-            case 21: { // TNT Side: Crimson dynamite sticks + crisp white band spelling "TNT"!
-                const tntMask = ['111010010111', '010011010010', '010010110010', '010010010010'];
-                if (y >= 5 && y <= 10) {
-                    if (y === 5 || y === 10) return '#e2e8f0';
-                    const lx = x - 2, ly = y - 6;
-                    if (lx >= 0 && lx < 12 && ly >= 0 && ly < 4 && tntMask[ly][lx] === '1') return '#0f172a';
-                    return '#ffffff';
-                }
-                if (x % 4 === 0) return '#7f1d1d';
-                return n < 0.35 ? '#b91c1c' : (n < 0.75 ? '#dc2626' : '#ef4444');
-            }
-            case 22: // TNT Top: bundled red dynamite ends with burning central wick!
-                if (x >= 6 && x <= 9 && y >= 6 && y <= 9) return (x === 7 && y === 7) ? '#fef08a' : '#111827';
-                if (x === 0 || y === 0 || x === 15 || y === 15) return '#7f1d1d';
-                return ((x % 4 === 0) || (y % 4 === 0)) ? '#991b1b' : '#dc2626';
-            case 23: // Cactus Side: ribbed emerald cactus with bright yellow thorn spikes!
-                if ((x % 4 === 2) && (y % 4 === 1)) return '#fef08a';
-                if (x % 4 === 0) return '#0f5132';
-                return n < 0.4 ? '#15803d' : '#22c55e';
-            case 24: { // Cactus Top: concentric radial green cactus rosette crown!
-                const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
-                if (d < 1.8) return '#bef264';
-                if (x === 7 || x === 8 || y === 7 || y === 8) return '#0f5132';
-                if (d > 6.2) return '#14532d';
-                return Math.floor(d) % 2 === 0 ? '#22c55e' : '#16a34a';
-            }
-            case 25: { // Crafting Table Side: oak apron with hanging pixel-art iron saw & hammer!
-                if (y < 3) return '#6b3a17';
-                if (x === 0 || x === 15 || y === 15) return '#4a2810';
-                // Iron saw on left (x=3..6, y=5..12)
-                if (x >= 3 && x <= 6 && y >= 5 && y <= 6) return '#7c2d12'; // handle
-                if (x >= 4 && x <= 5 && y >= 7 && y <= 12) return (y % 2 === 0) ? '#e2e8f0' : '#94a3b8';
-                // Hammer on right (x=9..13, y=5..12)
-                if (x >= 9 && x <= 13 && y >= 5 && y <= 7) return '#cbd5e1'; // hammer head
-                if (x === 11 && y >= 8 && y <= 13) return '#78350f'; // hammer handle
-                return y % 4 === 0 ? '#7c4d20' : '#c68d49';
-            }
-            case 26: { // Cube Trophy: gleaming iconic 3x3 Rubik's Cube mosaic in gold/black frame!
-                if (x === 0 || y === 0 || x === 15 || y === 15) return '#facc15'; // golden trophy border!
-                if (x === 1 || y === 1 || x === 14 || y === 14 || x === 5 || x === 6 || x === 10 || x === 11 || y === 5 || y === 6 || y === 10 || y === 11) return '#0f172a';
-                const gx = x < 5 ? 0 : (x < 10 ? 1 : 2);
-                const gy = y < 5 ? 0 : (y < 10 ? 1 : 2);
-                const palette = [
-                    ['#ef4444', '#facc15', '#3b82f6'],
-                    ['#22c55e', '#ffffff', '#f97316'],
-                    ['#3b82f6', '#ef4444', '#22c55e']
-                ];
-                return palette[gy][gx];
-            }
-            case 27: { // Gold Ore: gleaming golden nuggets in cool deep stone!
-                const g1 = x >= 2 && x <= 5 && y >= 3 && y <= 6;
-                const g2 = x >= 9 && x <= 13 && y >= 5 && y <= 8;
-                const g3 = x >= 4 && x <= 8 && y >= 11 && y <= 13;
-                if (g1 || g2 || g3) {
-                    if ((x === 3 && y === 4) || (x === 10 && y === 6) || (x === 5 && y === 12)) return '#fef9c3';
-                    return (x + y) % 2 === 0 ? '#facc15' : '#ca8a04';
-                }
-                return n < 0.35 ? '#5f6b7a' : '#808c9d';
-            }
-            case 28: { // Emerald Ore: vivid octagonal emerald crystal gems!
-                const e1 = Math.abs(x - 4) <= 1 && Math.abs(y - 5) <= 2;
-                const e2 = Math.abs(x - 11) <= 1 && Math.abs(y - 4) <= 2;
-                const e3 = Math.abs(x - 8) <= 2 && Math.abs(y - 11) <= 1;
-                if (e1 || e2 || e3) {
-                    if ((x === 4 && y === 4) || (x === 11 && y === 3) || (x === 7 && y === 11)) return '#bbf7d0';
-                    return (x + y) % 2 === 0 ? '#10b981' : '#34d399';
-                }
-                return n < 0.35 ? '#586475' : '#7a8799';
-            }
-            case 29: { // Molten Lava: swirling incandescent yellow-orange-crimson magma!
-                const sw = Math.sin(x * 0.7 + y * 0.5) + Math.cos(y * 0.8 - x * 0.4);
-                if (sw > 1.0) return '#fef08a';
-                if (sw > 0.2) return '#fb923c';
-                if (sw > -0.6) return '#ea580c';
-                return '#991b1b';
-            }
-            case 30: { // Birch Log Side: crisp white birch bark with authentic dark horizontal knots!
-                const knot = (y === 3 && x >= 2 && x <= 6) || (y === 7 && x >= 9 && x <= 14) || (y === 11 && x >= 3 && x <= 8) || (y === 14 && x >= 10 && x <= 13);
-                if (knot) return (x % 2 === 0) ? '#1e293b' : '#475569';
-                if (y % 5 === 0 && n < 0.35) return '#cbd5e1';
-                return n < 0.25 ? '#e2e8f0' : '#f8fafc';
-            }
-            case 31: { // Red Bed Top: white fluffy pillow at top + quilted crimson Minecraft blanket!
-                if (x === 0 || x === 15 || y === 0 || y === 15) return '#7c2d12';
-                if (y <= 5) return (y === 5) ? '#cbd5e1' : ((x + y) % 4 === 0 ? '#e2e8f0' : '#ffffff');
-                if (y === 6) return '#f8fafc'; // turned-down sheet trim
-                return ((x + y) % 4 === 0) ? '#b91c1c' : '#dc2626';
-            }
-            case 32: { // Red Bed Side: oak frame legs with draped red wool quilt!
-                if (y >= 11) return (x <= 2 || x >= 13) ? '#78350f' : '#1e293b';
-                if (y >= 8) return '#b47b3d';
-                if (x <= 4) return '#f8fafc';
-                return (y % 2 === 0) ? '#dc2626' : '#b91c1c';
-            }
-            case 33: { // Furnace Front: chiseled stone oven with warm glowing fire hearth!
-                if (x === 0 || y === 0 || x === 15 || y === 15) return '#475569';
-                if (x >= 3 && x <= 12 && y >= 3 && y <= 5) return '#1e293b'; // upper grate slot
-                if (x >= 3 && x <= 12 && y >= 9 && y <= 13) {
-                    if (y >= 11 && x >= 5 && x <= 10) return (x + y) % 2 === 0 ? '#fef08a' : '#f97316'; // glowing fire!
-                    if (y >= 10 && x >= 4 && x <= 11) return '#dc2626';
-                    return '#0f172a';
-                }
-                return (y % 4 === 0) ? '#64748b' : (n < 0.4 ? '#808b99' : '#94a3b8');
-            }
-            case 34: { // Oak Chest Front: Minecraft-style plank SQUARES with dark iron bands & shiny golden clasp!
-                if (x === 0 || y === 0 || x === 15 || y === 15 || y === 5) return '#451a03';
-                if (x >= 6 && x <= 9 && y >= 4 && y <= 8) return (y === 6) ? '#fef08a' : '#eab308'; // golden lock!
-                if (x % 4 === 0 || y % 4 === 0) return '#7c4214'; // little square plank seams
-                if ((x % 4 === 2 && y % 4 === 2)) return '#e8b06a'; // stud highlights
-                return (y % 3 === 0) ? '#92400e' : '#c2782e';
-            }
-            case 35: { // Authentic Minecraft 3D Torch Stick: bright glowing white-yellow-orange flame head at top (y=0..3) & crisp oak stick shaft (y=4..15)!
-                if (y <= 1) {
-                    return (x >= 4 && x <= 11) ? '#ffffff' : '#fef08a';
-                }
-                if (y === 2) {
-                    if (x >= 5 && x <= 10) return '#fef08a';
-                    return (x >= 2 && x <= 13) ? '#facc15' : '#fb923c';
-                }
-                if (y === 3) {
-                    if (x >= 4 && x <= 11) return '#fb923c';
-                    return '#ea580c'; // glowing ember collar where flame meets oak stick
-                }
-                if (y === 4) return (x === 0 || x === 15) ? '#3b2210' : '#4a2b13'; // charred top of wood stick
-                if (x === 0 || x === 15 || y === 15) return '#3b2210'; // crisp Minecraft wooden stick bevel
-                if (x === 1 || x === 14) return '#5c3818';
-                if (y % 3 === 0 && n < 0.5) return '#8f5d2e';
-                return ((x + y) % 2 === 0) ? '#7c4e29' : '#6b4222';
-            }
-            case 36: { // Stone Bricks: crisp beveled castle masonry with clean mortar joints!
-                const r = Math.floor(y / 4);
-                const off = (r % 2) * 4;
-                if (y % 4 === 0 || (x + off) % 8 === 0) return '#334155';
-                if (y % 4 === 1) return '#cbd5e1';
-                return n < 0.35 ? '#758294' : '#94a3b8';
-            }
-            case 37: { // Warp Portal: swirling neon violet & magenta interdimensional vortex!
-                const dx = x - 7.5, dy = y - 7.5;
-                const ang = Math.atan2(dy, dx), dist = Math.hypot(dx, dy);
-                if (x === 0 || y === 0 || x === 15 || y === 15) return '#1e0b38';
-                const swirl = Math.sin(dist * 1.1 - ang * 3.0);
-                if (dist < 2.2) return '#f5d0fe';
-                if (swirl > 0.45) return '#e879f9';
-                if (swirl > -0.25) return '#a855f7';
-                return '#581c87';
-            }
-            default: {
-                // Authentic 16x16 Minecraft-style pixel textures for tiles 38..170
-                const shadeHex = (hex, mult) => {
-                    const num = parseInt(hex.slice(1), 16);
-                    const r = Math.max(0, Math.min(255, Math.round(((num >> 16) & 255) * mult)));
-                    const g = Math.max(0, Math.min(255, Math.round(((num >> 8) & 255) * mult)));
-                    const b = Math.max(0, Math.min(255, Math.round((num & 255) * mult)));
-                    return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
-                };
-                // 38..53: All 16 Minecraft Wool blocks (authentic soft cross-hatched woven wool pixel grain!)
-                if (idx >= 38 && idx <= 53) {
-                    const woolBase = [
-                        '#e9ecec', '#f07613', '#bd44b3', '#3aafd9',
-                        '#f8c627', '#70b919', '#ed8dac', '#3e4447',
-                        '#8e8e86', '#158991', '#792aac', '#35399d',
-                        '#724728', '#546d1b', '#a12722', '#141519'
-                    ][idx - 38];
-                    const weave = ((x + y) % 2 === 0 ? 1.05 : 0.94) * (n < 0.28 ? 0.88 : (n > 0.76 ? 1.09 : 1.0));
-                    const stitch = ((x % 4 === 1 && y % 4 === 2) || (x % 4 === 3 && y % 4 === 0)) ? 0.85 : 1.0;
-                    return shadeHex(woolBase, weave * stitch);
-                }
-                // Helper patterns matching Minecraft's exact 16x16 wood/stone/ore/mineral art style
-                const plankTex = (base) => {
-                    if (y % 4 === 0) return shadeHex(base, 0.62);
-                    const joint = (x + Math.floor(y / 4) * 6) % 12 === 0;
-                    if (joint) return shadeHex(base, 0.62);
-                    return shadeHex(base, (y % 4 === 1) ? 1.12 : (n < 0.45 ? 0.92 : 1.02));
-                };
-                const logSideTex = (bark, groove) => {
-                    if (x % 4 === 0 || (x % 4 === 3 && n < 0.35)) return groove;
-                    if (x % 4 === 2 && n > 0.5) return shadeHex(bark, 1.14);
-                    return shadeHex(bark, n < 0.4 ? 0.88 : 1.02);
-                };
-                const logTopTex = (bark, heart) => {
-                    const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
-                    if (d > 6.3) return bark;
-                    return Math.floor(d) % 2 === 0 ? shadeHex(heart, 1.08) : shadeHex(heart, 0.85);
-                };
-                const leafTex = (base, dark, bright) => {
-                    const hole = ((x % 5 === 1) && (y % 5 === 2)) || ((x % 5 === 4) && (y % 5 === 0));
-                    if (hole) return dark;
-                    if ((x + y) % 4 === 0 && n > 0.45) return bright;
-                    return n < 0.32 ? shadeHex(base, 0.84) : (n < 0.72 ? base : shadeHex(base, 1.12));
-                };
-                const mineralBlockTex = (base, hi, lo) => {
-                    if (x === 0 || y === 0 || x === 15 || y === 15) return lo;
-                    if (x === 1 || y === 1) return hi;
-                    if (x === 14 || y === 14) return shadeHex(base, 0.78);
-                    if ((x + y === 7 || x + y === 8) && x >= 3 && x <= 7) return hi;
-                    if ((x === 3 || x === 12 || y === 3 || y === 12) && x >= 3 && x <= 12 && y >= 3 && y <= 12) return shadeHex(base, 0.88);
-                    return shadeHex(base, n < 0.3 ? 0.94 : (n > 0.7 ? 1.08 : 1.0));
-                };
-                const polishedTex = (base) => {
-                    if (x === 0 || y === 0 || x === 15 || y === 15) return shadeHex(base, 0.75);
-                    if (x === 1 || y === 1) return shadeHex(base, 1.14);
-                    if (x === 14 || y === 14) return shadeHex(base, 0.86);
-                    return shadeHex(base, n < 0.3 ? 0.95 : (n > 0.7 ? 1.05 : 1.0));
-                };
-                const oreTex = (rock, gem1, gem2, hi) => {
-                    const g = (x >= 2 && x <= 5 && y >= 2 && y <= 5) || (x >= 9 && x <= 13 && y >= 5 && y <= 8) || (x >= 4 && x <= 8 && y >= 10 && y <= 13) || (x >= 11 && x <= 13 && y >= 11 && y <= 13);
-                    if (g && (n > 0.25 || (x + y) % 2 === 0)) {
-                        if ((x === 3 && y === 3) || (x === 10 && y === 6) || (x === 5 && y === 11)) return hi;
-                        return (x + y) % 2 === 0 ? gem1 : gem2;
-                    }
-                    return shadeHex(rock, n < 0.35 ? 0.86 : (n > 0.72 ? 1.08 : 1.0));
-                };
-                switch (idx) {
-                    // 54..79: All Minecraft Wood Families
-                    case 54: return plankTex('#d5c48c'); // Birch Planks
-                    case 55: return leafTex('#5b8a32', '#264415', '#88b948'); // Birch Leaves
-                    case 56: return logSideTex('#3b2513', '#23150a'); // Spruce Log Side
-                    case 57: return logTopTex('#3b2513', '#7a5230'); // Spruce Log Top
-                    case 58: return plankTex('#725230'); // Spruce Planks
-                    case 59: return leafTex('#2e5c3e', '#143020', '#4d825d'); // Spruce Leaves
-                    case 60: return logSideTex('#57441f', '#383016'); // Jungle Log Side
-                    case 61: return logTopTex('#57441f', '#a6754f'); // Jungle Log Top
-                    case 62: return plankTex('#a87651'); // Jungle Planks
-                    case 63: return leafTex('#3e961f', '#17480b', '#6ad13a'); // Jungle Leaves
-                    case 64: return logSideTex('#676157', '#46413b'); // Acacia Log Side
-                    case 65: return logTopTex('#676157', '#ba6337'); // Acacia Log Top
-                    case 66: return plankTex('#b85d32'); // Acacia Planks
-                    case 67: return leafTex('#638a28', '#2c4212', '#8db83e'); // Acacia Leaves
-                    case 68: return logSideTex('#3c2916', '#211509'); // Dark Oak Log Side
-                    case 69: return logTopTex('#3c2916', '#4d321a'); // Dark Oak Log Top
-                    case 70: return plankTex('#472c15'); // Dark Oak Planks
-                    case 71: return leafTex('#23541c', '#0e290c', '#3d7c30'); // Dark Oak Leaves
-                    case 72: return logSideTex('#3d222b', '#221017'); // Cherry Log Side
-                    case 73: return logTopTex('#3d222b', '#e2a3b3'); // Cherry Log Top
-                    case 74: return plankTex('#e5b0bd'); // Cherry Planks
-                    case 75: return leafTex('#f49cc0', '#c45b88', '#ffd4e7'); // Cherry Blossom Leaves!
-                    case 76: return plankTex('#7c3430'); // Mangrove Planks
-                    case 77: return (y === 4 || y === 12) ? '#556e18' : logSideTex('#7c9c24', '#5c7818'); // Bamboo Block Side
-                    case 78: return logTopTex('#64821a', '#d7c260'); // Bamboo Block Top
-                    case 79: return plankTex('#cdb652'); // Bamboo Planks
-                    // 80..107: Natural Terrain, Stones, Deepslate & Masonry
-                    case 80: return ['#6d6967', '#86827f', '#9c9794', '#585452', '#b0aba7'][Math.floor(n * 5)]; // Gravel
-                    case 81: return shadeHex('#9fa5b1', n < 0.3 ? 0.92 : (n > 0.72 ? 1.06 : 1.0)); // Clay
-                    case 82: return ((x * 3 + y * 5) % 7 === 0) ? '#64686d' : shadeHex('#785234', n < 0.3 ? 0.84 : 1.06); // Coarse Dirt
-                    case 83: return ((x + y * 2) % 5 === 0) ? '#8f5922' : shadeHex('#5a3d1c', n < 0.35 ? 0.85 : 1.12); // Podzol Top
-                    case 84: { const e = 3 + ((x * 3) % 3); return y < e ? (n < 0.5 ? '#6d471d' : '#8a5924') : shadeHex('#855532', n < 0.35 ? 0.85 : 1.05); } // Podzol Side
-                    case 85: return ((x * 2 + y * 3) % 7 === 0) ? '#a292a0' : shadeHex('#736370', n < 0.35 ? 0.88 : 1.1); // Mycelium Top
-                    case 86: { const e = 3 + ((x * 5) % 3); return y < e ? (n < 0.5 ? '#756473' : '#948392') : shadeHex('#855532', n < 0.35 ? 0.85 : 1.05); } // Mycelium Side
-                    case 87: return shadeHex('#3c383e', n < 0.3 ? 0.86 : (n > 0.72 ? 1.12 : 1.0)); // Mud
-                    case 88: { const r = Math.floor(y / 4); return (y % 4 === 0 || (x + (r % 2) * 4) % 8 === 0) ? '#594538' : shadeHex('#8d6e58', n < 0.4 ? 0.92 : 1.06); } // Mud Bricks
-                    case 89: return ((x + y) % 3 === 0 && n > 0.5) ? '#7ea332' : shadeHex('#597626', n < 0.3 ? 0.84 : 1.1); // Moss Block
-                    case 90: return (x + y === 6 || x + y === 19 || x === 0 || y === 0) ? '#e0f2fe' : shadeHex('#93c5fd', n < 0.4 ? 0.94 : 1.04); // Ice
-                    case 91: return (x + y === 8 || x + y === 20) ? '#dbeafe' : shadeHex('#85b3f8', n < 0.35 ? 0.92 : 1.06); // Packed Ice
-                    case 92: return (x + y === 7 || x + y === 21) ? '#bae6fd' : shadeHex('#5c90f5', n < 0.35 ? 0.9 : 1.08); // Blue Ice
-                    case 93: return (y === 0 || y === 15 || x === 0 || x === 15) ? '#787e87' : shadeHex('#a3a8b0', n < 0.3 ? 0.96 : 1.03); // Smooth Stone
-                    case 94: { // Mossy Cobblestone
-                        const bx = (x + (Math.floor(y / 5) % 2) * 3) % 6, by = y % 5;
-                        if ((bx === 0 || by === 0) && ((x + y) % 3 !== 0)) return '#4d7c2b';
-                        if (bx === 0 || by === 0) return '#334155';
-                        return n < 0.25 ? '#5b8a34' : (n < 0.65 ? '#7c8796' : '#94a3b8');
-                    }
-                    case 95: { // Mossy Stone Bricks
-                        const r = Math.floor(y / 4), off = (r % 2) * 4;
-                        if (y % 4 === 0 || (x + off) % 8 === 0) return ((x + y) % 2 === 0) ? '#4f7a2c' : '#334155';
-                        if (n < 0.22) return '#628f39';
-                        return shadeHex('#8d98a7', n < 0.5 ? 0.92 : 1.05);
-                    }
-                    case 96: { // Cracked Stone Bricks
-                        const r = Math.floor(y / 4), off = (r % 2) * 4;
-                        const crack = (Math.abs(x - y) === 3 && x >= 3 && x <= 11) || (x + y === 16 && x >= 6 && x <= 12);
-                        if (crack || y % 4 === 0 || (x + off) % 8 === 0) return '#273140';
-                        return shadeHex('#8a95a4', n < 0.4 ? 0.9 : 1.06);
-                    }
-                    case 97: { // Chiseled Stone Bricks (concentric square carved frame!)
-                        const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
-                        if (Math.floor(d) === 7 || Math.floor(d) === 4 || Math.floor(d) === 2) return '#334155';
-                        if (Math.floor(d) === 6 || Math.floor(d) === 3) return '#cbd5e1';
-                        return '#8a95a4';
-                    }
-                    case 98: return ['#9c6b58', '#7d5041', '#b88a78', '#684439', '#d1b2a5'][Math.floor(n * 5)]; // Granite
-                    case 99: return polishedTex('#9f6d5a'); // Polished Granite
-                    case 100: return ['#e5e7eb', '#d1d5db', '#9ca3af', '#6b7280', '#f3f4f6'][Math.floor(n * 5)]; // Diorite
-                    case 101: return polishedTex('#d8d8dc'); // Polished Diorite
-                    case 102: return ['#75797d', '#8a8e92', '#9ea2a6', '#64686c'][Math.floor(n * 4)]; // Andesite
-                    case 103: return polishedTex('#8b8f94'); // Polished Andesite
-                    case 104: return (y % 3 === 0) ? '#363940' : shadeHex('#4f535c', n < 0.35 ? 0.88 : 1.08); // Deepslate
-                    case 105: { const bx = (x + (Math.floor(y / 5) % 2) * 3) % 6, by = y % 5; return (bx === 0 || by === 0) ? '#23262d' : shadeHex('#484c56', n < 0.4 ? 0.88 : 1.08); } // Cobbled Deepslate
-                    case 106: { const r = Math.floor(y / 4); return (y % 4 === 0 || (x + (r % 2) * 4) % 8 === 0) ? '#1f2228' : shadeHex('#42464f', n < 0.4 ? 0.9 : 1.08); } // Deepslate Bricks
-                    case 107: return ['#585b54', '#6d7068', '#80837a', '#494c46'][Math.floor(n * 4)]; // Tuff
-                    // 108..126: Desert, Ores & Mineral Blocks
-                    case 108: return y < 3 ? '#f3e5b2' : (y === 3 ? '#c7b071' : shadeHex('#dfd095', n < 0.35 ? 0.92 : 1.04)); // Sandstone Side
-                    case 109: return shadeHex('#e7d8a1', n < 0.3 ? 0.93 : 1.04); // Sandstone Top
-                    case 110: { // Chiseled Sandstone with Creeper face glyph!
-                        if (y <= 1 || y >= 14) return '#c4ad6e';
-                        const face = (y >= 5 && y <= 6 && ((x >= 5 && x <= 6) || (x >= 9 && x <= 10))) || (y >= 7 && y <= 9 && x >= 7 && x <= 8) || (y >= 8 && y <= 10 && (x === 6 || x === 9));
-                        return face ? '#9a844a' : shadeHex('#e2d298', n < 0.3 ? 0.95 : 1.03);
-                    }
-                    case 111: return shadeHex('#be5d2b', n < 0.3 ? 0.9 : (n > 0.7 ? 1.1 : 1.0)); // Red Sand
-                    case 112: return y < 3 ? '#d4703c' : (y === 3 ? '#8f3f19' : shadeHex('#b55427', n < 0.35 ? 0.92 : 1.04)); // Red Sandstone
-                    case 113: return oreTex('#7c8591', '#d97742', '#4fa88f', '#fed7aa'); // Copper Ore (orange + turquoise flecks!)
-                    case 114: return oreTex('#757e8a', '#dc2626', '#ef4444', '#fca5a5'); // Redstone Ore
-                    case 115: return oreTex('#757e8a', '#1d4ed8', '#3b82f6', '#93c5fd'); // Lapis Lazuli Ore
-                    case 116: return oreTex('#782626', '#e7e2d5', '#f5f2ea', '#ffffff'); // Nether Quartz Ore
-                    case 117: return (y === 0 || y === 15) ? '#442e27' : (y % 4 === 0 ? '#8a695b' : shadeHex('#5e433a', n < 0.4 ? 0.88 : 1.08)); // Ancient Debris
-                    case 118: return mineralBlockTex('#1d1f24', '#383c45', '#0a0b0d'); // Block of Coal
-                    case 119: return mineralBlockTex('#d8dee6', '#ffffff', '#94a3b8'); // Block of Iron
-                    case 120: return mineralBlockTex('#c86b44', '#f09c76', '#8a4224'); // Block of Copper
-                    case 121: return mineralBlockTex('#52a38e', '#86d6c0', '#2e6b5c'); // Oxidized Copper
-                    case 122: return mineralBlockTex('#f5c524', '#fef08a', '#b47b09'); // Block of Gold
-                    case 123: return mineralBlockTex('#d92121', '#fca5a5', '#7f1d1d'); // Block of Redstone
-                    case 124: return mineralBlockTex('#1e48b8', '#60a5fa', '#142970'); // Block of Lapis Lazuli
-                    case 125: return mineralBlockTex('#38d8e6', '#ccfbf1', '#0e7490'); // Block of Diamond
-                    case 126: return mineralBlockTex('#18c26b', '#bbf7d0', '#065f46'); // Block of Emerald
-                    // 127..143: Nether, End, Ocean & Decor
-                    case 127: return mineralBlockTex('#423a3f', '#6b6068', '#1e191c'); // Block of Netherite
-                    case 128: return polishedTex('#ede9df'); // Block of Quartz
-                    case 129: { // Block of Amethyst (faceted violet crystal shards!)
-                        const shard = ((x + y) % 5 === 0) || ((x - y + 16) % 6 === 0);
-                        return shard ? '#e9d5ff' : (n < 0.35 ? '#7e22ce' : '#a855f7');
-                    }
-                    case 130: return ['#6b2222', '#822b2b', '#521818', '#963a3a'][Math.floor(n * 4)]; // Netherrack
-                    case 131: { // Soul Sand (spooky dark faces in brown sand!)
-                        const soul = (x >= 3 && x <= 5 && y >= 3 && y <= 5) || (x >= 10 && x <= 12 && y >= 8 && y <= 11);
-                        return soul ? '#261a14' : shadeHex('#594335', n < 0.35 ? 0.88 : 1.08);
-                    }
-                    case 132: { const r = Math.floor(y / 4); return (y % 4 === 0 || (x + (r % 2) * 4) % 8 === 0) ? '#1f0c11' : shadeHex('#3e1b22', n < 0.4 ? 0.88 : 1.1); } // Nether Bricks
-                    case 133: { // Magma Block: glowing lava veins through charred volcanic crust!
-                        const vein = ((x * 2 + y * 3) % 7 === 0) || ((x - y * 2 + 32) % 8 === 0);
-                        return vein ? (n > 0.4 ? '#fef08a' : '#f97316') : (n < 0.4 ? '#2b120e' : '#571e14');
-                    }
-                    case 134: { // Crying Obsidian (glowing violet tears!)
-                        const tear = ((x === 4 && y >= 3 && y <= 9) || (x === 11 && y >= 6 && y <= 13) || (x === 7 && y >= 2 && y <= 5));
-                        if (tear) return y % 2 === 0 ? '#e879f9' : '#a855f7';
-                        return n < 0.45 ? '#1c0b33' : '#10061f';
-                    }
-                    case 135: return plankTex('#7b314d'); // Crimson Planks
-                    case 136: return plankTex('#297875'); // Warped Planks
-                    case 137: return ['#dfdda1', '#e8e6b4', '#cbc888', '#f0eeca'][Math.floor(n * 4)]; // End Stone
-                    case 138: { // Purpur Block (2x2 lavender tiled squares!)
-                        if (x === 0 || y === 0 || x === 8 || y === 8) return '#7d507d';
-                        if (x === 1 || y === 1 || x === 9 || y === 9) return '#d4a5d4';
-                        return shadeHex('#aa76aa', n < 0.4 ? 0.94 : 1.05);
-                    }
-                    case 139: return ((x + y * 2) % 5 === 0) ? '#3c6e68' : ['#4f8c82', '#65a89d', '#7bc2b2', '#3e7871'][Math.floor(n * 4)]; // Prismarine
-                    case 140: { // Sea Lantern (bright glowing cyan-white core + teal frame)
-                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#5c9c92';
-                        if (x <= 2 || y <= 2 || x >= 13 || y >= 13) return '#99d8d0';
-                        const d = Math.hypot(x - 7.5, y - 7.5);
-                        return d < 3.5 ? '#ffffff' : '#d6f5f2';
-                    }
-                    case 141: { // Bookshelf Side (oak shelves packed with colorful Minecraft books!)
-                        if (y <= 1 || y === 7 || y === 8 || y >= 14) return plankTex('#c68d49');
-                        const bookColors = ['#dc2626', '#2563eb', '#16a34a', '#ca8a04', '#9333ea', '#e2e8f0', '#b45309'];
-                        if (x % 3 === 0) return '#27170d';
-                        return bookColors[(Math.floor(x / 3) + (y > 8 ? 3 : 0)) % bookColors.length];
-                    }
-                    case 142: { // Pumpkin Top (radial orange ribs + dark green stem!)
-                        if (x >= 6 && x <= 9 && y >= 6 && y <= 9) return '#4d6b24';
-                        const ang = Math.atan2(y - 7.5, x - 7.5);
-                        return Math.sin(ang * 8) > 0.35 ? '#c2540a' : '#ea7a1c';
-                    }
-                    case 143: return (x % 4 === 0) ? '#b84b0a' : shadeHex('#e07318', n < 0.35 ? 0.92 : 1.06); // Pumpkin Side
-                    // 144..170: Crops, Concrete & Iconic Minecraft Utility Blocks
-                    case 144: { // Carved Pumpkin Front!
-                        const eye = (y >= 4 && y <= 6 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12)));
-                        const nose = (y >= 7 && y <= 8 && x >= 7 && x <= 8);
-                        const mouth = (y >= 10 && y <= 12 && x >= 3 && x <= 12 && !((y === 10 && (x === 5 || x === 10)) || (y === 12 && (x === 7 || x === 8))));
-                        if (eye || nose || mouth) return '#1a0b02';
-                        return (x % 4 === 0) ? '#b84b0a' : '#e07318';
-                    }
-                    case 145: { // Jack o'Lantern (glowing yellow carved pumpkin!)
-                        const eye = (y >= 4 && y <= 6 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12)));
-                        const nose = (y >= 7 && y <= 8 && x >= 7 && x <= 8);
-                        const mouth = (y >= 10 && y <= 12 && x >= 3 && x <= 12 && !((y === 10 && (x === 5 || x === 10)) || (y === 12 && (x === 7 || x === 8))));
-                        if (eye || nose || mouth) return (y % 2 === 0) ? '#fef08a' : '#fde047';
-                        return (x % 4 === 0) ? '#b84b0a' : '#e87c1e';
-                    }
-                    case 146: return (x % 4 === 0) ? '#2e6b1b' : (x % 4 === 2 ? '#8bc232' : '#5e9624'); // Melon Side
-                    case 147: { const d = Math.hypot(x - 7.5, y - 7.5); return d < 2 ? '#8f7e34' : ((x + y) % 3 === 0 ? '#397820' : '#7cb52c'); } // Melon Top
-                    case 148: return (y === 4 || y === 5 || y === 11 || y === 12) ? '#b91c1c' : ((x % 2 === 0) ? '#d9a726' : '#b88614'); // Hay Bale Side (red twine!)
-                    case 149: return ((x + y) % 2 === 0) ? '#d9a726' : '#a87a10'; // Hay Bale Top
-                    case 150: { // Sponge (golden yellow with dark porous holes!)
-                        const hole = ((x % 4 === 1 && y % 4 === 1) || (x % 5 === 3 && y % 5 === 3));
-                        return hole ? '#8c7212' : shadeHex('#d4c236', n < 0.35 ? 0.9 : 1.08);
-                    }
-                    case 151: return (x >= 3 && x <= 12 && y >= 3 && y <= 12) ? (n < 0.3 ? '#4ade80' : '#6ee777') : '#86efac'; // Slime Block
-                    case 152: return (x >= 3 && x <= 12 && y >= 3 && y <= 12) ? (n < 0.3 ? '#d97706' : '#f59e0b') : '#fcd34d'; // Honey Block
-                    case 153: return ((x + y) % 4 === 0 || (x - y + 16) % 4 === 0) ? '#b45309' : '#f59e0b'; // Honeycomb Block
-                    case 154: return (x % 3 === 0) ? '#d4d0be' : shadeHex('#ebe8d8', n < 0.4 ? 0.95 : 1.03); // Bone Block
-                    case 155: return shadeHex('#9a5c44', n < 0.35 ? 0.94 : 1.04); // Terracotta
-                    case 156: return shadeHex('#cfd5d6', n < 0.3 ? 0.98 : 1.02); // White Concrete
-                    case 157: return shadeHex('#8e2121', n < 0.3 ? 0.96 : 1.03); // Red Concrete
-                    case 158: return shadeHex('#2c2e8f', n < 0.3 ? 0.96 : 1.03); // Blue Concrete
-                    case 159: return shadeHex('#f0af15', n < 0.3 ? 0.96 : 1.03); // Yellow Concrete
-                    case 160: return shadeHex('#5ea818', n < 0.3 ? 0.96 : 1.03); // Lime Concrete
-                    case 161: return shadeHex('#0d0e12', n < 0.3 ? 0.85 : 1.15); // Black Concrete
-                    case 162: return (x === 0 || y === 0 || x === 15 || y === 15) ? '#3b1c12' : (((x === 7 || x === 8) && y >= 5 && y <= 10) ? '#22100a' : shadeHex('#6b3624', n < 0.4 ? 0.92 : 1.06)); // Note Block
-                    case 163: return (y >= 6 && y <= 9 && x >= 4 && x <= 11) ? '#0f172a' : (x === 0 || y === 0 || x === 15 || y === 15 ? '#3b1c12' : '#733b28'); // Jukebox Top (disc slot!)
-                    case 164: { // Enchanting Table Top (crimson carpet + cyan diamond corners on obsidian!)
-                        if (x <= 1 || y <= 1 || x >= 14 || y >= 14) return '#180c29';
-                        if ((x <= 3 || x >= 12) && (y <= 3 || y >= 12)) return '#22d3ee';
-                        return (x + y) % 3 === 0 ? '#991b1b' : '#dc2626';
-                    }
-                    case 165: return y < 4 ? '#dc2626' : (y === 4 ? '#facc15' : (n < 0.2 ? '#7e22ce' : '#180c29')); // Enchanting Table Side
-                    case 166: { // Beacon (glass shell + gleaming cyan Nether Star core + obsidian base!)
-                        if (y >= 13) return '#180c29';
-                        if (x === 0 || y === 0 || x === 15) return '#e0f2fe';
-                        if (x >= 4 && x <= 11 && y >= 3 && y <= 10) return (Math.hypot(x - 7.5, y - 6.5) < 2.2) ? '#ffffff' : '#67e8f9';
-                        return '#bae6fd';
-                    }
-                    case 167: return (y === 3 || y === 12) ? '#334155' : ((x % 4 === 0) ? '#573619' : '#8a5a2d'); // Barrel Side (iron hoops!)
-                    case 168: return ((x * 3 + y * 5) % 11 === 0) ? '#22d3ee' : (((x + y) % 5 === 0) ? '#0d4f5c' : '#081b24'); // Sculk (deep dark + glowing cyan!)
-                    case 169: { // Target Block (crisp red & white concentric bullseye!)
-                        const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
-                        if (d < 1.5 || (d >= 3.2 && d < 5.0) || d >= 6.5) return '#dc2626';
-                        return '#f8fafc';
-                    }
-                    case 170: { // Observer Front (classic angry stone robot face!)
-                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#27272a';
-                        const eye = (y >= 4 && y <= 6 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12)));
-                        const mouth = (y >= 10 && y <= 12 && x >= 5 && x <= 10);
-                        if (eye) return (x === 4 || x === 11) ? '#dc2626' : '#09090b';
-                        if (mouth) return '#09090b';
-                        return shadeHex('#62656d', n < 0.4 ? 0.9 : 1.06);
-                    }
-                    case 171: { // Nether Portal: glowing swirling amethyst-magenta vortex!
-                        const dx = x - 7.5, dy = y - 7.5;
-                        const ang = Math.atan2(dy, dx);
-                        const dist = Math.hypot(dx, dy);
-                        const swirl = Math.sin(dist * 1.15 - ang * 2.0);
-                        if (swirl > 0.65) return '#f5d0fe';
-                        if (swirl > 0.15) return '#c026d3';
-                        if (swirl > -0.35) return '#7e22ce';
-                        return '#4c1d95';
-                    }
-                    case 172: { // End Portal Frame (Empty): carved teal temple frame on pale End Stone
-                        if (x <= 1 || y <= 1 || x >= 14 || y >= 14) return (x + y) % 2 === 0 ? '#e6e4a8' : '#d2cf8f';
-                        if (x >= 5 && x <= 10 && y >= 5 && y <= 10) return (x === 5 || y === 5 || x === 10 || y === 10) ? '#0f4c45' : '#0b1e24';
-                        return ((x + y) % 3 === 0) ? '#2dd4bf' : '#14b8a6';
-                    }
-                    case 173: { // End Portal Frame (Eye of Ender inserted!): glowing emerald Eye core!
-                        if (x <= 1 || y <= 1 || x >= 14 || y >= 14) return (x + y) % 2 === 0 ? '#e6e4a8' : '#d2cf8f';
-                        if (x >= 5 && x <= 10 && y >= 5 && y <= 10) {
-                            if (x === 7 && (y >= 6 && y <= 9)) return '#052e16'; // vertical ender pupil!
-                            if (x === 6 && y === 6) return '#ffffff';
-                            return (Math.hypot(x - 7.5, y - 7.5) < 2.2) ? '#4ade80' : '#10b981';
-                        }
-                        return ((x + y) % 3 === 0) ? '#2dd4bf' : '#0d9488';
-                    }
-                    case 174: { // End Portal: deep starry cosmic void portal!
-                        const star = ((x * 7 + y * 13) % 19 === 0);
-                        const nebula = ((x * 3 + y * 5) % 11 === 0);
-                        if (star) return '#67e8f9';
-                        if (nebula) return '#115e59';
-                        return ((x + y) % 4 === 0) ? '#090d1f' : '#020617';
-                    }
-                    case 175: { // Piston Top (Oak wooden pusher plate with steel center square!)
-                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#6b421f';
-                        if (x >= 6 && x <= 9 && y >= 6 && y <= 9) return (x === 7 && y === 7) ? '#e2e8f0' : '#64748b';
-                        if (y % 4 === 0) return '#855326';
-                        return n < 0.45 ? '#c68d49' : '#d8a25e';
-                    }
-                    case 176: { // Piston Side Housing (oak top rim + iron clamp + cobblestone body!)
-                        if (y <= 3) return (y === 3) ? '#573619' : (x % 4 === 0 ? '#9c6b34' : '#d69e58');
-                        if (y === 4 || y === 5 || y === 13) return (x % 3 === 0) ? '#cbd5e1' : '#64748b';
-                        if ((x === 3 || x === 12) && y > 5 && y < 13) return '#475569';
-                        return n < 0.35 ? '#57606f' : '#808b99';
-                    }
-                    case 177: { // Sticky Piston Top (Oak pusher plate coated with bright green slime!)
-                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#6b421f';
-                        const slime = (Math.hypot(x - 7.5, y - 7.5) < 5.6) || ((x + y * 3) % 5 === 0 && x > 1 && x < 14 && y > 1 && y < 14);
-                        if (slime) return (x >= 6 && x <= 8 && y >= 5 && y <= 7) ? '#bbf7d0' : (n < 0.5 ? '#4ade80' : '#22c55e');
-                        return n < 0.45 ? '#c68d49' : '#d8a25e';
-                    }
-                    case 178: { // Extended Piston Rod Side (wood pusher head + steel mechanical shaft!)
-                        if (y <= 3) return (y === 3) ? '#573619' : (n < 0.5 ? '#c68d49' : '#e0ad68');
-                        if (x >= 6 && x <= 9) return (x === 7) ? '#cbd5e1' : '#64748b';
-                        return '#1e293b';
-                    }
-                    case 179: { // Extended Sticky Piston Rod Side (slime-tipped pusher + steel shaft!)
-                        if (y <= 2) return (n < 0.5 ? '#4ade80' : '#22c55e');
-                        if (y === 3) return '#855326';
-                        if (x >= 6 && x <= 9) return (x === 7) ? '#e2e8f0' : '#64748b';
-                        return '#14261d';
-                    }
-                    case 180: { // Mob Spawner Cage (dark forged iron lattice bars + glowing mob fire inside!)
-                        const bar = (x === 0 || x === 15 || y === 0 || y === 15 || x === 5 || x === 10 || y === 5 || y === 10);
-                        if (bar) return ((x + y) % 3 === 0) ? '#475569' : '#1e293b';
-                        const distC = Math.hypot(x - 7.5, y - 7.5);
-                        if (distC < 2.6) return '#fde047';
-                        if (distC < 4.5) return '#f97316';
-                        return '#0b1220';
-                    }
-                    case 181: { // Wither Skeleton Skull: charred obsidian-ash skull with hollow sunken eyes & dark grin!
-                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#18181b';
-                        const eye = (y >= 6 && y <= 8 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12)));
-                        const nose = (y === 9 && (x === 7 || x === 8));
-                        const teeth = (y >= 11 && y <= 13 && x >= 4 && x <= 11);
-                        if (eye || nose) return '#050507';
-                        if (teeth) return ((x + y) % 2 === 0) ? '#09090b' : '#42424a';
-                        return n < 0.35 ? '#26262c' : (n < 0.72 ? '#34343c' : '#454550');
-                    }
-                    case 182: { // 🌈 GOD ORE: Ultra-rare Rainbow Prism Crystals embedded in dark cosmic obsidian-slate!
-                        const gems = [
-                            [4, 4, 2, '#ff2a5f', '#ffd6e0'],   // Ruby Red crystal
-                            [11, 3, 2, '#ff8a00', '#ffe8cc'],  // Solar Orange crystal
-                            [7, 7, 2, '#ffe600', '#ffffff'],   // Radiant Gold-Yellow center prism
-                            [3, 11, 2, '#22ff66', '#d8ffe4'],  // Neon Emerald crystal
-                            [12, 9, 2, '#00f0ff', '#d6fbff'],  // Hyper Cyan crystal
-                            [8, 13, 2, '#3b82f6', '#dbeafe'],  // Cobalt Blue crystal
-                            [13, 13, 1, '#c026d3', '#fae8ff']  // Cosmic Violet crystal
-                        ];
-                        for (const [gx, gy, gr, mainC, hiC] of gems) {
-                            const md = Math.abs(x - gx) + Math.abs(y - gy);
-                            if (md <= gr) {
-                                if (x === gx && y === gy) return hiC;
-                                if (md === 1 && (x + y) % 2 === 0) return '#ffffff';
-                                return mainC;
-                            }
-                        }
-                        if ((x + y) % 7 === 0 && n > 0.55) return '#e879f9'; // subtle cosmic shimmer vein
-                        if ((x * 3 + y) % 9 === 0 && n > 0.65) return '#38bdf8';
-                        return n < 0.38 ? '#111322' : (n < 0.75 ? '#1c1f35' : '#2a2e4d');
-                    }
-                    case 183: { // 🌾 WHEAT CROP: golden wheat stalks sprouting from rich farm soil!
-                        if (y >= 13) return n < 0.45 ? '#6b4123' : '#875633'; // soil row at bottom
-                        const stalk = (x % 3 === 1);
-                        if (stalk && y >= 3) return (y === 3 && (x % 2 === 0)) ? '#fde047' : '#eab308'; // wheat heads!
-                        if (!stalk && y >= 5 && n < 0.5) return '#ca8a04'; // leaf shadows
-                        return n < 0.4 ? '#a16207' : (n < 0.75 ? '#854d0e' : '#713f12'); // tilled farm earth
-                    }
-                    case 184: { // 🛏️ Red Bed FOOT Top: quilted crimson blanket (no pillow) + oak footboard!
-                        if (x === 0 || x === 15 || y === 0 || y === 15) return '#7c2d12';
-                        if (y >= 13) return (x % 4 === 0) ? '#5b3413' : '#78350f'; // oak footboard with studs
-                        if (y === 12) return '#f8fafc'; // sheet trim
-                        return ((x + y) % 4 === 0) ? '#b91c1c' : '#dc2626'; // crimson quilt to the footboard
-                    }
-                    case 185: { // 🚪 Oak Door BOTTOM Half: carved Minecraft wooden panels + iron hinge + brass doorknob!
-                        if (x === 0 || x === 15 || y === 15) return '#4a2b13';
-                        if (x <= 1 && y >= 11 && y <= 13) return '#475569'; // forged iron lower hinge
-                        if (x >= 12 && x <= 13 && y >= 0 && y <= 2) return (x === 12 && y === 1) ? '#fde047' : '#ca8a04'; // golden doorknob!
-                        if (x <= 2 || x >= 13 || y <= 1 || y >= 13 || (x >= 7 && x <= 8)) return (y % 4 === 0) ? '#6e4520' : '#8f5d2e'; // oak frame stiles
-                        if (x === 3 || x === 6 || x === 9 || x === 12 || y === 2 || y === 12) return '#5c3818'; // recessed panel bevel
-                        return (x % 2 === 0 && n < 0.45) ? '#a36e3a' : '#b88248'; // warm carved oak panels
-                    }
-                    case 186: { // 🚪 Oak Door TOP Half: classic Minecraft 4-pane upper wooden window lattice + iron top hinge!
-                        if (x === 0 || x === 15 || y === 0) return '#4a2b13';
-                        if (x <= 1 && y >= 3 && y <= 5) return '#475569'; // forged iron upper hinge
-                        if (x >= 12 && x <= 13 && y === 15) return '#ca8a04'; // doorknob join plate
-                        const inWinX = (x >= 3 && x <= 6) || (x >= 9 && x <= 12);
-                        const inWinY = (y >= 3 && y <= 6) || (y >= 9 && y <= 12);
-                        if (inWinX && inWinY) {
-                            if ((x === 4 && y === 4) || (x === 10 && y === 4) || (x === 4 && y === 10) || (x === 10 && y === 10)) return '#e0f2fe'; // glass glint
-                            return ((x + y) % 3 === 0) ? '#7dd3fc' : '#38bdf8'; // sky-lit Minecraft window panes
-                        }
-                        if (x === 2 || x === 7 || x === 8 || x === 13 || y === 2 || y === 7 || y === 8 || y === 13) return '#5c3818'; // crisp window frame mullions
-                        return (y % 4 === 0) ? '#6e4520' : '#966332'; // solid oak top frame
-                    }
-                    case 187: { // 🔴 Redstone Dust (Unpowered): dark crimson cross wire trail on stone-slate dust bed
-                        const wire = (x >= 6 && x <= 9) || (y >= 6 && y <= 9);
-                        const core = (x >= 5 && x <= 10 && y >= 5 && y <= 10);
-                        if (core && ((x + y) % 2 === 0)) return '#991b1b';
-                        if (wire) return (x === 7 || y === 7) ? '#7f1d1d' : '#5c1414';
-                        if ((x * 5 + y * 3) % 13 === 0) return '#450a0a';
-                        return '#1e1b24';
-                    }
-                    case 188: { // ⚡ Redstone Dust (Powered): bright glowing crimson-neon wire trail with hot spark core!
-                        const wire = (x >= 6 && x <= 9) || (y >= 6 && y <= 9);
-                        const core = (x >= 5 && x <= 10 && y >= 5 && y <= 10);
-                        if (x >= 7 && x <= 8 && y >= 7 && y <= 8) return '#fef2f2';
-                        if (core) return ((x + y) % 2 === 0) ? '#ff2a2a' : '#ef4444';
-                        if (wire) return (x === 7 || y === 7) ? '#f87171' : '#dc2626';
-                        if ((x + y) % 4 === 0) return '#7f1d1d';
-                        return '#2a0c12';
-                    }
-                    case 189: { // 🎚️ Lever (OFF): cobblestone base plate + angled oak stick leaning left
-                        if (y >= 11) return (x === 0 || x === 15 || y === 15) ? '#334155' : (n < 0.45 ? '#64748b' : '#94a3b8');
-                        const stickX = Math.round(7 - (11 - y) * 0.42);
-                        if (y >= 2 && Math.abs(x - stickX) <= 1) return (x === stickX) ? '#d97706' : '#78350f';
-                        if (y >= 9 && x >= 5 && x <= 10) return '#475569';
-                        return '#1e293b';
-                    }
-                    case 190: { // 🟢 Lever (ON): cobblestone base + flipped oak stick leaning right + glowing redstone switch!
-                        if (y >= 11) return (x >= 6 && x <= 9 && y <= 13) ? '#ef4444' : ((x === 0 || x === 15 || y === 15) ? '#334155' : (n < 0.45 ? '#64748b' : '#94a3b8'));
-                        const stickX = Math.round(8 + (11 - y) * 0.42);
-                        if (y >= 2 && Math.abs(x - stickX) <= 1) return (y <= 4) ? '#fca5a5' : (x === stickX ? '#f59e0b' : '#92400e');
-                        if (y >= 9 && x >= 5 && x <= 10) return '#dc2626';
-                        return '#2b1318';
-                    }
-                    case 191: { // 🟫 Oak Pressure Plate (Idle): crisp beveled oak plank pad
-                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#5c3818';
-                        if (x === 1 || y === 1 || x === 14 || y === 14) return '#8f5d2e';
-                        if (y % 4 === 0) return '#7c4d24';
-                        return n < 0.45 ? '#c68d49' : '#d8a25e';
-                    }
-                    case 192: { // 🟡 Oak Pressure Plate (Pressed): depressed oak pad with bright active redstone rim!
-                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#ef4444';
-                        if (x === 1 || y === 1 || x === 14 || y === 14) return '#facc15';
-                        if (y % 4 === 0) return '#6b421f';
-                        return n < 0.45 ? '#9c6b34' : '#b07b3e';
-                    }
-                    case 193: { // 🪵 Oak Trapdoor Face: classic Minecraft 6-pane wooden hatch + forged iron hinges!
-                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#4a2b13';
-                        if (y <= 2 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12))) return '#cbd5e1'; // iron strap hinges!
-                        const holeX = (x >= 3 && x <= 6) || (x >= 9 && x <= 12);
-                        const holeY = (y >= 3 && y <= 5) || (y >= 7 && y <= 9) || (y >= 11 && y <= 13);
-                        if (holeX && holeY) return ((x === 3 || y === 3 || y === 7 || y === 11) ? '#1e140c' : '#2f1e11');
-                        if (x === 2 || x === 7 || x === 8 || x === 13) return '#6e4520';
-                        return n < 0.45 ? '#a36e3a' : '#ba854b';
-                    }
-                    case 194: { // 🪵 Oak Trapdoor Edge: thin banded oak rim + iron corner rivets
-                        if (x === 0 || x === 15 || y === 0 || y === 15) return '#4a2b13';
-                        if ((x <= 2 || x >= 13) && y >= 5 && y <= 10) return '#94a3b8';
-                        return (y % 3 === 0) ? '#7c4d24' : '#b88248';
-                    }
-                    case 195: { // 🔥 Blazing Fire: glowing Minecraft tongues of white-gold-orange-crimson flame!
-                        const tongue = Math.sin(x * 0.95) * 2.2 + Math.cos(x * 1.9) * 1.4;
-                        const flameTop = 2.6 + tongue;
-                        if (y >= 13) return (x >= 4 && x <= 11) ? '#fef9c3' : '#facc15';
-                        if (y >= 10 && x >= 3 && x <= 12) return (x >= 6 && x <= 9) ? '#ffffff' : '#fde047';
-                        if (y >= 6 && y >= flameTop + 2.5) return ((x + y) % 2 === 0) ? '#fb923c' : '#f97316';
-                        if (y >= flameTop) return ((x + y) % 3 === 0) ? '#f97316' : '#dc2626';
-                        return '#7c2d12';
-                    }
-                    case 196: { // 🪜 Authentic Minecraft Oak Ladder: two shaded vertical rails + 4 horizontal wooden rungs!
-                        const onRail = (x === 2 || x === 3 || x === 12 || x === 13);
-                        const onRung = (y === 2 || y === 3 || y === 6 || y === 7 || y === 10 || y === 11 || y === 14 || y === 15) && x >= 1 && x <= 14;
-                        if (onRung && onRail) return '#5c3415';
-                        if (onRung) return (y % 4 === 2) ? '#ca8a42' : '#8a5220';
-                        if (onRail) return (x === 2 || x === 12) ? '#b87a38' : '#784418';
-                        return '#3b2009';
-                    }
-                    case 197: { // 🪵 Authentic Minecraft Oak Fence wood post & rail grain!
-                        if (x === 0 || x === 15 || y === 0 || y === 15) return '#5c3415';
-                        if (y % 4 === 0) return '#784418';
-                        return ((x + y * 3) % 5 === 0) ? '#ca8a42' : '#a86f34';
-                    }
-                    case 198: { // 🌱 Authentic Minecraft Oak Sapling!
-                        if (y >= 9 && (x === 7 || x === 8)) return x === 7 ? '#784418' : '#5c3415';
-                        if (y === 12 && (x === 6 || x === 9)) return '#5c3415';
-                        const dx = x - 7.5, dy = y - 5.2;
-                        if (dx * dx * 0.8 + dy * dy <= 20) return ((x + y) % 3 === 0) ? '#4ade80' : ((x * 3 + y) % 4 === 0 ? '#15803d' : '#22c55e');
-                        return '#166534';
-                    }
-                    case 199: { // 🌿 Authentic Minecraft Birch Sapling (pale bark trunk + bright lime leaves)!
-                        if (y >= 9 && (x === 7 || x === 8)) return (y % 3 === 0 && x === 7) ? '#334155' : '#e2e8f0';
-                        const dx = x - 7.5, dy = y - 5.0;
-                        if (dx * dx * 0.9 + dy * dy <= 19) return ((x + y) % 2 === 0) ? '#a3e635' : ((x + y * 2) % 3 === 0 ? '#65a30d' : '#bef264');
-                        return '#4d7c0f';
-                    }
-                    case 200: { // 🌲 Authentic Minecraft Spruce Sapling (tiered triangular evergreen pine)!
-                        if (y >= 11 && (x === 7 || x === 8)) return x === 7 ? '#5c3415' : '#3b2009';
-                        return ((x + y) % 3 === 0) ? '#15803d' : ((x + y * 2) % 4 === 0 ? '#064e3b' : '#166534');
-                    }
-                    case 201: { // 🌸 Authentic Minecraft Cherry Blossom Sapling (dark cherry stem + vibrant pink petals)!
-                        if (y >= 9 && (x === 7 || x === 8)) return x === 7 ? '#4a1d28' : '#2e1018';
-                        if (y === 11 && (x === 6 || x === 9)) return '#3b1520';
-                        return ((x + y) % 3 === 0) ? '#fbcfe8' : ((x * 2 + y) % 4 === 0 ? '#db2777' : '#f472b6');
-                    }
-                    case 202: { // ⛓️ Authentic Minecraft Iron Bars (forged steel prison grate with dark rivets)!
-                        const vBar = (x === 2 || x === 3 || x === 7 || x === 8 || x === 12 || x === 13);
-                        const hBar = (y === 2 || y === 3 || y === 12 || y === 13);
-                        if (vBar && hBar) return '#334155';
-                        if (vBar) return (x === 2 || x === 7 || x === 12) ? '#cbd5e1' : '#64748b';
-                        if (hBar) return (y === 2 || y === 12) ? '#94a3b8' : '#475569';
-                        return '#1e293b';
-                    }
-                    default: return '#ff00ff';
-                }
-            }
-        }
-    }
+    const BlockArt = ((Math, Float32Array, Uint8Array) => { // local names: painting runs through millions of pixels
+        const N = 64, AREA = N * N;
+        const R = new Float32Array(AREA), G = new Float32Array(AREA), B = new Float32Array(AREA); // colour, 0..255
+        const H = new Float32Array(AREA);    // height: light and shade are made from it
+        const hole = new Uint8Array(AREA);   // 1 = you can see through this pixel
+        const mask = new Uint8Array(AREA);   // which pixels a painter has already covered
+        let dice = 1, endless = true;        // endless: the bottom edge continues at the top edge
+        let flavour = 0;                     // other flavours of a tile use other random patterns
+        const rnd = () => {
+            dice = (dice + 0x6D2B79F5) | 0;
+            let t = Math.imul(dice ^ (dice >>> 15), 1 | dice);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        const from = (a, b) => a + (b - a) * rnd();
+        const clamp = (v, lo, hi) => (v < lo ? lo : (v > hi ? hi : v));
+        const span = (dx, dy) => Math.sqrt(dx * dx + dy * dy);
+        const soft = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+        const at = (x, y) => ((y & 63) << 6) | (x & 63);
 
-    function isAtlasPixelTransparent(idx, x, y) {
-        // 🪟 Glass tile (11): leave the center fully transparent so you can see through glass (frame + shine streaks stay opaque)
-        if (idx === 11 && x >= 2 && x <= 13 && y >= 2 && y <= 13 && !(x + y === 6 || x + y === 7 || x + y === 21)) return true;
-        // 🚪 Oak Door TOP Half (186): leave the 4 upper window panes genuinely see-through (keep oak frame, cross mullions & subtle 1px glass corner glints!)
-        if (idx === 186) {
-            const inWinX = (x >= 3 && x <= 6) || (x >= 9 && x <= 12);
-            const inWinY = (y >= 3 && y <= 6) || (y >= 9 && y <= 12);
-            const isGlint = (x === 4 && y === 4) || (x === 10 && y === 4) || (x === 4 && y === 10) || (x === 10 && y === 10);
-            if (inWinX && inWinY && !isGlint) return true;
+        // --- colours -------------------------------------------------------
+        const ramps = new Map();
+        function ramp(stops) { // '#dark #mid #bright' -> a smooth row of 256 colours
+            let row = ramps.get(stops);
+            if (row) return row;
+            const cols = stops.split(' ').map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+            if (cols.length === 1) cols.push(cols[0]);
+            row = new Float32Array(768);
+            for (let i = 0; i < 256; i++) {
+                const p = i / 255 * (cols.length - 1), k = Math.min(cols.length - 2, Math.floor(p)), f = p - k;
+                for (let c = 0; c < 3; c++) row[i * 3 + c] = cols[k][c] + (cols[k + 1][c] - cols[k][c]) * f;
+            }
+            ramps.set(stops, row);
+            return row;
         }
-        // 🪜 Authentic Minecraft Ladder tile (196): alpha-cutout between wooden rails & rungs so walls show right through!
-        if (idx === 196) {
-            const isRail = (x === 2 || x === 3 || x === 12 || x === 13);
-            const isRung = (y === 2 || y === 3 || y === 6 || y === 7 || y === 10 || y === 11 || y === 14 || y === 15) && x >= 1 && x <= 14;
-            if (!isRail && !isRung) return true;
+        function dab(i, row, t) { const k = (t <= 0 ? 0 : (t >= 1 ? 255 : Math.floor(t * 255))) * 3; R[i] = row[k]; G[i] = row[k + 1]; B[i] = row[k + 2]; }
+        function glaze(i, row, t, a) {
+            const k = (t <= 0 ? 0 : (t >= 1 ? 255 : Math.floor(t * 255))) * 3;
+            R[i] += (row[k] - R[i]) * a; G[i] += (row[k + 1] - G[i]) * a; B[i] += (row[k + 2] - B[i]) * a;
         }
-        // 🌱🌿🌸 Oak, Birch & Cherry Sapling tiles (198, 199, 201): crisp alpha-cutout silhouette!
-        if (idx === 198 || idx === 199 || idx === 201) {
-            const isStem = y >= 9 && y <= 14 && (x === 7 || x === 8 || (y === 12 && (x === 6 || x === 9)));
-            const dx = x - 7.5, dy = y - 5.2;
-            const inLeaf = (dx * dx * 0.85 + dy * dy <= 21) && y >= 1 && y <= 10;
-            if (!isStem && !inLeaf) return true;
-        }
-        // 🌲 Spruce Sapling tile (200): crisp tiered evergreen silhouette!
-        if (idx === 200) {
-            const isStem = y >= 11 && y <= 14 && (x === 7 || x === 8);
-            const halfW = y < 2 ? -1 : (y <= 5 ? Math.floor((y - 1) * 0.85) : (y <= 8 ? Math.floor((y - 3) * 0.95) : (y <= 11 ? Math.floor((y - 5) * 0.95) : -1)));
-            const inPine = halfW >= 0 && Math.abs(x - 7.5) <= halfW + 0.6;
-            if (!isStem && !inPine) return true;
-        }
-        // ⛓️ Iron Bars tile (202): alpha-cutout between steel bars so you can see trapped Horses clearly inside cages!
-        if (idx === 202) {
-            const vBar = (x === 2 || x === 3 || x === 7 || x === 8 || x === 12 || x === 13);
-            const hBar = (y === 2 || y === 3 || y === 12 || y === 13);
-            if (!vBar && !hBar) return true;
-        }
-        return false;
-    }
+        const dim = (i, f) => { R[i] *= f; G[i] *= f; B[i] *= f; };
 
-    function buildTextureAtlasCanvas() {
-        const c = document.createElement('canvas');
-        c.width = ATLAS_COLS * 16;
-        c.height = ATLAS_ROWS * 16;
-        const g = c.getContext('2d');
-        for (let idx = 0; idx < ATLAS_TILES; idx++) {
-            const ox = (idx % ATLAS_COLS) * 16;
-            const oy = Math.floor(idx / ATLAS_COLS) * 16;
-            for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-                if (isAtlasPixelTransparent(idx, x, y)) continue;
-                g.fillStyle = getAtlasPixelColor(idx, x, y);
-                g.fillRect(ox + x, oy + y, 1, 1);
+        // --- patterns that fit together at the edges -----------------------
+        const kept = new Map(); // shared by all tiles while the pictures are painted
+        function noise(cx, cy, s) { // cx by cy smooth random hills, -1..1
+            s += flavour * 2048;
+            const key = (cx * 128 + cy) * 16384 + s;
+            let out = kept.get(key);
+            if (out) return out;
+            out = new Float32Array(AREA);
+            const spots = new Float32Array(cx * cy);
+            let r = (Math.imul(s + 11, 0x9E3779B1) ^ Math.imul(cx * 263 + cy, 0x85EBCA6B)) | 0;
+            for (let i = 0; i < spots.length; i++) {
+                r = (r + 0x6D2B79F5) | 0;
+                let t = Math.imul(r ^ (r >>> 15), 1 | r);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                spots[i] = ((t ^ (t >>> 14)) >>> 0) / 2147483648 - 1;
+            }
+            for (let y = 0; y < N; y++) {
+                const fy = y * cy / N, y0 = Math.floor(fy), ty = (fy - y0) * (fy - y0) * (3 - 2 * (fy - y0)), a = y0 * cx, b = ((y0 + 1) % cy) * cx;
+                for (let x = 0; x < N; x++) {
+                    const fx = x * cx / N, x0 = Math.floor(fx), tx = (fx - x0) * (fx - x0) * (3 - 2 * (fx - x0)), x1 = (x0 + 1) % cx;
+                    const top = spots[a + x0] + (spots[a + x1] - spots[a + x0]) * tx, low = spots[b + x0] + (spots[b + x1] - spots[b + x0]) * tx;
+                    out[(y << 6) | x] = top + (low - top) * ty;
+                }
+            }
+            kept.set(key, out);
+            return out;
+        }
+        function hills(cx, cy, layers, s) { // noise on noise: big shapes with small ones on top, about -1..1
+            const key = -((((cx * 128 + cy) * 8 + layers) * 4096) + s + flavour * 1024);
+            let out = kept.get(key);
+            if (out) return out;
+            out = new Float32Array(AREA);
+            let part = 1, sum = 0;
+            for (let l = 0; l < layers; l++) {
+                const f = noise(Math.min(N, cx << l), Math.min(N, cy << l), s * 7 + l);
+                for (let i = 0; i < AREA; i++) out[i] += f[i] * part;
+                sum += part * 0.72; part *= 0.55;
+            }
+            for (let i = 0; i < AREA; i++) out[i] /= sum;
+            kept.set(key, out);
+            return out;
+        }
+        // Irregular cells (stones, scales, plates). edge: 0 on a border .. 1 deep inside, mid: 0 in the middle, id: which cell
+        function cells(cx, cy, s, bend = 0) {
+            const key = 'c' + cx + ',' + cy + ',' + s + ',' + bend + ',' + flavour;
+            let out = kept.get(key);
+            if (out) return out;
+            const was = dice;
+            dice = s * 7919 + cx * 131 + cy + flavour * 65537;
+            const px = new Float32Array(cx * cy), py = new Float32Array(cx * cy), tone = new Float32Array(cx * cy);
+            for (let i = 0; i < px.length; i++) { px[i] = 0.12 + rnd() * 0.76; py[i] = 0.12 + rnd() * 0.76; tone[i] = rnd() * 2 - 1; }
+            dice = was;
+            const wx = bend ? noise(4, 4, s + 50) : null, wy = bend ? noise(4, 4, s + 51) : null;
+            out = { edge: new Float32Array(AREA), mid: new Float32Array(AREA), id: new Uint16Array(AREA), dx: new Float32Array(AREA), dy: new Float32Array(AREA), tone };
+            for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+                const i = (y << 6) | x;
+                const fx = (x + 0.5 + (bend ? wx[i] * bend : 0) + N) * cx / N, fy = (y + 0.5 + (bend ? wy[i] * bend : 0) + N) * cy / N;
+                const gx = Math.floor(fx), gy = Math.floor(fy);
+                let best = 9, next = 9, id = 0, bx = 0, by = 0;
+                for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+                    const c = ((gy + oy + cy) % cy) * cx + ((gx + ox + cx) % cx);
+                    const ex = gx + ox + px[c] - fx, ey = gy + oy + py[c] - fy, d = ex * ex + ey * ey;
+                    if (d < best) { next = best; best = d; id = c; bx = ex; by = ey; } else if (d < next) next = d;
+                }
+                const f1 = Math.sqrt(best), f2 = Math.sqrt(next);
+                out.edge[i] = f2 - f1; out.mid[i] = f1; out.id[i] = id; out.dx[i] = -bx; out.dy[i] = -by;
+            }
+            kept.set(key, out);
+            return out;
+        }
+
+        // --- brushes -------------------------------------------------------
+        // A thin blade, needle, thread or straw from (x, y): colour runs from t0 to t1, thick = 1..3 pixels
+        function blade(x, y, angle, length, row, t0, t1, lift, bend = 0, thick = 1) {
+            const steps = Math.max(1, Math.round(length * 1.25));
+            for (let k = 0; k <= steps; k++) {
+                const p = k / steps, a = angle + bend * p;
+                const fx = x + Math.cos(a) * length * p, fy = y + Math.sin(a) * length * p;
+                const wide = thick > 1 ? Math.max(1, Math.round(thick * (1 - p * 0.75))) : 1;
+                for (let w = 0; w < wide; w++) {
+                    const qx = Math.floor(fx - Math.sin(a) * (w - (wide - 1) / 2)), qy = Math.floor(fy + Math.cos(a) * (w - (wide - 1) / 2));
+                    if (!endless && (qy < 0 || qy > 63)) continue;
+                    const i = at(qx, qy);
+                    dab(i, row, t0 + (t1 - t0) * p - w * 0.05);
+                    H[i] = lift + p * 0.25;
+                    mask[i] = 1; hole[i] = 0;
+                }
             }
         }
-        return c;
+        // A leaf or petal with a middle vein; its two halves catch the light differently
+        function leaf(x, y, angle, length, width, row, t, lift, vein = 0.16) {
+            const c = Math.cos(angle), s = Math.sin(angle), reach = Math.ceil(length);
+            for (let oy = -reach; oy <= reach; oy++) for (let ox = -reach; ox <= reach; ox++) {
+                const u = (ox * c + oy * s) / length, v = oy * c - ox * s;
+                if (u < 0 || u > 1) continue;
+                const half = width * Math.sin(Math.PI * Math.pow(u, 0.75)), d = Math.abs(v);
+                if (d > half) continue;
+                const px = Math.floor(x + ox), py = Math.floor(y + oy);
+                if (!endless && (py < 0 || py > 63)) continue;
+                const i = at(px, py), light = (v * c - 0.35 * v * s) < 0 ? 0.09 : -0.07;
+                dab(i, row, t + light + (d < 0.55 ? vein : 0) - (d > half - 0.9 ? 0.12 : 0) + (u - 0.5) * 0.10);
+                H[i] = lift + (1 - d / (half + 0.01)) * 0.3;
+                mask[i] = 1; hole[i] = 0;
+            }
+        }
+        // A round lump: pebble, nugget, berry
+        function lump(x, y, rx, ry, angle, row, t, lift) {
+            const c = Math.cos(angle), s = Math.sin(angle), reach = Math.ceil(Math.max(rx, ry) + 2), rough = noise(8, 8, 3);
+            for (let oy = -reach; oy <= reach; oy++) for (let ox = -reach; ox <= reach; ox++) {
+                const i = at(Math.floor(x + ox), Math.floor(y + oy));
+                const u = (ox * c + oy * s) / rx, v = (oy * c - ox * s) / ry, d = Math.sqrt(u * u + v * v) + rough[i] * 0.14;
+                if (d > 1) { if (d < 1.32) dim(i, 0.66 + (d - 1)); continue; } // the ground is darker around it
+                const dome = Math.sqrt(1 - d * d);
+                dab(i, row, t + (dome - 0.6) * 0.18 + rough[i] * 0.1);
+                H[i] = lift + dome * 0.9;
+                mask[i] = 1;
+            }
+        }
+        // A cut crystal: flat facets, each with its own brightness
+        function crystal(x, y, size, sides, row, t, tall = 1, turn = rnd() * 7) {
+            const nx = [], ny = [], far = [];
+            for (let k = 0; k < sides; k++) {
+                const a = turn + (k + from(-0.18, 0.18)) * Math.PI * 2 / sides;
+                nx.push(Math.cos(a)); ny.push(Math.sin(a) / tall); far.push(size * from(0.78, 1));
+            }
+            const reach = Math.ceil(size * Math.max(1, tall) * 1.35 + 2);
+            for (let oy = -reach; oy <= reach; oy++) for (let ox = -reach; ox <= reach; ox++) {
+                let q = 0, side = 0, second = 0;
+                for (let k = 0; k < sides; k++) {
+                    const d = (ox * nx[k] + oy * ny[k]) / far[k];
+                    if (d > q) { second = q; q = d; side = k; } else if (d > second) second = d;
+                }
+                const i = at(Math.floor(x + ox), Math.floor(y + oy));
+                if (q > 1) { if (q < 1.3) dim(i, 0.55 + (q - 1) * 1.2); continue; }
+                const facet = q < 0.42 ? 0.16 : (-(nx[side] * 0.6 + ny[side] * 0.8) * 0.34);
+                dab(i, row, t + facet + (q > 0.42 && q - second < 0.09 ? 0.14 : 0));
+                H[i] = 1; mask[i] = 1;
+            }
+        }
+        // A crack that wanders over the tile
+        function crack(x, y, angle, length, deep = 0.9, dark = 0.6) {
+            const heading = angle;
+            for (let k = 0; k < length; k++) {
+                const i = at(Math.floor(x), Math.floor(y));
+                H[i] -= deep; dim(i, dark);
+                if (rnd() < 0.25) { const j = at(Math.floor(x) + 1, Math.floor(y)); H[j] -= deep * 0.6; dim(j, dark + 0.15); }
+                angle += from(-0.55, 0.55) + (heading - angle) * 0.22; // it bends, but never runs in circles
+                x += Math.cos(angle); y += Math.sin(angle);
+                if (rnd() < 0.05 && length - k > 8) crack(x, y, angle + from(0.6, 1.2) * (rnd() < 0.5 ? -1 : 1), (length - k) * 0.5, deep * 0.8, dark + 0.08);
+            }
+        }
+        // A raised (or sunken) rectangle with sloped edges, filled by colour(x, y, i, d): d = distance to its border
+        function panel(x0, y0, x1, y1, bevel, lift, colour) {
+            for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+                const i = at(x, y), d = Math.min(x - x0, x1 - x, y - y0, y1 - y);
+                H[i] = lift * Math.min(1, (d + 1) / (bevel + 1));
+                colour(x, y, i, d);
+                hole[i] = 0; mask[i] = 1;
+            }
+        }
+        const each = (f) => { for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i++) f(x, y, i); };
+
+        // Light falls from the top left. slope: how strong, hollow: darker in dips, gloss: how much bright edges shine
+        const low = new Float32Array(AREA), row1 = new Float32Array(AREA);
+        function light(slope, hollow = 0.5, gloss = 0) {
+            const wrapY = (y) => (endless ? y & 63 : (y < 0 ? 0 : (y > 63 ? 63 : y)));
+            for (let y = 0; y < N; y++) { // the average height around every pixel, 7 by 7
+                const r = y << 6;
+                let sum = 0;
+                for (let k = -4; k < 3; k++) sum += H[r | (k & 63)];
+                for (let x = 0; x < N; x++) { sum += H[r | ((x + 3) & 63)] - H[r | ((x - 4) & 63)]; row1[r | x] = sum / 7; }
+            }
+            for (let x = 0; x < N; x++) {
+                let sum = 0;
+                for (let k = -4; k < 3; k++) sum += row1[(wrapY(k) << 6) | x];
+                for (let y = 0; y < N; y++) { sum += row1[(wrapY(y + 3) << 6) | x] - row1[(wrapY(y - 4) << 6) | x]; low[(y << 6) | x] = sum / 7; }
+            }
+            for (let y = 0, i = 0; y < N; y++) {
+                const up = wrapY(y - 1) << 6, down = wrapY(y + 1) << 6;
+                for (let x = 0; x < N; x++, i++) {
+                    const l = (y << 6) | ((x - 1) & 63), r = (y << 6) | ((x + 1) & 63);
+                    const k = clamp(1 + ((H[r] - H[l]) * 0.5 + (H[down | x] - H[up | x]) * 0.75) * slope + clamp(H[i] - low[i], -0.6, 0.4) * hollow, 0.32, 1.75);
+                    const white = k > 1 ? (k - 1) * gloss : 0;
+                    R[i] = R[i] * k + (255 - R[i]) * white; G[i] = G[i] * k + (255 - G[i]) * white; B[i] = B[i] * k + (255 - B[i]) * white;
+                }
+            }
+        }
+
+        // --- nature --------------------------------------------------------
+        const SOIL = ramp('#3f2d1f #5c432e #77593e #907050 #ab8c69');
+        const GRASS = ramp('#22340f #3a5519 #547b27 #6f9836 #8eb04d #b3c873');
+        const PEBBLE = ramp('#5d564d #8b8378 #b3aa9c');
+        function soil(row, stones = 9, s = 0) {
+            const big = hills(4, 4, 3, 20 + s), fine = noise(32, 32, 21 + s), grit = noise(64, 64, 22), clod = cells(10, 10, 23 + s, 5);
+            each((x, y, i) => {
+                const e = soft(0, 0.30, clod.edge[i] + fine[i] * 0.10);
+                H[i] = e * 0.30 + big[i] * 0.45 + fine[i] * 0.42 + grit[i] * 0.20;
+                dab(i, row, 0.38 + e * 0.08 + big[i] * 0.17 + fine[i] * 0.13 + grit[i] * 0.12 + clod.tone[clod.id[i]] * 0.06);
+            });
+            for (let k = 0; k < 7; k++) blade(rnd() * N, rnd() * N, rnd() * 7, from(5, 11), row, 0.86, 0.62, 0.7, from(-1, 1)); // little roots
+            for (let k = 0; k < stones; k++) { const r = from(1.6, 3.4); lump(rnd() * N, rnd() * N, r * from(1, 1.5), r, rnd() * 3, PEBBLE, from(0.35, 0.7), 0.7); }
+        }
+        function lawn(row, count = 640) {
+            const big = hills(3, 3, 2, 30);
+            each((x, y, i) => { dab(i, row, 0.10 + big[i] * 0.05); H[i] = 0; });
+            for (let k = 0; k < count; k++) {
+                const x = rnd() * N, y = rnd() * N, up = k / count, dry = rnd() < 0.05 ? 0.2 : 0;
+                const t = 0.16 + up * 0.36 + rnd() * 0.16 + big[at(x | 0, y | 0)] * 0.09 + dry;
+                blade(x, y, rnd() * 6.283, from(5, 11), row, t * 0.72, t + 0.17, up, from(-0.9, 0.9), rnd() < 0.5 ? 2 : 1);
+            }
+        }
+        // Soil with a fringe of blades (or threads, or moss) hanging over its top edge
+        function turfSide(top, ground, reach = 17, stones = 6) {
+            soil(ground, stones);
+            light(0.75, 0.5);
+            each((x, y, i) => { H[i] = 0; mask[i] = 0; });
+            endless = false;
+            const wave = noise(8, 1, 31);
+            for (let k = 0; k < 430; k++) {
+                const x = rnd() * N, up = k / 430, len = from(5, reach) * (0.75 + wave[at(x | 0, 0)] * 0.4);
+                const t = 0.18 + up * 0.36 + rnd() * 0.16;
+                blade(x, from(-4, 6) - up * 3, 1.571 + from(-0.5, 0.5), len, top, t, t + 0.10 - rnd() * 0.24, 0.6 + up, from(-0.4, 0.4), rnd() < 0.6 ? 2 : 1);
+            }
+            for (let x = 0; x < N; x++) { // the fringe throws a soft shadow on the soil
+                let last = -1;
+                for (let y = 0; y < 34; y++) if (mask[at(x, y)]) last = y;
+                for (let y = 0; y < 40; y++) { const i = at(x, y); if (!mask[i]) dim(i, y <= last ? 0.5 : 0.55 + 0.45 * soft(0, 9, y - last)); }
+            }
+            each((x, y, i) => { if (!mask[i]) H[i] = 0.35; });
+        }
+        // Leaves lie on top of each other: the deep ones dark, the top ones in full light
+        function foliage(row, count, len, wide, dark = 0.02, curl = 0) {
+            const big = hills(3, 3, 2, 33);
+            each((x, y, i) => { dab(i, row, dark + big[i] * 0.03); H[i] = 0; });
+            for (let k = 0; k < count; k++) {
+                const up = k / count, x = rnd() * N, y = rnd() * N, l = len * from(0.75, 1.15), a = rnd() * 6.283;
+                const t = 0.14 + up * 0.46 + rnd() * 0.16 + big[at(x | 0, y | 0)] * 0.08;
+                leaf(x - Math.cos(a) * l / 2, y - Math.sin(a) * l / 2, a, l, wide * from(0.8, 1.15), row, t, up * 1.6);
+                if (curl && rnd() < curl) leaf(x, y, a + from(0.7, 1.3), l * 0.7, wide * 0.7, row, t + 0.05, up * 1.6 + 0.1);
+            }
+        }
+        function needles(row, twigs) {
+            each((x, y, i) => { dab(i, row, 0.04); H[i] = 0; });
+            for (let k = 0; k < twigs; k++) {
+                const up = k / twigs, x = rnd() * N, y = rnd() * N, a = rnd() * 6.283, l = from(12, 20), t = 0.16 + up * 0.42;
+                for (let j = 0; j < 26; j++) {
+                    const p = j / 26, q = l * p, side = j % 2 ? 1 : -1;
+                    blade(x + Math.cos(a) * q, y + Math.sin(a) * q, a + side * from(0.55, 0.95), from(4, 6.5) * (1.1 - p * 0.5), row, t * 0.8, t + from(0.08, 0.26), up + p * 0.2);
+                }
+            }
+        }
+        function blossoms(row, green, count) {
+            each((x, y, i) => { dab(i, row, 0.02); H[i] = 0; });
+            for (let k = 0; k < 22; k++) leaf(rnd() * N, rnd() * N, rnd() * 7, from(8, 12), 3, green, from(0.2, 0.55), 0.1);
+            for (let k = 0; k < count; k++) {
+                const up = k / count, x = rnd() * N, y = rnd() * N, a = rnd() * 7, size = from(4.6, 6.8), t = 0.30 + up * 0.44 + rnd() * 0.1;
+                for (let p = 0; p < 5; p++) leaf(x, y, a + p * 1.2566, size, size * 0.42, row, t, up + 0.2, 0.05);
+                for (let p = 0; p < 6; p++) { const i = at(Math.floor(x + from(-1.4, 1.4)), Math.floor(y + from(-1.4, 1.4))); dab(i, ramp('#a3264f #f7d774'), rnd()); }
+            }
+        }
+        function sand(row, s = 0) {
+            const big = hills(2, 3, 3, 40 + s), grain = noise(64, 64, 41 + s), fine = noise(32, 32, 42 + s);
+            each((x, y, i) => {
+                const wave = Math.sin((y + big[i] * 9 + x * 0.12 * 0) * Math.PI * 2 * 5 / 64) * 0.5 + 0.5;
+                H[i] = wave * 0.62 + grain[i] * 0.16 + fine[i] * 0.16;
+                dab(i, row, 0.44 + wave * 0.12 + grain[i] * 0.14 + fine[i] * 0.07 + big[i] * 0.08);
+                if (grain[i] > 0.93) glaze(i, row, 1, 0.7); else if (grain[i] < -0.95) glaze(i, row, 0, 0.75);
+            });
+        }
+        // Loose stones of many sizes
+        function gravel(row, warm, s = 0) {
+            const c = cells(12, 12, 44 + s, 3), fine = noise(32, 32, 45), grit = noise(64, 64, 46);
+            each((x, y, i) => {
+                const e = c.edge[i], k = c.id[i], dome = soft(0, 0.55, e);
+                H[i] = dome * 1.5 + fine[i] * 0.15;
+                dab(i, (k * 7) % 5 < 2 ? warm : row, 0.12 + soft(0.02, 0.2, e) * (0.42 + c.tone[k] * 0.24) + fine[i] * 0.05 + grit[i] * 0.05);
+            });
+        }
+        const rockRow = ramp('#55585c #6f7276 #85878a #9a9b9c #b4b4b3');
+        function rock(row, s = 0, layers = 0.05, cracks = 4, grainy = 0.09) {
+            const big = hills(3, 3, 4, 50 + s), chip = cells(7, 9, 51 + s, 9), fine = noise(32, 32, 52 + s), grit = noise(64, 64, 53), bed = noise(2, 14, 54 + s);
+            each((x, y, i) => {
+                const flake = chip.tone[chip.id[i]];
+                H[i] = big[i] * 0.8 + flake * 0.18 + fine[i] * 0.18 + grit[i] * 0.07;
+                dab(i, row, 0.47 + big[i] * 0.17 + flake * 0.05 + bed[i] * layers + fine[i] * 0.05 + grit[i] * grainy);
+            });
+            for (let k = 0; k < cracks; k++) crack(rnd() * N, rnd() * N, from(-0.6, 0.6) + (rnd() < 0.4 ? 1.4 : 0), from(10, 22), 0.4, 0.66);
+        }
+        // Rounded stones (or lumps) set close together, dark in the gaps
+        function cobbles(row, gap, cx, cy, s, spread = 0.2) {
+            const c = cells(cx, cy, s, 4), big = hills(6, 6, 3, s + 1), grit = noise(64, 64, 53);
+            each((x, y, i) => {
+                const e = c.edge[i] + big[i] * 0.03, dome = soft(0.03, 0.42, e);
+                H[i] = dome * 2.0 + big[i] * 0.3 + grit[i] * 0.06;
+                dab(i, row, 0.42 + c.tone[c.id[i]] * spread + big[i] * 0.14 + grit[i] * 0.07 + dome * 0.08);
+                if (e < 0.10) glaze(i, gap, 0.4 + big[i] * 0.4, 1 - soft(0.03, 0.10, e) * 0.8);
+            });
+        }
+        const MOSS = ramp('#2c3d14 #46601f #63832e #86a347');
+        function mossy(amount) { // moss grows in the gaps and dips first
+            const where = hills(4, 4, 3, 60);
+            const spots = [];
+            each((x, y, i) => { if (where[i] * 0.7 - H[i] * 0.35 > 0.32 - amount) spots.push(i); });
+            each((x, y, i) => { if (where[i] * 0.7 - H[i] * 0.35 > 0.32 - amount) { dab(i, MOSS, 0.22 + where[i] * 0.2); } });
+            for (let k = 0; k < spots.length * 0.32; k++) {
+                const i = spots[Math.floor(rnd() * spots.length)];
+                blade(i & 63, i >> 6, rnd() * 7, from(1.5, 3.2), MOSS, from(0.25, 0.6), from(0.5, 0.95), H[i] + 0.35);
+            }
+        }
+        // Small mineral grains of several colours pressed together: granite, diorite, andesite, tuff
+        function grains(list, size, s) {
+            const c = cells(size, size, s, 3), c2 = cells(Math.min(30, size * 2), Math.min(30, size * 2), s + 1), big = hills(4, 4, 3, s + 2), grit = noise(64, 64, 53);
+            each((x, y, i) => {
+                const pick = (big[i] * 0.35 + c.tone[c.id[i]] * 0.45 + c2.tone[c2.id[i]] * 0.45) * 0.5 + 0.5;
+                const k = clamp(Math.floor(pick * list.length), 0, list.length - 1);
+                dab(i, list[k], 0.5 + c2.tone[c2.id[i]] * 0.25 + grit[i] * 0.15);
+                H[i] = big[i] * 0.5 + c2.tone[c2.id[i]] * 0.12 + grit[i] * 0.06;
+            });
+        }
+        // Tree bark: long plates with deep furrows
+        function bark(row, cx, cy, s, deep = 1.6) {
+            const c = cells(cx, cy, s, 7), long = noise(32, 5, s + 1), fine = noise(64, 20, s + 2), big = hills(3, 2, 3, s + 3);
+            each((x, y, i) => {
+                const e = c.edge[i] + long[i] * 0.05, plate = soft(0.02, 0.30, e);
+                H[i] = plate * deep + long[i] * 0.35 + fine[i] * 0.16;
+                dab(i, row, 0.10 + plate * (0.40 + c.tone[c.id[i]] * 0.10) + long[i] * 0.11 + fine[i] * 0.06 + big[i] * 0.09);
+            });
+        }
+        // Sawn end of a trunk: bark, rings, a heart and drying cracks
+        function trunkEnd(barkRow, woodRow, s, ringGap = 3.1) {
+            const wob = hills(3, 3, 2, s), fine = noise(64, 64, 53), rough = noise(16, 16, s + 1);
+            const splits = [];
+            for (let k = 0; k < 5; k++) splits.push([rnd() * 6.283, from(6, 12), from(18, 26)]);
+            each((x, y, i) => {
+                const dx = x - 31.5, dy = y - 31.5, sq = Math.max(Math.abs(dx), Math.abs(dy)), ro = span(dx, dy);
+                const r = sq * 0.62 + ro * 0.42 + wob[i] * 1.7;
+                if (sq + wob[i] * 1.1 > 27.2) { dab(i, barkRow, 0.30 + rough[i] * 0.2 + fine[i] * 0.12); H[i] = 0.5 + rough[i] * 0.35 + (sq > 30.5 ? -0.4 : 0); return; }
+                const ring = Math.sin(r * 6.283 / ringGap), a = Math.atan2(dy, dx);
+                let t = 0.60 + ring * 0.13 - r * 0.005 + fine[i] * 0.05 + (r < 3 ? -0.22 : 0);
+                H[i] = 0.55 + ring * 0.05;
+                for (const [sa, r0, r1] of splits) {
+                    const off = Math.abs(Math.atan2(Math.sin(a - sa), Math.cos(a - sa))) * ro;
+                    if (ro > r0 && ro < r1 && off < 0.75) { t -= 0.34; H[i] = 0.1; }
+                }
+                dab(i, woodRow, t);
+                if (sq + wob[i] * 1.1 > 26) dim(i, 0.7);
+            });
+        }
+        // Four boards with grain, knots, joints and nails
+        function planks(row, s = 0, knots = 2, rows = 4) {
+            const h = N / rows, warp = hills(3, 6, 2, 70 + s), streak = noise(3, 32, 71 + s), pore = noise(8, 64, 72 + s), grit = noise(64, 64, 53);
+            const joint = [], tone = [], shift = [], knot = [];
+            for (let r = 0; r < rows; r++) { joint.push(Math.floor(from(4, 14) + (r % 2) * 32 + (r % 4 > 1 ? 10 : 0)) & 63); tone.push(from(-0.09, 0.09)); shift.push(Math.floor(rnd() * 64)); }
+            for (let k = 0; k < knots; k++) { const r = Math.floor(rnd() * rows); knot.push([rnd() * N, r * h + h * from(0.35, 0.65), from(1.5, 2.4)]); }
+            each((x, y, i) => {
+                const r = Math.floor(y / h), ly = y - r * h, j = at(x + shift[r], y);
+                let bendy = warp[j] * 3.2, dark = 0;
+                for (const [kx, ky, kr] of knot) {
+                    if (Math.floor(ky / h) !== r) continue;
+                    let dx = Math.abs(x - kx); if (dx > 32) dx = 64 - dx;
+                    const d = span(dx * 0.55, y - ky) / kr;
+                    bendy += Math.exp(-d * d * 0.22) * (y < ky ? -3 : 3);
+                    if (d < 1) dark = Math.max(dark, 0.36 - d * 0.10); else if (d < 2.4) dark = Math.max(dark, 0.10 * (2.4 - d));
+                }
+                const g = at(x + shift[r], Math.floor(y + bendy + 64));
+                const arcs = Math.sin((ly - h / 2) * (ly - h / 2) * 0.16 + (x + shift[r]) * 0.14 + bendy * 0.8) * 0.04;
+                let t = 0.56 + tone[r] + streak[g] * 0.10 + arcs + grit[i] * 0.03 - dark;
+                if (pore[g] < -0.45) t -= 0.09;
+                H[i] = 1 + streak[g] * 0.08 - dark * 0.5;
+                const near = Math.min(Math.abs(x - joint[r]), 64 - Math.abs(x - joint[r]));
+                if (ly < 1 || near < 0.6) { t = 0.06; H[i] = -0.2; } else if (ly < 2) t += 0.07; else if (ly > h - 2) t -= 0.12; else if (near < 1.6) t -= 0.1;
+                dab(i, row, t);
+            });
+            for (let r = 0; r < rows; r++) for (const side of [-4, 4]) for (const ny of [0.3, 0.72]) { // nails beside every joint
+                const nx = joint[r] + side, y = Math.floor((r + ny) * h);
+                for (const [ox, oy, v] of [[0, 0, 0.42], [1, 0, 0.5], [0, 1, 0.34], [1, 1, 0.4]]) { const i = at(nx + ox, y + oy); dim(i, v); H[i] = 0.75; }
+            }
+        }
+
+        // --- built things --------------------------------------------------
+        // Bricks in staggered rows: every brick has its own tone, rounded edges and chips
+        function masonry(rows, cols, brick, mortar, gap, s, bevel = 2.2, spread = 0.12) {
+            const h = N / rows, w = N / cols, chip = hills(12, 12, 2, s), big = hills(5, 5, 3, s + 1), grit = noise(64, 64, 53), tone = [];
+            for (let k = 0; k < rows * cols; k++) tone.push(from(-spread, spread));
+            each((x, y, i) => {
+                const r = Math.floor(y / h), sx = (x + (r % 2) * w / 2) % N, c = Math.floor(sx / w), lx = sx - c * w, ly = y - r * h;
+                const d = Math.min(lx, w - 1 - lx, ly, h - 1 - ly) - gap + chip[i] * 0.55;
+                if (d < 0) { dab(i, mortar, 0.45 + big[i] * 0.2 + grit[i] * 0.16); H[i] = grit[i] * 0.12; return; }
+                H[i] = 0.5 + Math.min(1, (d + 0.4) / bevel) * 1.1 + big[i] * 0.42 + grit[i] * 0.07;
+                dab(i, brick, 0.5 + tone[r * cols + c] + big[i] * 0.15 + chip[i] * 0.05 + grit[i] * 0.07);
+            });
+        }
+        // Ground and polished stone with a thin sloped edge
+        function polish(edge = 0.55) {
+            each((x, y, i) => {
+                const d = Math.min(x, y, 63 - x, 63 - y);
+                H[i] = H[i] * 0.35 + Math.min(1, d / 2.5) * edge * 2;
+                if (d < 1) dim(i, 0.80);
+            });
+        }
+        const STEEL = ramp('#3b4046 #697078 #98a0a7 #c6cbcf #eef0f1');
+        const DARKWOOD = ramp('#1f130a #3a2514 #553920 #6f4d2d');
+        function plate(x0, y0, x1, y1, row, t, bevel = 2, lift = 1.2, shine = 0.10) { // smooth metal
+            const brush = noise(6, 64, 80), big = hills(3, 3, 2, 81);
+            panel(x0, y0, x1, y1, bevel, lift, (x, y, i) => dab(i, row, t + brush[i] * 0.05 + big[i] * 0.05 + Math.sin((x + y) * 0.075 + 0.6) * shine));
+        }
+        function rivet(x, y, row, r = 1.6) {
+            for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+                const d = span(ox, oy); if (d > r + 0.9) continue;
+                const i = at(x + ox, y + oy);
+                if (d > r) { dim(i, 0.68); continue; }
+                dab(i, row, 0.72 - (ox + oy) * 0.10); H[i] += 0.3;
+            }
+        }
+        function metalBlock(row, s, kind) {
+            const big = hills(3, 3, 3, s), fine = noise(6, 64, s + 1), grit = noise(64, 64, 53), scratch = noise(64, 5, s + 2);
+            each((x, y, i) => {
+                const d = Math.min(x, y, 63 - x, 63 - y);
+                const sheen = Math.sin((x + y) * 0.098 + 0.9) * 0.11 + Math.sin((x + y) * 0.196 + 2.2) * 0.05;
+                dab(i, row, 0.56 + sheen + big[i] * (kind === 'worn' ? 0.16 : 0.05) + fine[i] * 0.05 + grit[i] * 0.025 + (scratch[i] > 0.8 ? 0.05 : 0));
+                H[i] = Math.min(1, d / 3.2) * 1.5;
+                if (d === 6 || d === 7) H[i] -= 0.55; // a groove along the edge
+                if (kind === 'plates' && d > 7 && ((y === 31 || y === 32) || (kind === 'plates' && (x === 31 || x === 32)))) { H[i] -= 0.8; dim(i, 0.78); }
+            });
+            if (kind !== 'worn') for (const [x, y] of [[11, 11], [52, 11], [11, 52], [52, 52]]) rivet(x, y, row);
+        }
+        // A face made of cut gems
+        function gemBlock(row, cx, cy, s, frame = true, contrast = 0.30) {
+            const c = cells(cx, cy, s), grit = noise(64, 64, 53);
+            each((x, y, i) => {
+                const k = c.id[i], a = Math.atan2(c.dy[i], c.dx[i]) + c.tone[k] * 3, sector = Math.floor((a + 9.4248) / 1.0472), mid = (sector + 0.5) * 1.0472 - 9.4248 - c.tone[k] * 3;
+                const flat = c.mid[i] < 0.20, facing = -(Math.cos(mid) * 0.6 + Math.sin(mid) * 0.8);
+                dab(i, row, 0.50 + (flat ? 0.12 : facing * contrast) + c.tone[k] * 0.07 + grit[i] * 0.02 + (c.edge[i] < 0.05 ? -0.22 : (c.edge[i] < 0.10 ? 0.14 : 0)));
+                H[i] = 1;
+                if (frame) { const d = Math.min(x, y, 63 - x, 63 - y); H[i] = Math.min(1, d / 2.5) * 1.3; if (d < 2) glaze(i, row, d < 1 ? 0.12 : 0.62, 0.75); }
+            });
+        }
+        function ore(rows, sides, count, size, lift = 0.5) { // crystals sit in the stone that is already painted
+            const spots = [];
+            for (let tries = 0; spots.length < count && tries < 400; tries++) {
+                const x = from(7, 57), y = from(7, 57);
+                if (spots.every(([a, b]) => span(a - x, b - y) > size * 2.5)) spots.push([x, y]);
+            }
+            spots.forEach(([x, y], k) => {
+                const row = rows[k % rows.length], big = size * from(0.8, 1.12);
+                crystal(x, y, big, sides, row, lift, from(0.8, 1.25));
+                for (let n = Math.floor(from(1, 3.4)); n > 0; n--) { const a = rnd() * 7, d = big * from(1.35, 1.8); crystal(x + Math.cos(a) * d, y + Math.sin(a) * d, big * from(0.32, 0.5), sides, row, lift); }
+            });
+        }
+        // Knitted wool: rows of V-shaped stitches with fine fibres
+        function wool(hex) {
+            const base = ramp(hex), fuzz = noise(64, 64, 53), fibre = noise(32, 64, 90), big = hills(3, 3, 2, 91);
+            each((x, y, i) => {
+                const u = (x & 7) - 3.5, a = Math.abs(u), v = (y + (a * 1.35) + 64) % 8;
+                const limb = Math.max(0, 1 - Math.pow((a - 2.0) / 2.1, 2)), loop = Math.sin(Math.PI * clamp(v / 8, 0, 1));
+                H[i] = limb * 0.75 + loop * 1.05 + fibre[i] * 0.22;
+                dab(i, base, 0.5);
+                dim(i, 0.80 + limb * 0.12 + loop * 0.13 + fuzz[i] * 0.055 + fibre[i] * 0.05 + big[i] * 0.03);
+            });
+            light(0.42, 0.42);
+        }
+        function concrete(hex) {
+            const base = ramp(hex), fine = noise(32, 32, 93), grit = noise(64, 64, 53), big = hills(3, 3, 3, 94);
+            each((x, y, i) => { dab(i, base, 0.5); dim(i, 1 + big[i] * 0.05 + fine[i] * 0.025 + grit[i] * 0.03); H[i] = grit[i] * 0.10 + big[i] * 0.2; });
+            for (let k = 0; k < 16; k++) { const i = at(Math.floor(rnd() * N), Math.floor(rnd() * N)); H[i] -= 0.8; dim(i, 0.86); }
+            light(0.5, 0.4);
+        }
+        // Bright veins of melted rock between dark crusts. glow 0..1: how much is still melted
+        function melted(crust, fire, cx, cy, s, glow) {
+            const c = cells(cx, cy, s, 9), big = hills(4, 4, 3, s + 1), fine = noise(32, 32, s + 2), grit = noise(64, 64, 53);
+            each((x, y, i) => {
+                const e = c.edge[i] + big[i] * 0.05, hot = 1 - soft(glow * 0.28, glow * 0.28 + 0.24, e);
+                H[i] = soft(0.02, 0.4, e) * 1.2 + fine[i] * 0.25;
+                dab(i, crust, 0.35 + c.tone[c.id[i]] * 0.14 + big[i] * 0.2 + fine[i] * 0.1 + grit[i] * 0.08);
+                mask[i] = hot > 0.35 ? 1 : 0; row1[i] = hot; low[i] = 0.18 + hot * 0.62 + big[i] * 0.14;
+            });
+            const heat = row1.slice(), tone = low.slice();
+            light(0.7, 0.5);
+            each((x, y, i) => glaze(i, fire, tone[i], clamp(heat[i] * 1.25, 0, 1)));
+        }
+        // Swirling light behind a portal
+        function vortex(row, arms, twist) {
+            const big = hills(4, 4, 3, 96), fine = noise(32, 32, 97);
+            each((x, y, i) => {
+                const wave = Math.sin((x + big[i] * 9) * 0.196 * arms + Math.sin(y * 0.098 * 2 + big[i] * twist) * 2.4) * 0.5 + Math.sin((y * 2 + x + big[i] * 14) * 0.196) * 0.5;
+                dab(i, row, 0.46 + wave * 0.24 + big[i] * 0.22 + fine[i] * 0.07);
+                if (fine[i] > 0.82) glaze(i, row, 1, 0.6);
+            });
+        }
+        const INK = ramp('#0b0a0c #1c1a1e #302d33');
+        const fill = (x0, y0, x1, y1, row, t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = at(x, y); dab(i, row, t); hole[i] = 0; mask[i] = 1; } };
+        // Glowing parts are painted after the light, so nothing darkens them
+        const lamp = (x0, y0, x1, y1, row, t0, t1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) dab(at(x, y), row, t0 + (t1 - t0) * (y - y0) / Math.max(1, y1 - y0)); };
+        const seeThrough = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) hole[at(x, y)] = 1; };
+        const blank = () => { hole.fill(1); mask.fill(0); H.fill(0); };
+
+        // --- the tiles: number -> how to paint it --------------------------
+        const OAK = ramp('#54381c #80592f #a57a45 #bf955b #d8b27a');
+        const BIRCH = ramp('#8a7448 #b59f6c #cfbb87 #dfcfa1 #eee2bf');
+        const SPRUCE = ramp('#36230f #573a1e #735230 #8a6741 #a58259');
+        const JUNGLE = ramp('#5e3b25 #8b5c3f #a97553 #bf8d69 #d5a988');
+        const ACACIA = ramp('#612a10 #8d431d #ab592c #c06f3f #d58c5b');
+        const DARKOAK = ramp('#1e1207 #332010 #48301a #5c4026 #745536');
+        const CHERRY = ramp('#a06e70 #c89a98 #dfb6b1 #eac9c3 #f5dfd9');
+        const MANGROVE = ramp('#3f1513 #602621 #793630 #8e4a42 #a86559');
+        const BAMBOO = ramp('#7e6a28 #a8913e #c4ad56 #d6c273 #e8d998');
+        const CRIMSON = ramp('#34121f #522036 #6c2f4b #824162 #9d5b7c');
+        const WARPED = ramp('#103735 #1d5552 #2a6f6a #3c8781 #5aa39b');
+        const OAKBARK = ramp('#231a10 #43331f #624d32 #7d6748 #9a8563');
+        const SPRUCEBARK = ramp('#1a1009 #2f1f12 #46301d #5c422b #765a3e');
+        const JUNGLEBARK = ramp('#2b2411 #483d20 #645531 #7d6c45 #998862');
+        const ACACIABARK = ramp('#2c2a26 #48453f #65615a #7f7b73 #9d9890');
+        const DARKBARK = ramp('#120d07 #241a0f #372919 #4a3824 #614c34');
+        const CHERRYBARK = ramp('#1f1216 #38222a #513540 #6a4853 #886470');
+        const OAKLEAF = ramp('#131f0a #27400f #3f6119 #588027 #759c3b #97b85c');
+        const BIRCHLEAF = ramp('#22310f #425f1c #648429 #86a43c #a6bf57 #c4d57f');
+        const PINE = ramp('#0c1a12 #17301f #24472e #34603f #4a7a54 #6b9770');
+        const JUNGLELEAF = ramp('#0d2208 #1d440f #306718 #478925 #66a83a #8fc45f');
+        const ACACIALEAF = ramp('#222a0b #3f4d14 #5e6f1f #7e8f30 #9dab4a #bcc672');
+        const DARKLEAF = ramp('#0b1707 #19300d #294a15 #3a6420 #527f31 #729a4f');
+        const PETAL = ramp('#6b3347 #b46683 #dc93ad #efb4c8 #f8d2de #fff0f5');
+        const SAND = ramp('#a48f60 #c4ae7a #d8c593 #e5d6ab #f4eacb');
+        const REDSAND = ramp('#7c3913 #a04f1e #b8652c #c97a41 #dc9a63');
+        const SLATE = ramp('#24262b #34373d #45484f #575a61 #6e7178');
+        const CALM = ramp('#7b7e82 #94979a #a7a9ab #b8babb #cbcccc');
+        const MORTAR = ramp('#8d877d #a9a398 #c2bcb1');
+        const DARKGAP = ramp('#2f3134 #44474a #5a5d60');
+        const NETHER = ramp('#33100f #52201d #6f302b #894340 #a55f59');
+        const OBSIDIAN = ramp('#0a0710 #150f21 #241a36 #3a2b54 #6a5290');
+        const FIRE = ramp('#7a1503 #c43a05 #ee7a12 #fdb52d #ffe27a #fffbe0');
+        const GOLD = ramp('#7d5410 #b98216 #e2ad2c #f6d257 #fdeea0');
+        const DIAMOND = ramp('#126d78 #2ea6ae #59d1d2 #93ebe6 #dcfffb');
+        const EMERALD = ramp('#04552c #0a8a45 #1fb962 #5edb8f #c0f8d5');
+        const REDSTONE = ramp('#4a0403 #8c0d08 #c51c10 #ec4a33 #ffab94');
+        const LAPIS = ramp('#0e2163 #1c3a96 #2f56be #5580da #a3c0f3');
+        const COAL = ramp('#0b0b0d #1b1c1f #2d2e32 #45474c #6a6d73');
+        const RAWIRON = ramp('#8a6047 #b98a6b #d4a98a #e6c5aa #f6e2d0');
+        const COPPER = ramp('#6f321b #a0502f #c26c47 #d98a66 #f0b598');
+        const PATINA = ramp('#1f5447 #357a67 #4f9b85 #74b7a1 #a8d8c6');
+        const QUARTZ = ramp('#c4bbaf #dcd5ca #eae5dd #f4f1ec #ffffff');
+        const AMETHYST = ramp('#3d2170 #6440a0 #8a62c4 #b28fdf #e6d3fb');
+        const PUMPKIN = ramp('#7c3807 #b15a0c #d57818 #ea952f #f8b95c');
+        const MELON = ramp('#22400f #3d6419 #5c8626 #86a83c #b3c965');
+        const STRAW = ramp('#6f5312 #a07e20 #c7a437 #dfc058 #f3df8f');
+        const END = ramp('#a6a273 #c6c391 #dad8a8 #e8e7c0 #f6f6dc');
+        const PURPUR = ramp('#6d486d #8f658f #aa80aa #c19cc1 #dcc0dc');
+        const TEAL = ramp('#1f5650 #3a7d74 #589f93 #7fbfb1 #b4e0d4');
+        const REDWOOL = ramp('#5e0f0f #8e1b1a #b32a27 #c94541 #e07a72');
+        const LINEN = ramp('#a9a59c #cfccc4 #e6e4de #f4f3ef #ffffff');
+        const ENDEYE = ramp('#032b1c #0d5a3c #27915f #6fce8e #dcffd0');
+        const SPARKS = ramp('#3a0506 #8c1010 #e02a1c #ff7a5c #fff0e6');
+
+        const paintOakTop = () => { trunkEnd(OAKBARK, ramp('#6d4a26 #956c3c #b48a55 #cba574 #dfc194'), 100); light(0.8, 0.5); };
+        const stone = () => { rock(rockRow, 0, 0.05, flavour ? 3 : 1); light(0.62, 0.45); };
+        const inStone = (rows, sides, count, size, lift, base = rockRow) => { rock(base, 0, 0.05, 2); light(0.62, 0.45); H.fill(0); ore(rows, sides, count, size, lift); };
+        const nylium = (row) => { // fungus threads and tiny caps
+            const big = hills(4, 4, 3, 140);
+            each((x, y, i) => { dab(i, row, 0.16 + big[i] * 0.10); H[i] = 0; });
+            for (let k = 0; k < 520; k++) { const up = k / 520, t = 0.18 + up * 0.36 + rnd() * 0.18; blade(rnd() * N, rnd() * N, rnd() * 7, from(3, 8), row, t * 0.8, t + 0.2, up, from(-1.6, 1.6), rnd() < 0.4 ? 2 : 1); }
+            for (let k = 0; k < 9; k++) lump(rnd() * N, rnd() * N, from(1.4, 2.6), from(1.3, 2.2), rnd() * 3, row, 0.86, 1);
+            light(0.8, 0.5);
+        };
+        const CRIMSONCAP = ramp('#3c0709 #6b1214 #96221f #bb3b31 #e06a52'), WARPEDCAP = ramp('#06302f #0c5450 #14796f #2ca291 #6fd0bb');
+        function carved(face, x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (face(x, y)) mask[at(x, y)] = 1; }
+        const pumpkinFace = (x, y) => { // the same friendly triangle eyes and zigzag mouth on both pumpkins
+            const a = Math.abs(x - 31.5);
+            if (y >= 14 && y <= 28 && Math.abs(a - 16.5) <= (y - 13) * 0.52) return true;
+            if (y >= 29 && y <= 35 && a <= (y - 28) * 0.55) return true;
+            const mid = 45 - (a * a) * 0.018, zig = Math.abs(((x + 2) % 10) - 5) * 0.9;
+            return a <= 21 && y >= mid - 4 + (Math.floor((x + 2) / 10) % 2 ? zig * 0.7 : 0) && y <= mid + 6 - (Math.floor((x + 2) / 10) % 2 ? 0 : zig * 0.7);
+        };
+        function pumpkinSide() {
+            const long = noise(20, 4, 150), fine = noise(64, 24, 151), big = hills(3, 3, 2, 152);
+            each((x, y, i) => {
+                const u = ((x + 3) % 13 + (x + 3 >= 65 ? 0 : 0)) / 12.8, rib = Math.sin(Math.PI * clamp(u, 0, 1));
+                const bulge = Math.sin(Math.PI * (y + 6) / 76);
+                H[i] = rib * 2.1; dab(i, PUMPKIN, 0.22 + rib * 0.32 + long[i] * 0.07 + fine[i] * 0.05 + big[i] * 0.05 + bulge * 0.08);
+            });
+        }
+        function frame(row, w, t = 0.35, grain = true) { // a wooden frame around the tile
+            const g1 = noise(3, 32, 160), g2 = noise(32, 3, 161);
+            each((x, y, i) => {
+                const d = Math.min(x, y, 63 - x, 63 - y);
+                if (d >= w) return;
+                const flat = Math.min(y, 63 - y) < Math.min(x, 63 - x);
+                dab(i, row, t + (grain ? (flat ? g1[i] : g2[i]) * 0.10 : 0)); H[i] = 1.3 * Math.min(1, Math.min(d + 1, w - d) / 2) + 0.6;
+            });
+        }
+
+        const PAINT = {
+            0: () => { lawn(GRASS); light(0.95, 0.35); },
+            1: () => { turfSide(GRASS, SOIL); light(0.85, 0.35); },
+            2: () => { soil(SOIL); light(0.95, 0.6); },
+            3: () => stone(),
+            4: () => { bark(OAKBARK, 7, 4, 101); light(0.85, 0.6); },
+            5: paintOakTop,
+            6: () => { foliage(OAKLEAF, 150, 13, 3.6); light(0.8, 0.55); },
+            7: () => { planks(OAK, 0); light(0.85, 0.35); },
+            8: () => { sand(SAND); light(0.55, 0.4); },
+            9: () => { // calm water with a net of light
+                const c = cells(5, 5, 110, 12), c2 = cells(7, 7, 111, 10), big = hills(3, 3, 2, 112), row = ramp('#1d5a86 #2f7aa8 #4a98c2 #85c1dc #d8f0f8');
+                each((x, y, i) => { const net = Math.pow(1 - clamp(c.edge[i] * 2.4, 0, 1), 2) * 0.34 + Math.pow(1 - clamp(c2.edge[i] * 2.8, 0, 1), 3) * 0.20; dab(i, row, 0.26 + net + big[i] * 0.12); });
+            },
+            10: () => { masonry(4, 2, ramp('#5f2a1d #833f2d #9f523c #b56a50 #cc8a6e'), MORTAR, 1, 113); light(0.75, 0.45); },
+            11: () => { // glass: a slim frame, two streaks of light, the rest is open
+                blank();
+                each((x, y, i) => {
+                    const d = Math.min(x, y, 63 - x, 63 - y);
+                    if (d < 4) { hole[i] = 0; dab(i, ramp('#8fb3bd #c4dde3 #eefafc'), d < 1 ? 0.35 : (d < 3 ? 0.72 : 0.25)); }
+                    const s = x + y;
+                    if (d > 8 && x < 40 && ((s >= 38 && s <= 42) || (s >= 47 && s <= 48))) { hole[i] = 0; dab(i, ramp('#dff1f5 #ffffff'), 0.8); }
+                    if (d > 8 && x > 30 && s >= 88 && s <= 90) { hole[i] = 0; dab(i, ramp('#dff1f5 #ffffff'), 0.6); }
+                });
+            },
+            12: () => { // glowstone: warm crystals, brightest in their middle
+                const c = cells(7, 7, 114, 3), c2 = cells(15, 15, 115), row = ramp('#5a3413 #94611f #cf9a3c #f3cd72 #fff0b8 #fffdf0');
+                each((x, y, i) => { const e = soft(0, 0.3, c.edge[i]); H[i] = e + c2.tone[c2.id[i]] * 0.35; dab(i, row, 0.10 + e * 0.38 + (1 - c.mid[i]) * 0.30 + c2.tone[c2.id[i]] * 0.12); });
+                light(0.55, 0.3, 0.3);
+            },
+            13: () => { inStone([DIAMOND], 6, 6, 5.4, 0.55); light(0.25, 0.1, 0.3); },
+            14: () => { inStone([COAL], 7, 7, 5.6, 0.42); light(0.25, 0.1); },
+            15: () => { cobbles(rockRow, DARKGAP, 5, 5, 116); light(0.62, 0.35); },
+            16: () => { inStone([RAWIRON], 7, 7, 5.2, 0.48); light(0.25, 0.1); },
+            17: () => { // obsidian: black glass with sharp purple edges
+                const c = cells(5, 5, 117, 6), c2 = cells(11, 9, 118, 4), big = hills(4, 4, 3, 119);
+                each((x, y, i) => {
+                    const k = c.id[i], face = Math.cos(c.tone[k] * 3 + c.dx[i] * 2.4 - c.dy[i] * 1.8);
+                    dab(i, OBSIDIAN, 0.30 + face * 0.20 + c2.tone[c2.id[i]] * 0.09 + big[i] * 0.10 + (c.edge[i] < 0.045 ? 0.40 : 0) + (c2.edge[i] < 0.03 && big[i] > 0.1 ? 0.24 : 0));
+                    H[i] = c.tone[k] * 0.3;
+                });
+                light(0.5, 0.2, 0.12);
+            },
+            18: () => { // crafting table, from above: a framed grid of nine fields
+                const g1 = noise(3, 32, 71), g2 = noise(32, 3, 180);
+                each((x, y, i) => { const across = (Math.floor((x - 6) / 17.4) + Math.floor((y - 6) / 17.4)) % 2; dab(i, OAK, 0.54 + (across ? g1[i] : g2[i]) * 0.13 + (across ? 0.03 : -0.03)); H[i] = 1 + (across ? g1[i] : g2[i]) * 0.12; });
+                frame(DARKWOOD, 6, 0.62);
+                each((x, y, i) => { const g = (v) => Math.abs(v - 23) < 1.6 || Math.abs(v - 40) < 1.6; if (Math.min(x, y, 63 - x, 63 - y) >= 6 && (g(x) || g(y))) { dab(i, DARKWOOD, 0.35); H[i] = 0.2; } });
+                light(0.8, 0.4);
+                for (const [x, y] of [[3, 3], [60, 3], [3, 60], [60, 60]]) rivet(x, y, STEEL, 1.4);
+            },
+            19: () => { // snow
+                const big = hills(3, 3, 4, 120), grit = noise(64, 64, 53), fine = noise(32, 32, 121), row = ramp('#c3d3e2 #dbe6ef #ecf2f7 #f8fbfd #ffffff');
+                each((x, y, i) => { H[i] = big[i] * 1.1 + fine[i] * 0.22; dab(i, row, 0.62 + big[i] * 0.16 + fine[i] * 0.06 + (grit[i] > 0.9 ? 0.3 : 0)); });
+                light(0.32, 0.25);
+            },
+            20: () => { // bedrock: broken, very dark and very light pieces
+                const c = cells(7, 7, 122, 6), big = hills(5, 5, 3, 123), grit = noise(64, 64, 53), row = ramp('#0f1012 #2a2c2f #505356 #7b7e81 #a9abac');
+                each((x, y, i) => { const t = c.tone[c.id[i]]; H[i] = t * 1.3 + big[i] * 0.6; dab(i, row, 0.40 + t * 0.30 + big[i] * 0.16 + grit[i] * 0.07 - (c.edge[i] < 0.06 ? 0.3 : 0)); });
+                light(0.7, 0.6);
+            },
+            21: () => { // TNT: red paper sticks and a printed paper band
+                const paper = noise(40, 5, 124), grit = noise(64, 64, 53), row = ramp('#5c100c #93231b #b93329 #d2513f #e67f68');
+                each((x, y, i) => { const u = (x % 16) - 7.5, tube = Math.sqrt(Math.max(0, 1 - u * u / 66)); H[i] = tube * 3.2; dab(i, row, 0.12 + tube * 0.44 + paper[i] * 0.06 + grit[i] * 0.03 + ((y === 4 || y === 59) ? -0.18 : 0)); });
+                light(0.32, 0.3);
+                const band = ramp('#b9b2a2 #ddd8cb #f1eee6');
+                each((x, y, i) => { if (y >= 20 && y <= 43) { const u = (x % 16) - 7.5; dab(i, band, 0.62 - Math.abs(u) * 0.045 + grit[i] * 0.05 + (y < 21 || y > 42 ? -0.5 : 0)); } if (y === 44 || y === 45) dim(i, 0.7); });
+                const T = (x0) => { fill(x0, 24, x0 + 14, 27, INK, 0.35); fill(x0 + 5, 28, x0 + 9, 39, INK, 0.35); };
+                T(3); T(46);
+                fill(24, 24, 27, 39, INK, 0.35); fill(36, 24, 39, 39, INK, 0.35);
+                for (let y = 24; y <= 39; y++) { const x = 27 + Math.round((y - 24) * 0.55); fill(x, y, x + 3, y, INK, 0.35); }
+            },
+            22: () => { // TNT from above: the round ends of the sticks, tied, with a fuse
+                const row = ramp('#4d0d0a #8c2119 #b43328 #cf5341 #e68a72'), ends = ramp('#8b7a5a #b9a57e #d6c5a0');
+                each((x, y, i) => {
+                    const u = (x % 16) - 7.5, v = (y % 16) - 7.5, d = span(u, v);
+                    if (d > 7.7) { dab(i, row, 0.02); H[i] = 0; } else if (d > 5.4) { dab(i, row, 0.5); H[i] = 1.3 - Math.abs(d - 6.5) * 0.3; } else { dab(i, ends, 0.55 + Math.sin(d * 2.4) * 0.14); H[i] = 0.7; }
+                });
+                light(0.8, 0.3);
+                for (let k = 0; k < 9; k++) lump(31.5 + Math.sin(k * 0.8) * 2, 31.5 + Math.cos(k * 0.8) * 2, 4.4, 4.2, 0, ramp('#2b2723 #57504a #8f877e'), 0.4, 1);
+                lump(32, 31, 2, 2, 0, FIRE, 0.8, 2);
+            },
+            23: () => { // cactus: soft ribs and pale spines
+                const row = ramp('#1d3a14 #315b1f #47792c #61953e #88b45f'), long = noise(16, 5, 125), grit = noise(64, 64, 53);
+                each((x, y, i) => { const u = (x % 16) / 15.5, rib = Math.sin(Math.PI * u); H[i] = rib * 2.6; dab(i, row, 0.16 + rib * 0.40 + long[i] * 0.07 + grit[i] * 0.04); });
+                light(0.42, 0.35);
+                for (let k = 0; k < 4; k++) for (let y = 6 + (k % 2) * 5; y < 64; y += 11) { const x = 7.5 + k * 16; for (const a of [-2.7, -1.9, -1.2, -0.4, 0.8, 2.3]) blade(x, y, a, 4.5, ramp('#c9bd8d #fbf6dc'), 0.3, 1, 1); }
+            },
+            24: () => { // cactus from above
+                const row = ramp('#1d3a14 #315b1f #47792c #61953e #88b45f'), big = hills(4, 4, 3, 126);
+                each((x, y, i) => { const dx = x - 31.5, dy = y - 31.5, d = Math.max(Math.abs(dx), Math.abs(dy)) * 0.6 + span(dx, dy) * 0.45, a = Math.atan2(dy, dx), rib = Math.cos(a * 8) * 0.5 + 0.5; H[i] = rib * 1.8 * soft(3, 16, d) - d * 0.05; dab(i, row, 0.30 + rib * 0.24 * soft(3, 14, d) + big[i] * 0.10 + (d < 5 ? 0.24 : 0) - (d > 30 ? 0.2 : 0)); });
+                light(0.55, 0.35);
+                for (let k = 0; k < 16; k++) { const a = k * 0.3927, r = k % 2 ? 24 : 15; for (const b of [-0.5, 0, 0.5]) blade(31.5 + Math.cos(a) * r, 31.5 + Math.sin(a) * r, a + b, 4.5, ramp('#c9bd8d #fbf6dc'), 0.3, 1, 1); }
+            },
+            25: () => { // crafting table, from the side: boards with a hanging saw and hammer
+                planks(OAK, 4, 1); frame(DARKWOOD, 5, 0.62); panel(0, 0, 63, 9, 2, 1.8, (x, y, i) => dab(i, OAK, 0.50 + noise(3, 32, 71)[i] * 0.10));
+                for (let y = 18; y <= 46; y++) for (let x = 14; x <= 24; x++) { const i = at(x, y), edge = 24 - (y - 18) * 0.13; if (x <= edge) { dab(i, STEEL, 0.62 + (x - 14) * 0.02 + (x > edge - 1.5 && y % 3 === 0 ? -0.5 : 0)); H[i] = 2; } }
+                panel(13, 12, 25, 19, 2, 2.4, (x, y, i) => dab(i, DARKWOOD, 0.75));
+                panel(36, 16, 54, 25, 2, 2.4, (x, y, i) => dab(i, STEEL, 0.55 + (y < 19 ? 0.12 : 0)));
+                panel(43, 26, 47, 50, 1, 2.0, (x, y, i) => dab(i, SPRUCE, 0.62));
+                light(0.8, 0.45);
+            },
+            26: () => { // cube trophy: nine stickers in a golden frame
+                each((x, y, i) => { dab(i, INK, 0.3); H[i] = 0; });
+                const cols = ['#c8102e', '#f5c400', '#0b5fc0', '#00965e', '#f4f4f0', '#f2681c', '#0b5fc0', '#c8102e', '#00965e'];
+                for (let k = 0; k < 9; k++) { const x = 6 + (k % 3) * 18, y = 6 + Math.floor(k / 3) * 18, row = ramp(cols[k]); panel(x, y, x + 15, y + 15, 3, 1.6, (px, py, i, d) => { dab(i, row, 0.5); dim(i, 0.94 + (1 - (px - x + py - y) / 30) * 0.12); if (d < 1 && (px === x || px === x + 15) && (py === y || py === y + 15)) dab(i, INK, 0.3); }); }
+                each((x, y, i) => { const d = Math.min(x, y, 63 - x, 63 - y); if (d < 4) { dab(i, GOLD, 0.58 + Math.sin((x + y) * 0.196) * 0.14); H[i] = 1 + Math.min(d, 3 - d) * 0.6; } });
+                light(0.5, 0.25, 0.25);
+            },
+            27: () => { inStone([GOLD], 7, 7, 4.8, 0.52); light(0.25, 0.1, 0.25); },
+            28: () => { inStone([EMERALD], 6, 5, 5.2, 0.5); light(0.25, 0.1, 0.3); },
+            29: () => melted(ramp('#3b0d04 #6d1a07 #a32f0a'), FIRE, 5, 5, 127, 0.62),
+            30: () => { // birch bark: white paper with dark scars
+                const band = noise(3, 24, 128), fine = noise(16, 64, 129), big = hills(3, 3, 3, 130), row = ramp('#a39d92 #cbc6bc #e2dfd8 #f0eee9 #fbfaf8'), dark = ramp('#1d1a18 #3b3633 #66605a');
+                each((x, y, i) => { H[i] = band[i] * 0.4 + fine[i] * 0.12; dab(i, row, 0.60 + band[i] * 0.12 + fine[i] * 0.07 + big[i] * 0.09); });
+                for (let k = 0; k < 24; k++) { const x = rnd() * N, y = Math.floor(rnd() * N), l = from(3, 12); for (let d = 0; d < l; d++) for (let w = 0; w < (d > 1 && d < l - 2 && k % 3 ? 2 : 1); w++) { const i = at(Math.floor(x + d), y + w); dab(i, dark, 0.35 + rnd() * 0.4); H[i] -= 0.5; } }
+                for (const [x, y] of [[17, 20], [47, 49]]) for (let oy = -6; oy <= 6; oy++) for (let ox = -10; ox <= 10; ox++) { const i = at(x + ox, y + oy), d = Math.abs(ox) / 9 + Math.abs(oy) / 5 + big[i] * 0.25; if (d < 1) { dab(i, dark, 0.15 + d * 0.5); H[i] = -0.6 + d * 0.4; } else if (d < 1.25) dim(i, 0.8); }
+                light(0.5, 0.4);
+            },
+            31: () => { // bed, pillow half
+                const big = hills(4, 4, 3, 131), fine = noise(64, 64, 53);
+                each((x, y, i) => { H[i] = big[i] * 0.8; dab(i, y < 27 ? LINEN : REDWOOL, y < 27 ? 0.56 + big[i] * 0.05 : 0.50 + big[i] * 0.10 + fine[i] * 0.05); });
+                panel(7, 4, 56, 21, 6, 3.4, (x, y, i) => dab(i, LINEN, 0.78 + big[i] * 0.07 + fine[i] * 0.02));
+                panel(3, 26, 60, 33, 3, 2.0, (x, y, i) => dab(i, LINEN, 0.70 + big[i] * 0.06));
+                each((x, y, i) => { if (y > 33 && ((x + y) % 16 === 0 || (x - y + 64) % 16 === 0)) H[i] -= 0.8; });
+                each((x, y, i) => { if (Math.min(x, 63 - x, y) < 3) { dab(i, OAK, 0.42 + noise(3, 32, 71)[i] * 0.08); H[i] = 2.4; } });
+                light(0.55, 0.45);
+            },
+            32: () => { // bed from the side: blanket, board, legs
+                const big = hills(6, 2, 3, 132), g = noise(3, 32, 71);
+                each((x, y, i) => {
+                    if (y < 30) { dab(i, x < 17 ? LINEN : REDWOOL, (x < 17 ? 0.66 : 0.48) + big[i] * 0.12); H[i] = 1.6 + big[i] * 1.0 - (y > 27 ? 0.8 : 0); if (x >= 15 && x < 17) H[i] += 0.6; }
+                    else if (y < 46) { dab(i, OAK, 0.46 + g[i] * 0.12 + (y < 32 ? -0.24 : 0)); H[i] = y === 45 ? 0.4 : 1.2; }
+                    else if (x < 11 || x > 52) { dab(i, OAK, 0.32 + g[i] * 0.10); H[i] = 1.2; }
+                    else { dab(i, INK, 0.25); H[i] = 0; }
+                });
+                light(0.6, 0.5);
+            },
+            33: () => { // furnace: dressed stone, a grate and a fire
+                const s = noise(64, 64, 53), big = hills(4, 4, 3, 133);
+                each((x, y, i) => { dab(i, rockRow, 0.42 + big[i] * 0.14 + s[i] * 0.08); const d = Math.min(x, y, 63 - x, 63 - y); H[i] = Math.min(1, d / 3) * 1.6 + big[i] * 0.4; });
+                panel(10, 9, 53, 26, 3, 1.9, (x, y, i) => dab(i, rockRow, 0.52 + big[i] * 0.12 + s[i] * 0.06)); panel(14, 13, 49, 22, 1, -0.6, (x, y, i) => dab(i, INK, 0.25));
+                for (let x = 18; x < 49; x += 6) panel(x, 13, x + 1, 22, 0, 1.4, (px, y, i) => dab(i, STEEL, 0.30));
+                panel(9, 33, 54, 57, 3, 1.9, (x, y, i) => dab(i, rockRow, 0.52 + big[i] * 0.12 + s[i] * 0.06)); panel(13, 37, 50, 55, 1, -0.8, (x, y, i) => dab(i, INK, 0.2));
+                light(0.7, 0.45);
+                for (let x = 14; x <= 49; x++) { const top = 47 - Math.abs(Math.sin(x * 0.55) * 5 + Math.sin(x * 0.23 + 1) * 4) + Math.abs(x - 31.5) * 0.14; for (let y = 37; y <= 55; y++) { const i = at(x, y); if (y > top) dab(i, FIRE, clamp((y - top) / 9, 0.12, 0.9)); else glaze(i, FIRE, 0.12, 0.30 * soft(37, top, y)); } }
+                for (let k = 0; k < 6; k++) lump(17 + k * 6, 54, 3.6, 2.2, 0, COAL, 0.5, 1);
+            },
+            34: () => { // chest, front
+                planks(OAK, 5, 1, 4); frame(DARKWOOD, 4, 0.66);
+                each((x, y, i) => { if (y >= 23 && y <= 26) { dab(i, DARKWOOD, y === 23 ? 0.75 : 0.30); H[i] = y < 25 ? 1.6 : -0.2; } });
+                for (const x0 of [9, 50]) panel(x0, 4, x0 + 4, 59, 1, 2, (x, y, i) => dab(i, STEEL, 0.30 + noise(6, 64, 80)[i] * 0.06));
+                panel(25, 17, 38, 35, 2, 2.8, (x, y, i) => dab(i, GOLD, 0.50 + (35 - y) * 0.012)); panel(30, 25, 33, 30, 0, 0.4, (x, y, i) => dab(i, INK, 0.2));
+                light(0.8, 0.45, 0.1);
+            },
+            35: () => { // torch: burning head on a round stick
+                const long = noise(8, 6, 134), row = SPRUCE;
+                each((x, y, i) => { const u = (x - 31.5) / 32, tube = Math.sqrt(1 - u * u * 0.8); dab(i, row, 0.18 + tube * 0.46 + long[i] * 0.10); if (y < 24) glaze(i, INK, 0.3, 0.75 * (1 - soft(14, 24, y))); });
+                each((x, y, i) => { if (y < 14 + Math.sin(x * 0.35) * 1.6) dab(i, FIRE, clamp(0.98 - y * 0.050 - Math.abs(x - 31.5) * 0.004, 0.25, 1)); });
+            },
+            36: () => { masonry(2, 1, rockRow, DARKGAP, 1, 135, 3, 0.05); light(0.72, 0.45); },
+            37: () => vortex(ramp('#1b0d3a #44208a #7a3fd0 #b579f2 #efd8ff'), 1, 3),
+        };
+        // 38..53: wool in all 16 colours
+        ['#e9ecec', '#ee7a1c', '#b8479f', '#42a6cf', '#f3c332', '#72b32c', '#e994ac', '#454b4f', '#929a9a', '#1b8f97', '#7a3aa8', '#39419c', '#74492c', '#55701f', '#a52c27', '#1c1d22'].forEach((hex, k) => { PAINT[38 + k] = () => wool(hex); });
+
+        const wood = (row, s, knots = 2) => () => { planks(row, s, knots); light(0.85, 0.35); };
+        const trunk = (row, cx, cy, s, deep) => () => { bark(row, cx, cy, s, deep); light(0.85, 0.6); };
+        const stump = (barkRow, woodRow, s, gap) => () => { trunkEnd(barkRow, woodRow, s, gap); light(0.8, 0.5); };
+        const crown = (row, count, len, wide, curl) => () => { foliage(row, count, len, wide, 0.02, curl); light(0.8, 0.55); };
+        const stripes = (row, k, t0, t1) => { const g = noise(3, 32, 71); return (x, y, i) => dab(i, row, t0 + g[i] * 0.10 + (y % k === 0 ? t1 : 0)); };
+        const speckled = (list, size, s, smooth) => () => { grains(list, size, s); if (smooth) polish(); light(smooth ? 0.55 : 0.75, smooth ? 0.3 : 0.5, smooth ? 0.1 : 0); };
+        const GRANITE = [ramp('#4e3128 #6b4638'), ramp('#7d5142 #9c6a57'), ramp('#94614f #b58270'), ramp('#a87563 #c99a88'), ramp('#c9a494 #e2c8bb')];
+        const DIORITE = [ramp('#4b4c4f #6e7073'), ramp('#a3a3a4 #c0c0c1'), ramp('#c9c9c9 #e1e1e0'), ramp('#dadada #f0f0ef'), ramp('#e9e9e8 #ffffff')];
+        const ANDESITE = [ramp('#5c5e5f #747677'), ramp('#7a7c7c #8e9090'), ramp('#868887 #9b9d9c'), ramp('#919392 #a8aaa8'), ramp('#b0b2af #cccdc9')];
+        const TUFF = [ramp('#3f423d #575a53'), ramp('#5b5e57 #6f736a'), ramp('#676b62 #7c8077'), ramp('#777b70 #8d9185'), ramp('#93978a #aeb1a4')];
+        const slate = (s) => { // deepslate: thin dark layers with chipped edges
+            const bed = hills(2, 12, 3, 170 + s), chip = cells(4, 13, 171 + s, 2), grit = noise(64, 64, 53);
+            each((x, y, i) => { const t = chip.tone[chip.id[i]], e = soft(0.02, 0.2, chip.edge[i]); H[i] = e * 0.9 + bed[i] * 0.6 + t * 0.2; dab(i, SLATE, 0.36 + e * 0.12 + bed[i] * 0.16 + t * 0.08 + grit[i] * 0.06); });
+        };
+        const sandstone = (row) => { // soft layers of sand turned into stone
+            const bed = hills(2, 9, 3, 175), grit = noise(64, 64, 53), big = hills(4, 4, 3, 176);
+            each((x, y, i) => {
+                dab(i, row, 0.50 + bed[i] * 0.14 + grit[i] * 0.09 + big[i] * 0.06); H[i] = 1 + bed[i] * 0.45 + grit[i] * 0.08;
+                if (y < 13) { H[i] += 0.8; dab(i, row, 0.64 + big[i] * 0.10 + grit[i] * 0.08); } else if (y < 16) { H[i] -= 0.5; dim(i, 0.82); } else if (y > 59) { H[i] += 0.5; }
+            });
+        };
+        const doorWood = ramp('#3f2712 #694520 #8c6032 #a87a46 #c29a64');
+        const windowPane = (x0, y0, x1, y1) => { seeThrough(x0, y0, x1, y1); for (let k = 0; k < 6; k++) { const i = at(x0 + 2 + k, y0 + 7 - k); hole[i] = 0; dab(i, ramp('#e9f6fa #ffffff'), 0.7); } };
+        function doorLeaf(top) {
+            const g = noise(32, 3, 180), fine = noise(64, 8, 181);
+            each((x, y, i) => { dab(i, doorWood, 0.52 + g[i] * 0.11 + fine[i] * 0.05); H[i] = 1.4; const d = Math.min(x, 63 - x, top ? y : 63 - y); if (d < 2) { dim(i, 0.72); H[i] = 0.7; } });
+            const inset = (x0, y0, x1, y1) => panel(x0, y0, x1, y1, 4, 1.2, (x, y, i, d) => { dab(i, doorWood, (d < 3 ? 0.30 : 0.60) + g[i] * 0.11 + fine[i] * 0.05); if (d < 3) H[i] = 1.2 - (3 - d) * 0.5; });
+            if (top) { for (const x0 of [11, 35]) for (const y0 of [11, 35]) { panel(x0 - 2, y0 - 2, x0 + 19, y0 + 19, 0, 0.6, (x, y, i) => dab(i, doorWood, 0.30 + g[i] * 0.08)); } panel(0, 12, 5, 21, 1, 2.2, (x, y, i) => dab(i, STEEL, 0.24)); }
+            else { for (const [x0, x1] of [[10, 28], [35, 53]]) { inset(x0, 8, x1, 30); inset(x0, 37, x1, 55); } panel(0, 43, 5, 54, 1, 2.2, (x, y, i) => dab(i, STEEL, 0.24)); }
+            light(0.8, 0.45);
+            if (top) for (const x0 of [12, 36]) for (const y0 of [12, 36]) windowPane(x0, y0, x0 + 15, y0 + 15);
+            else lump(56, 5, 3.4, 3.4, 0, GOLD, 0.6, 1);
+        }
+        function sapling(barkRow, paintLeaves) {
+            blank(); endless = false;
+            for (let k = 0; k < 4; k++) blade(30 + k, 61, -1.571 + (k - 1.5) * 0.03, 30, barkRow, 0.30 + k * 0.14, 0.55, 1, 0.05, 1);
+            blade(32, 46, -2.4, 11, barkRow, 0.4, 0.6, 1, 0, 2); blade(33, 42, -0.7, 11, barkRow, 0.4, 0.6, 1, 0, 2);
+            paintLeaves();
+            light(0.6, 0.3);
+        }
+        const bush = (row, count, len, wide, spread = 1) => () => { for (let k = 0; k < count; k++) { const up = k / count, a = rnd() * 6.283, r = Math.sqrt(rnd()) * 17 * spread, x = 32 + Math.cos(a) * r, y = 22 + Math.sin(a) * r * 0.95; leaf(x, y, a + from(-0.6, 0.6), len * from(0.8, 1.15), wide, row, 0.26 + up * 0.36 + rnd() * 0.12 - (y - 20) * 0.004, up); } };
+        const bookRows = ['#7c1f1a', '#1f3f7a', '#2d5a2b', '#8a5a1c', '#4d2a66', '#a89c80', '#20605f', '#5b2d16'].map(h => ramp(h));
+        const straw = (along, s) => { // cut straw, lying (along = x) or standing
+            each((x, y, i) => { dab(i, STRAW, 0.12); H[i] = 0; });
+            for (let k = 0; k < 520; k++) { const up = k / 520, a = (along ? 0 : 1.571) + from(-0.16, 0.16), t = 0.22 + up * 0.36 + rnd() * 0.2; blade(rnd() * N, rnd() * N, a, from(12, 30), STRAW, t, t + from(-0.1, 0.1), up, from(-0.1, 0.1), rnd() < 0.4 ? 2 : 1); }
+        };
+        const dustCross = (hot) => { // redstone powder: a heap in the middle and four trails
+            blank(); const big = hills(8, 8, 2, 190), grit = noise(64, 64, 53);
+            each((x, y, i) => {
+                const dx = Math.abs(x - 31.5), dy = Math.abs(y - 31.5), d = span(dx, dy);
+                const on = d < 12 + big[i] * 3 || Math.min(dx, dy) < 4.6 + big[i] * 2.2 || (grit[i] > 0.86 && Math.min(dx, dy) < 9);
+                if (!on) return;
+                hole[i] = 0; H[i] = 1.2 - Math.min(d, Math.min(dx, dy) * 2.2) * 0.07 + grit[i] * 0.35;
+                dab(i, hot ? SPARKS : ramp('#3a0504 #5e0c0a #821614 #a42a26'), (hot ? 0.52 : 0.45) + grit[i] * 0.16 + (hot ? (1 - Math.min(1, Math.min(dx, dy, d * 0.5) / 5)) * 0.30 : 0));
+            });
+            light(0.45, 0.3);
+        };
+        const leverTile = (on) => { // left part: the grip; right part: the round knob
+            planks(SPRUCE, 7, 0); light(0.7, 0.3);
+            each((x, y, i) => { const u = (x - 31.5) / 32; dim(i, 0.72 + 0.4 * Math.sqrt(1 - u * u * 0.9)); if (y < 16) dab(i, on ? SPARKS : ramp('#4a1210 #7a1f1b #a03a33'), clamp((on ? 0.62 : 0.55) - (y - 4) * 0.012 - Math.abs(u) * 0.25, 0, 1)); });
+        };
+        const pad = (row, pressed) => { planks(row, 8, 0); each((x, y, i) => { const d = Math.min(x, y, 63 - x, 63 - y); H[i] = H[i] * 0.4 + Math.min(1, d / 5) * 1.5; if (d < 1) dim(i, 0.7); }); light(0.75, 0.35); if (pressed) each((x, y, i) => { const d = Math.min(x, y, 63 - x, 63 - y); if (d < 6) glaze(i, SPARKS, 0.62 - Math.abs(d - 3) * 0.08, 0.8 - Math.abs(d - 2.5) * 0.16); else dim(i, 0.9); }); };
+        const endFrame = (eye) => {
+            const c = cells(9, 9, 195, 2), big = hills(4, 4, 3, 196);
+            each((x, y, i) => { const e = soft(0, 0.25, c.edge[i]); H[i] = e * 0.7 + big[i] * 0.3; dab(i, END, 0.42 + e * 0.12 + big[i] * 0.14 + c.tone[c.id[i]] * 0.05); });
+            panel(8, 8, 55, 55, 2, 1.8, (x, y, i, d) => dab(i, ramp('#123f39 #1f6156 #33897a #5fb5a2'), 0.48 + big[i] * 0.16 + (d === 5 ? -0.3 : 0)));
+            for (const [x, y] of [[13, 13], [50, 13], [13, 50], [50, 50]]) panel(x - 2, y - 2, x + 2, y + 2, 1, 2.6, (px, py, i) => dab(i, GOLD, 0.55));
+            panel(19, 19, 44, 44, 2, 0.5, (x, y, i, d) => dab(i, ramp('#04100f #0b2522 #1b4a43'), d < 2 ? 0.9 : 0.3));
+            light(0.7, 0.45);
+            if (eye) { const row = ENDEYE; for (let y = 18; y <= 45; y++) for (let x = 18; x <= 45; x++) { const dx = x - 31.5, dy = y - 31.5, d = span(dx, dy); if (d > 13) continue; const i = at(x, y), slit = Math.abs(dx) < 2.6 * Math.sqrt(Math.max(0, 1 - dy * dy / 95)); dab(i, row, slit ? 0.02 : 0.78 - d * 0.045 - (dx + dy) * 0.008 + Math.sin(Math.atan2(dy, dx) * 9) * 0.04); } fill(25, 24, 27, 26, row, 1); }
+        };
+        const pistonFace = (sticky) => {
+            planks(OAK, 9, 1); each((x, y, i) => { const d = Math.min(x, y, 63 - x, 63 - y); H[i] = H[i] * 0.5 + Math.min(1, d / 3) * 1.5; if (d < 1) dim(i, 0.7); });
+            for (const [x, y] of [[7, 7], [56, 7], [7, 56], [56, 56]]) panel(x - 4, y - 4, x + 4, y + 4, 1, 2.6, (px, py, i) => dab(i, STEEL, 0.34));
+            if (!sticky) panel(24, 24, 39, 39, 3, 2.8, (x, y, i) => dab(i, STEEL, 0.46 + noise(6, 64, 80)[i] * 0.06));
+            light(0.75, 0.4, 0.05);
+            for (const [x, y] of [[7, 7], [56, 7], [7, 56], [56, 56]]) rivet(x, y, STEEL, 1.5);
+            if (sticky) { const big = hills(5, 5, 3, 197), row = ramp('#2f6b26 #4f9a3d #79c25c #aee38e #e6ffd6'); each((x, y, i) => { const d = span(x - 31.5, y - 31.5) + big[i] * 7; if (d < 24) dab(i, row, 0.44 + big[i] * 0.2 + (d > 21 ? -0.2 : 0) + (span(x - 24, y - 23) < 4.5 ? 0.45 : 0)); else if (d < 26) dim(i, 0.7); }); }
+        };
+        const rodSide = (sticky) => {
+            const g = noise(3, 32, 71);
+            each((x, y, i) => { if (y < 16) { dab(i, OAK, 0.50 + g[i] * 0.12 + (y > 13 ? -0.25 : 0)); H[i] = 2; if (sticky && y < 9 + Math.sin(x * 0.5) * 2.5) dab(i, ramp('#2f6b26 #4f9a3d #79c25c #aee38e'), 0.55 + g[i] * 0.12); } else { dab(i, INK, 0.25); H[i] = 0; } });
+            panel(23, 16, 40, 63, 6, 3, (x, y, i) => dab(i, STEEL, 0.44 + noise(32, 3, 161)[i] * 0.06)); light(0.6, 0.4);
+        };
+
+        Object.assign(PAINT, {
+            // Wood families
+            54: wood(BIRCH, 1), 55: crown(BIRCHLEAF, 200, 10, 3.2), 56: () => { bark(SPRUCEBARK, 9, 6, 200, 1.5); light(0.85, 0.6); }, 57: stump(SPRUCEBARK, ramp('#4a3019 #6e4c2b #8c6840 #a88557 #c2a274'), 201, 2.8), 58: wood(SPRUCE, 2, 3), 59: () => { needles(PINE, 62); light(0.75, 0.5); },
+            60: () => { bark(JUNGLEBARK, 6, 3, 202, 1.2); mossy(0.05); light(0.8, 0.55); }, 61: stump(JUNGLEBARK, ramp('#6b452b #97694a #b58560 #cda17d #e2c0a0'), 203, 3.8), 62: wood(JUNGLE, 3), 63: crown(JUNGLELEAF, 96, 19, 5.6),
+            64: trunk(ACACIABARK, 8, 5, 204, 1.3), 65: stump(ACACIABARK, ramp('#6b2f12 #994d24 #b96636 #d0854f #e5aa7c'), 205, 3.0), 66: wood(ACACIA, 4, 1), 67: crown(ACACIALEAF, 330, 8, 1.9),
+            68: trunk(DARKBARK, 7, 3, 206, 2.0), 69: stump(DARKBARK, ramp('#2a1a0c #432b16 #5b3d22 #73512f #8f6c45'), 207, 2.6), 70: wood(DARKOAK, 5), 71: crown(DARKLEAF, 140, 14, 4.0),
+            72: () => { // cherry bark: dark, with pale lines across
+                bark(CHERRYBARK, 5, 2, 208, 0.7); light(0.6, 0.5); H.fill(0);
+                for (let k = 0; k < 26; k++) { const x = rnd() * N, y = Math.floor(rnd() * N), l = from(5, 16); for (let d = 0; d < l; d++) { const i = at(Math.floor(x + d), y); glaze(i, ramp('#a98791 #cdb0b6'), 0.5, 0.7); H[i] = 0.7; } }
+                light(0.5, 0.3);
+            },
+            73: stump(CHERRYBARK, ramp('#9a6167 #c38c8f #daaaa9 #e9c4c0 #f6dcd6'), 209, 3.2), 74: wood(CHERRY, 6, 1), 75: () => { blossoms(PETAL, ramp('#2f4a1c #5c8a34 #93ba5c'), 124); light(0.7, 0.45); },
+            76: wood(MANGROVE, 7),
+            77: () => { // bamboo stalks with their joints
+                const row = ramp('#36500f #567820 #7a9d33 #9dba50 #c6d684'), long = noise(32, 3, 210);
+                each((x, y, i) => { const s = x >> 4, u = (x & 15) - 7.5, tube = Math.sqrt(Math.max(0, 1 - u * u / 62)), n = (y + s * 23) % 32; H[i] = tube * 3 + (n < 3 ? 0.9 : 0); dab(i, row, 0.12 + tube * 0.44 + long[i] * 0.07 + (n < 1 || n === 3 ? -0.22 : (n < 3 ? 0.16 : 0)) + s % 2 * 0.05); });
+                light(0.36, 0.3, 0.05);
+            },
+            78: () => { // bamboo, sawn off
+                const row = ramp('#6f7f27 #a9a94b #d8cb7f #efe7b4');
+                each((x, y, i) => { const u = (x & 15) - 7.5, v = (y & 15) - 7.5, d = span(u, v); if (d > 7.6) { dab(i, ramp('#2d3b10'), 0); H[i] = 0; } else if (d > 6) { dab(i, ramp('#56762a #86a743'), 0.6); H[i] = 1.6; } else { dab(i, row, 0.50 + d * 0.06 + (d < 2.4 ? -0.35 : 0)); H[i] = d < 2.4 ? 0.2 : 1.2; } });
+                light(0.7, 0.4);
+            },
+            79: () => { planks(BAMBOO, 8, 0, 8); light(0.8, 0.35); },
+            // Ground
+            80: () => { gravel(ramp('#3f3d3b #6b6865 #8c8985 #b0ada8'), ramp('#4c4037 #7a685a #9b8877 #bba997')); light(0.75, 0.5); },
+            81: () => { const b = hills(4, 4, 4, 211), f = noise(32, 32, 212); each((x, y, i) => { H[i] = b[i] * 1.1 + f[i] * 0.16; dab(i, ramp('#7f8794 #98a0ac #a9b0bb #bcc2cb'), 0.5 + b[i] * 0.18 + f[i] * 0.06); }); light(0.45, 0.4, 0.06); },
+            82: () => { soil(ramp('#46301f #63452d #7a5739 #907049 #a98d68'), 30, 1); light(0.95, 0.6); },
+            83: () => { // podzol: a carpet of old needles
+                soil(ramp('#24170b #372412 #4b331b #604527 #785a38'), 2, 2); light(0.8, 0.5); H.fill(0);
+                for (let k = 0; k < 420; k++) { const t = rnd(); blade(rnd() * N, rnd() * N, rnd() * 7, from(4, 9), ramp('#38220e #573714 #765022 #96703c'), t * 0.8, t, k / 420, from(-0.5, 0.5)); }
+                light(0.65, 0.35);
+            },
+            84: () => { turfSide(ramp('#3a220d #5b3814 #7e5321 #a07338 #bf9558'), SOIL, 13, 6); light(0.8, 0.35); },
+            85: () => { nylium(ramp('#443b45 #64586a #82748a #a294a6 #c9bfca')); },
+            86: () => { turfSide(ramp('#443b45 #64586a #82748a #a294a6 #c9bfca'), SOIL, 12, 6); light(0.75, 0.35); },
+            87: () => { const b = hills(4, 4, 4, 213), f = noise(32, 32, 214); each((x, y, i) => { H[i] = b[i] * 1.5 + f[i] * 0.12; dab(i, ramp('#26211f #38322f #4a433f #5e5650'), 0.44 + b[i] * 0.2 + f[i] * 0.07); }); light(0.7, 0.4, 0.22); },
+            88: () => { masonry(4, 2, ramp('#5c4635 #7b6149 #927659 #a98d6d #c0a686'), ramp('#4d3a2c #665040'), 1, 215, 2.4); light(0.7, 0.45); },
+            89: () => { lawn(ramp('#26360f #3c5317 #567122 #718c33 #93ac52'), 900); light(0.8, 0.4); },
+            90: () => { const b = hills(3, 3, 4, 216); each((x, y, i) => { H[i] = b[i] * 0.5; dab(i, ramp('#7fb0da #9cc6e8 #b6d8f1 #d6ebf9'), 0.45 + b[i] * 0.22); }); light(0.3, 0.2, 0.2); H.fill(0); for (let k = 0; k < 7; k++) { let x = rnd() * N, y = rnd() * N, a = rnd() * 7; for (let d = 0; d < 30; d++) { glaze(at(x | 0, y | 0), ramp('#ffffff'), 0, 0.65 - d * 0.015); a += from(-0.25, 0.25); x += Math.cos(a) + N; y += Math.sin(a) + N; } } for (let k = 0; k < 22; k++) glaze(at(rnd() * N | 0, rnd() * N | 0), ramp('#ffffff'), 0, 0.7); },
+            91: () => { gemBlock(ramp('#6fa3dc #8ab8e8 #a3caf0 #c0dcf7 #e2f1fd'), 4, 4, 217, false, 0.18); light(0.25, 0.2); },
+            92: () => { gemBlock(ramp('#2f66c4 #4680dc #6299ec #8bb6f5 #c3dcfd'), 4, 4, 218, false, 0.22); light(0.25, 0.2); },
+            93: () => { rock(CALM, 3, 0.02, 0, 0.05); polish(0.5); light(0.4, 0.3); },
+            94: () => { cobbles(rockRow, DARKGAP, 5, 5, 116); mossy(0.30); light(0.62, 0.35); },
+            95: () => { masonry(2, 1, rockRow, DARKGAP, 1, 135, 3, 0.05); mossy(0.24); light(0.72, 0.45); },
+            96: () => { masonry(2, 1, rockRow, DARKGAP, 1, 135, 3, 0.05); for (const [x, y, a, l] of [[10, 2, 1.1, 34], [52, 6, 2.0, 26], [30, 36, 0.9, 26], [60, 40, 2.4, 22]]) crack(x, y, a, l, 1.3, 0.5); light(0.72, 0.45); },
+            97: () => { const b = hills(4, 4, 3, 219), g = noise(64, 64, 53); each((x, y, i) => { const dx = Math.abs(x - 31.5), dy = Math.abs(y - 31.5), d = 31.5 - Math.max(dx, dy); let h = 1.5; if (d < 1) h = 0.2; else if (d >= 7 && d < 10) h = 0.3; else if (d >= 17 && d < 20) h = 0.3; else if (d >= 26) h = 0.5; H[i] = h * 1.3 + b[i] * 0.3; dab(i, rockRow, 0.40 + h * 0.10 + b[i] * 0.13 + g[i] * 0.07); }); light(0.75, 0.5); },
+            98: speckled(GRANITE, 14, 220, false), 99: speckled(GRANITE, 14, 220, true), 100: speckled(DIORITE, 13, 221, false), 101: speckled(DIORITE, 13, 221, true), 102: speckled(ANDESITE, 12, 222, false), 103: speckled(ANDESITE, 12, 222, true),
+            104: () => { slate(0); light(0.75, 0.5); }, 105: () => { cobbles(SLATE, ramp('#101114 #1c1e22 #2a2c31'), 5, 5, 223); light(0.65, 0.35); }, 106: () => { masonry(2, 1, SLATE, ramp('#0f1013 #1d1f23'), 1, 224, 3, 0.05); light(0.75, 0.45); }, 107: speckled(TUFF, 11, 225, false),
+            108: () => { sandstone(SAND); light(0.7, 0.45); }, 109: () => { sand(SAND, 5); polish(0.4); light(0.45, 0.35); },
+            110: () => { // carved face in the sandstone
+                sandstone(SAND); const cut = (x0, y0, x1, y1) => panel(x0, y0, x1, y1, 1, -0.6, (x, y, i) => dab(i, SAND, 0.16));
+                cut(18, 22, 26, 30); cut(37, 22, 45, 30); cut(28, 31, 35, 40); cut(23, 36, 27, 47); cut(36, 36, 40, 47); light(0.7, 0.45);
+            },
+            111: () => { sand(REDSAND, 6); light(0.55, 0.4); }, 112: () => { sandstone(REDSAND); light(0.7, 0.45); },
+            // Ores
+            113: () => { inStone([COPPER, COPPER, PATINA], 7, 7, 5.0, 0.5); light(0.25, 0.1, 0.1); }, 114: () => { inStone([REDSTONE], 6, 7, 5.0, 0.5); light(0.25, 0.1, 0.15); }, 115: () => { inStone([LAPIS], 7, 7, 4.8, 0.48); for (let k = 0; k < 9; k++) lump(rnd() * N, rnd() * N, 1.1, 1, 0, GOLD, 0.7, 0.6); light(0.25, 0.1, 0.1); },
+            116: () => { netherrack(0); light(0.8, 0.6); H.fill(0); ore([QUARTZ], 5, 7, 5.0, 0.48); light(0.25, 0.1); },
+            117: () => { // ancient debris: rolled metal and burnt scale
+                const row = ramp('#2a1a15 #452e26 #5f4437 #7c5f4f #a08672'), c = cells(6, 12, 226, 6), b = hills(4, 4, 3, 227), g = noise(64, 64, 53);
+                each((x, y, i) => { const e = soft(0.02, 0.24, c.edge[i]); H[i] = e * 1.2 + b[i] * 0.4; dab(i, row, 0.22 + e * 0.22 + c.tone[c.id[i]] * 0.14 + b[i] * 0.12 + g[i] * 0.05); });
+                for (let k = 0; k < 4; k++) { const x = from(12, 52), y = from(12, 52); for (let a = 0; a < 26; a++) { const r = 1.2 + a * 0.24, i = at(Math.floor(x + Math.cos(a * 0.62) * r), Math.floor(y + Math.sin(a * 0.62) * r)); dab(i, row, 0.92); H[i] += 0.5; } }
+                light(0.75, 0.5, 0.06);
+            },
+            // Blocks of minerals
+            118: () => { gemBlock(COAL, 6, 6, 228, true, 0.24); light(0.45, 0.3); }, 119: () => { metalBlock(ramp('#8b9197 #b3b9be #d0d4d7 #e6e8ea #fbfcfc'), 229, 'plain'); light(0.42, 0.3, 0.15); },
+            120: () => { metalBlock(COPPER, 230, 'plates'); light(0.45, 0.3, 0.12); }, 121: () => { metalBlock(PATINA, 231, 'worn'); light(0.5, 0.35); }, 122: () => { metalBlock(GOLD, 232, 'plain'); light(0.42, 0.25, 0.25); },
+            123: () => { gemBlock(REDSTONE, 5, 5, 233, true, 0.26); light(0.45, 0.25, 0.1); }, 124: () => { gemBlock(LAPIS, 7, 7, 234, true, 0.13); for (let k = 0; k < 16; k++) lump(from(5, 59), from(5, 59), from(0.8, 1.5), 1, rnd() * 3, GOLD, 0.7, 1); light(0.45, 0.25); },
+            125: () => { gemBlock(DIAMOND, 4, 4, 235, true, 0.30); light(0.45, 0.2, 0.25); }, 126: () => { gemBlock(EMERALD, 4, 4, 236, true, 0.30); light(0.45, 0.2, 0.2); }, 127: () => { metalBlock(ramp('#17141a #2b2629 #423b3e #5c5356 #837a7c'), 237, 'plates'); light(0.55, 0.35, 0.06); },
+            128: () => { const b = hills(3, 2, 4, 238); each((x, y, i) => { H[i] = 1; dab(i, QUARTZ, 0.62 + b[i] * 0.16 - Math.max(0, 0.05 - Math.abs(b[i] - 0.1)) * 1.6); }); polish(0.6); light(0.4, 0.3); },
+            129: () => { gemBlock(AMETHYST, 6, 6, 239, false, 0.32); light(0.35, 0.25, 0.15); },
+            // Nether and End
+            130: () => { netherrack(0); light(0.85, 0.6); },
+            131: () => { soulSand(true); }, 132: () => { masonry(4, 2, ramp('#1a0a0d #2b1317 #3d1c22 #512930 #6b3a42'), ramp('#0c0406 #190a0d'), 1, 240, 2.2, 0.10); light(0.8, 0.45); },
+            133: () => melted(ramp('#170805 #2f120c #4a1d14 #643024'), ramp('#4a0c02 #a32a04 #e8650e #fba42a #ffd873'), 5, 5, 241, 0.07),
+            134: () => { PAINT[17](); const row = ramp('#4a1a8c #8b3de0 #c98bff #f6e6ff'); for (let k = 0; k < 9; k++) { const x = from(3, 61), y = from(0, 40), l = from(8, 22); for (let d = 0; d < l; d++) for (let w = 0; w < (d > l - 5 ? 3 : 2); w++) dab(at(Math.floor(x + w + Math.sin(d * 0.3)), Math.floor(y + d)), row, 0.35 + d / l * 0.6 - w * 0.12); } },
+            135: wood(CRIMSON, 9, 1), 136: wood(WARPED, 10, 1),
+            137: () => { // end stone: pale and full of little pits
+                const c = cells(8, 8, 242, 6), b = hills(4, 4, 3, 243), g = noise(64, 64, 53);
+                each((x, y, i) => { const pit = 1 - soft(0.14, 0.42, c.mid[i] + b[i] * 0.06); H[i] = 1 - pit * 1.2 + b[i] * 0.5 + g[i] * 0.08; dab(i, END, 0.52 - pit * 0.26 + b[i] * 0.13 + g[i] * 0.07); });
+                light(0.7, 0.45);
+            },
+            138: () => { const b = hills(5, 5, 3, 244), g = noise(64, 64, 53); each((x, y, i) => { const d = Math.min(x & 31, y & 31, 31 - (x & 31), 31 - (y & 31)), t = ((x >> 5) + (y >> 5)) % 2 ? 0.05 : -0.04; H[i] = Math.min(1, d / 2.4) * 1.4 + b[i] * 0.2; dab(i, PURPUR, 0.50 + t + b[i] * 0.13 + g[i] * 0.05 - (d < 1 ? 0.25 : 0)); }); light(0.6, 0.4); },
+            139: () => { cobbles(TEAL, ramp('#1b4a4a #2d6a66'), 7, 7, 245, 0.28); light(0.6, 0.35, 0.05); },
+            140: () => { // sea lantern: pearl tiles in a bronze-green net
+                const c = cells(4, 4, 246, 0), row = ramp('#8fc7c4 #c2e6e1 #e6f8f3 #ffffff');
+                each((x, y, i) => { const d = Math.min(x, y, 63 - x, 63 - y), e = c.edge[i]; dab(i, row, 0.44 + (1 - c.mid[i]) * 0.45 + c.tone[c.id[i]] * 0.08); H[i] = 1; if (e < 0.06) { dab(i, TEAL, 0.62); H[i] = 1.4; } if (d < 4) { dab(i, TEAL, 0.42 + (d < 1 ? -0.2 : 0)); H[i] = 1.8; } });
+                light(0.4, 0.2, 0.2);
+            },
+            // Homes and tools
+            141: () => { // bookshelf: two rows of books, each with its own size and colour
+                const g = noise(3, 32, 71), fine = noise(64, 8, 181);
+                each((x, y, i) => { dab(i, INK, 0.12); H[i] = 0; });
+                for (const y0 of [0, 29, 58]) panel(0, y0, 63, y0 + 5, 1, 2.6, (x, y, i) => dab(i, OAK, 0.52 + g[i] * 0.12));
+                for (const x0 of [0, 60]) panel(x0, 0, x0 + 3, 63, 1, 2.6, (x, y, i) => dab(i, OAK, 0.46 + fine[i] * 0.08));
+                for (const y0 of [6, 35]) for (let x = 4; x < 59;) {
+                    const w = Math.min(60 - x, 4 + Math.floor(rnd() * 4)), top = y0 + Math.floor(rnd() * 6), row = bookRows[Math.floor(rnd() * bookRows.length)], gold = rnd() < 0.6, at1 = 4 + Math.floor(rnd() * 3);
+                    panel(x, top, x + w - 1, y0 + 22, 2, 1.8, (px, py, i) => { const u = (px - x + 0.5) / w - 0.5; dab(i, row, 0.5); dim(i, 1.12 - Math.abs(u) * 0.7 + fine[i] * 0.06); if (gold && (py - top === at1 || py - top === at1 + 1 || y0 + 22 - py === 4)) dab(i, GOLD, 0.62); });
+                    x += w + (rnd() < 0.15 ? 1 : 0);
+                }
+                light(0.55, 0.4);
+            },
+            142: () => { const b = hills(4, 4, 3, 247); each((x, y, i) => { const dx = x - 31.5, dy = y - 31.5, d = span(dx, dy), a = Math.atan2(dy, dx), rib = Math.pow(Math.abs(Math.sin(a * 5)), 0.6); H[i] = rib * 2 * soft(2, 18, d); dab(i, PUMPKIN, 0.24 + rib * 0.30 * soft(0, 18, d) + b[i] * 0.07 + 0.06); }); light(0.45, 0.35); const row = ramp('#3b4a1a #62742d #8d9a52'); for (let k = 0; k < 6; k++) { const a = k * 1.05; blade(31.5, 31.5, a, 9, row, 0.5, 0.2, 1, 0.5, 3); } lump(31.5, 31.5, 5, 4.6, 0, row, 0.55, 1); },
+            143: () => { pumpkinSide(); light(0.42, 0.35); },
+            144: () => { pumpkinSide(); light(0.42, 0.35); carved(pumpkinFace, 0, 0, 63, 63); each((x, y, i) => { if (mask[i]) { const up = y > 0 && !mask[at(x, y - 1)], left = x > 0 && !mask[at(x - 1, y)]; dab(i, ramp('#170a02 #3a1c06 #8a4c12'), 0.12); if (!mask[at(x, y + 1)] || !mask[at(x, y + 2)] || !mask[at(x + 1, y)]) dab(i, ramp('#170a02 #3a1c06 #c07a28'), 0.95); else if (up || left) dab(i, INK, 0); } }); },
+            145: () => { pumpkinSide(); light(0.42, 0.35); carved(pumpkinFace, 0, 0, 63, 63); const m = mask.slice(); each((x, y, i) => { if (m[i]) dab(i, FIRE, clamp(0.96 - Math.abs(y - 36) * 0.012, 0.6, 1)); else { let near = 9; for (let k = 1; k < 5; k++) if (m[at(x, y - k)] || m[at(x, y + k)] || m[at(x - k, y)] || m[at(x + k, y)]) { near = k; break; } if (near < 9) glaze(i, FIRE, 0.62, 0.5 - near * 0.1); } }); },
+            146: () => { const w = hills(8, 6, 3, 248), g = noise(64, 64, 53); each((x, y, i) => { const u = (x + w[i] * 3.4) % 16, band = Math.abs(((u + 16) % 16) - 7.5) / 7.5, rib = Math.sin(Math.PI * (x % 16) / 15.5); H[i] = rib * 1.4; dab(i, MELON, 0.20 + soft(0.25, 0.75, band) * 0.50 + w[i] * 0.08 + g[i] * 0.05); }); light(0.35, 0.3); },
+            147: () => { const w = hills(8, 8, 3, 249); each((x, y, i) => { const dx = x - 31.5, dy = y - 31.5, d = span(dx, dy), a = Math.atan2(dy, dx) + w[i] * 0.16; const band = Math.abs(Math.sin(a * 5)); H[i] = band * 0.8 * soft(3, 20, d); dab(i, MELON, 0.20 + soft(0.35, 0.9, band) * 0.46 + w[i] * 0.08); }); light(0.4, 0.3); lump(31.5, 31.5, 4, 3.8, 0, ramp('#5a4a22 #8c7a3e #b9a76a'), 0.5, 1); },
+            148: () => { straw(true); each((x, y, i) => { for (const y0 of [14, 44]) if (y >= y0 && y < y0 + 7) { dab(i, REDWOOL, 0.5 + ((x + (y - y0) * 2) % 6 < 3 ? 0.14 : -0.1)); H[i] = 2.2 - Math.abs(y - y0 - 3) * 0.25; } }); light(0.6, 0.4); },
+            149: () => { const c = cells(13, 13, 250); each((x, y, i) => { const m = c.mid[i], t = c.tone[c.id[i]]; H[i] = m > 0.42 ? 0 : 1.2 - (m < 0.18 ? 0.9 : 0); dab(i, STRAW, m > 0.46 ? 0.10 : (m < 0.18 ? 0.24 : 0.60 + t * 0.2)); }); light(0.65, 0.4); },
+            150: () => { const row = ramp('#7d6a17 #a8922a #c9b440 #dccb5e #efe28f'), c = cells(8, 8, 251, 3), c2 = cells(15, 15, 252), b = hills(4, 4, 3, 253); each((x, y, i) => { const pit = Math.max(1 - soft(0.16, 0.34, c.mid[i] + c.tone[c.id[i]] * 0.08), 1 - soft(0.12, 0.26, c2.mid[i])); H[i] = 1.2 - pit * 1.4 + b[i] * 0.3; dab(i, row, 0.58 - pit * 0.42 + b[i] * 0.10); }); light(0.65, 0.45); },
+            151: () => jelly(ramp('#3f8a37 #62b052 #86cd72 #b3e8a0 #e9ffe0')), 152: () => jelly(ramp('#a85d08 #d07f12 #eba02a #f8c55c #fff0be')),
+            153: () => { const row = ramp('#8a4a06 #bd720e #df951f #f4b844 #ffe3a0'); each((x, y, i) => { // wax cells: a net of hexagons
+                const sy = 64 / 6, r = Math.floor(y / sy), best = [9, 9]; for (let k = -1; k <= 1; k++) for (let j = -1; j <= 1; j++) { const cy = (r + k + 0.5) * sy, cx = (Math.floor((x - ((r + k + 6) % 2) * 5.333) / 10.667) + j + 0.5) * 10.667 + ((r + k + 6) % 2) * 5.333, d = span(x + 0.5 - cx, (y + 0.5 - cy)); if (d < best[0]) { best[1] = best[0]; best[0] = d; } else if (d < best[1]) best[1] = d; }
+                const e = best[1] - best[0]; H[i] = e < 2.2 ? 1.6 : 0; dab(i, row, e < 2.2 ? 0.72 : 0.22 + best[0] * 0.05); }); light(0.55, 0.5, 0.15); },
+            154: () => { const l = noise(32, 4, 254), b = hills(3, 3, 3, 255), row = ramp('#a59a7d #c9c0a4 #ded7c0 #ece7d6 #faf8ee'); each((x, y, i) => { H[i] = l[i] * 0.7 + (y < 6 || y > 57 ? 0.8 : 0); dab(i, row, 0.56 + l[i] * 0.12 + b[i] * 0.10 + (y === 6 || y === 57 ? -0.3 : 0)); }); light(0.6, 0.45); },
+            155: () => { const b = hills(3, 6, 4, 256), g = noise(64, 64, 53); each((x, y, i) => { H[i] = b[i] * 0.6 + g[i] * 0.10; dab(i, ramp('#744130 #8d5340 #9f6350 #b17764 #c48f7d'), 0.5 + b[i] * 0.18 + g[i] * 0.06); }); light(0.5, 0.4); },
+            156: () => concrete('#d3d7d8'), 157: () => concrete('#8f2320'), 158: () => concrete('#2f3a94'), 159: () => concrete('#eab020'), 160: () => concrete('#66a324'), 161: () => concrete('#121317'),
+            162: () => { planks(ramp('#3a1c10 #5a2f1c #74412a #8d563b #a87054'), 11, 0); frame(DARKWOOD, 5, 0.42); light(0.8, 0.4); for (const [x, y] of [[24, 41], [40, 37]]) { lump(x, y, 5.4, 4, -0.4, INK, 0.4, 1); fill(x + 4, y - 22, x + 5, y, INK, 0.3); } fill(28, 18, 45, 22, INK, 0.3); },
+            163: () => { planks(ramp('#3a1c10 #5a2f1c #74412a #8d563b #a87054'), 12, 0); frame(DARKWOOD, 5, 0.42); light(0.8, 0.4); each((x, y, i) => { const d = span(x - 31.5, y - 31.5); if (d < 21) dab(i, INK, d < 6 ? 0 : 0.42 + Math.sin(d * 2.6) * 0.16 + Math.cos(Math.atan2(y - 31.5, x - 31.5) * 2 - 0.8) * 0.22); if (d < 6) dab(i, REDWOOL, 0.6); if (d < 1.4) dab(i, STEEL, 0.8); if (d >= 21 && d < 22.6) dim(i, 0.5); }); },
+            164: () => { // enchanting table: red cloth, gold hem, diamond corners and an open book
+                const w = noise(64, 64, 53), b = hills(4, 4, 2, 257);
+                each((x, y, i) => { const d = Math.min(x, y, 63 - x, 63 - y); dab(i, OBSIDIAN, 0.26 + b[i] * 0.1); H[i] = 0; if (d > 3) { dab(i, REDWOOL, 0.44 + w[i] * 0.06 + b[i] * 0.08 + ((x + y) % 4 < 2 ? 0.03 : 0)); H[i] = 1.2; } if (d === 6 || d === 7) { dab(i, GOLD, 0.6); H[i] = 1.6; } });
+                panel(16, 20, 47, 44, 1, 2.2, (x, y, i) => dab(i, DARKWOOD, 0.6)); for (const [x0, x1] of [[18, 30], [33, 45]]) panel(x0, 21, x1, 42, 4, 2.8, (x, y, i) => dab(i, LINEN, 0.62 + (Math.abs(x - 31.5) - 6) * 0.02 - ((y - 21) % 4 === 2 && x > x0 + 1 && x < x1 - 1 ? 0.45 : 0)));
+                light(0.6, 0.4); for (const [x, y] of [[8, 8], [55, 8], [8, 55], [55, 55]]) crystal(x, y, 6, 4, DIAMOND, 0.6, 1, 0.785);
+            },
+            165: () => { PAINT[17](); const w = noise(64, 64, 53); H.fill(0); each((x, y, i) => { const hem = 17 + Math.abs(((x + 8) % 16) - 8) * 0.9; if (y < hem) { dab(i, REDWOOL, 0.46 + w[i] * 0.06 + Math.sin(x * 0.39) * 0.06); H[i] = 1.4; if (hem - y < 3) dab(i, GOLD, 0.62); } else if (y < hem + 3) dim(i, 0.55); }); light(0.5, 0.35); crystal(31.5, 42, 7, 6, DIAMOND, 0.55, 1.2, 0.5); },
+            166: () => { // beacon: glass around a shining star
+                const b = hills(3, 3, 2, 258), pale = ramp('#6fa9b4 #a9d6db #d9f2f2 #ffffff');
+                each((x, y, i) => { const d = span(x - 31.5, y - 27), a = Math.atan2(y - 27, x - 31.5), star = 1 - soft(4, 19 + Math.pow(Math.abs(Math.cos(a * 2)), 7) * 9, d); dab(i, ramp('#1d5561 #3f98a3 #8fe0df #e9fffb #ffffff'), 0.14 + b[i] * 0.05 + star * 0.86); const m = Math.min(x, y, 63 - x); if (m < 3) dab(i, pale, m < 1 ? 0.45 : 0.85); });
+                fill(0, 52, 63, 63, OBSIDIAN, 0.25); each((x, y, i) => { if (y >= 52) { dab(i, OBSIDIAN, 0.28 + b[i] * 0.14 + (y === 52 ? 0.4 : 0)); } });
+            },
+            167: () => { // barrel side: upright staves in iron hoops
+                const g = noise(32, 3, 180), f = noise(64, 8, 181);
+                each((x, y, i) => { const u = x % 11, k = Math.floor(x / 11); dab(i, SPRUCE, 0.54 + g[i] * 0.10 + f[i] * 0.05 + ((k * 5) % 3 - 1) * 0.05 - (u === 0 ? 0.45 : 0)); H[i] = u === 0 ? 0 : 1; if (y < 3 || y > 60) { dim(i, 0.8); H[i] = 0.6; } });
+                for (const y0 of [11, 46]) panel(0, y0, 63, y0 + 6, 1, 1.9, (x, y, i) => dab(i, STEEL, 0.28 + noise(6, 64, 80)[i] * 0.07)); light(0.75, 0.4);
+                for (const y0 of [14, 49]) for (const x of [6, 38]) rivet(x, y0, STEEL, 1.4);
+            },
+            168: () => { // sculk: living dark with blue lights
+                const c = cells(8, 8, 259, 4), b = hills(4, 4, 4, 260), row = ramp('#03090d #07171e #0d2731 #173f4a #2a6470');
+                each((x, y, i) => { const e = soft(0, 0.3, c.edge[i]); H[i] = e * 1.1 + b[i] * 0.5; dab(i, row, 0.20 + e * 0.18 + b[i] * 0.2); }); light(0.8, 0.5, 0.05);
+                for (let k = 0; k < 26; k++) { const x = rnd() * N | 0, y = rnd() * N | 0, big = rnd() < 0.35; dab(at(x, y), ramp('#29dfeb #d6fdff'), rnd()); if (big) for (const [ox, oy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) glaze(at(x + ox, y + oy), ramp('#0fb4c4'), 0, 0.8); }
+            },
+            169: () => { const w = noise(64, 64, 53), s1 = noise(32, 8, 261); each((x, y, i) => { const d = span(x - 31.5, y - 31.5), m = Math.max(Math.abs(x - 31.5), Math.abs(y - 31.5)), red = d < 6 || (d >= 13 && d < 20) || (d >= 27 && m < 30); dab(i, red ? REDWOOL : LINEN, (red ? 0.52 : 0.62) + s1[i] * 0.08 + w[i] * 0.05); H[i] = s1[i] * 0.3 + (m > 29.5 ? 0 : 0.8); if (m > 30) dab(i, STRAW, 0.5 + w[i] * 0.1); }); light(0.6, 0.4); },
+            170: () => { // observer: a stone face that watches
+                rock(CALM, 4, 0.02, 0); each((x, y, i) => { dab(i, rockRow, 0.36 + noise(4, 4, 262)[i] * 0.10 + noise(64, 64, 53)[i] * 0.06); const d = Math.min(x, y, 63 - x, 63 - y); H[i] = Math.min(1, d / 3) * 1.6; });
+                panel(7, 9, 56, 13, 1, 2.6, (x, y, i) => dab(i, rockRow, 0.62)); for (const x0 of [10, 38]) { panel(x0 - 1, 16, x0 + 16, 30, 2, 0.2, (x, y, i) => dab(i, INK, 0.3)); } panel(18, 40, 45, 54, 2, 0.1, (x, y, i) => dab(i, INK, 0.3)); for (let x = 22; x < 45; x += 6) panel(x, 41, x + 1, 53, 0, 1, (px, y, i) => dab(i, STEEL, 0.25)); light(0.7, 0.45);
+                for (const x0 of [15, 43]) for (let y = 19; y < 28; y++) for (let x = x0; x < x0 + 7; x++) dab(at(x, y), SPARKS, 0.62 - span(x - x0 - 3, y - 23) * 0.1);
+            },
+            171: () => vortex(ramp('#2a0a52 #5a1fa0 #9340d8 #c98af2 #f4e0ff'), 1, 5), 172: () => endFrame(false), 173: () => endFrame(true),
+            174: () => { // end portal: deep space with stars
+                const b = hills(3, 3, 4, 263), b2 = hills(4, 4, 3, 264); each((x, y, i) => { dab(i, ramp('#020308 #060a18 #0d1c30 #174349 #2a7a70'), 0.22 + b[i] * 0.24 + Math.max(0, b2[i]) * 0.14); });
+                for (let k = 0; k < 90; k++) { const x = rnd() * N | 0, y = rnd() * N | 0, t = rnd(); glaze(at(x, y), ramp('#7fd6d0 #ffffff #c9b6ff'), rnd(), 0.35 + t * 0.65); if (t > 0.9) for (const [ox, oy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) glaze(at(x + ox, y + oy), ramp('#9fe8e2'), 0, 0.5); }
+            },
+            175: () => pistonFace(false), 177: () => pistonFace(true),
+            176: () => { const g = noise(3, 32, 71); cobbles(rockRow, DARKGAP, 5, 5, 116); each((x, y, i) => { if (y < 14) { dab(i, OAK, 0.52 + g[i] * 0.12); H[i] = 2.4; } else if (y < 16) { dim(i, 0.5); H[i] = 0; } }); panel(0, 18, 63, 23, 1, 2.8, (x, y, i) => dab(i, STEEL, 0.34)); panel(0, 53, 63, 57, 1, 2.8, (x, y, i) => dab(i, STEEL, 0.34)); light(0.65, 0.35); for (const x of [8, 31, 55]) { rivet(x, 20, STEEL, 1.4); rivet(x, 55, STEEL, 1.4); } },
+            178: () => rodSide(false), 179: () => rodSide(true),
+            180: () => { // mob spawner: a rusty cage, dark inside, with a small fire
+                each((x, y, i) => dab(i, ramp('#05070a #0d141c'), 0.5)); const near = (v) => Math.min(Math.abs(v - 2), Math.abs(v - 21.5), Math.abs(v - 41.5), Math.abs(v - 61));
+                const b = hills(5, 5, 3, 265); each((x, y, i) => { const dx = near(x), dy = near(y), d = Math.min(dx, dy); const r = span(x - 31.5, y - 33), hot = 1 - soft(2, 24 + b[i] * 6, r); if (d < 2.6) { dab(i, ramp('#15191d #2c3339 #49525a #717c85'), 0.42 + b[i] * 0.16); H[i] = 2 - d * 0.6; if (dx < 2.6 && dy < 2.6) H[i] += 0.6; } else { H[i] = 0; if (hot > 0) glaze(i, FIRE, 0.15 + hot * 0.75, hot); } });
+                light(0.6, 0.3);
+            },
+            181: () => { // wither skull: old black bone
+                const b = hills(4, 4, 4, 266), g = noise(64, 64, 53), row = ramp('#0b0b0d #1c1c20 #303036 #48484f #6b6b72'); each((x, y, i) => { dab(i, row, 0.48 + b[i] * 0.16 + g[i] * 0.07); const d = Math.min(x, y, 63 - x, 63 - y); H[i] = Math.min(1, d / 6) * 1.6 + b[i] * 0.5; });
+                for (const x0 of [10, 38]) panel(x0, 23, x0 + 15, 37, 3, -1.4, (x, y, i) => dab(i, INK, 0)); panel(28, 37, 35, 43, 2, -1, (x, y, i) => dab(i, INK, 0)); panel(12, 46, 51, 57, 1, -0.8, (x, y, i) => dab(i, INK, 0)); for (let k = 0; k < 7; k++) panel(13 + k * 6, 47, 16 + k * 6, 56, 1, 1.5, (x, y, i) => dab(i, row, 0.70)); crack(44, 2, 1.8, 16, 1.2, 0.5); light(0.6, 0.45);
+            },
+            182: () => { // god ore: crystals in every colour of the rainbow, in stone from deep space
+                const b = hills(4, 4, 4, 267), g = noise(64, 64, 53); each((x, y, i) => { dab(i, ramp('#0a0b16 #151830 #242949 #3a4170 #5b64a0'), 0.32 + b[i] * 0.22 + g[i] * 0.06 + (Math.abs(b[i]) < 0.03 ? 0.18 : 0)); H[i] = b[i]; }); light(0.7, 0.4); H.fill(0);
+                [[17, 17, '#a0082f', '#ff3b62', '#ffd0da'], [45, 13, '#a84600', '#ff9320', '#ffe6c4'], [31, 31, '#a78200', '#ffe22e', '#fffde0'], [13, 45, '#0a7d33', '#35e872', '#d8ffe4'], [50, 38, '#04808f', '#25e4f2', '#d8fcff'], [33, 53, '#1b3fa8', '#4c8dff', '#dbe8ff'], [53, 56, '#6c1496', '#c659f2', '#f6dcff']].forEach(([x, y, a, m, z], k) => crystal(x, y, k === 2 ? 9 : 7, 6, ramp(a, m, z), 0.52, 1.1));
+                light(0.2, 0.05, 0.3);
+            },
+            183: () => { // ripe wheat
+                soil(SOIL, 3); light(0.8, 0.5); each((x, y, i) => { if (y < 54) { dab(i, STRAW, 0.05); } H[i] = 0; }); endless = false;
+                for (let k = 0; k < 74; k++) { const up = k / 74, x = rnd() * N, h = from(38, 54), lean = from(-0.12, 0.12), t = 0.22 + up * 0.3; blade(x, 58, -1.571 + lean, h, STRAW, t * 0.8, t + 0.16, up * 1.5, lean, 2); const tx = x + Math.sin(lean * 2) * h * 0.75, ty = 58 - h; for (let j = 0; j < 8; j++) for (const s of [-1, 1]) blade(tx + s * 0.5, ty + 3 + j * 1.9, -1.571 + s * 0.6, 4, STRAW, t + 0.2, t + 0.44, up * 1.5 + 0.4, 0, 2); }
+                light(0.55, 0.45);
+            },
+            184: () => { const big = hills(4, 4, 3, 131), fine = noise(64, 64, 53); each((x, y, i) => { H[i] = 0.8 + big[i] * 0.8; dab(i, REDWOOL, 0.50 + big[i] * 0.10 + fine[i] * 0.05); if ((x + y) % 16 === 0 || (x - y + 64) % 16 === 0) H[i] -= 0.8; if (Math.min(x, 63 - x) < 3 || y > 56) { dab(i, OAK, 0.42 + noise(3, 32, 71)[i] * 0.10); H[i] = 2.4 - (y === 57 ? 1.6 : 0); } }); light(0.55, 0.45); },
+            185: () => doorLeaf(false), 186: () => doorLeaf(true), 187: () => dustCross(false), 188: () => dustCross(true), 189: () => leverTile(false), 190: () => leverTile(true), 191: () => pad(OAK, false), 192: () => pad(OAK, true),
+            193: () => { const g = noise(3, 32, 71); each((x, y, i) => { dab(i, OAK, 0.48 + g[i] * 0.12); H[i] = 1.5; const d = Math.min(x, y, 63 - x, 63 - y); if (d < 2) { dim(i, 0.75); H[i] = 0.8; } if (d === 9) { dim(i, 0.7); H[i] = 0.8; } }); for (const x0 of [12, 35]) for (const y0 of [12, 28, 44]) panel(x0, y0, x0 + 16, y0 + 7 + 0, 1, -0.8, (x, y, i) => dab(i, INK, 0.15)); for (const x0 of [12, 40]) panel(x0, 0, x0 + 11, 8, 1, 2.4, (x, y, i) => dab(i, STEEL, 0.30)); light(0.75, 0.45); for (const x of [17, 46]) rivet(x, 4, STEEL, 1.4); for (const x0 of [13, 36]) for (const y0 of [13, 29, 45]) seeThrough(x0, y0, x0 + 14, y0 + 5); },
+            194: () => { planks(OAK, 13, 0); frame(DARKWOOD, 3, 0.7); light(0.8, 0.35); },
+            195: () => { // fire: tongues that end in open air
+                blank(); const b = hills(8, 5, 3, 268);
+                each((x, y, i) => { const tongue = 20 + Math.sin(x * 0.42) * 8 + Math.sin(x * 0.196 * 2 + 1.3) * 7 + b[i] * 13; const deep = (y - tongue) / 40; if (deep > 0) { hole[i] = 0; dab(i, FIRE, clamp(0.16 + deep * 1.05 + b[i] * 0.16 - Math.abs(x - 31.5) * 0.004, 0.08, 1)); } });
+            },
+            196: () => { // ladder: two rails and four rungs, open between them
+                blank(); const g = noise(3, 32, 71), v = noise(32, 3, 180);
+                for (const y0 of [8, 24, 40, 56]) panel(2, y0, 61, y0 + 6, 2, 1.7, (x, y, i) => dab(i, OAK, 0.50 + g[i] * 0.12)); for (const x0 of [8, 48]) panel(x0, 0, x0 + 7, 63, 2, 2.4, (x, y, i) => dab(i, OAK, 0.44 + v[i] * 0.12)); light(0.7, 0.4); for (const x of [11, 51]) for (const y of [11, 27, 43, 59]) rivet(x, y, STEEL, 1.2);
+            },
+            197: () => { const v = noise(32, 3, 180), f = noise(64, 8, 181), b = hills(3, 3, 2, 269); each((x, y, i) => { H[i] = 1 + v[i] * 0.3; dab(i, OAK, 0.50 + v[i] * 0.12 + f[i] * 0.05 + b[i] * 0.05); }); light(0.6, 0.35); },
+            198: () => sapling(OAKBARK, bush(OAKLEAF, 60, 11, 3.4)), 199: () => sapling(ramp('#8d887e #d9d5cb #fbfaf6'), bush(BIRCHLEAF, 72, 9, 3.0)),
+            200: () => sapling(SPRUCEBARK, () => { for (let k = 0; k < 8; k++) { const y = 50 - k * 6, w = 24 - k * 2.7; for (let j = 0; j < 22; j++) { const s = j % 2 ? 1 : -1, q = rnd(); blade(32 + s * q * w * 0.5, y - q * 1.5, 1.571 - s * from(0.7, 1.25), from(5, 9), PINE, 0.35 + k * 0.03, 0.55 + rnd() * 0.3, k, 0, 2); } } }),
+            201: () => sapling(CHERRYBARK, () => { for (let k = 0; k < 34; k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 16, x = 32 + Math.cos(a) * r, y = 22 + Math.sin(a) * r, t = 0.34 + k / 34 * 0.36; for (let p = 0; p < 5; p++) leaf(x, y, a + p * 1.2566, 5, 2.3, PETAL, t, k / 34, 0.05); dab(at(x | 0, y | 0), ramp('#c03468'), 0); } }),
+            202: () => { blank(); const m = noise(6, 64, 80); for (const y0 of [8, 48]) panel(0, y0, 63, y0 + 6, 2, 1.8, (x, y, i) => dab(i, STEEL, 0.32 + m[i] * 0.08)); for (const x0 of [8, 28, 48]) panel(x0, 0, x0 + 7, 63, 3, 2.6, (x, y, i) => dab(i, STEEL, 0.40 + m[at(y, x)] * 0.08)); light(0.6, 0.35, 0.08); for (const x of [11, 31, 51]) for (const y of [11, 51]) rivet(x, y, STEEL, 1.5); },
+            203: () => { const b = hills(3, 3, 3, 270), l = noise(32, 4, 271); each((x, y, i) => { const u = (x + b[i] * 1.2 + 64) % 16, rib = Math.sin(Math.PI * clamp(u / 15.4, 0, 1)); H[i] = rib * 1.8 + l[i] * 0.4; dab(i, ramp('#2a2a2d #424247 #5b5b60 #77777c #97979b'), 0.20 + rib * 0.26 + l[i] * 0.10 + b[i] * 0.10); }); light(0.6, 0.5); },
+            // Faces that used to borrow a picture from another block
+            204: stump(ramp('#8d887e #cfcac0 #f2f0ea'), ramp('#b08a56 #cdab77 #dfc393 #ecd6ae #f7ead0'), 272, 3.2),
+            205: () => { const b = hills(4, 4, 3, 133), s = noise(64, 64, 53); each((x, y, i) => { dab(i, rockRow, 0.50 + b[i] * 0.13 + s[i] * 0.07); const d = Math.min(x, y, 63 - x, 63 - y); H[i] = Math.min(1, d / 3) * 1.6 + b[i] * 0.3; if (d === 9 || d === 10) { H[i] -= 0.9; } }); light(0.7, 0.45); },
+            206: () => { planks(OAK, 5, 0, 4); frame(DARKWOOD, 4, 0.66); for (const x0 of [9, 50]) panel(x0, 0, x0 + 4, 63, 1, 2, (x, y, i) => dab(i, STEEL, 0.30 + noise(32, 3, 161)[i] * 0.06)); light(0.8, 0.45); },
+            207: () => { planks(SPRUCE, 14, 1, 5); each((x, y, i) => { const d = span(x - 31.5, y - 31.5), m = Math.max(Math.abs(x - 31.5), Math.abs(y - 31.5)); if (m > 25) { dab(i, SPRUCE, 0.36 + noise(16, 16, 273)[i] * 0.08); H[i] = 1.9; } else if (m > 23.5) { dim(i, 0.5); H[i] = 0; } if (d < 5) { dab(i, INK, 0.1); H[i] = -0.5; } }); light(0.75, 0.45); },
+            208: () => nylium(CRIMSONCAP), 209: () => { netherSide(CRIMSONCAP); }, 210: () => nylium(WARPEDCAP), 211: () => { netherSide(WARPEDCAP); },
+            212: () => { rock(ramp('#131114 #221f23 #332f34 #474248 #625c62'), 7, 0.05, 5); light(0.8, 0.55); }, 213: () => soulSand(false),
+            214: () => { const c = cells(5, 5, 274), b = hills(4, 4, 3, 275); each((x, y, i) => { const e = soft(0.02, 0.12, c.edge[i]), r = Math.sin(c.mid[i] * 24) * 0.05; H[i] = e * 1.4 + b[i] * 0.3; dab(i, ramp('#2a2a2d #424247 #5b5b60 #77777c #97979b'), 0.16 + e * 0.30 + r + b[i] * 0.12 + c.tone[c.id[i]] * 0.05); }); light(0.65, 0.45); },
+        });
+        function netherrack(s) {
+            const c = cells(10, 10, 280 + s, 4), b = hills(4, 4, 4, 281 + s), f = noise(32, 32, 282), g = noise(64, 64, 53);
+            each((x, y, i) => { const pit = 1 - soft(0.02, 0.24, c.edge[i] + f[i] * 0.05), t = c.tone[c.id[i]]; H[i] = 1 - pit * 0.6 + b[i] * 1.1 + f[i] * 0.35 + t * 0.2; dab(i, NETHER, 0.45 - pit * 0.11 + b[i] * 0.18 + t * 0.08 + f[i] * 0.07 + g[i] * 0.05); });
+        }
+        function netherSide(cap) {
+            netherrack(0); light(0.85, 0.6); each((x, y, i) => { H[i] = 0; mask[i] = 0; }); endless = false; const wave = noise(8, 1, 31);
+            for (let k = 0; k < 330; k++) { const x = rnd() * N, up = k / 330, t = 0.20 + up * 0.36 + rnd() * 0.16; blade(x, from(-4, 5) - up * 3, 1.571 + from(-0.35, 0.35), from(4, 15) * (0.75 + wave[at(x | 0, 0)] * 0.5), cap, t, t + 0.08, 0.6 + up, from(-0.3, 0.3), rnd() < 0.7 ? 2 : 1); }
+            each((x, y, i) => { if (!mask[i]) H[i] = 0.35; }); light(0.8, 0.4);
+        }
+        function soulSand(faces) {
+            const row = faces ? ramp('#2c2019 #43332a #59463a #705b4d #8b7565') : ramp('#2a201b #3e312a #51423a #66554b #7f6d62');
+            const b = hills(4, 4, 4, 285), f = noise(32, 32, 286), g = noise(64, 64, 53);
+            each((x, y, i) => { H[i] = b[i] * 1.0 + f[i] * 0.24; dab(i, row, 0.48 + b[i] * 0.17 + f[i] * 0.08 + g[i] * 0.07); });
+            if (faces) for (const [fx, fy, s] of [[17, 17, 1], [46, 34, 1.15], [20, 49, 0.9]]) for (let oy = -13; oy <= 14; oy++) for (let ox = -11; ox <= 11; ox++) { // sad faces in the sand
+                const u = ox / s, v = oy / s, i = at(fx + ox, fy + oy), d = Math.min(span((Math.abs(u) - 4.2) / 2.5, (v + 3) / 2.9), span(u / 2.7, (v - 5.6) / 4)); if (d < 1) { dab(i, row, 0.02 + d * 0.1); H[i] = b[i] - 1.1 + d * 0.3; } else if (d < 1.5) H[i] += 0.25; }
+            light(0.75, 0.5);
+        }
+        function jelly(row) { // clear jelly around a darker heart
+            const b = hills(3, 3, 3, 287); each((x, y, i) => { const d = Math.min(x, y, 63 - x, 63 - y), heart = d >= 12; dab(i, row, (heart ? 0.34 : 0.62) + b[i] * 0.10 + (d < 2 ? 0.20 : 0) + (d === 12 || d === 13 ? -0.10 : 0)); H[i] = Math.min(1, d / 4) * 1.5 + (heart ? 0.8 : 0); }); light(0.35, 0.2, 0.3);
+            for (let k = 0; k < 12; k++) { const x = from(4, 60), y = from(4, 60); lump(x, y, from(0.8, 1.8), from(0.8, 1.8), 0, row, 0.86, 1); } for (let k = 0; k < 14; k++) { glaze(at(7 + k, 18 - k), ramp('#ffffff'), 0, 0.6); glaze(at(8 + k, 18 - k), ramp('#ffffff'), 0, 0.35); }
+        }
+        // Other flavours of the blocks that cover big areas. They share a border, so all of them fit together
+        const FLAVOURS = { 0: [215, 216, 217], 1: [218], 2: [219], 3: [220, 221], 6: [222], 8: [223, 224], 19: [225], 55: [226], 59: [227], 63: [228], 67: [229], 71: [230], 75: [231], 80: [232], 104: [233], 111: [234], 130: [235, 236], 137: [237] };
+        const FLAVOUR_OF = {};
+        for (const base of Object.keys(FLAVOURS)) FLAVOURS[base].forEach((t, k) => { FLAVOUR_OF[t] = [Number(base), k + 1]; });
+        const TILES = 238;
+
+        function paintPlain(tile, kind) {
+            flavour = kind; dice = tile * 7919 + 13 + kind * 104729; endless = true;
+            H.fill(0); hole.fill(0); mask.fill(0);
+            PAINT[tile]();
+            flavour = 0;
+        }
+        function flowers() { // a daisy, a buttercup and some clover in the grass
+            for (const [x, y, row, petals, size] of [[40, 25, LINEN, 9, 4.2], [22, 41, ramp('#b98a10 #f2c818 #ffe96b'), 5, 3.4]]) {
+                for (let oy = -5; oy <= 6; oy++) for (let ox = -5; ox <= 6; ox++) if (span(ox, oy) < size + 1.5) dim(at(x + ox, y + oy), 0.72);
+                H.fill(0);
+                for (let p = 0; p < petals; p++) leaf(x, y, p * 6.283 / petals, size, 1.25, row, 0.78, 1, 0.1);
+                for (const [ox, oy] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) dab(at(x + ox, y + oy), GOLD, 0.62 + (ox + oy) * -0.12);
+            }
+        }
+        const baseR = new Float32Array(AREA), baseG = new Float32Array(AREA), baseB = new Float32Array(AREA);
+        // Paints one tile. Answer: its picture in 7 sizes (64, 32 .. 1 pixels wide), 4 bytes per pixel
+        function paint(tile) {
+            const other = FLAVOUR_OF[tile];
+            if (other) {
+                paintPlain(other[0], 0);
+                baseR.set(R); baseG.set(G); baseB.set(B);
+                paintPlain(other[0], other[1]);
+                if (tile === 217) flowers();
+                const rough = noise(16, 16, 9);
+                each((x, y, i) => { // the border comes from the first flavour, with a ragged edge
+                    if (Math.min(x, 63 - x, other[0] === 1 ? 63 : y, other[0] === 1 ? 63 : 63 - y) < 5 + rough[i] * 4) { R[i] = baseR[i]; G[i] = baseG[i]; B[i] = baseB[i]; }
+                });
+            } else paintPlain(tile, 0);
+            let from4 = new Uint8Array(AREA * 4);
+            for (let i = 0; i < AREA; i++) {
+                if (hole[i]) continue; // stays 0, 0, 0, 0
+                from4[i * 4] = clamp(R[i] + 0.5, 0, 255); from4[i * 4 + 1] = clamp(G[i] + 0.5, 0, 255); from4[i * 4 + 2] = clamp(B[i] + 0.5, 0, 255); from4[i * 4 + 3] = 255;
+            }
+            const sizes = [from4];
+            for (let w = 32; w >= 1; w >>= 1) { // smaller pictures for far away: average the colours, keep thin bars and frames visible
+                const to = new Uint8Array(w * w * 4), big = w * 2;
+                for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+                    let r = 0, g = 0, b = 0, a = 0;
+                    for (let k = 0; k < 4; k++) {
+                        const q = ((y * 2 + (k >> 1)) * big + x * 2 + (k & 1)) * 4, w4 = from4[q + 3];
+                        r += from4[q] * from4[q] * w4; g += from4[q + 1] * from4[q + 1] * w4; b += from4[q + 2] * from4[q + 2] * w4; a += w4;
+                    }
+                    if (!a) continue;
+                    const q = (y * w + x) * 4;
+                    to[q] = Math.sqrt(r / a) + 0.5; to[q + 1] = Math.sqrt(g / a) + 0.5; to[q + 2] = Math.sqrt(b / a) + 0.5; to[q + 3] = Math.min(255, a / 4 * 1.25);
+                }
+                sizes.push(to); from4 = to;
+            }
+            if (kept.size > 420) kept.clear(); // the patterns are quick to make again
+            return sizes;
+        }
+        return { paint, FLAVOURS };
+    })(Math, Float32Array, Uint8Array);
+
+    // A tile is painted when somebody needs it for the first time: a chunk, an item icon or flying chips
+    const tileView = [];     // every painted tile at half size, 32 pixels wide
+    let tileSender = null;   // the running game puts fresh tiles on the graphics card
+    function paintTile(tile) {
+        const sizes = BlockArt.paint(tile);
+        tileView[tile] = sizes[1];
+        if (tileSender) tileSender(tile, sizes);
+        return sizes;
+    }
+    const viewOf = (tile) => tileView[tile] || paintTile(tile)[1];
+    const tileAsked = new Uint8Array(ATLAS_TILES), wantedTiles = []; // the tiles that the chunks around you use
+    const wantTile = (tile) => { if (!tileAsked[tile]) { tileAsked[tile] = 1; wantedTiles.push(tile); } };
+    // Big areas mix the flavours of their tile. Flowers in the grass stay rare
+    const TILE_MIX = [];
+    for (const [base, others] of Object.entries(BlockArt.FLAVOURS)) {
+        const all = [Number(base), ...others];
+        TILE_MIX[base] = Array.from({ length: 16 }, (_, k) => all[k % all.length]);
+    }
+    TILE_MIX[0] = [0, 0, 0, 0, 0, 215, 215, 215, 215, 215, 216, 216, 216, 216, 216, 217];
+
+    // One sixteenth of a tile (x, y = 0..15): its colour, and whether you can see through it
+    function tileCell(tile, x, y) {
+        const px = viewOf(tile), sum = [0, 0, 0, 0];
+        for (const k of [0, 1, 32, 33]) {
+            const q = ((y * 2) * 32 + x * 2 + k) * 4, a = px[q + 3];
+            sum[0] += px[q] * a; sum[1] += px[q + 1] * a; sum[2] += px[q + 2] * a; sum[3] += a;
+        }
+        return sum[3] ? [sum[0] / sum[3], sum[1] / sum[3], sum[2] / sum[3], sum[3] / 4] : [0, 0, 0, 0];
+    }
+    function getAtlasPixelColor(tile, x, y) {
+        const c = tileCell(tile, x, y);
+        return '#' + ((1 << 24) | (Math.round(c[0]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[2])).toString(16).slice(1);
+    }
+    function isAtlasPixelTransparent(tile, x, y) { return tileCell(tile, x, y)[3] < 128; }
+    function blockChips(def) { // eight real colours of a block, for the bits that fly off
+        const out = [];
+        for (let k = 0; k < 40 && out.length < 8; k++) {
+            const x = Math.floor(Math.random() * 16), y = Math.floor(Math.random() * 16), tile = k % 3 ? def.side : def.top;
+            if (!isAtlasPixelTransparent(tile, x, y)) out.push(getAtlasPixelColor(tile, x, y));
+        }
+        return out.length ? out : [def.color];
     }
 
     // -------------------------------------------------------------------------
@@ -2496,6 +2885,13 @@
         egg_spider:          { b: '#334155', h: '#64748b', s: '#ef4444', d: '#0f172a' }
     };
 
+    // Mix two #rrggbb colours: t = 0 gives a, t = 1 gives b
+    function blendHex(a, b, t) {
+        const na = parseInt(a.slice(1), 16), nb = parseInt(b.slice(1), 16);
+        const mix = (sh) => Math.round(((na >> sh) & 255) * (1 - t) + ((nb >> sh) & 255) * t);
+        return '#' + ((mix(16) << 16) | (mix(8) << 8) | mix(0)).toString(16).padStart(6, '0');
+    }
+
     function getPixelSpecForItem(itemKey) {
         const it = ITEMS[itemKey];
         if (!it) return null;
@@ -2569,6 +2965,11 @@
         if (itemKey === 'melon_slice') return { grid: PIXEL_GRIDS.melon, pal: { o: '#14532d', G: '#16a34a', d: '#15803d', l: '#86efac', p: '#dcfce7', r: '#ef4444', h: '#fb7185', g: '#fecdd3', k: '#1c1917' } };
         if (itemKey === 'spider_potion') return { grid: PIXEL_GRIDS.potion, pal: { o: '#1e1b4b', c: '#78350f', C: '#a16207', b: '#d97706', G: '#7dd3fc', g: '#e0f2fe', p: '#a855f7', h: '#f5d0fe', d: '#6b21a8', w: '#ffffff' } };
         if (itemKey === 'horror_potion') return { grid: PIXEL_GRIDS.potion, pal: { o: '#1c0508', c: '#451a03', C: '#78350f', b: '#b45309', G: '#94a3b8', g: '#e2e8f0', p: '#dc2626', h: '#fca5a5', d: '#7f1d1d', w: '#ffffff' } };
+        // 🧪 Every brewed potion: the same HD flask, filled with its own glowing colour
+        if (it.potion) {
+            const c = it.color;
+            return { grid: PIXEL_GRIDS.potion, pal: { o: blendHex(c, '#05060f', 0.82), c: '#78350f', C: '#a16207', b: '#d97706', G: '#7f93ad', g: '#e2e8f0', p: c, h: blendHex(c, '#ffffff', 0.6), d: blendHex(c, '#05060f', 0.42), w: '#ffffff' } };
+        }
         // Spawn Eggs (ALL 22 mob spawn eggs!)
         if (it.spawnMob) {
             const ep = SPAWN_EGG_PALS[itemKey] || { b: it.color || '#cbd5e1', h: '#ffffff', s: '#334155', d: '#475569' };
@@ -2596,39 +2997,54 @@
         }
     }
 
-    function drawIsoBlockSprite(ctx, atlas, bDef, size) {
+    const tileCanvases = [];
+    function tilePicture(tile) { // a painted tile as a small canvas
+        if (tileCanvases[tile]) return tileCanvases[tile];
+        if (typeof document === 'undefined') return null;
+        const c = document.createElement('canvas');
+        c.width = 32; c.height = 32;
+        const g = c.getContext && c.getContext('2d');
+        const img = g && typeof g.createImageData === 'function' ? g.createImageData(32, 32) : null;
+        if (!img || !img.data) return null;
+        img.data.set(viewOf(tile));
+        g.putImageData(img, 0, 0);
+        tileCanvases[tile] = c;
+        return c;
+    }
+
+    function drawIsoBlockSprite(ctx, bDef, size) {
+        const topPic = tilePicture(bDef.top), sidePic = tilePicture(bDef.side);
+        if (!topPic || !sidePic) return false;
         const s = size;
         const flatSlab = (bDef.id === 172 || bDef.id === 173);
         const hScale = flatSlab ? 0.34 : 1.0;
         const sz = s * 0.44;
         const cx = s * 0.5;
         const cy = flatSlab ? (s * 0.62) : (s * 0.48);
-        const tX = (bDef.top % ATLAS_COLS) * 16, tY = Math.floor(bDef.top / ATLAS_COLS) * 16;
-        const sX = (bDef.side % ATLAS_COLS) * 16, sY = Math.floor(bDef.side / ATLAS_COLS) * 16;
         ctx.save();
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = true;
         // Left face
         ctx.save();
         ctx.transform(0.866, 0.44, 0, hScale, cx - sz * 0.866, cy - sz * 0.04);
-        ctx.drawImage(atlas, sX, sY, 16, 16, 0, 0, sz, sz);
+        ctx.drawImage(sidePic, 0, 0, sz, sz);
         ctx.fillStyle = 'rgba(0,0,0,0.14)';
         ctx.fillRect(0, 0, sz, sz);
         ctx.restore();
         // Right face (shaded)
         ctx.save();
         ctx.transform(0.866, -0.44, 0, hScale, cx, cy + sz * 0.40);
-        ctx.drawImage(atlas, sX, sY, 16, 16, 0, 0, sz, sz);
+        ctx.drawImage(sidePic, 0, 0, sz, sz);
         ctx.fillStyle = 'rgba(0,0,0,0.32)';
         ctx.fillRect(0, 0, sz, sz);
         ctx.restore();
         // Top face (brightest)
         ctx.save();
         ctx.transform(0.866, -0.44, 0.866, 0.44, cx - sz * 0.866, cy - sz * 0.04);
-        ctx.drawImage(atlas, tX, tY, 16, 16, 0, 0, sz, sz);
+        ctx.drawImage(topPic, 0, 0, sz, sz);
         ctx.restore();
-        // Crisp Minecraft-style subtle dark bevel outline around the cube
+        // Subtle dark outline around the cube
         ctx.strokeStyle = 'rgba(2, 6, 23, 0.55)';
-        ctx.lineWidth = Math.max(1, s * 0.032);
+        ctx.lineWidth = Math.max(1, s * 0.026);
         const topY = cy - sz * 0.48;
         const midY = cy - sz * 0.04;
         const botY = cy + sz * (0.40 + hScale);
@@ -2643,15 +3059,10 @@
         ctx.closePath();
         ctx.stroke();
         ctx.restore();
+        return true;
     }
 
-    let sharedAtlasCanvas = null;
-    function getSharedAtlasCanvas() {
-        if (!sharedAtlasCanvas && typeof document !== 'undefined') sharedAtlasCanvas = buildTextureAtlasCanvas();
-        return sharedAtlasCanvas;
-    }
-
-    function drawItemSpriteOnCtx(ctx, itemKey, ox, oy, size, atlasOverride = null) {
+    function drawItemSpriteOnCtx(ctx, itemKey, ox, oy, size) {
         const it = ITEMS[itemKey];
         if (!it || !ctx) return false;
         ctx.save();
@@ -2665,13 +3076,10 @@
             return true;
         }
         if (it.blockId && BLOCKS[it.blockId]) {
-            const atlas = atlasOverride || getSharedAtlasCanvas();
-            if (atlas) {
-                ctx.translate(ox, oy);
-                drawIsoBlockSprite(ctx, atlas, BLOCKS[it.blockId], size);
-                ctx.restore();
-                return true;
-            }
+            ctx.translate(ox, oy);
+            const drawn = drawIsoBlockSprite(ctx, BLOCKS[it.blockId], size);
+            ctx.restore();
+            return drawn;
         }
         ctx.restore();
         return false;
@@ -2698,17 +3106,18 @@
         return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="8,1 15,5 8,9 1,5" fill="${col}"/><polygon points="1,5 8,9 8,15 1,11" fill="${col}" fill-opacity="0.82"/><polygon points="15,5 8,9 8,15 15,11" fill="${col}" fill-opacity="0.62"/></svg>`)}`;
     }
 
-    function getItemPictureDataURL(itemKey, atlasOverride = null) {
+    function getItemPictureDataURL(itemKey) {
         if (!itemKey || !ITEMS[itemKey]) return '';
         if (itemPictureUrlCache.has(itemKey)) return itemPictureUrlCache.get(itemKey);
         let url = '';
         if (typeof document !== 'undefined') {
             const c = document.createElement('canvas');
-            // 48x48 divides evenly by BOTH 16x16 (3px/cell) AND HD 24x24 (2px/cell) with zero blur!
-            c.width = 48;
-            c.height = 48;
+            // 48x48 divides evenly by BOTH 16x16 (3px/cell) AND HD 24x24 (2px/cell) with zero blur! Painted blocks get more room
+            const wide = getPixelSpecForItem(itemKey) ? 48 : 64;
+            c.width = wide;
+            c.height = wide;
             const g = c.getContext && c.getContext('2d');
-            if (g && drawItemSpriteOnCtx(g, itemKey, 0, 0, 48, atlasOverride) && typeof c.toDataURL === 'function') {
+            if (g && drawItemSpriteOnCtx(g, itemKey, 0, 0, wide) && typeof c.toDataURL === 'function') {
                 url = c.toDataURL('image/png');
             }
         }
@@ -2743,10 +3152,11 @@
         return { key: itemKey, kind, hasArt: kind !== 'unknown' && Boolean(dataUrl), dataUrl, gridSize, colorCount, pixelCount, unmappedCount, square };
     }
 
-    function itemIconImgHtml(itemKey, extraClass = '', altText = null, atlasOverride = null) {
+    function itemIconImgHtml(itemKey, extraClass = '', altText = null) {
         const it = ITEMS[itemKey];
         if (!it) return '';
-        const url = getItemPictureDataURL(itemKey, atlasOverride);
+        const url = getItemPictureDataURL(itemKey);
+        if (it.blockId && !getPixelSpecForItem(itemKey)) extraClass += ' cc-block-pic'; // painted blocks scale smoothly, pixel art stays crisp
         const safeAlt = String(altText || it.name || itemKey).replace(/"/g, '&quot;');
         return `<img class="cc-item-pic${extraClass ? ' ' + extraClass : ''}" src="${url}" alt="${safeAlt}" draggable="false">`;
     }
@@ -2806,18 +3216,28 @@
         return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
     }
 
-    function smoothNoise3(x, y, z, seed) {
-        const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
-        const fx = x - ix, fy = y - iy, fz = z - iz;
-        const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy), uz = fz * fz * (3 - 2 * fz);
-        const n000 = hash3(ix, iy, iz, seed),     n100 = hash3(ix + 1, iy, iz, seed);
-        const n010 = hash3(ix, iy + 1, iz, seed), n110 = hash3(ix + 1, iy + 1, iz, seed);
-        const n001 = hash3(ix, iy, iz + 1, seed), n101 = hash3(ix + 1, iy, iz + 1, seed);
-        const n011 = hash3(ix, iy + 1, iz + 1, seed), n111 = hash3(ix + 1, iy + 1, iz + 1, seed);
-        const nx00 = n000 + (n100 - n000) * ux, nx10 = n010 + (n110 - n010) * ux;
-        const nx01 = n001 + (n101 - n001) * ux, nx11 = n011 + (n111 - n011) * ux;
-        const nxy0 = nx00 + (nx10 - nx00) * uy, nxy1 = nx01 + (nx11 - nx01) * uy;
-        return nxy0 + (nxy1 - nxy0) * uz;
+    // Smooth 3D noise for one box of space. The corner hashes are worked out once per box, not again for every block:
+    // a chunk needs ~150 of them instead of ~100,000, so new land loads much faster (same worlds, bit for bit).
+    function makeSmoothNoise3(xMin, xMax, yMin, yMax, zMin, zMax, seed) {
+        const ix0 = Math.floor(xMin), iy0 = Math.floor(yMin), iz0 = Math.floor(zMin);
+        const nx = Math.floor(xMax) - ix0 + 2, ny = Math.floor(yMax) - iy0 + 2, nz = Math.floor(zMax) - iz0 + 2;
+        const corner = new Float64Array(nx * ny * nz);
+        for (let k = 0, i = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let n = 0; n < nx; n++) corner[i++] = hash3(ix0 + n, iy0 + j, iz0 + k, seed);
+        const up = nx, back = nx * ny;
+        return (x, y, z) => {
+            const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+            const fx = x - ix, fy = y - iy, fz = z - iz;
+            const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy), uz = fz * fz * (3 - 2 * fz);
+            const at = (iz - iz0) * back + (iy - iy0) * up + (ix - ix0);
+            const n000 = corner[at], n100 = corner[at + 1];
+            const n010 = corner[at + up], n110 = corner[at + up + 1];
+            const n001 = corner[at + back], n101 = corner[at + back + 1];
+            const n011 = corner[at + back + up], n111 = corner[at + back + up + 1];
+            const nx00 = n000 + (n100 - n000) * ux, nx10 = n010 + (n110 - n010) * ux;
+            const nx01 = n001 + (n101 - n001) * ux, nx11 = n011 + (n111 - n011) * ux;
+            const nxy0 = nx00 + (nx10 - nx00) * uy, nxy1 = nx01 + (nx11 - nx01) * uy;
+            return nxy0 + (nxy1 - nxy0) * uz;
+        };
     }
 
     function fbm(x, z, seed) {
@@ -2848,6 +3268,633 @@
         if (moist > 0.48) return 'forest';                    // Oak & Birch Forest!
         return 'plains';                                      // Rolling Grassy Plains!
     }
+
+    // 💡 LIGHT & RAIN TABLES (one byte per block id): how each block treats sunlight, torch light and rain, like Minecraft.
+    const LEAF_BLOCK_IDS = new Set([5, 50, 53, 56, 59, 62, 65]); // Oak/Birch/Spruce/Jungle/Acacia/Dark Oak/Cherry leaves
+    const LOG_BLOCK_IDS = new Set([4, 26, 51, 54, 57, 60, 63]);  // the matching logs
+    // Real light sources only (0..15). Pretty "emissive" ores & gem blocks are NOT lamps, so a sealed room stays fully dark.
+    const LIGHT_LEVELS = { 11: 15, 20: 10, 25: 15, 28: 13, 30: 14, 32: 13, 115: 5, 119: 4, 120: 10, 126: 15, 130: 15, 147: 7, 148: 15, 150: 4, 153: 11, 155: 3, 156: 15, 161: 4, 163: 12, 176: 15 };
+    const LIGHT_KIND = new Uint8Array(256);     // 0 = stops light, 1 = light travels through, 2 = gets light but passes none on (stairs)
+    const LIGHT_SKYFALL = new Uint8Array(256);  // 1 = sunlight falls straight down through it with no loss
+    const LIGHT_EMIT = new Uint8Array(256);     // light given off (0..15)
+    const RAIN_STOP = new Uint8Array(256);      // 1 = rain and snow land on it (every solid block, glass, leaves, stairs, water & lava)
+    const OPAQUE_ID = new Uint8Array(256);      // 1 = hides the block faces behind it
+    for (let id = 1; id < 256; id++) {
+        const def = BLOCKS[id];
+        const seeThrough = !def || Boolean(def.transparent || def.nonSolid);
+        LIGHT_KIND[id] = STAIR_BLOCK_IDS.has(id) ? 2 : ((seeThrough || LEAF_BLOCK_IDS.has(id)) ? 1 : 0);
+        LIGHT_SKYFALL[id] = (seeThrough && !STAIR_BLOCK_IDS.has(id)) ? 1 : 0;
+        LIGHT_EMIT[id] = LIGHT_LEVELS[id] || 0;
+        RAIN_STOP[id] = (def && !def.nonSolid) ? 1 : 0;
+        OPAQUE_ID[id] = (def && !def.transparent) ? 1 : 0;
+    }
+    LIGHT_KIND[0] = 1; LIGHT_SKYFALL[0] = 1; // air
+    const NETHER_OPEN_RUN = 10; // The Nether has no sun: caverns 10+ blocks tall count as lit, tight sealed pockets go dark
+
+    // Free every GPU buffer a chunk owns (gl = null: only forget them, the GPU context that held them is already gone)
+    function freeChunkGpu(gl, ch) {
+        for (const key of ['vbo', 'lightVbo', 'waterVbo', 'waterLightVbo']) {
+            if (gl && ch[key]) gl.deleteBuffer(ch[key]);
+            ch[key] = null;
+        }
+        for (const key of ['vao', 'waterVao']) {
+            if (gl && ch[key]) {
+                if (typeof gl.deleteVertexArray === 'function') gl.deleteVertexArray(ch[key]);
+                else if (gl.__cubeVaoExt && typeof gl.__cubeVaoExt.deleteVertexArrayOES === 'function') gl.__cubeVaoExt.deleteVertexArrayOES(ch[key]);
+            }
+            ch[key] = null;
+        }
+        ch.waterVertCount = 0;
+    }
+
+    // =====================================================================
+    // 🐾 ANIMAL BODIES (pig, sheep, cow, chicken, wolf, horse)
+    // Every body is a set of smooth tubes: a few key rings, rounded off by a spline, with painted fur, wool or feathers.
+    // Each ring follows one or two bones, so necks and knees bend softly. A body is built once per breed; the GPU moves its bones.
+    // =====================================================================
+    const AnimalKit = (() => {
+        const TAU = Math.PI * 2;
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const clamp01 = (v) => Math.max(0, Math.min(1, v));
+        const ramp = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }; // soft step from 0 at a to 1 at b
+        const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+        const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+        const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+        const len2 = (x, y) => Math.sqrt(x * x + y * y), len3 = (a) => Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+        const unit3 = (a) => { const l = len3(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+        const dice = new Float32Array(4096); { let h = 77317; for (let i = 0; i < 4096; i++) { h = Math.imul(h ^ (h >>> 15), 2246822519) + 40503 | 0; h ^= h << 13; dice[i] = (h >>> 0) / 4294967296; } }
+        const hash = (x, y, s) => dice[(x * 73 + y * 1031 + s * 397) & 4095];
+        // Smooth noise 0..1; with `wrap` it repeats without a seam
+        const noise = (x, y, s, wrap = 0) => {
+            let ix = Math.floor(x), iy = Math.floor(y), jx = ix + 1, jy = iy + 1;
+            const fx = x - ix, fy = y - iy, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+            if (wrap) { ix %= wrap; iy %= wrap; jx %= wrap; jy %= wrap; }
+            const a = hash(ix, iy, s), b = hash(ix, jy, s), c = a + (hash(jx, iy, s) - a) * u, d = b + (hash(jx, jy, s) - b) * u;
+            return c + (d - c) * v;
+        };
+        const noise3 = (p, f, s) => (noise(p[0] * f, p[1] * f + p[2] * f * 0.37, s) + noise(p[1] * f, p[2] * f - p[0] * f * 0.41, s + 7) + noise(p[2] * f, p[0] * f + p[1] * f * 0.29, s + 13)) / 3;
+
+        // ---------------------------------------------------------------- painted skins: 4 x 4 tiles
+        const TILE = 128, SKIN = TILE * 4;
+        const T = { fur: 0, long: 1, wool: 2, down: 3, wing: 4, barred: 5, hide: 6, patch: 7, dapple: 8, horn: 9, nose: 10, scale: 11, comb: 12, eyes: 13, eyes2: 14, cloth: 15 };
+        // Quarter tiles (eyes, saddle cloth): tile * 4 + corner
+        const EYE = { dark: 52, pig: 53, wolf: 54, sheep: 55, bird: 56, horror: 57 }, MAT = { plain: 58, leather: 60, blanket: 61, metal: 62 };
+        function paintSkins() {
+            const img = new Float32Array(SKIN * SKIN * 3);
+            const at = (tile, x, y) => ((Math.floor(tile / 4) * TILE + (y & 127)) * SKIN + (tile % 4) * TILE + (x & 127)) * 3;
+            const fill = (tile, fn) => { for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) { const c = fn(x, y), o = at(tile, x, y), g = typeof c === 'number'; img[o] = g ? c : c[0]; img[o + 1] = g ? c : c[1]; img[o + 2] = g ? c : c[2]; } };
+            // Hair: many short strokes that run along the body, each a little lighter or darker than its neighbours
+            const comb = (tile, count, len, strength, wander, seed) => {
+                for (let i = 0; i < count; i++) {
+                    const x0 = hash(i, 1, seed) * TILE, y0 = hash(i, 2, seed) * TILE, l = len * (0.6 + 0.8 * hash(i, 3, seed));
+                    const tone = (hash(i, 4, seed) - 0.52) * strength, slope = (hash(i, 5, seed) - 0.5) * wander + (noise(x0 / 32, y0 / 32, seed + 3, 4) - 0.5) * wander * 1.6;
+                    for (let k = 0; k < l; k++) {
+                        const o = at(tile, Math.floor(x0 + slope * k), Math.floor(y0 + k)), q = (k + 0.5) / l, t = 1 + tone * 4 * q * (1 - q);
+                        img[o] *= t; img[o + 1] *= t; img[o + 2] *= t;
+                    }
+                }
+            };
+            const soft = (x, y, f, s) => noise(x / TILE * f, y / TILE * f, s, f);
+            fill(T.fur, (x, y) => 0.86 + 0.10 * soft(x, y, 6, 11)); comb(T.fur, 2600, 13, 0.34, 0.5, 21);
+            fill(T.long, (x, y) => 0.76 + 0.22 * soft(x, y, 10, 12)); comb(T.long, 1500, 34, 0.62, 0.7, 22);
+            fill(T.hide, (x, y) => 0.92 + 0.06 * soft(x, y, 7, 13) + 0.04 * soft(x, y, 26, 14)); comb(T.hide, 420, 11, 0.24, 0.9, 23);
+            // Wool: little curls, each a bright ring around a dark middle (8 stamps, pressed on 640 times)
+            fill(T.wool, (x, y) => 0.78 + 0.10 * soft(x, y, 8, 15));
+            for (let kind = 0; kind < 8; kind++) {
+                const r = 4 + kind * 0.6, w = Math.ceil(r), stamp = [];
+                for (let y = -w; y <= w; y++) for (let x = -w; x <= w; x++) { const d = len2(x, y) / r; if (d <= 1) stamp.push(x, y, 0.84 + 0.17 * Math.sin(d * 7.5 + Math.atan2(y, x) + kind * 2.4) * (1 - d * 0.35) - 0.10 * Math.max(0, y / r), 0.75 * (1 - d * d * d)); }
+                for (let i = 0; i < 80; i++) {
+                    const cx = Math.floor(hash(i, kind, 31) * TILE), cy = Math.floor(hash(i, kind, 32) * TILE);
+                    for (let q = 0; q < stamp.length; q += 4) { const o = at(T.wool, cx + stamp[q], cy + stamp[q + 1]); img[o] = img[o + 1] = img[o + 2] = img[o] + (stamp[q + 2] - img[o]) * stamp[q + 3]; }
+                }
+            }
+            // Feathers: rows of rounded tips, each with a fine shaft and a shadow under the next one
+            const feather = (x, y) => {
+                const u = ((x + (y & 16) / 2) % 16 / 16 - 0.5) * 2, v = (y & 15) / 16;
+                const tip = 1 - 0.55 * u * u, edge = ramp(0.0, 0.16, tip - v);
+                return (edge > 0.01 ? 0.84 + 0.14 * v : 0.66 + 0.10 * v) + (Math.abs(u) < 0.09 && v < tip ? 0.07 : 0) + 0.035 * Math.sin((v * 5 + Math.abs(u) * 2.4) * TAU) - 0.10 * (edge > 0.01 && edge < 0.9 ? 1 : 0);
+            };
+            const plume = Array.from({ length: 512 }, (_, i) => feather(i & 15, i >> 4)); // the pattern repeats every 16 x 32 dots
+            fill(T.down, (x, y) => plume[(y & 31) * 16 + (x & 15)] + 0.05 * (soft(x, y, 7, 16) - 0.5));
+            fill(T.barred, (x, y) => { const bar = Math.sin(y / 16 * TAU + Math.sin(x / 16 * TAU) * 0.45 + 1.6 * soft(x, y, 5, 17)); return plume[(y & 31) * 16 + (x & 15)] * lerp(0.44, 1.05, ramp(-0.45, 0.45, bar)); });
+            fill(T.wing, (x, y) => { const u = (x % 16) / 16, side = Math.abs(u - 0.42); return 0.93 - 0.30 * ramp(0.42, 0.58, side) - 0.22 * ramp(0.10, 0.0, u) + (side < 0.045 ? 0.08 : 0) + 0.05 * Math.sin((y / 8 + side * 5) * TAU); });
+            // Cow patches and horse dapples
+            const blot = (x, y) => 0.62 * soft(x, y, 3, 41) + 0.28 * soft(x, y, 7, 42) + 0.10 * soft(x, y, 22, 43);
+            fill(T.patch, (x, y) => (0.90 + 0.08 * soft(x, y, 6, 44)) * lerp(1, 0.13, ramp(0.485, 0.515, blot(x, y)))); comb(T.patch, 2600, 12, 0.30, 0.5, 24);
+            fill(T.dapple, (x, y) => 0.70 + 0.10 * soft(x, y, 6, 45));
+            for (let i = 0; i < 150; i++) {
+                const cx = hash(i, 1, 51) * TILE, cy = hash(i, 2, 51) * TILE, r = 4.5 + hash(i, 3, 51) * 4;
+                for (let y = -10; y <= 10; y++) for (let x = -10; x <= 10; x++) { const k = 0.8 * (1 - ramp(0.45, 1, len2(x, y) / r)); if (k > 0) { const o = at(T.dapple, Math.floor(cx + x), Math.floor(cy + y)); for (let c = 0; c < 3; c++) img[o + c] = lerp(img[o + c], 1.0, k); } }
+            }
+            comb(T.dapple, 2200, 12, 0.24, 0.5, 25);
+            fill(T.horn, (x, y) => 0.80 + 0.13 * Math.sin(y / 9 * TAU / 2 + soft(x, y, 4, 46) * 3) + 0.10 * (soft(x, 0, 40, 47) - 0.5));
+            const pores = (x, y) => { let a = 9, b = 9; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const gx = Math.floor(x / 8) + i, gy = Math.floor(y / 8) + j, d = len2(gx + hash(gx & 7, gy & 7, 48) - x / 8, gy + hash(gx & 7, gy & 7, 49) - y / 8); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return 0.80 + 0.18 * ramp(0.03, 0.30, b - a); };
+            const skinDots = Array.from({ length: 4096 }, (_, i) => pores(i & 63, i >> 6)); fill(T.nose, (x, y) => skinDots[(y & 63) * 64 + (x & 63)]);
+            fill(T.scale, (x, y) => { const v = (y % 12) / 12, u = Math.abs(((x / 32) % 1) - 0.5) * 2; return 0.98 - 0.30 * ramp(0.75, 1, v) - 0.10 * ramp(0.82, 1, u) + 0.06 * (v < 0.25 ? 1 : 0); });
+            fill(T.comb, (x, y) => 0.76 + 0.26 * soft(x, y, 26, 50) + 0.05 * soft(x, y, 7, 52));
+            // Eyes: iris with fine rays, pupil, dark rim and a bright reflection of the sky
+            const paintEye = (id, iris, inner, pupil, white) => {
+                const x0 = (Math.floor(id / 4) % 4) * TILE + (id % 2) * 64, y0 = Math.floor(id / 16) * TILE + (Math.floor(id / 2) % 2) * 64;
+                for (let y = 0; y < 64; y += 2) for (let x = 0; x < 64; x += 2) {
+                    const u = (x - 31) / 32, v = (y - 31) / 32, d = len2(u, v), a = Math.atan2(v, u);
+                    let c = mix3(inner, iris, ramp(0.25, 0.62, d + 0.10 * hash(Math.floor(a * 22), 3, id)));
+                    c = mix3(c, white, ramp(0.72, 0.78, d));
+                    c = mix3(c, [0.03, 0.02, 0.02], Math.max(1 - ramp(0.92, 1.08, pupil(u, v)), ramp(0.62, 0.70, d) * (1 - ramp(0.70, 0.78, d)) * 0.85, ramp(0.84, 0.94, d)));
+                    c = mix3(c, [1, 1, 1], 0.95 * (1 - ramp(0.10, 0.17, len2(u + 0.24, v - 0.30))) + 0.45 * (1 - ramp(0.05, 0.10, len2(u - 0.26, v + 0.22))));
+                    for (let q = 0; q < 4; q++) { const o = ((y0 + y + (q >> 1)) * SKIN + x0 + x + (q & 1)) * 3; img[o] = c[0]; img[o + 1] = c[1]; img[o + 2] = c[2]; }
+                }
+            };
+            const round = (r) => (u, v) => len2(u, v) / r, bar = (w, h) => (u, v) => Math.pow(Math.pow(Math.abs(u) / w, 4) + Math.pow(Math.abs(v) / h, 4), 0.25);
+            paintEye(EYE.dark, [0.20, 0.11, 0.06], [0.34, 0.20, 0.11], bar(0.42, 0.24), [0.16, 0.10, 0.08]);
+            paintEye(EYE.pig, [0.36, 0.23, 0.13], [0.52, 0.36, 0.22], round(0.30), [0.80, 0.70, 0.66]);
+            paintEye(EYE.wolf, [0.80, 0.52, 0.12], [1.0, 0.80, 0.30], round(0.27), [0.10, 0.08, 0.07]);
+            paintEye(EYE.sheep, [0.66, 0.48, 0.18], [0.86, 0.70, 0.34], bar(0.42, 0.16), [0.24, 0.18, 0.14]);
+            paintEye(EYE.bird, [0.86, 0.42, 0.08], [1.0, 0.66, 0.16], round(0.34), [0.30, 0.10, 0.06]);
+            paintEye(EYE.horror, [0.95, 0.06, 0.05], [1.0, 0.42, 0.10], bar(0.10, 0.44), [0.30, 0.0, 0.02]);
+            const quarter = (id, fn) => { const x0 = (Math.floor(id / 4) % 4) * TILE + (id % 2) * 64, y0 = Math.floor(id / 16) * TILE + (Math.floor(id / 2) % 2) * 64; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const v = fn(x, y), o = ((y0 + y) * SKIN + x0 + x) * 3; img[o] = img[o + 1] = img[o + 2] = v; } };
+            for (const id of [MAT.plain, 59, 63]) quarter(id, () => 1);
+            quarter(MAT.leather, (x, y) => 0.82 + 0.16 * noise(x / 3, y / 3, 61) + ((x === 5 || x === 58) && y % 6 < 3 ? 0.35 : 0));
+            quarter(MAT.blanket, (x, y) => (y % 21 < 5 ? 1.0 : 0.74) + ((x >> 1) + (y >> 1)) % 2 * 0.10);
+            quarter(MAT.metal, (x, y) => 0.80 + 0.20 * Math.sin((x + y) / 64 * TAU));
+            // 8-bit picture plus smaller copies for far away; every copy is averaged inside its own tile, so skins never mix
+            const levels = [new Uint8Array(SKIN * SKIN * 4)];
+            for (let i = 0; i < SKIN * SKIN; i++) { for (let c = 0; c < 3; c++) levels[0][i * 4 + c] = Math.round(clamp01(img[i * 3 + c]) * 255); levels[0][i * 4 + 3] = 255; }
+            for (let s = SKIN / 2; s >= 1; s /= 2) {
+                const big = levels[levels.length - 1], small = new Uint8Array(s * s * 4);
+                for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) for (let c = 0; c < 4; c++) small[(y * s + x) * 4 + c] = (big[(y * 4 * s + x * 2) * 4 + c] + big[(y * 4 * s + x * 2 + 1) * 4 + c] + big[((y * 4 + 2) * s + x * 2) * 4 + c] + big[((y * 4 + 2) * s + x * 2 + 1) * 4 + c] + 2) >> 2;
+                levels.push(small);
+            }
+            return { size: SKIN, levels };
+        }
+        const tileBox = (id) => id >= 52 // quarter tile or whole tile, with a small margin against bleeding
+            ? [(Math.floor(id / 4) % 4) * TILE + (id % 2) * 64 + 1, Math.floor(id / 16) * TILE + (Math.floor(id / 2) % 2) * 64 + 1, 62]
+            : [(id % 4) * TILE + 1, Math.floor(id / 4) * TILE + 1, TILE - 2];
+
+        // ---------------------------------------------------------------- tubes
+        const spline = (a, b, c, d, t) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+        // Runs back and forth over the tile (0..1..0), turning exactly on a ring so the picture never smears
+        const fold = (list) => list.map((v, i) => {
+            const near = Math.round(v), before = i ? list[i - 1] : v, after = i < list.length - 1 ? list[i + 1] : v;
+            const s = (near !== 0 && Math.abs(v - near) <= Math.min(Math.abs(before - near), Math.abs(after - near))) ? near : v;
+            return Math.abs(s - 2 * Math.round(s / 2));
+        });
+        // Packed corners, 32 bytes each: place 12, skin 8, normal 4, colour and glow 4, bones 4
+        const STRIDE = 32, ROOM = 7000, pack = new ArrayBuffer(ROOM * STRIDE), packF = new Float32Array(pack), packB = new Int8Array(pack), packU = new Uint8Array(pack), packI = new Uint16Array(ROOM * 7);
+        let corners = 0, indices = 0;
+        function corner(p, n, u, v, col, glow, boneA, boneB, blend) {
+            const f = corners * 8, o = corners * STRIDE;
+            packF[f] = p[0]; packF[f + 1] = p[1]; packF[f + 2] = p[2]; packF[f + 3] = u / SKIN; packF[f + 4] = v / SKIN;
+            for (let k = 0; k < 3; k++) { packB[o + 20 + k] = n[k] * 127; packU[o + 24 + k] = clamp01(col[k]) * 255; }
+            packU[o + 27] = glow * 255; packU[o + 28] = boneA; packU[o + 29] = boneB; packU[o + 30] = blend * 255; packU[o + 31] = 0;
+            corners++;
+        }
+        function square(a, b, c, d) { packI[indices++] = a; packI[indices++] = b; packI[indices++] = c; packI[indices++] = b; packI[indices++] = d; packI[indices++] = c; }
+        // rings: [x, y, z, half width, half height, joint]. joint 1.4 = mostly chain[1], a bit chain[2].
+        // options: seg (corners per ring), per (spline steps), skin, size (metres per tile), side, col (colour or function), bump, round (corner shape), glow
+        const ring = new Float64Array(80 * 6), axis = new Float64Array(80 * 3), grid = new Float64Array(80 * 40 * 3), norm = new Float64Array(80 * 40 * 3);
+        function tube(o) {
+            const keys = o.rings, seg = o.seg || 12, per = o.per || 3, chain = o.chain, last = keys.length - 1, n = last * per + 1, W = seg + 1, pow = 2 / (o.round || 2), want = o.side || [1, 0, 0], along = [0];
+            let girth = 0;
+            for (let i = 0; i < n; i++) {
+                const q = Math.min(last - 1, Math.floor(i / per)), t = i / per - q, a = keys[Math.max(0, q - 1)], b = keys[q], c = keys[q + 1], d = keys[Math.min(last, q + 2)];
+                for (let k = 0; k < 5; k++) ring[i * 6 + k] = spline(a[k], b[k], c[k], d[k], t);
+                ring[i * 6 + 5] = lerp(b[5] || 0, c[5] || 0, t); girth = Math.max(girth, ring[i * 6 + 3] + ring[i * 6 + 4]);
+                if (i) { const e = i * 6; along.push(along[i - 1] + Math.sqrt((ring[e] - ring[e - 6]) ** 2 + (ring[e + 1] - ring[e - 5]) ** 2 + (ring[e + 2] - ring[e - 4]) ** 2)); }
+            }
+            for (let i = 0; i < n; i++) { // a ring of corners across the line; "up" is at right angles to the line and to `side`
+                const e = i * 6, f = Math.min(n - 1, i + 1) * 6, g = Math.max(0, i - 1) * 6, tan = unit3([ring[f] - ring[g], ring[f + 1] - ring[g + 1], ring[f + 2] - ring[g + 2]]), dot = want[0] * tan[0] + want[1] * tan[1] + want[2] * tan[2];
+                const sd = unit3([want[0] - tan[0] * dot, want[1] - tan[1] * dot, want[2] - tan[2] * dot]), up = cross3(tan, sd), rw = Math.max(0.0004, ring[e + 3]), rh = Math.max(0.0004, ring[e + 4]);
+                axis.set(tan, i * 3);
+                for (let k = 0; k <= seg; k++) {
+                    const a = (k % seg) / seg * TAU - Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a), w = rw * (pow === 1 ? ca : Math.sign(ca) * Math.pow(Math.abs(ca), pow)), h = rh * (pow === 1 ? sa : Math.sign(sa) * Math.pow(Math.abs(sa), pow)), q = (i * W + k) * 3;
+                    grid[q] = ring[e] + sd[0] * w + up[0] * h; grid[q + 1] = ring[e + 1] + sd[1] * w + up[1] * h; grid[q + 2] = ring[e + 2] + sd[2] * w + up[2] * h;
+                }
+            }
+            const normals = () => {
+                for (let i = 0; i < n; i++) for (let k = 0; k <= seg; k++) {
+                    const row = i * W, a = (row + (k + 1 > seg ? 1 : k + 1)) * 3, b = (row + (k < 1 ? seg - 1 : k - 1)) * 3, c = (Math.min(n - 1, i + 1) * W + k) * 3, d = (Math.max(0, i - 1) * W + k) * 3, q = (row + k) * 3;
+                    const x1 = grid[a] - grid[b], y1 = grid[a + 1] - grid[b + 1], z1 = grid[a + 2] - grid[b + 2], x2 = grid[c] - grid[d], y2 = grid[c + 1] - grid[d + 1], z2 = grid[c + 2] - grid[d + 2];
+                    let nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2, l = Math.sqrt(nx * nx + ny * ny + nz * nz);
+                    if (l < 1e-9) { l = i < n / 2 ? -1 : 1; nx = axis[i * 3]; ny = axis[i * 3 + 1]; nz = axis[i * 3 + 2]; } // the closed tip looks along the line
+                    norm[q] = nx / l; norm[q + 1] = ny / l; norm[q + 2] = nz / l;
+                }
+            };
+            normals();
+            const p = [0, 0, 0], m = [0, 0, 0], load = (q) => { for (let k = 0; k < 3; k++) { p[k] = grid[q + k]; m[k] = norm[q + k]; } };
+            if (o.bump) {
+                for (let i = 0; i < n; i++) for (let k = 0; k <= seg; k++) {
+                    const q = (i * W + k) * 3;
+                    if (k === seg) { for (let c = 0; c < 3; c++) grid[q + c] = grid[q - seg * 3 + c]; continue; }
+                    load(q); const b = o.bump(p, m, i / (n - 1)); for (let c = 0; c < 3; c++) grid[q + c] += m[c] * b;
+                }
+                normals();
+            }
+            const size = o.size || 0.5, box = tileBox(o.skin), jog = box[2] < 100 ? 0 : hash(corners, 5, 3), base = corners;
+            const vs = o.whole ? along.map((l) => l / along[n - 1]) : fold(along.map((l) => l / size + jog)), us = o.whole ? null : fold(Array.from({ length: seg / 2 + 1 }, (_, k) => k / (seg / 2) * Math.max(0.12, girth * Math.PI / 2 / size)));
+            for (let i = 0; i < n; i++) {
+                const j = Math.max(0, Math.min(chain.length - 1, ring[i * 6 + 5])), ja = Math.min(chain.length - 1, Math.floor(j)), jb = Math.min(chain.length - 1, ja + 1);
+                for (let k = 0; k <= seg; k++) {
+                    const q = i * W + k; load(q * 3);
+                    corner(p, m, box[0] + (o.whole ? k / seg : us[k <= seg / 2 ? k : seg - k]) * box[2], box[1] + vs[i] * box[2], typeof o.col === 'function' ? o.col(p, m, i / (n - 1)) : o.col, o.glow || 0, chain[ja], chain[jb], j - ja);
+                    if (i < n - 1 && k < seg) square(base + q, base + q + 1, base + q + W, base + q + W + 1);
+                }
+            }
+        }
+        // Soft swellings (muscles, hip bones) on a body: [x, y, z, reach, height], the same on both sides
+        const muscles = (list, extra) => (p, n, t) => { let b = extra ? extra(p, n, t) : 0; for (const m of list) { const dx = Math.abs(p[0]) - m[0], dy = p[1] - m[1], dz = p[2] - m[2]; b += m[4] * Math.exp(-(dx * dx + dy * dy + dz * dz) / (m[3] * m[3])); } return b; };
+        // A rounded lump: centre, half sizes; `dir` = the way it points (length axis)
+        function lump(bone, c, size, o) {
+            const dir = unit3(o.dir || [0, 0, 1]), rings = [], steps = o.steps || 6;
+            for (let i = 0; i <= steps; i++) { const a = i / steps * Math.PI, l = -Math.cos(a) * size[2], r = Math.max(0.02, Math.sin(a)); rings.push([c[0] + dir[0] * l, c[1] + dir[1] * l, c[2] + dir[2] * l, size[0] * r, size[1] * r, 0]); }
+            tube(Object.assign({ seg: 8, per: 1 }, o, { rings, chain: [bone] }));
+        }
+        // An eyeball: a dome that looks along `dir`, with the painted eye flat on it
+        function eyeball(bone, c, r, dir, picture, glow) {
+            const d = unit3(dir), right = unit3(cross3([0, 1, 0], d)), up = cross3(d, right), box = tileBox(picture), base = corners, steps = 5, seg = 12, white = [1, 1, 1];
+            for (let i = 0; i <= steps; i++) for (let k = 0; k <= seg; k++) {
+                const a = i / steps * 1.45, b = k / seg * TAU, x = Math.sin(a) * Math.cos(b), y = Math.sin(a) * Math.sin(b), z = Math.cos(a), nn = [0, 1, 2].map((q) => right[q] * x + up[q] * y + d[q] * z), q = base + i * (seg + 1) + k;
+                corner([c[0] + nn[0] * r, c[1] + nn[1] * r, c[2] + nn[2] * r], nn, box[0] + (0.5 + 0.5 * x) * box[2], box[1] + (0.5 + 0.5 * y) * box[2], white, glow || 0.25, bone, bone, 0);
+                if (i < steps && k < seg) square(q, q + seg + 1, q + 1, q + seg + 2);
+            }
+        }
+        // ---------------------------------------------------------------- the bones
+        // body 0, neck 1, head 2, jaw 3, ears 4 5, eyes 6, tail 7 8 9, then per leg upper, lower, foot (front left, front right, back left, back right)
+        const NECK = 1, HEAD = 2, JAW = 3, EAR = 4, EYES = 6, TAIL = 7, LEG = 10;
+        const parentOf = [-1, 0, 1, 2, 2, 2, 2, 0, 7, 8, 0, 10, 11, 0, 13, 14, 0, 16, 17, 0, 19, 20];
+        const NECKS = [0, NECK, HEAD], TAILS = [0, 7, 8, 9], legChain = (i) => [0, LEG + i * 3, LEG + i * 3 + 1, LEG + i * 3 + 2];
+        const both = (fn) => { fn(-1, 0); fn(1, 1); };                    // left and right
+        const fourLegs = (fn) => { for (let i = 0; i < 4; i++) fn(i % 2 ? 1 : -1, i, i > 1); }; // side, number, is it a back leg?
+        // Two half hooves (pig, sheep, cow)
+        const cloven = (i, x, z, w, h, col) => { for (const s of [-1, 1]) tube({ chain: [legChain(i)[3]], seg: 8, per: 1, round: 2.6, skin: T.horn, size: 0.12, col, rings: [[x + s * w * 0.95, h * 1.06, z, w * 0.6, w * 1.2], [x + s * w * 0.98, h * 0.6, z + w * 0.3, w * 0.92, w * 1.65], [x + s * w, 0.002, z + w * 0.62, w * 0.98, w * 2.0], [x + s * w, 0, z + w * 0.6, 0.001, 0.001]] }); };
+        const nostril = (c, size, dir, col) => lump(HEAD, c, size, { dir, skin: MAT.plain, col: col || [0.10, 0.05, 0.05], steps: 3, seg: 6 });
+        const DARK = [0.10, 0.06, 0.06];
+        // Fangs for infected animals
+        const fangs = (list) => { for (const [x, y, z, l] of list) tube({ chain: [HEAD], seg: 6, per: 1, skin: MAT.plain, col: [0.96, 0.94, 0.86], glow: 0.35, rings: [[x, y, z, l * 0.24, l * 0.24], [x, y - l * 0.5, z + l * 0.05, l * 0.17, l * 0.17], [x, y - l, z, 0.001, 0.001]] }); };
+
+        // A strap that runs all the way round: centre, the way it faces, half width and half height of the loop, strap width and thickness
+        const strap = (chain, joint, c, facing, rx, ry, wide, thick, o) => {
+            const d = unit3(facing), rings = [];
+            for (let k = 0; k <= 16; k++) { const a = k / 16 * TAU; rings.push([c[0] + Math.cos(a) * rx, c[1] + d[2] * Math.sin(a) * ry, c[2] - d[1] * Math.sin(a) * ry, wide, thick, joint]); }
+            tube({ skin: MAT.leather, size: 0.3, col: BROWN, ...o, chain, seg: 6, per: 1, side: d, round: 3, rings });
+        };
+        const BROWN = [0.34, 0.17, 0.08], BRASS = { skin: MAT.metal, size: 0.3, col: [0.95, 0.74, 0.24] };
+
+        const SPECIES = {
+            pig: {
+                // 0 pink Landrace, 1 rosy Large White, 2 Saddleback (dark with a pale band over the shoulders)
+                breeds: 3, scale: 1.02,
+                pivots: [[0, 0.5, 0], [0, 0.62, 0.36], [0, 0.66, 0.50], [0, 0.56, 0.62], [-0.09, 0.79, 0.55], [0.09, 0.79, 0.55], [0, 0.705, 0.635], [0, 0.72, -0.54], [0, 0.74, -0.60], [0, 0.74, -0.62],
+                    [-0.135, 0.50, 0.25], [-0.135, 0.22, 0.255], [-0.135, 0.075, 0.255], [0.135, 0.50, 0.25], [0.135, 0.22, 0.255], [0.135, 0.075, 0.255], [-0.13, 0.55, -0.34], [-0.13, 0.235, -0.40], [-0.13, 0.075, -0.385], [0.13, 0.55, -0.34], [0.13, 0.235, -0.40], [0.13, 0.075, -0.385]],
+                gait: { swing: 0.42, lift: 0.9, stride: 0.72, bob: 0.012 }, graze: { neck: 0.86, head: 0.20, reach: 0.25 },
+                build(breed, horror) {
+                    const base = horror ? [0.42, 0.27, 0.28] : [[0.96, 0.74, 0.70], [0.98, 0.81, 0.77], [0.94, 0.74, 0.70]][breed], pink = horror ? [0.36, 0.14, 0.14] : mix3(base, [0.95, 0.52, 0.52], 0.45), dark = horror ? [0.13, 0.09, 0.10] : [0.17, 0.14, 0.15];
+                    const saddle = !horror && breed === 2;
+                    const coat = (p) => {
+                        let c = mix3(base, mix3(base, [1, 0.93, 0.88], 0.5), ramp(0.55, 0.32, p[1]));
+                        if (saddle) c = mix3(dark, c, ramp(-0.05, 0.02, p[2] + 0.04 * Math.sin(p[1] * 17)) * ramp(0.33, 0.27, p[2] + 0.03 * Math.sin(p[1] * 13)));
+                        if (horror) c = mix3(c, dark, ramp(0.45, 0.62, noise3(p, 7, 5)));
+                        return mix3(c, [0.45, 0.33, 0.25], horror ? 0 : 0.34 * ramp(0.24, 0.06, p[1]) + 0.14 * ramp(0.5, 0.75, noise3(p, 9, 3)) * ramp(0.6, 0.35, p[1])); // a little mud
+                    };
+                    const o = { skin: T.hide, size: 0.42, col: coat };
+                    tube({ ...o, chain: [0], seg: 18, per: 2, round: 2.15, bump: muscles([[0.20, 0.60, 0.24, 0.17, 0.018], [0.21, 0.60, -0.38, 0.18, 0.022], [0.0, 0.84, 0.22, 0.12, 0.012]]), rings: [[0, 0.61, -0.555, 0.02, 0.02], [0, 0.61, -0.53, 0.14, 0.15], [0, 0.59, -0.43, 0.232, 0.238], [0, 0.575, -0.25, 0.258, 0.262], [0, 0.548, -0.03, 0.262, 0.276], [0, 0.558, 0.17, 0.250, 0.262], [0, 0.585, 0.33, 0.215, 0.232], [0, 0.61, 0.45, 0.14, 0.16], [0, 0.62, 0.50, 0.02, 0.02]] });
+                    tube({ ...o, chain: NECKS, seg: 16, per: 2, rings: [[0, 0.60, 0.26, 0.205, 0.225, 0], [0, 0.612, 0.38, 0.196, 0.208, 0.5], [0, 0.63, 0.48, 0.178, 0.186, 1.3], [0, 0.645, 0.56, 0.15, 0.155, 2]] });
+                    const face = (p) => mix3(coat([p[0], 0.6, saddle ? 0.6 : 0.1]), pink, 0.55 * ramp(0.74, 0.90, p[2]) * (saddle ? 0.4 : 1));
+                    tube({ ...o, chain: [HEAD], col: face, seg: 16, per: 2, rings: [[0, 0.672, 0.43, 0.03, 0.03], [0, 0.672, 0.455, 0.135, 0.125], [0, 0.668, 0.54, 0.164, 0.155], [0, 0.645, 0.64, 0.140, 0.136], [0, 0.605, 0.735, 0.098, 0.102], [0, 0.585, 0.81, 0.077, 0.080], [0, 0.58, 0.875, 0.072, 0.068], [0, 0.58, 0.90, 0.02, 0.02]] });
+                    both((s) => lump(HEAD, [s * 0.084, 0.602, 0.550], [0.070, 0.082, 0.120], { ...o, col: face, dir: [0, -0.25, 1] }));
+                    tube({ ...o, chain: [JAW], col: face, seg: 10, per: 2, rings: [[0, 0.555, 0.58, 0.04, 0.03], [0, 0.535, 0.65, 0.082, 0.05], [0, 0.528, 0.75, 0.062, 0.040], [0, 0.527, 0.83, 0.044, 0.026], [0, 0.53, 0.86, 0.01, 0.01]] });
+                    // snout: a flat wet disc with two round nostrils
+                    tube({ chain: [HEAD], skin: T.nose, size: 0.2, col: horror ? [0.30, 0.12, 0.12] : pink, seg: 16, per: 2, rings: [[0, 0.584, 0.862, 0.064, 0.058], [0, 0.586, 0.888, 0.082, 0.070], [0, 0.588, 0.912, 0.085, 0.073], [0, 0.588, 0.926, 0.072, 0.061], [0, 0.588, 0.929, 0.004, 0.004]] });
+                    both((s) => { nostril([s * 0.031, 0.592, 0.926], [0.014, 0.019, 0.008], [0, 0, 1], horror ? DARK : [0.42, 0.18, 0.18]); });
+                    both((s) => tube({ chain: [HEAD], skin: MAT.plain, col: horror ? DARK : mix3(pink, DARK, 0.55), seg: 6, per: 2, rings: [[s * 0.098, 0.572, 0.66, 0.003, 0.003], [s * 0.081, 0.553, 0.74, 0.006, 0.006], [s * 0.066, 0.548, 0.82, 0.006, 0.006], [s * 0.030, 0.545, 0.872, 0.004, 0.004]] })); // mouth
+                    // big soft ears: broad leaves that stand up and fold forward over the eyes
+                    both((s, i) => tube({ chain: [EAR + i], skin: T.hide, size: 0.3, seg: 10, per: 3, side: [s * 0.90, -0.12, 0.30], col: (p, n) => saddle ? mix3(dark, [0.34, 0.25, 0.25], ramp(-0.1, 0.6, n[2])) : mix3(base, pink, 0.30 + 0.65 * ramp(-0.1, 0.7, n[2] - n[1] * 0.3)), rings: [[s * 0.092, 0.765, 0.530, 0.052, 0.024], [s * 0.128, 0.835, 0.525, 0.082, 0.018], [s * 0.158, 0.888, 0.560, 0.072, 0.013], [s * 0.176, 0.890, 0.615, 0.042, 0.010], [s * 0.184, 0.868, 0.652, 0.004, 0.004]] }));
+                    both((s) => { eyeball(EYES, [s * 0.126, 0.705, 0.628], 0.025, [s * 0.86, 0.10, 0.50], horror ? EYE.horror : EYE.pig, horror ? 1 : 0); lump(HEAD, [s * 0.119, 0.722, 0.622], [0.026, 0.017, 0.034], { ...o, col: mix3(face([0, 0.7, 0.6]), DARK, horror ? 0.6 : 0.10), dir: [s * 0.4, -0.05, 1], steps: 4 }); });
+                    fourLegs((s, i, back) => {
+                        const x = s * (back ? 0.13 : 0.135);
+                        tube({ ...o, chain: legChain(i), seg: 12, per: 2, rings: back
+                            ? [[x * 0.95, 0.60, -0.33, 0.09, 0.13, 0.1], [x, 0.46, -0.325, 0.088, 0.122, 0.8], [x, 0.33, -0.355, 0.058, 0.076, 1.2], [x, 0.235, -0.402, 0.040, 0.049, 1.6], [x, 0.15, -0.392, 0.034, 0.039, 2], [x, 0.085, -0.384, 0.038, 0.042, 2.6], [x, 0.050, -0.378, 0.032, 0.038, 3]]
+                            : [[x * 0.95, 0.56, 0.24, 0.08, 0.10, 0.1], [x, 0.42, 0.25, 0.076, 0.088, 0.8], [x, 0.30, 0.255, 0.052, 0.060, 1.2], [x, 0.22, 0.256, 0.043, 0.047, 1.6], [x, 0.145, 0.255, 0.034, 0.037, 2], [x, 0.085, 0.256, 0.038, 0.041, 2.6], [x, 0.050, 0.260, 0.032, 0.037, 3]] });
+                        cloven(i, x, back ? -0.374 : 0.264, 0.019, 0.066, horror || saddle ? [0.16, 0.12, 0.11] : [0.46, 0.33, 0.27]);
+                        for (const d of [-1, 1]) lump(legChain(i)[3], [x + d * 0.018, 0.090, (back ? -0.42 : 0.220)], [0.009, 0.014, 0.010], { skin: T.horn, col: [0.40, 0.28, 0.24], steps: 3, seg: 6 }); // dew claws
+                    });
+                    const curl = []; for (let k = 0; k <= 12; k++) { const a = k / 12 * TAU * 1.35; curl.push([Math.sin(a) * 0.034 * Math.min(1, k / 3), 0.715 + 0.020 * k / 12 + 0.030 - Math.cos(a) * 0.030, -0.545 - k * 0.0082, 0.013 - k * 0.0007, 0.013 - k * 0.0007, Math.min(2, 0.4 + k / 5)]); }
+                    tube({ ...o, chain: TAILS, col: horror ? dark : saddle ? dark : pink, seg: 7, per: 1, rings: curl });
+                    if (horror) fangs([[-0.048, 0.560, 0.845, 0.055], [0.048, 0.560, 0.845, 0.055], [-0.020, 0.553, 0.875, 0.035], [0.020, 0.553, 0.875, 0.035]]);
+                }
+            },
+            sheep: {
+                // 0 cream, 1 oatmeal, 2 black-faced Suffolk, 3 silver-grey
+                breeds: 4, scale: 1.04,
+                pivots: [[0, 0.6, 0], [0, 0.72, 0.28], [0, 0.90, 0.48], [0, 0.84, 0.58], [-0.08, 0.915, 0.49], [0.08, 0.915, 0.49], [0, 0.893, 0.578], [0, 0.74, -0.46], [0, 0.70, -0.52], [0, 0.66, -0.54],
+                    [-0.13, 0.50, 0.20], [-0.13, 0.23, 0.205], [-0.13, 0.075, 0.205], [0.13, 0.50, 0.20], [0.13, 0.23, 0.205], [0.13, 0.075, 0.205], [-0.13, 0.54, -0.30], [-0.13, 0.26, -0.365], [-0.13, 0.075, -0.34], [0.13, 0.54, -0.30], [0.13, 0.26, -0.365], [0.13, 0.075, -0.34]],
+                gait: { swing: 0.42, lift: 0.9, stride: 0.74, bob: 0.014, hangs: true }, graze: { neck: 1.42, head: -0.10, reach: 0.55 },
+                build(breed, horror) {
+                    const wool = horror ? [0.33, 0.28, 0.30] : [[0.97, 0.95, 0.89], [0.93, 0.86, 0.74], [0.98, 0.97, 0.94], [0.80, 0.81, 0.84]][breed];
+                    const skin = horror ? [0.22, 0.14, 0.13] : [[0.93, 0.84, 0.74], [0.80, 0.66, 0.52], [0.15, 0.13, 0.14], [0.33, 0.31, 0.33]][breed], nose = horror ? [0.12, 0.05, 0.05] : [[0.72, 0.50, 0.46], [0.46, 0.32, 0.28], [0.10, 0.09, 0.10], [0.17, 0.16, 0.17]][breed];
+                    const clump = (p) => 1 - Math.min(1, Math.abs(noise3(p, 9.5, 71) - 0.5) * 5.5); // 1 = groove between two clumps
+                    const curls = (amount) => (p) => amount * (0.9 - 1.7 * clump(p) + (noise3(p, 4, 72) - 0.5) * 1.8);
+                    const fleece = (p, n) => mix3(wool, mix3(wool, [0.50, 0.42, 0.33], 0.55), 0.55 * ramp(0.62, 0.38, p[1]) + 0.35 * ramp(0.55, 0.72, noise3(p, 8, 73)) + 0.25 * ramp(-0.2, -0.9, n[1]) + 0.55 * ramp(0.45, 1, clump(p))); // darker in the grooves, a bit dirty below
+                    const w = { skin: T.wool, size: 0.62, col: fleece };
+                    tube({ ...w, chain: [0], seg: 28, per: 4, bump: curls(0.030), rings: [[0, 0.67, -0.525, 0.02, 0.02], [0, 0.675, -0.495, 0.16, 0.155], [0, 0.665, -0.385, 0.268, 0.258], [0, 0.648, -0.15, 0.300, 0.290], [0, 0.652, 0.10, 0.288, 0.284], [0, 0.685, 0.27, 0.230, 0.245], [0, 0.725, 0.37, 0.13, 0.15], [0, 0.735, 0.41, 0.02, 0.02]] });
+                    tube({ ...w, chain: NECKS, seg: 20, per: 4, bump: curls(0.022), rings: [[0, 0.69, 0.14, 0.12, 0.14, 0], [0, 0.74, 0.24, 0.165, 0.185, 0.1], [0, 0.80, 0.34, 0.145, 0.160, 0.6], [0, 0.858, 0.425, 0.122, 0.130, 1.3], [0, 0.905, 0.485, 0.094, 0.086, 2], [0, 0.930, 0.530, 0.03, 0.03, 2]] });
+                    const h = { skin: T.fur, size: 0.34, col: (p) => mix3(mix3(skin, nose, ramp(0.70, 0.79, p[2])), horror ? skin : mix3(skin, [1, 1, 1], breed === 2 ? 0 : 0.35), ramp(0.80, 0.74, p[1]) * 0.6) };
+                    tube({ ...h, chain: [HEAD], seg: 14, per: 2, round: 2.2, rings: [[0, 0.935, 0.445, 0.02, 0.02], [0, 0.930, 0.465, 0.078, 0.080], [0, 0.905, 0.545, 0.086, 0.098], [0, 0.862, 0.635, 0.068, 0.082], [0, 0.820, 0.715, 0.051, 0.062], [0, 0.795, 0.765, 0.047, 0.048], [0, 0.786, 0.788, 0.030, 0.028], [0, 0.784, 0.793, 0.004, 0.004]] });
+                    tube({ ...h, chain: [JAW], seg: 10, per: 2, rings: [[0, 0.845, 0.54, 0.03, 0.03], [0, 0.815, 0.60, 0.048, 0.042], [0, 0.778, 0.69, 0.036, 0.028], [0, 0.758, 0.755, 0.030, 0.019], [0, 0.758, 0.778, 0.008, 0.006]] });
+                    lump(HEAD, [0, 0.962, 0.492], [0.082, 0.046, 0.082], { ...w, seg: 14, steps: 9, bump: curls(0.016), dir: [0, -0.42, 1] }); // woolly crown
+                    both((s) => lump(HEAD, [s * 0.066, 0.905, 0.485], [0.040, 0.070, 0.055], { ...w, seg: 10, steps: 7, bump: curls(0.014) }));
+                    both((s, i) => tube({ chain: [EAR + i], skin: T.fur, size: 0.3, seg: 8, per: 3, side: [s * -0.12, 0.35, 0.93], col: (p, n) => mix3(skin, breed === 2 || horror ? [0.30, 0.24, 0.25] : [0.96, 0.70, 0.66], 0.65 * ramp(0.1, 0.7, n[2] * 0.6 - n[1] * 0.6)), rings: [[s * 0.076, 0.918, 0.495, 0.020, 0.018], [s * 0.120, 0.920, 0.490, 0.036, 0.014], [s * 0.168, 0.900, 0.490, 0.034, 0.010], [s * 0.208, 0.872, 0.496, 0.016, 0.007], [s * 0.224, 0.858, 0.500, 0.003, 0.003]] }));
+                    both((s) => { eyeball(EYES, [s * 0.074, 0.893, 0.578], 0.021, [s * 0.93, 0.06, 0.36], horror ? EYE.horror : EYE.sheep, horror ? 1 : 0); lump(HEAD, [s * 0.070, 0.909, 0.570], [0.020, 0.012, 0.030], { ...h, dir: [s * 0.2, -0.35, 1], steps: 4 }); });
+                    both((s) => nostril([s * 0.017, 0.795, 0.786], [0.011, 0.006, 0.006], [s * 0.3, 0.4, 1], mix3(nose, DARK, 0.8)));
+                    tube({ chain: [HEAD], skin: MAT.plain, col: mix3(nose, DARK, 0.7), seg: 6, per: 1, rings: [[0, 0.790, 0.792, 0.003, 0.003], [0, 0.778, 0.793, 0.003, 0.003], [0, 0.768, 0.788, 0.002, 0.002]] });
+                    both((s) => tube({ chain: [HEAD], skin: MAT.plain, col: mix3(skin, DARK, 0.75), seg: 6, per: 2, rings: [[s * 0.056, 0.810, 0.660, 0.002, 0.002], [s * 0.046, 0.785, 0.715, 0.004, 0.004], [s * 0.026, 0.768, 0.776, 0.004, 0.004]] }));
+                    fourLegs((s, i, back) => {
+                        const x = s * 0.13, shin = (p) => mix3(skin, [0.34, 0.27, 0.21], horror ? 0 : 0.35 * ramp(0.16, 0.04, p[1]));
+                        tube({ skin: T.fur, size: 0.3, col: shin, chain: legChain(i), seg: 10, per: 2, rings: back
+                            ? [[x, 0.52, -0.29, 0.07, 0.10, 0.3], [x, 0.38, -0.305, 0.052, 0.072, 0.9], [x, 0.265, -0.362, 0.030, 0.040, 1.6], [x, 0.160, -0.350, 0.022, 0.026, 2], [x, 0.085, -0.338, 0.027, 0.030, 2.6], [x, 0.045, -0.332, 0.023, 0.027, 3]]
+                            : [[x, 0.48, 0.20, 0.06, 0.07, 0.3], [x, 0.34, 0.204, 0.040, 0.046, 1], [x, 0.235, 0.206, 0.031, 0.035, 1.6], [x, 0.150, 0.204, 0.022, 0.026, 2], [x, 0.085, 0.205, 0.027, 0.030, 2.6], [x, 0.045, 0.208, 0.023, 0.027, 3]] });
+                        tube({ ...w, chain: legChain(i), seg: 12, per: 3, bump: curls(0.014), rings: back
+                            ? [[x, 0.60, -0.29, 0.10, 0.14, 0.2], [x, 0.46, -0.292, 0.086, 0.118, 0.8], [x, 0.36, -0.318, 0.060, 0.078, 1], [x, 0.315, -0.336, 0.030, 0.036, 1.1]]
+                            : [[x, 0.56, 0.19, 0.09, 0.11, 0.2], [x, 0.43, 0.198, 0.074, 0.086, 0.8], [x, 0.34, 0.202, 0.056, 0.062, 1], [x, 0.295, 0.204, 0.028, 0.032, 1.1]] });
+                        cloven(i, x, back ? -0.330 : 0.210, 0.0135, 0.056, [0.17, 0.14, 0.13]);
+                    });
+                    tube({ ...w, chain: TAILS, seg: 10, per: 2, bump: curls(0.012), rings: [[0, 0.78, -0.46, 0.05, 0.05, 0.3], [0, 0.745, -0.525, 0.060, 0.052, 1], [0, 0.665, -0.562, 0.052, 0.044, 1.6], [0, 0.585, -0.565, 0.034, 0.030, 2.4], [0, 0.55, -0.56, 0.004, 0.004, 3]] });
+                    if (horror) fangs([[-0.026, 0.772, 0.755, 0.045], [0.026, 0.772, 0.755, 0.045], [-0.010, 0.768, 0.775, 0.030], [0.010, 0.768, 0.775, 0.030]]);
+                }
+            },
+            cow: {
+                // 0 Holstein (black and white), 1 Hereford (red with a white face), 2 Jersey (golden fawn)
+                breeds: 3, scale: 0.98,
+                pivots: [[0, 0.8, 0], [0, 0.96, 0.34], [0, 1.12, 0.68], [0, 1.02, 0.80], [-0.11, 1.13, 0.72], [0.11, 1.13, 0.72], [0, 1.098, 0.825], [0, 1.09, -0.65], [0, 0.86, -0.72], [0, 0.60, -0.72],
+                    [-0.175, 0.78, 0.28], [-0.175, 0.40, 0.285], [-0.175, 0.14, 0.287], [0.175, 0.78, 0.28], [0.175, 0.40, 0.285], [0.175, 0.14, 0.287], [-0.17, 0.84, -0.38], [-0.17, 0.44, -0.485], [-0.17, 0.145, -0.455], [0.17, 0.84, -0.38], [0.17, 0.44, -0.485], [0.17, 0.145, -0.455]],
+                gait: { swing: 0.36, lift: 0.8, stride: 1.05, bob: 0.014, hangs: true }, graze: { neck: 1.36, head: -0.12, reach: 0.45 },
+                build(breed, horror) {
+                    const holstein = breed === 0 && !horror, hereford = breed === 1 && !horror;
+                    const base = horror ? [0.20, 0.13, 0.12] : [[0.98, 0.97, 0.95], [0.55, 0.25, 0.13], [0.80, 0.56, 0.32]][breed], white = [0.97, 0.95, 0.91], black = [0.13, 0.12, 0.13];
+                    const muzzle = horror ? [0.24, 0.10, 0.10] : [[0.80, 0.62, 0.62], [0.88, 0.66, 0.62], [0.20, 0.17, 0.17]][breed];
+                    const coat = (p, n) => {
+                        let c = base;
+                        if (hereford) c = mix3(base, white, Math.max(ramp(0.50, 0.44, p[1] + 0.02 * Math.sin(p[2] * 21)), ramp(0.34, 0.26, p[1])));
+                        if (breed === 2 && !horror) c = mix3(mix3(base, [0.96, 0.86, 0.70], 0.7 * ramp(0.66, 0.46, p[1])), [0.34, 0.22, 0.15], 0.75 * Math.max(ramp(0.42, 0.20, p[1]), ramp(0.45, 0.62, p[2]) * 0.35));
+                        if (horror) c = mix3(c, [0.50, 0.36, 0.33], 0.7 * ramp(0.54, 0.66, noise3(p, 5, 81)));
+                        return mix3(c, [0.36, 0.28, 0.20], horror ? 0 : 0.30 * ramp(0.20, 0.06, p[1]));
+                    };
+                    const hair = { skin: T.fur, size: 0.44, col: coat };
+                    const body = [[0, 0.90, -0.665, 0.02, 0.02], [0, 0.90, -0.645, 0.15, 0.17], [0, 0.875, -0.565, 0.255, 0.275], [0, 0.848, -0.41, 0.315, 0.325], [0, 0.800, -0.15, 0.335, 0.362], [0, 0.785, 0.10, 0.322, 0.366], [0, 0.806, 0.30, 0.285, 0.340], [0, 0.848, 0.44, 0.215, 0.272], [0, 0.885, 0.54, 0.13, 0.17], [0, 0.90, 0.58, 0.02, 0.02]];
+                    tube({ ...hair, ...(holstein ? { skin: T.patch, whole: true, col: (p) => mix3(base, black, ramp(-0.585, -0.635, p[2])) } : {}), chain: [0], seg: 22, per: 2, round: 2.35, bump: muscles([[0.20, 1.10, -0.45, 0.10, 0.034], [0.0, 1.17, 0.24, 0.17, 0.034], [0.26, 0.84, 0.29, 0.18, 0.026], [0.27, 0.88, -0.42, 0.20, 0.022], [0, 1.17, -0.62, 0.08, 0.02]]), rings: body });
+                    const neckCol = holstein ? (p) => mix3(black, base, ramp(0.42, 0.32, p[2] + 0.03 * Math.sin(p[1] * 19))) : hereford ? (p, n) => mix3(base, white, Math.max(ramp(0.3, 0.8, n[1]) * ramp(0.05, 0.02, Math.abs(p[0])), ramp(0.56, 0.68, p[2]), ramp(0.0, -0.6, n[1]) * 0.9)) : coat;
+                    tube({ ...hair, chain: NECKS, col: neckCol, seg: 16, per: 2, rings: [[0, 0.90, 0.28, 0.205, 0.275, 0], [0, 0.955, 0.43, 0.166, 0.222, 0.45], [0, 1.015, 0.56, 0.138, 0.180, 1], [0, 1.065, 0.67, 0.122, 0.152, 1.6], [0, 1.10, 0.75, 0.10, 0.12, 2]] });
+                    tube({ ...hair, chain: NECKS, col: neckCol, seg: 8, per: 3, rings: [[0, 0.955, 0.735, 0.012, 0.030, 1.5], [0, 0.835, 0.625, 0.022, 0.085, 1], [0, 0.700, 0.500, 0.026, 0.105, 0.4], [0, 0.590, 0.350, 0.022, 0.070, 0], [0, 0.545, 0.250, 0.004, 0.01, 0]] }); // dewlap
+                    const face = (p, n) => {
+                        const blaze = ramp(0.050, 0.034, Math.abs(p[0]) + 0.012 * Math.sin(p[1] * 31)) * ramp(-0.05, 0.25, n[1] + n[2] * 0.6);
+                        let c = horror ? coat(p, n) : holstein ? mix3(black, white, blaze) : hereford ? white : mix3(mix3(base, [0.36, 0.24, 0.17], 0.55), [0.95, 0.86, 0.74], ramp(1.02, 1.06, p[2]) * 0.8);
+                        return mix3(c, muzzle, ramp(1.075, 1.105, p[2]));
+                    };
+                    tube({ ...hair, chain: [HEAD], col: face, seg: 16, per: 2, round: 2.25, rings: [[0, 1.178, 0.655, 0.03, 0.03], [0, 1.166, 0.682, 0.105, 0.092], [0, 1.132, 0.765, 0.122, 0.122], [0, 1.078, 0.870, 0.100, 0.112], [0, 1.018, 0.970, 0.080, 0.092], [0, 0.972, 1.045, 0.078, 0.080], [0, 0.950, 1.090, 0.082, 0.070], [0, 0.945, 1.105, 0.03, 0.03]] });
+                    tube({ chain: [HEAD], skin: T.nose, size: 0.22, col: muzzle, seg: 14, per: 2, round: 2.3, rings: [[0, 0.963, 1.050, 0.076, 0.074], [0, 0.948, 1.092, 0.092, 0.074], [0, 0.940, 1.128, 0.088, 0.064], [0, 0.936, 1.148, 0.060, 0.044], [0, 0.935, 1.152, 0.004, 0.004]] });
+                    both((s) => nostril([s * 0.048, 0.957, 1.136], [0.019, 0.013, 0.012], [s * 0.45, 0.25, 1]));
+                    tube({ ...hair, chain: [JAW], col: (p, n) => mix3(holstein ? black : hereford ? white : face(p, [0, -1, 0]), breed === 2 || horror ? [0.80, 0.70, 0.60] : muzzle, ramp(0.98, 1.06, p[2]) * (horror ? 0.2 : 1)), seg: 10, per: 2, rings: [[0, 1.030, 0.770, 0.05, 0.05], [0, 0.985, 0.860, 0.066, 0.060], [0, 0.930, 0.960, 0.054, 0.044], [0, 0.895, 1.050, 0.056, 0.034], [0, 0.887, 1.100, 0.046, 0.024], [0, 0.888, 1.122, 0.01, 0.008]] });
+                    both((s) => tube({ chain: [HEAD], skin: MAT.plain, col: DARK, seg: 6, per: 2, rings: [[s * 0.080, 0.965, 0.945, 0.002, 0.002], [s * 0.078, 0.930, 1.030, 0.005, 0.005], [s * 0.066, 0.908, 1.105, 0.005, 0.005], [s * 0.020, 0.902, 1.140, 0.004, 0.004]] })); // mouth
+                    both((s, i) => tube({ chain: [EAR + i], skin: T.fur, size: 0.3, seg: 10, per: 3, side: [s * -0.10, 0.75, 0.65], col: (p, n) => mix3(holstein ? black : hereford ? base : mix3(base, [0.36, 0.24, 0.17], breed === 2 ? 0.45 : 0), horror ? [0.35, 0.16, 0.16] : [0.95, 0.70, 0.66], 0.75 * ramp(0.2, 0.8, n[2] * 0.75 - n[1] * 0.55)), rings: [[s * 0.108, 1.138, 0.715, 0.028, 0.024], [s * 0.165, 1.142, 0.705, 0.052, 0.020], [s * 0.235, 1.128, 0.700, 0.056, 0.014], [s * 0.300, 1.098, 0.705, 0.030, 0.009], [s * 0.332, 1.078, 0.712, 0.003, 0.003]] }));
+                    both((s) => tube({ chain: [HEAD], skin: T.horn, size: 0.16, seg: 10, per: 3, col: (p) => mix3([0.90, 0.85, 0.72], [0.22, 0.18, 0.16], ramp(1.29, 1.38, p[1])), rings: [[s * 0.062, 1.205, 0.695, 0.030, 0.030], [s * 0.112, 1.248, 0.692, 0.026, 0.026], [s * 0.150, 1.312, 0.706, 0.018, 0.018], [s * 0.146, 1.380, 0.735, 0.003, 0.003]] }));
+                    both((s) => { eyeball(EYES, [s * 0.106, 1.098, 0.828], 0.029, [s * 0.93, 0.08, 0.36], horror ? EYE.horror : EYE.dark, horror ? 1 : 0); lump(HEAD, [s * 0.099, 1.121, 0.818], [0.028, 0.017, 0.045], { ...hair, col: face([0.1, 1.1, 0.82], [0, 0, 0]), dir: [s * 0.15, -0.45, 1], steps: 4 }); });
+                    lump(HEAD, [0, 1.215, 0.700], [0.066, 0.036, 0.075], { ...hair, skin: T.long, size: 0.2, col: holstein ? black : hereford ? white : face([0, 1.2, 0.7], [0, 1, 0]), dir: [0, -0.55, 1] }); // tuft between the horns
+                    fourLegs((s, i, back) => {
+                        const x = s * (back ? 0.17 : 0.175), sock = coat;
+                        tube({ ...hair, col: sock, chain: legChain(i), seg: 12, per: 2, rings: back
+                            ? [[x * 0.92, 0.94, -0.40, 0.13, 0.19, 0.1], [x, 0.75, -0.395, 0.122, 0.182, 0.7], [x, 0.58, -0.425, 0.078, 0.110, 1.1], [x, 0.45, -0.487, 0.050, 0.064, 1.6], [x, 0.31, -0.472, 0.037, 0.045, 2], [x, 0.155, -0.455, 0.045, 0.049, 2.6], [x, 0.090, -0.445, 0.040, 0.046, 3]]
+                            : [[x * 0.92, 0.88, 0.27, 0.12, 0.16, 0.1], [x, 0.68, 0.28, 0.102, 0.126, 0.7], [x, 0.52, 0.285, 0.068, 0.078, 1.1], [x, 0.405, 0.287, 0.056, 0.060, 1.6], [x, 0.28, 0.285, 0.038, 0.044, 2], [x, 0.155, 0.287, 0.045, 0.048, 2.6], [x, 0.090, 0.294, 0.040, 0.046, 3]] });
+                        cloven(i, x, back ? -0.442 : 0.297, 0.024, 0.105, [0.20, 0.17, 0.15]);
+                    });
+                    const milk = horror ? [0.36, 0.17, 0.17] : [0.96, 0.72, 0.70];
+                    lump(0, [0, 0.480, -0.265], [0.125, 0.080, 0.150], { skin: T.hide, size: 0.3, col: milk, seg: 12, steps: 7 }); // udder
+                    for (const [x, z] of [[-0.05, -0.20], [0.05, -0.20], [-0.05, -0.32], [0.05, -0.32]]) tube({ chain: [0], skin: T.hide, size: 0.3, col: mix3(milk, [0.85, 0.45, 0.45], 0.4), seg: 6, per: 1, rings: [[x, 0.43, z, 0.015, 0.015], [x, 0.385, z, 0.013, 0.013], [x, 0.362, z, 0.010, 0.010], [x, 0.358, z, 0.001, 0.001]] });
+                    const tuft = holstein ? white : hereford ? white : mix3(base, [0.12, 0.09, 0.08], 0.8);
+                    tube({ ...hair, col: holstein ? (p) => mix3(black, white, ramp(0.70, 0.60, p[1])) : coat, chain: TAILS, seg: 8, per: 2, rings: [[0, 1.085, -0.625, 0.040, 0.040, 0.2], [0, 1.050, -0.700, 0.030, 0.030, 1], [0, 0.860, -0.728, 0.022, 0.022, 1.8], [0, 0.620, -0.725, 0.018, 0.018, 2.8], [0, 0.52, -0.722, 0.016, 0.016, 3]] });
+                    tube({ chain: TAILS, skin: T.long, size: 0.22, col: tuft, seg: 10, per: 2, rings: [[0, 0.585, -0.723, 0.016, 0.016, 3], [0, 0.500, -0.722, 0.040, 0.036, 3], [0, 0.400, -0.720, 0.042, 0.036, 3], [0, 0.300, -0.716, 0.018, 0.016, 3], [0, 0.270, -0.715, 0.002, 0.002, 3]] });
+                    if (horror) fangs([[-0.055, 0.920, 1.085, 0.065], [0.055, 0.920, 1.085, 0.065], [-0.022, 0.910, 1.125, 0.042], [0.022, 0.910, 1.125, 0.042]]);
+                }
+            },
+            chicken: {
+                // 0 white Leghorn, 1 Rhode Island Red, 2 barred Plymouth Rock. The "front legs" are its wings.
+                breeds: 3, scale: 1.12,
+                pivots: [[0, 0.35, 0], [0, 0.42, 0.12], [0, 0.655, 0.185], [0, 0.655, 0.225], [-0.04, 0.66, 0.18], [0.04, 0.66, 0.18], [0, 0.684, 0.203], [0, 0.45, -0.22], [0, 0.55, -0.32], [0, 0.6, -0.36],
+                    [-0.125, 0.43, 0.08], [-0.14, 0.40, -0.05], [-0.14, 0.38, -0.12], [0.125, 0.43, 0.08], [0.14, 0.40, -0.05], [0.14, 0.38, -0.12], [-0.058, 0.30, 0.01], [-0.058, 0.185, 0.0], [-0.058, 0.028, 0.008], [0.058, 0.30, 0.01], [0.058, 0.185, 0.0], [0.058, 0.028, 0.008]],
+                gait: { swing: 0.62, lift: 1.0, stride: 0.42, bob: 0.008 }, graze: { neck: 1.95, head: 0.05, reach: 0.40 },
+                build(breed, horror) {
+                    const main = horror ? [0.38, 0.31, 0.30] : [[0.98, 0.97, 0.94], [0.66, 0.27, 0.11], [0.88, 0.88, 0.90]][breed], tip = horror ? [0.16, 0.12, 0.12] : [[0.88, 0.88, 0.88], [0.12, 0.13, 0.11], [0.62, 0.63, 0.66]][breed];
+                    const hackle = horror ? [0.30, 0.22, 0.22] : [[0.99, 0.98, 0.95], [0.80, 0.38, 0.13], [0.92, 0.92, 0.93]][breed], red = horror ? [0.42, 0.06, 0.08] : [0.86, 0.13, 0.13], gold = horror ? [0.36, 0.26, 0.20] : [0.93, 0.68, 0.22];
+                    const coat = breed === 2 && !horror ? T.barred : T.down;
+                    const f = { skin: coat, size: 0.30, col: (p, n) => mix3(mix3(main, tip, 0.55 * ramp(-0.10, -0.26, p[2])), mix3(main, [0.6, 0.5, 0.4], 0.4), 0.45 * ramp(-0.3, -1, n[1])) };
+                    tube({ ...f, chain: [0], seg: 18, per: 3, rings: [[0, 0.500, -0.325, 0.012, 0.012], [0, 0.478, -0.285, 0.058, 0.055], [0, 0.430, -0.195, 0.112, 0.108], [0, 0.375, -0.060, 0.146, 0.142], [0, 0.352, 0.065, 0.144, 0.148], [0, 0.372, 0.165, 0.112, 0.122], [0, 0.405, 0.218, 0.055, 0.066], [0, 0.415, 0.236, 0.004, 0.004]] });
+                    tube({ ...f, col: (p) => mix3(main, hackle, ramp(0.38, 0.46, p[1])), size: 0.22, chain: NECKS, seg: 14, per: 3, rings: [[0, 0.280, 0.070, 0.070, 0.110, 0], [0, 0.345, 0.092, 0.126, 0.150, 0], [0, 0.440, 0.124, 0.100, 0.112, 0.4], [0, 0.535, 0.162, 0.062, 0.066, 1], [0, 0.605, 0.178, 0.047, 0.051, 1.5], [0, 0.655, 0.186, 0.043, 0.046, 2], [0, 0.685, 0.186, 0.030, 0.034, 2]] });
+                    const h = { skin: T.fur, size: 0.2, col: (p) => mix3(hackle, red, ramp(0.205, 0.230, p[2]) * 0.9) };
+                    tube({ ...h, chain: [HEAD], seg: 14, per: 2, rings: [[0, 0.672, 0.133, 0.004, 0.004], [0, 0.676, 0.146, 0.032, 0.032], [0, 0.681, 0.180, 0.043, 0.042], [0, 0.677, 0.215, 0.036, 0.035], [0, 0.670, 0.240, 0.022, 0.022], [0, 0.668, 0.250, 0.004, 0.004]] });
+                    tube({ chain: [HEAD], skin: T.horn, size: 0.12, col: gold, seg: 8, per: 2, rings: [[0, 0.674, 0.228, 0.022, 0.018], [0, 0.669, 0.254, 0.016, 0.014], [0, 0.659, 0.277, 0.009, 0.009], [0, 0.645, 0.291, 0.001, 0.001]] });
+                    tube({ chain: [JAW], skin: T.horn, size: 0.12, col: mix3(gold, [0.55, 0.36, 0.12], 0.35), seg: 8, per: 1, rings: [[0, 0.655, 0.226, 0.018, 0.010], [0, 0.652, 0.252, 0.012, 0.007], [0, 0.648, 0.273, 0.003, 0.002]] });
+                    both((s) => nostril([s * 0.012, 0.677, 0.252], [0.005, 0.003, 0.002], [s, 0.4, 0.4]));
+                    // comb with five points, wattles and ear lobes
+                    const skin = { skin: T.comb, size: 0.16, col: red };
+                    tube({ ...skin, chain: [HEAD], seg: 8, per: 2, rings: [[0, 0.690, 0.243, 0.004, 0.006], [0, 0.712, 0.222, 0.009, 0.020], [0, 0.724, 0.185, 0.009, 0.024], [0, 0.722, 0.145, 0.008, 0.020], [0, 0.712, 0.120, 0.003, 0.004]] });
+                    for (const [z, y, l] of [[0.232, 0.722, 0.022], [0.208, 0.736, 0.034], [0.180, 0.742, 0.040], [0.152, 0.738, 0.036], [0.128, 0.724, 0.026]]) tube({ ...skin, chain: [HEAD], seg: 6, per: 1, rings: [[0, y - 0.012, z, 0.008, 0.013], [0, y + l * 0.55, z - 0.004, 0.006, 0.009], [0, y + l, z - 0.010, 0.001, 0.001]] });
+                    both((s) => { lump(JAW, [s * 0.014, 0.622, 0.232], [0.006, 0.017, 0.032], { ...skin, dir: [0, -1, 0.05], steps: 5 }); lump(HEAD, [s * 0.040, 0.662, 0.188], [0.012, 0.007, 0.016], { ...skin, col: breed === 0 && !horror ? [0.97, 0.94, 0.88] : red, dir: [0, -1, 0], steps: 4 }); });
+                    both((s) => eyeball(EYES, [s * 0.033, 0.686, 0.204], 0.0125, [s * 0.96, 0.05, 0.28], horror ? EYE.horror : EYE.bird, horror ? 1 : 0.2));
+                    // folded wings: small feathers in front, long flight feathers behind
+                    both((s, i) => {
+                        const arm = legChain(i), over = { chain: arm, seg: 10, per: 3, side: [0, 0.96, 0.25] };
+                        tube({ ...f, ...over, size: 0.2, rings: [[s * 0.118, 0.432, 0.125, 0.030, 0.018, 1], [s * 0.146, 0.418, 0.070, 0.076, 0.028, 1], [s * 0.158, 0.404, -0.020, 0.088, 0.026, 1.4], [s * 0.150, 0.398, -0.110, 0.066, 0.020, 1.9], [s * 0.128, 0.402, -0.180, 0.020, 0.010, 2]] });
+                        for (let k = 0; k < 5; k++) { const y = 0.440 - k * 0.026, back = -0.225 - k * 0.012 + (k > 3 ? 0.03 : 0); tube({ ...over, skin: T.wing, size: 0.12, seg: 6, per: 2, col: mix3(mix3(main, tip, 0.35 + k * 0.10), main, breed === 0 ? 0.6 : 0), rings: [[s * 0.150, y - 0.012, -0.02, 0.016, 0.006, 2], [s * 0.156, y - 0.004, -0.11, 0.021, 0.006, 2.5], [s * 0.128, y + 0.012, back + 0.04, 0.019, 0.005, 3], [s * 0.112, y + 0.020, back, 0.003, 0.002, 3]] }); }
+                    });
+                    // tail fan
+                    for (let k = -3; k <= 3; k++) { const a = k * 0.24, l = 0.205 - Math.abs(k) * 0.014; tube({ chain: TAILS, skin: breed === 2 && !horror ? T.barred : T.wing, size: 0.14, col: mix3(tip, main, breed === 0 ? 0.4 : 0.08), seg: 6, per: 2, side: [Math.cos(a), Math.sin(a) * 0.4, 0.2], rings: [[k * 0.010, 0.455, -0.225, 0.014, 0.008, 0.5], [k * 0.022, 0.515, -0.300, 0.026, 0.007, 1], [Math.sin(a) * l * 0.62, 0.500 + l * 0.62 * Math.cos(a), -0.335 - l * 0.18, 0.028, 0.006, 1.6], [Math.sin(a) * l * 0.92, 0.500 + l * 0.98 * Math.cos(a), -0.350 - l * 0.34, 0.016, 0.004, 2.4], [Math.sin(a) * l * 0.98, 0.500 + l * 1.06 * Math.cos(a), -0.352 - l * 0.42, 0.002, 0.002, 3]] }); }
+                    both((s, i) => {
+                        const x = s * 0.058, leg = legChain(i + 2), shank = { chain: leg, skin: T.scale, size: 0.10, col: gold };
+                        tube({ ...f, size: 0.2, chain: leg, seg: 10, per: 3, rings: [[x * 1.1, 0.335, 0.010, 0.060, 0.074, 0.3], [x, 0.265, 0.012, 0.050, 0.058, 0.9], [x, 0.215, 0.006, 0.030, 0.034, 1.1], [x, 0.188, 0.001, 0.012, 0.013, 1.3]] });
+                        tube({ ...shank, seg: 8, per: 2, rings: [[x, 0.215, 0.004, 0.012, 0.012, 1.2], [x, 0.185, -0.002, 0.015, 0.015, 1.6], [x, 0.105, 0.000, 0.0105, 0.011, 2], [x, 0.040, 0.004, 0.012, 0.013, 2.6], [x, 0.016, 0.008, 0.013, 0.015, 3], [x, 0.004, 0.008, 0.004, 0.004, 3]] });
+                        for (const [dx, dz] of [[0, 0.085], [-0.045, 0.066], [0.045, 0.066], [0.012, -0.045]]) {
+                            tube({ ...shank, chain: [leg[3]], seg: 6, per: 2, rings: [[x, 0.018, 0.008, 0.010, 0.010], [x + dx * 0.5, 0.015, 0.008 + dz * 0.5, 0.0085, 0.009], [x + dx * 0.95, 0.008, 0.008 + dz * 0.95, 0.007, 0.007], [x + dx, 0.007, 0.008 + dz, 0.002, 0.002]] });
+                            tube({ chain: [leg[3]], skin: T.horn, size: 0.08, col: [0.42, 0.32, 0.20], seg: 5, per: 1, rings: [[x + dx * 0.95, 0.010, 0.008 + dz * 0.95, 0.005, 0.005], [x + dx * 1.14, 0.003, 0.008 + dz * 1.14, 0.001, 0.001]] });
+                        }
+                    });
+                    if (horror) fangs([[-0.013, 0.655, 0.250, 0.028], [0.013, 0.655, 0.250, 0.028]]);
+                }
+            },
+            wolf: {
+                // 0 grey timber wolf, 1 white arctic wolf, 2 brown wolf
+                breeds: 3, scale: 1.0,
+                pivots: [[0, 0.6, 0], [0, 0.66, 0.26], [0, 0.835, 0.48], [0, 0.80, 0.57], [-0.062, 0.91, 0.485], [0.062, 0.91, 0.485], [0, 0.853, 0.602], [0, 0.665, -0.41], [0, 0.59, -0.60], [0, 0.50, -0.74],
+                    [-0.088, 0.58, 0.20], [-0.088, 0.29, 0.205], [-0.088, 0.075, 0.21], [0.088, 0.58, 0.20], [0.088, 0.29, 0.205], [0.088, 0.075, 0.21], [-0.088, 0.60, -0.30], [-0.088, 0.27, -0.395], [-0.088, 0.075, -0.37], [0.088, 0.60, -0.30], [0.088, 0.27, -0.395], [0.088, 0.075, -0.37]],
+                gait: { swing: 0.50, lift: 1.0, stride: 0.95, bob: 0.018 }, graze: { neck: 1.12, head: -0.15, reach: 0.30 },
+                build(breed, horror) {
+                    const grey = horror ? [0.20, 0.16, 0.18] : [[0.68, 0.67, 0.67], [0.95, 0.95, 0.95], [0.66, 0.50, 0.34]][breed], dark = horror ? [0.08, 0.06, 0.07] : [[0.25, 0.25, 0.28], [0.80, 0.81, 0.84], [0.27, 0.19, 0.13]][breed], pale = horror ? [0.30, 0.24, 0.25] : [[0.94, 0.91, 0.85], [0.99, 0.99, 0.98], [0.90, 0.80, 0.65]][breed];
+                    // Dark guard hairs on the back, pale belly and legs
+                    const coat = (p, n) => {
+                        const patchy = (noise3(p, 10, 91) - 0.5) * 0.9, up = n[1] + (p[1] - 0.62) * 2.4 + patchy;
+                        return mix3(mix3(grey, dark, 0.85 * ramp(0.35, 1.15, up)), pale, ramp(-0.15, -0.95, up));
+                    };
+                    const hair = { skin: T.long, size: 0.40, col: coat }, short = { skin: T.fur, size: 0.34 };
+                    const shaggy = (amount) => (p) => amount * (noise3(p, 16, 92) - 0.35);
+                    tube({ ...hair, chain: [0], seg: 18, per: 2, bump: shaggy(0.030), rings: [[0, 0.62, -0.455, 0.02, 0.02], [0, 0.62, -0.435, 0.085, 0.09], [0, 0.61, -0.350, 0.132, 0.142], [0, 0.61, -0.200, 0.128, 0.130], [0, 0.598, -0.02, 0.142, 0.158], [0, 0.582, 0.140, 0.154, 0.188], [0, 0.605, 0.265, 0.138, 0.180], [0, 0.645, 0.350, 0.09, 0.12], [0, 0.655, 0.390, 0.02, 0.02]] });
+                    tube({ ...hair, chain: NECKS, seg: 16, per: 2, bump: shaggy(0.040), rings: [[0, 0.585, 0.020, 0.090, 0.110, 0], [0, 0.625, 0.150, 0.146, 0.168, 0], [0, 0.695, 0.290, 0.150, 0.166, 0.5], [0, 0.755, 0.395, 0.134, 0.146, 1.1], [0, 0.805, 0.460, 0.112, 0.118, 1.7], [0, 0.825, 0.510, 0.07, 0.07, 2]] });
+                    const face = (p, n) => {
+                        const up = n[1] * 0.8 + (p[1] - 0.835) * 6;
+                        let c = mix3(mix3(grey, dark, 0.8 * ramp(0.25, 0.95, up) * ramp(0.74, 0.60, p[2])), pale, Math.max(ramp(0.05, -0.55, up), 0.75 * ramp(0.64, 0.74, p[2]) * ramp(0.75, 0.2, n[1])));
+                        return mix3(c, dark, 0.5 * ramp(0.62, 0.74, p[2]) * ramp(0.6, 0.95, n[1]));
+                    };
+                    tube({ ...short, chain: [HEAD], col: face, seg: 16, per: 2, rings: [[0, 0.842, 0.415, 0.02, 0.02], [0, 0.846, 0.435, 0.086, 0.076], [0, 0.848, 0.510, 0.112, 0.094], [0, 0.836, 0.585, 0.096, 0.082], [0, 0.812, 0.645, 0.066, 0.061], [0, 0.798, 0.715, 0.052, 0.049], [0, 0.792, 0.785, 0.043, 0.039], [0, 0.792, 0.822, 0.030, 0.027], [0, 0.792, 0.832, 0.004, 0.004]] });
+                    tube({ ...short, chain: [JAW], col: pale, seg: 10, per: 2, rings: [[0, 0.795, 0.55, 0.04, 0.03], [0, 0.778, 0.62, 0.046, 0.032], [0, 0.760, 0.70, 0.033, 0.021], [0, 0.752, 0.780, 0.025, 0.015], [0, 0.754, 0.812, 0.006, 0.005]] });
+                    lump(HEAD, [0, 0.808, 0.836], [0.024, 0.017, 0.015], { skin: T.nose, size: 0.1, col: [0.10, 0.09, 0.10], seg: 10, dir: [0, 0, 1] });
+                    both((s) => nostril([s * 0.011, 0.806, 0.850], [0.005, 0.005, 0.003], [s * 0.5, 0, 1], [0.02, 0.02, 0.02]));
+                    both((s) => tube({ chain: [HEAD], skin: MAT.plain, col: DARK, seg: 6, per: 2, rings: [[s * 0.054, 0.800, 0.635, 0.002, 0.002], [s * 0.042, 0.776, 0.710, 0.004, 0.004], [s * 0.033, 0.768, 0.785, 0.004, 0.004], [s * 0.008, 0.772, 0.826, 0.003, 0.003]] })); // lips
+                    both((s) => lump(HEAD, [s * 0.078, 0.800, 0.490], [0.052, 0.074, 0.085], { ...hair, col: (p, n) => mix3(pale, grey, ramp(0.78, 0.86, p[1])), bump: shaggy(0.030), seg: 10, steps: 6, dir: [0, -0.2, 1] })); // cheek ruff
+                    both((s, i) => tube({ chain: [EAR + i], ...short, seg: 10, per: 3, side: [s * 0.90, 0, -0.30], col: (p, n) => mix3(mix3(grey, dark, 0.35 + 0.6 * ramp(0.98, 1.05, p[1])), horror ? [0.34, 0.14, 0.15] : [0.88, 0.70, 0.64], 0.75 * ramp(0.45, 0.9, n[2]) * ramp(1.05, 0.98, p[1])), rings: [[s * 0.060, 0.895, 0.480, 0.040, 0.026], [s * 0.066, 0.940, 0.478, 0.042, 0.019], [s * 0.072, 0.990, 0.480, 0.030, 0.013], [s * 0.076, 1.030, 0.484, 0.014, 0.008], [s * 0.077, 1.048, 0.486, 0.001, 0.001]] }));
+                    both((s) => { eyeball(EYES, [s * 0.063, 0.855, 0.606], 0.0195, [s * 0.62, 0.10, 0.78], horror ? EYE.horror : EYE.wolf, horror ? 1 : 0.3); lump(HEAD, [s * 0.061, 0.872, 0.599], [0.022, 0.010, 0.022], { ...short, col: mix3(face([0.05, 0.87, 0.6], [0, 0.6, 0.6]), DARK, 0.45), dir: [s * 0.8, 0.30, -0.6], steps: 4 }); });
+                    fourLegs((s, i, back) => {
+                        const x = s * 0.088, leg = (p, n) => mix3(mix3(coat(p, n), pale, 0.75 * ramp(0.46, 0.30, p[1])), dark, 0.25 * ramp(0.0, 0.9, n[2]) * ramp(0.05, 0.2, p[1]));
+                        tube({ ...short, col: leg, chain: legChain(i), seg: 12, per: 2, rings: back
+                            ? [[x * 0.85, 0.635, -0.30, 0.066, 0.115, 0.2], [x, 0.50, -0.290, 0.062, 0.105, 0.8], [x, 0.385, -0.325, 0.041, 0.060, 1.1], [x, 0.275, -0.398, 0.026, 0.034, 1.6], [x, 0.165, -0.386, 0.023, 0.026, 2], [x, 0.085, -0.370, 0.027, 0.030, 2.6], [x, 0.042, -0.350, 0.031, 0.036, 3], [x, 0.020, -0.342, 0.004, 0.004, 3]]
+                            : [[x * 0.85, 0.62, 0.19, 0.058, 0.090, 0.2], [x, 0.47, 0.20, 0.050, 0.064, 0.8], [x, 0.36, 0.205, 0.036, 0.042, 1.1], [x, 0.285, 0.206, 0.031, 0.034, 1.6], [x, 0.165, 0.204, 0.024, 0.027, 2], [x, 0.085, 0.212, 0.028, 0.031, 2.6], [x, 0.042, 0.228, 0.031, 0.036, 3], [x, 0.020, 0.236, 0.004, 0.004, 3]] });
+                        const z = back ? -0.330 : 0.250, foot = legChain(i)[3];
+                        lump(foot, [x, 0.027, z], [0.039, 0.027, 0.052], { ...short, col: pale, seg: 10, steps: 5 });
+                        for (const t of [-1.5, -0.5, 0.5, 1.5]) { lump(foot, [x + t * 0.019, 0.020, z + 0.047 - Math.abs(t) * 0.009], [0.0115, 0.020, 0.024], { ...short, col: pale, steps: 4, seg: 6 }); tube({ chain: [foot], skin: MAT.plain, col: DARK, seg: 5, per: 1, rings: [[x + t * 0.019, 0.016, z + 0.066 - Math.abs(t) * 0.009, 0.004, 0.004], [x + t * 0.019, 0.004, z + 0.083 - Math.abs(t) * 0.009, 0.001, 0.001]] }); }
+                    });
+                    tube({ ...hair, chain: TAILS, col: (p, n) => mix3(mix3(coat([0, 0.62, 0], n), dark, 0.9 * ramp(-0.80, -0.90, p[2])), pale, 0.35 * ramp(-0.2, -0.9, n[1])), seg: 12, per: 3, bump: shaggy(0.034), rings: [[0, 0.660, -0.395, 0.040, 0.040, 0.2], [0, 0.652, -0.480, 0.050, 0.050, 1], [0, 0.600, -0.600, 0.066, 0.066, 1.6], [0, 0.525, -0.720, 0.068, 0.068, 2.3], [0, 0.450, -0.830, 0.046, 0.046, 3], [0, 0.405, -0.900, 0.004, 0.004, 3]] });
+                    if (horror) fangs([[-0.027, 0.776, 0.790, 0.050], [0.027, 0.776, 0.790, 0.050], [-0.036, 0.782, 0.735, 0.032], [0.036, 0.782, 0.735, 0.032]]);
+                    else fangs([[-0.022, 0.772, 0.800, 0.013], [0.022, 0.772, 0.800, 0.013]]);
+                },
+                extras: {
+                    collar() {
+                        strap(NECKS, 0.85, [0, 0.738, 0.368], [0, 0.62, 0.78], 0.157, 0.170, 0.021, 0.012, { col: [0.82, 0.12, 0.15] });
+                        lump(NECK, [0, 0.592, 0.482], [0.020, 0.024, 0.006], { ...BRASS, dir: [0, -0.25, 1], steps: 4 }); // name tag
+                    },
+                    angry() { both((s) => eyeball(EYES, [s * 0.0635, 0.855, 0.607], 0.0205, [s * 0.62, 0.10, 0.78], EYE.horror, 1)); }
+                }
+            },
+            horse: {
+                // chestnut, buckskin, white, black, dappled (same order as HORSE_COATS)
+                breeds: 5, scale: 1.0,
+                pivots: [[0, 1.1, 0], [0, 1.18, 0.36], [0, 1.74, 0.76], [0, 1.62, 0.86], [-0.045, 1.84, 0.715], [0.045, 1.84, 0.715], [0, 1.728, 0.858], [0, 1.27, -0.67], [0, 1.06, -0.84], [0, 0.72, -0.87],
+                    [-0.15, 0.98, 0.32], [-0.15, 0.545, 0.325], [-0.15, 0.165, 0.322], [0.15, 0.98, 0.32], [0.15, 0.545, 0.325], [0.15, 0.165, 0.322], [-0.15, 1.06, -0.42], [-0.15, 0.575, -0.528], [-0.15, 0.165, -0.50], [0.15, 1.06, -0.42], [0.15, 0.575, -0.528], [0.15, 0.165, -0.50]],
+                gait: { swing: 0.42, lift: 1.05, stride: 1.65, bob: 0.02, hangs: true }, graze: { neck: 1.72, head: -0.42, reach: 0.45 },
+                build(breed, horror) {
+                    const P = horror ? [[0.17, 0.11, 0.12], [0.06, 0.04, 0.05], [0.10, 0.07, 0.08], [0.20, 0.10, 0.11]] : [
+                        [[0.62, 0.30, 0.13], [0.40, 0.17, 0.07], [0.96, 0.94, 0.90], [0.36, 0.20, 0.14]],   // coat, mane, socks and blaze, muzzle
+                        [[0.86, 0.67, 0.38], [0.12, 0.08, 0.06], [0.14, 0.10, 0.08], [0.26, 0.19, 0.15]],
+                        [[0.97, 0.96, 0.94], [0.90, 0.89, 0.86], [0.97, 0.96, 0.94], [0.66, 0.57, 0.56]],
+                        [[0.15, 0.13, 0.14], [0.06, 0.05, 0.06], [0.94, 0.93, 0.91], [0.13, 0.11, 0.12]],
+                        [[0.78, 0.79, 0.82], [0.30, 0.31, 0.35], [0.36, 0.37, 0.41], [0.34, 0.33, 0.36]]][breed];
+                    const [base, mane, sock, muzzle] = P, whiteSocks = !horror && (breed === 0 || breed === 3), points = !horror && (breed === 1 || breed === 4);
+                    const coat = (p, n) => {
+                        let c = mix3(base, mix3(base, [0.10, 0.06, 0.05], 0.55), 0.30 * ramp(-0.2, -1, n[1]) + (points ? 0.9 * ramp(0.72, 0.48, p[1]) : 0));
+                        if (horror) c = mix3(c, [0.42, 0.24, 0.24], 0.55 * ramp(0.54, 0.66, noise3(p, 4, 95)));
+                        return c;
+                    };
+                    const hair = { skin: breed === 4 && !horror ? T.dapple : T.fur, size: 0.46, col: coat };
+                    tube({ ...hair, chain: [0], seg: 22, per: 2, round: 2.15, bump: muscles([[0.12, 1.36, -0.46, 0.17, 0.030], [0.0, 1.35, 0.20, 0.17, 0.040], [0.21, 1.06, 0.31, 0.17, 0.030], [0.23, 1.10, -0.42, 0.20, 0.022], [0.08, 0.98, 0.50, 0.10, 0.020]]), rings: [[0, 1.16, -0.715, 0.02, 0.02], [0, 1.155, -0.690, 0.135, 0.150], [0, 1.135, -0.585, 0.236, 0.244], [0, 1.105, -0.41, 0.278, 0.282], [0, 1.062, -0.12, 0.266, 0.282], [0, 1.052, 0.13, 0.258, 0.296], [0, 1.085, 0.33, 0.222, 0.284], [0, 1.135, 0.47, 0.150, 0.215], [0, 1.16, 0.55, 0.02, 0.02]] });
+                    tube({ ...hair, chain: NECKS, seg: 16, per: 3, rings: [[0, 1.150, 0.26, 0.180, 0.285, 0], [0, 1.265, 0.42, 0.134, 0.225, 0.5], [0, 1.415, 0.555, 0.104, 0.172, 1], [0, 1.560, 0.660, 0.086, 0.136, 1.4], [0, 1.680, 0.735, 0.078, 0.112, 1.8], [0, 1.735, 0.775, 0.055, 0.075, 2]] });
+                    const face = (p, n) => {
+                        const blaze = whiteSocks ? ramp(0.034, 0.018, Math.abs(p[0]) + 0.006 * Math.sin(p[1] * 40)) * ramp(0.1, 0.5, n[2] + n[1] * 0.4) : 0;
+                        return mix3(mix3(coat([p[0], 1.2, p[2]], n), sock, blaze), muzzle, ramp(1.00, 1.09, p[2]) * (whiteSocks ? 1 - blaze * 0.6 : 1));
+                    };
+                    tube({ ...hair, skin: T.fur, chain: [HEAD], col: face, seg: 16, per: 3, round: 2.2, rings: [[0, 1.808, 0.690, 0.02, 0.02], [0, 1.800, 0.710, 0.066, 0.062], [0, 1.748, 0.795, 0.084, 0.112], [0, 1.665, 0.895, 0.072, 0.108], [0, 1.572, 0.995, 0.054, 0.080], [0, 1.496, 1.075, 0.050, 0.064], [0, 1.450, 1.122, 0.053, 0.056], [0, 1.426, 1.146, 0.036, 0.036], [0, 1.420, 1.153, 0.004, 0.004]] });
+                    both((s) => lump(HEAD, [s * 0.050, 1.660, 0.815], [0.040, 0.082, 0.100], { ...hair, skin: T.fur, col: face, seg: 10, dir: [0, -0.7, 1] })); // round cheeks
+                    tube({ ...hair, skin: T.fur, chain: [JAW], col: (p) => mix3(face([0.2, 1.4, p[2]], [0, -1, 0]), muzzle, ramp(0.94, 1.04, p[2])), seg: 10, per: 2, rings: [[0, 1.600, 0.830, 0.040, 0.040], [0, 1.545, 0.905, 0.044, 0.044], [0, 1.480, 0.985, 0.036, 0.034], [0, 1.425, 1.055, 0.038, 0.030], [0, 1.402, 1.092, 0.026, 0.020], [0, 1.399, 1.104, 0.003, 0.003]] });
+                    both((s) => nostril([s * 0.040, 1.470, 1.128], [0.012, 0.020, 0.010], [s * 0.75, 0.15, 0.8]));
+                    both((s) => tube({ chain: [HEAD], skin: MAT.plain, col: mix3(muzzle, DARK, 0.8), seg: 6, per: 2, rings: [[s * 0.048, 1.470, 1.015, 0.002, 0.002], [s * 0.050, 1.432, 1.068, 0.004, 0.004], [s * 0.036, 1.412, 1.118, 0.004, 0.004], [s * 0.008, 1.408, 1.135, 0.003, 0.003]] }));
+                    both((s, i) => tube({ chain: [EAR + i], skin: T.fur, size: 0.3, seg: 10, per: 3, side: [s * 0.86, 0, -0.42], col: (p, n) => mix3(mix3(base, mane, 0.7 * ramp(1.92, 1.99, p[1])), horror ? [0.32, 0.12, 0.12] : mix3(base, [0.90, 0.68, 0.62], 0.6), 0.8 * ramp(0.45, 0.9, n[2])), rings: [[s * 0.044, 1.820, 0.715, 0.022, 0.022], [s * 0.052, 1.872, 0.718, 0.032, 0.017], [s * 0.055, 1.930, 0.728, 0.026, 0.012], [s * 0.050, 1.978, 0.742, 0.010, 0.006], [s * 0.047, 1.996, 0.748, 0.001, 0.001]] }));
+                    both((s) => { eyeball(EYES, [s * 0.072, 1.728, 0.862], 0.026, [s * 0.95, 0.06, 0.30], horror ? EYE.horror : EYE.dark, horror ? 1 : 0); lump(HEAD, [s * 0.067, 1.750, 0.852], [0.024, 0.014, 0.040], { ...hair, skin: T.fur, col: face([0.1, 1.7, 0.85], [0, 0, 0]), dir: [s * 0.1, -0.7, 1], steps: 4 }); });
+                    // mane: locks of long hair that fall to one side, and a forelock between the ears
+                    const lock = { skin: T.long, size: 0.26, seg: 8, per: 3, col: (p) => mix3(mane, mix3(mane, base, 0.35), noise3(p, 14, 96)) };
+                    for (let k = 0; k < 11; k++) {
+                        const t = k / 10, y = lerp(1.395, 1.800, Math.pow(t, 0.86)), z = lerp(0.235, 0.705, t), j = lerp(0.1, 1.9, t), l = lerp(0.20, 0.30, Math.sin(t * Math.PI)) * (0.9 + 0.25 * hash(k, 7, 9));
+                        tube({ ...lock, chain: NECKS, side: [0, 0.55, 0.83], rings: [[-0.004, y + 0.012, z - 0.012, 0.036, 0.014, j], [0.040, y + 0.016, z + 0.004, 0.044, 0.017, j], [lerp(0.150, 0.088, t), y - l * 0.36, z + 0.012, 0.046, 0.013, j], [lerp(0.190, 0.108, t), y - l * 0.72, z + 0.022, 0.036, 0.010, j], [lerp(0.196, 0.112, t), y - l, z + 0.032, 0.004, 0.003, j]] });
+                    }
+                    for (const [x, l] of [[-0.024, 0.16], [0.004, 0.20], [0.030, 0.15]]) tube({ ...lock, chain: [HEAD], rings: [[x * 0.6, 1.835, 0.690, 0.020, 0.012], [x, 1.842, 0.735, 0.026, 0.013], [x * 1.3, 1.842 - l * 0.50, 0.835, 0.024, 0.009], [x * 1.5, 1.842 - l, 0.895, 0.003, 0.002]] });
+                    tube({ ...lock, chain: TAILS, size: 0.42, seg: 12, per: 3, bump: (p) => 0.026 * (noise3([p[0] * 2.2, p[1] * 0.4, p[2] * 2.2], 12, 97) - 0.45), rings: [[0, 1.275, -0.650, 0.040, 0.040, 0.2], [0, 1.275, -0.745, 0.052, 0.052, 1], [0, 1.130, -0.835, 0.076, 0.072, 1.5], [0, 0.900, -0.870, 0.090, 0.082, 2.1], [0, 0.620, -0.872, 0.080, 0.070, 3], [0, 0.420, -0.862, 0.046, 0.040, 3], [0, 0.330, -0.855, 0.003, 0.003, 3]] });
+                    fourLegs((s, i, back) => {
+                        const x = s * 0.15, leg = (p, n) => mix3(coat(p, n), sock, whiteSocks ? ramp(0.36, 0.31, p[1] + 0.012 * Math.sin(p[0] * 90 + p[2] * 70)) * (i === 1 && breed === 0 ? ramp(0.2, 0.15, p[1]) : 1) : 0);
+                        tube({ ...hair, skin: T.fur, col: leg, chain: legChain(i), seg: 12, per: 2, rings: back
+                            ? [[x * 0.85, 1.160, -0.42, 0.115, 0.215, 0.1], [x, 0.930, -0.415, 0.112, 0.182, 0.7], [x, 0.745, -0.448, 0.070, 0.100, 1.1], [x, 0.585, -0.530, 0.046, 0.060, 1.6], [x, 0.440, -0.518, 0.035, 0.044, 2], [x, 0.250, -0.506, 0.033, 0.040, 2.2], [x, 0.165, -0.500, 0.041, 0.046, 2.6], [x, 0.100, -0.484, 0.036, 0.042, 3]]
+                            : [[x * 0.85, 1.090, 0.31, 0.100, 0.165, 0.1], [x, 0.860, 0.32, 0.086, 0.118, 0.7], [x, 0.690, 0.325, 0.060, 0.074, 1.1], [x, 0.550, 0.328, 0.050, 0.056, 1.6], [x, 0.420, 0.322, 0.034, 0.041, 2], [x, 0.250, 0.320, 0.032, 0.038, 2.2], [x, 0.165, 0.320, 0.041, 0.045, 2.6], [x, 0.100, 0.336, 0.036, 0.042, 3]] });
+                        const z = back ? -0.478 : 0.342;
+                        tube({ chain: [legChain(i)[3]], skin: T.horn, size: 0.16, col: whiteSocks ? [0.52, 0.43, 0.34] : [0.20, 0.17, 0.16], seg: 14, per: 1, rings: [[x, 0.116, z - 0.004, 0.030, 0.036], [x, 0.104, z, 0.044, 0.050], [x, 0.052, z + 0.012, 0.052, 0.060], [x, 0.001, z + 0.024, 0.060, 0.069], [x, 0, z + 0.024, 0.001, 0.001]] });
+                    });
+                    if (horror) fangs([[-0.036, 1.432, 1.090, 0.070], [0.036, 1.432, 1.090, 0.070], [-0.014, 1.418, 1.128, 0.045], [0.014, 1.418, 1.128, 0.045]]);
+                },
+                extras: {
+                    saddle() {
+                        const hide = { chain: [0], skin: MAT.leather, size: 0.4, col: [0.46, 0.22, 0.09] };
+                        tube({ chain: [0], skin: MAT.blanket, size: 0.32, col: [0.74, 0.13, 0.17], seg: 8, per: 3, side: [0, 0, 1], round: 4, rings: [[-0.298, 0.97, -0.05, 0.225, 0.010], [-0.306, 1.13, -0.05, 0.245, 0.012], [-0.245, 1.292, -0.05, 0.25, 0.012], [0, 1.392, -0.05, 0.25, 0.012], [0.245, 1.292, -0.05, 0.25, 0.012], [0.306, 1.13, -0.05, 0.245, 0.012], [0.298, 0.97, -0.05, 0.225, 0.010]] });
+                        tube({ ...hide, seg: 14, per: 3, rings: [[0, 1.500, -0.290, 0.105, 0.010], [0, 1.478, -0.262, 0.140, 0.030], [0, 1.428, -0.185, 0.145, 0.040], [0, 1.412, -0.060, 0.118, 0.040], [0, 1.436, 0.055, 0.092, 0.044], [0, 1.486, 0.118, 0.055, 0.032], [0, 1.504, 0.138, 0.012, 0.010]] });
+                        both((s) => {
+                            tube({ ...hide, seg: 10, per: 3, side: [0, 0, 1], round: 3, rings: [[s * 0.110, 1.418, -0.05, 0.10, 0.012], [s * 0.262, 1.300, -0.04, 0.125, 0.014], [s * 0.326, 1.130, -0.02, 0.130, 0.013], [s * 0.322, 0.980, 0.0, 0.085, 0.010], [s * 0.318, 0.925, 0.0, 0.010, 0.006]] });
+                            tube({ ...hide, col: BROWN, seg: 6, per: 2, side: [0, 0, 1], round: 3, rings: [[s * 0.338, 1.18, -0.03, 0.016, 0.005], [s * 0.346, 0.98, -0.01, 0.015, 0.005], [s * 0.348, 0.80, 0.0, 0.014, 0.005]] });
+                            strap([0], 0, [s * 0.350, 0.735, 0.0], [0, 0, 1], 0.058, 0.066, 0.016, 0.006, { ...BRASS, col: [0.80, 0.83, 0.88] }); // stirrup
+                            tube({ ...BRASS, chain: [0], col: [0.70, 0.73, 0.78], seg: 6, per: 1, side: [0, 0, 1], rings: [[s * 0.350 - 0.050, 0.682, 0, 0.026, 0.007], [s * 0.350 + 0.050, 0.682, 0, 0.026, 0.007]] });
+                        });
+                        strap([0], 0, [0, 1.052, 0.10], [0, 0, 1], 0.284, 0.322, 0.034, 0.008); // girth
+                        // bridle: noseband, headpiece, cheek straps, bit rings and reins that follow the neck
+                        const nose = [0, -0.66, 0.75];
+                        strap([HEAD], 0, [0, 1.512, 1.018], nose, 0.063, 0.098, 0.012, 0.005); strap([HEAD], 0, [0, 1.715, 0.790], nose, 0.092, 0.140, 0.012, 0.005);
+                        both((s) => {
+                            tube({ ...hide, chain: [HEAD], col: BROWN, seg: 6, per: 2, side: [0, 0.75, 0.66], rings: [[s * 0.094, 1.740, 0.812, 0.010, 0.004], [s * 0.088, 1.640, 0.905, 0.010, 0.004], [s * 0.064, 1.500, 1.030, 0.010, 0.004]] });
+                            strap([HEAD], 0, [s * 0.066, 1.455, 1.045], [1, 0, 0], 0.001, 0.021, 0.005, 0.005, BRASS);
+                            tube({ ...hide, chain: NECKS, col: BROWN, seg: 6, per: 4, side: [0, 1, 0], rings: [[s * 0.070, 1.450, 1.040, 0.008, 0.005, 2], [s * 0.118, 1.430, 0.800, 0.008, 0.005, 1.7], [s * 0.150, 1.400, 0.560, 0.008, 0.005, 0.9], [s * 0.120, 1.450, 0.300, 0.008, 0.005, 0.2], [s * 0.020, 1.508, 0.130, 0.008, 0.005, 0]] });
+                        });
+                    }
+                }
+            },
+        };
+        // ---------------------------------------------------------------- moving the bones
+        const BONES = 22, turn = new Float32Array(BONES * 6), rows = new Float32Array(BONES * 12);
+        const WALK = [0.25, 0.75, 0, 0.5], TROT = [0.5, 1, 1, 0.5]; // which leg steps when
+        // at = { x, y, z, yaw, scale }; a = what the animal does right now (all optional):
+        // walk (strides taken), go and run (0..1), graze (0..1), look and nod (head), blink, breath, wag, tail (lift), flap (wings), ears, young (0..1)
+        function pose(species, at, a) {
+            const sp = SPECIES[species], g = sp.gait, bird = species === 'chicken', P = sp.pivots;
+            for (let b = 0; b < BONES; b++) { const o = b * 6; turn[o] = turn[o + 1] = turn[o + 2] = 0; turn[o + 3] = turn[o + 4] = turn[o + 5] = 1; }
+            const rot = (b, x, y = 0, z = 0) => { turn[b * 6] += x; turn[b * 6 + 1] += y; turn[b * 6 + 2] += z; };
+            const go = a.go || 0, run = a.run || 0, graze = a.graze || 0, step = (a.walk || 0) * TAU, look = a.look || 0, nod = a.nod || 0;
+            for (let i = 0; i < 4; i++) {
+                const leg = LEG + i * 3, side = i % 2 ? 1 : -1;
+                if (bird && i < 2) { const up = a.flap || 0; rot(leg, 0, side * up * 0.35, side * up * 1.15); rot(leg + 1, 0, 0, side * up * 0.45); continue; }
+                const ph = step + TAU * (bird ? i * 0.5 : lerp(WALK[i], TROT[i], run)), reach = g.swing * (1 + 0.45 * run) * go, c = Math.cos(ph) * reach, bend = Math.max(0, -Math.sin(ph)) * go * g.lift * (1 + 0.3 * run);
+                rot(leg, -c - bend * (i > 1 ? 0.30 : 0.12)); rot(leg + 1, bend * (i > 1 ? 0.80 : 1.0)); rot(leg + 2, bend * 0.6 + c * 0.45);
+            }
+            const beat = Math.sin(step * 2) * go;
+            rot(0, 0.03 * run * Math.sin(step), 0, 0.012 * Math.sin(step) * go);
+            const thrust = bird ? beat * 0.20 : beat * 0.03;
+            rot(NECK, graze * sp.graze.neck + thrust + nod * 0.4 - run * 0.10, look * 0.42); rot(HEAD, graze * sp.graze.head - thrust + nod * 0.6 + run * 0.06, look * 0.58);
+            rot(JAW, (a.chew || 0) * 0.16 + (a.bite || 0) * 0.42);
+            for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, e = i ? (a.earR || 0) : (a.earL || 0); rot(EAR + i, (a.ears || 0) * -0.7, s * e * 0.25, s * e * -0.35); }
+            turn[EYES * 6 + 4] = 1 - 0.93 * (a.blink || 0);
+            for (let k = 0; k < 3; k++) { const w = (a.wag || 0) * Math.sin((a.wagT || 0) - k * 0.9) * (0.5 + 0.35 * k); rot(TAIL + k, (a.tail || 0) * [1, 0.35, 0.2][k], g.hangs ? 0 : w, g.hangs ? w : 0); }
+            const puff = 1 + 0.012 * (a.breath || 0), big = 1 + 0.32 * (a.young || 0);
+            turn[3] = turn[4] = puff; turn[HEAD * 6 + 3] = turn[HEAD * 6 + 4] = big;
+            const longer = 1 + sp.graze.reach * graze; turn[NECK * 6 + 5] = longer; turn[HEAD * 6 + 5] = big / longer; // the neck stretches down to the grass
+            const size = at.scale * sp.scale, sy = Math.sin(at.yaw) * size, cy = Math.cos(at.yaw) * size, lift = at.y + size * g.bob * (Math.abs(Math.sin(step)) - 1) * go;
+            for (let b = 0; b < BONES; b++) {
+                const t = b * 6, o = b * 12, up = parentOf[b] * 12, p = P[b], cx = Math.cos(turn[t]), sx = Math.sin(turn[t]), ca = Math.cos(turn[t + 1]), sa = Math.sin(turn[t + 1]), cz = Math.cos(turn[t + 2]), sz = Math.sin(turn[t + 2]), X = turn[t + 3], Y = turn[t + 4], Z = turn[t + 5];
+                const a0 = (ca * cz + sa * sx * sz) * X, a1 = (sa * sx * cz - ca * sz) * Y, a2 = sa * cx * Z, b0 = cx * sz * X, b1 = cx * cz * Y, b2 = -sx * Z, c0 = (ca * sx * sz - sa * cz) * X, c1 = (sa * sz + ca * sx * cz) * Y, c2 = ca * cx * Z;
+                for (let i = 0; i < 12; i += 4) { // parent bone x this bone, turning around its own joint p
+                    const q = o + i, root = up < 0, m0 = root ? (i ? (i > 4 ? -sy : 0) : cy) : rows[up + i], m1 = root ? (i === 4 ? size : 0) : rows[up + i + 1], m2 = root ? (i ? (i > 4 ? cy : 0) : sy) : rows[up + i + 2], m3 = root ? (i ? (i > 4 ? at.z : lift) : at.x) : rows[up + i + 3];
+                    const r0 = m0 * a0 + m1 * b0 + m2 * c0, r1 = m0 * a1 + m1 * b1 + m2 * c1, r2 = m0 * a2 + m1 * b2 + m2 * c2;
+                    rows[q] = r0; rows[q + 1] = r1; rows[q + 2] = r2;
+                    rows[q + 3] = m3 + (m0 - r0) * p[0] + (m1 - r1) * p[1] + (m2 - r2) * p[2];
+                }
+            }
+            return rows;
+        }
+
+        // ---------------------------------------------------------------- a finished body
+        // look: a breed number, 'horror', or an extra that is worn on top ('saddle', 'collar', 'angry')
+        function build(species, look) {
+            const sp = SPECIES[species];
+            corners = indices = 0;
+            if (sp.extras && sp.extras[look]) sp.extras[look](); else sp.build(look === 'horror' ? 0 : look, look === 'horror');
+            return { data: pack.slice(0, corners * STRIDE), index: packI.slice(0, indices), count: indices, verts: corners };
+        }
+        return { build, pose, paintSkins, SPECIES, STRIDE, BONES };
+    })();
 
     function createInfiniteWorld(seedVal, dim = 'overworld') {
         const seed = (typeof seedVal === 'number' && !Number.isNaN(seedVal)) ? seedVal : 2026;
@@ -2911,7 +3958,7 @@
                 const gy = isSurface
                     ? estSurf
                     : (14 + Math.floor(hash3(gx, i * 11, gz, seed + 891) * 38));
-                godOreSpots.push({ x: gx, y: Math.max(4, Math.min(CH - 4, gy)), z: gz, mined: false });
+                godOreSpots.push({ x: gx, y: Math.max(4, Math.min(CH - 4, gy)), z: gz, mined: false, surface: isSurface });
             }
         }
 
@@ -2924,6 +3971,85 @@
             const cy = 12 + Math.floor(hash3(cx, 7, cz, seed + 4244) * 17); // y 12..28 deep underground!
             return { x: cx, y: cy, z: cz, opened: false };
         })() : null;
+
+        // 💻 LAND RULES from the Code button. They shape the land while it is generated and never go into the saved edits:
+        // what a player builds always wins, the save stays small, and switching a rule off brings the old land back.
+        const landRules = { land: '', noWater: false, noTrees: false, islandX: 0, islandZ: 0 }; // land: '' | 'flat' | 'water'
+        const FLAT_LAND_Y = WATER_Y + 2;
+        // Height of the ground at (wx, wz), before trees and buildings
+        function landHeight(wx, wz, biome) {
+            if (landRules.land === 'flat') return FLAT_LAND_Y;
+            const n = fbm(wx, wz, seed);
+            if (landRules.land === 'water') { // one endless ocean, with a small round island to stand on
+                const offshore = Math.max(0, Math.hypot(wx - landRules.islandX, wz - landRules.islandZ) - 4);
+                return Math.round(Math.max(48 + n * 8, FLAT_LAND_Y + 0.4 - offshore * 0.7));
+            }
+            // High rolling surface hills (y = 62..84) + Deep Ocean Seabeds (y = 48..56) across all 11 Overworld biomes!
+            const hillAmp = biome === 'snow' ? 22 : (biome === 'badlands' ? 18 : (biome === 'swamp' ? 6 : (biome === 'desert' ? 10 : 15)));
+            let h = biome === 'ocean'
+                ? Math.round(48 + n * 8) // Deep 8..16-block ocean seabed beneath WATER_Y = 64!
+                : Math.round((biome === 'swamp' ? 61 : 62) + n * hillAmp);
+            // Keep spawn point strictly above water on lush grassy hills
+            if (Math.abs(wx) < 6 && Math.abs(wz) < 6 && h < WATER_Y + 2) h = WATER_Y + 2;
+            return Math.max(46, Math.min(CH - 10, h));
+        }
+        // The biome under the land rules: a flat world has no sea, a water world is all sea around its green island
+        function landBiomeAt(wx, wz) {
+            const biome = getBiomeAt(wx, wz, seed);
+            if (landRules.land === 'flat') return biome === 'ocean' ? 'plains' : biome;
+            if (landRules.land === 'water') return landHeight(wx, wz, biome) > WATER_Y ? 'forest' : 'ocean';
+            return biome;
+        }
+        // Villages, horse cages, castles and surface God Ore stand on the land the rules make (and go back home when the rules end)
+        function standOnLand(it) {
+            if (it.homeY === undefined) it.homeY = it.y;
+            it.y = landRules.land === 'flat' ? FLAT_LAND_Y : (landRules.land === 'water' ? WATER_Y + 1 : it.homeY);
+            if (it.chestY !== undefined) it.chestY = it.y + 1;
+            if (it.basementY !== undefined) it.basementY = it.y - 14;
+        }
+        // "No more water" and "no more trees" also take away what was poured or grown before the command
+        function clearPlacedWater() {
+            for (const [k, id] of edits) if (id === 8) { edits.set(k, 0); fluidLevels.delete(k); }
+        }
+        function clearPlacedTrees() {
+            const leaves = [];
+            for (const [k, id] of edits) if (LEAF_BLOCK_IDS.has(id)) leaves.push(k);
+            const isLog = (x, y, z) => LOG_BLOCK_IDS.has(edits.get(eKey(x, y, z)));
+            for (const k of leaves) {
+                edits.set(k, 0);
+                const [x, y, z] = k.split(',').map(Number);
+                // the trunk: a single column of logs right under or beside the leaves (log walls have logs beside them, so cabins stay)
+                for (const [dx, dy, dz] of [[0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) {
+                    const tx = x + dx, tz = z + dz;
+                    for (let ty = y + dy; isLog(tx, ty, tz) && !isLog(tx + 1, ty, tz) && !isLog(tx - 1, ty, tz) && !isLog(tx, ty, tz + 1) && !isLog(tx, ty, tz - 1); ty--) edits.set(eKey(tx, ty, tz), 0);
+                }
+            }
+        }
+        // Generate a loaded chunk again (its old picture and light stay in use until the next mesh build sees the difference)
+        function remakeChunk(ch) {
+            ch.vox = generateChunk(ch.cx, ch.cz).vox;
+            ch.stale = false;
+            ch.dirty = true;
+            chunks.set(cKey(ch.cx, ch.cz), ch);
+        }
+        // Returns true when the land around (px, pz) was built again: the nearest chunks at once, the others by ensureAround
+        function setLandRules(next, px = 0, pz = 0, gl = null) {
+            if (dimension !== 'overworld' || Object.keys(landRules).every((k) => landRules[k] === next[k])) return false;
+            const dried = next.noWater && !landRules.noWater, felled = next.noTrees && !landRules.noTrees;
+            for (const k of Object.keys(landRules)) landRules[k] = next[k];
+            if (dried) clearPlacedWater();
+            if (felled) clearPlacedTrees();
+            fluidQueue.clear();
+            for (const it of [...villages, ...horseCages, ...hauntedCastles, ...godOreSpots.filter((sp) => sp.surface)]) standOnLand(it);
+            const pcx = floorDiv(Math.floor(px), CS), pcz = floorDiv(Math.floor(pz), CS);
+            for (const [k, ch] of chunks) {
+                const away = Math.max(Math.abs(ch.cx - pcx), Math.abs(ch.cz - pcz));
+                if (away > VIEW_RAD) { freeChunkGpu(gl, ch); chunks.delete(k); }
+                else if (away > 1) ch.stale = true;
+                else remakeChunk(ch);
+            }
+            return true;
+        }
 
         // 🏘️ VILLAGES: 2 seeded surface villages per Overworld (flattened ground, houses, paths & lanterns!)
         const villages = (dimension === 'overworld') ? [0, 1].map((vi) => {
@@ -3172,7 +4298,7 @@
                     }
 
                     // Clear air above footprint (up through keep/tower height, and full spireH near center/towers)
-                    const clearTop = (ax <= 11 && az <= 11) || (ax >= R - 5 && az >= R - 5) ? spireH + 2 : 38;
+                    const clearTop = (ax <= 11 && az <= 11) || (ax >= R - 8 && az >= R - 8) ? spireH + 2 : 38;
                     for (let wy = cy + 1; wy <= cy + clearTop; wy++) setW(wx, wy, wz, 0);
 
                     // Courtyard & Ground Floor (cy): preserve (0,0) = 43 purple carpet!
@@ -3180,10 +4306,10 @@
                     const fh = hash2(wx, wz, seed + 6671);
                     setW(wx, cy, wz, isCarpet ? 43 : (fh < 0.16 ? 117 : (fh < 0.28 ? 150 : 92)));
 
-                    // 1) Four Colossal Corner Towers (6x6 each, reaching RIGHT INTO THE CLOUDS!)
-                    const inTurret = ax >= R - 5 && az >= R - 5;
+                    // 1) Four Colossal Corner Towers (9x9 THICK each, reaching RIGHT INTO THE CLOUDS!)
+                    const inTurret = ax >= R - 8 && az >= R - 8;
                     if (inTurret) {
-                        const tEdge = ax === R - 5 || ax === R || az === R - 5 || az === R;
+                        const tEdge = ax === R - 8 || ax === R || az === R - 8 || az === R;
                         const tInner = ax >= R - 3 && ax <= R - 2 && az >= R - 3 && az <= R - 2;
                         for (let dy = 1; dy <= towerH - 6; dy++) {
                             if (tEdge) {
@@ -3203,17 +4329,17 @@
                                 setW(wx, cy + towerH + 1, wz, 130); // Cloud-piercing glowing corner beacon!
                             }
                         }
-                        // 🌀 Spiral staircase around the turret wall: 12 steps (1 rise each) climb one tower floor,
-                        // all the way up; ground door through the inner wall (ax=R-5, az=R-3).
-                        if (ax === R - 5 && az === R - 3) { for (let dy = 1; dy <= 3; dy++) setW(wx, cy + dy, wz, 0); }
-                        const tiu = ax - (R - 4), tiv = az - (R - 4);
-                        if (tiu >= 0 && tiu <= 3 && tiv >= 0 && tiv <= 3) {
-                            const PERIM = [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [3, 3], [3, 2], [3, 1], [3, 0], [2, 0], [1, 0]];
+                        // 🌀 Spiral staircase around the turret wall: 24 steps (1 rise each) climb two tower floors,
+                        // all the way up; ground door through the inner wall (ax=R-8, az=R-3).
+                        if (ax === R - 8 && az === R - 3) { for (let dy = 1; dy <= 3; dy++) setW(wx, cy + dy, wz, 0); }
+                        const tiu = ax - (R - 7), tiv = az - (R - 7);
+                        if (tiu >= 0 && tiu <= 6 && tiv >= 0 && tiv <= 6) {
+                            const PERIM = [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [6, 6], [6, 5], [6, 4], [6, 3], [6, 2], [6, 1], [6, 0], [5, 0], [4, 0], [3, 0], [2, 0], [1, 0]];
                             let pIdx = -1;
-                            for (let pi = 0; pi < 12; pi++) if (PERIM[pi][0] === tiu && PERIM[pi][1] === tiv) pIdx = pi;
+                            for (let pi = 0; pi < PERIM.length; pi++) if (PERIM[pi][0] === tiu && PERIM[pi][1] === tiv) pIdx = pi;
                             if (pIdx >= 0) {
-                                for (let lvl = 0; (lvl + 1) * 12 <= towerH - 6; lvl++) {
-                                    const sdy = lvl * 12 + 1 + pIdx;
+                                for (let lvl = 0; (lvl + 1) * 24 <= towerH - 6; lvl++) {
+                                    const sdy = lvl * 24 + 1 + pIdx;
                                     setW(wx, cy + sdy, wz, 93);
                                     setW(wx, cy + sdy + 1, wz, 0);
                                     setW(wx, cy + sdy + 2, wz, 0);
@@ -3290,24 +4416,24 @@
                             // Grand double-height opening in center of 2nd floor so the Boss Throne Hall feels monumental!
                             if (ax <= 3 && rz >= -2 && rz <= 2) setW(wx, cy + 12, wz, 0);
 
-                            // Soaring Central Cathedral Bell-Tower & Cloud-Piercing Spire (dy = 35..spireH) — WAAAAY thicker:
-                            // bell chamber 15x14 (ax<=7, rz-8..5), spire tier 9x9, solid needle tip 5x5, same beacon on top!
+                            // Soaring Central Cathedral Bell-Tower & Cloud-Piercing Spire (dy = 35..spireH) — MEGA thicker:
+                            // bell chamber 21x20 (ax<=10, rz-11..8), spire tier 13x13, solid needle tip 7x7, same beacon on top!
                             const bellTop = Math.max(48, spireH - 14);
-                            if (ax <= 7 && rz >= -8 && rz <= 5) {
-                                const bEdge = ax === 7 || rz === -8 || rz === 5;
+                            if (ax <= 10 && rz >= -11 && rz <= 8) {
+                                const bEdge = ax === 10 || rz === -11 || rz === 8;
                                 for (let dy = 35; dy <= bellTop; dy++) {
                                     if (bEdge) {
-                                        const isBellWin = (dy >= bellTop - 9 && dy <= bellTop - 3) && (ax <= 3 || (rz >= -3 && rz <= 1));
+                                        const isBellWin = (dy >= bellTop - 9 && dy <= bellTop - 3) && (ax <= 5 || (rz >= -5 && rz <= 3));
                                         setW(wx, cy + dy, wz, isBellWin ? (dy === bellTop - 6 ? 130 : 0) : ((dy & 3) === 0 ? 120 : 16));
                                     }
                                 }
                                 if (bEdge && ((rx + rz) & 1) === 0) setW(wx, cy + bellTop + 1, wz, 16);
-                                if (ax <= 4 && rz >= -5 && rz <= 3) {
+                                if (ax <= 6 && rz >= -7 && rz <= 5) {
                                     for (let dy = bellTop + 1; dy <= spireH - 6; dy++) {
-                                        if (ax === 4 || rz === -5 || rz === 3) setW(wx, cy + dy, wz, dy === spireH - 8 ? 120 : 16);
+                                        if (ax === 6 || rz === -7 || rz === 5) setW(wx, cy + dy, wz, dy === spireH - 8 ? 120 : 16);
                                     }
                                 }
-                                if (ax <= 2 && rz >= -3 && rz <= 1) {
+                                if (ax <= 3 && rz >= -4 && rz <= 2) {
                                     for (let dy = spireH - 5; dy <= spireH - 2; dy++) setW(wx, cy + dy, wz, 16);
                                 }
                                 if (rx === 0 && rz === -1) {
@@ -3427,6 +4553,8 @@
                             setW(wx, wy, wz, (bridge || brow) ? 33 : (((crack || hash3(wx, wy, wz, seed + 7701) < 0.07) ? 92 : 33)));
                         }
                     }
+                    // 💎📦 TREASURE VAULT inside the skull: 3 chests stacked with diamonds & netherite (smash in & loot up!)
+                    for (const [cdx, cdz] of [[-1, 2], [1, 2], [0, 3]]) setW(sxC + cdx, syC - 3, szC + cdz, 29);
                 };
                 placeGateSkull(castle.x - 15, castle.z + R + 4); // ⬅️ LEFT skull (inner edge x-8, gate path stays open)
                 placeGateSkull(castle.x + 15, castle.z + R + 4); // ➡️ RIGHT skull
@@ -3481,6 +4609,7 @@
                     hauntedCastles.push(chosen);
                 }
             }
+            hauntedCastles.forEach(standOnLand);
             // Materialize Castle #0 (beside you) immediately; stamp the other 10 into already-loaded
             // chunks only — they build themselves chunk-by-chunk as you explore (no huge load-time hitch).
             const dirtyCks = new Set();
@@ -3525,16 +4654,7 @@
                     }
                 }
             }
-            for (const ck of regenCks) {
-                const oldCh = chunks.get(ck);
-                const [ccx, ccz] = ck.split(',').map(Number);
-                const fresh = generateChunk(ccx, ccz);
-                if (oldCh) {
-                    fresh.vbo = oldCh.vbo;
-                    fresh.vao = oldCh.vao;
-                    fresh.dirty = true;
-                }
-            }
+            for (const ck of regenCks) remakeChunk(chunks.get(ck));
             return hauntedCastles;
         }
 
@@ -3572,13 +4692,15 @@
                         const wz = baseZ + lz;
                         const nFloor = fbm(wx * 1.05, wz * 1.05, seed + 601);
                         const nCeil = fbm(wx * 0.85, wz * 0.85, seed + 709);
-                        const nBiome = fbm(wx * 0.18, wz * 0.18, seed + 677); // 0..1 Nether biome selector
+                        const nBiome = fbm(wx * 0.016, wz * 0.016, seed + 677); // 0..1 Nether biome selector (coherent ~60-block regions!)
                         let floorH = Math.round(16 + nFloor * 17); // 16..33 (wide open Lava seas + rugged Netherrack shelves)
                         const ceilH = Math.round(50 + nCeil * 10); // 50..60 (soaring cavernous Nether sky for Ghasts!)
                         // Flat safe landing plateau near origin (0, 27, 0) for arrival Nether Portal
                         const distOrigin = Math.hypot(wx, wz);
                         if (distOrigin < 8) floorH = 27;
                         else if (distOrigin < 12) floorH = Math.round(floorH * 0.4 + 27 * 0.6);
+                        // 🌋 BASALT DELTAS: jagged volcanic stacks (extra rugged noise on top of the base floor!)
+                        if (nBiome < 0.20 && distOrigin > 10) floorH = Math.max(14, Math.min(42, floorH + Math.round((fbm(wx * 0.3, wz * 0.3, seed + 710) - 0.5) * 8)));
 
                         for (let y = 0; y <= NETHER_CEIL_Y + 2; y++) {
                             if (y === 0 || y >= NETHER_CEIL_Y + 1) { setL(lx, y, lz, 21); continue; }
@@ -3589,9 +4711,11 @@
                                 else if (r < 0.075) setL(lx, y, lz, 102);            // Nether Quartz Ore
                                 else if (r < 0.105 && y < floorH) setL(lx, y, lz, 23); // Nether Gold Ore!
                                 else if (y === floorH && y <= NETHER_LAVA_Y + 2 && r < 0.36) setL(lx, y, lz, 119); // Magma Block lava shores
-                                else if (y === floorH && distOrigin > 8 && nBiome < 0.28) setL(lx, y, lz, 117); // Soul Sand Valley!
-                                else if (y === floorH && distOrigin > 9 && nBiome > 0.72 && nBiome <= 0.86) setL(lx, y, lz, 121); // Crimson Forest floor
-                                else if (y === floorH && distOrigin > 9 && nBiome > 0.86) setL(lx, y, lz, 122); // Warped Forest floor
+                                else if (y === floorH - 1 && distOrigin > 8 && nBiome >= 0.20 && nBiome < 0.38 && r < 0.45) setL(lx, y, lz, 193); // Soul Soil under the Valley!
+                                else if (y === floorH && distOrigin > 8 && nBiome < 0.20) setL(lx, y, lz, r < 0.30 ? 192 : 191); // 🌋 Basalt Deltas (Basalt + Blackstone!)
+                                else if (y === floorH && distOrigin > 8 && nBiome < 0.38) setL(lx, y, lz, 117); // Soul Sand Valley!
+                                else if (y === floorH && distOrigin > 9 && nBiome >= 0.60 && nBiome < 0.80) setL(lx, y, lz, 189); // 🍄 Crimson Forest floor (Crimson Nylium!)
+                                else if (y === floorH && distOrigin > 9 && nBiome >= 0.80) setL(lx, y, lz, 190); // 🌿 Warped Forest floor (Warped Nylium!)
                                 else if (y === floorH && r > 0.84 && distOrigin > 7) setL(lx, y, lz, 117); // Soul Sand patches
                                 else setL(lx, y, lz, 116);                           // Netherrack
                             } else if (y >= ceilH) {
@@ -3602,15 +4726,20 @@
                                 setL(lx, y, lz, 25); // Glowing Nether Lava Sea!
                             }
                         }
-                        // Crimson & Warped Giant Nether Fungi on open forest terrain (outside Fortress & Portal)
+                        // 🌋🍄 Nether biome landmarks: tall Crimson/Warped fungi forests + Soul Sand Valley basalt pillars!
                         if (distOrigin > 12 && floorH > NETHER_LAVA_Y + 1 && floorH + 7 < ceilH && (wx < -22 || wx > 22 || wz > -6 || wz < -40)) {
                             const fHash = hash2(wx, wz, seed + 683);
-                            if (fHash > 0.992 && nBiome > 0.72) {
-                                const isWarped = nBiome > 0.86;
-                                const stemId = isWarped ? 122 : 121;
-                                const stemH = 4 + Math.floor(hash2(wx + 3, wz - 5, seed + 691) * 3);
-                                for (let fy = 1; fy <= stemH; fy++) setL(lx, floorH + fy, lz, stemId);
+                            if (nBiome >= 0.60 && nBiome < 0.80 && fHash > 0.97) {
+                                const stemH = Math.min(ceilH - floorH - 2, 7 + Math.floor(hash2(wx + 3, wz - 5, seed + 691) * 6));
+                                for (let fy = 1; fy <= stemH; fy++) setL(lx, floorH + fy, lz, 121); // Crimson fungus stem
                                 setL(lx, floorH + stemH + 1, lz, 11); // Glowing Shroomlight cap crown!
+                            } else if (nBiome >= 0.80 && fHash > 0.97) {
+                                const stemH = Math.min(ceilH - floorH - 2, 7 + Math.floor(hash2(wx + 3, wz - 5, seed + 691) * 6));
+                                for (let fy = 1; fy <= stemH; fy++) setL(lx, floorH + fy, lz, 122); // Warped fungus stem
+                                setL(lx, floorH + stemH + 1, lz, 11); // Glowing Shroomlight cap crown!
+                            } else if (nBiome >= 0.20 && nBiome < 0.38 && fHash > 0.982) {
+                                const pilH = Math.min(ceilH - floorH - 1, 6 + Math.floor(hash2(wx - 4, wz + 6, seed + 701) * 9));
+                                for (let fy = 1; fy <= pilH; fy++) setL(lx, floorH + fy, lz, fy === pilH ? 192 : 191); // Basalt pillar + Blackstone cap!
                             }
                         }
                     }
@@ -3849,20 +4978,13 @@
                 }
             } else {
                 // 🌍 OVERWORLD: Deep 112-block world — mine 60-80 blocks down through Stone & Deepslate to Bedrock!
+                const caveNoise = makeSmoothNoise3(baseX * 0.12, (baseX + CS - 1) * 0.12, 3 * 0.14, 54 * 0.14, baseZ * 0.12, (baseZ + CS - 1) * 0.12, seed + 404);
                 for (let lz = 0; lz < CS; lz++) {
                     for (let lx = 0; lx < CS; lx++) {
                         const wx = baseX + lx;
                         const wz = baseZ + lz;
-                        const biome = getBiomeAt(wx, wz, seed);
-                        const n = fbm(wx, wz, seed);
-                        // High rolling surface hills (y = 62..84) + Deep Ocean Seabeds (y = 48..56) across all 11 Overworld biomes!
-                        const hillAmp = biome === 'snow' ? 22 : (biome === 'badlands' ? 18 : (biome === 'swamp' ? 6 : (biome === 'desert' ? 10 : 15)));
-                        let h = biome === 'ocean'
-                            ? Math.round(48 + n * 8) // Deep 8..16-block ocean seabed beneath WATER_Y = 64!
-                            : Math.round((biome === 'swamp' ? 61 : 62) + n * hillAmp);
-                        // Keep spawn point strictly above water on lush grassy hills
-                        if (Math.abs(wx) < 6 && Math.abs(wz) < 6 && h < WATER_Y + 2) h = WATER_Y + 2;
-                        h = Math.max(46, Math.min(CH - 10, h));
+                        const biome = landBiomeAt(wx, wz);
+                        const h = landHeight(wx, wz, biome);
 
                         for (let y = 0; y <= h; y++) {
                             // Authentic jagged Bedrock bottom (y=0 solid, y=1..2 speckled bedrock!)
@@ -3880,7 +5002,7 @@
 
                             // Deep winding underground cave pockets (y = 3..54) + glowing Lava Pools at y = 3..9!
                             if (y >= 3 && y <= Math.min(54, h - 6) && (Math.abs(wx) > 3 || Math.abs(wz) > 3)) {
-                                const cave = smoothNoise3(wx * 0.12, y * 0.14, wz * 0.12, seed + 404);
+                                const cave = caveNoise(wx * 0.12, y * 0.14, wz * 0.12);
                                 if (cave > 0.76) {
                                     if (y <= 9) setL(lx, y, lz, 25); // Glowing underground Lava lakes!
                                     continue;
@@ -3944,6 +5066,8 @@
                                 for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
                                     if (Math.abs(dx) + Math.abs(dz) <= 3 && getL(lx + dx, h + 5, lz + dz) === 0) setL(lx + dx, h + 5, lz + dz, 47);
                                 }
+                            } else if (landRules.noTrees) {
+                                // 💻 "No more trees": nothing grows here
                             } else if (!onSpawnFoot && biome === 'cherry' && tr < 0.036 && topBlk === 1) {
                                 // Pink Cherry Blossom Tree (63 log + 65 pink leaves)!
                                 const th = 4 + (Math.abs(wx + wz) % 2);
@@ -4003,7 +5127,7 @@
                     const tx = 5, tz = 5;
                     let th0 = WATER_Y + 2;
                     for (let y = CH - 8; y >= WATER_Y - 4; y--) { if (getL(tx, y, tz) === 1) { th0 = y; break; } }
-                    if (getL(tx, th0, tz) === 1 && getL(tx, th0 + 1, tz) === 0) {
+                    if (!landRules.noTrees && getL(tx, th0, tz) === 1 && getL(tx, th0 + 1, tz) === 0) {
                         for (let ty = 1; ty <= 4; ty++) setL(tx, th0 + ty, tz, 4);
                         for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = 3; dy <= 5; dy++) {
                             if (Math.abs(dx) + Math.abs(dz) + Math.max(0, dy - 4) <= 3 && !(dx === 0 && dz === 0 && dy < 4)) {
@@ -4027,7 +5151,7 @@
                 if (hash2(cx, cz, seed + 5151) < 0.22 && !(cx === 0 && cz === 0)) {
                     const px0 = 3 + Math.floor(hash2(cx, cz, seed + 5152) * 8);
                     const pz0 = 3 + Math.floor(hash2(cx, cz, seed + 5153) * 8);
-                    const bmW = getBiomeAt(baseX + px0, baseZ + pz0);
+                    const bmW = landBiomeAt(baseX + px0, baseZ + pz0);
                     if (bmW === 'plains' || bmW === 'forest') {
                         for (let ddx = 0; ddx < 3; ddx++) for (let ddz = 0; ddz < 2; ddz++) {
                             const lxW = px0 + ddx, lzW = pz0 + ddz;
@@ -4287,6 +5411,8 @@
                 }
             }
 
+            if (landRules.noWater) for (let i = 0; i < vox.length; i++) if (vox[i] === 8) vox[i] = 0; // 💻 "No more water": lakes, seas and wells are dry
+
             const chunk = { cx, cz, vox, vbo: null, vao: null, vertCount: 0, waterVbo: null, waterVao: null, waterVertCount: 0, waterMesh: null, dirty: true };
             // 🏰👻 Stamp any overlapping Haunted Castles when Haunted Mode is active!
             if (dimension === 'overworld' && hauntedCastlesEnabled && hauntedCastles.length > 0) {
@@ -4332,6 +5458,216 @@
             const ch = chunks.get(cKey(cx, cz));
             if (!ch) return 0;
             return ch.vox[(wy * CS + mod(wz, CS)) * CS + mod(wx, CS)];
+        }
+
+        // =====================================================================
+        // 💡 LIGHT ENGINE — every cell stores sky light and block light (0..15), flood-filled like Minecraft.
+        // Sunlight falls straight down, then fades by 1 per block sideways; torches, lava & lamps do the same.
+        // Bury yourself with no light source and every cell around you is 0 = fully dark.
+        // Writers never call this: they only set `ch.dirty`, and the next mesh build compares `vox` with `lv`.
+        // =====================================================================
+        const LAYER = CS * CS, VOL = LAYER * CH;
+        const addChunk = [], addCell = [];                  // cells that still have to spread their light
+        const darkChunk = [], darkCell = [], darkLevel = []; // cells that lost their light (with the old level)
+        const linkedChunks = [];
+        const sunColumn = new Uint8Array(CH);
+        const changedColumn = new Uint8Array(LAYER);
+
+        function linkChunk(ch) { // look the 4 neighbours up once per update instead of once per cell
+            const lit = (cx, cz) => { const c = chunks.get(cKey(cx, cz)); return (c && c.sl) ? c : null; };
+            ch.link = [lit(ch.cx - 1, ch.cz), lit(ch.cx + 1, ch.cz), lit(ch.cx, ch.cz - 1), lit(ch.cx, ch.cz + 1)];
+            linkedChunks.push(ch);
+            return ch.link;
+        }
+        function unlinkChunks() { // never keep unloaded chunks alive
+            for (const c of linkedChunks) c.link = null;
+            linkedChunks.length = 0;
+        }
+        function relitCell(ch, i) { // this cell's light changed: redraw its chunk, and any chunk whose faces look into it
+            ch.dirty = true;
+            const lx = i & 15, lz = (i >> 4) & 15;
+            if (lx > 0 && lx < 15 && lz > 0 && lz < 15) return;
+            const link = ch.link || linkChunk(ch);
+            const sx = lx === 0 ? 0 : (lx === 15 ? 1 : -1), sz = lz === 0 ? 2 : (lz === 15 ? 3 : -1);
+            if (sx >= 0 && link[sx]) link[sx].dirty = true;
+            if (sz >= 0 && link[sz]) link[sz].dirty = true;
+            if (sx >= 0 && sz >= 0) {
+                const diag = chunks.get(cKey(ch.cx + (sx ? 1 : -1), ch.cz + (sz === 3 ? 1 : -1)));
+                if (diag) diag.dirty = true;
+            }
+        }
+        function canSpread(ch, i) { const id = ch.lv[i]; return LIGHT_KIND[id] === 1 || LIGHT_EMIT[id] > 0; }
+        function queueSpread(ch, i) { addChunk.push(ch); addCell.push(i); }
+        function queueDark(ch, i, level) { darkChunk.push(ch); darkCell.push(i); darkLevel.push(level); }
+        function brighten(ch, i, level, field) {
+            const arr = ch[field];
+            if (arr[i] >= level) return;
+            const kind = LIGHT_KIND[ch.lv[i]];
+            if (kind === 0) return;
+            arr[i] = level;
+            relitCell(ch, i);
+            if (kind === 1 && level > 1) { addChunk.push(ch); addCell.push(i); }
+        }
+        function darken(ch, i, old, field) {
+            const arr = ch[field], w = arr[i];
+            if (w === 0) return;
+            const own = field === 'bl' ? LIGHT_EMIT[ch.lv[i]] : 0;
+            if (w >= old || own >= w) { if (canSpread(ch, i)) queueSpread(ch, i); return; } // lit by something else: it refills the gap
+            arr[i] = own;
+            relitCell(ch, i);
+            if (own) queueSpread(ch, i);
+            queueDark(ch, i, w);
+        }
+        function aroundCell(ch, i, fn, a, b) {
+            const lx = i & 15, lz = (i >> 4) & 15;
+            if (lx > 0) fn(ch, i - 1, a, b); else { const n = (ch.link || linkChunk(ch))[0]; if (n) fn(n, i + 15, a, b); }
+            if (lx < 15) fn(ch, i + 1, a, b); else { const n = (ch.link || linkChunk(ch))[1]; if (n) fn(n, i - 15, a, b); }
+            if (lz > 0) fn(ch, i - 16, a, b); else { const n = (ch.link || linkChunk(ch))[2]; if (n) fn(n, i + 240, a, b); }
+            if (lz < 15) fn(ch, i + 16, a, b); else { const n = (ch.link || linkChunk(ch))[3]; if (n) fn(n, i - 240, a, b); }
+            if (i >= LAYER) fn(ch, i - LAYER, a, b);
+            if (i < VOL - LAYER) fn(ch, i + LAYER, a, b);
+        }
+        function settleLight(field) { // 1) take away light that lost its source  2) let the remaining light flow back in
+            for (let h = 0; h < darkChunk.length; h++) aroundCell(darkChunk[h], darkCell[h], darken, darkLevel[h], field);
+            darkChunk.length = 0; darkCell.length = 0; darkLevel.length = 0;
+        }
+        function spreadLight(field) {
+            for (let h = 0; h < addChunk.length; h++) {
+                const ch = addChunk[h], i = addCell[h], next = ch[field][i] - 1;
+                if (next > 0) aroundCell(ch, i, brighten, next, field);
+            }
+            addChunk.length = 0; addCell.length = 0;
+        }
+        function wakeCell(ch, i, field) { if (ch[field][i] > 1 && canSpread(ch, i)) queueSpread(ch, i); }
+        function markSunColumn(vox, col) {
+            sunColumn.fill(0);
+            if (dimension !== 'nether') {
+                for (let y = CH - 1; y >= 0 && LIGHT_SKYFALL[vox[y * LAYER + col]]; y--) sunColumn[y] = 1;
+                return;
+            }
+            let run = 0;
+            for (let y = 0; y <= CH; y++) {
+                if (y < CH && LIGHT_SKYFALL[vox[y * LAYER + col]]) { run++; continue; }
+                if (run >= NETHER_OPEN_RUN) sunColumn.fill(1, y - run, y);
+                run = 0;
+            }
+        }
+        function columnRainTop(vox, col) {
+            for (let y = CH - 1; y >= 0; y--) if (RAIN_STOP[vox[y * LAYER + col]]) return y + 1;
+            return 0;
+        }
+        // Light flows both ways over the border between a new chunk and a neighbour that is already lit
+        function wakeBorder(ch, field) {
+            const link = ch.link || linkChunk(ch);
+            for (let side = 0; side < 4; side++) {
+                const nb = link[side];
+                if (!nb) continue;
+                const mine = ch[field], theirs = nb[field];
+                for (let y = 0; y < CH; y++) for (let t = 0; t < 16; t++) {
+                    const row = y * LAYER;
+                    const a = row + (side === 0 ? t * 16 : (side === 1 ? t * 16 + 15 : (side === 2 ? t : 240 + t)));
+                    const b = row + (side === 0 ? t * 16 + 15 : (side === 1 ? t * 16 : (side === 2 ? 240 + t : t)));
+                    if (mine[a] > theirs[b] + 1) { if (LIGHT_KIND[nb.lv[b]]) wakeCell(ch, a, field); }
+                    else if (theirs[b] > mine[a] + 1 && LIGHT_KIND[ch.lv[a]]) wakeCell(nb, b, field);
+                }
+            }
+        }
+        function lightNewChunk(ch) {
+            const vox = ch.vox;
+            ch.lv = vox.slice();
+            ch.sl = new Uint8Array(VOL); ch.bl = new Uint8Array(VOL); ch.rt = new Uint8Array(LAYER);
+            const sl = ch.sl, bl = ch.bl;
+            let topLayer = 0; // above this layer every cell is open sky, so nothing there has to spread
+            for (let col = 0; col < LAYER; col++) {
+                ch.rt[col] = columnRainTop(vox, col);
+                markSunColumn(vox, col);
+                let openFrom = CH;
+                for (let y = CH - 1; y >= 0; y--) if (sunColumn[y]) { sl[y * LAYER + col] = 15; if (openFrom === y + 1) openFrom = y; }
+                if (openFrom > topLayer) topLayer = openFrom;
+            }
+            const dim = (i) => sl[i] < 14 && LIGHT_KIND[vox[i]] !== 0;
+            const lampCells = [];
+            for (let i = 0; i < VOL; i++) {
+                const emit = LIGHT_EMIT[vox[i]];
+                if (emit) { bl[i] = emit; lampCells.push(i); }
+                if (sl[i] !== 15 || i >= (topLayer + 1) * LAYER) continue;
+                const lx = i & 15, lz = (i >> 4) & 15;
+                if ((lx > 0 && dim(i - 1)) || (lx < 15 && dim(i + 1)) || (lz > 0 && dim(i - 16)) || (lz < 15 && dim(i + 16))
+                    || (i >= LAYER && dim(i - LAYER)) || (i < VOL - LAYER && dim(i + LAYER))) queueSpread(ch, i);
+            }
+            wakeBorder(ch, 'sl');
+            spreadLight('sl');
+            for (const i of lampCells) queueSpread(ch, i);
+            wakeBorder(ch, 'bl');
+            spreadLight('bl');
+        }
+        function relightChangedCells(ch) {
+            const vox = ch.vox, lv = ch.lv, sl = ch.sl, bl = ch.bl;
+            const skyCells = [], lampCells = [], sunCells = [];
+            let columnsChanged = false;
+            for (let i = 0; i < VOL; i++) {
+                const now = vox[i], was = lv[i];
+                if (now === was) continue;
+                lv[i] = now;
+                changedColumn[i & 255] = 1; columnsChanged = true;
+                const kindChanged = LIGHT_KIND[now] !== LIGHT_KIND[was];
+                if (kindChanged || LIGHT_SKYFALL[now] !== LIGHT_SKYFALL[was]) skyCells.push(i);
+                if (kindChanged || LIGHT_EMIT[now] !== LIGHT_EMIT[was]) lampCells.push(i);
+            }
+            if (!columnsChanged) return;
+            // Sky light
+            for (const i of skyCells) if (sl[i]) { queueDark(ch, i, sl[i]); sl[i] = 0; relitCell(ch, i); }
+            for (let col = 0; col < LAYER; col++) {
+                if (!changedColumn[col]) continue;
+                changedColumn[col] = 0;
+                ch.rt[col] = columnRainTop(vox, col);
+                if (skyCells.length === 0) continue;
+                markSunColumn(vox, col);
+                for (let y = 0, i = col; y < CH; y++, i += LAYER) {
+                    if (sunColumn[y]) { if (sl[i] !== 15) sunCells.push(i); }
+                    else if (sl[i] === 15) { queueDark(ch, i, 15); sl[i] = 0; relitCell(ch, i); }
+                }
+            }
+            settleLight('sl');
+            for (const i of sunCells) { sl[i] = 15; relitCell(ch, i); queueSpread(ch, i); }
+            for (const i of skyCells) aroundCell(ch, i, wakeCell, 'sl');
+            spreadLight('sl');
+            // Block light
+            for (const i of lampCells) if (bl[i]) { queueDark(ch, i, bl[i]); bl[i] = 0; relitCell(ch, i); }
+            settleLight('bl');
+            for (const i of lampCells) {
+                const emit = LIGHT_EMIT[vox[i]];
+                if (emit > bl[i]) { bl[i] = emit; relitCell(ch, i); queueSpread(ch, i); }
+                aroundCell(ch, i, wakeCell, 'bl');
+            }
+            spreadLight('bl');
+        }
+        function syncChunkLight(ch) {
+            if (!ch.sl) lightNewChunk(ch); else relightChangedCells(ch);
+            unlinkChunks();
+        }
+        // A mesh looks one block past its own edge, so its neighbours must be lit first
+        function ensureLight(ch) {
+            for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+                const c = (dx === 0 && dz === 0) ? ch : chunks.get(cKey(ch.cx + dx, ch.cz + dz));
+                if (c && (c.dirty || !c.sl)) syncChunkLight(c);
+            }
+        }
+        // Sky light in the low 4 bits, block light in the high 4 bits
+        function lightAt(wx, wy, wz) {
+            if (wy >= CH) return 15;
+            if (wy < 0) return 0;
+            const ch = chunks.get(cKey(floorDiv(wx, CS), floorDiv(wz, CS)));
+            if (!ch || !ch.sl) return 15;
+            const i = (wy * CS + mod(wz, CS)) * CS + mod(wx, CS);
+            return ch.sl[i] | (ch.bl[i] << 4);
+        }
+        // Height where rain lands in this column (first free block above the highest roof, leaf, glass or water), 0 = never lands
+        function rainTopAt(wx, wz, sync = false) {
+            const ch = chunks.get(cKey(floorDiv(wx, CS), floorDiv(wz, CS)));
+            if (!ch) return 0;
+            if (!ch.rt || (sync && ch.dirty)) syncChunkLight(ch);
+            return ch.rt[mod(wz, CS) * CS + mod(wx, CS)];
         }
 
         function enqueueFluidArea(wx, wy, wz) {
@@ -4515,9 +5851,9 @@
                 for (let dz = -r; dz <= r; dz++) {
                     for (let dx = -r; dx <= r; dx++) {
                         if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
-                        const cx = pcx + dx, cz = pcz + dz;
-                        if (!chunks.has(cKey(cx, cz))) {
-                            generateChunk(cx, cz);
+                        const cx = pcx + dx, cz = pcz + dz, ch = chunks.get(cKey(cx, cz));
+                        if (!ch || ch.stale) {
+                            if (ch) remakeChunk(ch); else generateChunk(cx, cz);
                             built++;
                             if (built >= maxNewPerFrame) break outer;
                         }
@@ -4527,20 +5863,7 @@
             // Always unload far chunks beyond radius + 2 so infinite exploration uses constant RAM & GPU VRAM!
             for (const [k, ch] of chunks.entries()) {
                 if (Math.abs(ch.cx - pcx) > VIEW_RAD + 2 || Math.abs(ch.cz - pcz) > VIEW_RAD + 2) {
-                    if (gl) {
-                        if (ch.vbo) { gl.deleteBuffer(ch.vbo); ch.vbo = null; }
-                        if (ch.waterVbo) { gl.deleteBuffer(ch.waterVbo); ch.waterVbo = null; }
-                        if (ch.vao) {
-                            if (typeof gl.deleteVertexArray === 'function') gl.deleteVertexArray(ch.vao);
-                            else if (gl.__cubeVaoExt && typeof gl.__cubeVaoExt.deleteVertexArrayOES === 'function') gl.__cubeVaoExt.deleteVertexArrayOES(ch.vao);
-                            ch.vao = null;
-                        }
-                        if (ch.waterVao) {
-                            if (typeof gl.deleteVertexArray === 'function') gl.deleteVertexArray(ch.waterVao);
-                            else if (gl.__cubeVaoExt && typeof gl.__cubeVaoExt.deleteVertexArrayOES === 'function') gl.__cubeVaoExt.deleteVertexArrayOES(ch.waterVao);
-                            ch.waterVao = null;
-                        }
-                    }
+                    if (gl) freeChunkGpu(gl, ch);
                     chunks.delete(k);
                 }
             }
@@ -4563,12 +5886,16 @@
             return id === 0 || id === 167 || id === 153 || id === 156;
         }
 
-        function isMobFootprintClear(wx, footY, wz, r = 0.26) {
-            const c0 = get(Math.floor(wx - r), footY, Math.floor(wz - r));
-            const c1 = get(Math.floor(wx + r), footY, Math.floor(wz - r));
-            const c2 = get(Math.floor(wx - r), footY, Math.floor(wz + r));
-            const c3 = get(Math.floor(wx + r), footY, Math.floor(wz + r));
-            return isMobWalkThroughCell(c0) && isMobWalkThroughCell(c1) && isMobWalkThroughCell(c2) && isMobWalkThroughCell(c3);
+        // Is there room for the body? With canClimb, one-block steps next to the mob are no obstacle: it walks up or down them
+        // (without this every animal stayed on its own flat patch and turned around at each little step of a hill).
+        function isMobFootprintClear(wx, footY, wz, r = 0.26, canClimb = false) {
+            for (let i = 0; i < 4; i++) {
+                const ix = Math.floor(wx + (i & 1 ? r : -r)), iz = Math.floor(wz + (i & 2 ? r : -r));
+                const id = get(ix, footY, iz);
+                if (isMobWalkThroughCell(id)) continue;
+                if (!canClimb || !isMobFloorBlock(id) || !isMobWalkThroughCell(get(ix, footY + 1, iz)) || !isMobWalkThroughCell(get(ix, footY + 2, iz))) return false;
+            }
+            return true;
         }
 
         function mobColumnGround(wx, wz, requireOpenSky = false) {
@@ -4604,7 +5931,7 @@
                 const footCell = get(ix, y, iz), headCell = get(ix, y + 1, iz);
                 if (!isMobWalkThroughCell(footCell) || !isMobWalkThroughCell(headCell)) continue; // open doorway (167) + Nether/End Portals (153, 156) are walk-through!
                 if (!steppingOnEndPortal && hasTreeDirectlyUnder(ix, y - 1, iz)) continue;
-                if (!isMobFootprintClear(wx, y, wz, 0.26)) continue;
+                if (!isMobFootprintClear(wx, y, wz, 0.26, true)) continue;
                 return y;
             }
             return null;
@@ -4678,13 +6005,8 @@
         function estimateGroundY(wx, wz) {
             if (dimension === 'nether') return 28;
             if (dimension === 'end') return 40;
-            const bm = getBiomeAt(wx, wz, seed);
-            const n = fbm(wx, wz, seed);
-            if (bm === 'ocean') return WATER_Y;
-            const hillAmp = bm === 'snow' ? 22 : (bm === 'badlands' ? 18 : (bm === 'swamp' ? 6 : (bm === 'desert' ? 10 : 15)));
-            let h = Math.round((bm === 'swamp' ? 61 : 62) + n * hillAmp);
-            if (Math.abs(wx) < 6 && Math.abs(wz) < 6 && h < WATER_Y + 2) h = WATER_Y + 2;
-            return Math.max(WATER_Y + 1, Math.min(CH - 10, h + 1));
+            const bm = landBiomeAt(wx, wz);
+            return bm === 'ocean' ? WATER_Y : Math.max(WATER_Y + 1, landHeight(wx, wz, bm) + 1);
         }
 
         return {
@@ -4696,8 +6018,15 @@
             setWildMechTrail, stampWildTrailInChunk,
             isGodOreEnabled: () => godOreEnabled,
             get, set, getBlockDir, setBlockDir, deleteBlockDir, getChunk, isChunkLoadedAt, ensureAround, getFluidLevel, stepFluids, enqueueFluidArea,
+            ensureLight, lightAt, rainTopAt, landRules, setLandRules,
             groundHeight, estimateGroundY, isMobFloorBlock, mobColumnGround, mobStepY, findSafeMobSpot,
-            getBiomeAt: (x, z) => (dimension === 'nether' ? 'nether' : (dimension === 'end' ? 'end' : getBiomeAt(x, z, seed)))
+            getBiomeAt: (x, z) => {
+                if (dimension === 'nether') {
+                    const nb = fbm(x * 0.016, z * 0.016, seed + 677);
+                    return nb < 0.20 ? 'basalt_deltas' : (nb < 0.38 ? 'soul_sand_valley' : (nb < 0.60 ? 'nether_wastes' : (nb < 0.80 ? 'crimson_forest' : 'warped_forest')));
+                }
+                return dimension === 'end' ? 'end' : landBiomeAt(x, z);
+            }
         };
     }
 
@@ -4714,6 +6043,9 @@
     ];
     const QUAD_UV = [[0, 1], [1, 1], [1, 0], [0, 0]];
     const QUAD_IDX = [0, 1, 2, 0, 2, 3];
+    // Where a point inside a cell lies on the picture of face `fi`: small shapes cut their piece out of the full-size tile
+    const faceU = (fi, lx, lz) => (fi < 3 ? lx : (fi === 3 ? 1 - lx : (fi === 4 ? 1 - lz : lz)));
+    const faceV = (fi, ly, lz) => (fi === 0 ? lz : (fi === 1 ? 1 - lz : 1 - ly));
 
     // Reusable module-level typed scratch buffer so buildChunkMesh allocates ZERO boxed JS arrays!
     let chunkMeshScratch = new Float32Array(65536 * 6);
@@ -4735,6 +6067,66 @@
         waterMeshScratch = grown;
     }
 
+    // 💡 Light travels beside the vertices in its own small buffer: 4 bytes per vertex = sun, lamp, self-glow, unused.
+    let chunkLightScratch = new Uint8Array(65536 * 4);
+    let waterLightScratch = new Uint8Array(8192 * 4);
+    function ensureLightScratch(isWater, neededBytes) {
+        const cur = isWater ? waterLightScratch : chunkLightScratch;
+        if (neededBytes <= cur.length) return cur;
+        let cap = cur.length;
+        while (cap < neededBytes) cap *= 2;
+        const grown = new Uint8Array(cap);
+        grown.set(cur);
+        if (isWater) waterLightScratch = grown; else chunkLightScratch = grown;
+        return grown;
+    }
+    // Brightness for light levels 0..15: 0 = pitch black, shade under a tree stays friendly, 15 = exactly as bright as open sky
+    const LIGHT_CURVE = [0, 0.045, 0.085, 0.13, 0.18, 0.24, 0.31, 0.39, 0.47, 0.56, 0.65, 0.74, 0.83, 0.90, 0.96, 1.0];
+    function lightBrightness(level) {
+        const l = Math.max(0, Math.min(15, level)), lo = Math.floor(l), hi = Math.min(15, lo + 1);
+        return LIGHT_CURVE[lo] + (LIGHT_CURVE[hi] - LIGHT_CURVE[lo]) * (l - lo);
+    }
+    // LIGHT_AVG[cells * 64 + sum of their levels] -> brightness byte (soft light: every corner averages up to 4 cells)
+    const LIGHT_AVG = new Uint8Array(5 * 64);
+    for (let n = 1; n <= 4; n++) for (let sum = 0; sum < 64; sum++) LIGHT_AVG[n * 64 + sum] = Math.round(255 * lightBrightness(sum / n));
+    const SELF_GLOW = new Uint8Array(256); // real lamps shine by themselves, faint ones only a little
+    for (let id = 0; id < 256; id++) SELF_GLOW[id] = LIGHT_EMIT[id] >= 7 ? 255 : (LIGHT_EMIT[id] > 0 ? 140 : 0);
+
+    // A copy of the chunk with a one-block frame of its neighbours: every "what is next to me?" question is one array read
+    const PAD_ROW = CS + 2, PAD_LAYER = PAD_ROW * PAD_ROW, PAD_SIZE = PAD_LAYER * (CH + 2);
+    const padBlocks = new Uint8Array(PAD_SIZE), padSun = new Uint8Array(PAD_SIZE), padLamp = new Uint8Array(PAD_SIZE);
+    function fillChunkPad(world, ch) {
+        for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+            const c = (dx === 0 && dz === 0) ? ch : world.chunks.get((ch.cx + dx) + ',' + (ch.cz + dz));
+            const x0 = dx < 0 ? 15 : 0, xn = dx === 0 ? 16 : 1, z0 = dz < 0 ? 15 : 0, zn = dz === 0 ? 16 : 1;
+            const px = dx < 0 ? 0 : (dx === 0 ? 1 : 17), pz = dz < 0 ? 0 : (dz === 0 ? 1 : 17);
+            const lit = c && c.sl; // a neighbour that is not loaded yet counts as open air in daylight
+            for (let y = 0; y < CH; y++) for (let z = 0; z < zn; z++) {
+                const to = (y + 1) * PAD_LAYER + (pz + z) * PAD_ROW + px, from = (y * CS + z0 + z) * CS + x0;
+                for (let x = 0; x < xn; x++) {
+                    padBlocks[to + x] = c ? c.vox[from + x] : 0;
+                    padSun[to + x] = lit ? c.sl[from + x] : 15;
+                    padLamp[to + x] = lit ? c.bl[from + x] : 0;
+                }
+            }
+        }
+        const roof = (CH + 1) * PAD_LAYER;
+        for (let i = 0; i < PAD_LAYER; i++) { // below the world: nothing, above it: open sky
+            padBlocks[i] = 0; padSun[i] = 0; padLamp[i] = 0;
+            padBlocks[roof + i] = 0; padSun[roof + i] = 15; padLamp[roof + i] = 0;
+        }
+    }
+    // For face `fi`, corner `vi`: pad offsets (from the cell in front of the face) to the two side cells and the diagonal cell
+    const FACE_STEP = FACES.map(f => f.dir[0] + f.dir[2] * PAD_ROW + f.dir[1] * PAD_LAYER);
+    const CORNER_STEPS = [];
+    for (const f of FACES) for (const c of f.v) {
+        const sx = c[0] ? 1 : -1, sy = (c[1] ? 1 : -1) * PAD_LAYER, sz = (c[2] ? 1 : -1) * PAD_ROW;
+        if (f.dir[1] !== 0) CORNER_STEPS.push(sx, sz, sx + sz);
+        else if (f.dir[0] !== 0) CORNER_STEPS.push(sy, sz, sy + sz);
+        else CORNER_STEPS.push(sx, sy, sx + sy);
+    }
+
+    const cornerSun = new Uint8Array(4), cornerLamp = new Uint8Array(4);
     function buildChunkMesh(world, ch) {
         let outLen = 0;
         let waterOutLen = 0;
@@ -4742,15 +6134,53 @@
         const vox = ch.vox;
         const bx = ch.cx * CS, bz = ch.cz * CS;
         const STRIDE_Y = CS * CS;
-        const isOpaqueAt = (gx, gy, gz) => {
-            if (gy < 0 || gy >= CH) return false;
-            const lx = gx - bx, lz = gz - bz;
-            let nid;
-            if (lx >= 0 && lx < CS && lz >= 0 && lz < CS) nid = vox[(gy * CS + lz) * CS + lx];
-            else nid = world.get(gx, gy, gz);
-            if (!nid) return false;
-            const nd = BLOCKS[nid];
-            return Boolean(nd && !nd.transparent);
+        world.ensureLight(ch);
+        fillChunkPad(world, ch);
+        const padAt = (gx, gy, gz) => (gy + 1) * PAD_LAYER + (gz - bz + 1) * PAD_ROW + (gx - bx + 1);
+        const isOpaqueAt = (gx, gy, gz) => gy >= 0 && gy < CH && OPAQUE_ID[padBlocks[padAt(gx, gy, gz)]] === 1;
+        let litVerts = 0, litWaterVerts = 0; // vertices that already have their light bytes
+        // One flat light value for every vertex added since the last call (small shapes: torches, doors, rails, stairs...)
+        const flatLight = (isWater, sun, lamp, glow) => {
+            const verts = (isWater ? waterOutLen : outLen) / 6;
+            const buf = ensureLightScratch(isWater, verts * 4);
+            const sunByte = LIGHT_AVG[64 + sun], lampByte = LIGHT_AVG[64 + lamp];
+            for (let v = isWater ? litWaterVerts : litVerts; v < verts; v++) {
+                buf[v * 4] = sunByte; buf[v * 4 + 1] = lampByte; buf[v * 4 + 2] = glow; buf[v * 4 + 3] = 255;
+            }
+            if (isWater) litWaterVerts = verts; else litVerts = verts;
+        };
+        // A box inside cell (cx, cy, cz), corners 0..1. turned: the grain runs along the bar, lean: its top is pushed sideways, whole: every side shows the full picture
+        const emitBox = (cx, cy, cz, x0, y0, z0, x1, y1, z1, tile, turned = false, lean = 0, whole = false) => {
+            ensureChunkScratch(outLen + 216);
+            wantTile(tile);
+            const buf = chunkMeshScratch, col = tile % ATLAS_COLS, row = Math.floor(tile / ATLAS_COLS);
+            for (let fi = 0; fi < 6; fi++) {
+                const f = FACES[fi];
+                for (let qi = 0; qi < 6; qi++) {
+                    const vi = QUAD_IDX[qi], p = f.v[vi], lx = p[0] ? x1 : x0, ly = p[1] ? y1 : y0, lz = p[2] ? z1 : z0;
+                    const u = whole ? QUAD_UV[vi][0] : faceU(fi, lx, lz), v = whole ? QUAD_UV[vi][1] : faceV(fi, ly, lz);
+                    buf[outLen++] = cx + lx + (p[1] ? lean : 0);
+                    buf[outLen++] = cy + ly;
+                    buf[outLen++] = cz + lz;
+                    buf[outLen++] = (col + 0.015 + (turned ? v : u) * 0.97) / ATLAS_COLS;
+                    buf[outLen++] = (row + 0.015 + (turned ? u : v) * 0.97) / ATLAS_ROWS;
+                    buf[outLen++] = f.light;
+                }
+            }
+        };
+        // An upright picture from (ax, az) to (bx, bz) that you see from both sides: plants and flames
+        const emitCrossQuad = (ax, az, bx, bz, y0, y1, tile, shade) => {
+            ensureChunkScratch(outLen + 72);
+            wantTile(tile);
+            const buf = chunkMeshScratch, col = tile % ATLAS_COLS, row = Math.floor(tile / ATLAS_COLS);
+            const su0 = (col + 0.015) / ATLAS_COLS, su1 = (col + 0.985) / ATLAS_COLS, sv0 = (row + 0.015) / ATLAS_ROWS, sv1 = (row + 0.985) / ATLAS_ROWS;
+            const pts = [
+                [ax, y0, az, su0, sv1], [bx, y0, bz, su1, sv1], [bx, y1, bz, su1, sv0],
+                [ax, y0, az, su0, sv1], [bx, y1, bz, su1, sv0], [ax, y1, az, su0, sv0],
+                [bx, y0, bz, su1, sv1], [ax, y0, az, su0, sv1], [ax, y1, az, su0, sv0],
+                [bx, y0, bz, su1, sv1], [ax, y1, az, su0, sv0], [bx, y1, bz, su1, sv0]
+            ];
+            for (const pt of pts) { for (let k = 0; k < 5; k++) buf[outLen++] = pt[k]; buf[outLen++] = shade; }
         };
         for (let y = 0; y < CH; y++) {
             const yOff = y * STRIDE_Y;
@@ -4760,6 +6190,12 @@
                 for (let lx = 0; lx < CS; lx++) {
                     const id = vox[zOff + lx];
                     if (id === 0) continue;
+                    const cell = (y + 1) * PAD_LAYER + (lz + 1) * PAD_ROW + lx + 1;
+                    // Most underground blocks are buried on all six sides: nothing to draw
+                    if (OPAQUE_ID[id] && y > 0 && id !== 159 && id !== 160
+                        && OPAQUE_ID[padBlocks[cell + 1]] && OPAQUE_ID[padBlocks[cell - 1]]
+                        && OPAQUE_ID[padBlocks[cell + PAD_ROW]] && OPAQUE_ID[padBlocks[cell - PAD_ROW]]
+                        && OPAQUE_ID[padBlocks[cell + PAD_LAYER]] && OPAQUE_ID[padBlocks[cell - PAD_LAYER]]) continue;
                     const def = BLOCKS[id];
                     if (!def) continue;
                     const wx = bx + lx;
@@ -4794,58 +6230,44 @@
                     const isFireBlk = (id === 176);
                     const isLadderBlk = (id === 177);
                     const isFenceBlk = (id === 178);
+                    const isStairBlk = STAIR_BLOCK_IDS.has(id);
                     const isSaplingBlk = (id >= 179 && id <= 182);
                     const isIronBarsBlk = (id === 183);
                     if (isSaplingBlk) {
                         // 🌱🌿🌲🌸 Authentic Minecraft 3D Cross-Plane X-Foliage Sapling!
                         if (y < minY) minY = y;
                         if (y + 1 > maxY) maxY = y + 1;
-                        const sTile = def.side;
-                        const su0 = ((sTile % ATLAS_COLS) + 0.015) / ATLAS_COLS;
-                        const su1 = ((sTile % ATLAS_COLS) + 0.985) / ATLAS_COLS;
-                        const sv0 = (Math.floor(sTile / ATLAS_COLS) + 0.015) / ATLAS_ROWS;
-                        const sv1 = (Math.floor(sTile / ATLAS_COLS) + 0.985) / ATLAS_ROWS;
-                        const emitCrossQuad = (ax, az, bx, bz) => {
-                            ensureChunkScratch(outLen + 72);
-                            const bufS = chunkMeshScratch;
-                            const y0 = y, y1 = y + 0.92;
-                            const pts = [
-                                [ax, y0, az, su0, sv1], [bx, y0, bz, su1, sv1], [bx, y1, bz, su1, sv0],
-                                [ax, y0, az, su0, sv1], [bx, y1, bz, su1, sv0], [ax, y1, az, su0, sv0],
-                                [bx, y0, bz, su1, sv1], [ax, y0, az, su0, sv1], [ax, y1, az, su0, sv0],
-                                [bx, y0, bz, su1, sv1], [ax, y1, az, su0, sv0], [bx, y1, bz, su1, sv0]
-                            ];
-                            for (let pi = 0; pi < 12; pi++) {
-                                const pt = pts[pi];
-                                bufS[outLen++] = pt[0]; bufS[outLen++] = pt[1]; bufS[outLen++] = pt[2];
-                                bufS[outLen++] = pt[3]; bufS[outLen++] = pt[4]; bufS[outLen++] = 0.94;
-                            }
-                        };
-                        emitCrossQuad(wx + 0.14, wz + 0.14, wx + 0.86, wz + 0.86);
-                        emitCrossQuad(wx + 0.86, wz + 0.14, wx + 0.14, wz + 0.86);
+                        emitCrossQuad(wx + 0.14, wz + 0.14, wx + 0.86, wz + 0.86, y, y + 0.92, def.side, 0.94);
+                        emitCrossQuad(wx + 0.86, wz + 0.14, wx + 0.14, wz + 0.86, y, y + 0.92, def.side, 0.94);
+                        flatLight(false, padSun[cell], padLamp[cell], 0);
                         continue;
                     }
                     const ladderDir = isLadderBlk
                         ? ((typeof world.getBlockDir === 'function' && world.getBlockDir(wx, y, wz)) || { dx: 0, dy: 0, dz: -1 })
                         : null;
-                    const isCustomSubBox = openDoor || closedDoor || isTorchBlk || isRedstoneDust || isLeverBlk || isPlateBlk || isClosedTrap || isOpenTrap || isPistonHead || isFireBlk || isLadderBlk || isFenceBlk || isIronBarsBlk;
+                    const isCustomSubBox = openDoor || closedDoor || isTorchBlk || isRedstoneDust || isLeverBlk || isPlateBlk || isClosedTrap || isOpenTrap || isPistonHead || isFireBlk || isLadderBlk || isFenceBlk || isIronBarsBlk || isStairBlk;
+                    if (isStairBlk || isLeverBlk) { if (y < minY) minY = y; if (y + 1 > maxY) maxY = y + 1; } // 🪜 chunk bounds (stairs and levers are built from boxes below)
+                    // Thin shapes: which way they are thin and where they begin, so that their narrow edges show solid wood
+                    const thinX = isDoorBlk ? (openDoor ? doorWallX : !doorWallX) : Boolean(ladderDir && ladderDir.dx !== 0);
+                    const thinFrom = closedDoor ? 0.41 : (ladderDir && (ladderDir.dx > 0 || ladderDir.dz > 0) ? 0.87 : 0.01);
+                    const cutShape = isDoorBlk || isLadderBlk || isPlateBlk || isClosedTrap || isOpenTrap || isFenceBlk || isIronBarsBlk;
                     for (let fi = 0; fi < 6; fi++) {
+                        if (isStairBlk || isLeverBlk) continue;
                         const f = FACES[fi];
                         const nxDir = f.dir[0], nyDir = f.dir[1], nzDir = f.dir[2];
                         const ny = y + nyDir;
                         if (ny < 0) continue; // Skip invisible bottom of bedrock
-                        const nlx = lx + nxDir, nlz = lz + nzDir;
-                        let nid;
-                        if (ny >= CH) nid = 0;
-                        else if (nlx >= 0 && nlx < CS && nlz >= 0 && nlz < CS) nid = vox[(ny * CS + nlz) * CS + nlx];
-                        else nid = world.get(wx + nxDir, ny, wz + nzDir);
+                        const front = cell + FACE_STEP[fi]; // the cell this face looks into
+                        const nid = padBlocks[front];
 
                         if (openDoor || closedDoor) {
                             // Oak Door leaf (166 closed / 167 open): only cull the vertical join between its own bottom & top halves!
                             if (nyDir !== 0 && nid === id) continue;
                         } else if (isCustomSubBox) {
                             // Custom thin/inset torches, redstone, fire & trapdoor shapes stay crisp against solid neighbors (skip bottom face on floor mats & fire)
-                            if ((isRedstoneDust || isPlateBlk || isFireBlk) && nyDir === -1) continue;
+                            if (isPlateBlk && nyDir === -1) continue;
+                            if (isRedstoneDust && nyDir !== 1) continue; // powder lies flat on the ground
+                            if (isFireBlk && nyDir !== 0) continue; // flames have no lid
                         } else if (nid !== 0) {
                             const ndef = BLOCKS[nid];
                             if (ndef && (!ndef.transparent || nid === id)) continue;
@@ -4868,6 +6290,8 @@
                                 else { tile = (id === 160 ? 179 : 178); pistonSideOriented = true; }
                             }
                         }
+                        if (!isCustomSubBox && TILE_MIX[tile]) tile = TILE_MIX[tile][((Math.imul(wx, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(wz, 83492791)) >>> 11) & 15];
+                        wantTile(tile);
                         const tCol = tile % ATLAS_COLS;
                         const tRow = Math.floor(tile / ATLAS_COLS);
                         const u0 = (tCol + 0.015) / ATLAS_COLS;
@@ -4881,34 +6305,21 @@
                             : 1.0;
                         const baseLight = rawLight * subWaterShade;
                         // Smooth 4-corner Minecraft Vertex Ambient Occlusion (AO) for rich crisp 3D depth!
-                        const fx = wx + nxDir, fy = ny, fz = wz + nzDir;
+                        const softShade = !def.emissive && !def.transparent && !isCustomSubBox;
                         let ao0 = 1, ao1 = 1, ao2 = 1, ao3 = 1;
-                        if (!def.emissive && !def.transparent && !isCustomSubBox) {
+                        if (softShade) {
                             for (let vi = 0; vi < 4; vi++) {
-                                const p = f.v[vi];
-                                const sx = p[0] ? 1 : -1, sy = p[1] ? 1 : -1, sz = p[2] ? 1 : -1;
-                                let s1 = false, s2 = false, cn = false;
-                                if (nyDir !== 0) {
-                                    s1 = isOpaqueAt(fx + sx, fy, fz);
-                                    s2 = isOpaqueAt(fx, fy, fz + sz);
-                                    cn = isOpaqueAt(fx + sx, fy, fz + sz);
-                                } else if (nxDir !== 0) {
-                                    s1 = isOpaqueAt(fx, fy + sy, fz);
-                                    s2 = isOpaqueAt(fx, fy, fz + sz);
-                                    cn = isOpaqueAt(fx, fy + sy, fz + sz);
-                                } else {
-                                    s1 = isOpaqueAt(fx + sx, fy, fz);
-                                    s2 = isOpaqueAt(fx, fy + sy, fz);
-                                    cn = isOpaqueAt(fx + sx, fy + sy, fz);
-                                }
-                                const av = (s1 && s2) ? 0.62 : (1.0 - ((s1 ? 1 : 0) + (s2 ? 1 : 0) + (cn ? 1 : 0)) * 0.115);
+                                const cs = (fi * 4 + vi) * 3;
+                                const s1 = OPAQUE_ID[padBlocks[front + CORNER_STEPS[cs]]], s2 = OPAQUE_ID[padBlocks[front + CORNER_STEPS[cs + 1]]];
+                                const cn = OPAQUE_ID[padBlocks[front + CORNER_STEPS[cs + 2]]];
+                                const av = (s1 && s2) ? 0.62 : (1.0 - (s1 + s2 + cn) * 0.115);
                                 if (vi === 0) ao0 = av; else if (vi === 1) ao1 = av; else if (vi === 2) ao2 = av; else ao3 = av;
                             }
                         }
                         const isWaterBlk = (id === 8);
                         const isLiquid = (id === 8 || id === 25);
                         const liquidTopH = isLiquid
-                            ? (world.get(wx, y + 1, wz) === id ? 1.0 : Math.max(0.20, 0.88 - (world.getFluidLevel ? world.getFluidLevel(wx, y, wz) : 0) * 0.095))
+                            ? (padBlocks[cell + PAD_LAYER] === id ? 1.0 : Math.max(0.20, 0.88 - (world.getFluidLevel ? world.getFluidLevel(wx, y, wz) : 0) * 0.095))
                             : 1.0;
                         let buf;
                         if (isWaterBlk) {
@@ -4950,11 +6361,6 @@
                                 xx = wx + (p[0] ? 0.96 : 0.04);
                                 yy = y + (p[1] ? 0.07 : 0.01);
                                 zz = wz + (p[2] ? 0.96 : 0.04);
-                            } else if (isLeverBlk) {
-                                const onShift = (id === 171 && p[1]) ? 0.12 : (id === 170 && p[1] ? -0.10 : 0);
-                                xx = wx + (p[0] ? 0.70 : 0.30) + onShift;
-                                yy = y + (p[1] ? 0.56 : 0.0);
-                                zz = wz + (p[2] ? 0.70 : 0.30);
                             } else if (isPlateBlk) {
                                 xx = wx + (p[0] ? 0.92 : 0.08);
                                 yy = y + (p[1] ? (id === 173 ? 0.04 : 0.11) : 0.0);
@@ -5006,6 +6412,12 @@
                             }
                             let uCoord = uv[0] === 0 ? u0 : u1;
                             let vCoord = uv[1] === 0 ? v0 : v1;
+                            if (cutShape && !(isPlateBlk && nyDir === 1)) {
+                                let along = faceU(fi, xx - wx, zz - wz);
+                                if ((isDoorBlk || isLadderBlk) && (thinX ? nzDir !== 0 : nxDir !== 0)) along = Math.abs((thinX ? xx - wx : zz - wz) - thinFrom) + (isLadderBlk ? 0.125 : 0);
+                                uCoord = u0 + (u1 - u0) * along;
+                                vCoord = v0 + (v1 - v0) * faceV(fi, yy - y, zz - wz);
+                            }
                             if (isTorchBlk && nyDir === 1) {
                                 // Map top of Minecraft Torch stick straight to its glowing incandescent flame tip!
                                 vCoord = uv[1] === 0 ? v0 : (v0 + (v1 - v0) * 0.18);
@@ -5038,85 +6450,92 @@
                                 buf[outLen++] = baseLight * aov;
                             }
                         }
+                        if (isCustomSubBox || isLiquid) {
+                            // Small shapes and liquids sit inside their own cell; solid ones (piston heads) use the cell in front
+                            const src = LIGHT_KIND[id] === 0 ? front : cell;
+                            flatLight(isWaterBlk, Math.max(padSun[src], isLiquid ? padSun[front] : 0), Math.max(padLamp[src], isLiquid ? padLamp[front] : 0), SELF_GLOW[id]);
+                        } else {
+                            // Full cubes: every corner averages the light of the (up to 4) open cells that touch it
+                            const lbuf = ensureLightScratch(false, (outLen / 6) * 4);
+                            const glow = SELF_GLOW[id];
+                            for (let vi = 0; vi < 4; vi++) {
+                                const cs = (fi * 4 + vi) * 3;
+                                const c1 = front + CORNER_STEPS[cs], c2 = front + CORNER_STEPS[cs + 1], c3 = front + CORNER_STEPS[cs + 2];
+                                const o1 = LIGHT_KIND[padBlocks[c1]] !== 0, o2 = LIGHT_KIND[padBlocks[c2]] !== 0;
+                                let sun = padSun[front], lamp = padLamp[front], n = 1;
+                                if (o1) { sun += padSun[c1]; lamp += padLamp[c1]; n++; }
+                                if (o2) { sun += padSun[c2]; lamp += padLamp[c2]; n++; }
+                                if ((o1 || o2) && LIGHT_KIND[padBlocks[c3]] !== 0) { sun += padSun[c3]; lamp += padLamp[c3]; n++; }
+                                cornerSun[vi] = LIGHT_AVG[n * 64 + sun]; cornerLamp[vi] = LIGHT_AVG[n * 64 + lamp];
+                            }
+                            for (let qi = 0; qi < 6; qi++) {
+                                const vi = QUAD_IDX[qi], at = litVerts * 4;
+                                lbuf[at] = cornerSun[vi]; lbuf[at + 1] = cornerLamp[vi]; lbuf[at + 2] = glow; lbuf[at + 3] = 255;
+                                litVerts++;
+                            }
+                        }
+                    }
+                    // 🪜 STAIR BLOCKS: bottom slab + raised back half (or flipped when upside-down) — two crisp boxes!
+                    if (isStairBlk) {
+                        const sDir = (typeof world.getBlockDir === 'function' && world.getBlockDir(wx, y, wz)) || { dx: 0, dy: 0, dz: 1 };
+                        const emitStairBox = (x0, y0, z0, x1, y1, z1) => emitBox(wx, y, wz, x0, y0, z0, x1, y1, z1, def.side);
+                        const stairUp = sDir.dy === 1;
+                        const emitHalf = (y0, y1) => { // raised half on the ASCEND (back) side; dy=1 flips which layer the half sits in
+                            if (sDir.dz === -1) emitStairBox(0, y0, 0, 1, y1, 0.5);
+                            else if (sDir.dz === 1) emitStairBox(0, y0, 0.5, 1, y1, 1);
+                            else if (sDir.dx === -1) emitStairBox(0, y0, 0, 0.5, y1, 1);
+                            else emitStairBox(0.5, y0, 0, 1, y1, 1);
+                        };
+                        if (!stairUp) {
+                            emitStairBox(0, 0, 0, 1, 0.5, 1); // bottom slab
+                            emitHalf(0.5, 1); // raised back half
+                        } else {
+                            emitStairBox(0, 0.5, 0, 1, 1, 1); // top slab (upside-down!)
+                            emitHalf(0, 0.5); // hanging front half
+                        }
+                    }
+                    if (isLeverBlk) { // a stone foot and a stick that leans to one side
+                        emitBox(wx, y, wz, 0.32, 0, 0.26, 0.68, 0.19, 0.74, 15);
+                        emitBox(wx, y, wz, 0.44, 0.08, 0.44, 0.56, 0.68, 0.56, def.side, false, id === 171 ? 0.26 : -0.26, true);
+                    }
+                    if (isFireBlk) { // two more flames in the middle
+                        emitCrossQuad(wx + 0.10, wz + 0.10, wx + 0.90, wz + 0.90, y, y + 0.96, def.side, 1.22);
+                        emitCrossQuad(wx + 0.90, wz + 0.10, wx + 0.10, wz + 0.90, y, y + 0.96, def.side, 1.22);
+                        flatLight(false, padSun[cell], padLamp[cell], SELF_GLOW[id]);
                     }
                     // 🪵 Auto-connecting horizontal 3D Oak Fence cross-rails toward adjacent Fences or solid blocks!
                     if (isFenceBlk) {
-                        const fTile = def.side;
-                        const fu0 = (fTile % ATLAS_COLS) / ATLAS_COLS + 0.001;
-                        const fv0 = Math.floor(fTile / ATLAS_COLS) / ATLAS_ROWS + 0.001;
-                        const fu1 = ((fTile % ATLAS_COLS) + 1) / ATLAS_COLS - 0.001;
-                        const fv1 = (Math.floor(fTile / ATLAS_COLS) + 1) / ATLAS_ROWS - 0.001;
-                        const emitRailBox = (rx0, ry0, rz0, rx1, ry1, rz1) => {
-                            ensureChunkScratch(outLen + 216);
-                            const bufR = chunkMeshScratch;
-                            for (let rfi = 0; rfi < 6; rfi++) {
-                                const rf = FACES[rfi];
-                                const rl = rf.light;
-                                for (let qi = 0; qi < 6; qi++) {
-                                    const vi = QUAD_IDX[qi];
-                                    const vp = rf.v[vi];
-                                    const uv = QUAD_UV[vi];
-                                    bufR[outLen++] = vp[0] ? rx1 : rx0;
-                                    bufR[outLen++] = vp[1] ? ry1 : ry0;
-                                    bufR[outLen++] = vp[2] ? rz1 : rz0;
-                                    bufR[outLen++] = uv[0] ? fu1 : fu0;
-                                    bufR[outLen++] = uv[1] ? fv1 : fv0;
-                                    bufR[outLen++] = rl;
-                                }
-                            }
-                        };
                         const connectsFence = (cx, cy, cz) => {
                             const nb = world.get(cx, cy, cz);
                             return nb === 178 || (nb > 0 && !(BLOCKS[nb] && BLOCKS[nb].nonSolid) && nb !== 8 && nb !== 25);
                         };
-                        for (const [ry0, ry1] of [[y + 0.28, y + 0.44], [y + 0.68, y + 0.84]]) {
-                            if (connectsFence(wx + 1, y, wz)) emitRailBox(wx + 0.56, ry0, wz + 0.43, wx + 1.0, ry1, wz + 0.57);
-                            if (connectsFence(wx - 1, y, wz)) emitRailBox(wx, ry0, wz + 0.43, wx + 0.44, ry1, wz + 0.57);
-                            if (connectsFence(wx, y, wz + 1)) emitRailBox(wx + 0.43, ry0, wz + 0.56, wx + 0.57, ry1, wz + 1.0);
-                            if (connectsFence(wx, y, wz - 1)) emitRailBox(wx + 0.43, ry0, wz, wx + 0.57, ry1, wz + 0.44);
+                        for (const [ry0, ry1] of [[0.28, 0.44], [0.68, 0.84]]) {
+                            if (connectsFence(wx + 1, y, wz)) emitBox(wx, y, wz, 0.56, ry0, 0.43, 1.0, ry1, 0.57, def.side, true);
+                            if (connectsFence(wx - 1, y, wz)) emitBox(wx, y, wz, 0, ry0, 0.43, 0.44, ry1, 0.57, def.side, true);
+                            if (connectsFence(wx, y, wz + 1)) emitBox(wx, y, wz, 0.43, ry0, 0.56, 0.57, ry1, 1.0, def.side, true);
+                            if (connectsFence(wx, y, wz - 1)) emitBox(wx, y, wz, 0.43, ry0, 0, 0.57, ry1, 0.44, def.side, true);
                         }
                     }
                     // ⛓️ Auto-connecting see-through Iron Bar panes toward adjacent Iron Bars or solid blocks!
                     if (isIronBarsBlk) {
-                        const bTile = def.side;
-                        const bu0 = ((bTile % ATLAS_COLS) + 0.015) / ATLAS_COLS;
-                        const bv0 = (Math.floor(bTile / ATLAS_COLS) + 0.015) / ATLAS_ROWS;
-                        const bu1 = ((bTile % ATLAS_COLS) + 0.985) / ATLAS_COLS;
-                        const bv1 = (Math.floor(bTile / ATLAS_COLS) + 0.985) / ATLAS_ROWS;
-                        const emitBarBox = (rx0, ry0, rz0, rx1, ry1, rz1) => {
-                            ensureChunkScratch(outLen + 216);
-                            const bufB = chunkMeshScratch;
-                            for (let rfi = 0; rfi < 6; rfi++) {
-                                const rf = FACES[rfi];
-                                const rl = rf.light;
-                                for (let qi = 0; qi < 6; qi++) {
-                                    const vi = QUAD_IDX[qi];
-                                    const vp = rf.v[vi];
-                                    const uv = QUAD_UV[vi];
-                                    bufB[outLen++] = vp[0] ? rx1 : rx0;
-                                    bufB[outLen++] = vp[1] ? ry1 : ry0;
-                                    bufB[outLen++] = vp[2] ? rz1 : rz0;
-                                    bufB[outLen++] = uv[0] ? bu1 : bu0;
-                                    bufB[outLen++] = uv[1] ? bv1 : bv0;
-                                    bufB[outLen++] = rl;
-                                }
-                            }
-                        };
                         const connectsBar = (cx, cy, cz) => {
                             const nb = world.get(cx, cy, cz);
                             return nb === 183 || (nb > 0 && !(BLOCKS[nb] && BLOCKS[nb].nonSolid) && nb !== 8 && nb !== 25);
                         };
-                        if (connectsBar(wx + 1, y, wz)) emitBarBox(wx + 0.54, y, wz + 0.45, wx + 1.0, y + 1.0, wz + 0.55);
-                        if (connectsBar(wx - 1, y, wz)) emitBarBox(wx, y, wz + 0.45, wx + 0.46, y + 1.0, wz + 0.55);
-                        if (connectsBar(wx, y, wz + 1)) emitBarBox(wx + 0.45, y, wz + 0.54, wx + 0.55, y + 1.0, wz + 1.0);
-                        if (connectsBar(wx, y, wz - 1)) emitBarBox(wx + 0.45, y, wz, wx + 0.55, y + 1.0, wz + 0.46);
+                        if (connectsBar(wx + 1, y, wz)) emitBox(wx, y, wz, 0.54, 0, 0.45, 1.0, 1.0, 0.55, def.side);
+                        if (connectsBar(wx - 1, y, wz)) emitBox(wx, y, wz, 0, 0, 0.45, 0.46, 1.0, 0.55, def.side);
+                        if (connectsBar(wx, y, wz + 1)) emitBox(wx, y, wz, 0.45, 0, 0.54, 0.55, 1.0, 1.0, def.side);
+                        if (connectsBar(wx, y, wz - 1)) emitBox(wx, y, wz, 0.45, 0, 0, 0.55, 1.0, 0.46, def.side);
                     }
+                    if (outLen / 6 > litVerts) flatLight(false, padSun[cell], padLamp[cell], 0); // stairs, rails & bars added above
                 }
             }
         }
         ch.minY = minY <= maxY ? minY : 0;
         ch.maxY = minY <= maxY ? maxY : CH;
         ch.waterMesh = waterOutLen > 0 ? waterMeshScratch.slice(0, waterOutLen) : null;
+        ch.waterLight = waterOutLen > 0 ? waterLightScratch.slice(0, (waterOutLen / 6) * 4) : null;
+        ch.meshLight = chunkLightScratch.slice(0, (outLen / 6) * 4);
         return chunkMeshScratch.slice(0, outLen);
     }
 
@@ -5233,7 +6652,7 @@
             gl = glCanvas.getContext('webgl', glOpts) || glCanvas.getContext('experimental-webgl', glOpts);
             isWebGL2 = false;
         }
-        const hctx = hudCanvas.getContext('2d', { alpha: true, desynchronized: false });
+        let hctx = hudCanvas.getContext('2d', { alpha: true, desynchronized: false }); // (let: the hand is drawn on a spare canvas when it is dark)
         const stageWrap = glCanvas.parentElement;
         let gpuContextLost = false;
         let viewportNeedsSync = true;
@@ -5294,7 +6713,32 @@
         const sunDirVec3 = new Float32Array([0.35, 0.78, -0.52]);
         const sunColVec3 = new Float32Array([1.0, 0.96, 0.88]);
         const camPosVec3 = new Float32Array(3);
-        const heldGlowVec4 = new Float32Array(4); // Dynamic Realistic Mode held Torch/Glowstone/God Ore/Rainbow Sword point-light!
+        const heldGlowVec4 = new Float32Array(4); // Dynamic held Torch/Glowstone/God Ore/Rainbow Sword point-light (both looks): rgb + strength
+        // 💡 Light at the player's own eyes (smoothed like eyes that adapt): sun for the sky effects, sun or lamp for the hand & block outline
+        let eyeSun = 1, eyeLamp = 0, eyeLightT = 0, minLight = 0, darkFor = 0, darkHintT = 0;
+        let nightDim = 1; // creatures get darker at night in the normal look (the realistic look does that in its shader)
+        let dynMul = 1; // brightness of the boxes that pushBox/pushLocalBox add right now (1 = full, 0 = black)
+        function updateEyeLight(eyeY) {
+            const packed = world.lightAt(Math.floor(player.x), Math.floor(eyeY), Math.floor(player.z));
+            const step = Math.max(0, Math.min(1, Math.abs(elapsed - eyeLightT) * 7));
+            eyeLightT = elapsed;
+            eyeSun += (LIGHT_CURVE[packed & 15] - eyeSun) * step;
+            eyeLamp += (LIGHT_CURVE[packed >> 4] - eyeLamp) * step;
+            minLight = elapsed < potionNightVisionUntil ? 0.92 : 0; // 🧪👀 Night Vision sees in the dark
+        }
+        function eyeBrightness() { return Math.max(eyeSun, eyeLamp, minLight, heldGlowVec4[3]); }
+        // Light on a creature: the brightest of sun, lamps, the torch in your hand and Night Vision, smoothed while it walks
+        function entityGlow(o, x, y, z) {
+            const a = world.lightAt(Math.floor(x), Math.floor(y + 0.4), Math.floor(z)), b = world.lightAt(Math.floor(x), Math.floor(y + 1.4), Math.floor(z));
+            const dx = x - player.x, dy = y - player.y, dz = z - player.z;
+            const hand = heldGlowVec4[3] / (1 + (dx * dx + dy * dy + dz * dz) * 0.055);
+            const goal = Math.max(LIGHT_CURVE[Math.max(a & 15, b & 15)] * nightDim, LIGHT_CURVE[Math.max(a >> 4, b >> 4)], hand, minLight);
+            o._glow = o._glow === undefined ? goal : o._glow + (goal - o._glow) * 0.16;
+            return o._glow;
+        }
+        const HELD_LAMPS = { // light colour of lamps you can hold; every other glowing block uses warm yellow
+            b_30: [1.0, 0.78, 0.48], b_11: [1.0, 0.84, 0.44], blaze_rod: [1.0, 0.84, 0.44], b_126: [0.56, 0.94, 1.0], b_148: [0.56, 0.94, 1.0], b_25: [1.0, 0.36, 0.08]
+        };
         const lastSunScreen = { visible: false, x: 0.5, y: 0.25, glow: 0, warm: 0 };
         const vpMat16 = new Float32Array(16);
         const frustumPlanes24 = new Float32Array(24);
@@ -5302,6 +6746,166 @@
         let dynFloatLen = 0;
         let wireArr = new Float32Array(2048 * 6);
         let wireFloatLen = 0;
+
+        // ---------------------------------------------------------------------
+        // 🐾 ANIMALS ON SCREEN: AnimalKit makes the bodies; here every animal gets a mood (walk, graze, look at you, wag, flap …)
+        // ---------------------------------------------------------------------
+        let animalProg = null, aLoc = null, skinTex = null, mayBuildAnimal = false;
+        const ANIMAL_ATTRIBS = [['aPos', 3, 'FLOAT', false, 0], ['aSkin', 2, 'FLOAT', false, 12], ['aNor', 3, 'BYTE', true, 20], ['aCol', 4, 'UNSIGNED_BYTE', true, 24], ['aBone', 4, 'UNSIGNED_BYTE', false, 28]];
+        const animalBodies = new Map(); // "cow 1" -> { vbo, ibo, vao, count }
+        const animalQueue = [];         // the animals of this frame
+        const animalMoods = new WeakMap();
+        const lampDir = new Float32Array(3);
+        function bindAnimalBody(body) {
+            if (body.vao) { bindGpuVao(body.vao); return; }
+            gl.bindBuffer(gl.ARRAY_BUFFER, body.vbo);
+            for (const [name, size, kind, scaled, offset] of ANIMAL_ATTRIBS) {
+                gl.enableVertexAttribArray(aLoc[name]);
+                gl.vertexAttribPointer(aLoc[name], size, gl[kind], scaled, AnimalKit.STRIDE, offset);
+            }
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, body.ibo);
+        }
+        // The body for this breed ('horror', 'saddle' and 'collar' are looks too). New ones are built one per frame, so the game never stutters.
+        function animalBody(species, look) {
+            const key = species + ' ' + look;
+            let body = animalBodies.get(key);
+            if (body || !mayBuildAnimal) return body || null;
+            mayBuildAnimal = false;
+            const made = AnimalKit.build(species, look);
+            body = { vbo: gl.createBuffer(), ibo: gl.createBuffer(), vao: null, count: made.count };
+            const vao = vaoEnabled ? createGpuVao() : null;
+            if (vao) bindGpuVao(vao);
+            gl.bindBuffer(gl.ARRAY_BUFFER, body.vbo);
+            gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(made.data), gl.STATIC_DRAW);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, body.ibo);
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, made.index, gl.STATIC_DRAW);
+            if (vao) { bindAnimalBody(body); bindGpuVao(null); body.vao = vao; }
+            animalBodies.set(key, body);
+            return body;
+        }
+        function makeSkinTexture() {
+            const skins = AnimalKit.paintSkins();
+            skinTex = gl.createTexture();
+            gl.bindTexture(gl.TEXTURE_2D, skinTex);
+            skins.levels.forEach((px, i) => gl.texImage2D(gl.TEXTURE_2D, i, gl.RGBA, skins.size >> i, skins.size >> i, 0, gl.RGBA, gl.UNSIGNED_BYTE, px));
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        }
+        // What the animal does right now, worked out from how it really moves (so it also works for online guests)
+        function animalMood(m, species) {
+            let a = animalMoods.get(m);
+            if (!a) animalMoods.set(m, a = { t: elapsed, x: m.x, y: m.y, z: m.z, yaw: m.yaw || 0, seed: Math.random() * 100, walk: Math.random(), go: 0, run: 0, still: 0, graze: 0, look: 0, nod: 0, wag: 0, wagT: 0, tail: 0, ears: 0, flap: 0, bite: 0 });
+            const dt = Math.max(0, Math.min(0.1, elapsed - a.t));
+            a.t = elapsed;
+            if (!(dt > 0)) return a; // paused: hold still
+            const ease = (name, goal, speed) => { a[name] += (goal - a[name]) * Math.min(1, dt * speed); };
+            const every = (seconds, share, shift) => { const v = (elapsed / seconds + a.seed + (shift || 0)) % 1; return v < share ? Math.sin(v / share * Math.PI) : 0; }; // a short pulse now and then
+            const turnBy = Math.atan2(Math.sin((m.yaw || 0) - a.yaw), Math.cos((m.yaw || 0) - a.yaw)) * Math.min(1, dt * 11);
+            let moved = Math.hypot(m.x - a.x, m.z - a.z);
+            if (moved > 2 || Math.abs(m.y - a.y) > 2.5) { moved = 0; a.y = m.y; }  // teleported
+            a.x = m.x; a.z = m.z; a.yaw += turnBy;
+            a.y += Math.max(-dt * 8, Math.min(dt * 8, m.y - a.y)) * Math.min(1, dt * 14 + 0.25); // walks up a step instead of popping up
+            const speed = moved / dt, size = getMobScale(m), wolf = species === 'wolf', bird = species === 'chicken', mad = Boolean(m.horrorAnimal || (wolf && m.angry));
+            const stride = AnimalKit.SPECIES[species].gait.stride * size, run = Math.max(0, Math.min(1, (speed - 2) / 2.6));
+            a.walk = (a.walk + (moved + Math.abs(turnBy) * 0.22 * size) / (stride * (1 + 0.55 * a.run))) % 1000;
+            ease('go', speed > 0.08 ? Math.min(1, 0.62 + speed * 0.4) : Math.min(0.5, Math.abs(turnBy) / dt * 0.3), 9);
+            ease('run', run, 5);
+            a.still = speed > 0.08 ? 0 : a.still + dt;
+            const airborne = (m.hopY || 0) > 0.12, px = player.x - m.x, pz = player.z - m.z, near = Math.hypot(px, pz), calm = !mad && !airborne && !(m.fleeTimer > 0) && !(m.hurt > 0) && m !== player.ridingHorse;
+            // heads down to eat, sniff or peck
+            const hungry = calm && a.still > 1.3 && near > 2.6 && Math.sin(elapsed * 0.33 + a.seed) > (wolf ? 0.72 : -0.25);
+            ease('graze', hungry ? 1 : 0, hungry ? 2.4 : 6);
+            // look at you, or just around
+            let look = 0.55 * Math.sin(elapsed * 0.5 + a.seed) * (a.still > 0.6 ? 1 : 0.35), nod = 0.06 * Math.sin(elapsed * 0.8 + a.seed * 2);
+            const toYou = Math.atan2(Math.sin(Math.atan2(px, pz) - a.yaw), Math.cos(Math.atan2(px, pz) - a.yaw));
+            if (near < 8 && near > 0.4 && Math.abs(toYou) < 1.9 && a.run < 0.4 && m !== player.ridingHorse && (mad || Math.sin(elapsed * 0.27 + a.seed * 3) > -0.35)) {
+                look = Math.max(-1.15, Math.min(1.15, toYou));
+                nod = Math.max(-0.5, Math.min(0.45, Math.atan2(a.y + (ANIMAL_META[species] || ANIMAL_META.cow).cy * size - player.y - 1.45, near)));
+            }
+            ease('look', look * (1 - a.graze), 4); ease('nod', nod * (1 - a.graze), 4);
+            a.blink = every(4.3, 0.035);
+            a.breath = Math.sin(elapsed * (2.1 + a.run * 5) + a.seed);
+            a.chew = a.graze > 0.6 || (!wolf && !bird && every(17, 0.3, 0.4) > 0) ? 0.5 + 0.5 * Math.sin(elapsed * 7.5 + a.seed) : 0;
+            if (bird) a.nod += a.graze * (Math.sin(elapsed * 9 + a.seed) > 0.2 ? 0.10 : -0.06) * Math.min(1, dt * 30); // peck, peck
+            ease('bite', mad && near < 5 ? 0.45 + 0.55 * Math.abs(Math.sin(elapsed * 7 + a.seed)) : 0, 10);
+            a.earL = every(5.7, 0.05); a.earR = every(7.1, 0.05, 0.3);
+            ease('ears', mad ? 1 : a.run * 0.5, 6);
+            // tails: a happy tame wolf wags fast and holds its tail higher the healthier it is
+            const tailWag = wolf ? (m.tamed ? 13 : 3.2) : (species === 'pig' ? 6 : 2.4);
+            a.wagT = (a.wagT + dt * tailWag) % 6283;
+            ease('wag', wolf ? (m.tamed ? 0.55 : mad ? 0.05 : 0.14) : (bird ? 0.03 : 0.10 + 0.32 * every(6.3, 0.5, 0.2)), 4);
+            ease('tail', wolf ? (mad ? 0.62 : m.tamed ? 0.12 + 0.42 * Math.min(1, (m.hp || 1) / (m.maxHp || 1)) : 0) : a.run * 0.55, 4);
+            // wings beat while it falls, runs or is hurt
+            const wingFlap = bird && (airborne || m.fleeTimer > 0 || m.hurt > 0) ? 0.35 + 0.65 * Math.abs(Math.sin(elapsed * 21 + a.seed)) : (bird ? 0.5 * every(9.7, 0.06) : 0);
+            ease('flap', wingFlap, 26);
+            a.young = 1 - getMobGrowth(m);
+            return a;
+        }
+        function queueAnimal(m, species, breed, extraY = 0) {
+            const a = animalMood(m, species), size = getMobScale(m), y = a.y + (m.hopY || 0) + extraY, r = 1.7 * size;
+            if (!isChunkInFrustum(frustumPlanes24, m.x - r, y - 0.4, m.z - r, m.x + r, y + 2.2 * size, m.z + r)) return;
+            if (!animalProg) { drawAnimalBoxes(species, m.horrorAnimal ? 'horror' : breed % AnimalKit.SPECIES[species].breeds, { x: m.x, y, z: m.z, yaw: a.yaw, scale: size }, a, m.hurt > 0); return; }
+            const worn = species === 'horse' && m.saddled ? 'saddle' : species === 'wolf' && !m.horrorAnimal ? (m.angry ? 'angry' : m.tamed ? 'collar' : '') : '';
+            animalQueue.push({ species, look: m.horrorAnimal ? 'horror' : breed % AnimalKit.SPECIES[species].breeds, worn, a, at: { x: m.x, y, z: m.z, yaw: a.yaw, scale: size }, light: dynMul, hurt: m.hurt > 0 ? 0.5 : 0 });
+        }
+        // Failsafe: if a graphics driver refuses the animal program, every bone is drawn as one box in the animal's own colours
+        function drawAnimalBoxes(species, look, at, mood, hurt) {
+            const key = species + ' ' + look;
+            let boxes = animalBodies.get(key);
+            if (!boxes) {
+                const made = AnimalKit.build(species, look), num = new Float32Array(made.data), byte = new Uint8Array(made.data);
+                boxes = [];
+                for (let v = 0; v < made.verts; v++) {
+                    const bone = byte[v * 32 + 28], b = boxes[bone] || (boxes[bone] = { lo: [9, 9, 9], hi: [-9, -9, -9], sum: [0, 0, 0], n: 0 });
+                    for (let k = 0; k < 3; k++) { const p = num[v * 8 + k]; b.lo[k] = Math.min(b.lo[k], p); b.hi[k] = Math.max(b.hi[k], p); b.sum[k] += byte[v * 32 + 24 + k] / 255 * 0.85; }
+                    b.n++;
+                }
+                animalBodies.set(key, boxes);
+            }
+            const rows = AnimalKit.pose(species, at, mood);
+            boxes.forEach((b, bone) => {
+                ensureDynCapacity(216);
+                const r = bone * 12, col = hurt ? [1, 0.42, 0.42] : b.sum.map((c) => c / b.n);
+                for (const [corners, shade] of BOX_FACES) for (const c of corners) {
+                    const x = c & 1 ? b.hi[0] : b.lo[0], y = c & 2 ? b.hi[1] : b.lo[1], z = c & 4 ? b.hi[2] : b.lo[2];
+                    for (let k = 0; k < 3; k++) dynArr[dynFloatLen++] = rows[r + k * 4] * x + rows[r + k * 4 + 1] * y + rows[r + k * 4 + 2] * z + rows[r + k * 4 + 3];
+                    for (let k = 0; k < 3; k++) dynArr[dynFloatLen++] = col[k] * shade * dynMul;
+                }
+            });
+        }
+        const BOX_FACES = [[[6, 7, 3, 6, 3, 2], 1], [[0, 1, 5, 0, 5, 4], 0.6], [[4, 5, 7, 4, 7, 6], 0.93], [[1, 0, 2, 1, 2, 3], 0.75], [[5, 1, 3, 5, 3, 7], 0.84], [[0, 4, 6, 0, 6, 2], 0.78]]; // corner bits: 1 = x, 2 = y, 4 = z
+        function drawAnimals(proj, view, realFlag, fogFarVal, skyLight) {
+            gl.activeTexture(gl.TEXTURE1);
+            if (skinTex) gl.bindTexture(gl.TEXTURE_2D, skinTex); else makeSkinTexture();
+            mayBuildAnimal = true;
+            gl.useProgram(animalProg);
+            gl.uniform1i(aLoc.uSkins, 1);
+            gl.uniformMatrix4fv(aLoc.uProj, false, proj);
+            gl.uniformMatrix4fv(aLoc.uView, false, view);
+            gl.uniform1f(aLoc.uRealistic, realFlag);
+            gl.uniform1f(aLoc.uUnlit, 0);
+            gl.uniform3fv(aLoc.uFog, fogVec3);
+            gl.uniform1f(aLoc.uFogFar, fogFarVal);
+            gl.uniform1f(aLoc.uSkyLight, skyLight);
+            gl.uniform3fv(aLoc.uSunCol, sunColVec3);
+            gl.uniform4fv(aLoc.uHeldGlow, heldGlowVec4);
+            // light comes from the sun, but never from below, so faces stay readable
+            const lx = sunDirVec3[0] * 0.7 + 0.2, ly = Math.max(0.55, sunDirVec3[1]), lz = sunDirVec3[2] * 0.6 + 0.3, ll = Math.hypot(lx, ly, lz);
+            lampDir[0] = lx / ll; lampDir[1] = ly / ll; lampDir[2] = lz / ll;
+            gl.uniform3fv(aLoc.uLampDir, lampDir);
+            for (const it of animalQueue) {
+                const body = animalBody(it.species, it.look), worn = body && it.worn ? animalBody(it.species, it.worn) : null;
+                if (!body) continue; // still being built: it appears a moment later
+                gl.uniform4fv(aLoc.uBones, AnimalKit.pose(it.species, it.at, it.a));
+                gl.uniform4f(aLoc.uTint, it.light, it.light, it.light, it.hurt);
+                for (const part of worn ? [body, worn] : [body]) { bindAnimalBody(part); gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_SHORT, 0); }
+            }
+            if (vaoEnabled) bindGpuVao(null);
+            else { for (const [name] of ANIMAL_ATTRIBS) gl.disableVertexAttribArray(aLoc[name]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null); }
+            gl.activeTexture(gl.TEXTURE0);
+        }
 
         function createGpuVao() {
             if (!gl) return null;
@@ -5314,57 +6918,101 @@
             if (isWebGL2 && typeof gl.bindVertexArray === 'function') gl.bindVertexArray(vao);
             else if (vaoExt && typeof vaoExt.bindVertexArrayOES === 'function') vaoExt.bindVertexArrayOES(vao);
         }
-        function deleteGpuVao(vao) {
-            if (!gl || !vao) return;
-            if (isWebGL2 && typeof gl.deleteVertexArray === 'function') gl.deleteVertexArray(vao);
-            else if (vaoExt && typeof vaoExt.deleteVertexArrayOES === 'function') vaoExt.deleteVertexArrayOES(vao);
+        // A chunk mesh = 6 floats per vertex (position, texture, face shade) + 4 light bytes per vertex (sun, lamp, own glow, unused)
+        function setChunkAttribs(vbo, lightVbo) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+            gl.enableVertexAttribArray(wLoc.aPos);
+            gl.enableVertexAttribArray(wLoc.aUv);
+            gl.enableVertexAttribArray(wLoc.aLight);
+            gl.vertexAttribPointer(wLoc.aPos, 3, gl.FLOAT, false, 24, 0);
+            gl.vertexAttribPointer(wLoc.aUv, 2, gl.FLOAT, false, 24, 12);
+            gl.vertexAttribPointer(wLoc.aLight, 1, gl.FLOAT, false, 24, 20);
+            if (wLoc.aGlow >= 0 && lightVbo) {
+                gl.bindBuffer(gl.ARRAY_BUFFER, lightVbo);
+                gl.enableVertexAttribArray(wLoc.aGlow);
+                gl.vertexAttribPointer(wLoc.aGlow, 4, gl.UNSIGNED_BYTE, true, 4, 0);
+            }
+        }
+        function bindChunkMesh(vao, vbo, lightVbo) {
+            if (vaoEnabled && vao) bindGpuVao(vao);
+            else setChunkAttribs(vbo, lightVbo);
+        }
+        function endChunkPass() {
+            if (vaoEnabled) bindGpuVao(null);
+            // Without VAOs these arrays would stay on and point at a chunk that may be unloaded later: strict drivers then skip draws
+            else if (wLoc.aGlow >= 0) gl.disableVertexAttribArray(wLoc.aGlow);
+        }
+        function uploadMeshPart(ch, vboKey, lightKey, vaoKey, data, light) {
+            if (!ch[vboKey]) ch[vboKey] = gl.createBuffer();
+            if (!ch[lightKey]) ch[lightKey] = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, ch[vboKey]);
+            gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+            gl.bindBuffer(gl.ARRAY_BUFFER, ch[lightKey]);
+            gl.bufferData(gl.ARRAY_BUFFER, light, gl.STATIC_DRAW);
+            if (vaoEnabled && !ch[vaoKey] && wLoc) {
+                ch[vaoKey] = createGpuVao();
+                bindGpuVao(ch[vaoKey]);
+                setChunkAttribs(ch[vboKey], ch[lightKey]);
+                bindGpuVao(null);
+            }
         }
         function uploadChunkToGpu(ch, data) {
             if (!gl || gpuContextLost) return;
-            if (!ch.vbo) ch.vbo = gl.createBuffer();
-            if (vaoEnabled && !ch.vao && wLoc) {
-                ch.vao = createGpuVao();
-                bindGpuVao(ch.vao);
-                gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
-                gl.enableVertexAttribArray(wLoc.aPos);
-                gl.enableVertexAttribArray(wLoc.aUv);
-                gl.enableVertexAttribArray(wLoc.aLight);
-                gl.vertexAttribPointer(wLoc.aPos, 3, gl.FLOAT, false, 24, 0);
-                gl.vertexAttribPointer(wLoc.aUv, 2, gl.FLOAT, false, 24, 12);
-                gl.vertexAttribPointer(wLoc.aLight, 1, gl.FLOAT, false, 24, 20);
-                bindGpuVao(null);
-            }
-            gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
-            gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+            uploadMeshPart(ch, 'vbo', 'lightVbo', 'vao', data, ch.meshLight);
             ch.vertCount = data.length / 6;
             const wData = ch.waterMesh;
             if (wData && wData.length > 0) {
-                if (!ch.waterVbo) ch.waterVbo = gl.createBuffer();
-                if (vaoEnabled && !ch.waterVao && wLoc) {
-                    ch.waterVao = createGpuVao();
-                    bindGpuVao(ch.waterVao);
-                    gl.bindBuffer(gl.ARRAY_BUFFER, ch.waterVbo);
-                    gl.enableVertexAttribArray(wLoc.aPos);
-                    gl.enableVertexAttribArray(wLoc.aUv);
-                    gl.enableVertexAttribArray(wLoc.aLight);
-                    gl.vertexAttribPointer(wLoc.aPos, 3, gl.FLOAT, false, 24, 0);
-                    gl.vertexAttribPointer(wLoc.aUv, 2, gl.FLOAT, false, 24, 12);
-                    gl.vertexAttribPointer(wLoc.aLight, 1, gl.FLOAT, false, 24, 20);
-                    bindGpuVao(null);
-                }
-                gl.bindBuffer(gl.ARRAY_BUFFER, ch.waterVbo);
-                gl.bufferData(gl.ARRAY_BUFFER, wData, gl.STATIC_DRAW);
+                uploadMeshPart(ch, 'waterVbo', 'waterLightVbo', 'waterVao', wData, ch.waterLight);
                 ch.waterVertCount = wData.length / 6;
             } else {
                 ch.waterVertCount = 0;
             }
-            ch.waterMesh = null;
+            ch.waterMesh = null; ch.meshLight = null; ch.waterLight = null; // the GPU has its own copy now
             ch.dirty = false;
         }
 
-        const atlasCanvas = buildTextureAtlasCanvas();
-        sharedAtlasCanvas = atlasCanvas;
         let lastToastSlot = -1, lastToastKey = null, heldToastTimer = 0, heldToastText = '';
+        // 🧱 The sheet with all block pictures on the graphics card, with smaller copies for blocks far away
+        const SHEET_WIDTH = 1024, SHEET_SIZES = 6;
+        const tileSent = new Uint8Array(ATLAS_TILES);
+        let sheetMade = false, wantedSent = 0, nextTile = 0;
+        function makeTileSheet() {
+            sheetMade = true; // even when the card gives no texture (lost context): try again only after a restore
+            atlasTex = gl.createTexture();
+            tileSent.fill(0); wantedSent = 0; nextTile = 0;
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+            if (isWebGL2) {
+                for (let l = 0; l < SHEET_SIZES; l++) gl.texImage2D(gl.TEXTURE_2D, l, gl.RGBA, SHEET_WIDTH >> l, SHEET_WIDTH >> l, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, SHEET_SIZES - 1);
+            } else { // WebGL1 cannot leave out the tiniest copies, so it gets one middle size
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SHEET_WIDTH >> 1, SHEET_WIDTH >> 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+            }
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, isWebGL2 ? gl.NEAREST_MIPMAP_LINEAR : gl.NEAREST);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        }
+        tileSender = (tile, sizes) => {
+            if (!gl || gpuContextLost) return;
+            if (!sheetMade) makeTileSheet();
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+            const col = tile % ATLAS_COLS, row = Math.floor(tile / ATLAS_COLS), first = isWebGL2 ? 0 : 1;
+            for (let l = 0; l < (isWebGL2 ? SHEET_SIZES : 1); l++) {
+                const w = 64 >> (l + first);
+                gl.texSubImage2D(gl.TEXTURE_2D, l, col * w, row * w, w, w, gl.RGBA, gl.UNSIGNED_BYTE, sizes[l + first]);
+            }
+            tileSent[tile] = 1;
+        };
+        function sendWantedTiles() { // everything the chunks around you show must be there before they are drawn
+            if (!sheetMade) makeTileSheet();
+            for (; wantedSent < wantedTiles.length; wantedSent++) if (!tileSent[wantedTiles[wantedSent]]) paintTile(wantedTiles[wantedSent]);
+        }
+        function paintNextTile() { // one more tile per frame, so new places and menus never have to wait
+            while (nextTile < ATLAS_TILES && tileSent[nextTile]) nextTile++;
+            if (nextTile < ATLAS_TILES) paintTile(nextTile++);
+        }
         function initGlResources() {
             if (!gl) return;
             if (!isWebGL2 && typeof gl.getExtension === 'function') {
@@ -5400,12 +7048,19 @@
             };
             // IMPORTANT: Shared uniforms (uRealistic, uTime, uIsWater) MUST declare identical explicit `mediump` precision
             // in BOTH Vertex & Fragment shaders (GLSL ES 1.00 rejects linking highp-VS vs mediump-FS uniforms)!
+            const UV_PRECISION = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+#define UVP highp
+#else
+#define UVP mediump
+#endif
+`; // the same choice in both shaders, so strict drivers link them
             worldProg = makeP(
-                `precision highp float;
+                `${UV_PRECISION}precision highp float;
                  attribute vec3 aPos; attribute vec2 aUv; attribute float aLight;
                  uniform mat4 uProj; uniform mat4 uView;
                  uniform mediump float uRealistic; uniform mediump float uTime; uniform mediump float uIsWater;
-                 varying mediump vec2 vUv; varying mediump float vLight; varying mediump float vDist; varying mediump vec3 vWorldPos;
+                 varying UVP vec2 vUv; varying mediump float vLight; varying mediump float vDist; varying mediump vec3 vWorldPos;
+                 attribute vec4 aGlow; varying mediump vec3 vGlow; // x = sunlight, y = lamp light, z = the block's own glow
                  void main() {
                    vec3 pos = aPos;
                    if (uRealistic > 0.5 && uIsWater > 0.5) {
@@ -5421,9 +7076,10 @@
                    vDist = length(mv.xyz);
                    vUv = aUv;
                    vLight = aLight;
+                   vGlow = aGlow.xyz;
                    gl_Position = uProj * mv;
                  }`,
-                `#ifdef GL_FRAGMENT_PRECISION_HIGH
+                `${UV_PRECISION}#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
@@ -5431,15 +7087,19 @@ precision mediump float;
                  uniform sampler2D uAtlas; uniform vec3 uFog; uniform float uSkyLight; uniform float uFogFar; uniform float uAlpha;
                  uniform mediump float uRealistic; uniform mediump float uTime; uniform mediump float uIsWater;
                  uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uCamPos; uniform vec4 uHeldGlow;
-                 varying mediump vec2 vUv; varying mediump float vLight; varying mediump float vDist; varying mediump vec3 vWorldPos;
+                 varying UVP vec2 vUv; varying mediump float vLight; varying mediump float vDist; varying mediump vec3 vWorldPos;
+                 varying mediump vec3 vGlow; uniform mediump float uMinLight;
                  void main() {
-                   vec4 tex = texture2D(uAtlas, vUv);
+                   vec4 tex = texture2D(uAtlas, vUv, -0.5); // a little sharper than the card would choose
                    if (tex.a < 0.5) discard;
                    float isEmissive = step(1.10, vLight);
                    float fFar = max(14.0, uFogFar);
+                   float skyOpen = smoothstep(0.0, 0.45, vGlow.x); // the bright sky haze only reaches places the sky can see
                    if (uRealistic < 0.5) {
-                     float shade = min(1.24, vLight * (isEmissive > 0.5 ? 1.0 : uSkyLight));
-                     vec3 col = mix(tex.rgb * shade, uFog, smoothstep(fFar * 0.42, fFar, vDist));
+                     float handLight = uHeldGlow.w / (1.0 + vDist * vDist * 0.055);
+                     float lit = max(max(vGlow.x * uSkyLight, vGlow.y), max(uMinLight, handLight));
+                     float shade = min(1.24, vLight * (isEmissive > 0.5 ? max(max(vGlow.x, vGlow.z), lit) : lit));
+                     vec3 col = mix(tex.rgb * shade, uFog * skyOpen, smoothstep(fFar * 0.42, fFar, vDist));
                      float luma = dot(col, vec3(0.299, 0.587, 0.114));
                      col = mix(vec3(luma), col, 1.12);
                      col = clamp((col - vec3(0.5)) * 1.06 + vec3(0.51), 0.0, 1.0);
@@ -5466,6 +7126,7 @@ precision mediump float;
                      float sparkle = smoothstep(0.66, 0.96, r1 * r2) * 0.24 * max(0.22, uSkyLight);
                      float crestFoam = smoothstep(0.72, 0.98, ripple) * 0.12 * max(0.30, uSkyLight);
                      baseRgb = mix(deepWater, skyRefl, fresnel) + uSunCol * (spec * 1.35 + sparkle) + vec3(0.78, 0.92, 1.0) * crestFoam + vec3(0.04, 0.09, 0.11) * ripple * 0.20;
+                     baseRgb *= max(max(vGlow.x, vGlow.y), uMinLight);
                      outAlpha = clamp(uAlpha + fresnel * 0.18, 0.58, 0.94);
                    } else {
                      float g1 = sin(pMod.x * 19.0 + pMod.z * 17.0) * cos(pMod.y * 21.0 + pMod.x * 13.0);
@@ -5476,10 +7137,12 @@ precision mediump float;
                      float topLit = smoothstep(0.75, 0.98, vLight);
                      vec3 shadowTint = mix(vec3(0.72, 0.82, 0.98), vec3(0.92, 0.91, 0.95), clamp(uSkyLight, 0.0, 1.0));
                      vec3 sunTint = mix(shadowTint, uSunCol, topLit * clamp(uSkyLight * 1.15, 0.25, 1.0));
+                     vec3 bySun = uSkyLight * vGlow.x * sunTint * 1.16;
+                     vec3 byLamp = vGlow.y * vec3(1.16, 1.00, 0.78); // warm torch & lava light
                      vec3 lit = (isEmissive > 0.5)
-                       ? (baseRgb * vec3(1.18, 1.10, 0.96) * min(1.34, vLight))
-                       : (baseRgb * aoDepth * uSkyLight * sunTint * 1.16);
-                     float rim = pow(max(0.001, 1.0 - abs(viewDir.y)), 3.0) * 0.065 * uSkyLight * (1.0 - isEmissive);
+                       ? (baseRgb * vec3(1.18, 1.10, 0.96) * min(1.34, vLight) * max(max(vGlow.x, vGlow.z), max(vGlow.y, uMinLight)))
+                       : (baseRgb * aoDepth * max(max(bySun, byLamp), vec3(uMinLight)));
+                     float rim = pow(max(0.001, 1.0 - abs(viewDir.y)), 3.0) * 0.065 * uSkyLight * vGlow.x * (1.0 - isEmissive);
                      baseRgb = lit + uSunCol * rim;
                    }
                    if (uHeldGlow.w > 0.01) {
@@ -5488,9 +7151,9 @@ precision mediump float;
                    }
                    float fogAmt = smoothstep(fFar * 0.30, fFar * 1.05, vDist);
                    float sunGlow = pow(max(0.001, dot(viewDir, uSunDir)), 6.0) * max(0.0, uSunDir.y + 0.28);
-                   vec3 atmoFog = mix(uFog, uSunCol * 1.06, clamp(sunGlow * 0.55, 0.0, 0.55));
+                   vec3 atmoFog = mix(uFog, uSunCol * 1.06, clamp(sunGlow * 0.55, 0.0, 0.55)) * skyOpen;
                    vec3 col = mix(baseRgb, atmoFog, clamp(fogAmt, 0.0, 0.96));
-                   col = max(col, vec3(0.0)) * 1.08;
+                   col = max(col, vec3(0.0)) * 0.82; // exposure: keeps the painted colours rich
                    col = (col * (2.51 * col + vec3(0.03))) / (col * (2.43 * col + vec3(0.59)) + vec3(0.14));
                    float lumaR = dot(col, vec3(0.299, 0.587, 0.114));
                    col = clamp(mix(vec3(lumaR), col, 1.14), 0.0, 1.0);
@@ -5501,14 +7164,58 @@ precision mediump float;
             if (worldProg === null) {
                 worldProgIsFallback = true;
                 worldProg = makeP(
-                    `precision highp float; attribute vec3 aPos; attribute vec2 aUv; attribute float aLight;
-                     uniform mat4 uProj; uniform mat4 uView; varying mediump vec2 vUv; varying mediump float vLight; varying mediump float vDist;
-                     void main() { vec4 mv = uView * vec4(aPos, 1.0); vDist = length(mv.xyz); vUv = aUv; vLight = aLight; gl_Position = uProj * mv; }`,
-                    `precision mediump float; uniform sampler2D uAtlas; uniform vec3 uFog; uniform float uSkyLight; uniform float uFogFar; uniform float uAlpha;
-                     varying mediump vec2 vUv; varying mediump float vLight; varying mediump float vDist;
-                     void main() { vec4 tex = texture2D(uAtlas, vUv); if (tex.a < 0.5) discard; float shade = min(1.24, vLight * (vLight > 1.1 ? 1.0 : uSkyLight)); gl_FragColor = vec4(mix(tex.rgb * shade, uFog, smoothstep(max(14.0, uFogFar) * 0.42, max(14.0, uFogFar), vDist)), uAlpha); }`
+                    `precision highp float; attribute vec3 aPos; attribute vec2 aUv; attribute float aLight; attribute vec4 aGlow;
+                     uniform mat4 uProj; uniform mat4 uView; varying mediump vec2 vUv; varying mediump float vLight; varying mediump float vDist; varying mediump vec3 vGlow;
+                     void main() { vec4 mv = uView * vec4(aPos, 1.0); vDist = length(mv.xyz); vUv = aUv; vLight = aLight; vGlow = aGlow.xyz; gl_Position = uProj * mv; }`,
+                    `precision mediump float; uniform sampler2D uAtlas; uniform vec3 uFog; uniform float uSkyLight; uniform float uFogFar; uniform float uAlpha; uniform mediump float uMinLight;
+                     varying mediump vec2 vUv; varying mediump float vLight; varying mediump float vDist; varying mediump vec3 vGlow;
+                     void main() { vec4 tex = texture2D(uAtlas, vUv); if (tex.a < 0.5) discard; float lit = max(max(vGlow.x * uSkyLight, vGlow.y), uMinLight); float shade = min(1.24, vLight * (vLight > 1.1 ? max(vGlow.z, max(vGlow.x, lit)) : lit)); gl_FragColor = vec4(mix(tex.rgb * shade, uFog, smoothstep(max(14.0, uFogFar) * 0.42, max(14.0, uFogFar), vDist)), uAlpha); }`
                 );
             }
+            // Pixels of everything that is not a block: boxes and (skinned) animals share the same light, fog and film look
+            const colourPixels = (skinned) => `${skinned ? '#define SKINNED\n' : ''}#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+                 uniform mediump float uRealistic; uniform mediump float uUnlit; uniform vec3 uFog; uniform float uFogFar; uniform float uSkyLight; uniform vec3 uSunCol; uniform vec4 uHeldGlow;
+                 varying mediump vec3 vCol; varying mediump float vDist; varying mediump vec3 vWorldPos;
+                 #ifdef SKINNED
+                 uniform sampler2D uSkins; varying mediump vec2 vSkin; varying mediump float vOwn;
+                 #endif
+                 void main() {
+                   vec3 own = vCol;
+                   #ifdef SKINNED
+                   own *= texture2D(uSkins, vSkin).rgb; // painted fur, wool, feathers and eyes
+                   #endif
+                   if (uRealistic < 0.5) {
+                     gl_FragColor = vec4(own, 1.0);
+                     return;
+                   }
+                   vec3 col = own;
+                   if (uUnlit < 0.5) {
+                     vec3 pModC = mod(vWorldPos, 64.0);
+                     float texM = sin(pModC.x * 23.0 + pModC.z * 19.0) * cos(pModC.y * 27.0) * 0.032;
+                     float lightF = mix(0.46, 1.08, clamp(uSkyLight, 0.25, 1.0));
+                     #ifdef SKINNED
+                     lightF = mix(lightF, 1.0, vOwn);
+                     #endif
+                     vec3 ambTint = mix(vec3(0.76, 0.84, 1.0), uSunCol, clamp(uSkyLight, 0.0, 1.0));
+                     col = clamp(col * (1.0 + texM) * lightF * ambTint, 0.0, 1.45);
+                     if (uHeldGlow.w > 0.01) {
+                       float hlAttenC = 1.0 / (1.0 + vDist * vDist * 0.060);
+                       col += own * uHeldGlow.rgb * (hlAttenC * uHeldGlow.w * 0.95);
+                     }
+                     float fFar = max(14.0, uFogFar);
+                     float fogAmt = smoothstep(fFar * 0.34, fFar * 1.08, vDist);
+                     col = mix(col, uFog, clamp(fogAmt, 0.0, 0.94));
+                   }
+                   col = max(col, vec3(0.0)) * 0.84;
+                   col = (col * (2.51 * col + vec3(0.03))) / (col * (2.43 * col + vec3(0.59)) + vec3(0.14));
+                   float luma = dot(col, vec3(0.299, 0.587, 0.114));
+                   col = clamp(mix(vec3(luma), col, 1.12), 0.0, 1.0);
+                   gl_FragColor = vec4(col, 1.0);
+                 }`;
             colorProg = makeP(
                 `precision highp float;
                  attribute vec3 aPos; attribute vec3 aCol; uniform mat4 uProj; uniform mat4 uView;
@@ -5520,39 +7227,7 @@ precision mediump float;
                    vCol = aCol;
                    gl_Position = uProj * mv;
                  }`,
-                `#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-                 uniform mediump float uRealistic; uniform mediump float uUnlit; uniform vec3 uFog; uniform float uFogFar; uniform float uSkyLight; uniform vec3 uSunCol; uniform vec4 uHeldGlow;
-                 varying mediump vec3 vCol; varying mediump float vDist; varying mediump vec3 vWorldPos;
-                 void main() {
-                   if (uRealistic < 0.5) {
-                     gl_FragColor = vec4(vCol, 1.0);
-                     return;
-                   }
-                   vec3 col = vCol;
-                   if (uUnlit < 0.5) {
-                     vec3 pModC = mod(vWorldPos, 64.0);
-                     float texM = sin(pModC.x * 23.0 + pModC.z * 19.0) * cos(pModC.y * 27.0) * 0.032;
-                     float lightF = mix(0.46, 1.08, clamp(uSkyLight, 0.25, 1.0));
-                     vec3 ambTint = mix(vec3(0.76, 0.84, 1.0), uSunCol, clamp(uSkyLight, 0.0, 1.0));
-                     col = clamp(col * (1.0 + texM) * lightF * ambTint, 0.0, 1.45);
-                     if (uHeldGlow.w > 0.01) {
-                       float hlAttenC = 1.0 / (1.0 + vDist * vDist * 0.060);
-                       col += vCol * uHeldGlow.rgb * (hlAttenC * uHeldGlow.w * 0.95);
-                     }
-                     float fFar = max(14.0, uFogFar);
-                     float fogAmt = smoothstep(fFar * 0.34, fFar * 1.08, vDist);
-                     col = mix(col, uFog, clamp(fogAmt, 0.0, 0.94));
-                   }
-                   col = max(col, vec3(0.0)) * 1.04;
-                   col = (col * (2.51 * col + vec3(0.03))) / (col * (2.43 * col + vec3(0.59)) + vec3(0.14));
-                   float luma = dot(col, vec3(0.299, 0.587, 0.114));
-                   col = clamp(mix(vec3(luma), col, 1.12), 0.0, 1.0);
-                   gl_FragColor = vec4(col, 1.0);
-                 }`
+                colourPixels(false)
             );
             if (colorProg === null) {
                 colorProg = makeP(
@@ -5577,9 +7252,11 @@ precision mediump float;
                 uSunCol: gl.getUniformLocation(worldProg, 'uSunCol'),
                 uCamPos: gl.getUniformLocation(worldProg, 'uCamPos'),
                 uHeldGlow: gl.getUniformLocation(worldProg, 'uHeldGlow'),
+                uMinLight: gl.getUniformLocation(worldProg, 'uMinLight'),
                 aPos: gl.getAttribLocation(worldProg, 'aPos'),
                 aUv: gl.getAttribLocation(worldProg, 'aUv'),
-                aLight: gl.getAttribLocation(worldProg, 'aLight')
+                aLight: gl.getAttribLocation(worldProg, 'aLight'),
+                aGlow: gl.getAttribLocation(worldProg, 'aGlow')
             };
             cLoc = {
                 uProj: gl.getUniformLocation(colorProg, 'uProj'),
@@ -5594,6 +7271,41 @@ precision mediump float;
                 aPos: gl.getAttribLocation(colorProg, 'aPos'),
                 aCol: gl.getAttribLocation(colorProg, 'aCol')
             };
+            // 🐾 Animals: the same colours and fog, plus bones (3 rows of 4 numbers each), painted skins and soft light on round bodies
+            animalBodies.clear(); skinTex = null;
+            animalProg = makeP(
+                `precision highp float;
+                 attribute vec3 aPos; attribute vec2 aSkin; attribute vec3 aNor; attribute vec4 aCol; attribute vec4 aBone;
+                 uniform mat4 uProj; uniform mat4 uView; uniform vec4 uBones[${AnimalKit.BONES * 3}]; uniform vec4 uTint; uniform vec3 uLampDir;
+                 varying mediump vec3 vCol; varying mediump float vDist; varying mediump vec3 vWorldPos; varying mediump vec2 vSkin; varying mediump float vOwn;
+                 void main() {
+                   int a = int(aBone.x + 0.5) * 3;
+                   int b = int(aBone.y + 0.5) * 3;
+                   float w = aBone.z / 255.0;
+                   vec4 r0 = mix(uBones[a], uBones[b], w);
+                   vec4 r1 = mix(uBones[a + 1], uBones[b + 1], w);
+                   vec4 r2 = mix(uBones[a + 2], uBones[b + 2], w);
+                   vec4 p = vec4(aPos, 1.0);
+                   vec3 at = vec3(dot(r0, p), dot(r1, p), dot(r2, p));
+                   vec3 n = normalize(vec3(dot(r0.xyz, aNor), dot(r1.xyz, aNor), dot(r2.xyz, aNor)));
+                   vec4 mv = uView * vec4(at, 1.0);
+                   float edge = 1.0 - min(1.0, abs((uView * vec4(n, 0.0)).z));
+                   float shade = 0.62 + 0.14 * n.y + 0.36 * max(0.0, dot(n, uLampDir)) + 0.10 * edge * edge * edge;
+                   vOwn = step(0.9, aCol.a); // infected eyes glow in the dark
+                   vec3 light = mix(uTint.rgb, vec3(1.0), vOwn);
+                   vCol = mix(aCol.rgb * mix(shade, 1.0, aCol.a), vec3(1.0, 0.16, 0.14) * shade, uTint.w) * light;
+                   vWorldPos = at;
+                   vSkin = aSkin;
+                   vDist = length(mv.xyz);
+                   gl_Position = uProj * mv;
+                 }`,
+                colourPixels(true)
+            );
+            if (animalProg) {
+                aLoc = {};
+                for (const [name] of ANIMAL_ATTRIBS) aLoc[name] = gl.getAttribLocation(animalProg, name);
+                for (const name of ['uProj', 'uView', 'uBones', 'uTint', 'uLampDir', 'uSkins', 'uRealistic', 'uUnlit', 'uFog', 'uFogFar', 'uSkyLight', 'uSunCol', 'uHeldGlow']) aLoc[name] = gl.getUniformLocation(animalProg, name);
+            }
             dynBuf = gl.createBuffer();
             dynBufCap = dynArr.length;
             gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
@@ -5622,13 +7334,7 @@ precision mediump float;
                 gl.vertexAttribPointer(cLoc.aCol, 3, gl.FLOAT, false, 24, 12);
                 bindGpuVao(null);
             }
-            atlasTex = gl.createTexture();
-            gl.bindTexture(gl.TEXTURE_2D, atlasTex);
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            sheetMade = false; // the sheet with the block pictures is made with the first picture of the world
             gl.enable(gl.DEPTH_TEST);
             gl.enable(gl.CULL_FACE);
             gl.cullFace(gl.BACK);
@@ -5645,11 +7351,7 @@ precision mediump float;
                 for (const dimW of [worlds.overworld, worlds.nether, worlds.end]) {
                     if (!dimW || !dimW.chunks) continue;
                     for (const ch of dimW.chunks.values()) {
-                        ch.vbo = null;
-                        ch.vao = null;
-                        ch.waterVbo = null;
-                        ch.waterVao = null;
-                        ch.waterVertCount = 0;
+                        freeChunkGpu(null, ch);
                         ch.dirty = true;
                     }
                 }
@@ -5756,6 +7458,25 @@ precision mediump float;
         }
         let realisticMode = false; // ✨ Realistic Mode: dynamic sunlight shaders, rippling reflective water, volumetric clouds, ground shadows, sunbeams, fireflies & lifelike animals + realistic Zombies, Skeletons & Creepers!
         try { realisticMode = realisticOwned && localStorage.getItem(REALISTIC_KEY) === '1'; } catch (_) {}
+        // 🧰 STARTING TOOLS: one-time 1,000,000 💰 account purchase (synced like OP/Realistic!) — kit auto-grants in EVERY new world!
+        const STARTER_COST = 1000000;
+        const STARTER_OWNED_KEY = 'cube_cubecraft_starter_owned';
+        const STARTER_KIT = [
+            ['iron_sword', 1], ['iron_pick', 1], ['iron_axe', 1], ['bow', 1], ['arrow', 16],
+            ['b_30', 32], ['b_17', 1], ['b_6', 32], ['steak', 4], ['bread', 4], ['apple', 4]
+        ]; // Iron Sword/Pickaxe/Axe, Bow + 16 Arrows, 32 Torches, Crafting Table, 32 Oak Planks, 4 Steak, 4 Bread, 4 Apples
+        let starterOwned = false;
+        try { starterOwned = localStorage.getItem(STARTER_OWNED_KEY) === '1'; } catch (_) {}
+        let starterKitGrantedWorldKey = '';
+        let starterKitGrantCount = 0;
+        function refreshStarterOwnershipFromAccount() {
+            if (starterOwned) return true;
+            try {
+                if (localStorage.getItem(STARTER_OWNED_KEY) === '1') { starterOwned = true; return true; }
+            } catch (_) {}
+            return starterOwned;
+        }
+        function starterWorldKey() { return (currentWorldId || 'none') + '|' + (world ? world.seed : 'noseed'); }
         let hauntedSyncT = 0;
         let hauntedMsgT = 0;
         // 🚪👻 DOOR KNOCK EVENT: knock -> open to nothing -> knock again -> scary dude stares 2s -> chases!
@@ -6486,7 +8207,10 @@ precision mediump float;
                     flags,
                     m.face || 'normal',
                     Number((m.hopY || 0).toFixed(2)),
-                    m.isBaby ? Number(getMobGrowth(m).toFixed(2)) : 1
+                    m.isBaby ? Number(getMobGrowth(m).toFixed(2)) : 1,
+                    ensureMobVariant(m),
+                    m.coat || m.profession || '',
+                    (m.saddled ? 1 : 0) | (m.trappedInCage ? 2 : 0)
                 ]);
             }
             return out;
@@ -6500,7 +8224,8 @@ precision mediump float;
             const nextMobs = [];
             for (const row of packed) {
                 if (!Array.isArray(row) || row.length < 9) continue;
-                const [nid, type, tx, ty, tz, tyaw, hp, maxHp, flags, face, hopY, growth] = row;
+                const [nid, type, tx, ty, tz, tyaw, hp, maxHp, flags, face, hopY, growth, variant, look, gear] = row;
+                if (elapsed < (guestKilledNids.get(nid) || 0)) continue; // you just beat it: wait until the host knows too
                 const tamed = Boolean(flags & 1);
                 const angry = Boolean(flags & 2);
                 const isBaby = Boolean(flags & 4);
@@ -6539,10 +8264,15 @@ precision mediump float;
                         _moveT: 0, moving: false
                     };
                 }
+                if (typeof variant === 'number') m.colorVariant = variant;
+                if (look) { if (type === 'horse') m.coat = look; else if (type === 'villager') m.profession = look; }
+                m.saddled = Boolean(gear & 1); m.trappedInCage = Boolean(gear & 2);
+                m.horrorScale = horrorAnimal ? horrorScaleOf(type) : 1;
                 nextMobs.push(m);
             }
             mobs = nextMobs;
         }
+        const guestKilledNids = new Map(); // host mob id -> time until which its old state is ignored
         function queueGuestMobAction(kind, mobNid, a1 = 0, a2 = 0, a3 = 0, a4 = 0) {
             if (!isOnlineGuest()) return;
             const actId = `${onlineSlot}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
@@ -6577,6 +8307,9 @@ precision mediump float;
                         m.tamed = true; m.angry = false; m.hp = 10; m.maxHp = 10;
                         changed = true;
                     }
+                } else if (kind === 'spawner' && mode === 'creative' && SPAWNER_MOBS.includes(a4)) {
+                    const [bx, by, bz] = [a1, a2, a3].map(Number);
+                    if (world.get(bx, by, bz) === 161) Object.assign(getSpawnerEntry(bx, by, bz), { mobType: a4, timer: 1.0, chosen: true });
                 } else if (kind === 'spawn' && typeof a1 === 'string' && ITEMS[a1] && ITEMS[a1].spawnMob) {
                     const mType = ITEMS[a1].spawnMob;
                     const sx = Number(a2) || player.x, sy = Number(a3) || player.y, sz = Number(a4) || player.z;
@@ -6799,7 +8532,7 @@ precision mediump float;
         const MAX_ACTIVE_FIRES = 48;
         let fireTickT = 0;
         let playerFireDmgCd = 0;
-        const spawnerConfig = new Map(); // "x,y,z" -> { mobType, timer }
+        const spawnerConfig = new Map(); // "dimension:x,y,z" -> { mobType, timer, chosen }
         let spawnerScanT = 0;
         const ARMOR_SLOTS = [
             { id: 'helmet',     label: 'Helmet',     icon: '🪖' },
@@ -6807,7 +8540,8 @@ precision mediump float;
             { id: 'leggings',   label: 'Leggings',   icon: '👖' },
             { id: 'boots',      label: 'Boots',      icon: '🥾' }
         ];
-        const SPAWNER_MOBS = ['zombie', 'skeleton', 'creeper', 'wither_skeleton', 'piglin', 'piglin_brute', 'zombified_piglin', 'blaze', 'ghast', 'magma_cube', 'hoglin', 'strider', 'wolf', 'pig'];
+        const SPAWNER_MOBS = ['zombie', 'skeleton', 'creeper', 'wither_skeleton', 'piglin', 'piglin_brute', 'zombified_piglin', 'blaze', 'ghast', 'magma_cube', 'hoglin', 'strider', 'wolf', 'pig', 'cow', 'sheep', 'chicken', 'spider', 'enderman'];
+        const spawnerPool = () => (dimension === 'nether' ? SPAWNER_MOBS.filter(t => !EARTH_ANIMAL_TYPES.has(t)) : SPAWNER_MOBS); // no Earth animals in the Nether
 
         function recomputeArmor() {
             let pts = 0;
@@ -6869,12 +8603,40 @@ precision mediump float;
         let precipExposure = 1; // smoothed 0 (fully sheltered) .. 1 (fully open sky at the player)
         let precipTargetExposure = 1;
         let precipSheltered = false; // true when a solid block/leaves canopy is directly overhead the player column
-        let precipCacheT = 0;
+        let precipCacheT = 0, precipDepth = 0, precipWind = 0;
+        const RAIN_SLANT = 0.035; // sideways drift per block fallen, times the wind
         let thunderFlashAmt = 0, thunderTimer = 20;
-        let precipDrops = []; // persistent 3D drops { ox, oz, h (height above feet), speed, seed, frac }
+        let precipDrops = []; // 3D drops fixed in the world { x, y, z, top (where it lands), on, speed, seed, frac }
         let precipSplashes = []; // ground splash ripples { x, y, z, t, seed } — only on exposed ground!
-        const precipCeilCache = new Map(); // "ix,iz" -> { ceil, ground } recomputed every 0.3s
-        let rainAudioNodes = null, rainAudioT = 0; // muffled-loops-with-shelter filtered-noise rain hum
+        let rainAudioNodes = null, rainAudioT = 0, rainAudioTargetGain = 0; // muffled-loops-with-shelter filtered-noise rain hum
+        // 💻 CODE COMMANDS state (toggleable world rules set by the 💻 Code button — see runCodeCommand below!)
+        // They belong to the world: saved with it, and online guests get the host's rules.
+        let codeRules = cleanCodeRules(null);
+        let codeLastCommand = '';
+        function cleanCodeRules(r) {
+            const pick = (v, allowed) => (allowed.includes(v) ? v : '');
+            r = (r && typeof r === 'object') ? r : {};
+            const land = pick(r.land, ['flat', 'water']);
+            return {
+                time: pick(r.time, ['day', 'night']),   // locked time of day
+                sky: pick(r.sky, ['clear', 'rain']),    // locked weather
+                land, noWater: Boolean(r.noWater), noTrees: Boolean(r.noTrees),
+                islandX: land === 'water' ? Math.floor(Number(r.islandX) || 0) : 0,
+                islandZ: land === 'water' ? Math.floor(Number(r.islandZ) || 0) : 0
+            };
+        }
+        function codeFlags() {
+            return {
+                alwaysClear: codeRules.sky === 'clear', alwaysRain: codeRules.sky === 'rain',
+                alwaysDay: codeRules.time === 'day', alwaysNight: codeRules.time === 'night',
+                noWater: codeRules.noWater, noTrees: codeRules.noTrees, flat: codeRules.land === 'flat', flood: codeRules.land === 'water'
+            };
+        }
+        // 🧪 Active potion effect timers (elapsed-second expiry timestamps — 0 = inactive!)
+        let potionSpeedUntil = 0, potionStrengthUntil = 0, potionNightVisionUntil = 0, potionFireResistUntil = 0, potionWaterBreathUntil = 0, potionInvisUntil = 0;
+        function potionStrengthMult() { return elapsed < potionStrengthUntil ? 2 : 1; }
+        function clearPotionEffects() { potionSpeedUntil = potionStrengthUntil = potionNightVisionUntil = potionFireResistUntil = potionWaterBreathUntil = potionInvisUntil = 0; }
+        const NOT_A_MONSTER = /LAVA|FIRE|BURN|FLAME|POISON|FALL|OUT OF AIR|CACTUS|TNT|PEARL|STARV|SUFFOCAT/i; // damage that Invisibility cannot stop
         let hurtCd = 0, hurtFlash = 0, regenTimer = 0, foodHealPool = 0, handSwing = 0, elapsed = 0;
         const FOOD_HEAL_INTERVAL = 2.5; // Slow food-only healing in Survival (+0.5 heart every 2.5s)
         const HUNGER_DRAIN_SECONDS = 300; // Exact Survival hunger drain: -0.5 (half a hunger nugget) every 5 minutes (300 seconds)
@@ -7345,6 +9107,8 @@ precision mediump float;
         let mobs = [];
         let arrows = [];     // 3D flying arrows { x, y, z, vx, vy, vz, owner: 'player'|'skeleton', dmg, life }
         let enderProjs = []; // 3D thrown Ender Pearls & floating Eyes of Ender!
+        const ENDER_EYE_POP_CHANCE = 0.10; // 👁️💥 10% (10 out of 100) per throw the Eye POPS mid-air & is gone forever; 90% it survives & can be thrown again!
+        let enderEyePopForced = null, enderEyePops = 0, enderEyeSurvived = 0; // forced=null -> real 10% luck roll (tests can force)
         let primedTnts = []; // { x, y, z, fuse, maxFuse }
         const popups = [];
         const breakParts = [];
@@ -7391,6 +9155,21 @@ precision mediump float;
                     src.connect(filt); filt.connect(g); g.connect(ac.destination); src.start(t);
                     return;
                 }
+                if (kind === 'pop') {
+                    // 💥 Eye of Ender POP: sharp glassy burst then a fading tink!
+                    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.22), ac.sampleRate);
+                    const ch = buf.getChannelData(0);
+                    for (let i = 0; i < ch.length; i++) { const u = i / ch.length; ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - u, 2.2); }
+                    const src = ac.createBufferSource(); src.buffer = buf;
+                    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.setValueAtTime(900, t);
+                    const g = ac.createGain(); g.gain.setValueAtTime(0.34, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+                    src.connect(hp); hp.connect(g); g.connect(ac.destination); src.start(t);
+                    const osc2 = ac.createOscillator(), g2 = ac.createGain();
+                    osc2.type = 'sine'; osc2.frequency.setValueAtTime(1560, t); osc2.frequency.exponentialRampToValueAtTime(320, t + 0.16);
+                    g2.gain.setValueAtTime(0.12, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+                    osc2.connect(g2); g2.connect(ac.destination); osc2.start(t); osc2.stop(t + 0.18);
+                    return;
+                }
                 if (kind === 'boom') {
                     const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.55), ac.sampleRate);
                     const ch = buf.getChannelData(0);
@@ -7430,6 +9209,7 @@ precision mediump float;
             } catch (_) {}
         }
 
+        const DRAGON_LEVEL_REWARD = 100;
         function xpNeededForLevel(lv) { return 20 + lv * 12; }
 
         function awardXP(amount) {
@@ -7469,6 +9249,14 @@ precision mediump float;
             } else if (godMode || opMode || mode !== 'survival') {
                 return;
             }
+            // 🧪 Potion protections: 🔥 Fire Resistance blocks lava/fire damage; 👻 Invisibility blocks monster hits (lava/falls/poison still hurt!)
+            if (elapsed < potionFireResistUntil && /LAVA|FIRE|BURN|FLAME/i.test(msg || '')) {
+                addPopup('🔥✨ Fire Resistance blocked the flames!', '#fb9234');
+                return;
+            }
+            if (!isPvp && elapsed < potionInvisUntil && !NOT_A_MONSTER.test(msg || '')) {
+                return; // monsters cannot see you to hurt you!
+            }
             const rb = getRainbowOutfitStats();
             const armorRed = ignoreArmor ? 0 : Math.min(0.80, armor * 0.04);
             // Rainbow Shirt & Rainbow Pants make you genuinely harder to kill (stacking multiplicatively with armor!)
@@ -7491,6 +9279,7 @@ precision mediump float;
                 foodHealPool = 0;
                 regenTimer = 0;
                 hungerDrainT = 0;
+                clearPotionEffects();
                 clearKrakenWrap();
                 spiderWebbedBy = null;
                 clearSpiderClimb(0.5);
@@ -7508,11 +9297,7 @@ precision mediump float;
         function releaseWorldVBOs(w) {
             if (!w || !gl) return;
             for (const ch of w.chunks.values()) {
-                if (ch.vbo) { gl.deleteBuffer(ch.vbo); ch.vbo = null; }
-                if (ch.vao) { deleteGpuVao(ch.vao); ch.vao = null; }
-                if (ch.waterVbo) { gl.deleteBuffer(ch.waterVbo); ch.waterVbo = null; }
-                if (ch.waterVao) { deleteGpuVao(ch.waterVao); ch.waterVao = null; }
-                ch.waterVertCount = 0;
+                freeChunkGpu(gl, ch);
                 ch.dirty = true;
             }
         }
@@ -7883,7 +9668,8 @@ precision mediump float;
             if (naturalCount >= 2) return krakens.length;
 
             // 1) Check guaranteed Deep Ocean Bay & nearby Ocean biome water!
-            const ozList = Array.isArray(world.oceanZones) ? world.oceanZones : [];
+            const drySea = codeRules.land === 'flat' || codeRules.noWater;
+            const ozList = (Array.isArray(world.oceanZones) && !drySea) ? world.oceanZones : [];
             for (const oz of ozList) {
                 if (mobs.filter(m => m.type === 'kraken' && !m.spawnedByEgg).length >= 2) break;
                 const dOz = Math.hypot(player.x - oz.x, player.z - oz.z);
@@ -7923,9 +9709,10 @@ precision mediump float;
         // ☠️ Horror Animals: ONE farm animal starts infected in Haunted Mode; when it touches another
         // animal that animal turns horror too — the infection keeps spreading until every animal is horror!
         // Feed a 🌈🍎 Rainbow Apple (found in Haunted Castle chests) to an infected animal to cure it for good.
-        const HORROR_ANIMAL_TYPES = new Set(['cow', 'pig', 'sheep', 'chicken']);
-        const HORROR_POTION_ANIMAL_TYPES = new Set(['cow', 'pig', 'sheep', 'chicken', 'wolf']);
+        const HORROR_ANIMAL_TYPES = new Set(['cow', 'pig', 'sheep', 'chicken', 'horse', 'villager']);
+        const HORROR_POTION_ANIMAL_TYPES = new Set(['cow', 'pig', 'sheep', 'chicken', 'wolf', 'horse', 'villager']); // 🐴🧑‍🌾 Horses & Villagers CAN be horror-infected too (potion + touch spread)!
         const HORROR_TOUCH_DIST = 2.3; // horizontal centre distance that counts as touching (horror animals are 2-2.6x wide, so bodies visibly overlap at this range)
+        function horrorScaleOf(type) { return type === 'chicken' ? 2.6 : 2.0; }
         function infectAnimal(m, opts = null) {
             const force = Boolean(opts && opts.force);
             const allowWolf = Boolean(opts && opts.allowWolf);
@@ -7939,10 +9726,14 @@ precision mediump float;
             const boost = m.type === 'cow' ? 20 : m.type === 'pig' ? 18 : m.type === 'sheep' ? 16 : (m.type === 'wolf' ? 14 : 12);
             m.maxHp = Math.max(80, Math.round(m.baseMaxHp * boost));
             m.hp = Math.min(m.maxHp, Math.max(m.hp, Math.round(m.maxHp * 0.6)));
-            m.horrorScale = m.type === 'chicken' ? 2.6 : 2.0;
+            m.horrorScale = horrorScaleOf(m.type);
             m.biteCd = 0;
             m.fleeTimer = 0;
             if (m.type === 'wolf') { m.tamed = false; m.angry = true; }
+            if (m.type === 'horse') {
+                if (player.ridingHorse === m) dismountHorse(true); // 🐴☠️ horror throws its rider off!
+                m.saddled = false; m.mountedBy = null;
+            }
             m.infectedAt = elapsed; // 3s grace: a brand-new infection cannot spread instantly
             return true;
         }
@@ -7972,10 +9763,11 @@ precision mediump float;
             // NEVER add another horror animal if one already exists — the outbreak starts with EXACTLY ONE.
             if (mobs.some(m => m.horrorAnimal)) return 0;
             // Seed exactly ONE infected animal: the farm animal nearest the player (cured animals are immune).
+            // A Villager is only the first one when there is no animal: Villagers leave with their village, and the outbreak would leave with them.
             let first = null, firstD = Infinity;
             for (const m of mobs) {
                 if (!HORROR_ANIMAL_TYPES.has(m.type) || m.horrorAnimal || m._curedHorror) continue;
-                const d = Math.hypot(m.x - player.x, m.z - player.z);
+                const d = Math.hypot(m.x - player.x, m.z - player.z) + (m.type === 'villager' ? 1e6 : 0);
                 if (d < firstD) { firstD = d; first = m; }
             }
             if (first && infectAnimal(first)) {
@@ -8172,6 +9964,66 @@ precision mediump float;
                 renderHUD();
             }
             return realisticMode;
+        }
+
+        // 🧰 Grant the Starting Tools kit ONCE per world (hotbar first, bag overflow — works in Survival & Creative!)
+        function grantStarterKit(source = 'button') {
+            refreshStarterOwnershipFromAccount();
+            if (!starterOwned) return false;
+            const wk = starterWorldKey();
+            if (starterKitGrantedWorldKey === wk) {
+                if (source === 'button') {
+                    addPopup('🧰 Starting Tools already claimed in THIS world! Make a new world to claim them again.', '#facc15');
+                    announceStatus('🧰 Starting Tools were already granted in this world — create a new world and they will auto-grant there!');
+                }
+                return false;
+            }
+            starterKitGrantedWorldKey = wk;
+            starterKitGrantCount++;
+            const hb = mode === 'creative' ? creativeHotbar : survivalHotbar;
+            const bg = mode === 'creative' ? creativeBag : survivalBag;
+            for (const [key, qty] of STARTER_KIT) {
+                addItem(key, qty, { silent: true });
+                for (let s = 0; s < 9; s++) {
+                    if (!hb[s]) { placeItemInHotbarSlot(hb, bg, s, key); break; }
+                }
+            }
+            playCraftSfx('levelup');
+            spawnBreakParticles('#facc15', 18);
+            addPopup('🧰 STARTING TOOLS GRANTED! Iron Sword/Pick/Axe, Bow, Torches, Table, Planks & Food!', '#facc15');
+            announceStatus('🧰 Starting Tools granted: Iron Sword, Iron Pickaxe, Iron Axe, Bow + 16 Arrows, 32 Torches, Crafting Table, 32 Oak Planks, 4 Steak, 4 Bread & 4 Apples. Go adventure!');
+            syncHUD();
+            return true;
+        }
+        function maybeGrantStarterKitForNewWorld() {
+            refreshStarterOwnershipFromAccount();
+            if (!starterOwned) return false;
+            return grantStarterKit('newworld');
+        }
+        // 🧰 Buy Starting Tools once (1,000,000 💰, synced to your account forever) — then claim the kit in this world!
+        function buyStartingTools() {
+            refreshStarterOwnershipFromAccount();
+            if (!starterOwned) {
+                const cur = getGlobalCoins();
+                if (cur < STARTER_COST) {
+                    playCraftSfx('hit');
+                    const need = STARTER_COST - cur;
+                    addPopup(`🧰 STARTING TOOLS cost ${STARTER_COST.toLocaleString()} 💰! You have ${cur.toLocaleString()} 💰 (need ${need.toLocaleString()} more)!`, '#fde047');
+                    announceStatus(`🧰 Starting Tools cost ${STARTER_COST.toLocaleString()} coins to buy once! You currently have ${cur.toLocaleString()} coins (need ${need.toLocaleString()} more).`);
+                    syncHUD();
+                    return false;
+                }
+                if (!spendGlobalCoins(STARTER_COST)) return false;
+                starterOwned = true;
+                try { localStorage.setItem(STARTER_OWNED_KEY, '1'); } catch (_) {}
+                addPopup(`🧰 BOUGHT STARTING TOOLS (-${STARTER_COST.toLocaleString()} 💰)! Granted in EVERY new world forever!`, '#facc15');
+                announceStatus(`🧰 Starting Tools unlocked for ${STARTER_COST.toLocaleString()} coins! They auto-grant in every new world you make. Claiming this world\'s kit now!`);
+                grantStarterKit('buy');
+            } else {
+                grantStarterKit('button');
+            }
+            syncHUD();
+            return true;
         }
 
         // 👻🏰 Haunted Mode toggle: Colossal cloud-touching Haunted Castles (with basements & Horror Bosses), terrifying horror-movie monsters!
@@ -8642,40 +10494,26 @@ precision mediump float;
             return true;
         }
 
-        // 🌧️ PRECIPITATION SHELTER (Minecraft heightmap-style): for any world column, find the first rain-blocking ceiling above a reference height
-        // (solid opaque blocks + tree LEAVES count as shelter; Glass/Torches/Fences/Iron Bars/air/water do NOT — rain falls past them, just like Minecraft!)
-        // and the ground top below it. Results are cached per column and flushed every 0.3s so 100+ falling 3D drops stay cheap.
+        // 🌧️ RAIN SHELTER (exactly Minecraft's rule): rain falls down each column of the world and stops at the FIRST block it meets —
+        // any roof, glass, leaves, stairs, water... Only thin things (torches, saplings, redstone, portals) let it through.
+        // The highest such block per column is kept by the light engine (world.rainTopAt), so it is always up to date.
         function precipColumnInfo(ix, iz, refY) {
-            const key = ix + ',' + iz;
-            const cached = precipCeilCache.get(key);
-            if (cached) return cached;
-            const fromY = Math.max(0, Math.floor(refY) + 2);
-            let ceil = CH; // CH = open sky (no shelter in this column)
-            for (let y = fromY; y < CH; y++) {
-                const bid = world.get(ix, y, iz);
-                if (!bid || bid === 8) continue;
-                const bDef = BLOCKS[bid];
-                if (bDef && !bDef.transparent && !bDef.nonSolid) { ceil = y + 1; break; }
-            }
-            let ground = Math.floor(refY);
-            for (let y = Math.min(ceil, CH) - 1; y >= 0; y--) {
-                if (isSolidAt(ix + 0.5, y + 0.5, iz + 0.5)) { ground = y + 1; break; }
-            }
-            const info = { ceil, ground };
-            if (precipCeilCache.size > 900) precipCeilCache.clear();
-            precipCeilCache.set(key, info);
-            return info;
+            const top = world.rainTopAt(ix, iz, true);
+            const open = top <= Math.floor(refY) + 2; // nothing above your head
+            return { top, ceil: open ? CH : top, ground: open ? top : Math.floor(refY) };
         }
 
         function isColumnOpenToSky(x, z, refY) {
             return precipColumnInfo(Math.floor(x), Math.floor(z), refY).ceil >= CH;
         }
 
-        // Player shelter state: centre column decides "sheltered" (☔), a weighted 3×3 neighbourhood decides the smooth exposure used for rain sound/mist!
+        // Player shelter state: centre column decides "sheltered" (☔), a weighted 3×3 neighbourhood decides the smooth exposure used for rain sound!
         function refreshPrecipExposure() {
-            if (dimension !== 'overworld') { precipSheltered = dimension !== 'overworld'; precipTargetExposure = 0; return; }
+            if (dimension !== 'overworld') { precipSheltered = true; precipTargetExposure = 0; precipDepth = 1; return; }
             const px = Math.floor(player.x), pz = Math.floor(player.z);
-            precipSheltered = precipColumnInfo(px, pz, player.y).ceil < CH;
+            const own = precipColumnInfo(px, pz, player.y);
+            precipSheltered = own.ceil < CH;
+            precipDepth = Math.max(0, Math.min(1, (own.top - player.y - 4) / 14)); // 1 = so deep below ground that you cannot hear the rain
             let sum = 0, wsum = 0;
             for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
                 const wgt = (dx === 0 && dz === 0) ? 3 : 1;
@@ -8685,42 +10523,84 @@ precision mediump float;
             precipTargetExposure = wsum ? sum / wsum : 1;
         }
 
+        // A drop belongs to one spot of the world and lives only in the open air above that column's highest block
+        const RAIN_REACH = 15;
         function respawnPrecipDrop(d, randomHeight) {
-            const ang = Math.random() * Math.PI * 2, rad = 2.5 + Math.random() * 13.5;
-            d.ox = Math.cos(ang) * rad; d.oz = Math.sin(ang) * rad;
-            const info = precipColumnInfo(Math.floor(player.x + d.ox), Math.floor(player.z + d.oz), player.y);
-            const groundRel = info.ground - player.y;
-            const ceilRel = info.ceil - player.y;
-            const spawnH = Math.max(groundRel + 0.8, Math.min(11 + Math.random() * 4, ceilRel - 0.15));
-            d.h = randomHeight ? groundRel + Math.random() * Math.max(0.5, spawnH - groundRel) : spawnH;
+            const ang = Math.random() * Math.PI * 2, rad = 0.5 + Math.pow(Math.random(), 0.72) * RAIN_REACH; // a bit denser close to you
+            d.x = player.x + Math.cos(ang) * rad; d.z = player.z + Math.sin(ang) * rad;
+            d.top = world.rainTopAt(Math.floor(d.x), Math.floor(d.z));
+            const from = player.y + 9 + Math.random() * 5;
+            d.on = d.top > 0 && d.top < from - 1; // a hill or roof far above you: no rain to see in this column
+            const low = Math.max(d.top, player.y - 9);
+            d.y = randomHeight ? low + Math.random() * (from - low) : from;
             d.speed = 19 + Math.random() * 7;
-            if (d.seed === undefined) d.seed = Math.random() * 100;
         }
 
         function updatePrecipDrops(dt) {
-            const maxDrops = realisticMode ? 170 : 120;
-            while (precipDrops.length < maxDrops) precipDrops.push({ ox: 0, oz: 0, h: 0, speed: 22, seed: Math.random() * 100, frac: precipDrops.length / maxDrops });
+            const maxDrops = realisticMode ? 560 : 460;
+            while (precipDrops.length < maxDrops) {
+                const d = { x: 0, y: 0, z: 0, top: 0, on: false, speed: 22, seed: Math.random() * 100, frac: Math.random() };
+                respawnPrecipDrop(d, true);
+                precipDrops.push(d);
+            }
             const isSnowNow = dimension === 'overworld' && world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)) === 'snow';
-            const gust = Math.sin(elapsed * 0.23) + Math.sin(elapsed * 0.71 + 1.7) * 0.5;
+            precipWind = Math.sin(elapsed * 0.23) + Math.sin(elapsed * 0.71 + 1.7) * 0.5;
             for (const d of precipDrops) {
-                if (!d.h && d.h !== 0) respawnPrecipDrop(d, true);
-                if (isSnowNow) {
-                    d.h -= dt * (2.3 + (d.seed % 1.6));
-                    d.ox += (Math.sin(elapsed * 1.6 + d.seed) * 0.75 + gust * 0.8) * dt;
-                    d.oz += Math.cos(elapsed * 1.25 + d.seed * 1.3) * 0.45 * dt;
-                } else {
-                    d.h -= dt * d.speed;
-                    d.ox += gust * 0.32 * dt; // gentle wind slant, like Minecraft rain in a breeze (but gustier!)
+                if (!d.on || Math.abs(d.x - player.x) > RAIN_REACH + 3 || Math.abs(d.z - player.z) > RAIN_REACH + 3 || d.y < player.y - 26) {
+                    if (d.on || Math.random() < dt * 3) respawnPrecipDrop(d, true);
+                    continue;
                 }
-                if (Math.abs(d.ox) > 17 || Math.abs(d.oz) > 17) { respawnPrecipDrop(d, false); continue; }
-                const wx = player.x + d.ox, wz = player.z + d.oz;
-                const info = precipColumnInfo(Math.floor(wx), Math.floor(wz), player.y);
-                if (d.h <= (info.ground - player.y) + 0.03) {
-                    // Landed! Splash ripple ONLY on open-sky ground (never indoors/under a canopy) — sheltered drops just vanish silently.
-                    if (!isSnowNow && info.ceil >= CH && Math.random() < 0.4 && precipSplashes.length < 42) {
-                        precipSplashes.push({ x: wx, y: info.ground, z: wz, t: 0, seed: d.seed });
-                    }
+                const ix = Math.floor(d.x), iz = Math.floor(d.z);
+                if (isSnowNow) {
+                    d.y -= dt * (2.3 + (d.seed % 1.6));
+                    d.x += (Math.sin(elapsed * 1.6 + d.seed) * 0.75 + precipWind * 0.8) * dt;
+                    d.z += Math.cos(elapsed * 1.25 + d.seed * 1.3) * 0.45 * dt;
+                } else {
+                    d.y -= dt * d.speed;
+                    d.x += precipWind * RAIN_SLANT * d.speed * dt; // gentle wind slant, like Minecraft rain in a breeze (but gustier!)
+                }
+                const nx = Math.floor(d.x), nz = Math.floor(d.z);
+                const top = world.rainTopAt(nx, nz);
+                if (nx !== ix || nz !== iz) {
+                    if (top > d.y + 0.5) { respawnPrecipDrop(d, false); continue; } // the wind blew it against a wall or under a roof edge: gone
+                }
+                d.top = top;
+                if (d.y <= top) {
+                    // Landed on the highest block of this column: that is the ONLY place a drop can splash (never indoors, never under a tree)
+                    if (!isSnowNow && precipSplashes.length < 120 && Math.hypot(d.x - player.x, d.z - player.z) < 10) precipSplashes.push({ x: d.x, y: top, z: d.z, t: 0, seed: d.seed });
                     respawnPrecipDrop(d, false);
+                }
+            }
+        }
+
+        // Rain, snow & splashes go into the 3D scene (hidden behind roofs, walls and hills like every other thing) — see render3D
+        function pushPrecipitation(view, isSnow, skyLight) {
+            const rx = view[0], ry = view[4], rz = view[8], ux = view[1], uy = view[5], uz = view[9];
+            const shine = Math.max(0.24, Math.min(1, skyLight));
+            const col = isSnow ? [0.97 * shine, 0.98 * shine, 1.0 * shine] : [0.74 * shine, 0.85 * shine, 1.0 * shine];
+            const flat = Math.hypot(rx, rz) || 1;
+            const pixel = 2 * Math.tan(fovCur * Math.PI / 360) / Math.max(1, glCanvas.height); // size of one screen pixel, one block away
+            for (const d of precipDrops) {
+                if (!d.on || d.frac > weatherIntensity) continue;
+                const far = Math.hypot(d.x - player.x, d.y - player.y - 1.5, d.z - player.z);
+                if (far < 0.9) continue; // nothing right in front of your eyes
+                if (isSnow) {
+                    const r = Math.max(0.028 + (d.seed % 1) * 0.026, far * pixel * 0.9);
+                    pushQuad(d.x, d.y + r, d.z, rx * r, ry * r, rz * r, ux * r, uy * r, uz * r, col);
+                } else {
+                    const half = 0.32 + (d.seed % 1) * 0.30, w = Math.max(realisticMode ? 0.007 : 0.009, far * pixel * 0.62); // never thinner than a pixel
+                    // More drops follow in the same column; none is ever drawn below the block this column's rain lands on
+                    for (let y = Math.max(d.y, d.top), n = 0; n < 3 && y < player.y + 14; n++, y += 3.4 + d.seed % 1.7) {
+                        pushQuad(d.x, y + half, d.z, rx / flat * w, 0, rz / flat * w, -precipWind * RAIN_SLANT * half, half, 0, col);
+                    }
+                }
+            }
+            for (const sp of precipSplashes) { // 💦 three tiny droplets that hop up and fall back
+                const u = Math.max(0, Math.min(1, sp.t / 0.42)), hop = Math.sin(u * Math.PI) * 0.15;
+                const r = Math.max(0.034 * (1 - u * 0.5), Math.hypot(sp.x - player.x, sp.y - player.y - 1.5, sp.z - player.z) * pixel * 0.6);
+                for (let k = 0; k < 3; k++) {
+                    const a = sp.seed + k * 2.1, out = 0.03 + u * 0.16;
+                    pushQuad(sp.x + Math.cos(a) * out, sp.y + 0.03 + hop * (0.7 + 0.3 * k), sp.z + Math.sin(a) * out, rx * r, ry * r, rz * r, ux * r, uy * r, uz * r, col);
                 }
             }
         }
@@ -8731,11 +10611,18 @@ precision mediump float;
             if (rainAudioT > 0) return;
             rainAudioT = 0.25;
             try {
+                const headWater = world.get(Math.floor(player.x), Math.floor(player.y + 1.48), Math.floor(player.z)) === 8;
+                // 🔇 Rain sound MUST stop on pause / panel close / any dialog / hidden tab — computed BEFORE the AudioContext check
+                // (and updateRainAudio is also called from the RAF loop, which keeps running even when update() is skipped!)
+                let panelActive = true;
+                try { panelActive = !(typeof H_API !== 'undefined' && H_API && typeof H_API.isPanelActive === 'function') || H_API.isPanelActive('cubecraft'); } catch (_) {}
+                let dlgOpen = false;
+                try { for (const did of ['cubecraft-craft-dialog', 'cubecraft-chest-dialog', 'cubecraft-code-dialog']) { const dEl = document.getElementById(did); if (dEl && dEl.open) { dlgOpen = true; break; } } } catch (_) {}
+                const audible = Boolean(active && !paused && panelActive && !dlgOpen && dimension === 'overworld' && weatherIntensity > 0.04 && !headWater && !(typeof document !== 'undefined' && document.hidden));
+                rainAudioTargetGain = audible ? 0.15 * weatherIntensity * (0.20 + 0.80 * precipExposure) * (1 - precipDepth) : 0;
+                const target = rainAudioTargetGain;
                 const ac = (typeof global.getAudioContext === 'function' ? global.getAudioContext() : null) || localAc;
                 if (!ac || ac.state !== 'running') return;
-                const headWater = world.get(Math.floor(player.x), Math.floor(player.y + 1.48), Math.floor(player.z)) === 8;
-                const audible = Boolean(active && !paused && dimension === 'overworld' && weatherIntensity > 0.04 && !headWater);
-                const target = audible ? 0.15 * weatherIntensity * (0.20 + 0.80 * precipExposure) : 0;
                 if (!rainAudioNodes) {
                     if (target <= 0.001) return;
                     const len = Math.floor(ac.sampleRate * 2);
@@ -8748,12 +10635,224 @@ precision mediump float;
                     const gain = ac.createGain(); gain.gain.setValueAtTime(0, ac.currentTime);
                     src.connect(low); low.connect(gain); src.connect(patter); patter.connect(gain); gain.connect(ac.destination);
                     src.start();
-                    rainAudioNodes = { gain, low, patter, src };
+                    rainAudioNodes = { gain, low, patter, src, ac };
                 }
-                rainAudioNodes.gain.gain.setTargetAtTime(target, ac.currentTime, 0.18);
+                rainAudioNodes.gain.gain.setTargetAtTime(target, ac.currentTime, target === 0 ? 0.04 : 0.18); // 🛑 silence FAST when it must stop, fade gently when it starts
                 rainAudioNodes.low.frequency.setTargetAtTime(300 + 560 * precipExposure, ac.currentTime, 0.2);
                 rainAudioNodes.patter.frequency.setTargetAtTime(1500 + 900 * precipExposure, ac.currentTime, 0.2);
             } catch (_) {}
+        }
+        // 🔇 Instant rain-sound kill for pause / stop / tab-hidden (the gain node reaches silence in ~100ms!)
+        function fadeRainAudioNow() {
+            try {
+                rainAudioTargetGain = 0;
+                if (rainAudioNodes && rainAudioNodes.gain) rainAudioNodes.gain.gain.setTargetAtTime(0, rainAudioNodes.ac ? rainAudioNodes.ac.currentTime : 0, 0.03);
+            } catch (_) {}
+        }
+
+        // =====================================================================
+        // 💻 CODE COMMANDS — the 💻 Code button command engine!
+        // The rules live in `codeRules` (saved per world). Land rules shape the terrain generator itself (world.setLandRules),
+        // so your buildings always stay and "reset" really brings the old hills, trees and lakes back.
+        // =====================================================================
+        // Use this set of rules in the Overworld. After the land changed, everyone near stands on the new ground.
+        function useCodeRules(rules) {
+            const next = cleanCodeRules(rules);
+            const wasOutside = dimension === 'overworld' && world.rainTopAt(Math.floor(player.x), Math.floor(player.z), true) <= player.y + 1.5;
+            codeRules = next;
+            const land = worlds.overworld;
+            if (!land || !land.setLandRules(next, player.x, player.z, gl)) return false;
+            if (dimension !== 'overworld') return true;
+            const inRock = isSolidAt(player.x, player.y + 0.2, player.z) || isSolidAt(player.x, player.y + 1.4, player.z);
+            if (inRock || (wasOutside && !flyMode)) player.y = world.groundHeight(player.x, player.z) + 0.001;
+            player.vy = 0; fallPeakY = player.y;
+            mobs = mobs.filter((m) => m.spawnedByEgg || !(m.hauntedMob || m.type === 'horror_boss' || m.type === 'ghost')); // castle monsters come back at the castle's new height
+            for (const m of mobs) if (m.trappedInCage) m.y = world.groundHeight(m.x, m.z);
+            return true;
+        }
+        function setCodeRule(change) {
+            useCodeRules(Object.assign({}, codeRules, change));
+            pushHostOnlineNow();
+        }
+        const MAX_CODE_ANIMALS = 60; // more than this makes the game slow
+        function ccSpawnOneAnimal(type, dropFromSky) {
+            const animals = mobs.filter((m) => EARTH_ANIMAL_TYPES.has(m.type)).length;
+            if (animals >= MAX_CODE_ANIMALS) return 0;
+            const ahead = Math.atan2(-Math.cos(player.yaw || 0), -Math.sin(player.yaw || 0)); // where you look
+            const spot = dropFromSky
+                ? world.findSafeMobSpot(player.x, player.z, 2, 11, Math.random() * Math.PI * 2)
+                : world.findSafeMobSpot(player.x, player.z, 2.5, 4.5, ahead);
+            const hp = type === 'wolf' ? 6 : (type === 'horse' ? 15 : 3);
+            const fall = dropFromSky ? 12 + Math.random() * 9 : 0;
+            mobs.push({
+                type, face: 'normal', colorVariant: (nextMobVariantCounter++) % 12, tamed: false,
+                x: spot.x, y: spot.y, z: spot.z, yaw: Math.random() * Math.PI * 2, hopY: fall, hopVy: fall ? -0.01 : 0,
+                hp, maxHp: hp, timer: 1 + Math.random(), hurt: 0, biteCd: 0, fleeTimer: 0
+            });
+            return 1;
+        }
+        const CODE_COINS_DAY_KEY = 'cube_cc_code_coins_day'; // day of the last 💰 coins command
+        const CODE_HELP_TEXT = [
+            '💻 Commands you can type:',
+            '☀️ always day / always daytime — lock daytime forever',
+            '🌙 always night — lock night forever',
+            '🚫 never rain / always clear — rain never comes',
+            '🌧️ rain — start raining now • 🌦️ always rain — rain forever',
+            '🌅 day / night / sunset — jump to that time once',
+            '⛈️ thunder — lightning flash + BOOM',
+            '🏜️ no more water — every lake, sea and well is dry • 💧 restore water',
+            '🌊 whole world is water — one endless ocean, you stand on a small island!',
+            '🌱 no more trees — all trees vanish (your buildings stay!) • 🌳 trees again',
+            '🟩 make the world flat — flat land everywhere (your buildings stay!) • ⛰️ normal land',
+            '🐄 animal rain — cows, sheep, chickens, pigs, horses & wolves fall from the sky!',
+            '💣 tnt rain — explosive sky delivery',
+            '❤️ heal • 💰 coins (once a day) • 🕊️ fly • 👑 god',
+            '🐄 cow / sheep / chicken / pig / horse / wolf — spawn one friend',
+            '↩️ reset — hills, trees, lakes, time and weather go back to normal'
+        ].join('\n');
+        function runCodeCommand(raw) {
+            const outEl = document.getElementById('cc-code-output');
+            const say = (msg) => { codeLastCommand = String(raw || ''); if (outEl) outEl.textContent = msg; announceStatus(msg.split('\n')[0]); addPopup(msg.split('\n')[0].slice(0, 90), '#38bdf8'); syncHUD(); return msg; };
+            const t = String(raw || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+            if (!t) return say('💻 Type a command first — try “help”!');
+            const has = (...ws) => ws.some(w => t.includes(w));
+            const words = t.split(' ');
+            if (has('help', 'commands', 'what can')) return say(CODE_HELP_TEXT);
+            if (isOnlineGuest()) return say('👑 Only the Host can run Code commands in an online world!');
+            const landCommand = has('water', 'flood', 'tree', 'flat', 'normal land', 'hills', 'reset', 'undo') || words.includes('normal');
+            if (landCommand && dimension !== 'overworld') return say('🌍 Land commands work in the Overworld. Press 🏠 Home first, then run it again!');
+            const animalsFull = () => say('🐾 There are a lot of animals here already! Walk somewhere else first.');
+            // 🐄💣 Sky deliveries first (they contain the word “rain”!)
+            if (has('animal rain', 'animals rain', 'raining animals', 'rain animals', 'cow rain', 'animal drop')) {
+                const types = ['cow', 'sheep', 'chicken', 'pig', 'horse', 'wolf'];
+                let n = 0;
+                for (let i = 0; i < 12; i++) n += ccSpawnOneAnimal(types[i % types.length], true);
+                if (!n) return animalsFull();
+                return say(`🐄🌧️ ANIMAL RAIN! ${n} animals are raining from the sky — cows, sheep, chickens, pigs, horses & wolves!`);
+            }
+            if (has('tnt rain', 'raining tnt', 'rain tnt', 'tnt drop', 'explode rain')) {
+                let n = 0;
+                for (let i = 0; i < 5; i++) { primedTnts.push({ x: player.x + (Math.random() - 0.5) * 14, y: player.y + 13 + Math.random() * 6, z: player.z + (Math.random() - 0.5) * 14, vy: 0, falling: true, fuse: 3.2 + Math.random(), maxFuse: 4.2 }); n++; }
+                playCraftSfx('fuse');
+                return say(`💣🌧️ TNT RAIN! ${n} primed TNT incoming — MOVE!`);
+            }
+            // 🌙☀️ Locked time (checked before one-time day/night!)
+            if ((has('always') && has('night')) || has('eternal night', 'forever night', 'permanent night')) {
+                setCodeRule({ time: 'night' }); dayPhase = 0.70; skyTargetPhase = null;
+                return say('🌙 ALWAYS NIGHT! The sun will never rise until you type “reset” or “always day”.');
+            }
+            if ((has('always') && has('day')) || has('eternal day', 'forever day', 'permanent day', 'always daytime')) {
+                setCodeRule({ time: 'day' }); dayPhase = 0.18; skyTargetPhase = null;
+                return say('☀️ ALWAYS DAYTIME! Golden sunshine forever (type “reset” to restore the normal day cycle).');
+            }
+            // 🚫🌧️ Locked weather
+            if (has('never rain', 'always clear', 'no rain', 'no more rain', 'stop raining', 'not raining', 'always sunny', 'clear forever', 'eternal clear', 'never raining')) {
+                setCodeRule({ sky: 'clear' }); weather = 'clear';
+                return say('🚫 NEVER RAINING! Skies stay clear forever (type “rain” or “reset” to bring weather back).');
+            }
+            if (has('always') && has('rain')) {
+                setCodeRule({ sky: 'rain' }); weather = 'rain';
+                return say('🌧️ ALWAYS RAINING! Pack an umbrella (type “reset” for normal weather).');
+            }
+            // 🏜️🌊 Water rules
+            if (has('no more water', 'remove water', 'no water', 'drain water', 'drain the water', 'get rid of water')) {
+                setCodeRule({ noWater: true, land: codeRules.land === 'water' ? '' : codeRules.land });
+                return say('🏜️ NO MORE WATER! Every lake, sea and well is dry — also in the land you explore next!');
+            }
+            if (has('whole world is water', 'world is water', 'world water', 'everything is water', 'all water', 'water world', 'everything water', 'flood')) {
+                setCodeRule({ land: 'water', noWater: false, islandX: player.x, islandZ: player.z });
+                return say('🌊💦 The WHOLE WORLD is water now! You stand on a small island — swim everywhere! (“reset” brings the land back)');
+            }
+            if (has('restore water', 'water again', 'water back', 'add water')) {
+                setCodeRule({ noWater: false });
+                return say('💧 Water is back: lakes, seas and wells are full again!');
+            }
+            // 🌱🟩 Land rules
+            if (has('no more trees', 'remove trees', 'no trees', 'no tree', 'cut down trees', 'deforest')) {
+                setCodeRule({ noTrees: true });
+                return say('🌱 NO MORE TREES! All trees are gone — also in the land you explore next. Your buildings stay!');
+            }
+            if (has('trees again', 'restore trees', 'trees back')) {
+                setCodeRule({ noTrees: false });
+                return say('🌳 The trees are back!');
+            }
+            if (has('not flat', 'normal land', 'hills', 'mountains')) {
+                setCodeRule({ land: '' });
+                return say('⛰️ The normal hills are back!');
+            }
+            if (has('flat')) {
+                setCodeRule({ land: 'flat' });
+                return say('🟩 FLAT WORLD! The land is flat everywhere you go. Your buildings stay! (“reset” brings the hills back)');
+            }
+            // 🕐 One-time time jumps (unlock first!)
+            if (has('sunset', 'golden hour', 'evening')) {
+                setCodeRule({ time: '' }); skyTargetPhase = 0.45;
+                return say('🌅 Sunset! Watch the sky turn gold…');
+            }
+            if (has('night')) {
+                setCodeRule({ time: '' }); skyTargetPhase = 0.70;
+                return say('🌙 Night falls… (type “always night” to lock it!)');
+            }
+            if (has('day', 'daytime', 'morning', 'sunrise')) {
+                setCodeRule({ time: '' }); skyTargetPhase = 0.18;
+                return say('☀️ Daytime! (type “always day” to lock the sunshine!)');
+            }
+            // ⛈️🌧️☀️ One-time weather
+            if (has('thunder', 'lightning')) {
+                thunderFlashAmt = 1; playCraftSfx('thunder');
+                return say('⛈️⚡ THUUUNDER! Did you see that flash?!');
+            }
+            if (has('rain', 'raining', 'storm')) {
+                setCodeRule({ sky: '' }); weather = 'rain'; weatherTimer = 70;
+                return say('🌧️ Rain started! (snow biomes get snowflakes ❄️)');
+            }
+            if (has('clear', 'sunny', 'sunshine')) {
+                setCodeRule({ sky: '' }); weather = 'clear'; weatherTimer = 90;
+                return say('☀️ Skies cleared!');
+            }
+            // ❤️💰🕊️👑 Player perks
+            if (has('heal', 'health', 'full hp')) {
+                hearts = MAX_HEARTS; hunger = MAX_HUNGER; foodHealPool = 0;
+                return say('❤️ Full health restored!');
+            }
+            if (has('coins', 'money', 'rich')) {
+                const today = new Date().toDateString();
+                let taken = '';
+                try { taken = localStorage.getItem(CODE_COINS_DAY_KEY) || ''; } catch (_) {}
+                if (taken === today) return say('💰 You already got your Code coins today. Come back tomorrow!');
+                try { localStorage.setItem(CODE_COINS_DAY_KEY, today); } catch (_) {}
+                H_API.safeCoins(100, '💻 Code coins!', 'cubecraft', true);
+                return say('💰 +100 coins from the Code fairies! Come back tomorrow for more!');
+            }
+            if (has('fly', 'flying')) {
+                if (global.CubeCraftActions && global.CubeCraftActions.toggleFly) global.CubeCraftActions.toggleFly();
+                return say('🕊️ Fly toggled! (Creative flight rules still apply)');
+            }
+            if (has('god', 'godmode', 'invincible')) {
+                toggleGodMode();
+                return say('👑 GOD MODE toggled! (same rules & costs as the God button)');
+            }
+            // 🐄 One friendly animal in front of you
+            for (const at of ['cow', 'sheep', 'chicken', 'pig', 'horse', 'wolf']) {
+                if (words.includes(at)) {
+                    if (!ccSpawnOneAnimal(at, false)) return animalsFull();
+                    const meta = (typeof ANIMAL_META !== 'undefined' && ANIMAL_META[at]) || {};
+                    return say(`${meta.icon || '🐾'} A ${meta.name || at} appears right in front of you!`);
+                }
+            }
+            if (has('reset', 'normal', 'undo')) {
+                setCodeRule(cleanCodeRules(null));
+                weather = 'clear'; weatherTimer = 80;
+                return say('↩️ Everything is back to normal: the hills, trees, lakes, day, night and weather!');
+            }
+            return say(`🤔 Unknown command “${raw}” — type “help” to see everything the Code button can do!`);
+        }
+        function openCodeDialog() {
+            const dlg = document.getElementById('cubecraft-code-dialog');
+            if (dlg && !dlg.open && typeof dlg.showModal === 'function') { try { dlg.showModal(); } catch (_) {} }
+            const inp = document.getElementById('cc-code-input');
+            if (inp && typeof inp.focus === 'function') { try { inp.focus(); } catch (_) {} }
+            return true;
         }
 
         // Mobs: Passive animals + Tameable Wolves in Day & Night; HOSTILES (Skeletons, Creepers & Zombies at Overworld Night; Endermen ONLY in The End!)
@@ -9335,12 +11434,31 @@ precision mediump float;
                 return Math.abs(x - hc.x) <= r && Math.abs(z - hc.z) <= r && y >= y0 && y <= y1;
             });
         }
+        function isInGateSkull(x, y, z) {
+            const list = (worlds.overworld && worlds.overworld.hauntedCastles) || [];
+            return list.some(hc => {
+                const R = hc.radius || 30;
+                for (const sxC of [hc.x - 15, hc.x + 15]) {
+                    const szC = hc.z + R + 4;
+                    if (Math.abs(x - sxC) <= 7 && Math.abs(z - szC) <= 7 && y >= hc.y && y <= hc.y + 15) return true;
+                }
+                return false;
+            });
+        }
         function ensureChestSlots(x, y, z) {
             const key = chestKeyAt(x, y, z);
             const existing = chestStore[key];
             if (Array.isArray(existing) && existing.length === CHEST_SLOTS) return existing;
             const slots = new Array(CHEST_SLOTS).fill(null);
-            if (isInHauntedCastle(x, y, z)) {
+            if (isInGateSkull(x, y, z)) {
+                // 💎⬛ SKULL TREASURE VAULT: stacks and stacks of diamonds & netherite inside the gate skulls!
+                for (let ti = 0; ti < 8; ti++) slots[ti] = { id: 'diamond', qty: 64 };
+                for (let ti = 8; ti < 20; ti++) slots[ti] = { id: 'b_113', qty: 64 }; // the one and only netherite
+                slots[20] = { id: 'rainbow_apple', qty: 1 };
+                slots[21] = { id: 'golden_apple', qty: 4 };
+                slots[22] = { id: 'emerald', qty: 64 };
+                slots[23] = { id: 'gold', qty: 64 };
+            } else if (isInHauntedCastle(x, y, z)) {
                 let hs = 2166136261 >>> 0;
                 for (let ci2 = 0; ci2 < key.length; ci2++) hs = Math.imul(hs ^ key.charCodeAt(ci2), 16777619) >>> 0;
                 const rnd = () => { hs = (Math.imul(hs, 1103515245) + 12345) >>> 0; return hs / 4294967296; };
@@ -9462,7 +11580,7 @@ precision mediump float;
                 const it = s ? ITEMS[s.id] : null;
                 const isSel = (chestSelectedSlot === i);
                 const inner = it
-                    ? `${itemIconImgHtml(s.id, 'cc-chest-pic', it.name, atlasCanvas)}${s.qty > 1 ? `<b style="position:absolute;right:3px;bottom:2px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;">${s.qty}</b>` : ''}`
+                    ? `${itemIconImgHtml(s.id, 'cc-chest-pic', it.name)}${s.qty > 1 ? `<b style="position:absolute;right:3px;bottom:2px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;">${s.qty}</b>` : ''}`
                     : '<span style="opacity:.22;font-size:18px;">·</span>';
                 const title = it
                     ? `${it.name} ×${s.qty} — tap to select, then tap any little square (1-9) below to put it there!`
@@ -9481,7 +11599,7 @@ precision mediump float;
                 const cnt = it ? (mode === 'creative' ? '∞' : (inv[k] || 0)) : 0;
                 const showCnt = Boolean(it && (mode === 'creative' || !it.toolType || cnt > 1));
                 const inner = it
-                    ? `${itemIconImgHtml(k, 'cc-chest-pic', it.name, atlasCanvas)}${showCnt ? `<b style="position:absolute;right:3px;bottom:2px;font-size:11px;color:#fde047;text-shadow:0 1px 2px #000;">${cnt}</b>` : ''}`
+                    ? `${itemIconImgHtml(k, 'cc-chest-pic', it.name)}${showCnt ? `<b style="position:absolute;right:3px;bottom:2px;font-size:11px;color:#fde047;text-shadow:0 1px 2px #000;">${cnt}</b>` : ''}`
                     : '<span style="opacity:.35;font-size:16px;">+</span>';
                 const title = selChestDef
                     ? `Bottom Square #${hi + 1}: tap to put ${selChestDef.name} (×${selChestItem.qty}) here!`
@@ -11185,7 +13303,6 @@ precision mediump float;
                 wildMech = null;
                 babyMech = null;
                 summonedMech = null;
-                mechExplosions = [];
                 scannerAlertTimer = 0;
                 scannerTarget = null;
                 return;
@@ -12166,7 +14283,7 @@ precision mediump float;
         }
 
         function getSpawnerEntry(x, y, z) {
-            const key = `${x},${y},${z}`;
+            const key = chestKeyAt(x, y, z);
             let cfg = spawnerConfig.get(key);
             if (!cfg) {
                 const defMob = dimension === 'nether' ? 'blaze' : (dimension === 'end' ? 'enderman' : (y < 32 ? 'skeleton' : 'zombie'));
@@ -12176,10 +14293,18 @@ precision mediump float;
             return cfg;
         }
 
+        // ⛓️ Only Creative players choose what a Mob Spawner spawns. The choice stays when the world goes back to Survival.
+        function explainSpawnerRule() {
+            playCraftSfx('hit');
+            addPopup('⛓️ IN SURVIVAL THE SPAWNER PICKS ITS OWN MOB!', '#fbbf24');
+            announceStatus('⛓️ You can only choose the mob of a Mob Spawner in 🎨 Creative Mode!');
+            return false;
+        }
         function cycleSpawnerAt(x, y, z, explicitType = null) {
             if (world.get(x, y, z) !== 161) return false;
+            if (mode !== 'creative') return explainSpawnerRule();
             const cfg = getSpawnerEntry(x, y, z);
-            const allowedPool = (dimension === 'nether') ? SPAWNER_MOBS.filter(t => !EARTH_ANIMAL_TYPES.has(t)) : SPAWNER_MOBS;
+            const allowedPool = spawnerPool();
             if (explicitType && allowedPool.includes(explicitType)) {
                 cfg.mobType = explicitType;
             } else {
@@ -12187,6 +14312,8 @@ precision mediump float;
                 cfg.mobType = allowedPool[(idx + 1) % allowedPool.length];
             }
             cfg.timer = 1.0;
+            cfg.chosen = true;
+            queueGuestMobAction('spawner', 0, x, y, z, cfg.mobType); // online the host's world does the spawning
             const meta = ANIMAL_META[cfg.mobType] || { icon: '👾', name: cfg.mobType };
             playCraftSfx('craft');
             spawnBreakParticles('#f97316', 12);
@@ -12293,7 +14420,7 @@ precision mediump float;
             const capCount = Math.min(count, 28);
             for (let i = 0; i < capCount; i++) {
                 const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 150;
-                breakParts.push({ x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 45, s: 4 + Math.random() * 5, color: color || '#cbd5e1', life: 0.45 });
+                breakParts.push({ x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 45, s: 4 + Math.random() * 5, color: Array.isArray(color) ? color[i % color.length] : (color || '#cbd5e1'), life: 0.45 });
             }
             if (breakParts.length > 110) breakParts.splice(0, breakParts.length - 110);
         }
@@ -12321,7 +14448,7 @@ precision mediump float;
                     const cnt = mode === 'creative' ? '∞' : (inv[k] || 0);
                     const showCnt = !it.toolType && !it.armor;
                     const ariaTxt = `${idx + 1}: ${it.name}${mode === 'survival' && showCnt ? ' (' + cnt + ')' : ''}`;
-                    btn.innerHTML = `<span class="cc-hb-num">${idx + 1}</span>${itemIconImgHtml(k, 'cc-hb-pic', it.name, atlasCanvas)}${showCnt ? `<span class="cc-hb-cnt">${cnt}</span>` : ''}`;
+                    btn.innerHTML = `<span class="cc-hb-num">${idx + 1}</span>${itemIconImgHtml(k, 'cc-hb-pic', it.name)}${showCnt ? `<span class="cc-hb-cnt">${cnt}</span>` : ''}`;
                     btn.title = ariaTxt;
                     btn.setAttribute('aria-label', ariaTxt);
                 } else {
@@ -12562,6 +14689,13 @@ precision mediump float;
                 realisticBtn.setAttribute('aria-pressed', realisticMode ? 'true' : 'false');
                 realisticBtn.textContent = realisticMode ? '✨ Realistic: ON' : (realisticOwned ? '✨ Realistic Mode' : `✨ Realistic (${REALISTIC_COST} 💰)`);
             }
+            const starterBtn = document.getElementById('btn-cc-starter');
+            if (starterBtn) {
+                refreshStarterOwnershipFromAccount();
+                const claimedHere = starterOwned && starterKitGrantedWorldKey === starterWorldKey();
+                starterBtn.setAttribute('aria-pressed', starterOwned ? 'true' : 'false');
+                starterBtn.textContent = claimedHere ? '🧰 Tools: Claimed ✓' : (starterOwned ? '🧰 Claim Starting Tools' : `🧰 Starting Tools (${STARTER_COST.toLocaleString()} 💰)`);
+            }
             const hauntedOverlay = document.getElementById('cc-haunted-overlay');
             if (hauntedOverlay) hauntedOverlay.hidden = !hauntedMode;
 
@@ -12652,25 +14786,8 @@ precision mediump float;
         let usingCraftingTable = false;
         let activeCraftingTablePos = null;
 
-        function ensureSpawnCraftingTable() {
-            const candidates = [[3, -2], [2, -2], [3, -1], [2, 2], [3, 2], [-2, -2]];
-            for (const [cx, cz] of candidates) {
-                const gy = world.groundHeight(cx + 0.5, cz + 0.5);
-                if (gy < 1 || gy >= CH - 2) continue;
-                const below = world.get(cx, gy - 1, cz);
-                const at = world.get(cx, gy, cz);
-                if (at === 17) return { x: cx, y: gy, z: cz };
-                if (at === 0 && below > 0 && below !== 8 && below !== 5) {
-                    world.set(cx, gy, cz, 17);
-                    return { x: cx, y: gy, z: cz };
-                }
-            }
-            // Guaranteed fallback right near spawn (3, -2) even on a steep tree/water spawn!
-            const fy = Math.max(2, Math.min(CH - 3, world.groundHeight(3.5, -1.5)));
-            if (world.get(3, fy - 1, -2) === 0 || world.get(3, fy - 1, -2) === 8) world.set(3, fy - 1, -2, 6);
-            world.set(3, fy, -2, 17);
-            return { x: 3, y: fy, z: -2 };
-        }
+        // 🚫 NO starter Crafting Table at spawn: players spawn in a clean natural world and craft their own 🧰 Crafting Table (b_17) when ready (Survival hand-craft rule)!
+
 
         function isUsingValidCraftingTable() {
             if (!usingCraftingTable || !activeCraftingTablePos) return false;
@@ -12846,7 +14963,7 @@ precision mediump float;
                 return `
                     <div class="cc-cat-card-wrap">
                         <button type="button" class="cc-cat-card${isHeld ? ' active' : ''}" data-cat-equip="${k}">
-                            <span class="cc-cat-icon">${itemIconImgHtml(k, 'cc-cat-pic', it.name, atlasCanvas)}</span>
+                            <span class="cc-cat-icon">${itemIconImgHtml(k, 'cc-cat-pic', it.name)}</span>
                             <span class="cc-cat-meta">
                                 <span class="cc-cat-name">${it.name}</span>
                                 <span class="cc-cat-kind">${kind} • ∞${inBag ? ' • 🎒' : ''}</span>
@@ -12951,7 +15068,7 @@ precision mediump float;
                     const k = equippedArmor[s.id];
                     const it = k ? ITEMS[k] : null;
                     if (it) {
-                        return `<button type="button" class="cc-armor-slot equipped" data-unequip-armor="${s.id}" title="Click to unequip ${it.name}"><span class="cc-armor-ico">${itemIconImgHtml(k, 'cc-armor-pic', it.name, atlasCanvas)}</span><span class="cc-armor-txt"><strong>${s.label}</strong><small>${it.name} (+${it.armor} 🛡️)</small></span></button>`;
+                        return `<button type="button" class="cc-armor-slot equipped" data-unequip-armor="${s.id}" title="Click to unequip ${it.name}"><span class="cc-armor-ico">${itemIconImgHtml(k, 'cc-armor-pic', it.name)}</span><span class="cc-armor-txt"><strong>${s.label}</strong><small>${it.name} (+${it.armor} 🛡️)</small></span></button>`;
                     }
                     return `<div class="cc-armor-slot empty"><span class="cc-armor-ico">${s.icon}</span><span class="cc-armor-txt"><strong>${s.label}</strong><small>Empty — Craft or Wear Armor</small></span></div>`;
                 }).join('');
@@ -12961,7 +15078,7 @@ precision mediump float;
                     ? `<div class="cc-armor-quick">${wearableKeys.map(k => {
                         const it = ITEMS[k];
                         const worn = equippedArmor[it.armorSlot || 'chestplate'] === k;
-                        return `<button type="button" class="cc-inv-pill${worn ? ' active' : ''}" data-wear-armor="${k}">${itemIconImgHtml(k, 'cc-pill-pic', it.name, atlasCanvas)} ${worn ? 'Wearing ' : 'Wear '}${it.name} (+${it.armor}🛡️)</button>`;
+                        return `<button type="button" class="cc-inv-pill${worn ? ' active' : ''}" data-wear-armor="${k}">${itemIconImgHtml(k, 'cc-pill-pic', it.name)} ${worn ? 'Wearing ' : 'Wear '}${it.name} (+${it.armor}🛡️)</button>`;
                     }).join('')}</div>`
                     : '';
                 armorBox.innerHTML = `<div class="cc-armor-grid">${slotsHtml}</div>${quickWearHtml}`;
@@ -12990,7 +15107,7 @@ precision mediump float;
                     eggBox.innerHTML = eggKeys.map(k => {
                         const it = ITEMS[k];
                         const isH = heldNow === k;
-                        return `<button type="button" class="cc-inv-pill${isH ? ' active' : ''}" data-egg-equip="${k}" style="border-color:${it.color || '#38bdf8'}">${itemIconImgHtml(k, 'cc-pill-pic', it.name, atlasCanvas)} ${it.name}</button>`;
+                        return `<button type="button" class="cc-inv-pill${isH ? ' active' : ''}" data-egg-equip="${k}" style="border-color:${it.color || '#38bdf8'}">${itemIconImgHtml(k, 'cc-pill-pic', it.name)} ${it.name}</button>`;
                     }).join('');
                     eggBox.querySelectorAll('[data-egg-equip]').forEach(btn => {
                         btn.addEventListener('click', () => {
@@ -13062,7 +15179,7 @@ precision mediump float;
                     return `<button type="button" class="${cls}" data-inv-zone="${zone}" data-inv-idx="${idx}" draggable="${it ? 'true' : 'false'}" title="${titleText}" aria-label="${titleText}" aria-pressed="${isPicked ? 'true' : 'false'}">`
                         + (zone === 'hotbar' ? `<span class="cc-slot-num">${idx + 1}</span>` : '')
                         + (it
-                            ? `<span class="cc-slot-ico">${itemIconImgHtml(itemKey, 'cc-slot-pic', it.name, atlasCanvas)}</span><span class="cc-slot-name">${shortName}</span>${showCnt ? `<span class="cc-slot-cnt">${mode === 'creative' ? '∞' : cnt}</span>` : ''}`
+                            ? `<span class="cc-slot-ico">${itemIconImgHtml(itemKey, 'cc-slot-pic', it.name)}</span><span class="cc-slot-name">${shortName}</span>${showCnt ? `<span class="cc-slot-cnt">${mode === 'creative' ? '∞' : cnt}</span>` : ''}`
                             : `<span class="cc-slot-empty-dot">·</span>`)
                         + `</button>`;
                 };
@@ -13230,18 +15347,18 @@ precision mediump float;
                     let costHtml = Object.entries(r.cost).map(([ck, need]) => {
                         const have = mode === 'creative' ? need : (inv[ck] || 0);
                         const cls = have >= need ? 'ok' : 'low';
-                        return `<span class="cc-cost ${cls}">${itemIconImgHtml(ck, 'cc-cost-pic', ITEMS[ck].name, atlasCanvas)} ${ITEMS[ck].name} ${have}/${need}</span>`;
+                        return `<span class="cc-cost ${cls}">${itemIconImgHtml(ck, 'cc-cost-pic', ITEMS[ck].name)} ${ITEMS[ck].name} ${have}/${need}</span>`;
                     }).join(' ');
                     if (r.altAnyLog) {
                         const logHave = mode === 'creative' ? 1 : totalWoodLogsOwned();
                         const logCls = logHave >= 1 ? 'ok' : 'low';
                         const logIconKey = findAvailableWoodLogKey() || 'b_4';
-                        costHtml += ` <span class="cc-cost-or">OR</span> <span class="cc-cost ${logCls}">${itemIconImgHtml(logIconKey, 'cc-cost-pic', 'Wood Log', atlasCanvas)} Any Wood Log ${logHave}/1</span>`;
+                        costHtml += ` <span class="cc-cost-or">OR</span> <span class="cc-cost ${logCls}">${itemIconImgHtml(logIconKey, 'cc-cost-pic', 'Wood Log')} Any Wood Log ${logHave}/1</span>`;
                     }
                     const gridHtml = r.grid.map(cell => {
                         const gKey = resolveRecipeGridKey(r, cell);
                         if (gKey && ITEMS[gKey]) {
-                            return `<span class="cc-gcell" title="${ITEMS[gKey].name}">${itemIconImgHtml(gKey, 'cc-gcell-pic', ITEMS[gKey].name, atlasCanvas)}</span>`;
+                            return `<span class="cc-gcell" title="${ITEMS[gKey].name}">${itemIconImgHtml(gKey, 'cc-gcell-pic', ITEMS[gKey].name)}</span>`;
                         }
                         return `<span class="cc-gcell">${cell}</span>`;
                     }).join('');
@@ -13249,7 +15366,7 @@ precision mediump float;
                         <div class="cc-rec-card ${ok ? 'can' : ''}">
                             <div class="cc-g3">${gridHtml}</div>
                             <div class="cc-rec-info">
-                                <div class="cc-rec-name">${itemIconImgHtml(r.out, 'cc-rec-out-pic', outIt.name, atlasCanvas)}<span>${outIt.name}${r.qty > 1 ? ' ×' + r.qty : ''}</span></div>
+                                <div class="cc-rec-name">${itemIconImgHtml(r.out, 'cc-rec-out-pic', outIt.name)}<span>${outIt.name}${r.qty > 1 ? ' ×' + r.qty : ''}</span></div>
                                 <div class="cc-rec-tip">${r.tip}</div>
                                 <div class="cc-rec-costs">${costHtml}</div>
                             </div>
@@ -13466,11 +15583,14 @@ precision mediump float;
                 godOreFoundCount,
                 rainbowChestOpened,
                 chests: chestStore,
+                spawners: Array.from(spawnerConfig).filter(([, c]) => c.chosen).slice(-300).map(([k, c]) => [k, c.mobType]),
                 animalBreedReadyAt,
                 mechBreedReadyAt,
                 animalBreedCount,
                 babyAnimalBornCount,
                 hauntedMode,
+                codeRules: Object.assign({}, codeRules),
+                starterKitTaken: starterKitGrantedWorldKey === starterWorldKey(),
                 p: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch },
                 inv: Object.assign({}, inv),
                 equippedArmor: Object.assign({}, equippedArmor),
@@ -13525,6 +15645,10 @@ precision mediump float;
             }
         }
 
+        // ⬛ There is only ONE netherite. Worlds saved with an older one get the Block of Netherite instead (nothing is lost).
+        const RETIRED_ITEMS = { netherite: 'b_113', netherite_ingot: 'b_113' };
+        const currentItemId = (id) => RETIRED_ITEMS[id] || id;
+
         function applyLoadedWorldRecord(d) {
             if (!d || typeof d.seed !== 'number') return false;
             releaseWorldVBOs(world);
@@ -13538,6 +15662,11 @@ precision mediump float;
             portalCooldown = 0;
             currentWorldId = d.id || makeWorldId();
             currentWorldName = sanitizeWorldName(d.name, 1);
+            starterKitGrantedWorldKey = d.starterKitTaken ? starterWorldKey() : ''; // 🧰 one kit per world, also after a reload
+            codeRules = cleanCodeRules(d.codeRules);
+            world.setLandRules(codeRules); // before the first chunk is made
+            clearPotionEffects();
+            plantedPlants.clear();
 
             if (Array.isArray(d.craters) && Array.isArray(world.craters)) {
                 for (const cr of d.craters) {
@@ -13584,11 +15713,15 @@ precision mediump float;
                 for (const [ck, cv] of Object.entries(d.chests)) {
                     if (!Array.isArray(cv)) continue;
                     const clean = new Array(CHEST_SLOTS).fill(null);
-                    cv.slice(0, CHEST_SLOTS).forEach((s, i) => { if (s && ITEMS[s.id] && s.qty > 0) clean[i] = { id: s.id, qty: Math.min(CHEST_STACK_MAX, Math.floor(s.qty)) }; });
+                    cv.slice(0, CHEST_SLOTS).forEach((s, i) => { const id = s && currentItemId(s.id); if (id && ITEMS[id] && s.qty > 0) clean[i] = { id, qty: Math.min(CHEST_STACK_MAX, Math.floor(s.qty)) }; });
                     chestStore[ck] = clean;
                 }
             }
             openChestPos = null;
+            spawnerConfig.clear();
+            if (Array.isArray(d.spawners)) {
+                for (const row of d.spawners) if (Array.isArray(row) && SPAWNER_MOBS.includes(row[1])) spawnerConfig.set(String(row[0]), { mobType: row[1], timer: 2.5, chosen: true });
+            }
             resetPortalAnimals();
             if (world.rainbowChestSpot) world.rainbowChestSpot.opened = rainbowChestOpened;
             animalBreedReadyAt = typeof d.animalBreedReadyAt === 'number' ? d.animalBreedReadyAt : 0;
@@ -13622,18 +15755,20 @@ precision mediump float;
             } else {
                 const sy = world.groundHeight(0.5, 0.5) + 0.001;
                 player = { x: 0.5, y: sy, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null, ridingHorse: null };
-                plantedPlants.clear();
-            resetPortalAnimals();
             }
             inv = Object.create(null);
             if (d.inv && typeof d.inv === 'object') Object.assign(inv, d.inv);
-            survivalHotbar = (Array.isArray(d.hotbar) && d.hotbar.length === 9) ? d.hotbar.slice() : new Array(9).fill(null);
-            survivalBag = Array.isArray(d.survivalBag) ? d.survivalBag.slice() : new Array(INV_BAG_SLOTS).fill(null);
-            const loadedCh = (Array.isArray(d.creativeHotbar) && d.creativeHotbar.length === 9) ? d.creativeHotbar.slice() : CREATIVE_DEFAULT_HOTBAR.slice();
+            for (const oldId of Object.keys(RETIRED_ITEMS)) {
+                if (inv[oldId] > 0) inv[currentItemId(oldId)] = (inv[currentItemId(oldId)] || 0) + inv[oldId];
+                delete inv[oldId];
+            }
+            survivalHotbar = (Array.isArray(d.hotbar) && d.hotbar.length === 9) ? d.hotbar.map(currentItemId) : new Array(9).fill(null);
+            survivalBag = Array.isArray(d.survivalBag) ? d.survivalBag.map(currentItemId) : new Array(INV_BAG_SLOTS).fill(null);
+            const loadedCh = (Array.isArray(d.creativeHotbar) && d.creativeHotbar.length === 9) ? d.creativeHotbar.map(currentItemId) : CREATIVE_DEFAULT_HOTBAR.slice();
             // Migrate untouched legacy pre-filled Creative hotbar to the clean empty 9-slot Creative hotbar!
             const isLegacyDefaultCh = loadedCh.every((v, idx) => v === LEGACY_CREATIVE_DEFAULT_HOTBAR[idx]);
             creativeHotbar = isLegacyDefaultCh ? CREATIVE_DEFAULT_HOTBAR.slice() : loadedCh;
-            creativeBag = Array.isArray(d.creativeBag) ? d.creativeBag.slice() : new Array(INV_BAG_SLOTS).fill(null);
+            creativeBag = Array.isArray(d.creativeBag) ? d.creativeBag.map(currentItemId) : new Array(INV_BAG_SLOTS).fill(null);
             invSelectedSlot = null;
             reconcileSurvivalInventory();
             reconcileCreativeInventory();
@@ -13749,12 +15884,13 @@ precision mediump float;
             dimension = 'overworld';
             worlds = { overworld: createInfiniteWorld(newSeed, 'overworld'), nether: null, end: null };
             world = worlds.overworld;
+            codeRules = cleanCodeRules(null);
+            clearPotionEffects();
             overworldReturnPos = null;
             portalCooldown = 0;
             world.ensureAround(0.5, 0.5, gl, 25);
 
             // Force immediate upload of starter chunks so brand-new hills appear instantly!
-            ensureSpawnCraftingTable();
             if (gl) {
                 for (const ch of world.chunks.values()) {
                     uploadChunkToGpu(ch, buildChunkMesh(world, ch));
@@ -13781,6 +15917,7 @@ precision mediump float;
             blocksMined = 0; blocksPlaced = 0; diamondsFound = 0; craftedCount = 0;
             resetSurvivalInventory();
             spawnMobsAround(player.x, player.z);
+            maybeGrantStarterKitForNewWorld(); // 🧰 Starting Tools auto-grant in EVERY new world (if owned!)
             const savedRec = saveWorldToStorage(true);
             if (worldsDlgEl && worldsDlgEl.open && typeof worldsDlgEl.close === 'function') worldsDlgEl.close();
             playCraftSfx('levelup');
@@ -15803,7 +17940,7 @@ precision mediump float;
                 if (canGiveHeld) {
                     const hCnt = mode === 'creative' ? '∞' : (inv[heldK] || 0);
                     heldRow.innerHTML = `
-                        <button type="button" class="cc-give-send-btn" data-quick-give="1">🎁 Give 1 ${itemIconImgHtml(heldK, 'cc-pill-pic', heldIt.name, atlasCanvas)} ${heldIt.name} (${hCnt})</button>
+                        <button type="button" class="cc-give-send-btn" data-quick-give="1">🎁 Give 1 ${itemIconImgHtml(heldK, 'cc-pill-pic', heldIt.name)} ${heldIt.name} (${hCnt})</button>
                         <button type="button" class="cc-give-send-btn" data-quick-give="5">🎁 Give 5</button>
                         <button type="button" class="cc-give-send-btn" data-quick-give="all">🎁 Give ${mode === 'creative' ? '16' : 'All'}</button>
                     `;
@@ -15834,7 +17971,7 @@ precision mediump float;
                         const dis = targets.length === 0 ? ' disabled style="opacity:0.45;cursor:not-allowed;"' : '';
                         return `<div class="cc-give-item-row">
                             <div class="cc-give-item-meta">
-                                ${itemIconImgHtml(k, 'cc-give-pic', it.name, atlasCanvas)}
+                                ${itemIconImgHtml(k, 'cc-give-pic', it.name)}
                                 <div style="min-width:0;">
                                     <div class="cc-give-item-name">${it.name}</div>
                                     <div class="cc-give-item-qty">Owned: ${cnt}</div>
@@ -16088,6 +18225,8 @@ precision mediump float;
             const dist = Math.hypot(dx, dz);
             const ux = dist > 0.5 ? dx / dist : ray.x;
             const uz = dist > 0.5 ? dz / dist : ray.z;
+            // 👁️💥 LUCK ROLL on every throw: 10% the Eye pops mid-air & is GONE FOREVER; 90% it survives, returns to your bag, throw it again!
+            const willPop = enderEyePopForced !== null ? Boolean(enderEyePopForced) : (Math.random() < ENDER_EYE_POP_CHANCE);
             enderProjs.push({
                 kind: 'eye_ender',
                 x: player.x + ux * 0.8,
@@ -16096,7 +18235,9 @@ precision mediump float;
                 vx: ux * 7.5,
                 vy: dist < 8 ? -2.2 : 1.8,
                 vz: uz * 7.5,
-                life: 2.6
+                life: 2.6,
+                willPop,
+                popT: willPop ? (0.55 + Math.random() * 0.35) : Infinity
             });
             playCraftSfx('portal');
             spawnBreakParticles('#22c55e', 10);
@@ -16160,8 +18301,28 @@ precision mediump float;
                     ep.y += ep.vy * dt;
                     ep.z += ep.vz * dt;
                     ep.vy *= Math.max(0, 1 - dt * 1.4);
+                    if (ep.willPop) {
+                        ep.popT -= dt;
+                        if (ep.popT <= 0) {
+                            // 💥 POP! The Eye shatters mid-air — gone forever (willPop was the unlucky 10%!
+                            enderEyePops++;
+                            playCraftSfx('pop');
+                            spawnBreakParticles('#22c55e', 22);
+                            spawnBreakParticles('#fef08a', 8);
+                            addPopup('💥 POP! Your Eye of Ender shattered — GONE FOREVER!', '#f87171');
+                            announceStatus('💥 Your Eye of Ender POPPED mid-air and is gone forever! That was the unlucky 10% — craft a new one from an Ender Pearl + Blaze Rod.');
+                            enderProjs.splice(i, 1);
+                            continue;
+                        }
+                    }
                     if (ep.life <= 0) {
                         spawnBreakParticles('#22c55e', 10);
+                        // 🍀 Survived the throw! The Eye crackles back into your bag — throw it again (10% pop chance EVERY throw, pure luck!)
+                        enderEyeSurvived++;
+                        if (mode === 'survival') {
+                            addItem('eye_ender', 1);
+                            addPopup('👁️✨ Eye survived (90%)! Back in your bag — throw it again!', '#4ade80');
+                        }
                         enderProjs.splice(i, 1);
                     }
                 }
@@ -16247,7 +18408,7 @@ precision mediump float;
             zombified_piglin: { icon: '🧟', name: 'Zombified Piglin', cry: 'GROAN!', col: '#ec4899', rad: 0.88, cy: 0.96 },
             enderman: { icon: '👾', name: 'Enderman', cry: 'VWOOP!', col: '#a855f7', rad: 0.90, cy: 1.50 },
             blaze:    { icon: '🔥', name: 'Blaze',    cry: 'FWOOSH!', col: '#f97316', rad: 0.92, cy: 1.05 },
-            ghast:    { icon: '👻', name: 'Ghast',    cry: 'WAAAIL!!', col: '#f1f5f9', rad: 2.35, cy: 1.85 },
+            ghast:    { icon: '👻', name: 'Ghast',    cry: 'WAAAIL!!', col: '#f1f5f9', rad: 2.35, cy: 2.6 },
             magma_cube: { icon: '🟧', name: 'Magma Cube', cry: 'SQUELCH!', col: '#ea580c', rad: 0.90, cy: 0.65 },
             hoglin:   { icon: '🐗', name: 'Hoglin',   cry: 'SNORT-CHARGE!', col: '#b45309', rad: 1.15, cy: 0.85 },
             strider:  { icon: '🟥', name: 'Strider',  cry: 'WARBLE!', col: '#dc2626', rad: 0.82, cy: 0.72 },
@@ -16304,6 +18465,7 @@ precision mediump float;
                 player.ridingHorse = null;
             }
             if (climbingSpider === m) clearSpiderClimb(0.4);
+            if (isOnlineGuest() && m._nid) guestKilledNids.set(m._nid, elapsed + 6);
             mobs.splice(idx, 1);
             if (m.type === 'door_watcher' && doorWatcher === m) {
                 if (doorKnockKey) doorKnockDoneHouses.add(doorKnockKey);
@@ -16367,7 +18529,7 @@ precision mediump float;
                 playCraftSfx('diamond');
             } else if (m.type === 'enderman') {
                 H_API.safeCoins(20, 'Enderman Defeated!', 'cubecraft', true);
-                addItem('ender_pearl', 2);
+                addItem('ender_pearl', 1); // 👾 Endermen drop AT MOST ONE pearl — no pearl mountains!
                 awardXP(18);
                 playCraftSfx('portal');
             } else if (m.type === 'blaze') {
@@ -16399,12 +18561,16 @@ precision mediump float;
                 awardXP(8);
                 playCraftSfx('place');
             } else if (m.type === 'dragon') {
+                // 🐉🏆 Beating the Ender Dragon is the biggest win in the game: +100 whole levels!
                 H_API.safeCoins(100, 'Ender Dragon Defeated!', 'cubecraft', true);
                 addItem('ender_pearl', 6);
                 addItem('b_20', 1);
-                awardXP(60);
+                xpLevel += DRAGON_LEVEL_REWARD;
                 playCraftSfx('levelup');
                 spawnBreakParticles('#c084fc', 32);
+                spawnBreakParticles('#fde047', 26);
+                addPopup(`🐉🏆 ENDER DRAGON BEATEN! +${DRAGON_LEVEL_REWARD} LEVELS!`, '#fde047');
+                announceStatus(`🐉🏆 You beat the Ender Dragon! +${DRAGON_LEVEL_REWARD} levels: you are now Level ${xpLevel}!`);
             } else if (m.type === 'chicken_jockey') {
                 H_API.safeCoins(12, 'Chicken Jockey Defeated!', 'cubecraft', true);
                 addItem('wheat', 3);
@@ -16500,10 +18666,10 @@ precision mediump float;
                 const m = mobs[i];
                 if (filterFn && !filterFn(m)) continue;
                 const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
-                const effMax = m.type === 'godzilla' ? Math.max(maxDist, 32) : (m.type === 'horror_boss' ? Math.max(maxDist, 14) : (m.type === 'kraken' ? Math.max(maxDist, 10) : maxDist));
+                const effMax = m.type === 'godzilla' ? Math.max(maxDist, 32) : (m.type === 'horror_boss' ? Math.max(maxDist, 14) : (m.type === 'kraken' ? Math.max(maxDist, 10) : (m.type === 'ghast' ? Math.max(maxDist, 8.5) : maxDist)));
                 const mx = m.x - ex, my = (m.y + meta.cy + (m.hopY || 0)) - ey, mz = m.z - ez;
                 const t = mx * ray.x + my * ray.y + mz * ray.z;
-                if (t <= 0.1 || t >= effMax || t >= bestT && m.type !== 'godzilla') continue;
+                if (t <= 0.1 || t >= effMax || (t >= bestT && m.type !== 'godzilla' && m.type !== 'ghast')) continue;
                 if (bestMob && t >= bestT) continue;
                 const px = mx - ray.x * t, py = my - ray.y * t, pz = mz - ray.z * t;
                 const perpDist = Math.hypot(px, py, pz);
@@ -16848,7 +19014,7 @@ precision mediump float;
             const rbStats = getRainbowOutfitStats();
             const isCrit = !player.grounded && !flyMode && player.vy < -0.5;
             const basePvp = tool.dmg > 2 ? Math.min(4.0, tool.dmg * 0.45) : 1.5;
-            const rawPvp = basePvp * (isCrit ? 1.35 : 1.0) * Math.min(3.5, rbStats.attackMult);
+            const rawPvp = basePvp * (isCrit ? 1.35 : 1.0) * Math.min(3.5, rbStats.attackMult * potionStrengthMult());
             const dmg = Math.max(1.0, Math.min(8.0, Math.round(rawPvp * 2) / 2));
             const dx = rp.x - player.x, dz = rp.z - player.z;
             const dLen = Math.hypot(dx, dz) || 1;
@@ -16878,7 +19044,79 @@ precision mediump float;
             return true;
         }
 
+        // 🧪☠️ PRESS-TO-INFECT: holding the Horror Potion and pressing/tapping an animal infects THAT animal (1 potion)!
+        function tryInfectAnimalWithHorrorPotion(m) {
+            const meta = ANIMAL_META[m.type] || ANIMAL_META.cow;
+            if (m.horrorAnimal) {
+                addPopup(`🧪☠️ ${meta.icon} ${meta.name.toUpperCase()} is ALREADY a horror animal!`, '#ef4444');
+                return false;
+            }
+            if (mode === 'survival' && !consumeItem('horror_potion', 1)) return false;
+            if (!infectAnimal(m, { force: true, allowWolf: true })) {
+                if (mode === 'survival') addItem('horror_potion', 1); // not an infectable animal — refund the potion!
+                addPopup('🧪☠️ Horror Potion infects farm animals, wolves, horses & villagers!', '#facc15');
+                announceStatus('🧪☠️ That creature cannot be horror-infected — try a Cow, Pig, Sheep, Chicken, Wolf, Horse or Villager!');
+                syncHUD();
+                return false;
+            }
+            playCraftSfx('portal');
+            playCraftSfx('hiss');
+            spawnBreakParticles('#dc2626', 18);
+            spawnBreakParticles('#7c3aed', 10);
+            cameraShake = Math.max(cameraShake, 0.25);
+            addPopup(`🧪☠️ ${meta.icon} ${meta.name.toUpperCase()} INFECTED WITH HORROR!`, '#ef4444');
+            announceStatus(`🧪☠️ You pressed the Horror Potion onto the ${meta.name} — it's infected! It will spread horror to animals it touches. Cure it with a 🌈🍎 Rainbow Apple!`);
+            syncHUD();
+            return true;
+        }
+
+        // A free spot near the player on the player's own level (so caves and houses are no hiding place); else one on the surface.
+        function spotNearPlayer(minDist, maxDist) {
+            for (let i = 0; i < 14; i++) {
+                const a = Math.random() * Math.PI * 2, d = minDist + Math.random() * (maxDist - minDist);
+                const x = Math.floor(player.x + Math.cos(a) * d) + 0.5, z = Math.floor(player.z + Math.sin(a) * d) + 0.5;
+                const y = world.mobStepY(x, z, player.y);
+                if (y !== null) return { x, y, z };
+            }
+            return world.findSafeMobSpot(player.x, player.z, minDist, maxDist, Math.random() * Math.PI * 2);
+        }
+        // 👾 Is the crosshair on this Enderman's eyes (2.54 blocks up), with no block in between?
+        function isLookedInTheEyes(m) {
+            const ex = m.x - player.x, ey = m.y + 2.54 - (player.y + 1.52), ez = m.z - player.z;
+            const dist = Math.hypot(ex, ey, ez), look = lookDir();
+            const along = look.x * ex + look.y * ey + look.z * ez;
+            const miss = Math.sqrt(Math.max(0, dist * dist - along * along)); // how far the crosshair passes from the eyes
+            if (along <= 0 || miss > 0.42 + dist * 0.02) return false;
+            return !raycastVoxel(world, player.x, player.y + 1.52, player.z, ex / dist, ey / dist, ez / dist, Math.max(0, dist - 0.6));
+        }
+        // 👾💧 Water hurts an Enderman: the damage lands at once, then it teleports away screaming. True = it died.
+        function soakEnderman(m, idx, dt) {
+            m.waterCd = Math.max(0, (m.waterCd || 0) - dt);
+            const wetAt = (dy) => world.get(Math.floor(m.x), Math.floor(m.y + dy), Math.floor(m.z)) === 8;
+            if (m.waterCd > 0 || !(wetAt(0) || wetAt(0.9))) return false;
+            m.waterCd = 0.5;
+            m.hp -= 1;
+            m.hurt = 0.42;
+            addPopup('👾💧 Water burns the Enderman!', '#7dd3fc');
+            playCraftSfx('portal');
+            spawnBreakParticles('#a855f7', 16);
+            if (m.hp <= 0) { handleMobDeath(m, idx); return true; }
+            const spot = world.findSafeMobSpot(m.x, m.z, 6, 20, Math.random() * Math.PI * 2);
+            m.x = spot.x; m.y = spot.y; m.z = spot.z;
+            return false;
+        }
+        // 👾💥 A hurt Enderman vanishes in a purple flash and comes back beside you, again and again, until you kill it
+        function teleportHurtEnderman(m) {
+            const spot = spotNearPlayer(2.5, 6);
+            m.x = spot.x; m.y = spot.y; m.z = spot.z;
+            m.provoked = true;
+            m.tpCd = 2.0;
+            playCraftSfx('portal');
+            spawnBreakParticles('#a855f7', 14);
+        }
+
         function attackMobByRay(ray) {
+            if (bounceGhastBall()) return true;
             if (isHoldingGodOre()) return false; // 🌈 God Ore CANNOT hit anything — ONLY used to breed Titan Mechs!
             if (krakenWrappedBy) struggleKrakenWrap(1);
             if (onlineActive && punchRemotePlayerByRay(ray)) return true;
@@ -16907,9 +19145,13 @@ precision mediump float;
             if (isHoldingWheat() && BREEDABLE_ANIMALS.has(m.type)) {
                 return tryFeedWheatToMob(m);
             }
-            // 🌈🍎 Holding a Rainbow Apple and tapping a farm animal CURES its horror infection — NEVER hits!
-            if (heldK === 'rainbow_apple' && BREEDABLE_ANIMALS.has(m.type)) {
+            // 🌈🍎 Holding a Rainbow Apple and tapping a farm animal (or Villager!) CURES its horror infection — NEVER hits!
+            if (heldK === 'rainbow_apple' && (BREEDABLE_ANIMALS.has(m.type) || m.type === 'villager')) {
                 return tryCureWithRainbowApple(m);
+            }
+            // 🧪☠️ Holding Horror Potion and tapping an animal INFECTS it — NEVER hits it!
+            if (heldK === 'horror_potion' && (HORROR_ANIMAL_TYPES.has(m.type) || HORROR_POTION_ANIMAL_TYPES.has(m.type))) {
+                return tryInfectAnimalWithHorrorPotion(m);
             }
             // 🐴🍎 HORSE TREATS & HEALING + SADDLING & RIDING: holding Apple/Golden Apple heals Horse; holding Saddle saddles it; bare hand mounts it!
             if (m.type === 'horse') {
@@ -16993,8 +19235,9 @@ precision mediump float;
             // Authentic Minecraft Critical Hit when falling from a jump (+ Rainbow Shirt/Pants strength + 10^18x OP Mode power!)
             const isCrit = !player.grounded && !flyMode && player.vy < -0.5;
             const rbStats = getRainbowOutfitStats();
-            const rawHit = (isCrit ? Math.ceil(tool.dmg * 1.5) : tool.dmg) * rbStats.attackMult;
-            const baseDealt = Math.max(1, Math.round(rawHit));
+            const rawHit = (isCrit ? Math.ceil(tool.dmg * 1.5) : tool.dmg) * rbStats.attackMult * potionStrengthMult();
+            let baseDealt = Math.max(1, Math.round(rawHit));
+            if (m.type === 'ghast' && tool.toolType === 'sword' && !(heldIt && heldIt.rainbowSword)) baseDealt = Math.ceil((m.maxHp || 10) / (tool.dmg >= 6 ? 2 : 3)); // 👻 a couple of hits
             const dealt = opPow(baseDealt);
             handSwing = 1.0;
             if (isOnlineGuest() && m._nid) {
@@ -17024,6 +19267,9 @@ precision mediump float;
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic(isCrit ? 'medium' : 'light');
             spawnBreakParticles(isCrit ? '#fde047' : '#fb7185', isCrit ? 12 : 8);
             spawnBreakParticles(meta.col, 6);
+            if (m.type === 'enderman' && m.hp > 0) {
+                teleportHurtEnderman(m);
+            }
             if (m.hp <= 0) {
                 handleMobDeath(m, hit.idx);
             } else if (m.type === 'wolf' && m.angry) {
@@ -17147,11 +19393,11 @@ precision mediump float;
                     }
                 }
                 addItem('diamond', 2);
-                addItem('netherite', 1);
+                addItem('b_113', 1);
                 addItem('emerald', 2);
                 diamondsFound++;
             }
-            spawnBreakParticles(def.color, 14);
+            spawnBreakParticles(blockChips(def), 14);
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('light');
 
             // 🌈 SUPER-RARE RAINBOW GOD ORE (163): strictly ONLY 10 in one world — drops God Ore in BOTH Survival & Creative God Mode!
@@ -17262,10 +19508,22 @@ precision mediump float;
             const needFood = hearts < MAX_HEARTS || hunger < MAX_HUNGER;
             if (mode === 'survival' || mode === 'creative') {
                 if (consumeItem(heldK, 1)) {
-                    hunger = Math.min(MAX_HUNGER, Number((hunger + (heldIt.hunger || 3)).toFixed(2)));
-                    const queuedHeal = (mode === 'survival' && hearts < MAX_HEARTS && heldIt.food > 0) ? heldIt.food : 0;
+                    // 🤢 FOOD POISONING (Survival only): Rotten Flesh ALWAYS fills only half as much and HURTS you; Raw Meat does the same ONLY on Normal/Hard —
+                    // on Easy/Peaceful raw meat stays safe & filling (too harsh for gentle modes!). Cooked meat is always safe & hearty.
+                    const isRotten = heldK === 'rotten_flesh' || Boolean(heldIt.rotten);
+                    const rawPenalty = Boolean(heldIt.rawMeat) && (difficulty === 'normal' || difficulty === 'hard');
+                    const poisoned = mode === 'survival' && (isRotten || rawPenalty);
+                    const hungerGain = poisoned ? (heldIt.hunger || 3) * 0.5 : (heldIt.hunger || 3);
+                    hunger = Math.min(MAX_HUNGER, Number((hunger + hungerGain).toFixed(2)));
+                    const healBase = isRotten ? 0 : heldIt.food;
+                    const queuedHeal = (mode === 'survival' && hearts < MAX_HEARTS && healBase > 0) ? (rawPenalty ? healBase * 0.5 : healBase) : 0;
                     if (queuedHeal > 0) {
                         foodHealPool = Math.min(MAX_HEARTS, Number((foodHealPool + queuedHeal).toFixed(2)));
+                    }
+                    if (poisoned) {
+                        const poisonDmg = isRotten ? (difficulty === 'hard' ? 1.5 : 1) : ((DIFFICULTIES[difficulty] || {}).dmg || 0.5);
+                        damagePlayer(poisonDmg, isRotten ? '🤢 ROTTEN FLESH POISON!' : '🤢 RAW MEAT POISON!', true);
+                        addPopup(isRotten ? '🤢 Yuck! Rotten flesh barely fills you… and it HURTS!' : '🤢 Raw meat! Half a meal… and your stomach rebels!', '#fb7185');
                     }
                     playCraftSfx('craft');
                     spawnBreakParticles(heldIt.color || '#fb923c', 10);
@@ -17359,6 +19617,52 @@ precision mediump float;
                             : `🧪 Drank Horror Potion! (Use near normal Spiders or Animals to turn them into Horror Monsters!)`;
                         addPopup(horrorMsg, '#ef4444');
                         announceStatus(horrorMsg);
+                    } else if (heldIt.potion) {
+                        // 🧪 BREWED POTION EFFECTS — drink up! (Hold-to-drink already consumed it above)
+                        const pk = heldIt.potion;
+                        if (pk === 'healing') {
+                            hearts = Math.min(MAX_HEARTS, hearts + 4);
+                            playCraftSfx('levelup');
+                            addPopup('❤️✨ HEALING POTION! +4 hearts INSTANTLY!', '#f87171');
+                            announceStatus('❤️ Healing Potion drank! +4 hearts restored instantly!');
+                        } else if (pk === 'regen') {
+                            foodHealPool = Math.min(MAX_HEARTS, Number((foodHealPool + 6).toFixed(2)));
+                            playCraftSfx('levelup');
+                            addPopup('💗✨ REGENERATION! Healing +6 hearts over time…', '#f472b6');
+                            announceStatus('💗 Regeneration Potion drank! Your hearts will heal slowly over the next seconds.');
+                        } else if (pk === 'swiftness') {
+                            potionSpeedUntil = elapsed + 30;
+                            playCraftSfx('portal');
+                            addPopup('⚡💨 SWIFTNESS! 1.6x speed for 30s!', '#38bdf8');
+                            announceStatus('⚡ Swiftness Potion drank! You run 1.6x faster for 30 seconds!');
+                        } else if (pk === 'strength') {
+                            potionStrengthUntil = elapsed + 60;
+                            playCraftSfx('levelup');
+                            addPopup('💪🔥 STRENGTH! DOUBLE attack damage for 60s!', '#f97316');
+                            announceStatus('💪 Strength Potion drank! Your attacks deal DOUBLE damage for 60 seconds!');
+                        } else if (pk === 'nightvision') {
+                            potionNightVisionUntil = elapsed + 60;
+                            playCraftSfx('portal');
+                            addPopup('👀✨ NIGHT VISION! See brightly for 60s!', '#facc15');
+                            announceStatus('👀 Night Vision Potion drank! Night and caves stay bright for 60 seconds!');
+                        } else if (pk === 'fireresist') {
+                            potionFireResistUntil = elapsed + 60;
+                            playCraftSfx('portal');
+                            addPopup('🔥🛡️ FIRE RESISTANCE! Lava-proof for 60s!', '#fb9234');
+                            announceStatus('🔥 Fire Resistance Potion drank! Lava and fireballs cannot hurt you for 60 seconds!');
+                        } else if (pk === 'waterbreath') {
+                            potionWaterBreathUntil = elapsed + 60;
+                            air = 10;
+                            playCraftSfx('portal');
+                            addPopup('🫧🌊 WATER BREATHING! Endless air for 60s!', '#22d3ee');
+                            announceStatus('🫧 Water Breathing Potion drank! You will not run out of air underwater for 60 seconds!');
+                        } else if (pk === 'invis') {
+                            potionInvisUntil = elapsed + 45;
+                            playCraftSfx('portal');
+                            addPopup('👻✨ INVISIBILITY! Mobs cannot hit you for 45s!', '#cbd5e1');
+                            announceStatus('👻 Invisibility Potion drank! Monsters cannot see or hit you for 45 seconds (lava still hurts!)!');
+                        }
+                        spawnBreakParticles(heldIt.color || '#c084fc', 14);
                     } else {
                         const healNote = queuedHeal > 0 ? ` • Healing slowly (+${queuedHeal} ❤️)` : '';
                         addPopup(`${heldIt.icon} ATE ${heldIt.name.toUpperCase()}! 🍗 ${Math.round(hunger)}/${MAX_HUNGER}${healNote}`, '#4ade80');
@@ -17419,7 +19723,7 @@ precision mediump float;
             handSwing = Math.max(handSwing, 0.35 + 0.55 * Math.abs(Math.sin(elapsed * 16)));
             if (Math.random() < dt * 10) {
                 playCraftSfx('hit');
-                spawnBreakParticles(def.color, 2);
+                spawnBreakParticles(blockChips(def), 2);
             }
             if (miningProgress >= 1.0) {
                 finishBreakingBlock(hit);
@@ -17428,6 +19732,7 @@ precision mediump float;
 
         function singleTapMine() {
             if (!active || paused) return;
+            if (bounceGhastBall()) return;
             const heldK = getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
             if (heldIt && heldIt.spawnMob) {
@@ -18017,6 +20322,7 @@ precision mediump float;
 
         function placeOrUseAction(hitOverride = null, showHints = true, screenPt = null) {
             if (!active || paused) return false;
+            if (bounceGhastBall()) return true;
             const hit = hitOverride || targetHit;
             const heldK = getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
@@ -18060,6 +20366,11 @@ precision mediump float;
                     return attackMobByRay(aimRay);
                 }
             }
+            // 0aa9. 🧪☠️ Holding Horror Potion & pressing an animal INFECTS that one animal (single-target)!
+            if (heldK === 'horror_potion') {
+                const infHit = findMobOnRay(aimRay, 6.2, mm => HORROR_ANIMAL_TYPES.has(mm.type) || HORROR_POTION_ANIMAL_TYPES.has(mm.type));
+                if (infHit) return tryInfectAnimalWithHorrorPotion(infHit.mob);
+            }
             // 0aaa. 🌾 Holding Wheat & using on a farm animal FEEDS it to breed babies — NEVER hits it (Minecraft cow style)!
             if (isHoldingWheat()) {
                 const wHit = findMobOnRay(aimRay, 6.2);
@@ -18099,9 +20410,10 @@ precision mediump float;
             if (hit && (hit.hit.id === 157 || hit.hit.id === 158)) {
                 return togglePistonAt(hit.hit.x, hit.hit.y, hit.hit.z);
             }
-            // 0ab. Tapping / Right-clicking a Mob Spawner (161) cycles which mob it spawns!
-            if (hit && hit.hit.id === 161) {
-                return cycleSpawnerAt(hit.hit.x, hit.hit.y, hit.hit.z);
+            // 0ab. Creative: tapping / right-clicking a Mob Spawner (161) chooses which mob it spawns (a Spawn Egg in the hand picks exactly that mob)!
+            const eggMob = heldIt && heldIt.spawnMob;
+            if (hit && hit.hit.id === 161 && mode === 'creative' && (!eggMob || spawnerPool().includes(eggMob))) {
+                return cycleSpawnerAt(hit.hit.x, hit.hit.y, hit.hit.z, eggMob);
             }
             // 0b. Holding Flint & Steel: ignites TNT, lights Obsidian Nether Portals, OR sets the ground/wood on FIRE!
             if (heldK === 'flint_steel' && hit) {
@@ -18245,6 +20557,7 @@ precision mediump float;
             }
             // 9. Place Block right where you tapped / aimed!
             if (!hit || !heldIt || !heldIt.blockId) {
+                if (hit && hit.hit.id === 161) return explainSpawnerRule();
                 if (showHints) {
                     if (!heldIt) addPopup('✋ Backpack empty — hold Mine on trees or grass first!', '#94a3b8');
                     else if (!heldIt.blockId) addPopup(`${heldIt.icon} ${heldIt.name} is a ${heldIt.toolType ? 'tool' : 'crafting item'} — pick a block to place!`, '#94a3b8');
@@ -18314,6 +20627,25 @@ precision mediump float;
                     world.setBlockDir(x, y, z, { dx: 0, dy: -1, dz: 0 });
                 }
             }
+            if (heldIt.blockId === 29) {
+                // 📦 Your own chest starts empty: treasure only lies in chests the world built
+                const chestKey = chestKeyAt(x, y, z);
+                if (!chestStore[chestKey]) chestStore[chestKey] = new Array(CHEST_SLOTS).fill(null);
+            }
+            if (STAIR_BLOCK_IDS.has(heldIt.blockId) && typeof world.setBlockDir === 'function') {
+                // 🪜 Stair orientation: ascending (raised) side faces AWAY from you on floors, TOWARD the wall on side faces; underside = upside-down!
+                const fnx = hit.hit.x - x, fny = hit.hit.y - y, fnz = hit.hit.z - z;
+                let adx = 0, adz = 1;
+                const stairUpside = fny < 0 ? 1 : 0;
+                if (fny !== 0) {
+                    const fx2 = -Math.sin(player.yaw), fz2 = -Math.cos(player.yaw);
+                    if (Math.abs(fx2) >= Math.abs(fz2)) { adx = fx2 >= 0 ? 1 : -1; adz = 0; }
+                    else adz = fz2 >= 0 ? 1 : -1;
+                } else {
+                    adx = -fnx; adz = -fnz; // rise toward the wall you clicked
+                }
+                world.setBlockDir(x, y, z, { dx: adx, dy: stairUpside, dz: adz });
+            }
             if (heldIt.blockId === 177 && typeof world.setBlockDir === 'function') {
                 // 🪜 Attach Ladder flush against the wall you tapped (or inherit stacked ladder / nearest solid wall)!
                 let ldx = hit.hit.x - x, ldz = hit.hit.z - z;
@@ -18343,6 +20675,7 @@ precision mediump float;
                 propagateRedstoneFrom(x, y, z, 0);
             }
             if (heldIt.blockId === 161) {
+                spawnerConfig.delete(chestKeyAt(x, y, z)); // a new spawner does not remember the one that stood here before
                 getSpawnerEntry(x, y, z);
             }
             if (heldIt.blockId === 162) {
@@ -18354,8 +20687,9 @@ precision mediump float;
             blocksPlaced++;
             playCraftSfx('place');
             const def = BLOCKS[heldIt.blockId];
-            if (screenPt) spawnBreakParticles(def ? def.color : '#86efac', 7, screenPt.x, screenPt.y);
-            else spawnBreakParticles(def ? def.color : '#86efac', 6);
+            const chips = def ? blockChips(def) : '#86efac';
+            if (screenPt) spawnBreakParticles(chips, 7, screenPt.x, screenPt.y);
+            else spawnBreakParticles(chips, 6);
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('light');
             syncHUD();
             return true;
@@ -18367,6 +20701,14 @@ precision mediump float;
         function isSolidAt(x, y, z) {
             const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
             const id = world.get(ix, iy, iz);
+            // 🪜 STAIR shape collision: bottom slab always solid + raised half on the ascend side (flipped when upside-down!)
+            if (STAIR_BLOCK_IDS.has(id)) {
+                const sd = (typeof world.getBlockDir === 'function' && world.getBlockDir(ix, iy, iz)) || { dx: 0, dy: 0, dz: 1 };
+                const along = sd.dx !== 0 ? ((x - ix) - 0.5) * sd.dx : ((z - iz) - 0.5) * sd.dz; // >0 = toward the raised back
+                const ly = y - iy;
+                if (sd.dy === 1) return ly >= 0.5 || along > 0; // upside-down: top slab + back-bottom half solid (vertical flip of normal!)
+                return ly < 0.5 || along > 0; // normal: bottom slab + back-top half solid
+            }
             // Authentic Minecraft 1.5-block-tall Oak Fence barrier: blocks jumping over a single fence post!
             if (id === 0 && (y - iy) < 0.52 && iy > 0 && world.get(ix, iy - 1, iz) === 178) return true;
             // Walk-through / fall-through: Air(0), Water(8), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone Dust(168,169), Lever(170,171), Pressure Plate(172,173), Open Trapdoor(175), Fire(176), Ladder(177), Saplings(179..182)!
@@ -18454,6 +20796,120 @@ precision mediump float;
                 kingPopupT -= 0.9;
                 if (kingPopupT <= 0) { kingPopupT = 4; addPopup('👑⚔️ Your monster guards strike!', '#c084fc'); }
             }
+        }
+
+        // 🐾 How calm animals and villagers move: pick a place, turn toward it, walk there in a straight line, rest a while, pick the next place.
+        function turnMob(m, wantYaw, maxStep) {
+            const d = Math.atan2(Math.sin(wantYaw - (m.yaw || 0)), Math.cos(wantYaw - (m.yaw || 0)));
+            m.yaw = (m.yaw || 0) + Math.max(-maxStep, Math.min(maxStep, d));
+            return Math.max(0, Math.abs(d) - maxStep); // how far it still has to turn
+        }
+        function wanderToPlaces(m, dt, speed, pickPlace) {
+            m.moving = false;
+            if ((m.hopY || 0) > 0.8) return; // still falling from the sky
+            if ((m.restT || 0) > 0) { m.restT -= dt; return; }
+            if (typeof m.wanderX !== 'number') {
+                const place = pickPlace();
+                m.wanderX = place.x; m.wanderZ = place.z;
+                m.wanderT = 6 + 1.5 * Math.hypot(place.x - m.x, place.z - m.z) / speed; // gives up when a place takes too long to reach
+                m.detour = 0; m.detourT = 0; m.detours = 0; m.fencedIn = false;
+            }
+            const rest = (seconds) => { m.wanderX = undefined; m.restT = seconds; };
+            const dx = m.wanderX - m.x, dz = m.wanderZ - m.z, d = Math.hypot(dx, dz);
+            m.wanderT -= dt;
+            if (d < 0.6 || !(m.wanderT > 0)) return rest(1.2 + Math.random() * 3.8);
+            // Straight there; when something is in the way, around it on one side
+            const straight = Math.atan2(dx, dz);
+            const isClear = (dir) => world.mobStepY(m.x + Math.sin(dir) * 0.4, m.z + Math.cos(dir) * 0.4, m.y) !== null;
+            m.detourT -= dt;
+            if (m.detour && m.detourT <= 0 && isClear(straight)) m.detour = 0;
+            if (!isClear(straight + m.detour)) {
+                const side = Math.sign(m.detour) || (Math.random() < 0.5 ? 1 : -1);
+                const off = [0.7, 1.3, 1.9].find((o) => isClear(straight + o * side));
+                if (off === undefined || ++m.detours > 5) { m.fencedIn = true; return rest(0.4 + Math.random() * 1.2); } // no way through: stop, then go somewhere else
+                m.detour = off * side; m.detourT = 1;
+            }
+            const dir = straight + m.detour;
+            const pace = speed * Math.max(0, Math.cos(turnMob(m, dir, dt * 3.6))); // turns on the spot first, then walks
+            const nx = m.x + Math.sin(dir) * pace * dt, nz = m.z + Math.cos(dir) * pace * dt, ny = world.mobStepY(nx, nz, m.y);
+            if (ny === null) return rest(0.4 + Math.random() * 1.2);
+            m.x = nx; m.z = nz; m.y = ny;
+            m.moving = pace > 0.05;
+        }
+        // The next place lies mostly ahead, so animals really travel; one that got stuck may turn any way
+        function placeAround(m, near, far) {
+            return world.findSafeMobSpot(m.x, m.z, near, far, Math.PI / 2 - (m.yaw || 0) + (Math.random() - 0.5) * (m.fencedIn ? 6.2 : 2.6));
+        }
+
+        const HORROR_BITE = { cow: 3, horse: 3, pig: 2.5, villager: 2.5, sheep: 2 };
+        function horrorSpeed(m) { return ({ cow: 0.72, chicken: 1.15, horse: 1.3 }[m.type] || 0.9) * 2.4; }
+        // ☠️ What an infected animal, horse or villager does. Returns false when it has nothing to hunt (then it just wanders).
+        function stalkAsHorror(m, dt, diff) {
+            if (mode === 'creative') return false;
+            if (kingCastleId >= 0) {
+                // 👑 You are KING: horror animals guard you — attack your enemies instead of you!
+                let foe = null, foeD = 20;
+                for (const om of mobs) {
+                    if (!isHostileMob(om) || om.type === 'horror_boss' || om.type === 'ghost' || om.type === 'horror_spider') continue;
+                    const od2 = Math.hypot(om.x - player.x, om.z - player.z);
+                    if (od2 < foeD) { foeD = od2; foe = om; }
+                }
+                if (foe) {
+                    const fdx = foe.x - m.x, fdz = foe.z - m.z, fd = Math.hypot(fdx, fdz);
+                    if (fd > 0.3) {
+                        m.yaw = Math.atan2(fdx, fdz);
+                        if (fd > 1.9) {
+                            const hSpd2 = horrorSpeed(m);
+                            const hnx2 = m.x + (fdx / fd) * hSpd2 * dt, hnz2 = m.z + (fdz / fd) * hSpd2 * dt;
+                            const hny2 = world.mobStepY(hnx2, hnz2, m.y);
+                            if (hny2 !== null) { m.x = hnx2; m.z = hnz2; m.y = hny2; }
+                            else {
+                                const fgy2 = world.isChunkLoadedAt(hnx2, hnz2) ? world.groundHeight(hnx2, hnz2) : world.estimateGroundY(hnx2, hnz2);
+                                if (Number.isFinite(fgy2) && fgy2 <= m.y + 3.5 && fgy2 >= m.y - 6) { m.x = hnx2; m.z = hnz2; m.y = Math.max(fgy2, WATER_Y); }
+                            }
+                        } else if (m.biteCd <= 0) {
+                            m.biteCd = 1.1;
+                            foe.hp -= (m.type === 'cow' ? 120 : m.type === 'pig' ? 100 : m.type === 'sheep' ? 85 : 60);
+                            foe.hurt = 0.42;
+                            spawnBreakParticles('#a855f7', 8);
+                        }
+                    }
+                    return true;
+                }
+            }
+            // ☠️ HORROR ANIMAL: stalks the player — but while you are far away it hunts HEALTHY animals to touch & infect them!
+            const pdH = Math.hypot(player.x - m.x, player.z - m.z);
+            let txH = player.x, tzH = player.z, targetIsPlayer = true;
+            if (kingCastleId < 0 && pdH > 6) {
+                let prey = null, preyD = 12;
+                for (const om of mobs) {
+                    if (om === m || !HORROR_ANIMAL_TYPES.has(om.type) || om.horrorAnimal || om._curedHorror || om.trappedInCage || Math.abs(om.y - m.y) >= 4) continue;
+                    const od = Math.hypot(om.x - m.x, om.z - m.z);
+                    if (od < preyD) { preyD = od; prey = om; }
+                }
+                if (prey) { txH = prey.x; tzH = prey.z; targetIsPlayer = false; }
+            }
+            const hdx2 = txH - m.x, hdz2 = tzH - m.z, hd2 = Math.hypot(hdx2, hdz2);
+            if (kingCastleId < 0 && hd2 > 0.3 && hd2 < 20 && (targetIsPlayer ? Math.abs(player.y - m.y) < 6 : true)) {
+                m.yaw = Math.atan2(hdx2, hdz2);
+                if (hd2 > 1.9) {
+                    const hSpd = horrorSpeed(m);
+                    const hnx = m.x + (hdx2 / hd2) * hSpd * dt, hnz = m.z + (hdz2 / hd2) * hSpd * dt;
+                    const hny = world.mobStepY(hnx, hnz, m.y);
+                    if (hny !== null) { m.x = hnx; m.z = hnz; m.y = hny; }
+                    else {
+                        const fgy = world.isChunkLoadedAt(hnx, hnz) ? world.groundHeight(hnx, hnz) : world.estimateGroundY(hnx, hnz);
+                        if (Number.isFinite(fgy) && fgy <= m.y + 3.5 && fgy >= m.y - 6) { m.x = hnx; m.z = hnz; m.y = Math.max(fgy, WATER_Y); }
+                    }
+                } else if (targetIsPlayer && m.biteCd <= 0 && mode === 'survival' && !godMode && diff.dmg > 0) {
+                    m.biteCd = 1.1;
+                    cameraShake = Math.max(cameraShake, 0.18);
+                    const hDmg = (HORROR_BITE[m.type] || 1.5) * Math.max(1, diff.dmg);
+                    damagePlayer(hDmg, `☠️ HORROR ${m.type.toUpperCase()} ATTACK!`);
+                }
+                return true;
+            }
+            return false;
         }
 
         function updateMobs(dt) {
@@ -18547,6 +21003,7 @@ precision mediump float;
                 if (EARTH_ANIMAL_TYPES.has(m.type) && checkAnimalPortalTeleport(m, mi)) {
                     continue;
                 }
+                if (m.type === 'enderman' && active && !paused && soakEnderman(m, mi, dt)) continue;
                 // ☀️🔥 ALL ZOMBIES BURN IN THE SUN (Overworld daytime, clear sky, not in water, no solid roof above — in ALL modes)!
                 if (m.type === 'zombie' || m.type === 'chicken_jockey') {
                     if (isExposedToSun(m.x, m.y, m.z)) {
@@ -18711,16 +21168,7 @@ precision mediump float;
                             m.z -= (dz / d) * 1.4 * dt;
                         }
                         if (m.shootCd <= 0 && active && !paused && mode === 'survival' && !godMode && diff.dmg > 0 && d < 34) {
-                            m.shootCd = Math.max(2.6, diff.cd * 2.8);
-                            m.firingT = 0.65;
-                            const dy = (player.y + 1.0) - (m.y + 1.2);
-                            const len = Math.hypot(dx, dy, dz) || 1;
-                            arrows.push({
-                                x: m.x, y: m.y + 1.2, z: m.z,
-                                vx: (dx / len) * 16, vy: (dy / len) * 16, vz: (dz / len) * 16,
-                                owner: 'ghast', ownerMob: m, dmg: Math.max(2.0, diff.dmg * 2.2), life: 3.8
-                            });
-                            playCraftSfx('boom');
+                            m.shootCd = shootGhastBall(m, diff) ? Math.max(2.6, diff.cd * 2.8) : 0.4; // no clear shot: look again soon
                         }
                     }
                     continue;
@@ -19198,6 +21646,7 @@ precision mediump float;
                 if (!world.isMobFloorBlock(curBelow) || curBody !== 0) {
                     const safeY = world.mobColumnGround(m.x, m.z, false);
                     if (safeY !== null) {
+                        if (safeY < m.y) { m.hopY = (m.hopY || 0) + m.y - safeY; m.hopVy = m.hopVy || -0.01; } // the ground is gone: fall down to the next one
                         m.y = safeY;
                     } else if (m.type === 'wolf' && m.tamed) {
                         teleportWolfNearPlayer(m);
@@ -19287,11 +21736,7 @@ precision mediump float;
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
                     if (d > 0.3 && d < 28) {
                         m.yaw = Math.atan2(dx, dz);
-                        if (d > 1.15) {
-                            const nx = m.x + (dx / d) * 3.9 * dt, nz = m.z + (dz / d) * 3.9 * dt;
-                            const ny = world.mobStepY(nx, nz, m.y);
-                            if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
-                        }
+                        if (d > 1.15) stepWolfToward(m, player.x, player.z, 3.9, dt); // runs around whatever is in the way
                     }
                     if (d < 1.65 && Math.abs(player.y - m.y) < 2.2 && m.biteCd <= 0) {
                         m.biteCd = 0.95;
@@ -19333,102 +21778,30 @@ precision mediump float;
                     if (m.trappedInCage) {
                         m.moving = false;
                         const pdx = player.x - m.x, pdz = player.z - m.z;
-                        if (Math.hypot(pdx, pdz) < 18) m.yaw = Math.atan2(pdx, pdz);
+                        if (Math.hypot(pdx, pdz) < 18) turnMob(m, Math.atan2(pdx, pdz), dt * 3.6);
                         continue;
                     }
-                    if (m.timer <= 0 && !(m.fleeTimer > 0)) { m.timer = 2.4 + Math.random() * 3.4; m.yaw += (Math.random() - 0.5) * 1.9; }
-                    const hSpd = (m.fleeTimer > 0) ? 3.2 : 1.15;
-                    const nx = m.x + Math.sin(m.yaw) * hSpd * dt, nz = m.z + Math.cos(m.yaw) * hSpd * dt;
-                    const ny = world.mobStepY(nx, nz, m.y);
-                    if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; m.moving = true; }
-                    else { m.yaw += Math.PI * 0.72 + (Math.random() - 0.5) * 0.5; m.moving = false; }
+                    if (m.horrorAnimal && stalkAsHorror(m, dt, diff)) continue;
+                    if (m.fleeTimer > 0) {
+                        const fnxH = m.x + Math.sin(m.yaw) * 3.2 * dt, fnzH = m.z + Math.cos(m.yaw) * 3.2 * dt;
+                        const fnyH = world.mobStepY(fnxH, fnzH, m.y);
+                        if (fnyH !== null) { m.x = fnxH; m.z = fnzH; m.y = fnyH; m.moving = true; } else m.yaw += Math.PI * 0.72;
+                    } else {
+                        // 🐾 Trots from place to place, like the farm animals
+                        wanderToPlaces(m, dt, 1.35, () => placeAround(m, 6 + Math.random() * 5, 16 + Math.random() * 8));
+                    }
                 } else if (m.type === 'villager') {
                     // 🏘️ Villager: peaceful wander around its village home (paths & well), never chases anyone!
                     const hx2 = (typeof m.homeX === 'number') ? m.homeX : m.x;
                     const hz2 = (typeof m.homeZ === 'number') ? m.homeZ : m.z;
-                    if (m.timer <= 0) {
-                        m.timer = 2.4 + Math.random() * 3.0;
+                    if (m.horrorAnimal && stalkAsHorror(m, dt, diff)) continue;
+                    wanderToPlaces(m, dt, 0.85, () => {
                         const ta = Math.random() * Math.PI * 2;
-                        const tr2 = 1.5 + Math.random() * 5.5;
-                        m.wanderX = hx2 + Math.sin(ta) * tr2;
-                        m.wanderZ = hz2 + Math.cos(ta) * tr2;
-                    }
-                    if (typeof m.wanderX === 'number' && typeof m.wanderZ === 'number') {
-                        const vloX = m.wanderX - m.x, vloZ = m.wanderZ - m.z, vloD = Math.hypot(vloX, vloZ);
-                        if (vloD > 0.45) {
-                            m.yaw = Math.atan2(vloX, vloZ);
-                            const nx = m.x + (vloX / vloD) * 0.85 * dt, nz = m.z + (vloZ / vloD) * 0.85 * dt;
-                            const ny = world.mobStepY(nx, nz, m.y);
-                            if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
-                            else m.timer = 0;
-                        }
-                    }
+                        const tr2 = 2.5 + Math.random() * 8.5; // roam the whole village, not just one corner!
+                        return { x: hx2 + Math.sin(ta) * tr2, z: hz2 + Math.cos(ta) * tr2 };
+                    });
                 } else if (m.type === 'sheep' || m.type === 'pig' || m.type === 'cow' || m.type === 'chicken' || m.type === 'wolf') {
-                    if (m.horrorAnimal && mode !== 'creative') {
-                        if (kingCastleId >= 0) {
-                            // 👑 You are KING: horror animals guard you — attack your enemies instead of you!
-                            let foe = null, foeD = 20;
-                            for (const om of mobs) {
-                                if (!isHostileMob(om) || om.type === 'horror_boss' || om.type === 'ghost' || om.type === 'horror_spider') continue;
-                                const od2 = Math.hypot(om.x - player.x, om.z - player.z);
-                                if (od2 < foeD) { foeD = od2; foe = om; }
-                            }
-                            if (foe) {
-                                const fdx = foe.x - m.x, fdz = foe.z - m.z, fd = Math.hypot(fdx, fdz);
-                                if (fd > 0.3) {
-                                    m.yaw = Math.atan2(fdx, fdz);
-                                    if (fd > 1.9) {
-                                        const hSpd2 = (m.type === 'cow' ? 0.72 : m.type === 'chicken' ? 1.15 : 0.9) * 2.4;
-                                        const hnx2 = m.x + (fdx / fd) * hSpd2 * dt, hnz2 = m.z + (fdz / fd) * hSpd2 * dt;
-                                        const hny2 = world.mobStepY(hnx2, hnz2, m.y);
-                                        if (hny2 !== null) { m.x = hnx2; m.z = hnz2; m.y = hny2; }
-                                        else {
-                                            const fgy2 = world.isChunkLoadedAt(hnx2, hnz2) ? world.groundHeight(hnx2, hnz2) : world.estimateGroundY(hnx2, hnz2);
-                                            if (Number.isFinite(fgy2) && fgy2 <= m.y + 3.5 && fgy2 >= m.y - 6) { m.x = hnx2; m.z = hnz2; m.y = Math.max(fgy2, WATER_Y); }
-                                        }
-                                    } else if (m.biteCd <= 0) {
-                                        m.biteCd = 1.1;
-                                        foe.hp -= (m.type === 'cow' ? 120 : m.type === 'pig' ? 100 : m.type === 'sheep' ? 85 : 60);
-                                        foe.hurt = 0.42;
-                                        spawnBreakParticles('#a855f7', 8);
-                                    }
-                                }
-                                continue;
-                            }
-                        }
-                        // ☠️ HORROR ANIMAL: stalks the player — but while you are far away it hunts HEALTHY animals to touch & infect them!
-                        const pdH = Math.hypot(player.x - m.x, player.z - m.z);
-                        let txH = player.x, tzH = player.z, targetIsPlayer = true;
-                        if (kingCastleId < 0 && pdH > 6) {
-                            let prey = null, preyD = 12;
-                            for (const om of mobs) {
-                                if (om === m || !HORROR_ANIMAL_TYPES.has(om.type) || om.horrorAnimal || om._curedHorror || Math.abs(om.y - m.y) >= 4) continue;
-                                const od = Math.hypot(om.x - m.x, om.z - m.z);
-                                if (od < preyD) { preyD = od; prey = om; }
-                            }
-                            if (prey) { txH = prey.x; tzH = prey.z; targetIsPlayer = false; }
-                        }
-                        const hdx2 = txH - m.x, hdz2 = tzH - m.z, hd2 = Math.hypot(hdx2, hdz2);
-                        if (kingCastleId < 0 && hd2 > 0.3 && hd2 < 20 && (targetIsPlayer ? Math.abs(player.y - m.y) < 6 : true)) {
-                            m.yaw = Math.atan2(hdx2, hdz2);
-                            if (hd2 > 1.9) {
-                                const hSpd = (m.type === 'cow' ? 0.72 : m.type === 'chicken' ? 1.15 : 0.9) * 2.4;
-                                const hnx = m.x + (hdx2 / hd2) * hSpd * dt, hnz = m.z + (hdz2 / hd2) * hSpd * dt;
-                                const hny = world.mobStepY(hnx, hnz, m.y);
-                                if (hny !== null) { m.x = hnx; m.z = hnz; m.y = hny; }
-                                else {
-                                    const fgy = world.isChunkLoadedAt(hnx, hnz) ? world.groundHeight(hnx, hnz) : world.estimateGroundY(hnx, hnz);
-                                    if (Number.isFinite(fgy) && fgy <= m.y + 3.5 && fgy >= m.y - 6) { m.x = hnx; m.z = hnz; m.y = Math.max(fgy, WATER_Y); }
-                                }
-                            } else if (targetIsPlayer && m.biteCd <= 0 && mode === 'survival' && !godMode && diff.dmg > 0) {
-                                m.biteCd = 1.1;
-                                cameraShake = Math.max(cameraShake, 0.18);
-                                const hDmg = (m.type === 'cow' ? 3 : m.type === 'pig' ? 2.5 : m.type === 'sheep' ? 2 : 1.5) * Math.max(1, diff.dmg);
-                                damagePlayer(hDmg, `☠️ HORROR ${m.type.toUpperCase()} ATTACK!`);
-                            }
-                            continue;
-                        }
-                    }
+                    if (m.horrorAnimal && stalkAsHorror(m, dt, diff)) continue;
                     // ❤️ In-love farm animals seek each other out and breed when they meet (no hitting needed)!
                     let lovePartner = null, loveD = 20;
                     if ((m.inLove || 0) > 0 && !m.isBaby && BREEDABLE_ANIMALS.has(m.type)) {
@@ -19441,19 +21814,21 @@ precision mediump float;
                     if (lovePartner && loveD < 2.4) { breedAnimals(m, lovePartner); continue; }
                     if (lovePartner) {
                         const ldx = lovePartner.x - m.x, ldz = lovePartner.z - m.z, ld = Math.hypot(ldx, ldz) || 1;
-                        m.yaw = Math.atan2(ldx, ldz);
+                        turnMob(m, Math.atan2(ldx, ldz), dt * 6);
                         const nx2 = m.x + (ldx / ld) * 1.7 * dt, nz2 = m.z + (ldz / ld) * 1.7 * dt;
                         const ny2 = world.mobStepY(nx2, nz2, m.y);
                         if (ny2 !== null) { m.x = nx2; m.z = nz2; m.y = ny2; }
                     } else {
-                    if (m.timer <= 0 && !(m.fleeTimer > 0)) { m.timer = 2.2 + Math.random() * 3.2; m.yaw += (Math.random() - 0.5) * 2.1; }
+                    // 🐾 WANDER TO NEW PLACES 5-18 blocks away: walk straight there, graze a while, repeat
                     const baseSpd = (m.type === 'wolf' ? 1.35 : (m.type === 'chicken' ? 1.15 : (m.type === 'cow' ? 0.72 : 0.9))) * (m.horrorAnimal ? 1.9 : 1);
-                    const animalSpd = (m.fleeTimer > 0) ? baseSpd * 2.25 : baseSpd;
-                    const nx = m.x + Math.sin(m.yaw) * animalSpd * dt, nz = m.z + Math.cos(m.yaw) * animalSpd * dt;
-                    const ny = world.mobStepY(nx, nz, m.y);
-                    if (ny !== null) {
-                        m.x = nx; m.z = nz; m.y = ny;
-                    } else m.yaw += Math.PI * 0.68 + (Math.random() - 0.5) * 0.5;
+                    if (m.fleeTimer > 0) {
+                        const fnx = m.x + Math.sin(m.yaw) * baseSpd * 2.25 * dt, fnz = m.z + Math.cos(m.yaw) * baseSpd * 2.25 * dt;
+                        const fny = world.mobStepY(fnx, fnz, m.y);
+                        if (fny !== null) { m.x = fnx; m.z = fnz; m.y = fny; m.moving = true; }
+                        else m.yaw += Math.PI * 0.68 + (Math.random() - 0.5) * 0.5;
+                    } else {
+                        wanderToPlaces(m, dt, baseSpd, () => placeAround(m, 5 + Math.random() * 4, 14 + Math.random() * 6));
+                    }
                     }
                 } else if (m.type === 'creeper' && active && !paused) {
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
@@ -19645,16 +22020,29 @@ precision mediump float;
                         if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; } else m.yaw += Math.PI * 0.7;
                     }
                 } else if (m.type === 'enderman' && active && !paused) {
-                    // Tall Teleporting Enderman: roams eerily, teleports if hurt/provoked or touching Water!
+                    // 👾 Tall Teleporting Enderman: STARE at its eyes to anger it forever — it teleports ANYWHERE, water BURNS it, and it never stops hunting you!
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
-                    const inWaterHere = world.get(Math.floor(m.x), Math.floor(m.y), Math.floor(m.z)) === 8;
-                    if (inWaterHere || (m.provoked && m.tpCd <= 0 && d > 5.5 && d < 26)) {
-                        const ta = Math.random() * Math.PI * 2;
-                        const spot = world.findSafeMobSpot(player.x, player.z, 2.5, 6.5, ta);
+                    // 👀 EYE CONTACT: point the crosshair at its eyes, with nothing in between, and it hunts you until you kill it
+                    if (!m.provoked && d < 32 && mode === 'survival' && isLookedInTheEyes(m)) {
+                        m.provoked = true; m.tpCd = 0;
+                        playCraftSfx('scare');
+                        addPopup('👾😡 YOU LOOKED IT IN THE EYES! ENDERMAN IS ANGRY!', '#c084fc');
+                        announceStatus('👾😡 An Enderman screams — you looked it in the eyes! It teleports everywhere and will attack you until you kill it!');
+                    }
+                    // 🌀 Teleport ANYWHERE: angry ones blink around you (near strikes + far ambushes); calm ones vanish across the world!
+                    m.tpCd = Math.max(0, (m.tpCd || 0) - dt);
+                    if (m.provoked && m.tpCd <= 0 && d > 3.5 && d < 32) {
+                        const farBlink = Math.random() < 0.35;
+                        const spot = farBlink ? world.findSafeMobSpot(player.x, player.z, 12, 26, Math.random() * Math.PI * 2) : spotNearPlayer(2.5, 6.5);
                         m.x = spot.x; m.y = spot.y; m.z = spot.z;
-                        m.tpCd = 3.2;
+                        m.tpCd = farBlink ? 2.8 : 1.7;
                         playCraftSfx('portal');
                         spawnBreakParticles('#a855f7', 10);
+                    } else if (!m.provoked && m.tpCd <= 0) {
+                        m.tpCd = 3.5 + Math.random() * 4.5;
+                        const spot2 = world.findSafeMobSpot(m.x, m.z, 5, 22, Math.random() * Math.PI * 2);
+                        m.x = spot2.x; m.y = spot2.y; m.z = spot2.z;
+                        spawnBreakParticles('#a855f7', 8);
                     }
                     if (m.provoked && mode === 'survival' && !godMode && d > 0.3 && d < 26) {
                         m.yaw = Math.atan2(dx, dz);
@@ -19766,15 +22154,86 @@ precision mediump float;
             }
         }
 
+        // ---------------------------------------------------------------------
+        // 👻🔥 GHAST FIREBALLS fly straight at you. Press when one is about to touch you: it bounces back and one-shots its Ghast!
+        // ---------------------------------------------------------------------
+        const GHAST_BALL_SPEED = 12, BOUNCE_REACH = 7;
+        let ghastTipShown = false;
+        function shootGhastBall(m, diff) {
+            const x = m.x + Math.sin(m.yaw) * 2.2, y = m.y + 2.0, z = m.z + Math.cos(m.yaw) * 2.2; // its mouth
+            const dx = player.x - x, dy = player.y + 1.0 - y, dz = player.z - z, len = Math.hypot(dx, dy, dz) || 1;
+            if (raycastVoxel(world, x, y, z, dx / len, dy / len, dz / len, len - 0.5)) return false; // a block is in the way
+            arrows.push({ x, y, z, vx: dx / len * GHAST_BALL_SPEED, vy: dy / len * GHAST_BALL_SPEED, vz: dz / len * GHAST_BALL_SPEED, owner: 'ghast', ownerMob: m, dmg: Math.max(2.0, diff.dmg * 2.2), life: 4.5 });
+            m.firingT = 0.65;
+            playCraftSfx('boom');
+            if (!ghastTipShown) {
+                ghastTipShown = true;
+                announceStatus('👻🔥 A Ghast shoots fireballs at you! Press just before one touches you and it bounces back. Arrows one-shot Ghasts too!');
+            }
+            return true;
+        }
+        // The nearest fireball in front of you that is about to touch you (or null)
+        function ghastBallInReach() {
+            let best = null, bestD = BOUNCE_REACH;
+            const look = active && !paused ? lookDir() : null;
+            for (const ar of look ? arrows : []) {
+                if (ar.owner !== 'ghast' || ar.returned) continue;
+                const dx = ar.x - player.x, dy = ar.y - player.y - 1.52, dz = ar.z - player.z, d = Math.hypot(dx, dy, dz);
+                if (d < bestD && (d < 1.8 || (dx * look.x + dy * look.y + dz * look.z) / d > 0.35)) { best = ar; bestD = d; }
+            }
+            return best;
+        }
+        function bounceGhastBall() {
+            const ar = ghastBallInReach();
+            if (!ar) return false;
+            ar.returned = true;
+            ar.life = 6;
+            const v = Math.hypot(ar.vx, ar.vy, ar.vz) || 1;
+            ar.vx *= -26 / v; ar.vy *= -26 / v; ar.vz *= -26 / v;
+            handSwing = 1.0;
+            playCraftSfx('mine');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('medium');
+            spawnBreakParticles('#fb923c', 14);
+            addPopup('👻🔥 BOUNCED BACK!', '#fb923c');
+            return true;
+        }
+        function ghastBallBoom(x, y, z) {
+            spawnMechExplosion(x, y, z, 3.4, [1.0, 0.66, 0.18], [0.98, 0.32, 0.06], 0.45);
+            playCraftSfx('boom');
+        }
+        // A bounced ball homes in on the Ghast that shot it. True = the ball is used up.
+        function flyBallBack(ar) {
+            const shooter = mobs.includes(ar.ownerMob) ? ar.ownerMob : null;
+            if (shooter) {
+                const dx = shooter.x - ar.x, dy = shooter.y + 2.6 - ar.y, dz = shooter.z - ar.z, d = Math.hypot(dx, dy, dz) || 1;
+                ar.vx = dx / d * 26; ar.vy = dy / d * 26; ar.vz = dz / d * 26;
+            }
+            const idx = mobs.findIndex((m) => m.type === 'ghast' && Math.hypot(m.x - ar.x, m.y + 2.6 - ar.y, m.z - ar.z) < 2.7);
+            if (idx < 0) return false;
+            const ghast = mobs[idx];
+            if (isOnlineGuest() && ghast._nid) queueGuestMobAction('hit', ghast._nid, 999);
+            ghast.hp = 0;
+            ghastBallBoom(ar.x, ar.y, ar.z);
+            addPopup('👻💥 RETURN TO SENDER! ONE SHOT!', '#fde047');
+            announceStatus('👻💥 You bounced the fireball back and one-shot the Ghast!');
+            handleMobDeath(ghast, idx);
+            return true;
+        }
+
         function updateArrows(dt) {
             for (let i = arrows.length - 1; i >= 0; i--) {
-                const ar = arrows[i];
+                const ar = arrows[i], ball = ar.owner === 'ghast';
                 ar.life -= dt;
-                ar.vy -= 14.5 * dt;
+                if (!ball) ar.vy -= 14.5 * dt; // fireballs fly straight, arrows drop
                 ar.x += ar.vx * dt;
                 ar.y += ar.vy * dt;
                 ar.z += ar.vz * dt;
-                if (ar.life <= 0 || isSolidAt(ar.x, ar.y, ar.z)) {
+                if (ar.returned && flyBallBack(ar)) {
+                    arrows.splice(i, 1);
+                    continue;
+                }
+                if (ar.life <= 0 || (!ar.returned && isSolidAt(ar.x, ar.y, ar.z))) {
+                    if (ball && ar.life > 0) ghastBallBoom(ar.x, ar.y, ar.z);
                     arrows.splice(i, 1);
                     continue;
                 }
@@ -19794,13 +22253,16 @@ precision mediump float;
                     for (let mi = mobs.length - 1; mi >= 0; mi--) {
                         const m = mobs[mi];
                         const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
-                        if (Math.hypot(m.x - ar.x, (m.y + meta.cy) - ar.y, m.z - ar.z) < meta.rad + 0.25) {
-                            const arrowDmg = opPow(ar.dmg);
+                        const ghast = m.type === 'ghast'; // a huge cube: test its box. One arrow is enough!
+                        if (ghast ? Math.abs(m.x - ar.x) < 2.2 && Math.abs(m.z - ar.z) < 2.2 && ar.y > m.y - 0.6 && ar.y < m.y + 4.9 : Math.hypot(m.x - ar.x, (m.y + meta.cy) - ar.y, m.z - ar.z) < meta.rad + 0.25) {
+                            const arrowDmg = ghast ? Math.max(opPow(ar.dmg), m.maxHp || 10, m.hp) : opPow(ar.dmg);
+                            if (isOnlineGuest() && m._nid) queueGuestMobAction('hit', m._nid, arrowDmg);
                             m.hp -= arrowDmg;
                             if (!(m.type === 'wolf' && m.tamed) && m.hp > 0) lastMobPlayerAttacked = m;
                             m.hurt = 0.42;
                             m.hopVy = 4.2;
                             if (m.type === 'wolf' && !m.tamed) provokeWolf(m);
+                            if (m.type === 'enderman' && m.hp > 0) teleportHurtEnderman(m);
                             playCraftSfx('animal_hit');
                             spawnBreakParticles('#fde047', 10);
                             if (m.hp <= 0) handleMobDeath(m, mi);
@@ -19812,7 +22274,7 @@ precision mediump float;
                         }
                     }
                     if (hitMob) continue;
-                } else if ((ar.owner === 'skeleton' || ar.owner === 'blaze' || ar.owner === 'ghast' || ar.owner === 'wither' || ar.owner === 'warden' || ar.owner === 'horror_boss') && mode === 'survival') {
+                } else if (!ar.returned && (ar.owner === 'skeleton' || ar.owner === 'blaze' || ar.owner === 'ghast' || ar.owner === 'wither' || ar.owner === 'warden' || ar.owner === 'horror_boss') && mode === 'survival') {
                     if (Math.hypot(player.x - ar.x, (player.y + 0.95) - ar.y, player.z - ar.z) < (ar.owner === 'ghast' ? 1.45 : 0.95)) {
                         if (hurtCd <= 0) {
                             hurtCd = 0.8;
@@ -19862,6 +22324,14 @@ precision mediump float;
             for (let i = primedTnts.length - 1; i >= 0; i--) {
                 const t = primedTnts[i];
                 t.fuse -= dt;
+                if (t.falling) { // 💣🌧️ sky TNT drops until it lands
+                    t.vy -= 20 * dt;
+                    t.y += t.vy * dt;
+                    if (isSolidAt(t.x, t.y - 0.5, t.z)) {
+                        t.y = Math.floor(t.y - 0.5) + 1.5; t.falling = false;
+                        while (isSolidAt(t.x, t.y, t.z)) t.y++; // it fell fast: back up out of the ground
+                    }
+                }
                 if (t.fuse <= 0) {
                     primedTnts.splice(i, 1);
                     detonateTNT(t);
@@ -19902,6 +22372,8 @@ precision mediump float;
             } else {
                 dayPhase = (dayPhase + dt / DAY_CYCLE_SEC) % 1;
             }
+            // 💻 CODE LOCKS: Always Day / Always Night pin the phase (after normal advance, before night checks!)
+            if (codeRules.time) { dayPhase = codeRules.time === 'day' ? 0.18 : 0.70; skyTargetPhase = null; }
             const skyState = getSkyState(dayPhase);
             if (!isNight && skyState.nightFactor >= 0.75) {
                 isNight = true;
@@ -19956,8 +22428,9 @@ precision mediump float;
             const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
             const opSpdMult = opMode ? 1.65 : 1.0;
             const rbSpdMult = getRainbowOutfitStats().speedMult;
+            const potionSpdMult = elapsed < potionSpeedUntil ? 1.6 : 1.0; // 🧪⚡ Swiftness Potion!
             const walkSpdMult = flyMode ? (1 + (rbSpdMult - 1) * 0.5) : rbSpdMult;
-            const moveSpd = (flyMode ? 9.5 : (sneaking ? 2.4 : (wantSprint ? 7.4 : 5.2))) * opSpdMult * walkSpdMult;
+            const moveSpd = (flyMode ? 9.5 : (sneaking ? 2.4 : (wantSprint ? 7.4 : 5.2))) * opSpdMult * walkSpdMult * potionSpdMult;
             let mx = (-sy * fwd + cy * str), mz = (-cy * fwd - sy * str);
             const mLen = Math.hypot(mx, mz);
             if (mLen > 0.01) { mx = (mx / mLen) * moveSpd; mz = (mz / mLen) * moveSpd; }
@@ -20250,7 +22723,8 @@ precision mediump float;
 
             // Gentle dynamic Weather cycle (Clear <-> Rain/Snow!) + Minecraft-style smooth intensity fade, shelter exposure, 3D drops & rare thunder!
             weatherTimer -= dt;
-            if (weatherTimer <= 0) {
+            if (codeRules.sky) { weather = codeRules.sky; weatherTimer = Math.max(weatherTimer, 30); } // 💻 Code: weather lock (never rain / always rain)
+            else if (weatherTimer <= 0) {
                 weather = (weather === 'clear') ? 'rain' : 'clear';
                 weatherTimer = weather === 'rain' ? (35 + Math.random() * 25) : (85 + Math.random() * 50);
                 syncHUD();
@@ -20260,7 +22734,7 @@ precision mediump float;
                 weatherIntensity += (precipTargetIntensity - weatherIntensity) * Math.min(1, dt * 0.45);
                 if (Math.abs(precipTargetIntensity - weatherIntensity) < 0.002) weatherIntensity = precipTargetIntensity;
                 precipCacheT -= dt;
-                if (precipCacheT <= 0) { precipCacheT = 0.3; precipCeilCache.clear(); refreshPrecipExposure(); }
+                if (precipCacheT <= 0) { precipCacheT = 0.3; refreshPrecipExposure(); }
                 precipExposure += (precipTargetExposure - precipExposure) * Math.min(1, dt * 5);
                 if (weatherIntensity > 0.02 && dimension === 'overworld') updatePrecipDrops(dt);
                 for (let si = precipSplashes.length - 1; si >= 0; si--) {
@@ -20277,6 +22751,13 @@ precision mediump float;
                     }
                 } else thunderTimer = Math.max(thunderTimer, 8);
                 updateRainAudio(dt);
+                // 🌑 First seconds in full darkness: say how to get light (at most once a minute)
+                darkHintT -= dt;
+                darkFor = eyeBrightness() < 0.03 ? darkFor + dt : 0;
+                if (darkFor > 1.5 && darkHintT <= 0) {
+                    darkHintT = 60;
+                    addPopup('🌑 No light at all! Hold or place a 🔥 Torch to see.', '#fbbf24');
+                }
             }
 
             // Survival Hunger drain: exact -0.5 (half a hunger nugget) every 5 minutes (300 seconds)!
@@ -20295,8 +22776,10 @@ precision mediump float;
             const headInWater = world.get(Math.floor(player.x), Math.floor(player.y + 1.48), Math.floor(player.z)) === 8;
             const onLadder = !flyMode && isPlayerOnLadder();
 
-            // Underwater Oxygen Bubbles!
-            if (headInWater && mode === 'survival') {
+            // Underwater Oxygen Bubbles! (🧪🫧 Water Breathing Potion = never runs out!)
+            if (mode === 'survival' && elapsed < potionWaterBreathUntil) {
+                air = 10; airDrainT = 0;
+            } else if (headInWater && mode === 'survival') {
                 airDrainT += dt;
                 if (airDrainT >= 1.5) {
                     airDrainT = 0;
@@ -20380,10 +22863,17 @@ precision mediump float;
             const nx = player.x + mx * dt;
             if (!playerCollides(nx, player.y, player.z)) {
                 if (!sneaking || !player.grounded || isSolidUnder(nx, player.y - 0.12, player.z)) player.x = nx;
+            } else if (!flyMode && !sneaking && player.grounded) {
+                // 🪜 Auto-step up 0.5 block (climb STAIRS smoothly! Full blocks & 1.5-tall fences still block you)
+                const stepUpY = player.y + 0.5;
+                if (!playerCollides(nx, stepUpY, player.z)) { player.y = stepUpY; player.x = nx; }
             }
             const nz = player.z + mz * dt;
             if (!playerCollides(player.x, player.y, nz)) {
                 if (!sneaking || !player.grounded || isSolidUnder(player.x, player.y - 0.12, nz)) player.z = nz;
+            } else if (!flyMode && !sneaking && player.grounded) {
+                const stepUpY2 = player.y + 0.5;
+                if (!playerCollides(player.x, stepUpY2, nz)) { player.y = stepUpY2; player.z = nz; }
             }
 
             const totalDy = player.vy * dt;
@@ -20398,7 +22888,18 @@ precision mediump float;
                     player.y = ny;
                 } else {
                     if (player.vy < 0) {
-                        const landedY = Math.floor(ny + 0.001) + 1.001;
+                        let landedY = Math.floor(ny + 0.001) + 1.001;
+                        // 🪜 Landing on a normal STAIR's low front half rests at half-block height (not full block top!)
+                        {
+                            const landBx = Math.floor(player.x), landBy = Math.floor(ny + 0.001), landBz = Math.floor(player.z);
+                            if (STAIR_BLOCK_IDS.has(world.get(landBx, landBy, landBz))) {
+                                const sdL = (typeof world.getBlockDir === 'function' && world.getBlockDir(landBx, landBy, landBz)) || { dx: 0, dy: 0, dz: 1 };
+                                if (sdL.dy !== 1) {
+                                    const alongL = sdL.dx !== 0 ? ((player.x - landBx) - 0.5) * sdL.dx : ((player.z - landBz) - 0.5) * sdL.dz;
+                                    if (alongL <= 0) landedY = landBy + 0.501;
+                                }
+                            }
+                        }
                         const dropDist = fallPeakY - landedY;
                         player.y = landedY;
                         const underBlk = world.get(Math.floor(player.x), Math.floor(landedY - 0.15), Math.floor(player.z));
@@ -20589,7 +23090,7 @@ precision mediump float;
             const buf = dynArr;
             let o = dynFloatLen;
             const x0 = x, x1 = x + sx, y0 = y, y1 = y + sy, z0 = z, z1 = z + sz;
-            const r = col[0], g = col[1], b = col[2];
+            const r = col[0] * dynMul, g = col[1] * dynMul, b = col[2] * dynMul;
             const emitFace = (ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, shade) => {
                 const rr = r * shade, gg = g * shade, bb = b * shade;
                 buf[o++] = ax; buf[o++] = ay; buf[o++] = az; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
@@ -20620,7 +23121,7 @@ precision mediump float;
             const p10x = cx + x1 * c + z0 * s, p10z = cz - x1 * s + z0 * c;
             const p11x = cx + x1 * c + z1 * s, p11z = cz - x1 * s + z1 * c;
             const p01x = cx + x0 * c + z1 * s, p01z = cz - x0 * s + z1 * c;
-            const r = col[0], g = col[1], b = col[2];
+            const r = col[0] * dynMul, g = col[1] * dynMul, b = col[2] * dynMul;
             const emitFace = (ax, ay, az, bx, by, bz, dx2, dy2, dz2, ex, ey, ez, shade) => {
                 const rr = r * shade, gg = g * shade, bb = b * shade;
                 buf[o++] = ax; buf[o++] = ay; buf[o++] = az; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
@@ -20667,91 +23168,57 @@ precision mediump float;
             return true;
         }
 
-        // Soft multi-layer 3D ground contact shadow beneath animals, villagers, players & mobs so creatures feel physically grounded!
+        // 🌤️ Soft, light ground shadows: three see-through ovals that only dim the ground a little, so grass, sand & snow keep their own colour.
+        const SHADOW_LAYER_ALPHA = 0.055, SHADOW_RINGS = [1.0, 0.72, 0.44], SHADOW_SIDES = 12;
+        const shadowQueue = []; // x, ground y, z, yaw, half width, half length (6 numbers per shadow)
         function pushGroundShadow(cx, cy, cz, yaw, rx, rz) {
-            const shY = 0.014;
-            const outerCol = realisticMode ? [0.06, 0.09, 0.07] : [0.10, 0.14, 0.11];
-            const innerCol = realisticMode ? [0.02, 0.03, 0.03] : [0.05, 0.07, 0.06];
-            pushLocalBox(null, cx, cy, cz, yaw, -rx * 0.92, shY, -rz * 0.92, rx * 1.84, 0.012, rz * 1.84, outerCol);
-            pushLocalBox(null, cx, cy, cz, yaw, -rx * 0.62, shY + 0.008, -rz * 0.62, rx * 1.24, 0.010, rz * 1.24, innerCol);
+            let gy = cy, by = Math.floor(cy - 0.05), drop = 0;
+            const ix = Math.floor(cx), iz = Math.floor(cz);
+            if (world.get(ix, Math.floor(cy + 0.1), iz) === 8) return; // swimming: no shadow on water
+            while (drop < 5 && !isSolidAt(cx, by + 0.5, cz)) { by--; drop++; gy = by + 1; }
+            if (drop >= 5) return;
+            const shrink = 1 - Math.max(0, cy - gy) * 0.15; // a jumping animal's shadow stays on the ground and gets smaller
+            shadowQueue.push(cx, gy + 0.018, cz, yaw, rx * shrink, rz * shrink);
+        }
+        function flushGroundShadows() {
+            ensureDynCapacity((shadowQueue.length / 6) * SHADOW_RINGS.length * SHADOW_SIDES * 18);
+            for (let q = 0; q < shadowQueue.length; q += 6) {
+                const x = shadowQueue[q], y = shadowQueue[q + 1], z = shadowQueue[q + 2], sn = Math.sin(shadowQueue[q + 3]), cs = Math.cos(shadowQueue[q + 3]);
+                for (let r = 0; r < SHADOW_RINGS.length; r++) {
+                    const rx = shadowQueue[q + 4] * SHADOW_RINGS[r], rz = shadowQueue[q + 5] * SHADOW_RINGS[r];
+                    let px = x + rz * sn, pz = z + rz * cs;
+                    for (let k = 1; k <= SHADOW_SIDES; k++) {
+                        const a = (k / SHADOW_SIDES) * Math.PI * 2, lx = Math.sin(a) * rx, lz = Math.cos(a) * rz;
+                        const nx = x + lx * cs + lz * sn, nz = z - lx * sn + lz * cs;
+                        pushVertex(x, y, z, 0, 0, 0); pushVertex(px, y, pz, 0, 0, 0); pushVertex(nx, y, nz, 0, 0, 0);
+                        px = nx; pz = nz;
+                    }
+                }
+            }
+            shadowQueue.length = 0;
+        }
+        function pushVertex(x, y, z, r, g, b) { // the caller reserves room with ensureDynCapacity()
+            dynArr[dynFloatLen] = x; dynArr[dynFloatLen + 1] = y; dynArr[dynFloatLen + 2] = z;
+            dynArr[dynFloatLen + 3] = r; dynArr[dynFloatLen + 4] = g; dynArr[dynFloatLen + 5] = b;
+            dynFloatLen += 6;
+        }
+        // Flat see-through quad: centre, half-width vector (ax,ay,az), half-height vector (ux,uy,uz)
+        function pushQuad(x, y, z, ax, ay, az, ux, uy, uz, col) {
+            ensureDynCapacity(36);
+            const r = col[0], g = col[1], b = col[2];
+            pushVertex(x - ax - ux, y - ay - uy, z - az - uz, r, g, b); pushVertex(x + ax - ux, y + ay - uy, z + az - uz, r, g, b); pushVertex(x + ax + ux, y + ay + uy, z + az + uz, r, g, b);
+            pushVertex(x - ax - ux, y - ay - uy, z - az - uz, r, g, b); pushVertex(x + ax + ux, y + ay + uy, z + az + uz, r, g, b); pushVertex(x - ax + ux, y - ay + uy, z - az + uz, r, g, b);
         }
 
-        // Draw lifelike realistic OR horror 3D eyes/faces onto the +Z front of any mob head!
-        function pushAnimalFace(arr, cx, cy, cz, yaw, faceZ, headY, headH, faceType, isZombie, eyeStyle = 'brown') {
-            const fs = Math.max(0.6, headH / 0.44); // scale features with the head (horror animals are 2-2.6x!)
-            const midY0 = headY + headH * 0.56;
-            const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(arr, cx, cy, cz, yaw, lx * fs, midY0 + (ly - midY0) * fs, faceZ + (lz - faceZ) * fs, sx * fs, sy * fs, sz * fs, col);
-            const WHT = [0.97, 0.98, 0.99], BLK = [0.05, 0.05, 0.07], PNK = [0.98, 0.35, 0.56], RED = [0.92, 0.14, 0.18];
-            const midY = headY + headH * 0.56;
-            if (isZombie) {
-                B(-0.18, midY, faceZ, 0.12, 0.09, 0.03, BLK);
-                B( 0.06, midY, faceZ, 0.12, 0.09, 0.03, BLK);
-                B(-0.14, midY + 0.02, faceZ + 0.015, 0.05, 0.05, 0.02, RED);
-                B( 0.09, midY + 0.02, faceZ + 0.015, 0.05, 0.05, 0.02, RED);
-                B(-0.11, headY + 0.08, faceZ, 0.22, 0.07, 0.03, [0.10, 0.28, 0.14]);
-                return;
-            }
-            if (faceType === 'horror') {
-                // ☠️ Horror animal face: glowing red eyes, angry black brows & a jagged fanged snarl!
-                B(-0.18, midY, faceZ, 0.15, 0.12, 0.03, RED);
-                B( 0.06, midY, faceZ, 0.15, 0.12, 0.03, RED);
-                B(-0.24, midY + 0.13, faceZ, 0.20, 0.05, 0.03, BLK);
-                B( 0.10, midY + 0.13, faceZ, 0.20, 0.05, 0.03, BLK);
-                B(-0.13, headY + 0.06, faceZ, 0.26, 0.09, 0.03, [0.28, 0.04, 0.06]);
-                B(-0.10, headY + 0.10, faceZ + 0.01, 0.05, 0.09, 0.02, WHT);
-                B( 0.02, headY + 0.10, faceZ + 0.01, 0.05, 0.09, 0.02, WHT);
-                B(-0.04, headY + 0.10, faceZ + 0.01, 0.05, 0.09, 0.02, WHT);
-            } else if (faceType === 'derp_cross') {
-                // Cross-eyed derp + giant floppy pink tongue sticking out!
-                B(-0.19, midY - 0.02, faceZ, 0.15, 0.14, 0.03, WHT);
-                B( 0.04, midY - 0.02, faceZ, 0.15, 0.14, 0.03, WHT);
-                B(-0.09, midY + 0.01, faceZ + 0.02, 0.06, 0.07, 0.02, BLK); // pupils slammed inward!
-                B( 0.03, midY + 0.01, faceZ + 0.02, 0.06, 0.07, 0.02, BLK);
-                B(-0.08, headY + 0.04, faceZ, 0.16, 0.05, 0.03, BLK);       // open dumb grin
-                B( 0.01, headY - 0.04, faceZ + 0.02, 0.09, 0.11, 0.04, PNK);// giant pink floppy tongue!
-            } else if (faceType === 'derp_wide') {
-                // Wall-eyed lopsided chameleon eyes (one way UP-left, one way DOWN-right!) + single buck tooth!
-                B(-0.20, midY + 0.04, faceZ, 0.14, 0.14, 0.03, WHT);
-                B(-0.19, midY + 0.09, faceZ + 0.02, 0.06, 0.06, 0.02, BLK);
-                B( 0.06, midY - 0.06, faceZ, 0.15, 0.15, 0.03, WHT);
-                B( 0.14, midY - 0.04, faceZ + 0.02, 0.06, 0.06, 0.02, BLK);
-                B(-0.10, headY + 0.05, faceZ, 0.20, 0.05, 0.03, BLK);
-                B(-0.03, headY + 0.01, faceZ + 0.02, 0.06, 0.07, 0.03, WHT); // goofy single buck tooth!
-            } else if (faceType === 'derp_shock') {
-                // Tiny uneven dot eyes + huge O-shaped shocked dumb mouth + silly unibrow!
-                B(-0.16, midY + 0.03, faceZ, 0.11, 0.11, 0.03, WHT);
-                B( 0.06, midY + 0.01, faceZ, 0.12, 0.12, 0.03, WHT);
-                B(-0.12, midY + 0.06, faceZ + 0.02, 0.04, 0.04, 0.02, BLK);
-                B( 0.10, midY + 0.04, faceZ + 0.02, 0.04, 0.04, 0.02, BLK);
-                B(-0.15, midY + 0.15, faceZ + 0.01, 0.30, 0.04, 0.02, [0.18, 0.14, 0.12]); // unibrow!
-                B(-0.07, headY + 0.03, faceZ, 0.14, 0.13, 0.03, BLK); // giant O mouth
-                B(-0.04, headY + 0.06, faceZ + 0.02, 0.08, 0.05, 0.02, PNK);
-            } else if (faceType === 'derp_blep') {
-                // One HUGE googly eye + one tiny squint eye + sideways pink blep!
-                B(-0.20, midY - 0.02, faceZ, 0.17, 0.17, 0.03, WHT);
-                B(-0.13, midY + 0.04, faceZ + 0.02, 0.06, 0.06, 0.02, BLK);
-                B( 0.08, midY + 0.03, faceZ, 0.10, 0.05, 0.03, BLK);         // squinty right eye
-                B(-0.05, headY + 0.02, faceZ + 0.02, 0.11, 0.08, 0.05, PNK); // cheeky blep tongue!
-            } else {
-                // Lifelike realistic animal eyes: upper brow lid, warm sclera, natural colored iris, dark pupil & bright specular catchlight!
-                const iris = eyeStyle === 'amber' ? [0.84, 0.58, 0.14] : (eyeStyle === 'dark' ? [0.16, 0.12, 0.10] : [0.32, 0.20, 0.12]);
-                const lid = [0.22, 0.16, 0.14];
-                // Subtle orbital shadow & upper eyelid
-                B(-0.19, midY + 0.082, faceZ, 0.11, 0.022, 0.025, lid);
-                B( 0.08, midY + 0.082, faceZ, 0.11, 0.022, 0.025, lid);
-                // Sclera whites
-                B(-0.185, midY + 0.005, faceZ, 0.105, 0.078, 0.025, WHT);
-                B( 0.080, midY + 0.005, faceZ, 0.105, 0.078, 0.025, WHT);
-                // Colored iris
-                B(-0.165, midY + 0.008, faceZ + 0.012, 0.072, 0.072, 0.020, iris);
-                B( 0.093, midY + 0.008, faceZ + 0.012, 0.072, 0.072, 0.020, iris);
-                // Deep dark pupil
-                B(-0.148, midY + 0.022, faceZ + 0.020, 0.042, 0.046, 0.018, BLK);
-                B( 0.106, midY + 0.022, faceZ + 0.020, 0.042, 0.046, 0.018, BLK);
-                // Glossy white specular catchlight!
-                B(-0.132, midY + 0.052, faceZ + 0.028, 0.022, 0.022, 0.014, WHT);
-                B( 0.122, midY + 0.052, faceZ + 0.028, 0.022, 0.022, 0.014, WHT);
-            }
+        // Zombie eyes and mouth on the front of a head (faceZ = front of the head, headY and headH = its bottom and height)
+        function pushZombieFace(m, bob, faceZ, headY, headH) {
+            const k = Math.max(0.6, headH / 0.44), midY = headY + headH * 0.56, BLK = [0.05, 0.05, 0.07], RED = [0.92, 0.14, 0.18];
+            const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(null, m.x, m.y + bob, m.z, m.yaw, lx * k, midY + (ly - midY) * k, faceZ + lz * k, sx * k, sy * k, sz * k, col);
+            B(-0.18, midY, 0, 0.12, 0.09, 0.03, BLK);
+            B( 0.06, midY, 0, 0.12, 0.09, 0.03, BLK);
+            B(-0.14, midY + 0.02, 0.015, 0.05, 0.05, 0.02, RED);
+            B( 0.09, midY + 0.02, 0.015, 0.05, 0.05, 0.02, RED);
+            B(-0.11, headY + 0.08, 0, 0.22, 0.07, 0.03, [0.10, 0.28, 0.14]);
         }
 
         // Progressive 3D Block Cracks (10 escalating break stages rendered directly onto all 6 faces!)
@@ -20805,6 +23272,31 @@ precision mediump float;
             }
         }
 
+        function bindDynStream() {
+            if (vaoEnabled && dynVao) { bindGpuVao(dynVao); return; }
+            gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+            gl.enableVertexAttribArray(cLoc.aPos);
+            gl.enableVertexAttribArray(cLoc.aCol);
+            gl.vertexAttribPointer(cLoc.aPos, 3, gl.FLOAT, false, 24, 0);
+            gl.vertexAttribPointer(cLoc.aCol, 3, gl.FLOAT, false, 24, 12);
+        }
+        // Draw part of the stream see-through with one fixed strength; it is hidden behind solid things but hides nothing itself
+        function drawSeeThrough(fromFloat, toFloat, alpha) {
+            if (cLoc.uUnlit) gl.uniform1f(cLoc.uUnlit, 1.0);
+            gl.enable(gl.BLEND);
+            gl.blendColor(0, 0, 0, alpha);
+            gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+            gl.depthMask(false);
+            gl.disable(gl.CULL_FACE);
+            gl.enable(gl.POLYGON_OFFSET_FILL);
+            gl.polygonOffset(-1, -2); // sits just on top of the ground without flickering
+            gl.drawArrays(gl.TRIANGLES, fromFloat / 6, (toFloat - fromFloat) / 6);
+            gl.disable(gl.POLYGON_OFFSET_FILL);
+            gl.enable(gl.CULL_FACE);
+            gl.depthMask(true);
+            gl.disable(gl.BLEND);
+        }
+
         function render3D() {
             if (!gl || gpuContextLost || !wLoc || !cLoc) return;
             const skyState = getSkyState(dayPhase);
@@ -20847,6 +23339,7 @@ precision mediump float;
             const shY = shakeMag ? Math.cos(elapsed * 73) * shakeMag * 0.7 : 0;
             const eyeY = player.y + (sneaking ? 1.32 : 1.52) + bobY + shY;
             const eyeInWater = world.get(Math.floor(player.x), Math.floor(eyeY), Math.floor(player.z)) === 8;
+            updateEyeLight(eyeY);
             if (eyeInWater) {
                 const uwL = Math.max(0.38, skyLight);
                 sky = [0.05 * uwL, 0.29 * uwL, 0.49 * uwL];
@@ -20868,6 +23361,8 @@ precision mediump float;
             if (!Number.isFinite(skyLight)) skyLight = 1;
             if (!Number.isFinite(elapsed)) elapsed = 0;
             for (let fi2 = 0; fi2 < 3; fi2++) if (!Number.isFinite(sky[fi2])) sky[fi2] = 0.5;
+            if (elapsed < potionNightVisionUntil) skyLight = Math.max(skyLight, 0.92); // 🧪👀 Night Vision keeps the world bright!
+            nightDim = realisticMode ? 1 : Math.max(0.58, Math.min(1, skyLight));
             fogVec3[0] = sky[0]; fogVec3[1] = sky[1]; fogVec3[2] = sky[2];
             // Compute real-time 3D Sun Direction, Sunlight Color & Projected Screen Coordinates for Realistic Mode shaders + God-Rays!
             const orbitAng0 = (dayPhase - 0.22) * Math.PI * 2;
@@ -20914,26 +23409,23 @@ precision mediump float;
                 lastSunScreen.visible = false; lastSunScreen.glow = 0;
             }
             camPosVec3[0] = player.x + shX; camPosVec3[1] = eyeY; camPosVec3[2] = player.z;
-            // Compute Dynamic Hand-Held Real-Time Point Light (uHeldGlow) in Realistic Mode!
+            // 🔥 The torch (or any lamp) in your hand lights up the dark around you (uHeldGlow)!
             heldGlowVec4[0] = 0; heldGlowVec4[1] = 0; heldGlowVec4[2] = 0; heldGlowVec4[3] = 0;
-            if (realisticMode) {
-                const hk = getHeldItemKey();
-                if (hk === 'b_30' || hk === 'flint_steel') {
-                    const flkG = 0.92 + 0.08 * Math.sin(elapsed * 16.5 + Math.cos(elapsed * 9.3));
-                    heldGlowVec4[0] = 1.0; heldGlowVec4[1] = 0.68; heldGlowVec4[2] = 0.28; heldGlowVec4[3] = 0.92 * flkG;
-                } else if (hk === 'b_11' || hk === 'blaze_rod') {
-                    heldGlowVec4[0] = 1.0; heldGlowVec4[1] = 0.84; heldGlowVec4[2] = 0.44; heldGlowVec4[3] = 0.98;
-                } else if (hk === 'b_136') {
-                    heldGlowVec4[0] = 0.56; heldGlowVec4[1] = 0.94; heldGlowVec4[2] = 1.0; heldGlowVec4[3] = 0.94;
-                } else if (hk === 'b_25') {
-                    heldGlowVec4[0] = 1.0; heldGlowVec4[1] = 0.36; heldGlowVec4[2] = 0.08; heldGlowVec4[3] = 0.90;
-                } else if (hk === 'god_ore' || hk === 'b_163' || hk === 'rainbow_sword') {
+            {
+                const hk = getHeldItemKey() || '';
+                const lampLevel = hk.startsWith('b_') ? LIGHT_EMIT[Number(hk.slice(2)) || 0] : (hk === 'blaze_rod' ? 14 : 0);
+                if (hk === 'god_ore' || hk === 'b_163' || hk === 'rainbow_sword') {
                     heldGlowVec4[0] = 0.65 + 0.35 * Math.sin(elapsed * 3.6);
                     heldGlowVec4[1] = 0.65 + 0.35 * Math.sin(elapsed * 3.6 + 2.1);
                     heldGlowVec4[2] = 0.65 + 0.35 * Math.sin(elapsed * 3.6 + 4.2);
                     heldGlowVec4[3] = 0.96;
-                } else if (hk && (hk.includes('diamond') || hk === 'eye_ender' || hk === 'ender_pearl')) {
-                    heldGlowVec4[0] = 0.38; heldGlowVec4[1] = 0.88; heldGlowVec4[2] = 1.0; heldGlowVec4[3] = 0.42;
+                } else if (lampLevel >= 7) {
+                    const flkG = hk === 'b_30' ? 0.92 + 0.08 * Math.sin(elapsed * 16.5 + Math.cos(elapsed * 9.3)) : 1;
+                    heldGlowVec4.set(HELD_LAMPS[hk] || [1.0, 0.80, 0.46]);
+                    heldGlowVec4[3] = 0.98 * (lampLevel / 15) * flkG;
+                } else if (realisticMode && (hk.includes('diamond') || hk === 'eye_ender' || hk === 'ender_pearl')) {
+                    heldGlowVec4[0] = 0.38; heldGlowVec4[1] = 0.88; heldGlowVec4[2] = 1.0;
+                    heldGlowVec4[3] = 0.42 * Math.max(eyeSun, eyeLamp); // a sparkle, not a lamp: gems cannot light up a dark hole
                 }
             }
             const realFlag = realisticMode ? 1.0 : 0.0;
@@ -20955,11 +23447,7 @@ precision mediump float;
             gl.bindTexture(gl.TEXTURE_2D, atlasTex);
             gl.uniform1i(wLoc.uAtlas, 0);
 
-            if (!vaoEnabled) {
-                gl.enableVertexAttribArray(wLoc.aPos);
-                gl.enableVertexAttribArray(wLoc.aUv);
-                gl.enableVertexAttribArray(wLoc.aLight);
-            }
+            if (wLoc.uMinLight) gl.uniform1f(wLoc.uMinLight, minLight);
 
             // Prioritize dirty chunks closest to the player with a strict 4.0ms per-frame GPU upload budget for lag-free 60fps missiles!
             const dirtyList = [];
@@ -20978,6 +23466,7 @@ precision mediump float;
                     if (uploaded >= 2 && tUp0 && (performance.now() - tUp0) > 4.0) break;
                 }
             }
+            sendWantedTiles();
             // Pass 1: Draw ONLY visible opaque chunks inside the 6-plane camera frustum (skips ~70% off-screen GPU work!)
             let drawn = 0, culled = 0;
             const culledChunks = []; // 🛡️ failsafe scratch: if culling ever draws ZERO chunks while geometry exists, we redraw unculled below (terrain can NEVER vanish!)
@@ -20996,38 +23485,25 @@ precision mediump float;
                 }
                 if (hasWater) visibleWaterChunks.push(ch);
                 if (!hasOpaque) continue;
-                if (vaoEnabled && ch.vao) {
-                    bindGpuVao(ch.vao);
-                } else {
-                    gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
-                    gl.vertexAttribPointer(wLoc.aPos, 3, gl.FLOAT, false, 24, 0);
-                    gl.vertexAttribPointer(wLoc.aUv, 2, gl.FLOAT, false, 24, 12);
-                    gl.vertexAttribPointer(wLoc.aLight, 1, gl.FLOAT, false, 24, 20);
-                }
+                bindChunkMesh(ch.vao, ch.vbo, ch.lightVbo);
                 gl.drawArrays(gl.TRIANGLES, 0, ch.vertCount);
                 drawn++;
             }
             // 🛡️ SELF-HEAL: frustum planes wrong on some driver must NEVER hide the whole world (mobs stayed visible because they skip chunk culling!)
             if (drawn === 0 && culledChunks.length > 0) {
                 for (const ch of culledChunks) {
-                    if (vaoEnabled && ch.vao) {
-                        bindGpuVao(ch.vao);
-                    } else {
-                        gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
-                        gl.vertexAttribPointer(wLoc.aPos, 3, gl.FLOAT, false, 24, 0);
-                        gl.vertexAttribPointer(wLoc.aUv, 2, gl.FLOAT, false, 24, 12);
-                        gl.vertexAttribPointer(wLoc.aLight, 1, gl.FLOAT, false, 24, 20);
-                    }
+                    bindChunkMesh(ch.vao, ch.vbo, ch.lightVbo);
                     gl.drawArrays(gl.TRIANGLES, 0, ch.vertCount);
                     drawn++;
                 }
             }
-            if (vaoEnabled) bindGpuVao(null);
+            endChunkPass();
             lastChunksDrawn = drawn;
             lastChunksCulled = culled;
 
             // Dynamic Orbiting Sun, Moon, Twinkling Stars, Sunset Clouds, Primed TNT & 3D Mobs (zero-GC typed stream!)
-            dynFloatLen = 0;
+            dynFloatLen = 0; shadowQueue.length = 0; animalQueue.length = 0;
+            const pushWeatherNow = dimension === 'overworld' && weatherIntensity > 0.03 && !eyeInWater;
             const dynVerts = null;
             if (dimension === 'overworld') {
                 const orbitAng = (dayPhase - 0.22) * Math.PI * 2;
@@ -21103,7 +23579,7 @@ precision mediump float;
                     }
                 }
                 // ✨ Realistic Mode Ambient 3D Nature Particles: glowing fireflies at night, sunlit pollen motes by day, drifting cherry petals & snow flurries!
-                if (realisticMode && player.y >= WATER_Y - 6 && !eyeInWater) {
+                if (realisticMode && player.y >= WATER_Y - 6 && !eyeInWater && eyeSun > 0.3) {
                     const pBiome = world.getBiomeAt(Math.floor(player.x), Math.floor(player.z));
                     const isNightBio = skyState.nightFactor > 0.38;
                     const pCount = 24;
@@ -21191,8 +23667,17 @@ precision mediump float;
             // 3D Flying Arrows, Blaze Fireballs, Wither Skulls & Warden Sonic Booms!
             for (const ar of arrows) {
                 if (ar.owner === 'ghast') {
-                    pushBox(dynVerts, ar.x - 0.34, ar.y - 0.34, ar.z - 0.34, 0.68, 0.68, 0.68, [0.98, 0.34, 0.06]);
-                    pushBox(dynVerts, ar.x - 0.20, ar.y - 0.20, ar.z - 0.20, 0.40, 0.40, 0.40, [1.0, 0.94, 0.44]);
+                    const v = Math.hypot(ar.vx, ar.vy, ar.vz) || 1, spin = elapsed * 7;
+                    for (let k = 5; k >= 1; k--) { // flames and smoke trail behind it
+                        const s = 0.62 - k * 0.09, wob = Math.sin(spin * 2 + k * 2.1) * 0.09;
+                        pushBox(dynVerts, ar.x - ar.vx / v * k * 0.36 - s / 2 + wob, ar.y - ar.vy / v * k * 0.36 - s / 2, ar.z - ar.vz / v * k * 0.36 - s / 2 - wob, s, s, s, k > 3 ? [0.34, 0.27, 0.25] : [0.96, 0.42 + k * 0.10, 0.08]);
+                    }
+                    // a round ball: dark crust, orange sides and a hot yellow middle on every side
+                    const lump = (sx, sy, sz, col) => pushLocalBox(dynVerts, ar.x, ar.y, ar.z, spin * 0.4, -sx / 2, -sy / 2, -sz / 2, sx, sy, sz, col);
+                    const hot = 0.36 + 0.05 * Math.sin(spin * 3), flame = [1.0, 0.50, 0.10], core = [1.0, 0.90, 0.42];
+                    lump(0.78, 0.78, 0.78, [0.74, 0.20, 0.05]);
+                    lump(0.94, 0.60, 0.60, flame); lump(0.60, 0.94, 0.60, flame); lump(0.60, 0.60, 0.94, flame);
+                    lump(0.98, hot, hot, core); lump(hot, 0.98, hot, core); lump(hot, hot, 0.98, core);
                 } else if (ar.owner === 'blaze') {
                     pushBox(dynVerts, ar.x - 0.18, ar.y - 0.18, ar.z - 0.18, 0.36, 0.36, 0.36, [0.98, 0.44, 0.08]);
                     pushBox(dynVerts, ar.x - 0.10, ar.y - 0.10, ar.z - 0.10, 0.20, 0.20, 0.20, [1.0, 0.94, 0.38]);
@@ -21229,6 +23714,7 @@ precision mediump float;
                 for (const sk of Object.keys(remotePlayers)) {
                     const rp = remotePlayers[sk];
                     if (!rp || Number(sk) === onlineSlot) continue;
+                    dynMul = entityGlow(rp, rp.x, rp.y, rp.z);
                     pushGroundShadow(rp.x, rp.y, rp.z, (rp.yaw || 0) + Math.PI, 0.42, 0.34);
                     const { shirtRgb: shirt, shirtGrid, pantsRgb: pants, pantsGrid, isShorts, shoesRgb: shoes, shoesGrid, faceGrid, headRgb, hairRgb } = resolveSkinColors(rp.skin, Number(sk));
                     const skin = headRgb || [0.95, 0.78, 0.64];
@@ -21300,6 +23786,7 @@ precision mediump float;
                     }
                 }
             }
+            dynMul = 1; // mechs, missiles, explosions & laser beams shine by themselves
             // 🤖⚡ ULTRA-GIGANTIC CLOUD-REACHING GOD MODE TITAN MECH FAMILY (FOLLOWER + WILD/MATE + GROWING BABY MECH!)
             if (godMode) {
                 const allMechs = getAllTitanMechs();
@@ -21600,6 +24087,7 @@ precision mediump float;
             }
             for (const m of mobs) {
                 const mobVar = ensureMobVariant(m);
+                dynMul = (m.type === 'blaze' || m.type === 'magma_cube') ? 1 : entityGlow(m, m.x, m.y, m.z); // burning mobs light themselves
                 const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * (realisticMode ? 0.048 : 0.062) + (m.hopY || 0);
                 const breath = Math.sin(elapsed * 2.6 + (m.x || 0) * 1.7 + (m.z || 0) * 1.1) * 0.015;
                 const earFlick = Math.sin(elapsed * 3.1 + (m.x || 0) * 5.3 + (m.z || 0) * 2.7) > 0.92 ? 0.04 : 0;
@@ -21613,210 +24101,13 @@ precision mediump float;
                     const shR = m.type === 'horse' ? [0.46, 0.80] : (m.type === 'cow' ? [0.44, 0.62] : (m.type === 'sheep' || m.type === 'pig' ? [0.40, 0.52] : (m.type === 'chicken' ? [0.24, 0.30] : (m.type === 'wolf' ? [0.30, 0.52] : [0.34, 0.34]))));
                     pushGroundShadow(m.x, m.y, m.z, m.yaw, shR[0] * mScale, shR[1] * mScale);
                 }
-                if (m.type === 'pig') {
-                    // 🐷 LIFELIKE REALISTIC PIG: permanent breed coat locked via mobVar (Classic Pink, Warm Rosy, Soft Saddleback), contoured shoulders & ham hindquarters, soft belly, sculpted oval snout, twitching folded ears, jointed legs + cloven trotters & 3-segment curly tail!
-                    const pigVar = mobVar % 3;
-                    const pigPals = [
-                        { body: [0.93, 0.64, 0.70], back: [0.85, 0.54, 0.61], belly: [0.98, 0.78, 0.82], head: [0.96, 0.70, 0.76], snout: [0.90, 0.50, 0.60] },
-                        { body: [0.96, 0.70, 0.74], back: [0.88, 0.60, 0.65], belly: [0.99, 0.83, 0.86], head: [0.98, 0.75, 0.79], snout: [0.92, 0.56, 0.64] },
-                        { body: [0.88, 0.58, 0.63], back: [0.76, 0.46, 0.52], belly: [0.95, 0.74, 0.78], head: [0.92, 0.64, 0.69], snout: [0.86, 0.46, 0.55] }
-                    ];
-                    const pp = pigPals[pigVar];
-                    const pBody = hurtTint ? [1.0, 0.35, 0.35] : (m.horrorAnimal ? [0.30, 0.15, 0.19] : pp.body);
-                    const pBack = hurtTint ? [0.95, 0.30, 0.30] : (m.horrorAnimal ? [0.22, 0.10, 0.14] : pp.back);
-                    const pBelly = hurtTint ? [1.0, 0.48, 0.48] : (m.horrorAnimal ? [0.38, 0.20, 0.24] : pp.belly);
-                    const pHead = hurtTint ? [1.0, 0.42, 0.42] : (m.horrorAnimal ? [0.36, 0.19, 0.23] : pp.head);
-                    const pSnout = m.horrorAnimal ? [0.28, 0.11, 0.15] : pp.snout;
-                    const pHoof = m.horrorAnimal ? [0.16, 0.08, 0.10] : [0.44, 0.26, 0.28];
-                    B(-0.33, 0.34, -0.46, 0.66, 0.54 + breath, 0.90, pBody); // anatomical barrel torso
-                    B(-0.36, 0.38, -0.40, 0.72, 0.40 + breath, 0.34, pBody); // rounded ham hindquarters
-                    B(-0.35, 0.40,  0.04, 0.70, 0.42 + breath, 0.36, pHead); // muscular front shoulders
-                    B(-0.27, 0.86 + breath, -0.38, 0.54, 0.07, 0.76, pBack); // arched dorsal spine shading
-                    B(-0.26, 0.29, -0.36, 0.52, 0.08, 0.70, pBelly);         // soft rosy underbelly
-                    B(-0.22, 0.48,  0.30, 0.44, 0.36, 0.14, pBack);          // sturdy neck collar
-                    // 3-segment curly pink tail!
-                    const tailWig = Math.sin(elapsed * 7 + m.x) * 0.025;
-                    B(-0.04 + tailWig, 0.64, -0.53, 0.08, 0.08, 0.09, pSnout);
-                    B( 0.01 + tailWig, 0.70, -0.57, 0.07, 0.07, 0.06, pBelly);
-                    B(-0.03 + tailWig, 0.75, -0.54, 0.05, 0.05, 0.05, pSnout);
-                    // Sculpted tapered pig head + cheek jowls + oval protruding snout!
-                    B(-0.22, 0.52,  0.34, 0.44, 0.44, 0.40, pHead);          // cranium (front face at z = 0.74!)
-                    B(-0.24, 0.52,  0.38, 0.48, 0.20, 0.26, pBelly);         // plump cheek jowls
-                    B(-0.18, 0.94,  0.39, 0.36, 0.04, 0.30, pBack);          // forehead slope
-                    B(-0.13, 0.54,  0.72, 0.26, 0.17, 0.12, pSnout);         // sculpted 3D oval pig snout
-                    B(-0.10, 0.68,  0.74, 0.20, 0.04, 0.09, pBelly);         // snout bridge highlight
-                    B(-0.11, 0.51,  0.72, 0.22, 0.04, 0.08, pBack);          // lower jaw chin
-                    B(-0.085, 0.59, 0.83, 0.048, 0.065, 0.024, [0.30, 0.12, 0.18]); // deep nostrils
-                    B( 0.037, 0.59, 0.83, 0.048, 0.065, 0.024, [0.30, 0.12, 0.18]);
-                    // Forward-sloping twitching pig ears + inner fold
-                    B(-0.27, 0.82 + earFlick, 0.42, 0.08, 0.14, 0.15, pSnout);
-                    B( 0.19, 0.82,            0.42, 0.08, 0.14, 0.15, pSnout);
-                    B(-0.25, 0.80 + earFlick, 0.53, 0.07, 0.09, 0.09, pBelly);
-                    B( 0.18, 0.80,            0.53, 0.07, 0.09, 0.09, pBelly);
-                    // Jointed upper thighs/shoulders + slender ankles + dark cloven two-toed trotters!
-                    B(-0.29, 0.17, -0.34 + legSwing * 0.7, 0.17, 0.20, 0.18, pBack);
-                    B( 0.12, 0.17, -0.34 - legSwing * 0.7, 0.17, 0.20, 0.18, pBack);
-                    B(-0.29, 0.17,  0.17 - legSwing * 0.7, 0.17, 0.20, 0.18, pBody);
-                    B( 0.12, 0.17,  0.17 + legSwing * 0.7, 0.17, 0.20, 0.18, pBody);
-                    B(-0.27, 0.07, -0.32 + legSwing, 0.13, 0.12, 0.14, pBody);
-                    B( 0.14, 0.07, -0.32 - legSwing, 0.13, 0.12, 0.14, pBody);
-                    B(-0.27, 0.07,  0.19 - legSwing, 0.13, 0.12, 0.14, pBody);
-                    B( 0.14, 0.07,  0.19 + legSwing, 0.13, 0.12, 0.14, pBody);
-                    B(-0.275, 0.00, -0.33 + legSwing, 0.06, 0.08, 0.15, pHoof);
-                    B(-0.205, 0.00, -0.33 + legSwing, 0.06, 0.08, 0.15, pHoof);
-                    B( 0.135, 0.00, -0.33 - legSwing, 0.06, 0.08, 0.15, pHoof);
-                    B( 0.205, 0.00, -0.33 - legSwing, 0.06, 0.08, 0.15, pHoof);
-                    B(-0.275, 0.00,  0.18 - legSwing, 0.06, 0.08, 0.15, pHoof);
-                    B(-0.205, 0.00,  0.18 - legSwing, 0.06, 0.08, 0.15, pHoof);
-                    B( 0.135, 0.00,  0.18 + legSwing, 0.06, 0.08, 0.15, pHoof);
-                    B( 0.205, 0.00,  0.18 + legSwing, 0.06, 0.08, 0.15, pHoof);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.74 * mScale, 0.52 * mScale, 0.44 * mScale, m.face, false, 'dark');
-                } else if (m.type === 'sheep') {
-                    // 🐑 LIFELIKE REALISTIC SHEEP: 4 permanent fleece breeds locked via mobVar (Cream, Oatmeal, Dark-Faced Suffolk, Silver — NEVER changes color while walking!), sculpted billowy wool tufts, tapered ovine muzzle, soft drooping ears, woolly cuffs & cloven hooves!
-                    const sheepVar = mobVar % 4;
-                    const sheepPals = [
-                        { wool: [0.96, 0.95, 0.91], shade: [0.87, 0.85, 0.80], skin: [0.86, 0.74, 0.64], nose: [0.68, 0.52, 0.46] }, // warm cream
-                        { wool: [0.92, 0.88, 0.80], shade: [0.81, 0.76, 0.67], skin: [0.76, 0.64, 0.54], nose: [0.54, 0.42, 0.36] }, // natural oatmeal
-                        { wool: [0.95, 0.95, 0.93], shade: [0.85, 0.85, 0.83], skin: [0.22, 0.20, 0.21], nose: [0.14, 0.13, 0.14] }, // Suffolk black-faced!
-                        { wool: [0.82, 0.83, 0.86], shade: [0.70, 0.72, 0.76], skin: [0.38, 0.36, 0.38], nose: [0.24, 0.22, 0.24] }  // silver heather
-                    ];
-                    const sp = sheepPals[sheepVar];
-                    const wool = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.28, 0.24, 0.29] : sp.wool);
-                    const woolShade = hurtTint ? [0.92, 0.36, 0.36] : (m.horrorAnimal ? [0.20, 0.16, 0.22] : sp.shade);
-                    const skin = m.horrorAnimal ? [0.33, 0.21, 0.17] : sp.skin;
-                    const nose = m.horrorAnimal ? [0.22, 0.12, 0.10] : sp.nose;
-                    const hoof = [0.20, 0.18, 0.17];
-                    B(-0.37, 0.36, -0.46, 0.74, 0.60 + breath, 0.90, wool);    // core lush fleece coat
-                    B(-0.42, 0.44, -0.38, 0.84, 0.44 + breath, 0.74, woolShade); // billowy side wool tufts
-                    B(-0.39, 0.54, -0.10, 0.78, 0.34 + breath, 0.38, wool);    // layered mid-flank fleece puffs
-                    B(-0.31, 0.93 + breath, -0.38, 0.62, 0.10, 0.76, wool);    // fluffy dorsal ridge
-                    B(-0.28, 0.31, -0.34, 0.56, 0.08, 0.68, woolShade);        // woolly belly
-                    B(-0.27, 0.42,  0.34, 0.54, 0.46, 0.18, wool);             // plush chest collar
-                    B(-0.11, 0.52, -0.56, 0.22, 0.22, 0.14, wool);             // woolly bobtail
-                    B(-0.08, 0.44, -0.58, 0.16, 0.12, 0.10, woolShade);
-                    // Sculpted tapered sheep head + woolly crown tuft + cleft muzzle + nostrils!
-                    B(-0.24, 0.85,  0.31, 0.48, 0.15, 0.44, wool);             // thick woolly forehead curl
-                    B(-0.18, 0.97,  0.36, 0.36, 0.06, 0.30, woolShade);
-                    B(-0.20, 0.52,  0.35, 0.40, 0.36, 0.38, skin);             // narrow lifelike ovine head (front at z = 0.73!)
-                    B(-0.14, 0.51,  0.70, 0.28, 0.19, 0.12, skin);             // tapered snout bridge (below eyes!)
-                    B(-0.10, 0.52,  0.80, 0.20, 0.11, 0.04, nose);             // soft sheep muzzle & cleft lip
-                    B(-0.07, 0.57,  0.83, 0.035, 0.035, 0.02, [0.10, 0.08, 0.08]); // nostrils
-                    B( 0.035,0.57,  0.83, 0.035, 0.035, 0.02, [0.10, 0.08, 0.08]);
-                    // Soft drooping ovine ears
-                    B(-0.30, 0.70 + earFlick * 0.6, 0.43, 0.10, 0.13, 0.12, skin);
-                    B( 0.20, 0.70,                  0.43, 0.10, 0.13, 0.12, skin);
-                    B(-0.30, 0.79 + earFlick * 0.6, 0.43, 0.10, 0.06, 0.13, wool);
-                    B( 0.20, 0.79,                  0.43, 0.10, 0.06, 0.13, wool);
-                    // Woolly upper leg cuffs + slender jointed shins + dark cloven hooves!
-                    B(-0.30, 0.22, -0.34 + legSwing * 0.7, 0.19, 0.18, 0.19, woolShade);
-                    B( 0.11, 0.22, -0.34 - legSwing * 0.7, 0.19, 0.18, 0.19, woolShade);
-                    B(-0.30, 0.22,  0.16 - legSwing * 0.7, 0.19, 0.18, 0.19, woolShade);
-                    B( 0.11, 0.22,  0.16 + legSwing * 0.7, 0.19, 0.18, 0.19, woolShade);
-                    B(-0.27, 0.07, -0.32 + legSwing, 0.13, 0.17, 0.13, skin);
-                    B( 0.14, 0.07, -0.32 - legSwing, 0.13, 0.17, 0.13, skin);
-                    B(-0.27, 0.07,  0.18 - legSwing, 0.13, 0.17, 0.13, skin);
-                    B( 0.14, 0.07,  0.18 + legSwing, 0.13, 0.17, 0.13, skin);
-                    B(-0.27, 0.00, -0.32 + legSwing, 0.13, 0.08, 0.14, hoof);
-                    B( 0.14, 0.00, -0.32 - legSwing, 0.13, 0.08, 0.14, hoof);
-                    B(-0.27, 0.00,  0.18 - legSwing, 0.13, 0.08, 0.14, hoof);
-                    B( 0.14, 0.00,  0.18 + legSwing, 0.13, 0.08, 0.14, hoof);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.73 * mScale, 0.52 * mScale, 0.38 * mScale, m.face, false, 'amber');
-                } else if (m.type === 'cow') {
-                    // 🐮 LIFELIKE REALISTIC COW: 3 permanent pasture breeds locked via mobVar (Holstein Dairy, Jersey Fawn, Hereford Chestnut — NEVER changes color while walking!), withers shoulder ridge, swaying dewlap, broad wet-sheen muzzle, curving ivory-to-dark-tip horns, twitching ears, pink udder w/ 4 teats, jointed legs + cloven hooves & tufted swishing tail!
-                    const cowVar = mobVar % 3;
-                    const cowPals = [
-                        { base: [0.95, 0.95, 0.94], dark: [0.14, 0.14, 0.16], patch: [0.14, 0.14, 0.16], muzzle: [0.84, 0.68, 0.68], belly: [0.92, 0.92, 0.90] }, // Classic Black & White Holstein!
-                        { base: [0.46, 0.25, 0.14], dark: [0.32, 0.17, 0.10], patch: [0.96, 0.95, 0.92], muzzle: [0.88, 0.74, 0.70], belly: [0.94, 0.92, 0.88] }, // Hereford Auburn & White!
-                        { base: [0.76, 0.54, 0.30], dark: [0.56, 0.38, 0.20], patch: [0.88, 0.74, 0.52], muzzle: [0.24, 0.20, 0.19], belly: [0.88, 0.76, 0.56] }  // Golden Jersey Fawn!
-                    ];
-                    const cp = cowPals[cowVar];
-                    const brown = hurtTint ? [1.0, 0.35, 0.35] : (m.horrorAnimal ? [0.13, 0.08, 0.07] : cp.base);
-                    const darkBr = m.horrorAnimal ? [0.08, 0.04, 0.04] : cp.dark;
-                    const patch = m.horrorAnimal ? [0.42, 0.35, 0.33] : cp.patch;
-                    const hornBase = [0.88, 0.85, 0.76];
-                    const hornTip = [0.34, 0.30, 0.26];
-                    const muzzle = m.horrorAnimal ? [0.35, 0.22, 0.22] : cp.muzzle;
-                    const hoof = [0.14, 0.12, 0.11];
-                    const tailSway = Math.sin(elapsed * 3.8 + m.x) * 0.07;
-                    // Contoured muscular torso + withers shoulder ridge + hip haunches + rib shading
-                    B(-0.37, 0.44, -0.54, 0.74, 0.64 + breath, 1.08, brown);
-                    B(-0.30, 1.05 + breath, 0.04, 0.60, 0.10, 0.44, darkBr); // natural shoulder withers hump
-                    B(-0.39, 0.50, -0.48, 0.78, 0.52 + breath, 0.34, brown); // sculpted hip haunches
-                    B(-0.30, 0.39, -0.40, 0.60, 0.08, 0.82, cp.belly);       // rounded belly line
-                    // Natural organic breed coat markings
-                    B(-0.40, 0.62, -0.24, 0.80, 0.34, 0.38, patch);
-                    B(-0.40, 0.54,  0.18, 0.24, 0.28, 0.28, patch);
-                    B( 0.16, 0.70, -0.48, 0.24, 0.28, 0.32, patch);
-                    // Thick bovine neck + hanging dewlap throat fold!
-                    B(-0.22, 0.58,  0.42, 0.44, 0.46, 0.22, brown);
-                    B(-0.08, 0.46,  0.48, 0.16, 0.20, 0.18, cp.belly);       // swaying throat dewlap
-                    // Realistic pink dairy udder with 4 teats
-                    B(-0.18, 0.34, -0.28, 0.36, 0.12, 0.30, [0.95, 0.68, 0.73]);
-                    B(-0.12, 0.28, -0.22, 0.045, 0.065, 0.045, [0.88, 0.54, 0.62]);
-                    B( 0.075,0.28, -0.22, 0.045, 0.065, 0.045, [0.88, 0.54, 0.62]);
-                    B(-0.12, 0.28, -0.10, 0.045, 0.065, 0.045, [0.88, 0.54, 0.62]);
-                    B( 0.075,0.28, -0.10, 0.045, 0.065, 0.045, [0.88, 0.54, 0.62]);
-                    // Multi-segment swishing tail + fluffy brush tuft!
-                    B(-0.035 + tailSway * 0.5, 0.72, -0.60, 0.07, 0.30, 0.07, darkBr);
-                    B(-0.035 + tailSway,       0.46, -0.62, 0.065, 0.28, 0.065, darkBr);
-                    B(-0.06 + tailSway * 1.35, 0.34, -0.64, 0.12, 0.15, 0.11, patch);
-                    // Sculpted bovine head + cheek taper + forehead blaze + broad velvety muzzle!
-                    B(-0.23, 0.64,  0.44, 0.46, 0.46, 0.38, brown);          // cranium (front face at z = 0.82!)
-                    B(-0.19, 1.07,  0.48, 0.38, 0.06, 0.28, darkBr);         // crown poll
-                    B(-0.08, 0.90,  0.81, 0.16, 0.17, 0.025, [0.96, 0.96, 0.95]); // white forehead star/blaze
-                    B(-0.18, 0.63,  0.81, 0.36, 0.19, 0.12, muzzle);         // broad wet-sheen muzzle
-                    B(-0.14, 0.60,  0.81, 0.28, 0.05, 0.10, darkBr);         // lower jaw chin
-                    B(-0.12, 0.71,  0.92, 0.05, 0.055, 0.024, [0.16, 0.11, 0.11]); // nostrils
-                    B( 0.07, 0.71,  0.92, 0.05, 0.055, 0.024, [0.16, 0.11, 0.11]);
-                    // Expressive side-flared twitching ears + pink inner ear!
-                    B(-0.36, 0.91 + earFlick, 0.53, 0.14, 0.10, 0.09, brown);
-                    B( 0.22, 0.91,            0.53, 0.14, 0.10, 0.09, brown);
-                    B(-0.34, 0.92 + earFlick, 0.60, 0.09, 0.06, 0.03, [0.92, 0.68, 0.72]);
-                    B( 0.25, 0.92,            0.60, 0.09, 0.06, 0.03, [0.92, 0.68, 0.72]);
-                    // Curved multi-segment ivory horns tapering to dark tips!
-                    B(-0.28, 1.05, 0.52, 0.07, 0.11, 0.07, hornBase);
-                    B(-0.33, 1.13, 0.56, 0.06, 0.09, 0.06, hornBase);
-                    B(-0.31, 1.20, 0.59, 0.045, 0.07, 0.045, hornTip);
-                    B( 0.21, 1.05, 0.52, 0.07, 0.11, 0.07, hornBase);
-                    B( 0.27, 1.13, 0.56, 0.06, 0.09, 0.06, hornBase);
-                    B( 0.265,1.20, 0.59, 0.045, 0.07, 0.045, hornTip);
-                    // Jointed muscular legs (upper forearm/thigh -> hock/knee -> lower shin -> cloven hooves!)
-                    B(-0.33, 0.24, -0.40 + legSwing * 0.7, 0.19, 0.24, 0.20, brown);
-                    B( 0.14, 0.24, -0.40 - legSwing * 0.7, 0.19, 0.24, 0.20, patch);
-                    B(-0.33, 0.24,  0.22 - legSwing * 0.7, 0.19, 0.24, 0.20, patch);
-                    B( 0.14, 0.24,  0.22 + legSwing * 0.7, 0.19, 0.24, 0.20, brown);
-                    B(-0.30, 0.08, -0.38 + legSwing, 0.14, 0.18, 0.15, darkBr);
-                    B( 0.16, 0.08, -0.38 - legSwing, 0.14, 0.18, 0.15, brown);
-                    B(-0.30, 0.08,  0.24 - legSwing, 0.14, 0.18, 0.15, brown);
-                    B( 0.16, 0.08,  0.24 + legSwing, 0.14, 0.18, 0.15, darkBr);
-                    B(-0.305, 0.00, -0.39 + legSwing, 0.065, 0.09, 0.16, hoof);
-                    B(-0.225, 0.00, -0.39 + legSwing, 0.065, 0.09, 0.16, hoof);
-                    B( 0.155, 0.00, -0.39 - legSwing, 0.065, 0.09, 0.16, hoof);
-                    B( 0.235, 0.00, -0.39 - legSwing, 0.065, 0.09, 0.16, hoof);
-                    B(-0.305, 0.00,  0.23 - legSwing, 0.065, 0.09, 0.16, hoof);
-                    B(-0.225, 0.00,  0.23 - legSwing, 0.065, 0.09, 0.16, hoof);
-                    B( 0.155, 0.00,  0.23 + legSwing, 0.065, 0.09, 0.16, hoof);
-                    B( 0.235, 0.00,  0.23 + legSwing, 0.065, 0.09, 0.16, hoof);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.82 * mScale, 0.64 * mScale, 0.46 * mScale, m.face, false, 'brown');
+                const species = m.type === 'chicken_jockey' ? 'chicken' : (AnimalKit.SPECIES[m.type] ? m.type : '');
+                if (species) queueAnimal(m, species, species === 'horse' ? HORSE_COATS.indexOf(m.coat || HORSE_COATS[0]) : mobVar);
+                if (species === m.type) {
+                    // 🐾 pig, sheep, cow, chicken, wolf and horse: AnimalKit draws the whole body
                 } else if (m.type === 'chicken_jockey') {
-                    // 🐔🧟 CHICKEN JOCKEY: speedy Chicken mount + tiny Baby Zombie rider on its back (+ Realistic Mode plumage & tattered undead details!)
-                    const jWhite = hurtTint ? [1.0, 0.45, 0.45] : [0.98, 0.98, 1.0];
-                    const jWing = hurtTint ? [0.95, 0.38, 0.38] : [0.90, 0.92, 0.95];
-                    const jBeak = [0.98, 0.76, 0.16];
-                    const jRed = [0.90, 0.16, 0.20];
-                    const zSkin = hurtTint ? [1.0, 0.35, 0.35] : (realisticMode ? [0.34, 0.52, 0.32] : (m.hurt > 0 ? [0.5, 0.9, 0.55] : [0.25, 0.78, 0.35]));
-                    B(-0.22, 0.24, -0.26, 0.44, 0.36, 0.52, jWhite);           // chicken body (the ride!)
-                    B(-0.27 - wingFlap * 0.5, 0.30 + wingFlap, -0.16, 0.06, 0.22, 0.32, jWing); // flapping wings!
-                    B( 0.21 + wingFlap * 0.5, 0.30 + wingFlap, -0.16, 0.06, 0.22, 0.32, jWing);
-                    B(-0.16, 0.48,  0.14, 0.32, 0.34, 0.28, jWhite);           // chicken head
-                    if (realisticMode) {
-                        B(-0.03, 0.81, 0.18, 0.06, 0.09, 0.18, jRed);          // crimson comb on chicken mount
-                        B(-0.10, 0.42, -0.38, 0.20, 0.18, 0.14, jWing);        // feathered tail fan
-                    }
-                    B(-0.08, 0.54,  0.40, 0.16, 0.08, 0.12, jBeak);            // beak
-                    B(-0.04, 0.45,  0.41, 0.08, 0.10, 0.06, jRed);             // wattle
-                    B(-0.12, 0.00, -0.02 + legSwing, 0.07, 0.25, 0.07, jBeak); // racing animated legs
-                    B( 0.05, 0.00, -0.02 - legSwing, 0.07, 0.25, 0.07, jBeak);
+                    // 🐔🧟 CHICKEN JOCKEY: a real chicken (drawn above) with a tiny Baby Zombie on its back
+                    const zSkin = hurtTint ? [1.0, 0.35, 0.35] : (realisticMode ? [0.34, 0.52, 0.32] : [0.25, 0.78, 0.35]);
                     // 🧟 Baby Zombie rider (tiny, sitting astride the chicken, arms reaching forward!)
                     B(-0.15, 0.92, -0.14, 0.30, 0.28, 0.28, zSkin);            // baby zombie head
                     if (realisticMode) {
@@ -21831,246 +24122,7 @@ precision mediump float;
                     B( 0.21, 0.72,  0.08, 0.09, 0.09, 0.34, zSkin);            // reaching right arm!
                     B(-0.24, 0.48,  0.02, 0.11, 0.24, 0.13, [0.25, 0.22, 0.55]); // dangling purple legs on chicken sides!
                     B( 0.13, 0.48,  0.02, 0.11, 0.24, 0.13, [0.25, 0.22, 0.55]);
-                    // Two real faces: the chicken's own (head front 0.42) and the baby-zombie rider's (head front 0.14).
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.40 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.12 * mScale, 0.92 * mScale, 0.28 * mScale, 'normal', true);
-                } else if (m.type === 'chicken') {
-                    // 🐔 LIFELIKE REALISTIC CHICKEN: 3 permanent plumage breeds locked via mobVar (White Leghorn, Rhode Island Red, Barred Plymouth — NEVER changes color while walking!), rounded breast keel, overlapping folded wing primaries, arched feathered neck, tiered tail fan, multi-lobed crimson comb, side-set glossy obsidian eyes w/ catchlight, curved 2-tone beak & 3-toed feet!
-                    const chkVar = mobVar % 3;
-                    const chkPals = [
-                        { body: [0.98, 0.98, 0.96], wing: [0.90, 0.90, 0.88], tip: [0.80, 0.81, 0.83], neck: [0.99, 0.99, 0.97] }, // White Leghorn
-                        { body: [0.68, 0.30, 0.14], wing: [0.54, 0.22, 0.10], tip: [0.22, 0.12, 0.08], neck: [0.78, 0.38, 0.16] }, // Rhode Island Red!
-                        { body: [0.76, 0.76, 0.78], wing: [0.46, 0.47, 0.50], tip: [0.26, 0.27, 0.30], neck: [0.86, 0.86, 0.88] }  // Barred Plymouth!
-                    ];
-                    const kp = chkPals[chkVar];
-                    const white = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.52, 0.46, 0.43] : kp.body);
-                    const wingCol = hurtTint ? [0.95, 0.38, 0.38] : (m.horrorAnimal ? [0.40, 0.34, 0.32] : kp.wing);
-                    const tipCol = m.horrorAnimal ? [0.24, 0.20, 0.18] : kp.tip;
-                    const neckCol = hurtTint ? [1.0, 0.48, 0.48] : (m.horrorAnimal ? [0.52, 0.46, 0.43] : kp.neck);
-                    const beak = m.horrorAnimal ? [0.45, 0.12, 0.08] : [0.92, 0.66, 0.12];
-                    const beakTop = m.horrorAnimal ? [0.55, 0.16, 0.10] : [1.0, 0.80, 0.22];
-                    const red = [0.90, 0.12, 0.18];
-                    const headPeck = Math.sin(elapsed * 4.5 + m.x * 2) * 0.025;
-                    // Contoured plump feathered body + rounded breast keel + underside plumage
-                    B(-0.21, 0.25, -0.26, 0.42, 0.34 + breath * 0.8, 0.50, white);
-                    B(-0.17, 0.22, -0.14, 0.34, 0.10, 0.38, wingCol);         // rounded breast keel
-                    B(-0.16, 0.32,  0.14, 0.32, 0.24, 0.14, neckCol);         // plump chest hackles
-                    // Tiered fanned tail plumage!
-                    B(-0.12, 0.44, -0.38, 0.24, 0.18, 0.16, white);
-                    B(-0.09, 0.56, -0.45, 0.18, 0.16, 0.11, wingCol);
-                    B(-0.05, 0.66, -0.49, 0.10, 0.11, 0.08, tipCol);
-                    // Layered folded wings + dark flight primary tips!
-                    B(-0.27 - wingFlap * 0.35, 0.31 + wingFlap * 0.55, -0.18, 0.07, 0.21, 0.34, wingCol);
-                    B( 0.20 + wingFlap * 0.35, 0.31 + wingFlap * 0.55, -0.18, 0.07, 0.21, 0.34, wingCol);
-                    B(-0.28 - wingFlap * 0.35, 0.29 + wingFlap * 0.55, -0.24, 0.05, 0.14, 0.16, tipCol);
-                    B( 0.23 + wingFlap * 0.35, 0.29 + wingFlap * 0.55, -0.24, 0.05, 0.14, 0.16, tipCol);
-                    // Arched feathered neck + sculpted chicken head
-                    B(-0.11, 0.46,  0.14, 0.22, 0.18, 0.18, neckCol);
-                    B(-0.13, 0.58 + headPeck, 0.16, 0.26, 0.24, 0.26, neckCol);
-                    // Multi-lobed serrated crimson comb!
-                    B(-0.03, 0.81 + headPeck, 0.19, 0.06, 0.08, 0.18, red);
-                    B(-0.025,0.88 + headPeck, 0.20, 0.05, 0.06, 0.06, red);
-                    B(-0.025,0.89 + headPeck, 0.28, 0.05, 0.07, 0.06, red);
-                    // Curved 2-tone golden beak + twin hanging crimson wattles!
-                    B(-0.07, 0.64 + headPeck, 0.41, 0.14, 0.055, 0.12, beakTop);
-                    B(-0.045,0.625+ headPeck, 0.51, 0.09, 0.04,  0.05, beakTop); // curved beak tip
-                    B(-0.055,0.595+ headPeck, 0.41, 0.11, 0.045, 0.10, beak);
-                    B(-0.05, 0.50 + headPeck, 0.40, 0.04, 0.10, 0.05, red);   // twin hanging wattles
-                    B( 0.01, 0.50 + headPeck, 0.40, 0.04, 0.10, 0.05, red);
-                    // Side-set glossy obsidian avian eyes + bright specular catchlight (or horror red eyes!)
-                    if (m.face === 'horror') {
-                        pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.41 * mScale, (0.56 + headPeck) * mScale, 0.26 * mScale, 'horror', false);
-                    } else {
-                        B(-0.145, 0.67 + headPeck, 0.30, 0.03, 0.065, 0.065, [0.05, 0.04, 0.05]);
-                        B( 0.115, 0.67 + headPeck, 0.30, 0.03, 0.065, 0.065, [0.05, 0.04, 0.05]);
-                        B(-0.152, 0.70 + headPeck, 0.32, 0.018, 0.024, 0.024, [0.98, 0.99, 1.0]);
-                        B( 0.134, 0.70 + headPeck, 0.32, 0.018, 0.024, 0.024, [0.98, 0.99, 1.0]);
-                    }
-                    // Feathered drumsticks + scaly orange shanks + 3 splayed forward toes + rear spur!
-                    B(-0.12, 0.18, -0.04 + legSwing * 0.6, 0.09, 0.09, 0.10, wingCol);
-                    B( 0.03, 0.18, -0.04 - legSwing * 0.6, 0.09, 0.09, 0.10, wingCol);
-                    B(-0.10, 0.03, -0.02 + legSwing, 0.045, 0.17, 0.045, beak);
-                    B( 0.055,0.03, -0.02 - legSwing, 0.045, 0.17, 0.045, beak);
-                    B(-0.105, 0.00, -0.01 + legSwing, 0.035, 0.035, 0.13, beak); // middle toe
-                    B(-0.145, 0.00,  0.00 + legSwing, 0.035, 0.035, 0.10, beak); // outer toe
-                    B(-0.065, 0.00,  0.00 + legSwing, 0.035, 0.035, 0.10, beak); // inner toe
-                    B( 0.060, 0.00, -0.01 - legSwing, 0.035, 0.035, 0.13, beak);
-                    B( 0.020, 0.00,  0.00 - legSwing, 0.035, 0.035, 0.10, beak);
-                    B( 0.100, 0.00,  0.00 - legSwing, 0.035, 0.035, 0.10, beak);
-                } else if (m.type === 'wolf') {
-                    // 🐺 LIFELIKE REALISTIC TIMBER WOLF: 3 permanent wolf coats locked via mobVar (Timber Gray, Arctic Snow, Woodland Tawny — NEVER changes color while walking!), grizzled saddle, deep muscular chest ruff, tapered athletic waist, narrow sculpted canine muzzle w/ wet glossy nose, fierce amber-gold eyes w/ catchlight, fur-tufted twitching ears, jointed hock legs + padded paws, lush bushy plume tail & stitched leather collar + brass tag!
-                    const wolfVar = mobVar % 3;
-                    const wolfPals = [
-                        { fur: [0.76, 0.77, 0.80], dark: [0.40, 0.42, 0.47], light: [0.93, 0.92, 0.90] }, // Timber Silver-Gray
-                        { fur: [0.89, 0.90, 0.92], dark: [0.64, 0.67, 0.72], light: [0.98, 0.98, 0.99] }, // Arctic White-Silver
-                        { fur: [0.68, 0.58, 0.46], dark: [0.36, 0.28, 0.22], light: [0.88, 0.82, 0.72] }  // Woodland Tawny Timber
-                    ];
-                    const wp = wolfPals[wolfVar];
-                    const fur = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.16, 0.12, 0.15] : (m.angry ? [0.58, 0.54, 0.56] : wp.fur));
-                    const darkFur = m.horrorAnimal ? [0.09, 0.05, 0.08] : (m.angry ? [0.30, 0.26, 0.30] : wp.dark);
-                    const lightFur = m.horrorAnimal ? [0.22, 0.18, 0.20] : wp.light;
-                    const nose = [0.08, 0.08, 0.10];
-                    const paw = [0.28, 0.30, 0.34];
-                    const tailWag = (m.tamed && !m.horrorAnimal) ? Math.sin(elapsed * 14.0 + m.x) * 0.14 : Math.sin(elapsed * 4.2 + m.x) * 0.05;
-                    const tailLift = (m.tamed && !m.horrorAnimal) ? (0.50 + Math.min(1, (m.hp || 10) / (m.maxHp || 10)) * 0.14) : ((m.angry || m.horrorAnimal) ? 0.62 : 0.54);
-                    // Tapered athletic torso + grizzled dorsal saddle + creamy belly + deep chest ruff
-                    B(-0.22, 0.36, -0.44, 0.44, 0.36 + breath, 0.54, fur);
-                    B(-0.18, 0.33, -0.36, 0.36, 0.07, 0.44, lightFur);      // cream underbelly
-                    B(-0.17, 0.70 + breath, -0.40, 0.34, 0.07, 0.70, darkFur); // grizzled dorsal saddle stripe
-                    B(-0.27, 0.38,  0.06, 0.54, 0.44 + breath, 0.32, lightFur); // deep muscular chest ruff!
-                    B(-0.26, 0.68 + breath, 0.06, 0.52, 0.16, 0.30, darkFur);   // thick shoulder scruff mantle
-                    if (m.tamed && !m.horrorAnimal) {
-                        B(-0.28, 0.41, 0.32, 0.56, 0.37, 0.09, [0.84, 0.14, 0.18]); // stitched crimson leather collar
-                        B(-0.045, 0.35, 0.40, 0.09, 0.09, 0.04, [0.98, 0.80, 0.18]); // gleaming engraved brass tag!
-                    }
-                    // Sculpted wolf head + cheek ruffs + narrow canine muzzle + lip line + wet glossy nose!
-                    B(-0.19, 0.48,  0.34, 0.38, 0.36, 0.34, fur);
-                    B(-0.23, 0.49,  0.38, 0.46, 0.16, 0.20, lightFur);      // fluffy wolf cheek ruffs
-                    B(-0.15, 0.80,  0.37, 0.30, 0.06, 0.28, darkFur);       // dark brow mask
-                    B(-0.10, 0.51,  0.66, 0.20, 0.13, 0.22, (m.angry || m.horrorAnimal) ? darkFur : lightFur); // tapered upper snout
-                    B(-0.08, 0.47,  0.66, 0.16, 0.05, 0.19, lightFur);      // lower canine jaw
-                    B(-0.09, 0.51,  0.68, 0.18, 0.02, 0.18, nose);          // dark lip seam
-                    B(-0.055, 0.59, 0.86, 0.11, 0.075, 0.045, nose);        // wet glossy black nose leather
-                    // Tall pointed fur-tufted ears + pink inner canal + subtle ear-flick
-                    B(-0.18, 0.82 + earFlick, 0.43, 0.10, 0.17, 0.09, darkFur);
-                    B( 0.08, 0.82,            0.43, 0.10, 0.17, 0.09, darkFur);
-                    B(-0.16, 0.96 + earFlick, 0.45, 0.06, 0.05, 0.05, darkFur); // pointed ear tips
-                    B( 0.10, 0.96,            0.45, 0.06, 0.05, 0.05, darkFur);
-                    B(-0.155, 0.85 + earFlick, 0.50, 0.05, 0.10, 0.03, [0.90, 0.64, 0.68]);
-                    B( 0.105, 0.85,            0.50, 0.05, 0.10, 0.03, [0.90, 0.64, 0.68]);
-                    // Lush multi-segment bushy plume tail with dark guard hairs & cream tip!
-                    B(-0.07 + tailWag * 0.7,  tailLift,        -0.64, 0.14, 0.15, 0.24, darkFur);
-                    B(-0.06 + tailWag * 1.15, tailLift + 0.02, -0.82, 0.12, 0.14, 0.22, fur);
-                    B(-0.045+ tailWag * 1.5,  tailLift + 0.04, -0.94, 0.09, 0.10, 0.14, lightFur);
-                    // Articulated athletic legs + rear hocks + dark padded paws!
-                    B(-0.20, 0.19, -0.35 + legSwing * 0.7, 0.14, 0.20, 0.16, darkFur);
-                    B( 0.06, 0.19, -0.35 - legSwing * 0.7, 0.14, 0.20, 0.16, darkFur);
-                    B(-0.20, 0.19,  0.18 - legSwing * 0.7, 0.14, 0.20, 0.15, fur);
-                    B( 0.06, 0.19,  0.18 + legSwing * 0.7, 0.14, 0.20, 0.15, fur);
-                    B(-0.18, 0.06, -0.34 + legSwing, 0.10, 0.15, 0.11, lightFur);
-                    B( 0.08, 0.06, -0.34 - legSwing, 0.10, 0.15, 0.11, lightFur);
-                    B(-0.18, 0.06,  0.19 - legSwing, 0.10, 0.15, 0.11, lightFur);
-                    B( 0.08, 0.06,  0.19 + legSwing, 0.10, 0.15, 0.11, lightFur);
-                    B(-0.19, 0.00, -0.35 + legSwing, 0.12, 0.07, 0.15, paw);
-                    B( 0.07, 0.00, -0.35 - legSwing, 0.12, 0.07, 0.15, paw);
-                    B(-0.19, 0.00,  0.18 - legSwing, 0.12, 0.07, 0.15, paw);
-                    B( 0.07, 0.00,  0.18 + legSwing, 0.12, 0.07, 0.15, paw);
-                    if (m.angry || m.horrorAnimal) {
-                        B(-0.16, 0.64, 0.68, 0.10, 0.08, 0.03, [0.98, 0.10, 0.12]);
-                        B( 0.06, 0.64, 0.68, 0.10, 0.08, 0.03, [0.98, 0.10, 0.12]);
-                        B(-0.17, 0.72, 0.68, 0.12, 0.04, 0.03, [0.12, 0.10, 0.12]);
-                        B( 0.05, 0.72, 0.68, 0.12, 0.04, 0.03, [0.12, 0.10, 0.12]);
-                    } else {
-                        pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.68 * mScale, 0.48 * mScale, 0.36 * mScale, 'normal', false, 'amber');
-                    }
-                } else if (m.type === 'horse') {
-                    // 🐴 MAJESTIC 3D VOXEL HORSE: 5 permanent coats locked via m.coat/ensureMobVariant (NEVER changes color while walking!), muscular brisket & withers, arched neck, multi-strand flowing mane, sculpted jaw & velvety muzzle, white blaze & socks, jointed legs/knees/fetlocks/hooves, multi-segment swishing tail + stitched Saddle, Blanket, Brass Buckles & Bridle!
-                    const coatId = m.coat || HORSE_COATS[mobVar % HORSE_COATS.length];
-                    const palettes = {
-                        chestnut: { body: [0.56, 0.28, 0.13], shade: [0.40, 0.19, 0.08], mane: [0.15, 0.08, 0.05], sock: [0.95, 0.94, 0.91], muzzle: [0.34, 0.19, 0.12] },
-                        buckskin: { body: [0.83, 0.65, 0.38], shade: [0.68, 0.50, 0.26], mane: [0.18, 0.11, 0.07], sock: [0.96, 0.95, 0.92], muzzle: [0.46, 0.34, 0.22] },
-                        white:    { body: [0.96, 0.96, 0.97], shade: [0.84, 0.86, 0.90], mane: [0.78, 0.80, 0.85], sock: [0.98, 0.98, 0.99], muzzle: [0.82, 0.76, 0.76] },
-                        black:    { body: [0.15, 0.15, 0.19], shade: [0.09, 0.09, 0.12], mane: [0.05, 0.05, 0.07], sock: [0.92, 0.92, 0.94], muzzle: [0.22, 0.22, 0.26] },
-                        dappled:  { body: [0.68, 0.70, 0.74], shade: [0.50, 0.53, 0.58], mane: [0.22, 0.23, 0.28], sock: [0.95, 0.95, 0.96], muzzle: [0.44, 0.46, 0.50] }
-                    };
-                    const pal = palettes[coatId] || palettes.chestnut;
-                    const hBody = hurtTint ? [1.0, 0.38, 0.38] : pal.body;
-                    const hShade = hurtTint ? [0.92, 0.28, 0.28] : pal.shade;
-                    const hMane = pal.mane;
-                    const hSock = pal.sock;
-                    const hMuz = pal.muzzle;
-                    const hHoof = [0.13, 0.11, 0.11];
-                    const ridingThisHorse = (m === player.ridingHorse);
-                    const gallop = ridingThisHorse && m.moving ? Math.sin(elapsed * 14.5) * 0.26 : (m.moving ? Math.sin(elapsed * 9.5 + m.x) * 0.18 : legSwing * 0.45);
-                    const hTailSway = Math.sin(elapsed * (m.moving ? 8.5 : 3.5) + m.x) * 0.08;
-                    if (!ridingThisHorse) {
-                        B(-0.33, 0.74, -0.68, 0.66, 0.60 + breath, 1.38, hBody); // strong equine barrel torso
-                        B(-0.35, 0.78,  0.34, 0.70, 0.52 + breath, 0.38, hBody); // muscular chest brisket & shoulders
-                        B(-0.28, 1.32 + breath, 0.16, 0.56, 0.09, 0.40, hShade); // sculpted withers ridge
-                        B(-0.35, 0.96 + breath, -0.64, 0.70, 0.36, 0.48, hShade); // rounded powerful hindquarters/croup
-                        B(-0.26, 0.70, -0.44, 0.52, 0.07, 0.88, hShade);         // shaded underside barrel
-                        if (coatId === 'dappled') {
-                            B(-0.36, 0.98, -0.32, 0.72, 0.16, 0.22, hSock);      // silver dapple patches
-                            B(-0.36, 0.84,  0.10, 0.72, 0.18, 0.24, hSock);
-                        }
-                        // Flowing multi-segment swishing horsetail
-                        B(-0.08 + hTailSway * 0.6, 0.96, -0.82, 0.16, 0.34, 0.17, hMane);
-                        B(-0.075+ hTailSway,       0.68, -0.92, 0.15, 0.32, 0.16, hMane);
-                        B(-0.06 + hTailSway * 1.45,0.42, -0.98, 0.12, 0.28, 0.14, hMane);
-                        // 4 tall articulated athletic legs (upper thigh/forearm -> knee/hock -> lower cannon -> feathered white socks -> contoured hooves!)
-                        B(-0.30, 0.46, -0.58 + gallop * 0.65, 0.19, 0.32, 0.22, hShade);
-                        B( 0.11, 0.46, -0.58 - gallop * 0.65, 0.19, 0.32, 0.22, hShade);
-                        B(-0.30, 0.46,  0.40 - gallop * 0.65, 0.19, 0.32, 0.20, hBody);
-                        B( 0.11, 0.46,  0.40 + gallop * 0.65, 0.19, 0.32, 0.20, hBody);
-                        B(-0.28, 0.20, -0.56 + gallop, 0.14, 0.28, 0.15, hBody);
-                        B( 0.14, 0.20, -0.56 - gallop, 0.14, 0.28, 0.15, hBody);
-                        B(-0.28, 0.20,  0.42 - gallop, 0.14, 0.28, 0.15, hBody);
-                        B( 0.14, 0.20,  0.42 + gallop, 0.14, 0.28, 0.15, hBody);
-                        B(-0.285,0.09, -0.56 + gallop, 0.15, 0.13, 0.16, hSock);
-                        B( 0.135,0.09, -0.56 - gallop, 0.15, 0.13, 0.16, hSock);
-                        B(-0.285,0.09,  0.42 - gallop, 0.15, 0.13, 0.16, hSock);
-                        B( 0.135,0.09,  0.42 + gallop, 0.15, 0.13, 0.16, hSock);
-                        B(-0.29, 0.00, -0.57 + gallop, 0.16, 0.10, 0.18, hHoof);
-                        B( 0.13, 0.00, -0.57 - gallop, 0.16, 0.10, 0.18, hHoof);
-                        B(-0.29, 0.00,  0.41 - gallop, 0.16, 0.10, 0.18, hHoof);
-                        B( 0.13, 0.00,  0.41 + gallop, 0.16, 0.10, 0.18, hHoof);
-                    }
-                    // Graceful arched horse neck + multi-strand flowing mane & windswept forelock!
-                    B(-0.18, 1.06,  0.46, 0.36, 0.66, 0.38, hBody);
-                    B(-0.15, 1.04,  0.68, 0.30, 0.56, 0.14, hShade);             // muscular throat crest
-                    B(-0.07, 1.14,  0.35, 0.14, 0.62, 0.14, hMane);              // cascading mane crest
-                    B(-0.11, 1.32,  0.40, 0.05, 0.34, 0.12, hMane);              // side-draping mane strand
-                    B(-0.06, 1.72,  0.44, 0.12, 0.13, 0.26, hMane);              // forelock tuft
-                    // Sculpted equine cranium + cheekbone jaw + velvety tapered muzzle + white forehead blaze + flared nostrils!
-                    B(-0.18, 1.54,  0.54, 0.36, 0.34, 0.42, hBody);
-                    B(-0.19, 1.52,  0.58, 0.38, 0.16, 0.24, hShade);             // sculpted equine jawbone
-                    B(-0.14, 1.51,  0.94, 0.28, 0.22, 0.32, hMuz);               // tapered velvety muzzle
-                    B(-0.11, 1.47,  0.95, 0.22, 0.06, 0.26, hShade);             // lower chin & lip groove
-                    B(-0.055,1.65,  0.95, 0.11, 0.22, 0.04, hSock);              // white forehead blaze
-                    B(-0.105,1.57,  1.25, 0.05, 0.065, 0.03, [0.09, 0.07, 0.07]); // flared nostrils
-                    B( 0.055,1.57,  1.25, 0.05, 0.065, 0.03, [0.09, 0.07, 0.07]);
-                    // Expressive glossy side-set equine eyes (brow ridge + sclera + deep dark iris + bright white specular catchlight!)
-                    B(-0.195, 1.79, 0.72, 0.035, 0.03, 0.14, hShade);
-                    B( 0.160, 1.79, 0.72, 0.035, 0.03, 0.14, hShade);
-                    B(-0.195, 1.69, 0.74, 0.03, 0.095, 0.12, [0.95, 0.96, 0.98]);
-                    B( 0.165, 1.69, 0.74, 0.03, 0.095, 0.12, [0.95, 0.96, 0.98]);
-                    B(-0.205, 1.70, 0.76, 0.025, 0.075, 0.085, [0.16, 0.10, 0.07]);
-                    B( 0.180, 1.70, 0.76, 0.025, 0.075, 0.085, [0.16, 0.10, 0.07]);
-                    B(-0.212, 1.74, 0.79, 0.016, 0.028, 0.028, [0.99, 0.99, 1.0]); // specular catchlight!
-                    B( 0.196, 1.74, 0.79, 0.016, 0.028, 0.028, [0.99, 0.99, 1.0]);
-                    // Tall alert twitching pointed horse ears + pink inner ear
-                    B(-0.17, 1.86 + earFlick, 0.60, 0.09, 0.20, 0.09, hBody);
-                    B( 0.08, 1.86,            0.60, 0.09, 0.20, 0.09, hBody);
-                    B(-0.15, 1.89 + earFlick, 0.67, 0.05, 0.12, 0.03, [0.90, 0.65, 0.70]);
-                    B( 0.10, 1.89,            0.67, 0.05, 0.12, 0.03, [0.90, 0.65, 0.70]);
-                    // 🪑 3D LEATHER SADDLE, WOVEN BLANKET, BRASS BUCKLES, STIRRUPS & BRIDLE when saddled!
-                    if (m.saddled) {
-                        const sad = [0.54, 0.25, 0.08];
-                        const sadDark = [0.32, 0.14, 0.05];
-                        const blanket = [0.68, 0.14, 0.18];
-                        const brass = [0.94, 0.76, 0.22];
-                        const steel = [0.78, 0.82, 0.88];
-                        if (!ridingThisHorse) {
-                            B(-0.37, 1.26, -0.34, 0.74, 0.10, 0.72, blanket);    // crimson woven saddle blanket
-                            B(-0.36, 1.34, -0.26, 0.72, 0.09, 0.56, sad);        // stitched leather seat
-                            B(-0.31, 1.40,  0.18, 0.62, 0.10, 0.12, sadDark);    // saddle pommel
-                            B(-0.31, 1.40, -0.30, 0.62, 0.11, 0.12, sadDark);    // saddle cantle
-                            B(-0.38, 0.70, -0.08, 0.76, 0.62, 0.12, sadDark);    // cinch girth strap
-                            B(-0.39, 1.02, -0.06, 0.04, 0.08, 0.08, brass);      // brass girth buckle
-                            B( 0.35, 1.02, -0.06, 0.04, 0.08, 0.08, brass);
-                            B(-0.40, 0.78, -0.04, 0.05, 0.42, 0.06, sadDark);    // stirrup leathers
-                            B( 0.35, 0.78, -0.04, 0.05, 0.42, 0.06, sadDark);
-                            B(-0.41, 0.70, -0.08, 0.07, 0.11, 0.14, steel);      // gleaming iron stirrups!
-                            B( 0.34, 0.70, -0.08, 0.07, 0.11, 0.14, steel);
-                        }
-                        // Bridle & leather reins around muzzle and neck!
-                        B(-0.19, 1.56,  0.96, 0.38, 0.06, 0.08, sadDark);
-                        B(-0.19, 1.64,  0.70, 0.38, 0.05, 0.28, sadDark);
-                        B(-0.21, 1.56,  0.98, 0.04, 0.07, 0.07, brass);          // brass bridle bit rings
-                        B( 0.17, 1.56,  0.98, 0.04, 0.07, 0.07, brass);
-                        B(-0.20, 1.38,  0.22, 0.03, 0.04, 0.74, sad);            // reins!
-                        B( 0.17, 1.38,  0.22, 0.03, 0.04, 0.74, sad);
-                    }
+                    pushZombieFace(m, bob, 0.12 * mScale, 0.92 * mScale, 0.28 * mScale);
                 } else if (m.type === 'creeper') {
                     const swellFlash = (m.fuse || 0) > 0 && Math.floor(elapsed * 16) % 2 === 0;
                     const sw = 1 + Math.min(0.32, (m.fuse || 0) * 0.22);
@@ -22599,19 +24651,20 @@ precision mediump float;
                 } else if (m.type === 'villager') {
                     // 🧑‍🌾 UPGRADED AUTHENTIC MINECRAFT VILLAGER: permanent profession locked via m.profession/ensureMobVariant (NEVER changes while walking!), crisp sculpted head, emerald eyes w/ white sclera, iconic nose, profession robes & hats (Farmer/Librarian/Blacksmith/Cleric), proper crossed sleeves & continuous full robe!
                     const prof = m.profession || VILLAGER_PROFS[mobVar % VILLAGER_PROFS.length];
-                    const vSkin = hurtTint ? [1.0, 0.42, 0.42] : [0.82, 0.62, 0.48];
-                    const vSkinShade = hurtTint ? [0.92, 0.32, 0.32] : [0.72, 0.51, 0.38];
+                    const sick = Boolean(m.horrorAnimal), ill = (c) => (sick ? [c[0] * 0.34, c[1] * 0.30, c[2] * 0.34] : c); // ☠️ infected: grey skin, dark torn robe, glowing red eyes
+                    const vSkin = hurtTint ? [1.0, 0.42, 0.42] : (sick ? [0.40, 0.47, 0.41] : [0.82, 0.62, 0.48]);
+                    const vSkinShade = hurtTint ? [0.92, 0.32, 0.32] : (sick ? [0.28, 0.33, 0.29] : [0.72, 0.51, 0.38]);
                     const profStyle = {
                         farmer:     { robe: [0.46, 0.30, 0.16], trim: [0.62, 0.42, 0.22], accent: [0.18, 0.56, 0.24], belt: [0.30, 0.18, 0.09], gem: [0.96, 0.80, 0.20] },
                         librarian:  { robe: [0.58, 0.16, 0.18], trim: [0.88, 0.84, 0.76], accent: [0.86, 0.68, 0.20], belt: [0.34, 0.12, 0.12], gem: [0.98, 0.84, 0.22] },
                         blacksmith: { robe: [0.38, 0.26, 0.18], trim: [0.22, 0.23, 0.27], accent: [0.56, 0.60, 0.66], belt: [0.18, 0.18, 0.21], gem: [0.78, 0.82, 0.88] },
                         cleric:     { robe: [0.38, 0.16, 0.52], trim: [0.52, 0.24, 0.68], accent: [0.92, 0.74, 0.20], belt: [0.24, 0.10, 0.34], gem: [0.16, 0.86, 0.48] }
                     }[prof] || { robe: [0.46, 0.30, 0.16], trim: [0.62, 0.42, 0.22], accent: [0.18, 0.56, 0.24], belt: [0.30, 0.18, 0.09], gem: [0.96, 0.80, 0.20] };
-                    const vRobe = hurtTint ? [0.85, 0.28, 0.28] : profStyle.robe;
-                    const vTrim = hurtTint ? [0.92, 0.36, 0.36] : profStyle.trim;
-                    const vAcc = profStyle.accent;
-                    const vBelt = profStyle.belt;
-                    const vGem = profStyle.gem;
+                    const vRobe = hurtTint ? [0.85, 0.28, 0.28] : ill(profStyle.robe);
+                    const vTrim = hurtTint ? [0.92, 0.36, 0.36] : ill(profStyle.trim);
+                    const vAcc = ill(profStyle.accent);
+                    const vBelt = ill(profStyle.belt);
+                    const vGem = ill(profStyle.gem);
                     const vBoot = [0.24, 0.16, 0.10];
                     // Tall iconic Minecraft Villager head (0.50 x 0.60 x 0.50)
                     B(-0.25, 1.36, -0.25, 0.50, 0.60, 0.50, vSkin);
@@ -22630,6 +24683,15 @@ precision mediump float;
                     B(-0.07, 1.44,  0.24, 0.14, 0.23, 0.14, vSkinShade);
                     B(-0.055,1.47,  0.34, 0.11, 0.16, 0.05, vSkin);
                     B(-0.09, 1.39,  0.25, 0.18, 0.035, 0.025, [0.46, 0.29, 0.21]);
+                    if (sick) {
+                        const lit = dynMul; dynMul = 1; // the eyes glow in the dark
+                        B(-0.20, 1.60,  0.268, 0.15, 0.11, 0.03, [0.92, 0.04, 0.05]);
+                        B( 0.05, 1.60,  0.268, 0.15, 0.11, 0.03, [0.92, 0.04, 0.05]);
+                        B(-0.145,1.63,  0.29, 0.04, 0.05, 0.015, [1.0, 0.72, 0.30]);
+                        B( 0.105,1.63,  0.29, 0.04, 0.05, 0.015, [1.0, 0.72, 0.30]);
+                        dynMul = lit;
+                        for (let f = 0; f < 4; f++) B(-0.10 + f * 0.055, 1.355, 0.255, 0.03, 0.05, 0.025, [0.94, 0.92, 0.84]); // fangs
+                    }
                     // Profession Hat!
                     if (prof === 'farmer') {
                         B(-0.42, 1.91, -0.42, 0.84, 0.06, 0.84, [0.88, 0.74, 0.34]); // wide woven straw hat brim!
@@ -23204,10 +25266,11 @@ precision mediump float;
                             B(-0.48, 0.96, 0.72, 0.20, 0.18, 0.14, [0.80, 0.05, 0.08]);
                             B( 0.28, 0.96, 0.72, 0.20, 0.18, 0.14, [0.80, 0.05, 0.08]);
                         } else {
-                            pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.26, 1.28, 0.52, 'normal', true);
+                            pushZombieFace(m, bob, 0.26, 1.28, 0.52);
                         }
                     }
                 }
+                dynMul = 1; // flames & love hearts glow
                 // ☀️🔥 Flickering 3D SUNLIGHT FLAMES around burning Zombies!
                 if (m.sunBurning) {
                     const fWave = Math.sin(elapsed * 22 + m.x * 3) * 0.08;
@@ -23229,6 +25292,13 @@ precision mediump float;
                 }
             }
 
+            dynMul = 1;
+            const shadowStart = dynFloatLen;
+            flushGroundShadows();
+            const rainStart = dynFloatLen;
+            const rainIsSnow = pushWeatherNow ? world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)) === 'snow' : false;
+            if (pushWeatherNow) pushPrecipitation(view, rainIsSnow, skyLight);
+
             gl.useProgram(colorProg);
             gl.uniformMatrix4fv(cLoc.uProj, false, proj);
             gl.uniformMatrix4fv(cLoc.uView, false, view);
@@ -23239,23 +25309,15 @@ precision mediump float;
             if (cLoc.uSunCol) gl.uniform3fv(cLoc.uSunCol, sunColVec3);
             if (cLoc.uHeldGlow) gl.uniform4fv(cLoc.uHeldGlow, heldGlowVec4);
             if (dynFloatLen > 0) {
-                if (vaoEnabled && dynVao) {
-                    bindGpuVao(dynVao);
-                }
                 gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
                 if (dynArr.length > dynBufCap) {
                     dynBufCap = dynArr.length;
                     gl.bufferData(gl.ARRAY_BUFFER, dynArr.byteLength, gl.DYNAMIC_DRAW);
                 }
                 gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynArr.subarray(0, dynFloatLen));
-                if (!vaoEnabled || !dynVao) {
-                    gl.enableVertexAttribArray(cLoc.aPos);
-                    gl.enableVertexAttribArray(cLoc.aCol);
-                    gl.vertexAttribPointer(cLoc.aPos, 3, gl.FLOAT, false, 24, 0);
-                    gl.vertexAttribPointer(cLoc.aCol, 3, gl.FLOAT, false, 24, 12);
-                }
+                bindDynStream();
                 const unlitVerts = Math.min(dynFloatLen, unlitFloatEnd) / 6;
-                const totalVerts = dynFloatLen / 6;
+                const totalVerts = shadowStart / 6;
                 if (unlitVerts > 0) {
                     if (cLoc.uUnlit) gl.uniform1f(cLoc.uUnlit, 1.0);
                     gl.drawArrays(gl.TRIANGLES, 0, unlitVerts);
@@ -23264,6 +25326,13 @@ precision mediump float;
                     if (cLoc.uUnlit) gl.uniform1f(cLoc.uUnlit, 0.0);
                     gl.drawArrays(gl.TRIANGLES, unlitVerts, totalVerts - unlitVerts);
                 }
+                if (animalProg && (animalQueue.length || !skinTex)) { // the skins are painted once, with the first picture of the world
+                    if (vaoEnabled) bindGpuVao(null);
+                    drawAnimals(proj, view, realFlag, fogFarVal, skyLight);
+                    gl.useProgram(colorProg);
+                    bindDynStream();
+                }
+                if (rainStart > shadowStart) drawSeeThrough(shadowStart, rainStart, SHADOW_LAYER_ALPHA * (0.45 + 0.55 * Math.min(1, skyLight)));
                 if (vaoEnabled) bindGpuVao(null);
             }
 
@@ -23279,30 +25348,25 @@ precision mediump float;
                 gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
                 gl.depthMask(false);
                 gl.disable(gl.CULL_FACE);
-                if (!vaoEnabled) {
-                    gl.enableVertexAttribArray(wLoc.aPos);
-                    gl.enableVertexAttribArray(wLoc.aUv);
-                    gl.enableVertexAttribArray(wLoc.aLight);
-                }
                 for (let wi = 0; wi < visibleWaterChunks.length; wi++) {
                     const ch = visibleWaterChunks[wi];
-                    if (vaoEnabled && ch.waterVao) {
-                        bindGpuVao(ch.waterVao);
-                    } else {
-                        gl.bindBuffer(gl.ARRAY_BUFFER, ch.waterVbo);
-                        gl.vertexAttribPointer(wLoc.aPos, 3, gl.FLOAT, false, 24, 0);
-                        gl.vertexAttribPointer(wLoc.aUv, 2, gl.FLOAT, false, 24, 12);
-                        gl.vertexAttribPointer(wLoc.aLight, 1, gl.FLOAT, false, 24, 20);
-                    }
+                    bindChunkMesh(ch.waterVao, ch.waterVbo, ch.waterLightVbo);
                     gl.drawArrays(gl.TRIANGLES, 0, ch.waterVertCount);
                 }
-                if (vaoEnabled) bindGpuVao(null);
+                endChunkPass();
                 gl.depthMask(true);
                 gl.enable(gl.CULL_FACE);
                 gl.disable(gl.BLEND);
                 if (wLoc.uIsWater) gl.uniform1f(wLoc.uIsWater, 0.0);
                 gl.uniform1f(wLoc.uAlpha, 1.0);
                 gl.useProgram(colorProg);
+            }
+
+            // Pass 4: rain or snow, tested against the depth of the finished scene — a roof, tree or hill in front simply hides it
+            if (dynFloatLen > rainStart) {
+                bindDynStream();
+                drawSeeThrough(rainStart, dynFloatLen, rainIsSnow ? 0.90 : 0.56);
+                if (vaoEnabled) bindGpuVao(null);
             }
 
             // 3D Selection Wireframe + Growing 3D Block Mining Cracks (separate persistent wireBuf via bufferSubData!)
@@ -23317,7 +25381,8 @@ precision mediump float;
                         [x0,y1,z0,x1,y1,z0],[x1,y1,z0,x1,y1,z1],[x1,y1,z1,x0,y1,z1],[x0,y1,z1,x0,y1,z0],
                         [x0,y0,z0,x0,y1,z0],[x1,y0,z0,x1,y1,z0],[x1,y0,z1,x1,y1,z1],[x0,y0,z1,x0,y1,z1]
                     ];
-                    for (const ln of edges) wireStream.push(ln[0], ln[1], ln[2], 1, 1, 1, ln[3], ln[4], ln[5], 1, 1, 1);
+                    const wl = Math.min(1, eyeBrightness() * 1.6); // no light = no outline either, or it would show you the blocks in the dark
+                    for (const ln of edges) wireStream.push(ln[0], ln[1], ln[2], wl, wl, wl, ln[3], ln[4], ln[5], wl, wl, wl);
                 }
                 if (miningProgress > 0.03) {
                     const crackBlk = miningTargetBlock || (targetHit && targetHit.hit);
@@ -23345,31 +25410,44 @@ precision mediump float;
             }
         }
 
+        const HAND_BOX = 260; // the hand and any held item always fit in this bottom-right square
+        let darkHandCtx = null;
+        function beginDarkHand() {
+            if (!darkHandCtx) {
+                const spare = document.createElement('canvas');
+                spare.width = HAND_BOX; spare.height = HAND_BOX;
+                darkHandCtx = spare.getContext('2d');
+            }
+            if (!darkHandCtx) return null;
+            darkHandCtx.setTransform(1, 0, 0, 1, 0, 0);
+            darkHandCtx.clearRect(0, 0, HAND_BOX, HAND_BOX);
+            darkHandCtx.setTransform(1, 0, 0, 1, HAND_BOX - W, HAND_BOX - H); // same coordinates as the real screen
+            return darkHandCtx;
+        }
+
         function drawHeldBlock3D(tileTop, tileSide) {
-            // Crisp 3D isometric Minecraft voxel block in the right hand using the 16x16 grid pixel-art atlas!
-            const sz = 24;
-            const sX = (tileSide % ATLAS_COLS) * 16, sY = Math.floor(tileSide / ATLAS_COLS) * 16;
-            const tX = (tileTop % ATLAS_COLS) * 16, tY = Math.floor(tileTop / ATLAS_COLS) * 16;
+            const sz = 24, top = tilePicture(tileTop), side = tilePicture(tileSide);
+            if (!top || !side) return;
             hctx.save();
-            hctx.imageSmoothingEnabled = false;
-            // Left face (side tile)
+            hctx.imageSmoothingEnabled = true;
+            // Left face
             hctx.save();
             hctx.transform(0.86, 0.42, 0, 1.0, -sz * 0.86, -sz * 0.52);
-            hctx.drawImage(atlasCanvas, sX, sY, 16, 16, 0, 0, sz, sz);
+            hctx.drawImage(side, 0, 0, sz, sz);
             hctx.fillStyle = 'rgba(0,0,0,0.12)';
             hctx.fillRect(0, 0, sz, sz);
             hctx.restore();
-            // Right face (side tile, shaded)
+            // Right face (shaded)
             hctx.save();
             hctx.transform(0.86, -0.42, 0, 1.0, 0, -sz * 0.10);
-            hctx.drawImage(atlasCanvas, sX, sY, 16, 16, 0, 0, sz, sz);
+            hctx.drawImage(side, 0, 0, sz, sz);
             hctx.fillStyle = 'rgba(0,0,0,0.28)';
             hctx.fillRect(0, 0, sz, sz);
             hctx.restore();
-            // Top face (top tile, brightest!)
+            // Top face (brightest)
             hctx.save();
             hctx.transform(0.86, -0.42, 0.86, 0.42, -sz * 0.86, -sz * 0.52);
-            hctx.drawImage(atlasCanvas, tX, tY, 16, 16, 0, 0, sz, sz);
+            hctx.drawImage(top, 0, 0, sz, sz);
             hctx.restore();
             hctx.restore();
         }
@@ -23496,10 +25574,15 @@ precision mediump float;
                 hctx.restore();
             }
 
+            if (OPAQUE_ID[world.get(Math.floor(player.x), Math.floor(player.y + 1.52), Math.floor(player.z))] && !ridingMech) {
+                hctx.fillStyle = '#000';
+                hctx.fillRect(0, 0, W, H);
+            }
+
             // ✨🌅 REALISTIC MODE ATMOSPHERIC POST-FX (real-time projected Sun God-Rays, Optical Lens Bloom, Golden Horizon Haze & Subtle Cinematic Vignette!)
             if (realisticMode && !eyeInWaterHud) {
                 hctx.save();
-                const undergroundAmt = dimension === 'overworld' ? Math.max(0, Math.min(1, (48 - player.y) / 22)) : 1;
+                const undergroundAmt = dimension === 'overworld' ? Math.max(1 - eyeSun, Math.min(1, (48 - player.y) / 22)) : 1; // no sun glow where no sunlight can reach
                 if (dimension === 'overworld' && lastSunScreen.visible && lastSunScreen.glow > 0.04 && undergroundAmt < 0.85 && !hauntedMode) {
                     const sx = lastSunScreen.x * W;
                     const sy = lastSunScreen.y * H;
@@ -23570,75 +25653,15 @@ precision mediump float;
                 hctx.restore();
             }
 
-            // 🌧️🌨️ MINECRAFT PRECIPITATION (but BETTER): true 3D-projected drops around the player (vpMat16), filtered per world column —
-            // rain/snow NEVER falls on you under a roof, tree canopy, or cave ceiling; it lands on the roof instead, splashes only on exposed ground,
-            // and stays visible falling outside openings/windows in the distance. Sheltered players get gentle roof-edge drips + muffled rain sound!
-            if (dimension === 'overworld' && weatherIntensity > 0.03 && !eyeInWaterHud) {
+            // 🌧️🌨️ Rain & snow themselves are real 3D (see pushPrecipitation): here is only the grey storm veil and the lightning flash.
+            // Both fade with the sunlight that reaches your eyes, so a cave or a closed room stays calm and dark.
+            if (dimension === 'overworld' && weatherIntensity > 0.03 && !eyeInWaterHud && eyeSun > 0.02) {
                 hctx.save();
-                const isSnow = biome === 'snow';
-                const gustR = Math.sin(elapsed * 0.23) + Math.sin(elapsed * 0.71 + 1.7) * 0.5;
-                // Overcast veil (seen through windows too — just no drops on YOU indoors!) + lightning flash
-                hctx.fillStyle = isSnow ? `rgba(226, 232, 240, ${(0.07 * weatherIntensity).toFixed(3)})` : `rgba(15, 23, 42, ${(0.13 * weatherIntensity).toFixed(3)})`;
+                hctx.fillStyle = biome === 'snow' ? `rgba(226, 232, 240, ${(0.07 * weatherIntensity * eyeSun).toFixed(3)})` : `rgba(15, 23, 42, ${(0.13 * weatherIntensity * eyeSun).toFixed(3)})`;
                 hctx.fillRect(0, 0, W, H);
                 if (thunderFlashAmt > 0.01) {
-                    hctx.fillStyle = `rgba(219, 232, 255, ${(0.30 * thunderFlashAmt).toFixed(3)})`;
+                    hctx.fillStyle = `rgba(219, 232, 255, ${(0.30 * thunderFlashAmt * eyeSun).toFixed(3)})`;
                     hctx.fillRect(0, 0, W, H);
-                }
-                const projectWx = (wx, wy, wz) => {
-                    const cx = vpMat16[0] * wx + vpMat16[4] * wy + vpMat16[8] * wz + vpMat16[12];
-                    const cy = vpMat16[1] * wx + vpMat16[5] * wy + vpMat16[9] * wz + vpMat16[13];
-                    const cw = vpMat16[3] * wx + vpMat16[7] * wy + vpMat16[11] * wz + vpMat16[15];
-                    if (cw <= 0.25) return null;
-                    const ndcX = cx / cw, ndcY = cy / cw;
-                    if (Math.abs(ndcX) > 1.06 || Math.abs(ndcY) > 1.06) return null;
-                    return { sx: (ndcX * 0.5 + 0.5) * W, sy: (0.5 - ndcY * 0.5) * H, cw };
-                };
-                // 💦 Ground splash ripples (exposed columns only — spawned in updatePrecipDrops on landing)
-                if (!isSnow) {
-                    for (const sp of precipSplashes) {
-                        const pr = projectWx(sp.x, sp.y + 0.06, sp.z);
-                        if (!pr) continue;
-                        const u = Math.max(0, Math.min(1, sp.t / 0.42));
-                        const sc = Math.max(0.45, Math.min(2.1, 7 / Math.max(1.6, pr.cw)));
-                        const rr = (1.5 + u * 6.5) * sc;
-                        hctx.beginPath();
-                        hctx.ellipse(pr.sx, pr.sy, rr, rr * 0.36, 0, 0, Math.PI * 2);
-                        hctx.strokeStyle = `rgba(186, 230, 253, ${((1 - u) * 0.55 * weatherIntensity).toFixed(3)})`;
-                        hctx.lineWidth = Math.max(0.7, sc);
-                        hctx.stroke();
-                    }
-                }
-                // ❄️🌧️ The 3D drops themselves, depth-scaled, wind-slanted, intensity-faded per drop (Minecraft rain fades in/out smoothly!)
-                hctx.lineWidth = realisticMode ? 1.3 : 1.15;
-                for (const d of precipDrops) {
-                    if (d.frac > weatherIntensity) continue;
-                    const wx = player.x + d.ox, wz = player.z + d.oz, wy = player.y + d.h;
-                    const info = precipColumnInfo(Math.floor(wx), Math.floor(wz), player.y);
-                    if (wy >= info.ceil - 0.02) continue; // ⛔ above this column's roof/canopy/ceiling — rain lands on the roof, never leaks through!
-                    if (wy <= info.ground + 0.02) continue;
-                    const pr = projectWx(wx, wy, wz);
-                    if (!pr) continue;
-                    const sc = Math.max(0.45, Math.min(1.7, 7 / Math.max(2, pr.cw)));
-                    if (isSnow) {
-                        hctx.fillStyle = `rgba(248, 250, 252, ${(0.9 * weatherIntensity).toFixed(3)})`;
-                        hctx.beginPath(); hctx.arc(pr.sx, pr.sy, (1.1 + d.frac * 1.7) * sc, 0, Math.PI * 2); hctx.fill();
-                    } else {
-                        const len = (9 + d.frac * 9) * sc;
-                        const slant = (2 + gustR * 1.6) * sc;
-                        hctx.strokeStyle = `rgba(186, 230, 253, ${((realisticMode ? 0.52 : 0.44) * weatherIntensity * (0.55 + 0.45 * sc)).toFixed(3)})`;
-                        hctx.beginPath(); hctx.moveTo(pr.sx, pr.sy); hctx.lineTo(pr.sx - slant, pr.sy + len); hctx.stroke();
-                    }
-                }
-                // 🏠☔ Sheltered bonus (better than Minecraft): gentle drips slip off the roof/canopy edge above you while the storm rages outside!
-                if (!isSnow && precipSheltered && weatherIntensity > 0.35) {
-                    for (let di = 0; di < 7; di++) {
-                        const phase = (elapsed * 0.5 + di * 0.618) % 1;
-                        const dxs = W * 0.5 + (((di * 149) % 280) - 140);
-                        const dys = phase * H * 0.5;
-                        hctx.strokeStyle = `rgba(186, 230, 253, ${((1 - phase) * 0.5 * weatherIntensity).toFixed(3)})`;
-                        hctx.lineWidth = 1.1;
-                        hctx.beginPath(); hctx.moveTo(dxs, dys); hctx.lineTo(dxs - 1, dys + 6 + phase * 6); hctx.stroke();
-                    }
                 }
                 hctx.restore();
             }
@@ -23648,7 +25671,7 @@ precision mediump float;
                 forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Snow',
                 cherry: '🌸 Cherry Grove', jungle: '🌴 Jungle', badlands: '🏜️ Badlands',
                 taiga: '🌲 Taiga', swamp: '🐸 Swamp', mushroom: '🍄 Mushroom', ocean: '🌊 Ocean',
-                nether: '🔥 The Nether', end: '🌌 The End'
+                nether: '🔥 The Nether', basalt_deltas: '🌋 Basalt Deltas', soul_sand_valley: '💀 Soul Sand Valley', nether_wastes: '🔥 Nether Wastes', crimson_forest: '🍄 Crimson Forest', warped_forest: '🌿 Warped Forest', end: '🌌 The End'
             };
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
             const inCityNow = dimension === 'overworld' && player.y < 32 && Math.hypot(player.x - ANCIENT_CITY.x, player.z - ANCIENT_CITY.z) < 22;
@@ -24329,6 +26352,16 @@ precision mediump float;
                 hctx.stroke();
                 hctx.restore();
             }
+            if (ghastBallInReach()) { // 👻🔥 now is the moment to press!
+                const pulse = 44 + Math.sin(elapsed * 20) * 5;
+                hctx.save();
+                hctx.strokeStyle = '#fb923c'; hctx.lineWidth = 5;
+                hctx.beginPath(); hctx.arc(W / 2, H / 2, pulse, 0, Math.PI * 2); hctx.stroke();
+                hctx.font = '900 20px Outfit, sans-serif'; hctx.textAlign = 'center';
+                hctx.strokeStyle = '#0f172a'; hctx.lineWidth = 5; hctx.fillStyle = '#fde047';
+                hctx.strokeText('🔥 PRESS NOW!', W / 2, H / 2 - 62); hctx.fillText('🔥 PRESS NOW!', W / 2, H / 2 - 62);
+                hctx.restore();
+            }
             // Direct Press-on-Block Hold Ring right under your finger/cursor while pressing a block!
             const holdRingPt = (mineBtnHeld && mineAimPt) ? mineAimPt : (directMinePending ? directMinePending.pt : null);
             if (holdRingPt && document.pointerLockElement !== glCanvas && glCanvas.width > 0 && glCanvas.height > 0) {
@@ -24552,6 +26585,11 @@ precision mediump float;
             const bobHandX = Math.cos(walkBob) * 5;
             const bobHandY = Math.abs(Math.sin(walkBob)) * 6;
             const handAnchorY = (mode === 'creative' && flyMode) ? (H - 134) : (H - 104);
+            // 🌑 In the dark your own hand is dark too: draw it on a spare canvas, shade it, then put it on the screen
+            const handDark = Math.max(0, Math.min(1, 1 - eyeBrightness() / 0.62));
+            const screenCtx = hctx;
+            const handCtx = handDark > 0.02 ? beginDarkHand() : null;
+            if (handCtx) hctx = handCtx;
             hctx.save();
             hctx.translate(W - 62 + bobHandX, handAnchorY + swingY + bobHandY);
             hctx.rotate(swingRot);
@@ -24579,12 +26617,12 @@ precision mediump float;
                 hctx.beginPath(); hctx.roundRect(-8, 32, 28, 34, 6); hctx.fill(); hctx.stroke();
             }
             if (heldK && getPixelSpecForItem(heldK)) {
-                drawItemSpriteOnCtx(hctx, heldK, -28, -32, 56, atlasCanvas);
+                drawItemSpriteOnCtx(hctx, heldK, -28, -32, 56);
             } else if (held.blockId && BLOCKS[held.blockId]) {
                 const bDef = BLOCKS[held.blockId];
                 drawHeldBlock3D(bDef.top, bDef.side);
             } else if (heldK) {
-                drawItemSpriteOnCtx(hctx, heldK, -28, -32, 56, atlasCanvas);
+                drawItemSpriteOnCtx(hctx, heldK, -28, -32, 56);
             }
             // ✨ Enchanted Mythic Shimmer orbiting Rainbow Sword, Golden/Rainbow Apples, Nether Star & God Ore in 1st-person hand!
             if (heldK === 'rainbow_sword' || heldK === 'golden_apple' || heldK === 'rainbow_apple' || heldK === 'nether_star' || heldK === 'god_ore') {
@@ -24599,6 +26637,15 @@ precision mediump float;
                 }
             }
             hctx.restore();
+            if (handCtx) {
+                hctx = screenCtx;
+                handCtx.setTransform(1, 0, 0, 1, 0, 0);
+                handCtx.globalCompositeOperation = 'source-atop';
+                handCtx.fillStyle = `rgba(0, 0, 0, ${handDark.toFixed(3)})`;
+                handCtx.fillRect(0, 0, HAND_BOX, HAND_BOX);
+                handCtx.globalCompositeOperation = 'source-over';
+                hctx.drawImage(handCtx.canvas, W - HAND_BOX, H - HAND_BOX);
+            }
 
             // Authentic Minecraft-style Held Item Name label fading softly above bottom center when switching slots!
             if (heldToastTimer > 0 && heldToastText) {
@@ -24639,8 +26686,10 @@ precision mediump float;
             active = true; paused = false;
             const loaded = tryLoadSavedWorld();
             if (!loaded) {
+                codeRules = cleanCodeRules(null);
+                worlds.overworld.setLandRules(codeRules, 0.5, 0.5, gl);
+                clearPotionEffects();
                 world.ensureAround(0.5, 0.5, gl, 25);
-                ensureSpawnCraftingTable();
                 usingCraftingTable = false; activeCraftingTablePos = null;
                 player = { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null, ridingHorse: null };
                 plantedPlants.clear();
@@ -24659,6 +26708,7 @@ precision mediump float;
                     currentWorldName = 'My World 1';
                     saveWorldToStorage(true);
                 }
+                maybeGrantStarterKitForNewWorld(); // 🧰 Starting Tools auto-grant in this fresh world (if owned!)
             }
             spawnMobsAround(player.x, player.z);
             syncHUD();
@@ -24690,6 +26740,7 @@ precision mediump float;
         function togglePause() {
             if (!active) return;
             paused = !paused;
+            if (paused) fadeRainAudioNow(); // 🔇 pausing silences the rain instantly!
             mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null; directMinePending = null; cancelEatingHold();
             lastJumpBtnTap = 0; lastSpaceTap = 0;
             clearDpadVisuals();
@@ -24699,6 +26750,7 @@ precision mediump float;
         }
 
         function stop() {
+            fadeRainAudioNow(); // 🔇 closing/stopping CubeCraft silences the rain instantly!
             active = false; paused = false; mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null; cancelEatingHold();
             lastJumpBtnTap = 0; lastSpaceTap = 0;
             moveJoy.active = false; lookDrag.active = false;
@@ -24764,6 +26816,7 @@ precision mediump float;
             toggleNight(fromHostSync = false) {
                 if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('Day / Night');
                 const wantNight = getSkyState(dayPhase).nightFactor < 0.5;
+                codeRules.time = ''; // the Day / Night button ends a 💻 Code time lock
                 skyTargetPhase = wantNight ? 0.68 : 0.18;
                 const diff = DIFFICULTIES[difficulty];
                 announceStatus(wantNight
@@ -24783,6 +26836,7 @@ precision mediump float;
             toggleFriendFinder: (v) => toggleFriendFinder(v),
             getFriendPointerInfo: () => getFriendPointerInfo(),
             setMineHold(on) {
+                if (on && bounceGhastBall()) return;
                 mineAimPt = null;
                 if (on && isHoldingGodOre()) {
                     mineBtnHeld = false;
@@ -24854,6 +26908,7 @@ precision mediump float;
             },
             toggleWeather(fromHostSync = false) {
                 if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('weather');
+                codeRules.sky = ''; // the weather button ends a 💻 Code weather lock
                 weather = (weather === 'clear') ? 'rain' : 'clear';
                 weatherTimer = 80;
                 syncHUD();
@@ -24864,6 +26919,15 @@ precision mediump float;
                 if (!fromHostSync) pushHostOnlineNow();
                 return true;
             },
+            buyStartingTools: () => buyStartingTools(),
+            getStarterCost: () => STARTER_COST,
+            isStarterOwned: () => refreshStarterOwnershipFromAccount(),
+            openCodeDialog: () => openCodeDialog(),
+            runCodeCommand: (raw) => {
+                const inp = document.getElementById('cc-code-input');
+                return runCodeCommand(raw !== undefined ? raw : (inp ? inp.value : ''));
+            },
+            getCodeState: () => Object.assign(codeFlags(), { lastCommand: codeLastCommand }),
             goHome: goHomeAction,
             shootBow: () => shootPlayerBow(),
             openCraft: () => openCraftDialog('craft'),
@@ -25245,6 +27309,15 @@ precision mediump float;
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode);
             const eyeY = player.y + (sneaking ? 1.32 : 1.52);
 
+            // 👻🔥 A Ghast fireball is about to touch you: this press bounces it back
+            if (bounceGhastBall()) {
+                if (!locked) {
+                    lookDrag = { active: true, id: e.pointerId, startX: e.clientX, startY: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
+                    try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+                return;
+            }
+
             // 0) Riding the Ultra Titan Mech:
             //    - Right-Click launches 100x TNT Super Missile!
             //    - Left-Click / Touch while Laser Eyes Cut Mode is ON slices touched spot & leaves it in RUINS!
@@ -25523,13 +27596,38 @@ precision mediump float;
                 update(dt);
                 render3D();
                 renderHUD();
+                paintNextTile();
             }
+            // 🔇 Even when paused/closed (update() skipped), keep the rain-audio target fresh so the sound STOPS!
+            updateRainAudio(dt);
             requestAnimationFrame(loop);
         }
 
+        // 💻 Code dialog wiring: Enter-to-run + quick-command chips!
+        (function wireCodeDialog() {
+            try {
+                const inp = document.getElementById('cc-code-input');
+                if (inp && typeof inp.addEventListener === 'function') {
+                    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runCodeCommand(inp.value); } });
+                }
+                // 🔇 Switching tabs / minimizing the phone also silences rain right away!
+                if (typeof document.addEventListener === 'function') {
+                    document.addEventListener('visibilitychange', () => { try { if (document.hidden) fadeRainAudioNow(); } catch (_) {} });
+                }
+                if (typeof document.querySelectorAll === 'function') {
+                    document.querySelectorAll('[data-cc-code-chip]').forEach((chip) => {
+                        chip.addEventListener('click', () => {
+                            const cmd = chip.getAttribute('data-cc-code-chip') || '';
+                            if (inp) inp.value = cmd;
+                            runCodeCommand(cmd);
+                        });
+                    });
+                }
+            } catch (_) {}
+        })();
+
         // Boot natural scenic preview
         world.ensureAround(0.5, 0.5, gl, 25);
-        ensureSpawnCraftingTable();
         player.y = world.groundHeight(0.5, 0.5) + 0.001;
         resetSurvivalInventory();
         spawnMobsAround(0.5, 0.5);
@@ -25593,7 +27691,7 @@ precision mediump float;
                 return { before, after: hearts, lost: Number((before - hearts).toFixed(2)) };
             },
             _testPlayerAttackDmg(baseDmg = 10) {
-                return Math.max(1, Math.round(baseDmg * getRainbowOutfitStats().attackMult));
+                return Math.max(1, Math.round(baseDmg * getRainbowOutfitStats().attackMult * potionStrengthMult()));
             },
             _testSetHealthHunger(h, hu) { if (typeof h === 'number') hearts = h; if (typeof hu === 'number') hunger = hu; foodHealPool = 0; regenTimer = 0; hungerDrainT = 0; syncHUD(); },
             _testGiveAndSelect(itemKey, count) {
@@ -25766,6 +27864,11 @@ precision mediump float;
                 if (typeof world.setBlockDir === 'function') world.setBlockDir(x, y, z, { dx: wallDir.dx || 0, dy: wallDir.dy || 0, dz: wallDir.dz || 0 });
                 return world.get(x, y, z) === 30;
             },
+            _testPlaceStair(x, y, z, id = 184, dir = { dx: 0, dy: 0, dz: 1 }) {
+                world.set(x, y, z, id);
+                if (typeof world.setBlockDir === 'function') world.setBlockDir(x, y, z, { dx: dir.dx || 0, dy: dir.dy || 0, dz: dir.dz || 0 });
+                return world.get(x, y, z) === id;
+            },
             _testSetKey(code, on) { keys[code] = Boolean(on); },
             _testKillHostileType(type) {
                 const idx = mobs.findIndex(m => m.type === type);
@@ -25776,6 +27879,7 @@ precision mediump float;
             _testLightNetherPortal(x, y, z) { return tryLightNetherPortal(x, y, z); },
             _testPlaceEyeInFrame(x, y, z) { return tryPlaceEyeInEndFrame(x, y, z); },
             _testThrowEnder(kind, ray) { return throwEnderItem(kind, ray); },
+            _testForceEnderEyePop(v) { enderEyePopForced = (v === null || v === undefined) ? null : Boolean(v); return enderEyePopForced; },
             _testStepFluids(steps = 1) {
                 let totalFlowed = 0;
                 const allReactions = [];
@@ -25806,11 +27910,11 @@ precision mediump float;
             _testGetRedstonePower(x, y, z) { return getRedstonePowerAt(x, y, z); },
             _testPropagateRedstone(x, y, z) { propagateRedstoneFrom(x, y, z, 0); return true; },
             _testIsSolid(x, y, z) { return isSolidAt(x, y, z); },
-            _testColumnOpenToSky(x, z, refY) { precipCeilCache.clear(); return isColumnOpenToSky(x, z, refY === undefined ? player.y : refY); },
-            _testRefreshPrecipExposure() { precipCeilCache.clear(); refreshPrecipExposure(); precipExposure = precipTargetExposure; return { sheltered: precipSheltered, exposure: precipExposure }; },
+            _testColumnOpenToSky(x, z, refY) { return isColumnOpenToSky(x, z, refY === undefined ? player.y : refY); },
+            _testRefreshPrecipExposure() { refreshPrecipExposure(); precipExposure = precipTargetExposure; return { sheltered: precipSheltered, exposure: precipExposure }; },
             _testSetWeatherIntensity(v) { weatherIntensity = Math.max(0, Math.min(1, Number(v) || 0)); return weatherIntensity; },
             _testStrikeThunder() { thunderFlashAmt = 1; playCraftSfx('thunder'); return thunderFlashAmt; },
-            _testPrecipCeiling(x, y, z) { precipCeilCache.clear(); return precipColumnInfo(Math.floor(x), Math.floor(z), y).ceil; },
+            _testPrecipCeiling(x, y, z) { return precipColumnInfo(Math.floor(x), Math.floor(z), y).ceil; },
             _testIgniteFire(x, y, z) { return igniteGroundFireAt(x, y, z); },
             _testGetActiveFireCount() { return activeFires.size; },
             _testCycleSpawner(x, y, z, mobType) { return cycleSpawnerAt(x, y, z, mobType); },
@@ -25927,6 +28031,22 @@ precision mediump float;
                 else survivalHotbar[selectedSlot] = 'horror_potion';
                 return eatHeldFood();
             },
+            _testEatSelected() { return eatHeldFood(); },
+            _testPressHorrorPotionOn(type = 'cow') {
+                const target = mobs.find(mm => mm.type === type && !mm.horrorAnimal);
+                if (!target) return false;
+                addItem('horror_potion', 2);
+                if (mode === 'creative') creativeHotbar[selectedSlot] = 'horror_potion';
+                else survivalHotbar[selectedSlot] = 'horror_potion';
+                return tryInfectAnimalWithHorrorPotion(target);
+            },
+            _testDrinkPotion(key) { addItem(key, 1); if (mode === 'creative') creativeHotbar[selectedSlot] = key; else survivalHotbar[selectedSlot] = key; return eatHeldFood(); },
+            _testBuyStartingTools() { return buyStartingTools(); },
+            _testGrantStarterKit() { return grantStarterKit('button'); },
+            _testRunCode(cmd) { return runCodeCommand(cmd); },
+            _testTogglePause() { togglePause(); return paused; },
+            _testGetCodeState() { return Object.assign(codeFlags(), { last: codeLastCommand }); },
+            _testGetCodeRules() { return Object.assign({}, codeRules); },
             _testGetSpiderSeat(type) {
                 const sp = type ? mobs.find(mm => mm.type === type) : player.ridingSpider;
                 return sp ? getSpiderRiderSeat(sp) : null;
@@ -26140,8 +28260,7 @@ precision mediump float;
                 mobs.push(aMob);
                 for (let s = 0; s < 45; s++) {
                     if (!mobs.includes(aMob)) return true;
-                    aMob.yaw = 0;
-                    aMob.timer = 10;
+                    Object.assign(aMob, { wanderX: bx + 0.5, wanderZ: bz + 3, wanderT: 10, restT: 0 }); // it wants to go to a place behind the portal
                     updateMobs(0.05);
                 }
                 return !mobs.includes(aMob);
@@ -26337,6 +28456,11 @@ precision mediump float;
                 realisticMode,
                 realisticOwned: Boolean(refreshRealisticOwnershipFromAccount()),
                 realisticCost: REALISTIC_COST,
+                starterOwned: Boolean(refreshStarterOwnershipFromAccount()),
+                starterCost: STARTER_COST,
+                starterKitGrants: starterKitGrantCount,
+                starterKitInCurrentWorld: Boolean(starterOwned && starterKitGrantedWorldKey === starterWorldKey()),
+                starterKitSize: STARTER_KIT.length,
                 realisticShaders: Boolean(gl && wLoc && Object.prototype.hasOwnProperty.call(wLoc, 'uRealistic') && Object.prototype.hasOwnProperty.call(wLoc, 'uHeldGlow') && cLoc && Object.prototype.hasOwnProperty.call(cLoc, 'uRealistic')),
                 heldGlowActive: Boolean(realisticMode && heldGlowVec4[3] > 0.01),
                 sunScreen: Object.assign({}, lastSunScreen),
@@ -26456,12 +28580,13 @@ precision mediump float;
                 scannerAlertTimer: Number(scannerAlertTimer.toFixed(2)),
                 scannerTarget: scannerTarget ? Object.assign({}, scannerTarget) : null,
                 fluidQueueSize: world.fluidQueue ? world.fluidQueue.size : 0,
-                enderProjCount: enderProjs.length,
+                enderProjCount: enderProjs.length, enderEyePops, enderEyeSurvived, enderEyePopChance: ENDER_EYE_POP_CHANCE,
                 dragonCount: mobs.filter(m => m.type === 'dragon').length,
                 piglinCount: mobs.filter(m => m.type === 'piglin').length,
                 piglinBruteCount: mobs.filter(m => m.type === 'piglin_brute').length,
                 zombifiedPiglinCount: mobs.filter(m => m.type === 'zombified_piglin').length,
                 endermanCount: mobs.filter(m => m.type === 'enderman').length,
+                endermanProvoked: mobs.filter(m => m.type === 'enderman' && m.provoked).length,
                 blazeCount: mobs.filter(m => m.type === 'blaze').length,
                 ghastCount: mobs.filter(m => m.type === 'ghast').length,
                 magmaCubeCount: mobs.filter(m => m.type === 'magma_cube').length,
@@ -26486,7 +28611,7 @@ precision mediump float;
                 biome: world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)),
                 blocksMined, blocksPlaced, diamondsFound, craftedCount, hearts, maxHearts: MAX_HEARTS,
                 hunger: Number(hunger.toFixed(1)), maxHunger: MAX_HUNGER, hungerDrainSeconds: HUNGER_DRAIN_SECONDS, hungerDrainAmount: HUNGER_DRAIN_AMOUNT, foodHealPool, armor, xp, xpLevel, air: Math.round(air),
-                weather, weatherIntensity: Number(weatherIntensity.toFixed(3)), precipExposure: Number(precipExposure.toFixed(3)), precipSheltered: Boolean(precipSheltered), thunderFlash: Number(thunderFlashAmt.toFixed(3)), precipDropCount: precipDrops.length, precipSplashCount: precipSplashes.length, homePos: homePos ? Object.assign({}, homePos) : null,
+                weather, weatherIntensity: Number(weatherIntensity.toFixed(3)), precipExposure: Number(precipExposure.toFixed(3)), precipSheltered: Boolean(precipSheltered), thunderFlash: Number(thunderFlashAmt.toFixed(3)), precipDropCount: precipDrops.length, precipSplashCount: precipSplashes.length, rainAudioTarget: Number(rainAudioTargetGain.toFixed(3)), codeModes: codeFlags(), potionEffects: { swiftness: Math.max(0, Math.round(potionSpeedUntil - elapsed)), strength: Math.max(0, Math.round(potionStrengthUntil - elapsed)), nightVision: Math.max(0, Math.round(potionNightVisionUntil - elapsed)), fireResist: Math.max(0, Math.round(potionFireResistUntil - elapsed)), waterBreath: Math.max(0, Math.round(potionWaterBreathUntil - elapsed)), invis: Math.max(0, Math.round(potionInvisUntil - elapsed)) }, homePos: homePos ? Object.assign({}, homePos) : null,
                 tamedWolfCount: mobs.filter(m => m.type === 'wolf' && m.tamed).length,
                 tamedBabyWolfCount: mobs.filter(m => m.type === 'wolf' && m.tamed && m.isBaby).length,
                 hostileCount: mobs.filter(isHostileMob).length,
@@ -26662,6 +28787,7 @@ precision mediump float;
                         dayPhase: Number(dayPhase.toFixed(3)),
                         skyTargetPhase: typeof skyTargetPhase === 'number' ? Number(skyTargetPhase.toFixed(3)) : null,
                         weather,
+                        codeRules: Object.assign({}, codeRules),
                         godMode,
                         hauntedMode,
                         opMode,
@@ -26778,6 +28904,8 @@ precision mediump float;
                         onlineSpawnedNearHost = false;
                         hudDirty = true;
                     }
+                    // 1b) The host's 💻 Code rules shape the same land here
+                    useCodeRules(st.codeRules);
                     // 2) Sync exact dimension (Overworld / Nether / End) so players are never split across dimensions!
                     if (typeof st.dimension === 'string' && (st.dimension === 'overworld' || st.dimension === 'nether' || st.dimension === 'end') && st.dimension !== dimension) {
                         travelToDimension(st.dimension);

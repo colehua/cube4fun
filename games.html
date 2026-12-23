@@ -31,7 +31,7 @@
     <script src="mobile-bridge.js?v=1"></script>
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync19"></script>
+    <script src="arcade-accounts.js?v=sync20"></script>
     <script src="arcade-3d-fx.js?v=9"></script>
     <script src="arcade-realism-fx.js?v=4"></script>
     <script src="arcade-multiplayer.js?v=9"></script>
@@ -3647,6 +3647,9 @@
             pointer-events: none;
             user-select: none;
             flex-shrink: 0;
+        }
+        .cc-item-pic.cc-block-pic {
+            image-rendering: auto; /* painted blocks scale smoothly */
         }
         .cc-hotbar-slot {
             position: relative;
@@ -13374,7 +13377,7 @@
                 <div id="cubecraft-toolbar" class="cc-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="CubeCraft 3D mode, difficulty and world tools" aria-controls="canvas-cubecraft">
                     <div role="group" aria-label="Game Mode">
                         <button id="btn-cc-survival" type="button" class="cc-tool-btn" aria-pressed="true" onclick="CubeCraftActions.setMode('survival')" title="Survival Mode: 10 Hearts, Hunger, XP, Wearable Armor, Wolves, Beds &amp; Night Mobs">⚔️ Survival</button>
-                        <button id="btn-cc-creative" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.setMode('creative')" title="Creative Mode: Search ALL 183 blocks &amp; items (E) + Double-click Jump to Fly!">🎨 Creative</button>
+                        <button id="btn-cc-creative" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.setMode('creative')" title="Creative Mode: Search ALL 193 blocks &amp; items (E) + Double-click Jump to Fly!">🎨 Creative</button>
                         <button id="btn-cc-god" type="button" class="cc-tool-btn cc-tool-god" aria-pressed="false" onclick="CubeCraftActions.toggleGodMode()" title="⚡ God Mode (G): Follower Mech spawns next to you, follow giant footprints to find the distant 2nd Mech, plus towering 🦖 Godzillas with Atomic Mouth Lasers!">⚡ God Mode</button>
                         <button id="btn-cc-op" type="button" class="cc-tool-btn cc-tool-op" aria-pressed="false" onclick="CubeCraftActions.toggleOpMode()" title="👑 OP MODE (Costs 999,999 💰 coins, ONCE per account — synced to all your phones!): Makes ALL weapons, mining, Mech health &amp; abilities 1,000,000,000,000,000,000× BETTER and Mech eyes RAINBOW!">👑 OP (999,999 💰)</button>
                         <button id="btn-cc-haunted" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleHaunted()" title="👻🏰 HAUNTED MODE: Towering Haunted Castles rise across the world, pale Ghosts hunt you, and yucky green goo drips everywhere!">👻 Haunted Mode</button>
@@ -13411,6 +13414,8 @@
                         <button id="btn-cc-fly" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleFly()" title="Toggle Fly Mode in Creative (F or double-click Jump / Space)">🕊️ Fly</button>
                         <button id="btn-cc-night" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleNight()" title="Toggle Day / Night Sky (T — Hostiles only come out at Night!)">🌙 Night</button>
                         <button id="btn-cc-weather" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleWeather()" title="Toggle Rain / Snow Weather">☀️ Clear</button>
+                        <button id="btn-cc-code" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openCodeDialog()" title="💻 CODE: type fun commands — always day/night, never rain, no water, no trees, flat world, flood the world, animal rain & MORE!">💻 Code</button>
+                        <button id="btn-cc-starter" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.buyStartingTools()" title="🧰 STARTING TOOLS (Costs 1,000,000 💰 coins ONCE — synced to your account!): Iron Sword/Pickaxe/Axe, Bow + Arrows, 32 Torches, Crafting Table, 32 Planks, Steak, Bread & Apples — auto-granted in EVERY new world you make!">🧰 Starting Tools (1,000,000 💰)</button>
                         <button id="btn-cc-home" type="button" class="cc-tool-btn" onclick="CubeCraftActions.goHome()" title="Warp safely back to your Bed or Spawn Hills (H)">🏠 Home</button>
                         <button id="btn-cc-bossbars" type="button" class="cc-tool-btn cc-bossbars-toggle" data-on-text="❤️ Boss Bars: ON" data-off-text="🚫 Boss Bars: OFF" aria-pressed="true" onclick="CubeCraftActions.toggleBossBars()" title="Show or hide the boss health bars at the top of the screen">❤️ Boss Bars: ON</button>
                     </div>
@@ -13517,7 +13522,7 @@
                             <div id="cc-craft-inv" class="cc-craft-inv"></div>
                         </div>
                         <div id="cc-creative-search-section" hidden>
-                            <div class="cc-craft-sec-label">🔍 Search Any Block, Sapling, Iron Bars, Saddle, Bone Meal, Piston or Armor (Creative Mode • <span id="cc-creative-count">183 blocks &amp; items</span>)</div>
+                            <div class="cc-craft-sec-label">🔍 Search Any Block, Sapling, Iron Bars, Saddle, Bone Meal, Piston or Armor (Creative Mode • <span id="cc-creative-count">193 blocks &amp; items</span>)</div>
                             <form id="cc-search-form" class="cc-search-form">
                                 <label for="cc-creative-search" class="cc-sr-only">Search any block or tool</label>
                                 <input id="cc-creative-search" type="search" class="cc-search-input" placeholder="Search Piston, Lever, Redstone Dust, Pressure Plate, Trapdoor, Mob Spawner, Flint &amp; Steel, Netherite Armor..." autocomplete="off">
@@ -13563,6 +13568,33 @@
                         </div>
                     </div>
                 </dialog>
+                <dialog id="cubecraft-code-dialog" class="cc-craft-dialog" closedby="closerequest" aria-labelledby="cc-code-title">
+                    <div class="cc-craft-header">
+                        <h1 id="cc-code-title">💻 CubeCraft Code</h1>
+                        <form method="dialog">
+                            <button type="submit" value="close" class="cc-craft-close">✕ Close</button>
+                        </form>
+                    </div>
+                    <p style="margin:4px 0 8px;font-size:13px;line-height:1.45;">Type a command like <b>make it always daytime</b>, <b>never rain</b>, <b>no more water</b>, <b>no more trees</b>, <b>make the world flat</b>, <b>whole world is water</b> or <b>animal rain</b> — then press Run! Type <b>help</b> for every command.</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <input id="cc-code-input" type="text" placeholder="Type a command… e.g. animal rain" autocomplete="off" style="flex:1 1 220px;min-width:180px;padding:10px 12px;border-radius:10px;border:2px solid #38bdf8;background:#0f172a;color:#f8fafc;font-size:15px;font-weight:700;">
+                        <button id="btn-cc-code-run" type="button" class="cc-tool-btn" onclick="CubeCraftActions.runCodeCommand()">▶ Run</button>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+                        <button type="button" class="cc-tool-btn" data-cc-code-chip="make it always daytime">☀️ Always Day</button>
+                        <button type="button" class="cc-tool-btn" data-cc-code-chip="make it always night">🌙 Always Night</button>
+                        <button type="button" class="cc-tool-btn" data-cc-code-chip="make it always not raining">🚫 Never Rain</button>
+                        <button type="button" class="cc-tool-btn" data-cc-code-chip="animal rain">🐄 Animal Rain</button>
+                        <button type="button" class="cc-tool-btn" data-cc-code-chip="make the world flat">🟩 Flat World</button>
+                        <button type="button" class="cc-tool-btn" data-cc-code-chip="no more water">🏜️ No Water</button>
+                        <button type="button" class="cc-tool-btn" data-cc-code-chip="no more trees">🌱 No Trees</button>
+                        <button type="button" class="cc-tool-btn" data-cc-code-chip="whole world is water">🌊 Flood World</button>
+                        <button type="button" class="cc-tool-btn" data-cc-code-chip="reset">↩️ Reset</button>
+                        <button type="button" class="cc-tool-btn" data-cc-code-chip="help">❓ Help</button>
+                    </div>
+                    <div id="cc-code-output" style="margin-top:10px;min-height:44px;padding:10px 12px;border-radius:10px;background:rgba(2,6,23,0.85);border:1px solid #334155;color:#e2e8f0;font-size:13px;line-height:1.5;white-space:pre-wrap;">💻 Ready! Try “help” for all commands.</div>
+                </dialog>
+
                 <dialog id="cubecraft-chest-dialog" class="cc-craft-dialog" closedby="closerequest" aria-labelledby="cc-chest-title">
                     <div class="cc-craft-header">
                         <h1 id="cc-chest-title">📦 Chest</h1>
@@ -43456,7 +43488,7 @@
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=21"></script>
     <script src="arcade-extra-games-j.js?v=4"></script>
-    <script src="arcade-extra-games-k.js?v=65"></script>
+    <script src="arcade-extra-games-k.js?v=73"></script>
     <script src="arcade-extra-games-l.js?v=10"></script>
     <script src="arcade-extra-games-m.js?v=3"></script>
     <script src="arcade-extra-games-n.js?v=14"></script>
