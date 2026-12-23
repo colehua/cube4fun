@@ -1,36 +1,27 @@
 # Summary
 - What changed:
-  - **CubeCraft invisible-terrain failsafes (`arcade-extra-games-k.js`, `games.html` `k.js?v=65`, `sw.js` `cube4fun-app-v143`)**:
-    - Fixed "only animals visible, all-blue blocks" on strict GPU drivers with layered guards: explicit `mediump` precision on ALL shared uniforms AND varyings in world/color shaders + fallbacks (mismatched precision = link rejection = no terrain, untextured mobs still draw), `COMPILE_STATUS`/`LINK_STATUS` verification with simple-shader fallback (`worldShaderFallback`/`worldProgLinked` in debug state), NaN-sanitized sky/fog/time uniforms, and a frustum self-heal (zero chunks drawn while geometry exists => redraw unculled).
-  - **Minecraft rain, but better (`arcade-extra-games-k.js`)**:
-    - True 3D-projected drops (120 normal / 170 Realistic) around the player, filtered per world column via cached ceiling/ground scans: rain/snow NEVER falls on you under roofs, leaf canopies, or cave ceilings (HUD shows `☔ Dry (sheltered)`), lands on roofs, splashes only on exposed ground, stays visible outside openings, with smooth intensity fade-in/out, overcast grey sky + shorter fog, occasional thunder flash + rumble, shelter-muffled filtered-noise rain audio, and gentle roof-edge drips while sheltered.
-  - **Slightly smaller herd (`arcade-extra-games-k.js`)**: initial wild animals 10 -> 8 (2 Pigs, 2 Cows, 1 Sheep, 2 Chickens, 1 Wolf); spawn eggs/spawners/breeding unchanged.
-  - **Realistic Mode upgrades + 300-coin unlock (prior session work, now shipped)**: held Torch/Glowstone/God Ore/Rainbow Sword point lighting (`uHeldGlow`), permanently locked animal coats/breeds (`ensureMobVariant`, never derived from moving x/z), realistic Zombies/Skeletons/Creepers/Spiders/Endermen/Blazes/Wither Skeletons/Piglins/Ghasts/Hoglins/Magma Cubes/Striders/Wardens/Dragons/Villagers/TNT/Arrows, Apple/Golden Apple Horse healing + live coat/HP HUD, context-aware Chest titles; Realistic Mode costs a one-time **300 coins** (`REALISTIC_COST`, persisted `cube_cubecraft_realistic_owned`, synced via `arcade-accounts.js?v=sync19` on `games.html`, `game-mode2.html`, `game-mode3.html`, `rocket-vault.html`).
-  - **Log Balance riddles waaaaay harder (`arcade-extra-games-o.js?v=8`)**: all 30 Medium clues rewritten devious (no block names, no weight giveaways — solve by Minecraft lore + elimination) and 15 fully cryptic Hard clues; pool sizes exposed in debug state (`riddlePoolSize`/`hardRiddlePoolSize`).
-- Assumptions recorded:
-  - Glass/Torch/Fence/Iron Bars do NOT shelter from rain (transparent, matching the existing sun-exposure check); solid blocks and LEAVES do.
-  - Herd reduction applies only to the initial `spawnMobsAround` herd.
-  - Kept `bc-rankings.html` completely untouched after live API check confirmed 0 diffs.
+  - **Plants vs Cubes, mist level (`games.html`, `sw.js` `cube4fun-app-v144`)**: the mist is now solid. Nobody can see through it.
+    - Zombies, plants, bullets and pop-up texts inside the mist are not drawn at all. A zombie shows up when it walks out of the mist.
+    - The mist covers the right side of every lawn row. The stage tip now tells the player what to do.
+    - Fire Pea and Jalapeño still clear the mist from a row for a short time. Your own taps and the tile frame stay visible.
 - How verified:
-  - `node --check` passed on `arcade-extra-games-k.js`, `arcade-extra-games-o.js`, `sw.js`, `verify-site.mjs`, `arcade-accounts.js`.
-  - `node verify-site.mjs --http-check=http://127.0.0.1:8080/games.html`: **34 passed, 0 failed**, HTTP `200 OK` (2,524,087 bytes), 38 JS + 24 HTML clean. New asserts cover: mediump varyings in VS+FS, cull self-heal + NaN guards present, rain shelter (glass no / leaves yes / roof yes, ceiling=84, intensity fade, thunder flash), herd array exactly 8, 300-coin purchase flow (150 refused / 500 buys -> 200, free re-toggle), permanent animal colors after moves, riddle pools 30/15 with no-kg + >=45-char clues.
-  - Cole Hua BC rankings (`2026HUAC01`) checked live across all 18 events x Single/Average (36 endpoints, 0 errors): 0 diffs vs `bc-rankings.html`; file left untouched.
-- What to review: Hard-refresh `games.html` (sw v143): confirm terrain/trees visible in normal AND Realistic Mode, stand under a roof in rain (expect `☔ Dry`, no drops on you, drips only), count the herd (8), and try Medium/Hard Bot riddles in Log Balance.
-- Blockers: None. Note: real-GPU shader linking cannot be exercised in the headless verifier; the layered fallbacks plus `worldShaderFallback`/`chunksDrawn` diagnostics cover strict-driver failures.
+  - `node verify-site.mjs` on a clean copy (last pushed commit + this change): all blocks pass, 0 failed. New test block: the picture with a zombie in the mist equals the picture without it (21 zombie kinds x 5 rows, 0 different pixels).
+  - Cole Hua BC rankings (`2026HUAC01`): 36 endpoints checked, 0 errors, 0 differences. `bc-rankings.html` untouched.
+- What to review: play the mist stage in Plants vs Cubes. Zombies must appear only when they leave the mist.
+- Blockers: None
 
-Status: COMPLETE
-Goal / Definition of done: Ship the interrupted prior-session work (blue-terrain shader fix, locked animal colors, realistic hostile mobs, 300-coin Realistic Mode), add shelter-aware Minecraft-style rain, trim the herd slightly (10 -> 8), make Log Balance riddles waaaaay harder, check BC rankings, verify 34/34 + HTTP 200, update PROGRESS.md, commit, and push to origin/main.
+Status: IN PROGRESS
+Goal / Definition of done: solid mist live (done). Next push: CubeCraft (Ghast fireballs, new animals, full darkness, rain cover, one netherite, Ender Dragon +100 levels, all blocks redrawn).
 Tasks:
-- [x] Finish prior-session CubeCraft work: held-item `uHeldGlow` lighting, `ensureMobVariant` color lock, realistic Zombies/Skeletons/Creepers/etc, Apple horse healing
-- [x] Fix invisible terrain (all-blue blocks, only animals visible): matched mediump uniforms+varyings, COMPILE/LINK checks + fallback, NaN uniform guards, frustum self-heal
-- [x] Gate Realistic Mode behind one-time 300-coin purchase (`REALISTIC_COST`, `sync19` account sync)
-- [x] Minecraft rain but better: 3D drops, per-column shelter (no rain under roofs/canopies/caves), splashes, thunder, muffled rain audio, roof drips
-- [x] Reduce initial herd slightly: 10 -> 8 animals
-- [x] Make Log Balance riddles waaaaay harder (30 devious + 15 cryptic Hard, zero giveaways)
-- [x] Check Cole Hua BC rankings (36 endpoints — no changes, `bc-rankings.html` untouched)
-- [x] Verify `verify-site.mjs` (**34/34 pass, 0 failed**) + HTTP `200 OK`, update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Plants vs Cubes: mist that nobody can see through
+- [x] BC rankings checked: no changes
+- [ ] CubeCraft: Ghasts shoot fireballs, bounce them back, arrows one-shot, sword 2-3 hits
+- [ ] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
+- [ ] CubeCraft: one netherite, Ender Dragon gives 100 levels
+- [ ] CubeCraft: every block redrawn with natural colours
 
 Log (newest first, one line each):
+- 2026-12-23: Plants vs Cubes mist level: the mist is solid now, zombies inside it are fully hidden until they walk out (sw v144). BC rankings checked: no changes.
 - 2026-12-22: Finished interrupted CubeCraft work + Minecraft shelter rain + terrain failsafes + harder Log Balance riddles (`k.js?v=65`, `o.js?v=8`, `sync19`, sw v143): matched mediump uniforms/varyings + COMPILE/LINK fallback + NaN guards + frustum self-heal so terrain/trees can never vanish on strict drivers (only animals showing = world shader rejected); 3D rain/snow filtered per world column (no rain under roofs/leaf canopies/caves, ☔ Dry sheltered, splashes on exposed ground only, thunder, shelter-muffled rain audio, roof drips); herd 10 -> 8; Realistic Mode held-item glow + locked animal colors + realistic Zombies/Skeletons/Creepers/etc behind one-time 300-coin unlock; Log Balance Medium/Hard riddles rewritten devious (30+15, no names/weights); BC rankings checked: no changes (0 diffs/36 endpoints); verify-site.mjs 34/34 pass + HTTP 200 OK; pushed to origin/main.
 - 2026-12-22: Mega CubeCraft upgrade + Cloud Shell sync (`k.js?v=63`, `sync18` across all 4 arcade pages, `sw.js` v140): added `✨ Realistic Mode` (`O`) with WebGL sunlight/animated water-wave/Fresnel/Mie-fog/ACES shaders, volumetric clouds, sunbeams, fireflies & soft ground shadows; upgraded Villagers (4 professions/hats/continuous robes) & all animals (lifelike anatomy, multi-breed Cows/Sheep/Chickens, Timber Wolves, 5-coat Horses w/ flush eye face planes); added Overworld Horse Rescue Cages (`183` Iron Bars + Rescue Chests) + Saddle riding, 4 Saplings (`179..182`) + Bone Meal (`bone_meal`), Survival Crafting-Table-only hand crafting, direct press-on-block-only mining, `100,000 💰` all-at-once Shirt/Pants/Shoes Designer unlock, strict zero-Earth-animals-in-Nether rule + Nether/End Portal animal teleportation, blast-proof Obsidian/Crying Obsidian/God Ore, and Chest stay-open fix (`closedby="closerequest"`) + all 9 bottom Hotbar squares inside Chests; BC rankings checked: no changes (0 diffs/36 endpoints); verify-site.mjs 34/34 pass + HTTP 200 OK; pushed to origin/main.
 - 2026-12-22: Made CubeCraft Nether Fortresses WAY bigger (`k.js?v=62`, sw v139): footprint ~35x28 -> ~80 blocks across (7-wide x 63-long main bridge, 81-long cross bridge with parapets + fused 3x3 support pillars), Central Keep 13x11 -> 29x23 with 12-high walls/arch doors/windows/columns and a 9x9 Lava Well (was 5x5), new Great Hall upper tier on the roof (glowstone crown finials at deckY+20, center stairwell hole) + FOUR 5x5 corner towers with battlements/glowstone finials, and FOUR 9x9 Blaze Spawner balconies on every fortress (classic South/East/West spots unchanged at (0,28,-11)/(±14,28,-23) + NEW North bastion (0,28,-52) with extra Blaze guards); classic spawner/chest/lava coords + zero-random-pillar rule preserved, repeating fortresses every 96 blocks now equally colossal; BC rankings checked: no changes (0 diffs/36 endpoints); verify-site.mjs 33/33 pass + HTTP 200 OK; pushed to origin/main.

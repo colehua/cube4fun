@@ -36267,7 +36267,7 @@
             day:     { id: 'day',     label: '☀️ Day Lawn',       pillCls: '',              tip: 'Normal sunny lawn — steady sky Suns fall across all 5 grass lanes.' },
             night:   { id: 'night',   label: '🌙 Night Lawn',     pillCls: 'stage-night',   tip: 'Midnight lawn! No sky Sun (PvZ 2 Dark Ages) — bring 🌻 Sunflowers & FREE 0-Sun 🍄 Puff-Shrooms!' },
             water:   { id: 'water',   label: '🌊 Water Pool',     pillCls: 'stage-water',   tip: 'Middle lanes 3 & 4 are POOL WATER! Bring 🪷 Lily Pad or 🐱 Cattail to defend the water!' },
-            fog:     { id: 'fog',     label: '🌫️ Foggy Twilight', pillCls: 'stage-fog',     tip: 'Misty fog hides far-right zombies — 🔥 Fire Pea & 🌶️ Jalapeño clear the mist!' },
+            fog:     { id: 'fog',     label: '🌫️ Foggy Twilight', pillCls: 'stage-fog',     tip: 'Thick mist! You can NOT see through it — zombies walk out of nowhere! 🔥 Fire Pea & 🌶️ Jalapeño blow a row free!' },
             roof:    { id: 'roof',    label: '🧱 Sunset Roof',    pillCls: 'stage-roof',    tip: 'Rooftop battle! Lobbed & blast plants (🍉 Melon, 🍒 Cherry, 🌶️ Jalapeño, 🎃 Squash) deal +20% DMG!' },
             zomboss: { id: 'zomboss', label: '⛈️ Zomboss Roof',   pillCls: 'stage-zomboss', tip: 'FINAL BOSS! Bring ❄️ Snow Pea (cools Fireballs) & 🔥 Fire Pea / 🌶️ Jalapeño (melts Iceballs)!' }
         };
@@ -36356,6 +36356,9 @@
         let pvzBossHazards = [];
         let pvzFireLanes = [];
         let pvzFogClearTimers = [0, 0, 0, 0, 0];
+        // 🌫️ Foggy Twilight: solid mist fills the last 3 columns. pvzMist = how thick it is in each row (1 = solid, 0 = blown away)
+        const PVZ_MIST_X = PVZ_LAWN_X + 6 * PVZ_CELL_W;
+        let pvzMist = [1, 1, 1, 1, 1];
         let pvzSuns = [];
         let pvzMowers = [];
         let pvzParticles = [];
@@ -36409,6 +36412,12 @@
             if (mode === 'zombotany1') return 'day';
             if (mode === 'zombotany2') return 'water';
             return 'day';
+        }
+
+        // True where the mist is solid: nothing in there is drawn, so nothing can give a hidden zombie away
+        function pvzBehindMist(x, y) {
+            const row = Math.max(0, Math.min(PVZ_ROWS - 1, Math.floor((y - PVZ_LAWN_Y) / PVZ_CELL_H)));
+            return pvzStage === 'fog' && x > PVZ_MIST_X && pvzMist[row] > 0.98;
         }
 
         function pvzIsWaterRow(row) {
@@ -37413,6 +37422,7 @@
             pvzBossHazards = [];
             pvzFireLanes = [];
             pvzFogClearTimers = [0, 0, 0, 0, 0];
+            pvzMist = [1, 1, 1, 1, 1];
             pvzSuns = [];
             pvzParticles = [];
             pvzPopups = [];
@@ -37466,7 +37476,7 @@
                     s.collecting = true;
                     pvzSun = Math.min(PVZ_MAX_SUN, pvzSun + val);
                     collectedAny = true;
-                    pvzPopups.push({ x: s.x, y: s.y - 12, text: `+${val} ☀️`, color: '#fde047', life: 0.9 });
+                    pvzPopups.push({ x: s.x, y: s.y - 12, text: `+${val} ☀️`, color: '#fde047', life: 0.9, fromTap: true });
                     spawnPvzBurst(s.x, s.y, '#fde047', 10, 95);
                     playSfx('coin');
                 }
@@ -37522,28 +37532,28 @@
             const canPlantOnPad = existing && existing.type === 'lilypad' && !cfg.isPad;
             if (existing && !canPlantOnPad && !canHealNut) {
                 if (isNutType && existing.type === cfg.id && existing.hp >= existing.maxHp) {
-                    pvzPopups.push({ x: cx, y: cy - 16, text: `${cfg.icon} Full HP!`, color: '#86efac', life: 0.75 });
+                    pvzPopups.push({ x: cx, y: cy - 16, text: `${cfg.icon} Full HP!`, color: '#86efac', life: 0.75, fromTap: true });
                 }
                 playSfx('bonk');
                 return;
             }
             if (cfg.aquatic && !isWater) {
-                pvzPopups.push({ x: cx, y: cy - 12, text: '🌊 Water Lane Only!', color: '#7dd3fc', life: 0.9 });
+                pvzPopups.push({ x: cx, y: cy - 12, text: '🌊 Water Lane Only!', color: '#7dd3fc', life: 0.9, fromTap: true });
                 playSfx('bonk');
                 return;
             }
             if (isWater && !cfg.aquatic && !cfg.instant && !canPlantOnPad && !canHealNut) {
-                pvzPopups.push({ x: cx, y: cy - 12, text: '🪷 Place Lily Pad First!', color: '#7dd3fc', life: 0.95 });
+                pvzPopups.push({ x: cx, y: cy - 12, text: '🪷 Place Lily Pad First!', color: '#7dd3fc', life: 0.95, fromTap: true });
                 playSfx('bonk');
                 return;
             }
             if ((pvzCooldowns[cfg.id] || 0) > 0.05) {
-                pvzPopups.push({ x: px, y: py - 10, text: '⏳ Recharging!', color: '#f8fafc', life: 0.7 });
+                pvzPopups.push({ x: px, y: py - 10, text: '⏳ Recharging!', color: '#f8fafc', life: 0.7, fromTap: true });
                 playSfx('bonk');
                 return;
             }
             if (pvzSun < cfg.cost) {
-                pvzPopups.push({ x: px, y: py - 10, text: `Need ${cfg.cost} ☀️`, color: '#fde047', life: 0.8 });
+                pvzPopups.push({ x: px, y: py - 10, text: `Need ${cfg.cost} ☀️`, color: '#fde047', life: 0.8, fromTap: true });
                 playSfx('bonk');
                 return;
             }
@@ -37556,7 +37566,7 @@
                 existing.recoil = 1;
                 spawnPvzBurst(cx, cy, '#4ade80', 14, 120);
                 spawnPvzBurst(cx, cy - 8, '#fde047', 10, 95);
-                pvzPopups.push({ x: cx, y: cy - 26, text: `💚 ${cfg.name} HEALED!`, color: '#4ade80', life: 1.05 });
+                pvzPopups.push({ x: cx, y: cy - 26, text: `💚 ${cfg.name} HEALED!`, color: '#4ade80', life: 1.05, fromTap: true });
                 playSfx('upgrade');
                 updatePvzHud();
                 return;
@@ -37800,6 +37810,8 @@
             if (pvzLightningFlash > 0) pvzLightningFlash = Math.max(0, pvzLightningFlash - dt * 1.6);
             for (let r = 0; r < PVZ_ROWS; r++) {
                 if (pvzFogClearTimers[r] > 0) pvzFogClearTimers[r] = Math.max(0, pvzFogClearTimers[r] - dt);
+                const mistGoal = pvzStage === 'fog' && pvzFogClearTimers[r] <= 0 ? 1 : 0; // blown away fast, rolls back in slowly
+                pvzMist[r] = mistGoal ? Math.min(1, pvzMist[r] + dt * 1.4) : Math.max(0, pvzMist[r] - dt * 5);
             }
 
             for (let i = pvzFireLanes.length - 1; i >= 0; i--) {
@@ -39686,6 +39698,34 @@
             ctx.restore();
         }
 
+        // A solid bank of slowly rolling clouds, drawn row by row because every row can be blown free
+        function drawPvzMist(ctx, W) {
+            const puff = (x, y, rad, bright) => {
+                ctx.fillStyle = bright ? '#b3c1cd' : '#93a5b4';
+                ctx.beginPath(); ctx.arc(x, y + 3, rad, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = bright ? '#d3dde5' : '#b4c3ce';
+                ctx.beginPath(); ctx.arc(x - 1, y - 2, rad * 0.88, 0, Math.PI * 2); ctx.fill();
+            };
+            const wide = W - PVZ_MIST_X + 60, rows = [0, 1, 2, 3, 4].filter((r) => pvzMist[r] > 0);
+            ctx.save();
+            for (const r of rows) {
+                ctx.globalAlpha = pvzMist[r];
+                ctx.fillStyle = '#a7b7c4';
+                ctx.fillRect(PVZ_MIST_X, PVZ_LAWN_Y + r * PVZ_CELL_H, wide, PVZ_CELL_H);
+            }
+            for (const r of rows) {
+                const top = PVZ_LAWN_Y + r * PVZ_CELL_H;
+                ctx.globalAlpha = pvzMist[r];
+                for (let i = 0; i < 12; i++) {
+                    const rad = 17 + (i * 7 + r * 5) % 13;
+                    const x = PVZ_MIST_X + (((i * 61 + r * 47 - pvzClock * (7 + (i % 3) * 4)) % wide) + wide) % wide;
+                    puff(x, top + rad - 5 + (i * 29 + r * 13) % (PVZ_CELL_H - 2 * rad + 10), rad, (i + r) % 3 !== 0);
+                }
+                for (let k = 0; k < 5; k++) puff(PVZ_MIST_X + 5 + Math.sin(pvzClock * 0.8 + k * 1.7 + r * 2.3) * 5, top + 9 + k * 17.5, 19 + (k * 5 + r * 3) % 8, (k + r) % 2 === 0);
+            }
+            ctx.restore();
+        }
+
         function drawPvzScene(overlayTitle = '', overlaySub = '') {
             if (!pvzCtx || !pvzCanvas) return;
             const ctx = pvzCtx;
@@ -39857,8 +39897,9 @@
                 }
             }
 
-            // Hover tile preview
-            if (pvzActive && !pvzPaused && pvzHoverCell) {
+            // Hover tile preview (drawn on top of the mist when your tile is in there, so you can still plant)
+            const drawHoverTile = () => {
+                if (!pvzActive || pvzPaused || !pvzHoverCell) return;
                 const { row, col } = pvzHoverCell;
                 const gx = PVZ_LAWN_X + col * PVZ_CELL_W;
                 const gy = PVZ_LAWN_Y + row * PVZ_CELL_H;
@@ -39886,7 +39927,9 @@
                     drawPvzPlantSprite(ctx, pvzSelectedPlant, gx + PVZ_CELL_W / 2, gy + PVZ_CELL_H * 0.54, null);
                     ctx.restore();
                 }
-            }
+            };
+            const hoverInMist = Boolean(isFog && pvzHoverCell && pvzHoverCell.col >= 6);
+            if (!hoverInMist) drawHoverTile();
 
             // 4. Lawnmowers / Pool Cleaners / Roof Cleaners
             for (const m of pvzMowers) {
@@ -39925,7 +39968,17 @@
                 }
                 for (const z of pvzZombies) {
                     if (z.kind === 'zomboss') { zombossRef = z; continue; }
-                    if (z.row === r) drawPvzZombieSprite(ctx, z);
+                    if (z.row !== r) continue;
+                    if (isFog && pvzMist[r] > 0.98) { // walking out of the solid mist: only the part in front of it is drawn
+                        if (z.x < PVZ_MIST_X + 60) {
+                            ctx.save();
+                            ctx.beginPath(); ctx.rect(0, 0, PVZ_MIST_X, H); ctx.clip();
+                            drawPvzZombieSprite(ctx, z);
+                            ctx.restore();
+                        }
+                    } else {
+                        drawPvzZombieSprite(ctx, z);
+                    }
                 }
             }
             if (zombossRef) drawPvzZomboss(ctx, zombossRef);
@@ -40024,20 +40077,31 @@
                 ctx.restore();
             }
 
-            // 6c. Fog Stage Rolling Translucent Mist over Right 3 Columns (parted by Fire Pea / Jalapeño!)
-            if (isFog) {
-                for (let r = 0; r < PVZ_ROWS; r++) {
-                    const gy = PVZ_LAWN_Y + r * PVZ_CELL_H;
-                    const fogAlpha = pvzFogClearTimers[r] > 0 ? 0.12 : 0.54;
-                    const fogX = PVZ_LAWN_X + 6 * PVZ_CELL_W;
-                    const fogGrad = ctx.createLinearGradient(fogX - 35, 0, W, 0);
-                    fogGrad.addColorStop(0, 'rgba(203, 213, 225, 0)');
-                    fogGrad.addColorStop(0.28, `rgba(203, 213, 225, ${fogAlpha.toFixed(2)})`);
-                    fogGrad.addColorStop(1, `rgba(148, 163, 184, ${(fogAlpha + 0.12).toFixed(2)})`);
-                    ctx.fillStyle = fogGrad;
-                    ctx.fillRect(fogX - 35, gy, W - (fogX - 35), PVZ_CELL_H);
+            // 6c. Particles and pop-ups, then the solid mist. What starts inside the mist stays hidden; messages about your own taps stay on top.
+            const bornInMist = (o, dy) => {
+                if (o.inMist === undefined) o.inMist = pvzBehindMist(o.x, o.y + dy);
+                return o.inMist;
+            };
+            const drawPopups = (fromTap) => {
+                ctx.font = '900 17px Outfit, sans-serif'; ctx.textAlign = 'center';
+                for (const pp of pvzPopups) {
+                    if (Boolean(pp.fromTap) !== fromTap || (!fromTap && bornInMist(pp, 40))) continue;
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+                    ctx.strokeText(pp.text, pp.x, pp.y);
+                    ctx.fillStyle = pp.color;
+                    ctx.fillText(pp.text, pp.x, pp.y);
                 }
+            };
+            for (const pt of pvzParticles) {
+                if (bornInMist(pt, 0)) continue;
+                ctx.fillStyle = pt.color;
+                ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
             }
+            if (isFog) {
+                drawPvzMist(ctx, W);
+                if (hoverInMist) drawHoverTile();
+            }
+            drawPopups(false);
 
             // 7. Glowing Golden Suns (PvZ 2: +50 Sun, blinks in final 2.2s before vanishing)
             for (const s of pvzSuns) {
@@ -40061,18 +40125,8 @@
                 ctx.restore();
             }
 
-            // 8. Particles & Popups
-            for (const pt of pvzParticles) {
-                ctx.fillStyle = pt.color;
-                ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
-            }
-            ctx.font = '900 17px Outfit, sans-serif'; ctx.textAlign = 'center';
-            for (const pp of pvzPopups) {
-                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
-                ctx.strokeText(pp.text, pp.x, pp.y);
-                ctx.fillStyle = pp.color;
-                ctx.fillText(pp.text, pp.x, pp.y);
-            }
+            // 8. Messages about your own taps (sun collected, not enough sun …)
+            drawPopups(true);
 
             if (pvzLightningFlash > 0) {
                 ctx.fillStyle = `rgba(254, 240, 138, ${(pvzLightningFlash * 0.35).toFixed(2)})`;
@@ -40204,6 +40258,7 @@
             pvzBossHazards = [];
             pvzFireLanes = [];
             pvzFogClearTimers = [0, 0, 0, 0, 0];
+            pvzMist = [1, 1, 1, 1, 1];
             pvzLightningFlash = 0;
             pvzSuns = [{ x: 255, y: 165, collecting: false }];
             pvzParticles = [];

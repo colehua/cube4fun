@@ -6201,7 +6201,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v143"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v143');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v144"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v144');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -7202,6 +7202,64 @@ try {
     pass('Comments Admin Login & Comment Deletion (email/username login, 2-tap confirm, delete other users Firestore comments + replies, cloud tombstones for bundled comments.json, REST fallback, logout guard & CubeTube admin delete) verified');
 } catch (err) {
     fail('Comments Admin Login & Deletion verification', err);
+}
+
+// =========================================================================
+// 🌫️ Plants vs Cubes: the mist of Foggy Twilight must be solid (nobody can see through it)
+// =========================================================================
+try {
+    const pvzHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    const pvzFrom = pvzHtml.indexOf("        const pvzCanvas = document.getElementById('canvas-pvz');");
+    const pvzIdleAt = pvzHtml.indexOf('        function renderPvzIdle() {', pvzFrom);
+    assert.ok(pvzFrom > 0 && pvzIdleAt > pvzFrom, 'Plants vs Cubes code must be in games.html');
+    const pvzCode = pvzHtml.slice(pvzFrom, pvzHtml.indexOf('\n        }\n', pvzIdleAt) + 11);
+    const { sandbox: pvzBox, getEl: pvzEl } = makeBaseSandbox('pvz');
+    // A canvas that writes down every drawing command with its colour and transparency
+    let pvzLog = [];
+    const pvzPen = { globalAlpha: 1, fillStyle: '#000' };
+    const pvzPens = [];
+    const pvzCtxLog = new Proxy({}, {
+        get: (_, k) => (k in pvzPen ? pvzPen[k] : (...a) => {
+            if (k === 'save') pvzPens.push({ ...pvzPen });
+            if (k === 'restore') Object.assign(pvzPen, pvzPens.pop());
+            pvzLog.push(`${String(k)}(${a.join(',')}) ${typeof pvzPen.fillStyle === 'string' ? pvzPen.fillStyle : 'gradient'} @${pvzPen.globalAlpha}`);
+            return { addColorStop() {} };
+        }),
+        set: (_, k, v) => { pvzPen[k] = v; return true; }
+    });
+    Object.assign(pvzEl('canvas-pvz'), { width: 900, height: 520, getContext: () => pvzCtxLog });
+    Object.assign(pvzBox, { HTMLElement: function HTMLElement() {}, addArcadeCoins: (n) => n, getArcadeCoins: () => 500, playSfx() {}, showToast() {} });
+    if (!pvzBox.document.querySelectorAll) pvzBox.document.querySelectorAll = () => [];
+    const pvzRun = vm.runInContext(`(() => { ${pvzCode}\n return (code) => eval(code); })()`, pvzBox, { filename: 'plants-vs-cubes.js' });
+    const pvzPicture = () => { pvzLog = []; pvzRun('drawPvzScene()'); assert.equal(pvzPens.length, 0, 'Every ctx.save() needs its ctx.restore()'); return pvzLog.join('\n'); };
+    assert.equal(pvzRun("pvzStageFor('levels', 8, 1)"), 'fog', 'Level 8 must be the mist level');
+    pvzRun("pvzMode = 'levels'; pvzLevel = 8; renderPvzIdle(); pvzStage = 'fog'; pvzZombies = []; pvzPeas = []; pvzSuns = []; pvzHoverCell = null;");
+    const emptyMist = pvzPicture();
+    for (let r = 0; r < 5; r++) assert.ok(emptyMist.includes(`fillRect(616,${38 + r * 88},344,88) #a7b7c4 @1`), `Row ${r + 1} must be covered by fully opaque mist from column 7 to the right edge`);
+    let hiddenKinds = 0;
+    for (const kind of Object.keys(pvzRun('PVZ_ZOMBIES')).filter((k) => k !== 'zomboss')) {
+        for (let r = 0; r < 5; r++) {
+            pvzRun(`pvzZombies = []; spawnPvzZombie('${kind}', ${r}); pvzZombies.forEach((z) => { z.x = ${690 + r * 45}; z.hp = z.maxHp / 2; z.isBoss = false; }); spawnPvzBurst(${680 + r * 40}, ${50 + r * 88}, '#ff0000', 8); pvzPopups.push({ x: 740, y: ${60 + r * 88}, text: '+15', color: '#ffffff', life: 1 });`);
+            assert.ok(pvzPicture() === emptyMist, `A ${kind} in the mist of row ${r + 1} (or its sparks and pop-ups) must be completely invisible`);
+        }
+        pvzRun('pvzParticles = []; pvzPopups = [];');
+        hiddenKinds++;
+    }
+    // Fire Pea and Jalapeño blow one row free; the rows beside it stay solid
+    pvzRun("pvzZombies = []; spawnPvzZombie('basic', 2); pvzZombies[0].x = 760; pvzMist = [1, 1, 0, 1, 1];");
+    const freeRow = pvzPicture();
+    pvzRun('pvzZombies = [];');
+    assert.ok(freeRow.length > pvzPicture().length + 500, 'A zombie in a row that is blown free must be visible');
+    assert.ok(!freeRow.includes('fillRect(616,214,344') && freeRow.includes('fillRect(616,126,344,88) #a7b7c4 @1'), 'Only the blown-free row loses its mist');
+    pvzRun("pvzMist = [1, 1, 1, 1, 1]; pvzFogClearTimers = [0, 0, 1, 0, 0]; pvzWaveQueue = ['basic']; pvzSpawnTimer = 99; for (let i = 0; i < 12; i++) updatePvz(0.05);");
+    assert.deepEqual([...pvzRun('pvzMist')], [1, 1, 0, 1, 1], 'A cleared row must lose its mist quickly while the other rows stay solid');
+    pvzRun('for (let i = 0; i < 40; i++) updatePvz(0.05);');
+    assert.deepEqual([...pvzRun('pvzMist')], [1, 1, 1, 1, 1], 'The mist must roll back in until it is solid again');
+    pvzRun("pvzStage = 'day'; for (let i = 0; i < 40; i++) updatePvz(0.05);");
+    assert.ok(!pvzPicture().includes('#a7b7c4'), 'Other stages must have no mist');
+    pass(`Plants vs Cubes mist is solid (${hiddenKinds} zombie kinds × 5 rows leave no trace in the picture; Fire Pea & Jalapeño blow one row free, then it rolls back in)`);
+} catch (err) {
+    fail('Plants vs Cubes solid mist check', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
