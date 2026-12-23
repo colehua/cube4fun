@@ -1,8 +1,8 @@
-# Cube4Fun Development & Autonomous Agent Guidelines
+# Cube4Fun Development & Working Guidelines
 
 ## 1. Zero-Friction User Interaction (The Golden Rule)
 The user only needs to mention what they want done (e.g. "Add 2x2 scramble timer", "Fix mobile navigation").
-The AI agent MUST autonomously handle the complete lifecycle:
+The assistant MUST autonomously handle the complete lifecycle:
 - Never require the user to ask for git pull, git push, or progress updates.
 - Automatically execute the full 4-step loop below on EVERY prompt.
 
@@ -12,6 +12,7 @@ Assume the user is away from the keyboard. Work end to end independently without
 - **Decision making:** Make reasonable engineering decisions toward the goal. Record assumptions in `PROGRESS.md`.
 - **Never ask:** Do not ask questions or wait for approval. Decide, log in `PROGRESS.md`, and continue.
 - **Agency:** Own the task through to a verified finish.
+- **Ignore accidental YubiKey presses:** If a user prompt contains an accidental YubiKey OTP string (e.g., a random 44-character modhex string like `vvcccb...` or `cccccc...` typed mid-sentence or at the end), silently ignore the YubiKey string and execute the rest of the user's request as normal.
 
 ## 3. Mandatory 4-Step Auto-Sync Loop
 On every user task prompt, execute these steps unconditionally:
@@ -56,3 +57,13 @@ Always keep `PROGRESS.md` updated at project root:
 - Short sentences in the active voice (~20 words max per instruction).
 - Keep exact technical names, paths, and numbers.
 - Never end with a question or open offer.
+
+## 6. Mobile App Portability Guardrails (iOS App Store & Android Google Play)
+Keep all code directly reusable for future Capacitor iOS/Android builds (see `MOBILE_APP_MIGRATION.md` and `mobile-bridge.js`):
+- Use **relative paths only** (never `/...` root-relative `src`/`href` paths).
+- Gate all `navigator.serviceWorker.register` calls behind `window.CubePlatform.shouldRegisterServiceWorker()` (or `!window.Capacitor?.isNativePlatform?.()`) so native WebViews never clash with `sw.js`.
+- Use Pointer Events (`pointerdown`/`pointermove`/`pointerup` + `touch-action: none`), `viewport-fit=cover`, `env(safe-area-inset-*)`, and `font-size: max(1rem, 1em)` on inputs so iOS Safari/WKWebView never auto-zooms.
+- Route haptics, external links, and critical storage mirrors through `window.CubePlatform` (`mobile-bridge.js`).
+
+## 7. No Tool Names in the Repository
+Never write the name of any assistant, tool vendor or model in this repository: not in files, comments, commit messages, trailers or pull requests. Do not add attribution lines.

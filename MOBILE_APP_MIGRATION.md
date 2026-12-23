@@ -47,4 +47,4 @@ Capacitor wraps this exact repository into real native Xcode (`.xcodeproj`) and 
 1. **Self-host Google Fonts (`Outfit`, `DynaPuff`)** in a `fonts/` folder so the app renders identically with zero network access in airplane mode.
 2. **Stream or selectively bundle CubeTube `.mp4` videos**: Keep the 10 `.mp4` videos hosted on HTTPS (or on-demand download) so the App Store binary stays lightweight (~8–15 MB instead of >100 MB).
 3. **App Store Guideline 4.2 & Privacy Policy**: Publish a short Privacy Policy URL (covering Firebase Firestore nickname/avatar/score storage and camera photo avatar usage with `NSCameraUsageDescription` / `NSPhotoLibraryUsageDescription` in iOS `Info.plist`).
-4. **Keep Future Code Mobile-Ready**: Follow the Mobile Portability Guardrails added to `GEMINI.md` (relative paths only, `touch-action: none` on game canvases, `viewport-fit=cover`, `CubePlatform` bridge, no desktop-only APIs).
+4. **Keep Future Code Mobile-Ready**: Follow the Mobile Portability Guardrails added to `AGENTS.md` (relative paths only, `touch-action: none` on game canvases, `viewport-fit=cover`, `CubePlatform` bridge, no desktop-only APIs).
