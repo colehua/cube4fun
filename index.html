@@ -28,8 +28,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600&family=Outfit:wght@500;700;800&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
     <!-- Google Firebase Firestore (Always Free / Never Expires) -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="db-config.js"></script>
     <link rel="stylesheet" href="theme.css">
     <script src="site-lang.js?v=1"></script>
@@ -4877,7 +4877,7 @@
     <dialog id="iphone-install-dialog" class="c4f-ios-dialog" closedby="any" aria-labelledby="ios-install-title">
         <div class="c4f-ios-dlg-head">
             <div class="c4f-ios-app-badge">
-                <img src="apple-touch-icon.png" alt="Cube4Fun iPhone App Icon" width="60" height="60">
+                <img src="apple-touch-icon.png" alt="Cube4Fun iPhone App Icon" width="60" height="60" loading="lazy" decoding="async">
                 <div>
                     <h2 id="ios-install-title" style="margin: 0; font-size: 1.2rem;">Cube4Fun iPhone App</h2>
                     <div style="font-size: 0.84rem; opacity: 0.8;">Full-Screen • Offline Ready • Free</div>

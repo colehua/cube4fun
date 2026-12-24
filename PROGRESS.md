@@ -1,4 +1,5 @@
 # Summary
+- What changed (`cube4fun-app-v168`), whole website: a check of all 24 pages found no missing files and no dead links. The database code no longer blocks the first picture on `index.html`, `timer.html`, `blog.html` and `news.html`. Pop-ups in `practice-speed.html` fit the phone screen. `solver.html` and `offline.html` have the page details they missed.
 - What changed (`arcade-extra-games-k.js?v=84`, `cube4fun-app-v167`), CubeCraft: **real fur**. Sheep, wolves, cows, horses, pigs, chickens, hoglins and spiders have thin layers of real hair, wool or feathers. Creepers have moss. Light from one side shows pores, cloth and scales on every other mob. A slow device draws fewer layers or none.
 - Before that (`cube4fun-app-v166`): **real 3D models in the arcade games**. New files `arcade-props.js` and `arcade-props.png` hold 56 models with light, shadow and shine: cube hero, balls, cars, tanks, ships, trees, animals, robots, zombies, dragons and more.
   - About 60 games lost their flat shapes and got these models. Each game keeps its topic, its rules and its controls.
@@ -26,7 +27,7 @@
 - Blockers: None
 
 Status: IN PROGRESS
-Goal / Definition of done: every request live. Next pushes: 30 videos, a check of every page.
+Goal / Definition of done: every request live. Next pushes: 30 videos.
 Tasks:
 - [x] CubeCraft: Ghast fireballs, bounce back, arrows one-shot, sword 2-3 hits
 - [x] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
@@ -70,6 +71,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Website check of all pages, faster first picture on 4 pages, phone fixes (sw v168). BC rankings checked: no changes.
 - 2026-12-24: CubeCraft animals and mobs with real fur and skin relief (k.js?v=84, sw v167). BC rankings checked: no changes.
 - 2026-12-24: Real 3D models in about 60 arcade games (sw v166). BC rankings checked: no changes.
 - 2026-12-23: CubeCraft: the Cube-a-Verse with rides, shops, visitors, castle and Cube God (k.js?v=83, sw v165). BC rankings checked: no changes.
