@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=88') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=89') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync21'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v184"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v186"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8119,6 +8119,7 @@ try { // the Cube Portal and the Cube-a-Verse behind it
     }
     assert.equal(run('parkPass().rides.length'), 7, 'Seven stamps for seven rides');
     // 🍕 the shops: one free snack, then you wait
+    run('king.clock = 0; crooks.forEach((c) => { c.caught = true; })'); // no crook stands in front of a shop now
     for (const shop of park.SHOPS) {
         const [x, z] = park.toWorld(shop, 0, 5.6); Object.assign(P, { x: x + 0.5, y: 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0 }); go(14); assert.equal(run('parkSpot && parkSpot.shop && parkSpot.shop.name'), shop.name); assert.ok(run(`Boolean(ITEMS['${shop.gift}'])`));
         const had = run(`inv['${shop.gift}'] || 0`); const have = () => run(`inv['${shop.gift}'] || 0`) - had, t0 = run('elapsed'); const words = () => run('document.getElementById("cubecraft-status").textContent'), hot = ['BAKERY', 'PIZZA', 'BURGERS', 'POPCORN', 'DONUTS'].includes(shop.name); assert.ok(run('parkSpot.text').includes(hot ? 'ORDER' : 'GET')); run('useParkSpot(); useParkSpot()');
@@ -8173,7 +8174,7 @@ try { // the Cube King walks around the park, and the sneaky crooks
     // 🤫 the crooks: they freeze while you look, move when you look away, and never walk through walls
     run('king.s = -1; king.clock = 0'); const c = run('crooks[0]'), look = (away) => { P.yaw = Math.atan2(-(c.x + 0.5 - P.x), -(c.z + 0.5 - P.z)) + (away ? Math.PI : 0); };
     run('for (const c of crooks) Object.assign(c, { caught: false, state: "hide", stay: 99 })'); Object.assign(P, { x: c.x + 15, z: c.z }); run('crookGoes(crooks[0], false)'); let from = [c.x, c.z]; for (let i = 0; i < 40; i++) { look(false); step(1); } assert.ok(Math.hypot(c.x - from[0], c.z - from[1]) < 0.2, 'A crook freezes while you look at it'); for (let i = 0; i < 60; i++) { look(true); step(1); } assert.ok(Math.hypot(c.x - from[0], c.z - from[1]) > 2, 'and sneaks on when you look away');
-    Object.assign(P, { x: 0.5, z: -90 }); let moved = 0; run('for (const c of crooks) c.stay = 0'); for (let i = 0; i < 3000; i++) { step(1, 0.05); for (const o of run('crooks')) if (o.state === 'sneak') { moved++; assert.ok(!park.wallAt(Math.floor(o.x + 0.5), 41, Math.floor(o.z + 0.5)), 'A crook never walks through a wall'); } } assert.ok(moved > 1000 && run('crooks.some((c) => c.state === "hide")'), 'They sneak from place to place');
+    Object.assign(P, { x: 0.5, z: -90 }); let moved = 0, hid = 0; run('for (const c of crooks) c.stay = 0'); for (let i = 0; i < 3000; i++) { step(1, 0.05); for (const o of run('crooks')) if (o.state === 'hide') hid++; else if (o.state === 'sneak') { moved++; assert.ok(!park.wallAt(Math.floor(o.x + 0.5), 41, Math.floor(o.z + 0.5)), 'A crook never walks through a wall'); } } assert.ok(moved > 1000 && hid > 1000, `They sneak (${moved}) and hide (${hid})`);
     // catch them all
     const had = run('inv.diamond || 0'); for (const o of run('crooks')) { Object.assign(P, { x: o.x + 1.5, z: o.z + 0.5 }); run('parkLookCd = 0'); run('stepCrooks(0); parkSpot = findParkSpot()'); assert.equal(run('parkSpot && parkSpot.kind'), 'crook'); run('useParkSpot()'); } assert.ok(run('crooks.every((c) => c.caught)')); assert.equal(run('inv.diamond'), had + 3, 'All six caught: a prize');
     run('king.clock = KING_EVERY'); step(2); assert.ok(run('crooks.every((c) => !c.caught)'), 'New crooks come with the next round of the King');
@@ -8183,6 +8184,47 @@ try { // the Cube King walks around the park, and the sneaky crooks
     pass('CubeCraft: the Cube King walks around the Cube-a-Verse every five minutes, six sneaky crooks hide, freeze, run and can be caught');
 } catch (err) {
     fail('CubeCraft Cube King and crooks', err);
+}
+
+try { // the police, and the food of the park
+    const { run, reg, CC } = bootCraft(); void reg;
+    CC.makeWorld('Police', 'survival', 'normal'); run("mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false; dimension = 'overworld'");
+    const P = run('player'), pol = run('police'), step = (n, dt = 0.05) => { for (let i = 0; i < n; i++) run(`elapsed += ${dt}; stepPolice(${dt})`); }, words = () => run('document.getElementById("cc-status-live") && ""') || '';
+    void words; const gy = 60; run(`isNight = true; mobs.length = 0`);
+    // in the normal land: a zombie in front of you on a high place under the open sky
+    run(`for (let x = -14; x <= 14; x++) for (let z = -14; z <= 14; z++) { world.set(x, ${gy + 9}, z, 1); for (let y = ${gy + 10}; y < ${gy + 24}; y++) world.set(x, y, z, 0); }`); const top = gy + 10;
+    Object.assign(P, { x: 0.5, y: top + 0.001, z: 8.5, yaw: 0, pitch: 0 }); run(`mobs.push({ type: 'zombie', x: 0.5, y: ${top}, z: -3.5, yaw: 0, hp: 20, maxHp: 20, height: 1.9 })`);
+    assert.equal(run('Boolean(seenBadGuy())'), true, 'You see the zombie'); P.yaw = Math.PI; assert.equal(run('seenBadGuy()'), null, 'Not behind your back'); assert.equal(run('callPolice()'), false); P.yaw = 0;
+    run(`for (let x = -3; x <= 4; x++) for (let y = ${top}; y < ${top + 4}; y++) world.set(x, y, 3, 1)`); assert.equal(run('seenBadGuy()'), null, 'Not through a wall'); run(`for (let x = -3; x <= 4; x++) for (let y = ${top}; y < ${top + 4}; y++) world.set(x, y, 3, 0)`);
+    run(`world.set(0, ${top + 6}, -4, 1)`); assert.equal(run('callPolice()'), false, 'Not under a roof'); run(`world.set(0, ${top + 6}, -4, 0)`);
+    step(10); assert.equal(run('Boolean(police.seen)'), true, 'The button is there'); const xp = run('xp + xpLevel * 1000'); assert.equal(run('callPolice()'), true); assert.equal(pol.state, 'come'); assert.equal(run('callPolice()'), false, 'One helicopter');
+    let t = 0; while (pol.state === 'come' && t < 400) { step(1); t++; } assert.equal(pol.state, 'down'); assert.ok(t * 0.05 < 9, `The police come fast (${(t * 0.05).toFixed(1)} s)`); assert.equal(run('mobs.length'), 0, 'The bad guy cannot hurt you now'); assert.equal(pol.load.length, 1);
+    run('animalProg = {}; drawAnimals = () => {}; animalQueue.length = 0; drawPolice()'); const seen = run('animalQueue.map((q) => q.species)'); assert.ok(seen.includes('police_heli') && seen.includes('cube_police'), `The helicopter and the officer are in the picture (${seen})`);
+    while (pol.state !== 'go' && t < 800) { step(1); t++; } assert.equal(pol.load.length, 0); assert.equal(run('mobs.length'), 0, 'The zombie is gone'); assert.ok(run('xp + xpLevel * 1000') > xp, 'You get XP'); step(130); assert.equal(pol.state, ''); assert.equal(run('callPolice()'), false); step(200);
+    // the bad guy goes away before the police come
+    run(`mobs.push({ type: 'skeleton', x: 0.5, y: ${top}, z: -3.5, yaw: 0, hp: 20, maxHp: 20, height: 1.9 })`); assert.equal(run('callPolice()'), true); step(10); run('mobs.length = 0'); step(2); assert.equal(pol.state, 'go'); step(400);
+    run("mobs.push({ type: 'warden', x: 0.5, y: player.y, z: -3.5, hp: 500, height: 3 }, { type: 'zombie', tamed: true, x: 0.5, y: player.y, z: -3.5, hp: 20 }, { type: 'pig', x: 0.5, y: player.y, z: -3.5, hp: 20 })"); assert.equal(run('seenBadGuy()'), null, 'Bosses, friends and animals stay'); run('mobs.length = 0');
+    run("dimension = 'nether'"); assert.equal(run('callPolice()'), false, 'No phone in the Nether'); run("dimension = 'overworld'");
+    // in the Cube-a-Verse: all six crooks
+    run("travelToDimension('cube'); king.clock = 0"); run('stepPark(0.05); stepCrooks(0)'); const crooks = run('crooks'); assert.equal(crooks.length, 6);
+    const dia = run('inv.diamond || 0'); let got = 0; for (const c of crooks) { Object.assign(c, { x: 0, z: -40 - 4 * (c.id % 2), state: 'hide', stay: 99 }); Object.assign(P, { x: 0.5, y: 41.001, z: c.z + 14, yaw: 0, pitch: 0 }); crooks.forEach((o) => { if (o !== c && !o.caught) Object.assign(o, { x: 0, z: 40, state: 'hide', stay: 99 }); });
+        assert.equal(run('callPolice()'), true, `Crook ${c.id}: the police come`); for (let i = 0; i < 700 && !c.caught; i++) { step(1); run('king.clock = 0; stepCrooks(0.05)'); if (c.held) assert.equal(run('Boolean(catchCrook) && crooks.filter((o) => o.held).length'), 1); } assert.ok(c.caught && !c.held, 'The police took the crook'); got++; step(400); }
+    assert.equal(got, 6); assert.equal(run('inv.diamond || 0'), dia + 3, 'Six crooks: three diamonds');
+    // you go home while the police work
+    run("Object.assign(crooks[0], { caught: false, x: 0, z: -40 }); police.rest = 0"); Object.assign(P, { x: 0.5, y: 41.001, z: -26, yaw: 0 }); assert.equal(run('callPolice()'), true); for (let i = 0; i < 300 && pol.state !== 'cuff'; i++) step(1); run("travelToDimension('overworld')"); step(1); assert.equal(pol.state, ''); assert.equal(run('crooks[0].held'), false);
+    // 🍕 the food: you really have it in both modes, you eat it, it stays in the park and the search does not know it
+    const shops = run('CubePark.SHOPS'), foods = run('Object.keys(ITEMS).filter((k) => ITEMS[k].parkOnly)'); assert.equal(foods.length, 8);
+    for (const f of foods) { assert.ok(shops.some((s) => s.gift === f), `${f} has a shop`); for (const q of ['', f.replace('_', ' '), 'cube-a-verse', 'food', 'eat']) assert.ok(!run('searchCreativeItems')(q).includes(f), `The search does not show ${f}`); }
+    for (const m of ['survival', 'creative']) {
+        run(`travelToDimension('cube'); mode = '${m}'; selectedSlot = 0; activeHotbarList().fill(null)`); run('giveParkFood')(shops[0]); assert.equal(run('getHeldItemKey()'), 'cube_bread', `${m}: it is in your hand`); for (const s of shops.slice(1)) run('giveParkFood')(s);
+        for (const s of shops) { assert.ok(run(`inv['${s.gift}']`) >= 1, `${m}: you have ${s.gift}`); assert.ok(run(`activeHotbarList().includes('${s.gift}') || activeBagList().includes('${s.gift}')`), `${m}: you see ${s.gift}`); }
+        run("giveParkFood(CubePark.SHOPS[1]); selectedSlot = activeHotbarList().indexOf('pizza_slice'); hunger = 5"); assert.equal(run('inv.pizza_slice'), 2); run('eatHeldFood()'); assert.equal(run('inv.pizza_slice'), 1); assert.ok(run('hunger') > 5); run('eatHeldFood()'); assert.equal(run('inv.pizza_slice || 0'), 0); assert.ok(!run("activeHotbarList().includes('pizza_slice')"), 'eaten');
+        run("addItem('apple', 2); travelToDimension('overworld'); parkLookCd = 0; stepPark(0.05)"); for (const f of foods) assert.ok(!run(`inv['${f}']`) && !run(`[...survivalHotbar, ...survivalBag, ...creativeHotbar, ...creativeBag].includes('${f}')`), `${m}: ${f} stays in the park`); assert.ok(run('inv.apple') >= 2, 'Other food stays with you'); assert.ok(run('inv.gold_helmet') >= 1, 'The hat too');
+    }
+    assert.ok(fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8').includes('CubeCraftActions.callPolice()'), 'The button calls the police');
+    pass('CubeCraft: the police helicopter comes for zombies and for all six crooks; the food of the Cube-a-Verse is real, eaten, lost at home and not in the search');
+} catch (err) {
+    fail('CubeCraft police and park food', err);
 }
 
 // 🤖🐉 New machines in God Mode, the new Ender Dragon, and Endermen that never disappear

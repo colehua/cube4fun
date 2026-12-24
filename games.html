@@ -4001,6 +4001,15 @@
         .cc-overlay-dismount[hidden] { display: none !important; }
         .cc-overlay-dismount:active { transform: translateX(-50%) scale(0.95); }
         .cc-overlay-dismount:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+        .cc-overlay-police {
+            position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 92px); z-index: 15;
+            min-inline-size: 184px; min-block-size: 42px; padding: 8px 18px; border-radius: 999px; border: 2px solid #93c5fd;
+            background: linear-gradient(90deg, rgba(185, 28, 28, 0.95), rgba(30, 58, 138, 0.96) 45%, rgba(29, 78, 216, 0.96)); color: #ffffff;
+            font-family: 'DynaPuff', 'Outfit', sans-serif; font-size: 0.9rem; font-weight: 900; cursor: pointer; touch-action: manipulation; user-select: none; box-shadow: 0 4px 16px rgba(29, 78, 216, 0.55);
+        }
+        .cc-overlay-police[hidden] { display: none !important; }
+        .cc-overlay-police:active { transform: translateX(-50%) scale(0.95); }
+        .cc-overlay-police:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
         .cc-overlay-mech-fly {
             position: absolute;
             right: calc(max(14px, env(safe-area-inset-right, 0px)) + 108px);
@@ -13575,6 +13584,7 @@
                                 <button id="btn-cc-overlay-bossbars" type="button" class="cc-overlay-bossbars cc-bossbars-toggle" data-on-text="❤️ Bars: ON" data-off-text="🚫 Bars: OFF" aria-pressed="true" oncontextmenu="return false" onclick="event.stopPropagation(); CubeCraftActions.toggleBossBars()" title="Show or hide the strong monster health bars at the top!">❤️ Bars: ON</button>
                                 <button id="btn-cc-overlay-mech-fly" type="button" class="cc-overlay-mech-fly" hidden aria-pressed="false" oncontextmenu="return false" onclick="event.stopPropagation(); CubeCraftActions.toggleMechFly()" title="Flying Button inside Mech: press to Fly ON/OFF (V / F)!">🚀 FLYING</button>
                                 <button id="btn-cc-overlay-down" type="button" class="cc-overlay-down" hidden oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setFlyDownHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setFlyDownHold(false)" onpointerleave="CubeCraftActions.setFlyDownHold(false)" onpointercancel="CubeCraftActions.setFlyDownHold(false)" onclick="event.stopPropagation();" title="Hold to Fly Down (Shift / C)">⬇️ DOWN</button>
+                                <button id="btn-cc-overlay-police" type="button" class="cc-overlay-police" hidden oncontextmenu="return false" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); CubeCraftActions.callPolice()" title="You see a bad guy: call the police (Y)">📞 CALL THE POLICE (Y)</button>
                                 <button id="btn-cc-overlay-dismount" type="button" class="cc-overlay-dismount" hidden oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.dismountSpider()" onclick="event.stopPropagation(); CubeCraftActions.dismountSpider()" title="Get off the Spider right now (X / Shift / C / Esc)">🕷️🚪 GET OFF SPIDER (X)</button>
                                 <button id="btn-cc-overlay-jump" type="button" class="cc-overlay-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setJumpHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="event.stopPropagation(); CubeCraftActions.jump()" title="Jump (Space) • Double-click to Fly in Creative!">⬆️ JUMP</button>
                                 <div id="cc-mech-cockpit-dock" class="cc-mech-cockpit-dock" hidden role="toolbar" focusgroup="toolbar wrap" aria-label="Titan Mech Attack and Pilot Controls" aria-controls="canvas-cubecraft" oncontextmenu="return false">
@@ -47208,7 +47218,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
     <script src="arcade-extra-games-h.js?v=19"></script>
     <script src="arcade-extra-games-i.js?v=25"></script>
     <script src="arcade-extra-games-j.js?v=4"></script>
-    <script src="arcade-extra-games-k.js?v=88"></script>
+    <script src="arcade-extra-games-k.js?v=89"></script>
     <script src="arcade-extra-games-l.js?v=11"></script>
     <script src="arcade-extra-games-m.js?v=4"></script>
     <script src="arcade-extra-games-n.js?v=17"></script>
