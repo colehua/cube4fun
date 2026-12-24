@@ -303,6 +303,13 @@
             justify-content: space-between;
         }
 
+        /* The realistic picture of a case: a painted cube below, the arrows on top. The flat drawing is there until the cube is loaded */
+        .case-pic { position: relative; flex: 0 0 auto; width: 132px; height: 126.7px; margin: -8px -8px -4px 8px; }
+        .case-pic canvas, .case-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .case-pic .arrows { filter: drop-shadow(0 0.9px 0.7px rgba(0, 0, 0, 0.45)); }
+        .case-pic.real .flat { display: none; }
+        .case-pic:not(.real) canvas { visibility: hidden; }
+
         .alg-moves {
             font-family: monospace;
             font-size: 1.2em;
@@ -1235,6 +1242,7 @@
     <script src="home-cube.js?v=2"></script>
     <script src="play-cube.js?v=2"></script>
     <script src="cube-video.js?v=1"></script>
+    <script src="case-pics.js?v=1"></script>
     <script src="zbll-data.js?v=1"></script>
     <script src="zbls-data.js?v=1"></script>
     <script>
@@ -4410,18 +4418,19 @@
             'DARK': '#374151'
         };
 
+        const CUBE_H = 20.207; // half height of the top side in the case pictures (seen exactly from the corner, like case-cube-1.png)
         const U_CORNER_DEFS = [
-            { name: 'UBL', pos: { x: 50.0, y: 10.8 }, facelets: [['U', 0], ['B', 2], ['L', 0]], solvedColors: 'YBO' },
-            { name: 'UBR', pos: { x: 73.3, y: 22.5 }, facelets: [['U', 2], ['R', 2], ['B', 0]], solvedColors: 'YRB' },
-            { name: 'UFR', pos: { x: 50.0, y: 34.2 }, facelets: [['U', 8], ['F', 2], ['R', 0]], solvedColors: 'YGR' },
-            { name: 'UFL', pos: { x: 26.7, y: 22.5 }, facelets: [['U', 6], ['L', 2], ['F', 0]], solvedColors: 'YOG' }
+            { name: 'UBL', pos: { x: 50.0, y: 13.7 }, facelets: [['U', 0], ['B', 2], ['L', 0]], solvedColors: 'YBO' },
+            { name: 'UBR', pos: { x: 73.3, y: 27.2 }, facelets: [['U', 2], ['R', 2], ['B', 0]], solvedColors: 'YRB' },
+            { name: 'UFR', pos: { x: 50.0, y: 40.7 }, facelets: [['U', 8], ['F', 2], ['R', 0]], solvedColors: 'YGR' },
+            { name: 'UFL', pos: { x: 26.7, y: 27.2 }, facelets: [['U', 6], ['L', 2], ['F', 0]], solvedColors: 'YOG' }
         ];
 
         const U_EDGE_DEFS = [
-            { name: 'UB', pos: { x: 61.7, y: 16.7 }, facelets: [['U', 1], ['B', 1]], solvedColors: 'YB' },
-            { name: 'UR', pos: { x: 61.7, y: 28.3 }, facelets: [['U', 5], ['R', 1]], solvedColors: 'YR' },
-            { name: 'UF', pos: { x: 38.3, y: 28.3 }, facelets: [['U', 7], ['F', 1]], solvedColors: 'YG' },
-            { name: 'UL', pos: { x: 38.3, y: 16.7 }, facelets: [['U', 3], ['L', 1]], solvedColors: 'YO' }
+            { name: 'UB', pos: { x: 61.7, y: 20.5 }, facelets: [['U', 1], ['B', 1]], solvedColors: 'YB' },
+            { name: 'UR', pos: { x: 61.7, y: 33.9 }, facelets: [['U', 5], ['R', 1]], solvedColors: 'YR' },
+            { name: 'UF', pos: { x: 38.3, y: 33.9 }, facelets: [['U', 7], ['F', 1]], solvedColors: 'YG' },
+            { name: 'UL', pos: { x: 38.3, y: 20.5 }, facelets: [['U', 3], ['L', 1]], solvedColors: 'YO' }
         ];
 
         function computePermutationArrows(sim) {
@@ -4644,27 +4653,27 @@
         }
 
         function getUStickerPath(row, col) {
-            const ox = 50, oy = 5;
-            const rx = 35 / 3, ry = 17.5 / 3;
-            const lx = -35 / 3, ly = 17.5 / 3;
+            const ox = 50, oy = 7;
+            const rx = 35 / 3, ry = CUBE_H / 3;
+            const lx = -35 / 3, ly = CUBE_H / 3;
             const x0 = ox + row * lx + col * rx;
             const y0 = oy + row * ly + col * ry;
             return `M ${x0.toFixed(1)},${y0.toFixed(1)} L ${(x0 + rx).toFixed(1)},${(y0 + ry).toFixed(1)} L ${(x0 + rx + lx).toFixed(1)},${(y0 + ry + ly).toFixed(1)} L ${(x0 + lx).toFixed(1)},${(y0 + ly).toFixed(1)} Z`;
         }
 
         function getFStickerPath(row, col) {
-            const ox = 15, oy = 22.5;
-            const hx = 35 / 3, hy = 17.5 / 3;
-            const vx = 0, vy = 35 / 3;
+            const ox = 15, oy = 7 + CUBE_H;
+            const hx = 35 / 3, hy = CUBE_H / 3;
+            const vx = 0, vy = CUBE_H * 2 / 3;
             const x0 = ox + col * hx + row * vx;
             const y0 = oy + col * hy + row * vy;
             return `M ${x0.toFixed(1)},${y0.toFixed(1)} L ${(x0 + hx).toFixed(1)},${(y0 + hy).toFixed(1)} L ${(x0 + hx + vx).toFixed(1)},${(y0 + hy + vy).toFixed(1)} L ${(x0 + vx).toFixed(1)},${(y0 + vy).toFixed(1)} Z`;
         }
 
         function getRStickerPath(row, col) {
-            const ox = 50, oy = 40;
-            const hx = 35 / 3, hy = -17.5 / 3;
-            const vx = 0, vy = 35 / 3;
+            const ox = 50, oy = 7 + CUBE_H * 2;
+            const hx = 35 / 3, hy = -CUBE_H / 3;
+            const vx = 0, vy = CUBE_H * 2 / 3;
             const x0 = ox + col * hx + row * vx;
             const y0 = oy + col * hy + row * vy;
             return `M ${x0.toFixed(1)},${y0.toFixed(1)} L ${(x0 + hx).toFixed(1)},${(y0 + hy).toFixed(1)} L ${(x0 + hx + vx).toFixed(1)},${(y0 + hy + vy).toFixed(1)} L ${(x0 + vx).toFixed(1)},${(y0 + vy).toFixed(1)} Z`;
@@ -4683,7 +4692,8 @@
                 inv.forEach(m => sim.applyMove(m));
             }
 
-            let svg = `<svg viewBox="0 0 100 80" width="80" height="64" style="background:none;">`;
+            const plan = { U: [], F: [], R: [], L: [null, null, null], B: [null, null, null] }; // the colour of each tile, for the realistic picture
+            let svg = `<svg viewBox="0 0 100 96" aria-hidden="true"><g class="flat">`;
 
             const isF2l = (cat === "F2L" || cat === "ZBLS");
             const isPll = (cat === "PLL" || name.includes("Perm"));
@@ -4762,8 +4772,9 @@
                     }
 
                     if (showIndicator) {
-                        const ox = 50, oy = 5;
-                        const lx = -35 / 3, ly = 17.5 / 3;
+                        const ox = 50, oy = 7;
+                        const lx = -35 / 3, ly = CUBE_H / 3;
+                        plan.L[row] = fill;
                         const x0 = ox + row * lx;
                         const y0 = oy + row * ly;
                         const p1x = x0, p1y = y0;
@@ -4797,8 +4808,9 @@
                     }
 
                     if (showIndicator) {
-                        const ox = 50, oy = 5;
-                        const rx = 35 / 3, ry = 17.5 / 3;
+                        const ox = 50, oy = 7;
+                        const rx = 35 / 3, ry = CUBE_H / 3;
+                        plan.B[col] = fill;
                         const x0 = ox + col * rx;
                         const y0 = oy + col * ry;
                         const p1x = x0, p1y = y0;
@@ -4834,6 +4846,7 @@
                     } else {
                         color = sim.faces.U[idx] === 'Y' ? SVG_COLORS.Y : SVG_COLORS.GREY;
                     }
+                    plan.U[idx] = color;
                     const path = getUStickerPath(r, cl);
                     svg += `<path d="${path}" fill="${color}" stroke="#1e272e" stroke-width="1.1" stroke-linejoin="round" />`;
                 }
@@ -4867,6 +4880,7 @@
                     } else {
                         color = SVG_COLORS.G;
                     }
+                    plan.F[idx] = color;
                     const path = getFStickerPath(r, cl);
                     svg += `<path d="${path}" fill="${color}" stroke="#1e272e" stroke-width="1.1" stroke-linejoin="round" />`;
                 }
@@ -4900,11 +4914,14 @@
                     } else {
                         color = SVG_COLORS.R;
                     }
+                    plan.R[idx] = color;
                     const path = getRStickerPath(r, cl);
                     svg += `<path d="${path}" fill="${color}" stroke="#1e272e" stroke-width="1.1" stroke-linejoin="round" />`;
                 }
             }
 
+            svg += `</g><g class="arrows">`;
+            const mapped = (part) => part ? `<g transform="matrix(1 0 0 1.1547 0 1.2265)">${part}</g>` : ''; // these arrows were drawn for a flatter cube
             // 4. Direction & Permutation Arrows for ALL Methods
             if (isPll || cat === "ELL" || cat === "ZBLL" || cat === "COLL") {
                 const arrows = computePermutationArrows(sim);
@@ -4912,7 +4929,7 @@
                     svg += drawArrowSvg(a);
                 });
                 if (arrows.length === 0 && (cat === "COLL" || cat === "ZBLL")) {
-                    svg += computeCornerTwistArrows(sim);
+                    svg += mapped(computeCornerTwistArrows(sim));
                 }
             } else if (isCmll) {
                 const cornerArrows = computePermutationArrows(sim).filter(a => a.type === 'corner');
@@ -4920,18 +4937,19 @@
                     svg += drawArrowSvg(a);
                 });
                 if (cornerArrows.length === 0) {
-                    svg += computeCornerTwistArrows(sim);
+                    svg += mapped(computeCornerTwistArrows(sim));
                 }
             } else if (isOll) {
-                svg += computeCornerTwistArrows(sim);
+                svg += mapped(computeCornerTwistArrows(sim));
                 svg += computeEdgeFlipIndicators(sim);
             } else if (isF2l) {
-                svg += computeF2lArrow(item, sim);
+                svg += mapped(computeF2lArrow(item, sim));
             } else if (isLse) {
                 svg += computeLseArrows(item, sim);
             }
 
-            svg += `</svg>`;
+            svg += `</g></svg>`;
+            generateCubeSvg.plan = plan;
             return svg;
         }
 
@@ -4950,7 +4968,7 @@
                 card.dataset.moves = item.moves.toLowerCase();
                 
                 // Generate the mathematically exact SVG diagram for the case
-                const cubeSvg = generateCubeSvg(item);
+                const cubeSvg = generateCubeSvg(item), casePlan = generateCubeSvg.plan;
 
                 // Setup alternative algorithms (SpeedCubeDB style)
                 const algs = item.algs || [item.moves];
@@ -4977,7 +4995,7 @@
                     <div>
                         <div class="alg-name">
                             <span>${item.name}</span>
-                            <div class="visual-cube" style="background:none; border:none; box-shadow:none; width:80px; height:64px;">
+                            <div class="case-pic" role="img" aria-label="Picture of the case ${item.name.replace(/"/g, '')}"><canvas width="1" height="1"></canvas>
                                 ${cubeSvg}
                             </div>
                         </div>
@@ -4991,6 +5009,7 @@
                     </div>
                 `;
                 grid.appendChild(card);
+                if (window.CasePics) window.CasePics.attach(card.querySelector('.case-pic'), casePlan);
             });
         }
 

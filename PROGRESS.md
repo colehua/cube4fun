@@ -1,4 +1,5 @@
 # Summary
+- What changed (`case-pics.js?v=1`, `case-cube-1.png`, `cube4fun-app-v178`), **Algorithms: realistic pictures for all 1079 cases**: a real 3D cube with glossy plastic, rounded tiles, light and shadow, seen from the corner, bigger than before. The arrows are the same, now with a shadow. Pictures are painted only when they are on the screen.
 - Fixed (`cube4fun-app-v177`): in **Cube Hole.io** trees and buildings were invisible and only rings were seen. Cause: `sw.js` ignored the `?v=` of pictures, so an old picture sheet stood in for the new one. Now the sheet has a new file name for each version (`arcade-props-4.png`), `sw.js` respects versions, and an old sheet makes simple shapes, not empty places.
 - What changed (`cube4fun-app-v177`), **food and sea games are realistic now** (38 new 3D models): **Fruit Slicer** (real fruits, cut halves that show the inside, juice, stains, a shining blade), **Cube Fishing** (fish, octopuses, pufferfish, corals, rays of light, wooden boat), **Pizza** (baked crust, sauce, melted cheese, 3D toppings, steam), **Burger**, **Sushi**, **Lemonade** and **Farm**. Rules and points are the same.
 - What changed (`arcade-extra-games-d.js?v=26`, `arcade-props.js?v=3`, `cube4fun-app-v176`), **Cube Hole.io is a realistic city now**: streets with zebra crossings, parks and ponds, driving cars and taxis, houses, shops, brick and glass towers, trees, benches, cones and hydrants with shadows. The hole is a deep pit with layers of earth; things shake at its edge, tumble in and make dust. Buildings before the hole become see-through. Points, sizes and time are the same.
@@ -81,6 +82,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Realistic pictures for all 1079 algorithm cases (sw v178). BC rankings checked: no changes.
 - 2026-12-24: Realistic fruit, fishing, pizza, burger, sushi, lemonade and farm games (sw v177). BC rankings checked: no changes.
 - 2026-12-24: Realistic Cube Hole.io with 14 new city models (sw v176). BC rankings checked: no changes.
 - 2026-12-24: All 302 ZBLS cases with videos (sw v175). BC rankings checked: no changes.

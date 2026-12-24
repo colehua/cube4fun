@@ -6539,7 +6539,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v177"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v178"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8637,6 +8637,10 @@ try { // the realistic cube videos: scrambles in the timer, algorithms
         if (/^White/.test(k) && !n) { let y = x, at = -1; for (let q = 0; q < 4 && at < 0; q++) { const c = [y.U[8], y.F[2], y.R[0]]; if (c.includes('white')) at = c.indexOf('white'); y = V.turnFaces(y, spinU, 3); } assert.equal(at, { WhiteUp: 0, WhiteFront: 1, WhiteRight: 2 }[k], `${item.name} must be in the right group`); }
     }
     assert.equal(seen.size, 302, 'ZBLS has 302 cases'); assert.ok(!seen.has(caseS(V.solvedFaces(3, V.YELLOW_UP))));
+    // every case has a realistic picture: each of the 27 tiles gets a colour, and top, front and right agree with the simple drawing
+    { const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), pics = fs.readFileSync(path.join(ROOT, 'case-pics.js'), 'utf8'), png = fs.readFileSync(path.join(ROOT, 'case-cube-1.png')); assert.ok(algs.includes('case-pics.js?v=1') && ['case-pics.js', 'case-cube-1.png'].every((x) => sw.includes(`'./${x}'`)) && pics.includes("'case-cube-1.png'")); assert.equal(png.readUInt32BE(16), 600); assert.equal(png.readUInt32BE(20), 576);
+        vm.runInContext(cut(algs, '        // Color mapping for SVG rendering', '        // Initialize lists') + ';' + cut(algs, '        function invertAlgorithm(', '        // Color mapping for SVG rendering') + '; globalThis.svg = generateCubeSvg;', box); const known = new Set([...pics.matchAll(/'(#\w{6})': \[/g)].map((m) => m[1]));
+        for (const item of all) { const text = box.svg(item), plan = box.svg.plan; assert.ok(!/NaN|undefined/.test(text), item.name); for (const side of 'UFR') { assert.equal(plan[side].length, 9, item.name); for (const c of plan[side]) assert.ok(known.has(c), `${item.name}: no plastic for ${c}`); } for (const side of 'LB') for (const c of plan[side]) assert.ok(c === null || known.has(c)); const flat = [...text.slice(0, text.indexOf('class="arrows"')).matchAll(/<path [^>]*fill="(#\w+)"/g)].map((m) => m[1]); assert.equal(flat.join(), [...plan.U, ...plan.F, ...plan.R].join(), item.name); } }
     // the buttons
     video.load({ moves: "R U R' U'", N: 3 }); video.start(); let guard = 0; while (waits.length && guard++ < 50) { const [fn] = waits.shift(); fn(); for (let q = 0; q < 60 && frames.length; q++) frames.shift()(clock += 16); }
     assert.equal(video.state().step, 4); assert.ok(!video.state().playing); assert.equal(JSON.stringify(video.view.state().shown), JSON.stringify(video.state().faces), 'The cube must show the last move');
