@@ -4163,8 +4163,8 @@
                 },
                 extras: {
                     collar() {
-                        strap(NECKS, 0.85, [0, 0.738, 0.368], [0, 0.62, 0.78], 0.157, 0.170, 0.021, 0.012, { col: [0.82, 0.12, 0.15] });
-                        lump(NECK, [0, 0.592, 0.482], [0.020, 0.024, 0.006], { ...BRASS, dir: [0, -0.25, 1], steps: 4 }); // name tag
+                        strap(NECKS, 0.85, [0, 0.738, 0.368], [0, 0.62, 0.78], 0.176, 0.190, 0.026, 0.016, { col: [0.82, 0.12, 0.15] });
+                        lump(NECK, [0, 0.578, 0.496], [0.024, 0.028, 0.008], { ...BRASS, dir: [0, -0.25, 1], steps: 4 }); // name tag
                     },
                     angry() { both((s) => eyeball(EYES, [s * 0.0635, 0.855, 0.607], 0.0205, [s * 0.62, 0.10, 0.78], EYE.horror, 1)); }
                 }
@@ -8570,6 +8570,9 @@
         // 🐾 ANIMALS ON SCREEN: AnimalKit makes the bodies; here every animal gets a mood (walk, graze, look at you, wag, flap …)
         // ---------------------------------------------------------------------
         let animalProg = null, aLoc = null, skinTex = null, mayBuildAnimal = false;
+        let furProg = null, fLoc = null, furPace = 0.016; // 🐺 real fur: thin layers of hair around the body. furPace = how long a picture takes; slow devices get fewer layers
+        // how long the hair is (1 = 3 cm). Everybody else has none
+        const FURRY = { sheep: 1.25, wolf: 1.05, cow: 0.62, horse: 0.42, pig: 0.26, chicken: 0.55, hoglin: 0.85, spider: 0.7, creeper: 0.7 };
         let cloudProg = null, cloudLoc = null, cloudTex = null, cloudVbo = null, cloudVao = null; // ☁️ real clouds
         let skyProg = null, skyLoc = null, skyTex = null, skyVbo = null, skyVao = null, skyLen = 0;
         const skyVerts = new Float32Array(9 * 36 * 3);
@@ -8844,7 +8847,10 @@
             gl.activeTexture(gl.TEXTURE1);
             if (skinTex) gl.bindTexture(gl.TEXTURE_2D, skinTex); else makeSkinTexture();
             mayBuildAnimal = true;
-            gl.useProgram(animalProg);
+            // light comes from the sun, but never from below, so faces stay readable
+            const lx = sunDirVec3[0] * 0.7 + 0.2, ly = Math.max(0.55, sunDirVec3[1]), lz = sunDirVec3[2] * 0.6 + 0.3, ll = Math.hypot(lx, ly, lz);
+            lampDir[0] = lx / ll; lampDir[1] = ly / ll; lampDir[2] = lz / ll;
+            const light = (aLoc) => {
             gl.uniform1i(aLoc.uSkins, 1);
             gl.uniformMatrix4fv(aLoc.uProj, false, proj);
             gl.uniformMatrix4fv(aLoc.uView, false, view);
@@ -8855,16 +8861,29 @@
             gl.uniform1f(aLoc.uSkyLight, skyLight);
             gl.uniform3fv(aLoc.uSunCol, sunColVec3);
             gl.uniform4fv(aLoc.uHeldGlow, heldGlowVec4);
-            // light comes from the sun, but never from below, so faces stay readable
-            const lx = sunDirVec3[0] * 0.7 + 0.2, ly = Math.max(0.55, sunDirVec3[1]), lz = sunDirVec3[2] * 0.6 + 0.3, ll = Math.hypot(lx, ly, lz);
-            lampDir[0] = lx / ll; lampDir[1] = ly / ll; lampDir[2] = lz / ll;
             gl.uniform3fv(aLoc.uLampDir, lampDir);
+            };
+            gl.useProgram(animalProg); light(aLoc);
+            const furry = [];
             for (const it of animalQueue) {
                 const body = animalBody(it.species, it.look), worn = body && it.worn ? animalBody(it.species, it.worn) : null;
                 if (!body) continue; // still being built: it appears a moment later
                 gl.uniform4fv(aLoc.uBones, AnimalKit.pose(it.species, it.at, it.a));
                 gl.uniform4f(aLoc.uTint, it.light, it.light, it.light, it.hurt);
                 for (const part of worn ? [body, worn] : [body]) { bindAnimalBody(part); gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_SHORT, 0); }
+                if (furProg && FURRY[it.species] && furPace < 0.042) { const far = Math.hypot(it.at.x - player.x, it.at.y - player.y, it.at.z - player.z) / Math.max(0.5, it.at.scale || 1); if (far < 13) furry.push([far, it, body]); }
+            }
+            if (furry.length) {
+                gl.useProgram(furProg); light(fLoc);
+                furry.sort((a, b) => a[0] - b[0]);
+                for (const [far, it, body] of furry.slice(0, 9)) {
+                    const layers = Math.round((far < 4 ? 9 : far < 7.5 ? 6 : 4) * (furPace < 0.026 ? 1 : 0.55));
+                    gl.uniform4fv(fLoc.uBones, AnimalKit.pose(it.species, it.at, it.a));
+                    gl.uniform4f(fLoc.uTint, it.light, it.light, it.light, it.hurt);
+                    gl.uniform1f(fLoc.uLong, FURRY[it.species] * Math.min(1, (13 - far) / 5) * (it.species === 'sheep' && String(it.look).startsWith('shorn') ? 0.3 : 1));
+                    bindAnimalBody(body);
+                    for (let k = 1; k <= layers; k++) { gl.uniform1f(fLoc.uFur, k / (layers + 0.6)); gl.drawElements(gl.TRIANGLES, body.count, gl.UNSIGNED_SHORT, 0); }
+                }
             }
             if (vaoEnabled) bindGpuVao(null);
             else { for (const [name] of ANIMAL_ATTRIBS) gl.disableVertexAttribArray(aLoc[name]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null); }
@@ -9148,7 +9167,7 @@ precision mediump float;
                 );
             }
             // Pixels of everything that is not a block: boxes and (skinned) animals share the same light, fog and film look
-            const colourPixels = (skinned) => `${skinned ? '#define SKINNED\n' : ''}#ifdef GL_FRAGMENT_PRECISION_HIGH
+            const colourPixels = (skinned, fur = false) => `${skinned ? '#define SKINNED\n' : ''}${fur ? '#define FUR\n' : ''}#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
@@ -9156,12 +9175,23 @@ precision mediump float;
                  uniform mediump float uRealistic; uniform mediump float uUnlit; uniform vec3 uFog; uniform float uFogFar; uniform float uSkyLight; uniform vec3 uSunCol; uniform vec4 uHeldGlow;
                  varying mediump vec3 vCol; varying mediump float vDist; varying mediump vec3 vWorldPos;
                  #ifdef SKINNED
-                 uniform sampler2D uSkins; varying mediump vec2 vSkin; varying mediump float vOwn;
+                 uniform sampler2D uSkins; varying vec2 vSkin; varying mediump float vOwn;
+                 #endif
+                 #ifdef FUR
+                 uniform mediump float uFur;
                  #endif
                  void main() {
                    vec3 own = vCol;
                    #ifdef SKINNED
-                   own *= texture2D(uSkins, vSkin).rgb; // painted fur, wool, feathers and eyes
+                   vec3 skin = texture2D(uSkins, vSkin).rgb; // painted fur, wool, feathers and eyes
+                   #ifdef FUR
+                   vec2 spot = vSkin * vec2(430.0, 300.0) + vec2(0.0, uFur * 0.9), hair = floor(spot), off = fract(spot) - 0.5; // every little cell is one hair, thick at the root and thin at the tip
+                   float tall = fract(sin(dot(mod(hair, 256.0), vec2(12.9898, 78.233))) * 43758.5453);
+                   if (tall < uFur || dot(off, off) > 0.30 * (1.08 - uFur)) discard;
+                   own *= skin * (0.60 + 0.52 * uFur + 0.14 * tall);
+                   #else
+                   own *= skin * (1.0 + 0.9 * (1.0 - vOwn) * (skin.g - texture2D(uSkins, vSkin + vec2(0.0016, 0.0022)).g)); // light from one side makes hair and pores stand out
+                   #endif
                    #endif
                    if (uRealistic < 0.5) {
                      gl_FragColor = vec4(own, 1.0);
@@ -9439,11 +9469,13 @@ precision mediump float;
             }
             // 🐾 Animals: the same colours and fog, plus bones (3 rows of 4 numbers each), painted skins and soft light on round bodies
             animalBodies.clear(); skinTex = null;
-            animalProg = makeP(
-                `precision highp float;
+            const bodyCorners = (fur) => `${fur ? '#define FUR\n' : ''}precision highp float;
                  attribute vec3 aPos; attribute vec2 aSkin; attribute vec3 aNor; attribute vec4 aCol; attribute vec4 aBone;
                  uniform mat4 uProj; uniform mat4 uView; uniform vec4 uBones[${AnimalKit.BONES * 3}]; uniform vec4 uTint; uniform vec3 uLampDir;
-                 varying mediump vec3 vCol; varying mediump float vDist; varying mediump vec3 vWorldPos; varying mediump vec2 vSkin; varying mediump float vOwn;
+                 varying mediump vec3 vCol; varying mediump float vDist; varying mediump vec3 vWorldPos; varying vec2 vSkin; varying mediump float vOwn;
+                 #ifdef FUR
+                 uniform mediump float uFur; uniform float uLong;
+                 #endif
                  void main() {
                    int a = int(aBone.x + 0.5) * 3;
                    int b = int(aBone.y + 0.5) * 3;
@@ -9454,6 +9486,14 @@ precision mediump float;
                    vec4 p = vec4(aPos, 1.0);
                    vec3 at = vec3(dot(r0, p), dot(r1, p), dot(r2, p));
                    vec3 n = normalize(vec3(dot(r0.xyz, aNor), dot(r1.xyz, aNor), dot(r2.xyz, aNor)));
+                   #ifdef FUR
+                   vec2 box = floor(aSkin * 4.0); // which painted skin: only fur, wool, feathers and hide have hair
+                   float tile = box.x + box.y * 4.0;
+                   float len = tile < 0.5 ? 0.030 : tile < 1.5 ? 0.044 : tile < 2.5 ? 0.046 : tile < 3.5 ? 0.024 : tile > 5.5 && tile < 8.5 ? 0.026 : 0.0;
+                   if (len < 0.001 || aCol.a > 0.9) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+                   len *= uLong * length(r0.xyz) * (aBone.x > 1.5 && aBone.x < 2.5 ? 0.13 : aBone.x > 2.5 ? 0.62 : 1.0); // short on the face and on the legs
+                   at += n * len * uFur; at.y -= len * uFur * uFur * 0.45; // it hangs down a little
+                   #endif
                    vec4 mv = uView * vec4(at, 1.0);
                    float edge = 1.0 - min(1.0, abs((uView * vec4(n, 0.0)).z));
                    float shade = 0.62 + 0.14 * n.y + 0.36 * max(0.0, dot(n, uLampDir)) + 0.10 * edge * edge * edge;
@@ -9471,13 +9511,15 @@ precision mediump float;
                    vSkin = aSkin;
                    vDist = length(mv.xyz);
                    gl_Position = uProj * mv;
-                 }`,
-                colourPixels(true)
-            );
+                 }`;
+            animalProg = makeP(bodyCorners(false), colourPixels(true));
             if (animalProg) {
                 aLoc = {};
                 for (const [name] of ANIMAL_ATTRIBS) aLoc[name] = gl.getAttribLocation(animalProg, name);
                 for (const name of ['uProj', 'uView', 'uBones', 'uTint', 'uLampDir', 'uSkins', 'uRealistic', 'uUnlit', 'uFog', 'uFogFar', 'uSkyLight', 'uSunCol', 'uHeldGlow']) aLoc[name] = gl.getUniformLocation(animalProg, name);
+                const places = {}; for (const [name] of ANIMAL_ATTRIBS) places[name] = aLoc[name];
+                furProg = makeP(bodyCorners(true), colourPixels(true, true), places); // no luck with it? then the painted fur is enough
+                if (furProg) { fLoc = {}; for (const name of ['uProj', 'uView', 'uBones', 'uTint', 'uLampDir', 'uSkins', 'uRealistic', 'uUnlit', 'uFog', 'uFogFar', 'uSkyLight', 'uSunCol', 'uHeldGlow', 'uFur', 'uLong']) fLoc[name] = gl.getUniformLocation(furProg, name); }
             }
             dynBuf = gl.createBuffer();
             dynBufCap = dynArr.length;
@@ -29948,6 +29990,7 @@ announceStatus({
         let lastTs = performance.now();
         function loop(ts) {
             const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            if (dt < 0.05) furPace += (dt - furPace) * 0.02; else furPace += (0.05 - furPace) * 0.006;
             lastTs = ts;
             if (H_API.isPanelActive('cubecraft')) {
                 if (viewportNeedsSync) syncViewportSize(false);
