@@ -3364,6 +3364,7 @@
         ch.waterVertCount = 0;
     }
 
+
     // =====================================================================
     // 🐾 ANIMAL BODIES (pig, sheep, cow, chicken, wolf, horse)
     // Every body is a set of smooth tubes: a few key rings, rounded off by a spline, with painted fur, wool or feathers.
@@ -3500,7 +3501,7 @@
             return Math.abs(s - 2 * Math.round(s / 2));
         });
         // Packed corners, 32 bytes each: place 12, skin 8, normal 4, colour and glow 4, bones 4
-        const STRIDE = 32, ROOM = 42000, pack = new ArrayBuffer(ROOM * STRIDE), packF = new Float32Array(pack), packB = new Int8Array(pack), packU = new Uint8Array(pack), packI = new Uint16Array(ROOM * 7);
+        const STRIDE = 32, ROOM = 65000, pack = new ArrayBuffer(ROOM * STRIDE), packF = new Float32Array(pack), packB = new Int8Array(pack), packU = new Uint8Array(pack), packI = new Uint16Array(ROOM * 7);
         let corners = 0, indices = 0, gloss = 0; // gloss: how much the surface mirrors the sky
         function corner(p, n, u, v, col, glow, boneA, boneB, blend) {
             const f = corners * 8, o = corners * STRIDE;
@@ -3512,7 +3513,7 @@
         function square(a, b, c, d) { packI[indices++] = a; packI[indices++] = b; packI[indices++] = c; packI[indices++] = b; packI[indices++] = d; packI[indices++] = c; }
         // rings: [x, y, z, half width, half height, joint]. joint 1.4 = mostly chain[1], a bit chain[2].
         // options: seg (corners per ring), per (spline steps), skin, size (metres per tile), side, col (colour or function), bump, round (corner shape), glow
-        const ring = new Float64Array(80 * 6), axis = new Float64Array(80 * 3), grid = new Float64Array(80 * 40 * 3), norm = new Float64Array(80 * 40 * 3);
+        const ring = new Float64Array(130 * 6), axis = new Float64Array(130 * 3), grid = new Float64Array(130 * 64 * 3), norm = new Float64Array(130 * 64 * 3);
         function tube(o) {
             gloss = o.shine || 0;
             const keys = o.rings, seg = o.seg || 12, per = o.per || 3, chain = o.chain, last = keys.length - 1, n = last * per + 1, W = seg + 1, pow = 2 / (o.round || 2), want = o.side || [1, 0, 0], along = [0];
@@ -3927,7 +3928,7 @@
         const spike = (b, pts, r, o) => put(b, pts.map((p, i) => { const k = 1 - i / (pts.length - 1); return [...p, Math.max(0.0006, r * (0.12 + 0.88 * k) * (k ? 1 : 0)), Math.max(0.0006, r * (0.12 + 0.88 * k) * (k ? 1 : 0))]; }), Object.assign({ skin: T.horn, size: 0.2, seg: 7, per: 2, col: [0.90, 0.87, 0.76], side: sideOf(pts[0], pts[pts.length - 1]) }, o));
         const teeth = (b, y, z, half, n, len, curve, o) => { for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) * 2 - 1 : 0, zz = z - curve * u * u; spike(b, [[u * half, y, zz], [u * half, y - len * (0.75 + 0.25 * hash(i, 3, 5)), zz + Math.abs(len) * 0.08]], Math.abs(len) * 0.26, Object.assign({ per: 1, seg: 6, size: 0.1, col: [0.93, 0.90, 0.78] }, o)); } };
         // Loose strips of cloth around a waist or a sleeve
-        const rags = (b, c, rx, rz, n, len, col, o = {}) => { for (let i = 0; i < n; i++) { const a = i / n * TAU + (o.turn || 0), l = len * (0.55 + 0.65 * hash(i, 9, o.seed || 2)), x = c[0] + Math.cos(a) * rx, z = c[2] + Math.sin(a) * rz, w = Math.max(rx, rz) * TAU / n * 0.52; put(b, [[x, c[1] + 0.02 * len, z, w, 0.006 * (o.thick || 1), 0], [c[0] + (x - c[0]) * 1.06, c[1] - l * 0.5, c[2] + (z - c[2]) * 1.06, w * 0.85, 0.005 * (o.thick || 1), 0.6], [c[0] + (x - c[0]) * 1.02, c[1] - l, c[2] + (z - c[2]) * 1.02, w * 0.16, 0.003 * (o.thick || 1), 1]], { skin: MAT.cloth, size: o.size || 0.3, col, seg: 6, per: 2, side: [-Math.sin(a), 0, Math.cos(a)] }); } };
+        const rags = (b, c, rx, rz, n, len, col, o = {}) => { for (let i = 0; i < n; i++) { const a = i / n * TAU + (o.turn || 0), l = len * (0.55 + 0.65 * hash(i, 9, o.seed || 2)), x = c[0] + Math.cos(a) * rx, z = c[2] + Math.sin(a) * rz, w = Math.max(rx, rz) * TAU / n * 0.52; put(b, [[x, c[1] + 0.02 * len, z, w, 0.006 * (o.thick || 1), 0], [c[0] + (x - c[0]) * 1.06, c[1] - l * 0.5, c[2] + (z - c[2]) * 1.06, w * 0.85, 0.005 * (o.thick || 1), 0.6], [c[0] + (x - c[0]) * 1.02, c[1] - l, c[2] + (z - c[2]) * 1.02, w * 0.16, 0.003 * (o.thick || 1), 1]], { skin: T.cloth, size: o.size || 0.3, col, seg: 6, per: 2, side: [-Math.sin(a), 0, Math.cos(a)] }); } };
         const blotch = (base, spot, f, seed, lo = 0.5, hi = 0.64) => (p) => mix3(base, spot, ramp(lo, hi, noise3(p, f, seed)));
 
         // ---- people-shaped monsters: hips 0, chest 1, head 2, jaw 3, arms 4-6 and 7-9, legs 10-12 and 13-15, extras from 16
@@ -3955,7 +3956,7 @@
                 }
             });
         }
-        const trunk = (D, w, d, o, belly = 0) => put([0, CHEST], [[0, D.hip - 0.09 * D.hip, 0, w * 0.66, d * 0.74, 0], [0, D.hip + 0.01, 0, w * 0.78, d * 0.92, 0], [0, D.waist, 0.006, w * 0.74, d * (0.86 + belly), 0.5], [0, lerp(D.waist, D.shoulder, 0.5), 0.012, w * 0.90, d * (1.0 + belly * 0.6), 1], [0, D.shoulder - 0.05 * D.hip, 0.004, w, d * 0.98, 1], [0, D.shoulder + 0.025 * D.hip, -0.006, w * 0.80, d * 0.74, 1], [0, lerp(D.shoulder, D.neck, 0.85), -0.008, w * 0.34, d * 0.46, 1]], Object.assign({ skin: MAT.cloth, size: 0.34, seg: 22, per: 3, round: 2.5 }, o));
+        const trunk = (D, w, d, o, belly = 0) => put([0, CHEST], [[0, D.hip - 0.09 * D.hip, 0, w * 0.66, d * 0.74, 0], [0, D.hip + 0.01, 0, w * 0.78, d * 0.92, 0], [0, D.waist, 0.006, w * 0.74, d * (0.86 + belly), 0.5], [0, lerp(D.waist, D.shoulder, 0.5), 0.012, w * 0.90, d * (1.0 + belly * 0.6), 1], [0, D.shoulder - 0.05 * D.hip, 0.004, w, d * 0.98, 1], [0, D.shoulder + 0.025 * D.hip, -0.006, w * 0.80, d * 0.74, 1], [0, lerp(D.shoulder, D.neck, 0.85), -0.008, w * 0.34, d * 0.46, 1]], Object.assign({ skin: T.cloth, size: 0.34, seg: 22, per: 3, round: 2.5 }, o));
         const armOf = (D, i, r, o, from = 0, to = 1) => { // 0 = shoulder, 1 = wrist
             const s = i ? 1 : -1, x = s * D.sx, top = D.shoulder, len = D.upper + D.fore, all = [[-0.06, 0.92, 0.7], [0.03, 1.16, 0.9], [0.20, 1.12, 1], [0.40, 0.92, 1.1], [0.52, 0.90, 1.5], [0.64, 0.92, 2], [0.80, 0.78, 2], [0.95, 0.62, 2.5], [1.02, 0.62, 3]].filter(([t]) => t >= from - 0.07 && t <= to + 0.03);
             limb(ARM[i], all.map(([t, k, j]) => [x, top - t * len, 0, r * k, j]), o);
@@ -4051,32 +4052,39 @@
         const swordArm = (raise) => (rot, a, m) => { rot(4, m.sw * 0.8, 0, -0.10 - m.idle); rot(5, -0.32 - 0.2 * m.go); const h = a.hit || 0; rot(7, -raise - 1.2 * h - m.sw * 0.25, 0, 0.10); rot(8, -0.55 + 0.5 * h); rot(9, -0.25 - 0.5 * h); };
 
         const ZOMBIE = [
-            { skin: [0.42, 0.56, 0.36], rot: [0.25, 0.34, 0.20], shirt: [0.18, 0.46, 0.54], pants: [0.24, 0.26, 0.44], hair: [0.16, 0.14, 0.10] },
-            { skin: [0.48, 0.60, 0.40], rot: [0.30, 0.38, 0.24], shirt: [0.46, 0.30, 0.22], pants: [0.28, 0.30, 0.34], hair: [0.28, 0.20, 0.12] },
-            { skin: [0.38, 0.52, 0.38], rot: [0.22, 0.31, 0.24], shirt: [0.36, 0.42, 0.28], pants: [0.22, 0.24, 0.40], hair: [0.10, 0.10, 0.11] }];
-        SPECIES.zombie = person({ hip: 0.86, knee: 0.46, waist: 1.0, shoulder: 1.32, neck: 1.385, jaw: 1.46, sx: 0.235, upper: 0.29, fore: 0.27, lean: 0.10 }, {
-            breeds: 3, arms: reachArms(1.38),
+            { skin: [0.56, 0.80, 0.46], rot: [0.50, 0.75, 0.42], shirt: [0.16, 0.62, 0.74], pants: [0.24, 0.32, 0.62], hair: [0.30, 0.20, 0.12] },
+            { skin: [0.64, 0.84, 0.52], rot: [0.58, 0.79, 0.47], shirt: [0.92, 0.50, 0.20], pants: [0.30, 0.36, 0.44], hair: [0.52, 0.32, 0.14] },
+            { skin: [0.50, 0.78, 0.60], rot: [0.45, 0.73, 0.55], shirt: [0.80, 0.30, 0.46], pants: [0.34, 0.26, 0.54], hair: [0.16, 0.13, 0.12] }];
+        // Normal zombies are sleepy, silly and friendly to look at (children play here). Only Haunted Mode has the eerie ones
+        SPECIES.zombie = person({ hip: 0.86, knee: 0.46, waist: 1.0, shoulder: 1.32, neck: 1.385, jaw: 1.46, sx: 0.235, upper: 0.29, fore: 0.27, lean: 0.06 }, {
+            breeds: 3, arms: reachArms(1.12),
             build(breed, horror) {
                 const D = this.D, c = horror ? { skin: [0.50, 0.53, 0.46], rot: [0.27, 0.22, 0.24], shirt: [0.15, 0.13, 0.16], pants: [0.11, 0.10, 0.13], hair: [0.05, 0.05, 0.06] } : ZOMBIE[breed];
-                const flesh = { skin: T.hide, size: 0.42, col: blotch(c.skin, c.rot, 9, 31, 0.50, 0.66) }, dirty = (base) => (p) => mix3(base, [0.25, 0.20, 0.14], 0.65 * ramp(0.52, 0.70, noise3(p, 7, 33)) + 0.3 * ramp(0.5, 0.1, p[1]));
+                const flesh = { skin: T.hide, size: 0.42, col: blotch(c.skin, c.rot, 9, 31, 0.50, 0.66) }, dirty = (base) => (p) => !horror ? mix3(base, [0.45, 0.36, 0.24], 0.22 * ramp(0.60, 0.74, noise3(p, 7, 33))) : mix3(base, [0.25, 0.20, 0.14], 0.65 * ramp(0.52, 0.70, noise3(p, 7, 33)) + 0.3 * ramp(0.5, 0.1, p[1]));
                 trunk(D, 0.222, 0.132, { col: dirty(c.shirt), bump: (p) => 0.008 * Math.sin(p[1] * 46 + 6 * noise3(p, 5, 34)) });
                 trunk({ ...D, shoulder: D.hip + 0.13, neck: D.hip + 0.17, waist: D.hip + 0.06 }, 0.218, 0.138, { col: dirty(c.pants) });
                 put(0, [[0, D.hip + 0.075, 0, 0.186, 0.140], [0, D.hip + 0.125, 0, 0.186, 0.140]], { skin: MAT.leather, size: 0.2, col: [0.30, 0.18, 0.10], seg: 20, round: 2.5 }); lump(0, [0, D.hip + 0.10, 0.142], [0.030, 0.024, 0.010], { skin: MAT.metal, col: [0.80, 0.66, 0.30] });
-                rags(0, [0, D.hip + 0.12, 0], 0.196, 0.146, 11, 0.16, dirty(c.shirt)); // the torn shirt hangs over the belt
+                if (horror) rags(0, [0, D.hip + 0.12, 0], 0.196, 0.146, 11, 0.16, dirty(c.shirt)); // the torn shirt hangs over the belt
                 put([1, HEAD], [[0, D.shoulder + 0.02, -0.01, 0.075, 0.07, 0], [0, D.neck + 0.05, 0.0, 0.064, 0.066, 1]], { ...flesh, seg: 12 });
-                const h = { y: 1.45, top: 1.80, w: 0.128, d: 0.150, z: 0.022, eyeX: 0.056, eyeY: 1.645, eyeR: 0.034 };
+                const h = horror ? { y: 1.45, top: 1.80, w: 0.128, d: 0.150, z: 0.022, eyeX: 0.056, eyeY: 1.645, eyeR: 0.034 } : { y: 1.44, top: 1.83, w: 0.150, d: 0.160, z: 0.022, eyeX: 0.064, eyeY: 1.650, eyeR: 0.046 };
                 headOf(h, { ...flesh, bump: (p) => 0.006 * (noise3(p, 24, 35) - 0.5) }); noseOf(h, 0.075, 0.023, flesh); earsOf(h, flesh);
-                if (horror) embers(HEAD, h, [1, 0.10, 0.08], 0.020); else eyesOf(h, EYE.pig, 0.3);
-                mouthOf(h, 1.505, 0.062, flesh, [0.12, 0.03, 0.03], horror ? 0.022 : 0);
-                hairOf(HEAD, h, horror ? 60 : 44, horror ? 0.12 : 0.07, c.hair);
+                if (horror) embers(HEAD, h, [1, 0.10, 0.08], 0.020); else {
+                    eyesOf(h, EYE.dark, 0); const f = h.z + h.d; // big kind eyes, a smile with one funny tooth, pink cheeks and a plaster on the forehead
+                    put(HEAD, [-1, -0.5, 0, 0.5, 1].map((q) => [q * 0.056, 1.516 + 0.024 * q * q, f - 0.006 - 0.018 * q * q, 0.006, 0.007]), { skin: MAT.plain, col: [0.34, 0.12, 0.14], seg: 8, per: 3, side: [0, 1, 0] }); plate(HEAD, [0.018, 1.505, f - 0.003], [0.011, 0.012, 0.004], { skin: MAT.plain, col: [0.99, 0.98, 0.92], shine: 0.4, cut: 0.002, worn: false });
+                    both((s) => lump(HEAD, [s * 0.098, 1.560, f - 0.036], [0.024, 0.018, 0.010], { skin: MAT.plain, col: mix3(c.skin, [1, 0.50, 0.52], 0.55), dir: [s * 0.6, 0, 1], seg: 10 }));
+                    for (const t of [0.6, -0.6]) plate(HEAD, [0.070, 1.752, f - 0.030], [0.034, 0.010, 0.004], { skin: MAT.plain, col: [0.98, 0.86, 0.68], turn: [-0.35, 0.28, t], cut: 0.003, worn: false });
+                }
+                if (horror) mouthOf(h, 1.505, 0.062, flesh, [0.12, 0.03, 0.03], 0.022);
+                hairOf(HEAD, h, horror ? 60 : 96, horror ? 0.12 : 0.10, c.hair);
                 both((s, i) => {
-                    armOf(D, i, 0.052, flesh); handOf(D, i, 0.036, { ...flesh, claw: horror ? [0.13, 0.08, 0.08] : [0.24, 0.20, 0.14] }, horror ? 0.075 : 0.020);
-                    armOf(D, i, 0.068, { skin: MAT.cloth, size: 0.3, col: dirty(c.shirt) }, 0, i ? 0.22 : 0.42); rags(ARM[i][i ? 1 : 1], [s * D.sx, D.shoulder - (i ? 0.13 : 0.24), 0], 0.060, 0.060, 6, 0.09, dirty(c.shirt), { seed: 5 + i });
-                    legOf(D, i, 0.070, { skin: MAT.cloth, size: 0.34, col: dirty(c.pants), bump: (p) => 0.006 * Math.sin(p[1] * 60) }, 0, i ? 0.98 : 0.80); if (!i) { legOf(D, i, 0.056, flesh, 0.6, 1); rags(SHANK[0][2], [-D.hx, 0.30, 0], 0.056, 0.060, 7, 0.10, dirty(c.pants), { seed: 8 }); }
-                    lump(SHANK[i][2], [s * D.hx, D.knee, 0.066], [0.036, 0.045, 0.016], flesh); // a hole at the knee
+                    armOf(D, i, 0.052, flesh); handOf(D, i, 0.036, { ...flesh, claw: horror ? [0.13, 0.08, 0.08] : mix3(c.skin, [1, 1, 0.9], 0.45) }, horror ? 0.075 : 0.006);
+                    armOf(D, i, 0.068, { skin: T.cloth, size: 0.3, col: dirty(c.shirt) }, 0, i ? 0.22 : 0.42); if (horror) rags(ARM[i][1], [s * D.sx, D.shoulder - (i ? 0.13 : 0.24), 0], 0.060, 0.060, 6, 0.09, dirty(c.shirt), { seed: 5 + i });
+                    legOf(D, i, 0.070, { skin: T.cloth, size: 0.34, col: dirty(c.pants), bump: (p) => 0.006 * Math.sin(p[1] * 60) }, 0, i || !horror ? 0.98 : 0.80); if (!i && horror) { legOf(D, i, 0.056, flesh, 0.6, 1); rags(SHANK[0][2], [-D.hx, 0.30, 0], 0.056, 0.060, 7, 0.10, dirty(c.pants), { seed: 8 }); }
+                    if (horror) lump(SHANK[i][2], [s * D.hx, D.knee, 0.066], [0.036, 0.045, 0.016], flesh); else if (i) plate(SHANK[i][2], [s * D.hx, D.knee, 0.070], [0.040, 0.042, 0.008], { skin: T.cloth, size: 0.2, col: c.shirt, shine: 0, cut: 0.004 }); // a hole, or a neat patch, at the knee
                     shoe(D, i, 0.060, { col: dirty([0.27, 0.19, 0.13]) });
                 });
-                const bones = { col: horror ? [0.80, 0.74, 0.66] : [0.84, 0.80, 0.66] };
+                if (!horror) { puzzle(CHEST, [0, 1.20, 0.128], 0.052, { leave: [3], mixed: breed + 1 }); return; } // a cube fan: the shirt has a cube on it
+                const bones = { col: [0.80, 0.74, 0.66] };
                 lump(CHEST, [0.085, 1.20, 0.118], [0.075, 0.095, 0.022], { skin: T.comb, size: 0.1, col: [0.42, 0.10, 0.10] }); // a tear with three ribs
                 for (let k = 0; k < 3; k++) put(CHEST, [[0.020, 1.245 - k * 0.045, 0.130, 0.008, 0.008], [0.090, 1.250 - k * 0.045, 0.142, 0.010, 0.010], [0.150, 1.262 - k * 0.045, 0.118, 0.008, 0.008]], { ...BONY, ...bones, seg: 6, per: 2, side: [0, 1, 0] });
             }
@@ -4190,13 +4198,14 @@
         const JOBS = [
             { robe: [0.50, 0.34, 0.19], trim: [0.68, 0.50, 0.30], sash: [0.24, 0.50, 0.24] }, { robe: [0.60, 0.20, 0.20], trim: [0.88, 0.84, 0.74], sash: [0.86, 0.68, 0.26] },
             { robe: [0.42, 0.31, 0.24], trim: [0.24, 0.24, 0.27], sash: [0.58, 0.60, 0.66] }, { robe: [0.42, 0.20, 0.56], trim: [0.60, 0.34, 0.74], sash: [0.92, 0.76, 0.28] }];
+        const greenArms = reachArms(1.12); // a villager zombie walks with its arms out
         SPECIES.villager = person({ hip: 0.74, knee: 0.40, waist: 0.96, shoulder: 1.30, neck: 1.37, jaw: 1.45, sx: 0.225, hx: 0.10, upper: 0.28, fore: 0.26 }, {
             breeds: 4, swing: 0.45, extra: [{ at: [0, 0.80, 0], on: 0 }],
-            arms: (rot, a, m) => { rot(4, -0.62 + m.sw * 0.08, 0.10, -0.02); rot(5, -1.02, 0.95); rot(7, -0.62 - m.sw * 0.08, -0.10, 0.02); rot(8, -1.02, -0.95); },
+            arms: (rot, a, m) => { if (a.green) return greenArms(rot, a, m); rot(4, -0.62 + m.sw * 0.08, 0.10, -0.02); rot(5, -1.02, 0.95); rot(7, -0.62 - m.sw * 0.08, -0.10, 0.02); rot(8, -1.02, -0.95); },
             also: (rot, a, slide, step) => { rot(16, 0.05 * Math.sin(step * 2) * a.go, 0, 0.05 * Math.sin(step) * a.go); },
-            build(breed, horror) {
-                const D = this.D, j = JOBS[breed], dim = (c) => (horror ? [c[0] * 0.34, c[1] * 0.30, c[2] * 0.34] : c), skinC = horror ? [0.46, 0.52, 0.45] : [[0.84, 0.62, 0.48], [0.90, 0.70, 0.56], [0.66, 0.45, 0.33], [0.78, 0.56, 0.42]][breed];
-                const flesh = { skin: T.hide, size: 0.4, col: horror ? blotch(skinC, [0.30, 0.20, 0.20], 8, 71) : (p) => mix3(skinC, [0.88, 0.48, 0.40], 0.30 * ramp(0.55, 0.70, noise3(p, 9, 72))) }, robe = { skin: MAT.cloth, size: 0.32, col: (p) => mix3(dim(j.robe), [0.20, 0.15, 0.10], 0.35 * ramp(0.35, 0.05, p[1]) + 0.18 * noise3(p, 6, 73)) }, trim = { ...robe, col: dim(j.trim) };
+            build(breed, horror, green) {
+                const D = this.D, j = JOBS[breed], dim = (c) => (horror ? [c[0] * 0.34, c[1] * 0.30, c[2] * 0.34] : c), skinC = green ? [[0.56, 0.80, 0.46], [0.64, 0.84, 0.52], [0.46, 0.70, 0.42], [0.50, 0.78, 0.60]][breed] : horror ? [0.46, 0.52, 0.45] : [[0.84, 0.62, 0.48], [0.90, 0.70, 0.56], [0.66, 0.45, 0.33], [0.78, 0.56, 0.42]][breed];
+                const flesh = { skin: T.hide, size: 0.4, col: horror ? blotch(skinC, [0.30, 0.20, 0.20], 8, 71) : (p) => mix3(skinC, green ? [0.40, 0.66, 0.36] : [0.88, 0.48, 0.40], 0.30 * ramp(0.55, 0.70, noise3(p, 9, 72))) }, robe = { skin: T.cloth, size: 0.32, col: (p) => mix3(dim(j.robe), [0.20, 0.15, 0.10], 0.35 * ramp(0.35, 0.05, p[1]) + 0.18 * noise3(p, 6, 73)) }, trim = { ...robe, col: dim(j.trim) };
                 const folds = (p) => 0.016 * Math.sin(Math.atan2(p[0], p[2]) * 11 + 2 * noise3(p, 4, 74)) * ramp(0.95, 0.35, p[1]);
                 trunk(D, 0.218, 0.150, robe, 0.12);
                 put([0, 16], [[0, 1.00, 0.004, 0.180, 0.152, 0], [0, 0.86, 0.004, 0.196, 0.168, 0.4], [0, 0.55, 0, 0.222, 0.196, 1], [0, 0.26, 0, 0.250, 0.224, 1], [0, 0.235, 0, 0.238, 0.212, 1], [0, 0.25, 0, 0.10, 0.10, 1]], { ...robe, seg: 36, per: 3, round: 2.4, bump: folds });
@@ -4245,7 +4254,7 @@
             swing: 0.5, arms: (rot, a, m) => { rot(4, m.sw * 0.5 - a.rage * 0.9, 0, -0.05 - 0.15 * a.rage); rot(5, -0.10 - 0.3 * a.rage); rot(7, -m.sw * 0.5 - a.rage * 0.9, 0, 0.05 + 0.15 * a.rage); rot(8, -0.10 - 0.3 * a.rage); },
             also: (rot, a) => { rot(HEAD, 0, 0, 0.16 * Math.sin(a.time * 0.6) + a.rage * 0.10 * (Math.sin(a.time * 17) > 0.8 ? Math.sin(a.time * 39) : 0)); },
             build() {
-                const D = this.D, suit = { skin: MAT.cloth, size: 0.24, col: (p) => mix3([0.085, 0.085, 0.115], [0.16, 0.16, 0.21], noise3(p, 6, 81)) }, pale = { skin: T.hide, size: 0.4, col: blotch([0.90, 0.87, 0.80], [0.70, 0.66, 0.66], 6, 82, 0.5, 0.75) };
+                const D = this.D, suit = { skin: T.cloth, size: 0.24, col: (p) => mix3([0.085, 0.085, 0.115], [0.16, 0.16, 0.21], noise3(p, 6, 81)) }, pale = { skin: T.hide, size: 0.4, col: blotch([0.90, 0.87, 0.80], [0.70, 0.66, 0.66], 6, 82, 0.5, 0.75) };
                 trunk(D, 0.240, 0.140, suit); put([0, CHEST], [[0, 1.44, 0.130, 0.16, 0.01, 1], [0, 1.18, 0.142, 0.19, 0.012, 0.4], [0, 1.00, 0.140, 0.20, 0.010, 0], [0, 0.99, 0.138, 0.18, 0.003, 0]], { ...suit, seg: 12, round: 4, per: 2 });
                 put(CHEST, [[0, 1.93, 0.075, 0.052, 0.020], [0, 1.78, 0.128, 0.046, 0.012], [0, 1.55, 0.142, 0.012, 0.006], [0, 1.545, 0.142, 0.002, 0.002]], { ...suit, col: [0.92, 0.91, 0.88], seg: 10, per: 2, round: 4 });
                 put(CHEST, [[0, 1.925, 0.098, 0.024, 0.014], [0, 1.895, 0.112, 0.016, 0.012], [0, 1.74, 0.146, 0.030, 0.009], [0, 1.50, 0.156, 0.042, 0.009], [0, 1.42, 0.154, 0.002, 0.002]], { ...suit, col: [0.62, 0.05, 0.08], seg: 8, per: 3, round: 3 });
@@ -4262,13 +4271,13 @@
         // ---- ghosts and the castle boss: a cloak instead of legs. Bones 10-15 are the cloak, two strips of three joints
         const shroud = (rot, a) => { const t = a.time || 0; for (let i = 0; i < 2; i++) for (let k = 0; k < 3; k++) rot(10 + i * 3 + k, 0.10 + 0.13 * Math.sin(t * 2.3 - k * 0.9 + i * 2) + 0.25 * a.go * (k ? 0.6 : 1), 0, 0.09 * Math.sin(t * 1.7 - k + i * 3)); };
         const cloakOf = (D, w, d, col, seed) => {
-            const c = { skin: MAT.cloth, size: 0.3 * D.hip, col, bump: (p) => 0.035 * w / 0.2 * Math.sin(Math.atan2(p[0], p[2]) * 9 + 3 * noise3(p, 3 / D.hip, seed)) * ramp(D.waist, D.knee, p[1]) };
+            const c = { skin: T.cloth, size: 0.3 * D.hip, col, bump: (p) => 0.035 * w / 0.2 * Math.sin(Math.atan2(p[0], p[2]) * 9 + 3 * noise3(p, 3 / D.hip, seed)) * ramp(D.waist, D.knee, p[1]) };
             put([0, CHEST], [[0, D.hip * 0.86, 0, w * 1.02, d * 1.05, 0], [0, D.hip, 0, w * 0.92, d * 1.0, 0], [0, D.waist, 0, w * 0.84, d * 0.92, 0.6], [0, lerp(D.waist, D.shoulder, 0.6), 0, w * 0.96, d, 1], [0, D.shoulder, 0, w * 0.92, d * 0.86, 1], [0, D.neck, 0, w * 0.42, d * 0.55, 1]], { ...c, seg: 28, per: 3, round: 2.4 });
             for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, ch = [0, 10 + i * 3, 11 + i * 3, 12 + i * 3];
                 for (let k = 0; k < 7; k++) { const a = (k / 6 - 0.5) * Math.PI, x = s * Math.cos(a) * w * 0.98, z = Math.sin(a) * d * 1.06, l = 0.80 + 0.35 * hash(k + i * 7, 2, seed), y = D.hip;
                     put(ch, [[x, y * 1.02, z, w * 0.34, w * 0.06, 0.2], [x * 1.05, y * 0.72, z * 1.05, w * 0.33, w * 0.05, 1], [x * 1.10, y * 0.40, z * 1.12, w * 0.27, w * 0.04, 2], [x * 1.06, y * (0.40 - 0.36 * l), z * 1.1, w * 0.10, w * 0.02, 3], [x * 1.04, y * (0.36 - 0.38 * l), z * 1.1, 0.001, 0.001, 3]], { ...c, bump: undefined, seg: 8, per: 3, side: [-Math.sin(a) * s, 0, Math.cos(a)] }); } }
         };
-        const hoodOf = (h, col, k = 1) => put([CHEST, HEAD], [[0, h.y - (h.top - h.y) * 0.30, h.z - h.d * 0.45, h.w * 1.25 * k, h.d * 0.95, 0], [0, h.y + (h.top - h.y) * 0.15, h.z - h.d * 0.42, h.w * 1.28 * k, h.d * 1.05, 0.7], [0, h.y + (h.top - h.y) * 0.62, h.z - h.d * 0.30, h.w * 1.30 * k, h.d * 1.18, 1], [0, h.y + (h.top - h.y) * 1.02, h.z - h.d * 0.25, h.w * 0.98 * k, h.d * 1.05, 1], [0, h.y + (h.top - h.y) * 1.20, h.z - h.d * 0.55, h.w * 0.36, h.d * 0.5, 1], [0, h.y + (h.top - h.y) * 1.24, h.z - h.d * 0.95, 0.002, 0.002, 1]], { skin: MAT.cloth, size: h.w * 1.6, col, seg: 24, per: 3 });
+        const hoodOf = (h, col, k = 1) => put([CHEST, HEAD], [[0, h.y - (h.top - h.y) * 0.30, h.z - h.d * 0.45, h.w * 1.25 * k, h.d * 0.95, 0], [0, h.y + (h.top - h.y) * 0.15, h.z - h.d * 0.42, h.w * 1.28 * k, h.d * 1.05, 0.7], [0, h.y + (h.top - h.y) * 0.62, h.z - h.d * 0.30, h.w * 1.30 * k, h.d * 1.18, 1], [0, h.y + (h.top - h.y) * 1.02, h.z - h.d * 0.25, h.w * 0.98 * k, h.d * 1.05, 1], [0, h.y + (h.top - h.y) * 1.20, h.z - h.d * 0.55, h.w * 0.36, h.d * 0.5, 1], [0, h.y + (h.top - h.y) * 1.24, h.z - h.d * 0.95, 0.002, 0.002, 1]], { skin: T.cloth, size: h.w * 1.6, col, seg: 24, per: 3 });
         SPECIES.ghost = person({ hip: 1.02, knee: 0.52, ankle: 0.14, waist: 1.18, shoulder: 1.52, neck: 1.60, jaw: 1.68, sx: 0.23, hx: 0.12, upper: 0.32, fore: 0.32, lean: 0.12 }, {
             floats: true, reach: 2.2, arms: (rot, a, m) => { reachArms(1.25)(rot, a, m); rot(4, 0, 0, -0.12); rot(7, 0, 0, 0.12); },
             also: (rot, a) => { shroud(rot, a); rot(JAW, 0.30 + 0.30 * Math.abs(Math.sin(a.time * 4.5))); rot(HEAD, 0, 0, 0.14 * Math.sin(a.time * 1.3)); },
@@ -4277,7 +4286,7 @@
                 cloakOf(D, 0.225, 0.165, robe, 87);
                 const h = { y: 1.60, top: 2.08, w: 0.142, d: 0.166, z: 0.035, eyeX: 0.060, eyeY: 1.855, eyeR: 0.040 };
                 hoodOf(h, robe); skull(h, o); embers(HEAD, { ...h, z: h.z + 0.02 }, [1, 0.14, 0.14], 0.016);
-                boneArms(D, 0.019, o, [0.16, 0.13, 0.17]); both((s, i) => { armOf(D, i, 0.075, { skin: MAT.cloth, size: 0.3, col: robe }, 0, 0.52); rags(ARM[i][2], [s * D.sx, D.shoulder - D.upper + 0.02, 0], 0.07, 0.07, 8, 0.20, robe, { seed: 11 + i }); });
+                boneArms(D, 0.019, o, [0.16, 0.13, 0.17]); both((s, i) => { armOf(D, i, 0.075, { skin: T.cloth, size: 0.3, col: robe }, 0, 0.52); rags(ARM[i][2], [s * D.sx, D.shoulder - D.upper + 0.02, 0], 0.07, 0.07, 8, 0.20, robe, { seed: 11 + i }); });
                 for (let k = 0; k < 4; k++) both((s) => put(CHEST, [[s * 0.008, 1.45 - k * 0.055, 0.172, 0.010, 0.010], [s * 0.09, 1.462 - k * 0.055, 0.160, 0.011, 0.011], [s * 0.155, 1.48 - k * 0.055, 0.098, 0.007, 0.007]], { ...BONY, ...o, seg: 6, per: 2, side: [0, 1, 0] }));
                 hairOf(HEAD, { ...h, w: 0.13 }, 22, 0.30, [0.70, 0.72, 0.80]);
             }
@@ -4293,7 +4302,7 @@
                 const h = { y: 5.10, top: 6.85, w: 0.62, d: 0.72, z: 0.20, eyeX: 0.265, eyeY: 6.02, eyeR: 0.17 };
                 hoodOf(h, robe, 1.05); skull(h, o); embers(HEAD, { ...h, z: h.z + 0.07 }, red, 0.085); lump(HEAD, [0, 6.44, 0.87], [0.12, 0.15, 0.07], glowing(red)); both((s) => lump(HEAD, [s * 0.42, 6.36, 0.72], [0.055, 0.055, 0.05], glowing(red)));
                 both((s) => { put(HEAD, [[s * 0.34, 6.55, 0.12, 0.20, 0.20], [s * 0.80, 7.02, 0.02, 0.17, 0.17], [s * 1.22, 7.60, 0.12, 0.13, 0.13], [s * 1.16, 8.25, 0.42, 0.07, 0.07], [s * 0.92, 8.62, 0.66, 0.002, 0.002]], { skin: T.horn, size: 0.7, seg: 12, per: 4, col: (p) => mix3([0.12, 0.08, 0.10], [0.62, 0.10, 0.10], ramp(7.2, 8.4, p[1])), bump: (p) => 0.018 * Math.sin(p[1] * 26) }); });
-                boneArms(D, 0.095, o, [0.18, 0.12, 0.13]); both((s, i) => { armOf(D, i, 0.33, { skin: MAT.cloth, size: 1.0, col: robe }, 0, 0.60); rags(ARM[i][2], [s * D.sx, D.shoulder - D.upper + 0.05, 0], 0.30, 0.30, 10, 0.95, robe, { seed: 13 + i, size: 1, thick: 5 }); spike(CHEST, [[s * 0.95, 4.90, 0], [s * 1.30, 5.20, -0.05], [s * 1.42, 5.70, -0.12]], 0.17, { col: [0.16, 0.10, 0.12], size: 0.6 }); });
+                boneArms(D, 0.095, o, [0.18, 0.12, 0.13]); both((s, i) => { armOf(D, i, 0.33, { skin: T.cloth, size: 1.0, col: robe }, 0, 0.60); rags(ARM[i][2], [s * D.sx, D.shoulder - D.upper + 0.05, 0], 0.30, 0.30, 10, 0.95, robe, { seed: 13 + i, size: 1, thick: 5 }); spike(CHEST, [[s * 0.95, 4.90, 0], [s * 1.30, 5.20, -0.05], [s * 1.42, 5.70, -0.12]], 0.17, { col: [0.16, 0.10, 0.12], size: 0.6 }); });
                 // wings: long finger bones with a torn skin between them
                 both((s, i) => { const inn = 16 + i * 2, out = inn + 1, B = [s * 0.45, 4.55, -0.62], E = [s * 2.45, 5.50, -0.95], tips = [[s * 5.0, 5.9, -1.5], [s * 4.75, 4.2, -1.55], [s * 3.95, 2.95, -1.4], [s * 2.65, 2.45, -1.15]], wing = { skin: T.nose, size: 0.9, col: (p) => mix3([0.20, 0.07, 0.10], [0.44, 0.08, 0.10], noise3(p, 1.6, 94)) };
                     limb([inn], [[...B, 0.13, 0], [...along3(B, E, 0.5), 0.10, 0], [...E, 0.12, 0]], { skin: T.horn, col: [0.20, 0.13, 0.15], size: 0.8 }); spike(out, [E, [E[0], E[1] + 0.45, E[2] + 0.1], [E[0] - s * 0.15, E[1] + 0.8, E[2] + 0.25]], 0.09, {});
@@ -4526,19 +4535,40 @@
         SPECIES.godzilla = rig([[-1, [0, 27, 0]], [0, [0, 36, 0]], [19, [0, 58, 4]], [2, [0, 57, 7]], [1, [-12, 47, 2]], [4, [-15, 39, 4]], [1, [12, 47, 2]], [6, [15, 39, 4]], [0, [-7, 26, 0]], [8, [-8, 14.5, 3]], [9, [-8, 4, -1]], [0, [7, 26, 0]], [11, [8, 14.5, 3]], [12, [8, 4, -1]], [0, [0, 22, -8]], [14, [0, 17, -18]], [15, [0, 12, -29]], [16, [0, 7.5, -41]], [17, [0, 5, -52]], [1, [0, 50, 0]]], {
             reach: 74,
             move(rot, a, slide) { const st = a.stride || 0, go = a.go; for (let i = 0; i < 2; i++) { const ph = st + i * Math.PI, c = Math.sin(ph), l = Math.max(0, Math.cos(ph)), k = 8 + i * 3; rot(k, -0.24 * c * go - 0.18 * l * go); rot(k + 1, 0.36 * l * go); rot(k + 2, 0.24 * c * go - 0.15 * l * go); } slide(0, 0, -0.7 * Math.abs(Math.sin(st)) * go, 0); rot(0, 0, 0.05 * Math.sin(st) * go, 0.035 * Math.sin(st) * go); rot(1, 0.04 + 0.006 * a.breath, -0.07 * Math.sin(st) * go); rot(19, 0.05 - 0.10 * a.rage, a.look * 0.35); rot(2, 0.08 + a.nod * 0.5 - 0.12 * a.rage, a.look * 0.4); rot(3, 0.06 + 0.52 * Math.max(a.bite, a.rage)); for (let i = 0; i < 2; i++) { const s = i ? 1 : -1; rot(4 + i * 2, -0.45 + 0.12 * Math.sin(a.time * 1.3 + i) + s * 0.12 * Math.sin(st) * go, 0, s * 0.12); rot(5 + i * 2, -0.9 + 0.10 * Math.sin(a.time * 1.7 + i)); } for (let k = 0; k < 5; k++) rot(14 + k, k > 2 ? -0.03 : 0, 0.13 * Math.sin(a.time * 1.2 - k * 0.75) + 0.05 * Math.sin(st) * go); },
-            spines(lit) { for (let k = 0; k < 24; k++) { const t = k / 23; if (lit !== undefined && t > lit) break; // from the tip of the tail to the neck
-                const [b, y, z] = t < 0.18 ? [17, 8 + t * 14, -48 + t * 40] : t < 0.36 ? [16, 10.5 + (t - 0.18) * 24, -40.5 + (t - 0.18) * 60] : t < 0.52 ? [15, 15.5 + (t - 0.36) * 38, -29 + (t - 0.36) * 62] : t < 0.62 ? [14, 23 + (t - 0.52) * 60, -18.5 + (t - 0.52) * 60] : t < 0.72 ? [0, 30 + (t - 0.62) * 70, -11.5] : t < 0.92 ? [1, 37 + (t - 0.72) * 70, -11 + (t - 0.72) * 14] : [19, 51.5 + (t - 0.92) * 70, -7.5 + (t - 0.92) * 40]; const big = 2.4 + 10.5 * Math.sin(Math.min(1, Math.max(0, (t - 0.05) / 0.95)) * Math.PI * 0.92) ** 1.5, up = t < 0.55 ? 0.85 : t < 0.65 ? 0.6 : 0.35;
-                for (const s of t > 0.3 && t < 0.95 ? [-1, 0, 1] : [0]) { const q = s ? 0.55 : 1, x = s * 3.4, l = big * q, dy = up * l, dz = -Math.sqrt(1 - up * up) * l; const o = lit === undefined ? { skin: T.horn, size: 9, col: (p, n, u) => mix3([0.17, 0.19, 0.22], [0.66, 0.68, 0.66], u * u) } : glowing(null, { col: (p, n, u) => mix3([0.10, 0.62, 1], [0.86, 1, 1], u) }); const g = lit === undefined ? 0 : 0.25;
-                    put(b, [[x, y - up, z + 1, 0.9 * q + g, l * 0.26 + g], [x + s * l * 0.12, y + dy * 0.35, z + dz * 0.35, 0.8 * q + g, l * 0.42 + g], [x + s * l * 0.2, y + dy * 0.72, z + dz * 0.72, 0.45 * q + g, l * 0.24 + g], [x + s * l * 0.25, y + dy * 1.05, z + dz * 1.05, 0.04, 0.04]], { ...o, seg: 8, per: 2 }); for (const w of [-1, 1]) spike(b, [[x + s * l * 0.1, y + dy * 0.4 - w * dz * 0.12, z + dz * 0.4 + w * dy * 0.25], [x + s * l * 0.18, y + dy * 0.72 - w * dz * 0.36, z + dz * 0.72 + w * dy * 0.42]], 0.9 * q + g, { ...o, per: 1 }); } } },
-            extras: { lit1() { SPECIES.godzilla.spines(0.2); }, lit2() { SPECIES.godzilla.spines(0.4); }, lit3() { SPECIES.godzilla.spines(0.6); }, lit4() { SPECIES.godzilla.spines(0.8); }, lit5() { SPECIES.godzilla.spines(1); both((s) => lump(2, [s * 3.5, 62.7, 13.0], [1.3, 0.95, 0.9], glowing([0.45, 0.98, 1], { seg: 10 }))); lump(2, [0, 57.5, 12], [3.2, 1.6, 5], glowing([0.45, 0.95, 1], { seg: 12 })); } },
+            spines(lit) { for (let k = 0; k < 19; k++) { const t = k / 18; if (lit !== undefined && t > lit) break; // from the tip of the tail to the neck
+                const [b, y, z] = t < 0.18 ? [17, 8 + t * 14, -48 + t * 40] : t < 0.36 ? [16, 10.5 + (t - 0.18) * 24, -40.5 + (t - 0.18) * 60] : t < 0.52 ? [15, 15.5 + (t - 0.36) * 38, -29 + (t - 0.36) * 62] : t < 0.62 ? [14, 23 + (t - 0.52) * 60, -18.5 + (t - 0.52) * 60] : t < 0.72 ? [0, 30 + (t - 0.62) * 70, -12.6] : t < 0.92 ? [1, 37 + (t - 0.72) * 70, -12.4 + (t - 0.72) * 17] : [19, 51.5 + (t - 0.92) * 70, -8.6 + (t - 0.92) * 44]; const big = 3.2 + 23 * Math.sin(Math.min(1, Math.max(0, (t - 0.05) / 0.95)) * Math.PI * 0.92) ** 1.5, up = t < 0.55 ? 0.85 : t < 0.65 ? 0.6 : 0.35;
+                // every plate is a jagged leaf of bone: five points that spread from one root, rough at the edge
+                for (const s of t > 0.26 && t < 0.97 ? [-1, 0, 1] : [0]) {
+                    const q = s ? 0.52 : 1, l = big * q * (0.88 + 0.24 * hash(k, s + 3, 186)), x = s * (2.2 + 0.24 * big), dy = up, dz = -Math.sqrt(1 - up * up), g = lit === undefined ? 0 : 0.22;
+                    const o = lit === undefined ? { skin: T.horn, size: 7, shine: 0.25, col: (p, n, u) => mix3(mix3([0.10, 0.115, 0.13], [0.24, 0.26, 0.28], noise3(p, 0.5, 185)), [0.74, 0.74, 0.68], ramp(0.45, 1, u) ** 2) } : glowing(null, { col: (p, n, u) => mix3([0.06, 0.45, 1], [0.80, 1, 1], u) });
+                    for (const [turnBy, long] of [[0, 1], [0.52, 0.74], [-0.50, 0.80], [1.05, 0.46], [-1.0, 0.52]]) {
+                        const w = turnBy + 0.16 * (hash(k, s * 7 + turnBy * 9 + 40, 187) - 0.5), c = Math.cos(w), n = Math.sin(w), vy = dy * c - dz * n, vz = dz * c + dy * n, r = l * long * (0.9 + 0.2 * hash(k, s * 5 + turnBy * 4 + 20, 188)), at = (f, thick, wide) => [x + s * r * 0.24 * f, y - up * 1.6 + vy * r * f, z + 1.6 + vz * r * f, thick * q + g, wide + g];
+                        put(b, [at(0, 1.05, r * 0.10 + 0.5), at(0.34, 0.85, r * 0.19), at(0.60, 0.58, r * 0.145), at(0.84, 0.28, r * 0.055), at(1, 0.03, 0.03)], { ...o, seg: 7, per: 2 });
+                    }
+                } } },
+            extras: { lit1() { SPECIES.godzilla.spines(0.2); }, lit2() { SPECIES.godzilla.spines(0.4); }, lit3() { SPECIES.godzilla.spines(0.6); }, lit4() { SPECIES.godzilla.spines(0.8); }, lit5() { SPECIES.godzilla.spines(1); both((s) => { lump(2, [s * 4.6, 62.9, 10.45], [0.85, 0.75, 0.55], glowing([0.45, 0.98, 1], { seg: 10 })); for (let k = 0; k < 3; k++) put(19, [[s * 5.9, 57.6 - k * 1.5, 4.6 - k * 0.9, 0.18, 0.2], [s * (6.9 + k * 0.4), 56.2 - k * 1.5, 1.8 - k * 0.6, 0.35, 0.32], [s * (6.9 + k * 0.5), 54.8 - k * 1.5, -0.8 - k * 0.6, 0.1, 0.1]], glowing([0.25, 0.80, 1], { seg: 7, per: 3 })); }); lump(2, [0, 58.6, 10], [3.0, 1.5, 4.4], glowing([0.45, 0.95, 1], { seg: 12 })); } },
             build() {
-                const o = { skin: T.scale, size: 9, col: (p, n) => mix3(mix3([0.20, 0.235, 0.235], [0.095, 0.115, 0.125], ramp(0.36, 0.64, noise3(p, 0.16, 181))), [0.40, 0.42, 0.37], 0.30 * ramp(0.2, 1, n[2]) * ramp(8, 14, Math.max(0, p[2]) + 6)), bump: (p) => 1.1 * (noise3(p, 0.30, 182) - 0.5) + 0.35 * (noise3(p, 0.9, 183) - 0.5) }, claw = { size: 4, col: [0.84, 0.82, 0.72] };
-                put([0, 1, 19], [[0, 17, 0, 6, 6, 0], [0, 20, 0, 11.5, 10, 0], [0, 27, 0.5, 13, 11.5, 0.1], [0, 35, 1, 12.6, 11, 0.8], [0, 43, 1.5, 12.8, 10.4, 1], [0, 49, 0.5, 11, 8.8, 1.2], [0, 53, 0.5, 7.6, 7.4, 1.8], [0, 58, 2, 5.6, 6.2, 2], [0, 61, 3, 5.0, 5.4, 2]], { ...o, seg: 36, per: 5, bump: (p, n) => o.bump(p) + 0.55 * Math.sin(p[1] * 1.6) * ramp(0.55, 0.9, n[2]) });
-                put(2, [[0, 60.5, 0, 3.4, 3.4], [0, 61.5, 2.5, 5.4, 5.0], [0, 62.2, 7, 5.6, 4.4], [0, 61, 11.5, 4.7, 3.4], [0, 60.2, 16, 4.1, 2.7], [0, 60, 18.4, 3.0, 2.0], [0, 60, 19.2, 0.03, 0.03]], { ...o, seg: 26, per: 4, round: 2.7, size: 7 }); put(3, [[0, 57.2, 4, 4.2, 2.2], [0, 56.4, 9, 4.4, 1.8], [0, 56.5, 14, 3.5, 1.5], [0, 56.9, 17.2, 2.4, 1.1], [0, 57, 17.9, 0.03, 0.03]], { ...o, seg: 18, per: 3, size: 7 }); put(3, [[0, 57.9, 6, 2.6, 0.5], [0, 58.2, 12, 1.9, 0.5], [0, 58.3, 15.6, 0.5, 0.2]], { skin: T.comb, size: 5, col: [0.52, 0.18, 0.20], seg: 10 });
-                both((s) => { eyeball(2, [s * 3.45, 62.6, 12.0], 1.05, [s * 0.55, 0.05, 1], EYE.wolf, 0.75); put(2, [[s * 1.5, 63.9, 14.2, 0.5, 0.5], [s * 3.4, 64.6, 12.6, 1.2, 0.9], [s * 5.0, 64.7, 9, 1.3, 1.0], [s * 5.0, 64.2, 5, 0.3, 0.3]], { ...o, seg: 10 }); lump(2, [s * 1.7, 61.6, 18.3], [0.55, 0.4, 0.5], { skin: MAT.plain, col: [0.02, 0.02, 0.02] }); for (let k = 0; k < 9; k++) { const z = 18.2 - k * 1.35, x = s * (2.4 + k * 0.22), l = [2.0, 1.5, 1.2, 1.7, 1.2, 1.3, 1.0, 0.9, 0.8][k]; spike(2, [[x, 58.6, z], [x * 1.02, 58.6 - l, z - 0.2]], 0.42, { ...claw, per: 1, seg: 7 }); if (k < 8) spike(3, [[x * 0.86, 57.6, z - 1.2], [x * 0.88, 57.6 + l * 0.9, z - 1.3]], 0.36, { ...claw, per: 1, seg: 7 }); } });
-                put([0, 14, 15, 16, 17, 18], [[0, 24, -4, 9.5, 9.5, 0], [0, 21, -11, 8, 8.2, 1], [0, 16, -20, 6.2, 6.2, 2], [0, 11, -31, 4.6, 4.6, 3], [0, 7, -43, 3.0, 3.0, 4], [0, 5, -54, 1.6, 1.6, 5], [0, 5.5, -63, 0.4, 0.4, 5], [0, 5.5, -63.6, 0.03, 0.03, 5]], { ...o, seg: 22, per: 5 });
-                both((s, i) => { const k = 8 + i * 3, a = 4 + i * 2; limb([0, k, k + 1, k + 2], [[s * 6.2, 28, 0, 7.4, 0.3, 9.4], [s * 7.4, 22, 1, 7.2, 1, 8.8], [s * 8, 15, 2.6, 5.6, 1.5, 6.4], [s * 8, 9, 0, 4.6, 2, 5.2], [s * 8, 4, -0.5, 4.8, 3, 5.8], [s * 8, 1.6, 1.5, 5.2, 3, 7.0], [s * 8, 0.2, 1.8, 4.8, 3, 6.8], [s * 8, 0.1, 1.8, 0.03, 3]], { ...o, seg: 22, per: 4 }); for (const t of [-1, 0, 1]) { limb([k + 2], [[s * 8 + t * 2.6, 2.6, 4, 2.3, 0], [s * 8 + t * 3.2, 1.8, 9, 1.9, 0], [s * 8 + t * 3.3, 1.5, 10.6, 1.4, 0]], { ...o, seg: 10 }); spike(k + 2, [[s * 8 + t * 3.3, 2.0, 9.8], [s * 8 + t * 3.6, 1.8, 12.6], [s * 8 + t * 3.6, 0.1, 14.4]], 1.15, claw); }
-                    limb([1, a, a + 1], [[s * 10, 47, 1, 4.6, 0.2], [s * 12.6, 45, 2, 4.2, 1], [s * 14.6, 40, 3.6, 3.1, 1.4], [s * 15.2, 36, 4, 2.7, 2], [s * 15.4, 31, 4, 2.1, 2], [s * 15.4, 29.4, 4, 2.3, 2], [s * 15.4, 27.6, 4, 1.4, 2]], { ...o, seg: 16 }); for (let f = 0; f < 4; f++) { const z = 5.6 - f * 1.2; limb([a + 1], [[s * 15.4, 29, z * 0.9, 0.85, 0], [s * 15.2, 26.6, z, 0.7, 0], [s * 14.8, 25, z, 0.6, 0]], { ...o, seg: 8 }); spike(a + 1, [[s * 14.9, 25.4, z], [s * 14.4, 23.4, z], [s * 13.2, 22.2, z]], 0.55, claw); } });
+                // burnt, folded hide: dark charcoal with pale worn ridges
+                const fold = (p) => 1 - Math.abs(2 * noise3([p[0], p[1] * 0.62, p[2]], 0.42, 182) - 1), o = { skin: T.scale, size: 3.4, shine: 0.22, col: (p, n) => { const f = fold(p); return mix3(mix3([0.045, 0.055, 0.062], [0.20, 0.215, 0.22], ramp(0.45, 0.95, f)), [0.40, 0.40, 0.36], 0.45 * ramp(0.25, 1, n[2]) * ramp(0.5, 1, f) * ramp(6, 14, p[1])); }, bump: (p) => 2.0 * (fold(p) - 0.6) + 0.9 * (noise3(p, 1.1, 183) - 0.5) }, claw = { size: 4, shine: 0.4, col: (p, n, u) => mix3([0.12, 0.11, 0.10], [0.62, 0.58, 0.48], Math.min(1, (u || 0) * 1.2)) }, tooth = { size: 4, col: [0.90, 0.87, 0.74] };
+                put([0, 1, 19], [[0, 16, 0, 6, 6, 0], [0, 20, 0, 12.8, 11, 0], [0, 27, 0.6, 14.8, 12.8, 0.1], [0, 35, 1.4, 14.9, 12.9, 0.8], [0, 43, 1.8, 14.8, 12.2, 1], [0, 49, 0.6, 12.6, 10.6, 1.2], [0, 53.5, 0.2, 9.0, 9.0, 1.8], [0, 58, 1.2, 6.9, 7.4, 2], [0, 61.4, 2.2, 5.3, 5.8, 2]], { ...o, seg: 60, per: 10, bump: (p, n) => o.bump(p) + 0.75 * Math.sin(p[1] * 1.25 + 0.6 * Math.sin(p[0] * 0.4)) * ramp(0.50, 0.9, n[2]) * ramp(56, 46, p[1]) });
+                // big chest plates of muscle, collar and shoulders
+                both((s) => { lump(1, [s * 6.4, 43.5, 9.4], [6.6, 5.8, 4.6], { ...o, seg: 30, steps: 15 }); lump(1, [s * 11.6, 47.6, 0.6], [5.6, 5.0, 6.2], { ...o, seg: 28, steps: 14 }); });
+                // head: short strong muzzle, heavy brow, wide jaws
+                put(2, [[0, 60.8, -1.6, 3.4, 3.4], [0, 62.3, 1.6, 5.7, 5.0], [0, 62.9, 6.0, 5.9, 4.3], [0, 62.0, 9.8, 4.9, 3.3], [0, 61.4, 13.2, 4.2, 2.75], [0, 61.1, 15.6, 3.5, 2.2], [0, 61.0, 16.9, 1.9, 1.3], [0, 61.0, 17.2, 0.03, 0.03]], { ...o, seg: 42, per: 7, round: 2.6, size: 2.2, bump: (p) => 0.42 * o.bump(p) });
+                put(3, [[0, 57.6, 2.6, 4.9, 2.6], [0, 57.0, 7.4, 4.8, 2.1], [0, 57.2, 11.8, 4.0, 1.7], [0, 57.6, 14.6, 3.1, 1.4], [0, 57.8, 16.0, 1.6, 0.8], [0, 57.8, 16.3, 0.03, 0.03]], { ...o, seg: 30, per: 6, size: 2.2, bump: (p) => 0.4 * o.bump(p) }); put(3, [[0, 58.6, 5, 3.0, 0.5], [0, 58.9, 10.5, 2.2, 0.55], [0, 59.0, 14, 0.6, 0.2]], { skin: T.comb, size: 5, col: [0.46, 0.16, 0.18], seg: 10 }); lump(2, [0, 59.6, 8], [3.9, 0.7, 6.6], { skin: MAT.plain, col: [0.16, 0.03, 0.04], seg: 12 });
+                both((s) => {
+                    eyeball(2, [s * 4.35, 62.85, 9.9], 1.02, [s * 0.95, 0.02, 1], EYE.wolf, 0.45); lump(2, [s * 4.72, 62.9, 10.55], [0.62, 0.55, 0.30], glowing([1, 0.62, 0.14], { seg: 12, steps: 6, dir: [s * 0.95, 0.02, 1], glow: 0.55 })); lump(2, [s * 4.90, 62.9, 10.78], [0.13, 0.42, 0.14], { skin: MAT.plain, col: [0.02, 0.01, 0.01], shine: 1, seg: 8, steps: 5, dir: [s * 0.95, 0.02, 1] });
+                    put(2, [[s * 1.5, 64.2, 12.6, 0.5, 0.4], [s * 3.4, 64.9, 11.0, 1.15, 0.62], [s * 5.0, 65.1, 8.4, 1.3, 0.75], [s * 5.6, 64.8, 4.4, 1.2, 0.8], [s * 5.0, 63.8, 1.0, 0.2, 0.2]], { ...o, seg: 12, size: 4, bump: (p) => 0.4 * o.bump(p) }); // brow
+                    put(2, [[s * 4.6, 61.4, 11.0, 0.3, 0.3], [s * 5.6, 60.6, 7.0, 0.95, 0.8], [s * 5.7, 60.6, 2.6, 0.8, 0.9], [s * 5.0, 61, 0, 0.2, 0.2]], { ...o, seg: 10, size: 4, bump: undefined }); // cheek
+                    lump(2, [s * 1.55, 62.4, 16.0], [0.5, 0.36, 0.55], { skin: MAT.plain, col: [0.02, 0.02, 0.02] });
+                    for (let k = 0; k < 11; k++) { const z = 16.2 - k * 1.12, x = s * (2.2 + 2.1 * Math.min(1, k / 6)), l = [1.4, 1.9, 1.2, 1.6, 1.0, 1.5, 1.0, 1.2, 0.9, 1.0, 0.8][k]; spike(2, [[x, 59.5, z], [x * 1.03, 59.5 - l * 0.6, z - 0.1], [x * 1.01, 59.5 - l, z - 0.35]], 0.36, { ...tooth, per: 1, seg: 6 }); if (k < 10) spike(3, [[x * 0.92, 58.4, z - 0.7], [x * 0.95, 58.4 + l * 0.85, z - 0.9]], 0.30, { ...tooth, per: 1, seg: 6 }); }
+                    for (let k = 0; k < 3; k++) put(19, [[s * 5.8, 57.8 - k * 1.5, 4.5 - k * 0.9, 0.2, 0.25], [s * (6.75 + k * 0.4), 56.4 - k * 1.5, 1.8 - k * 0.6, 0.55, 0.6], [s * (6.8 + k * 0.5), 55 - k * 1.5, -0.8 - k * 0.6, 0.1, 0.1]], { ...o, seg: 8, per: 3, col: [0.035, 0.04, 0.045], bump: undefined }); // gills
+                    // rows of bony knobs over neck, shoulders, thighs and tail
+                    for (let k = 0; k < 30; k++) { const f = k / 29, near = k < 8 ? [19, 7.2 - k * 0.1, 59.5 - k * 0.9, -2.5 - k * 0.4] : k < 18 ? [1, 13.6 + 0.9 * Math.sin((k - 8) / 9 * 3.1), 51 - (k - 8) * 1.9, -5 + 1.8 * Math.sin(k * 2.3)] : [14 + Math.min(3, Math.floor((k - 18) / 3)), 8.2 - (k - 18) * 0.55, 23 - (k - 18) * 1.45, -10 - (k - 18) * 3.0]; const r = 1.25 - 0.55 * f; spike(near[0], [[s * (near[1] - 0.8), near[2], near[3]], [s * (near[1] + r * 0.9), near[2] + r * 0.5, near[3] - r * 0.8]], r, { ...o, bump: undefined, per: 1, seg: 6, col: [0.27, 0.28, 0.27] }); }
+                });
+                put([0, 14, 15, 16, 17, 18], [[0, 24, -4, 11, 11, 0], [0, 21, -11, 9.4, 9.6, 1], [0, 16, -20, 7.4, 7.4, 2], [0, 11, -31, 5.6, 5.6, 3], [0, 7, -43, 3.9, 3.9, 4], [0, 5, -54, 2.3, 2.3, 5], [0, 5.5, -63, 0.4, 0.4, 5], [0, 5.5, -63.6, 0.03, 0.03, 5]], { ...o, seg: 32, per: 8 });
+                both((s, i) => { const k = 8 + i * 3, a = 4 + i * 2; limb([0, k, k + 1, k + 2], [[s * 6.6, 29, 0, 8.4, 0.3, 10.4], [s * 8.2, 22, 1, 8.4, 1, 10.0], [s * 8.6, 15, 2.6, 6.6, 1.5, 7.4], [s * 8.4, 9, 0, 5.4, 2, 6.0], [s * 8.2, 4, -0.5, 5.4, 3, 6.4], [s * 8, 1.6, 1.5, 5.2, 3, 7.0], [s * 8, 0.2, 1.8, 4.8, 3, 6.8], [s * 8, 0.1, 1.8, 0.03, 3]], { ...o, seg: 32, per: 6 }); for (const t of [-1, 0, 1]) { limb([k + 2], [[s * 8 + t * 2.6, 2.6, 4, 2.3, 0], [s * 8 + t * 3.2, 1.8, 9, 1.9, 0], [s * 8 + t * 3.3, 1.5, 10.6, 1.4, 0]], { ...o, seg: 10 }); spike(k + 2, [[s * 8 + t * 3.3, 2.0, 9.8], [s * 8 + t * 3.6, 1.8, 12.6], [s * 8 + t * 3.6, 0.1, 14.4]], 1.15, claw); }
+                    limb([1, a, a + 1], [[s * 10.5, 47.5, 1, 5.6, 0.2], [s * 13.4, 45, 2, 5.2, 1], [s * 15.4, 40, 3.6, 4.0, 1.4], [s * 15.6, 36, 4, 3.3, 2], [s * 15.4, 31, 4, 2.1, 2], [s * 15.4, 29.4, 4, 2.3, 2], [s * 15.4, 27.6, 4, 1.4, 2]], { ...o, seg: 24, per: 5 }); for (let f = 0; f < 4; f++) { const z = 5.6 - f * 1.2; limb([a + 1], [[s * 15.4, 29, z * 0.9, 0.85, 0], [s * 15.2, 26.6, z, 0.7, 0], [s * 14.8, 25, z, 0.6, 0]], { ...o, seg: 8 }); spike(a + 1, [[s * 14.9, 25.4, z], [s * 14.4, 23.4, z], [s * 13.2, 22.2, z]], 0.55, claw); } });
                 this.spines();
             }
         });
@@ -4568,7 +4598,7 @@
             arms: (rot, a, m) => { const r = a.rage, j = twitch(a, 5, 1); rot(4, -1.25 * r + m.sw * 0.4 - j * 0.5, 0, -0.04); rot(5, -0.10 - 0.25 * r - j * 0.4); rot(6, 0.35 * r); rot(7, -1.35 * r - m.sw * 0.4, 0, 0.04); rot(8, -0.10 - 0.15 * r); rot(9, 0.45 * r); },
             also: (rot, a, slide, step) => { swayGown(rot, a, slide, step); const j = twitch(a, 6, 0); rot(HEAD, 0.34 - 0.26 * a.rage, 0, 0.26 * Math.sin(a.time * 0.5) + j * 0.55); rot(CHEST, 0, j * 0.18, -j * 0.12); rot(JAW, a.rage * 0.75); rot(17, 0.05 * Math.sin(a.time * 2.1)); },
             build() {
-                const D = this.D, pale = { skin: T.hide, size: 0.4, col: blotch([0.82, 0.83, 0.82], [0.52, 0.56, 0.62], 8, 202, 0.46, 0.68) }, gown = { skin: MAT.cloth, size: 0.3, col: (p) => mix3(mix3([0.88, 0.87, 0.82], [0.62, 0.60, 0.54], noise3(p, 5, 203)), [0.24, 0.21, 0.18], 0.85 * ramp(0.42, 0.10, p[1] + 0.12 * noise3(p, 6, 204))) };
+                const D = this.D, pale = { skin: T.hide, size: 0.4, col: blotch([0.82, 0.83, 0.82], [0.52, 0.56, 0.62], 8, 202, 0.46, 0.68) }, gown = { skin: T.cloth, size: 0.3, col: (p) => mix3(mix3([0.88, 0.87, 0.82], [0.62, 0.60, 0.54], noise3(p, 5, 203)), [0.24, 0.21, 0.18], 0.85 * ramp(0.42, 0.10, p[1] + 0.12 * noise3(p, 6, 204))) };
                 trunk(D, 0.178, 0.118, gown); dressOf(D, 0.178, 0.125, 0.16, 0.30, gown); rags(16, [0, 0.19, 0], 0.285, 0.262, 18, 0.13, gown.col, { seed: 21 }); put([1, HEAD], [[0, 1.36, -0.004, 0.056, 0.054, 0], [0, 1.50, 0.004, 0.047, 0.052, 1]], { ...pale, seg: 12 });
                 const h = { y: 1.505, top: 1.79, w: 0.108, d: 0.132, z: 0.016, eyeX: 0.046, eyeY: 1.660, eyeR: 0.034, sunk: 1.1, brow: 0.3 };
                 headOf(h, { ...pale, col: (p, n) => mix3(pale.col(p, n), [0.13, 0.11, 0.15], 0.9 * ramp(0.052, 0.018, Math.hypot(Math.abs(p[0]) - 0.046, p[1] - 1.658))) }); noseOf(h, 0.055, 0.014, pale);
@@ -4585,16 +4615,16 @@
             arms: (rot, a, m) => { const r = a.rage, w = Math.sin(a.time * 5); rot(4, m.sw - 1.3 * r, 0, -0.12); rot(5, -0.35 - 0.4 * r); rot(7, r > 0.4 ? -1.5 : -2.4, 0, r > 0.4 ? 0.05 : 0.35 + 0.18 * w); rot(8, -0.35, 0, r > 0.4 ? 0 : 0.35 * w); },
             also: (rot, a) => { rot(HEAD, 0, 0, 0.30 * Math.sin(a.time * 0.8) + twitch(a, 7, 2) * 0.5); rot(JAW, 0.06 + 0.45 * a.rage + 0.10 * Math.max(0, Math.sin(a.time * 9)) * (Math.sin(a.time * 0.9) > 0.3 ? 1 : 0)); },
             build() {
-                const D = this.D, face = { skin: T.hide, size: 0.4, col: (p) => mix3([0.93, 0.91, 0.88], [0.68, 0.64, 0.62], 0.8 * ramp(0.50, 0.68, noise3(p, 12, 211))) }, dirt = (c) => (p) => mix3(c, [0.16, 0.12, 0.11], 0.6 * ramp(0.50, 0.70, noise3(p, 6, 212))), green = [0.20, 0.42, 0.24], plum = [0.32, 0.12, 0.36], stripes = (p) => dirt(Math.sin(Math.atan2(p[0], p[2]) * 10) > 0 ? green : plum)(p), suit = { skin: MAT.cloth, size: 0.3, col: stripes };
+                const D = this.D, face = { skin: T.hide, size: 0.4, col: (p) => mix3([0.93, 0.91, 0.88], [0.68, 0.64, 0.62], 0.8 * ramp(0.50, 0.68, noise3(p, 12, 211))) }, dirt = (c) => (p) => mix3(c, [0.16, 0.12, 0.11], 0.6 * ramp(0.50, 0.70, noise3(p, 6, 212))), green = [0.20, 0.42, 0.24], plum = [0.32, 0.12, 0.36], stripes = (p) => dirt(Math.sin(Math.atan2(p[0], p[2]) * 10) > 0 ? green : plum)(p), suit = { skin: T.cloth, size: 0.3, col: stripes };
                 trunk(D, 0.262, 0.190, { ...suit, seg: 40, per: 4 }, 0.30); for (let k = 0; k < 3; k++) { lump(CHEST, [0, 1.46 - k * 0.15, 0.205 + k * 0.012], [0.040, 0.040, 0.034], { skin: T.wool, size: 0.1, col: [0.86, 0.45, 0.16], seg: 10 }); }
-                for (let r = 0; r < 2; r++) for (let k = 0; k < 20; k++) { const g = k / 20 * TAU, x = Math.sin(g), z = Math.cos(g), R = 0.23 - r * 0.045; put(16, [[x * 0.06, 1.60 + r * 0.03, z * 0.06, 0.02, 0.02], [x * R * 0.7, 1.625 + r * 0.03 + (k % 2) * 0.025, z * R * 0.7, 0.042, 0.010], [x * R, 1.59 + r * 0.03, z * R, 0.040, 0.007], [x * R * 1.02, 1.585 + r * 0.03, z * R * 1.02, 0.03, 0.002]], { skin: MAT.cloth, size: 0.2, col: dirt([0.88, 0.85, 0.78]), seg: 6, per: 2, side: [z, 0, -x] }); } // ruff
+                for (let r = 0; r < 2; r++) for (let k = 0; k < 20; k++) { const g = k / 20 * TAU, x = Math.sin(g), z = Math.cos(g), R = 0.23 - r * 0.045; put(16, [[x * 0.06, 1.60 + r * 0.03, z * 0.06, 0.02, 0.02], [x * R * 0.7, 1.625 + r * 0.03 + (k % 2) * 0.025, z * R * 0.7, 0.042, 0.010], [x * R, 1.59 + r * 0.03, z * R, 0.040, 0.007], [x * R * 1.02, 1.585 + r * 0.03, z * R * 1.02, 0.03, 0.002]], { skin: T.cloth, size: 0.2, col: dirt([0.88, 0.85, 0.78]), seg: 6, per: 2, side: [z, 0, -x] }); } // ruff
                 const h = { y: 1.66, top: 2.03, w: 0.138, d: 0.158, z: 0.02, eyeX: 0.060, eyeY: 1.875, eyeR: 0.036, brow: 0.9, sunk: 1.0 };
                 headOf(h, { ...face, col: (p, n) => { const e = Math.hypot((Math.abs(p[0]) - 0.060) * 1.6, (p[1] - 1.875) * 0.62), smile = Math.abs(p[1] - 1.745 - 3.6 * p[0] * p[0]) < 0.030 && Math.abs(p[0]) < 0.118 && p[2] > 0.05; return smile ? [0.56, 0.06, 0.08] : mix3(face.col(p, n), [0.08, 0.06, 0.13], 0.95 * ramp(0.052, 0.036, e)); } });
                 both((s) => { lump(HEAD, [s * 0.060, 1.873, 0.150], [0.026, 0.022, 0.020], { skin: MAT.plain, col: [0.92, 0.84, 0.42], seg: 12 }); lump(HEAD, [s * 0.057, 1.873, 0.1685], [0.008, 0.012, 0.005], { skin: MAT.plain, col: [0.02, 0.01, 0.01] }); lump(HEAD, [s * 0.057, 1.879, 0.172], [0.003, 0.003, 0.002], glowing([1, 0.5, 0.2])); }); lump(HEAD, [0, 1.815, 0.200], [0.033, 0.033, 0.030], { skin: MAT.leather, size: 0.1, col: [0.74, 0.07, 0.08], seg: 14 });
                 for (let k = 0; k < 13; k++) { const u = k / 6 - 1, x = u * 0.098, y = 1.752 + 3.6 * x * x, z = 0.174 - 5.2 * x * x; lump(HEAD, [x, y - 0.002, z - 0.012], [0.010, 0.022, 0.010], { skin: MAT.plain, col: [0.03, 0.01, 0.01] }); spike(HEAD, [[x, y + 0.017, z], [x, y - 0.011, z + 0.006]], 0.0095, { per: 1, seg: 6, size: 0.1, col: [0.86, 0.80, 0.56] }); spike(JAW, [[x * 0.96, y - 0.030, z - 0.002], [x * 0.96, y - 0.004, z + 0.004]], 0.0085, { per: 1, seg: 6, size: 0.1, col: [0.86, 0.80, 0.56] }); }
                 put(JAW, [[0, 1.69, 0.03, 0.10, 0.04], [0, 1.685, 0.12, 0.080, 0.036], [0, 1.695, 0.170, 0.045, 0.024], [0, 1.695, 0.182, 0.002, 0.002]], { ...face, seg: 12 }); earsOf(h, face);
                 for (let i = 0; i < 90; i++) { const s = i % 2 ? 1 : -1, a = hash(i, 1, 23) * TAU, q = hash(i, 2, 23), x = s * (0.125 + 0.05 * q), y = 1.90 + 0.085 * Math.sin(a), z = -0.03 + 0.10 * Math.cos(a), l = 0.09 + 0.10 * hash(i, 3, 23); put(HEAD, [[x, y, z, 0.022, 0.016], [x + s * l * 0.6, y + l * 0.4, z, 0.020, 0.014], [x + s * l, y + l * (0.9 - q), z + 0.02 * Math.sin(i), 0.002, 0.002]], { skin: T.wool, size: 0.12, col: mix3([0.16, 0.36, 0.52], [0.10, 0.18, 0.34], q), seg: 5, per: 2 }); }
-                put(HEAD, [[0.05, 2.0, -0.01, 0.098, 0.098], [0.05, 2.005, -0.01, 0.100, 0.100], [0.053, 2.012, -0.01, 0.055, 0.055], [0.066, 2.13, -0.012, 0.058, 0.058], [0.067, 2.133, -0.012, 0.002, 0.002]], { skin: MAT.cloth, size: 0.2, col: [0.09, 0.07, 0.10], seg: 18, per: 1 });
+                put(HEAD, [[0.05, 2.0, -0.01, 0.098, 0.098], [0.05, 2.005, -0.01, 0.100, 0.100], [0.053, 2.012, -0.01, 0.055, 0.055], [0.066, 2.13, -0.012, 0.058, 0.058], [0.067, 2.133, -0.012, 0.002, 0.002]], { skin: T.cloth, size: 0.2, col: [0.09, 0.07, 0.10], seg: 18, per: 1 });
                 both((s, i) => { armOf(D, i, 0.092, { ...suit, col: (p) => dirt(Math.sin(p[1] * 52) > 0 ? green : plum)(p) }, 0, 0.92); rags(ARM[i][2], [s * D.sx, D.shoulder - D.upper - D.fore + 0.06, 0], 0.062, 0.062, 12, 0.065, dirt([0.88, 0.85, 0.78]), { seed: 26 }); handOf(D, i, 0.044, { skin: MAT.leather, size: 0.2, col: dirt([0.86, 0.84, 0.80]) }, 0.014); legOf(D, i, 0.105, { ...suit, col: (p) => dirt(p[0] * s > D.hx ? green : plum)(p) }, 0, 1); shoe(D, i, 0.092, { col: dirt([0.66, 0.12, 0.10]) }); lump(SHANK[i][3], [s * D.hx, 0.085, 0.27], [0.105, 0.080, 0.115], { skin: MAT.leather, size: 0.3, col: dirt([0.66, 0.12, 0.10]), seg: 14 }); });
             }
         });
@@ -4604,14 +4634,14 @@
             arms: (rot, a, m) => { rot(4, m.sw * 0.7 - 1.45 * a.rage, 0, -0.10); rot(5, -0.20 - 0.2 * a.rage); rot(7, -0.75 + m.sw * 0.12, 0, 0.12); rot(8, -0.55); },
             also: (rot, a, slide, step) => { swayGown(rot, a, slide, step); rot(HEAD, 0.10, 0, 0.32 * Math.sin(a.time * 0.45) + twitch(a, 4, 3) * 0.4); rot(17, 1.30 + 0.14 * Math.sin(a.time * 2.2), 0, 0.14 * Math.sin(a.time * 1.8)); },
             build() {
-                const D = this.D, wet = (c) => (p, n) => mix3(mix3(c, [c[0] * 0.45, c[1] * 0.45, c[2] * 0.45], ramp(0.44, 0.64, noise3(p, 4, 221))), [0.20, 0.17, 0.12], 0.7 * ramp(0.5, 0.2, p[1])), coat = { skin: MAT.leather, size: 0.6, col: wet([0.33, 0.31, 0.16]) }, sack = { skin: MAT.cloth, size: 0.16, col: (p) => mix3([0.66, 0.55, 0.38], [0.36, 0.28, 0.19], ramp(0.42, 0.66, noise3(p, 9, 222))) }, thread = { col: [0.10, 0.07, 0.06], seg: 5, per: 1 };
+                const D = this.D, wet = (c) => (p, n) => mix3(mix3(c, [c[0] * 0.45, c[1] * 0.45, c[2] * 0.45], ramp(0.44, 0.64, noise3(p, 4, 221))), [0.20, 0.17, 0.12], 0.7 * ramp(0.5, 0.2, p[1])), coat = { skin: MAT.leather, size: 0.6, col: wet([0.33, 0.31, 0.16]) }, sack = { skin: T.cloth, size: 0.16, col: (p) => mix3([0.66, 0.55, 0.38], [0.36, 0.28, 0.19], ramp(0.42, 0.66, noise3(p, 9, 222))) }, thread = { col: [0.10, 0.07, 0.06], seg: 5, per: 1 };
                 trunk(D, 0.300, 0.192, { ...coat, seg: 28 }); dressOf(D, 0.292, 0.200, 0.40, 0.345, coat, 9); put(CHEST, [[0, 1.70, 0.14, 0.02, 0.006], [0, 1.45, 0.200, 0.022, 0.006], [0, 1.24, 0.200, 0.022, 0.006]], { ...coat, col: [0.13, 0.12, 0.08], seg: 6, per: 3 }); for (let k = 0; k < 3; k++) lump(CHEST, [0.055, 1.58 - k * 0.14, 0.202], [0.017, 0.017, 0.009], { skin: MAT.metal, col: [0.45, 0.40, 0.30] });
                 const h = { y: 1.775, top: 2.17, w: 0.148, d: 0.162, z: 0.03, eyeX: 0.062, eyeY: 2.01, eyeR: 0.034, brow: 0.25, sunk: 0.5 };
                 headOf(h, { ...sack, bump: (p) => 0.013 * Math.sin(p[1] * 40 + 8 * noise3(p, 7, 223)) }); rags(HEAD, [0, 1.82, 0.03], 0.118, 0.125, 14, 0.13, sack.col, { seed: 28 }); put(HEAD, [[0, 1.815, 0.03, 0.122, 0.128], [0, 1.84, 0.03, 0.124, 0.130]], { skin: MAT.leather, size: 0.1, col: [0.30, 0.22, 0.12], seg: 20 });
                 both((s) => { if (s < 0) { lump(HEAD, [s * 0.062, 2.01, 0.178], [0.036, 0.036, 0.012], { skin: MAT.leather, size: 0.1, col: [0.07, 0.06, 0.07], seg: 14 }); for (const q of [-1, 1]) { put(HEAD, [[s * 0.062 - 0.014, 2.01 - q * 0.014, 0.191, 0.003, 0.003], [s * 0.062 + 0.014, 2.01 + q * 0.014, 0.191, 0.003, 0.003]], { ...thread, col: [0.80, 0.75, 0.62] }); } } else { lump(HEAD, [0.062, 2.01, 0.166], [0.036, 0.032, 0.020], { skin: MAT.plain, col: [0.02, 0.01, 0.01], seg: 14 }); lump(HEAD, [0.062, 2.01, 0.182], [0.010, 0.010, 0.007], glowing([1, 0.16, 0.08])); } });
                 put(HEAD, [[-0.100, 1.925, 0.150, 0.004, 0.004], [-0.05, 1.895, 0.184, 0.005, 0.005], [0, 1.888, 0.192, 0.005, 0.005], [0.05, 1.895, 0.184, 0.005, 0.005], [0.100, 1.925, 0.150, 0.004, 0.004]], { ...thread, per: 3 }); for (let k = 0; k < 9; k++) { const x = (k - 4) * 0.023, y = 1.889 + 3.3 * x * x, z = 0.190 - 3.6 * x * x; put(HEAD, [[x - 0.004, y - 0.019, z, 0.0035, 0.0035], [x + 0.004, y + 0.019, z, 0.0035, 0.0035]], thread); }
                 put([CHEST, HEAD], [[0, 1.66, -0.05, 0.185, 0.15, 0], [0, 1.82, -0.05, 0.198, 0.165, 0.7], [0, 2.02, -0.035, 0.196, 0.180, 1], [0, 2.17, -0.02, 0.155, 0.165, 1], [0, 2.245, -0.04, 0.06, 0.08, 1], [0, 2.26, -0.05, 0.002, 0.002, 1]], { ...coat, seg: 26, per: 4 });
-                both((s, i) => { armOf(D, i, 0.092, coat, 0, 0.90); handOf(D, i, 0.048, { skin: MAT.leather, size: 0.2, col: [0.17, 0.13, 0.10] }, 0.012); legOf(D, i, 0.088, { skin: MAT.cloth, size: 0.3, col: wet([0.20, 0.19, 0.18]) }, 0.2, 0.95); shoe(D, i, 0.080, { col: wet([0.16, 0.15, 0.12]) }); });
+                both((s, i) => { armOf(D, i, 0.092, coat, 0, 0.90); handOf(D, i, 0.048, { skin: MAT.leather, size: 0.2, col: [0.17, 0.13, 0.10] }, 0.012); legOf(D, i, 0.088, { skin: T.cloth, size: 0.3, col: wet([0.20, 0.19, 0.18]) }, 0.2, 0.95); shoe(D, i, 0.080, { col: wet([0.16, 0.15, 0.12]) }); });
                 const L = 17, x = 0.315, y = 0.80; // lantern
                 strap([L], 0, [x, y - 0.02, 0.02], [0, 0, 1], 0.052, 0.075, 0.006, 0.006, { skin: MAT.metal, col: [0.25, 0.22, 0.20] }); put(L, [[x, y - 0.10, 0.02, 0.012, 0.012], [x, y - 0.12, 0.02, 0.060, 0.060], [x, y - 0.14, 0.02, 0.066, 0.066]], { skin: MAT.metal, col: [0.24, 0.20, 0.18], seg: 12, per: 1 }); put(L, [[x, y - 0.14, 0.02, 0.046, 0.046], [x, y - 0.21, 0.02, 0.054, 0.054], [x, y - 0.28, 0.02, 0.046, 0.046]], glowing([1, 0.20, 0.08], { seg: 14 })); lump(L, [x, y - 0.21, 0.05], [0.028, 0.045, 0.030], glowing([1, 0.80, 0.42])); put(L, [[x, y - 0.28, 0.02, 0.066, 0.066], [x, y - 0.31, 0.02, 0.070, 0.070], [x, y - 0.312, 0.02, 0.002, 0.002]], { skin: MAT.metal, col: [0.24, 0.20, 0.18], seg: 12, per: 1 }); for (let k = 0; k < 4; k++) { const g = k / 4 * TAU + 0.7, a = x + Math.sin(g) * 0.060, c = 0.02 + Math.cos(g) * 0.060; put(L, [[a, y - 0.13, c, 0.005, 0.005], [a, y - 0.29, c, 0.005, 0.005]], { skin: MAT.metal, col: [0.24, 0.20, 0.18], seg: 5 }); }
             }
@@ -4622,7 +4652,7 @@
             arms: (rot, a, m) => { const r = a.rage; rot(4, m.sw * 0.6 - 1.55 * r, 0, -0.35 * (1 - r)); rot(5, -0.12); rot(7, -m.sw * 0.6 - 1.55 * r, 0, 0.35 * (1 - r)); rot(8, -0.12); },
             also: (rot, a, slide, step) => { swayGown(rot, a, slide, step); const tick = Math.floor(a.time * 1.6) * 2.4; rot(HEAD, 0, 0.35 * Math.sin(tick) * (1 - a.rage), 0.45 * Math.sin(tick * 1.7)); rot(JAW, 0.10 + 0.6 * a.rage); },
             build() {
-                const D = this.D, crack = (p) => ramp(0.020, 0.004, Math.abs(noise3(p, 11, 231) - 0.52)) * ramp(-0.05, 0.03, p[0]), china = { skin: MAT.leather, size: 0.5, col: (p) => mix3([0.95, 0.90, 0.86], [0.09, 0.06, 0.07], crack(p)) }, red = { skin: MAT.cloth, size: 0.16, col: (p) => mix3([0.50, 0.08, 0.13], [0.19, 0.04, 0.07], noise3(p, 9, 232)) }, lace = { ...red, col: (p) => mix3([0.86, 0.82, 0.72], [0.50, 0.45, 0.38], noise3(p, 12, 233)) };
+                const D = this.D, crack = (p) => ramp(0.020, 0.004, Math.abs(noise3(p, 11, 231) - 0.52)) * ramp(-0.05, 0.03, p[0]), china = { skin: MAT.leather, size: 0.5, col: (p) => mix3([0.95, 0.90, 0.86], [0.09, 0.06, 0.07], crack(p)) }, red = { skin: T.cloth, size: 0.16, col: (p) => mix3([0.50, 0.08, 0.13], [0.19, 0.04, 0.07], noise3(p, 9, 232)) }, lace = { ...red, col: (p) => mix3([0.86, 0.82, 0.72], [0.50, 0.45, 0.38], noise3(p, 12, 233)) };
                 trunk(D, 0.105, 0.080, red); dressOf(D, 0.105, 0.085, 0.215, 0.215, red, 11); rags(16, [0, 0.225, 0], 0.205, 0.190, 26, 0.055, lace.col, { seed: 31 }); put([1, HEAD], [[0, 0.68, 0, 0.034, 0.034, 0], [0, 0.76, 0, 0.034, 0.034, 1]], { ...china, seg: 10 }); put(CHEST, [[0, 0.700, 0, 0.075, 0.062], [0, 0.690, 0, 0.100, 0.085], [0, 0.675, 0, 0.108, 0.092]], { ...lace, seg: 20, per: 2 });
                 const h = { y: 0.735, top: 1.045, w: 0.128, d: 0.128, z: 0.008, eyeX: 0.054, eyeY: 0.888, eyeR: 0.034, brow: 0.12, sunk: 0.45 };
                 headOf(h, { ...china, col: (p, n) => mix3(china.col(p, n), [0.86, 0.36, 0.36], 0.55 * ramp(0.036, 0.010, Math.hypot(Math.abs(p[0]) - 0.080, p[1] - 0.835)) * (1 - crack(p))) });
@@ -4692,7 +4722,7 @@
 
         // 🤖 The Titan Mech: 70 units high. Forward = +z. Its cockpit door is at the front of the hips (y 27 to 32)
         const MECH_PAINT = { // main armour, second armour, trim, light, eyes
-            follower: [[0.10, 0.25, 0.58], [0.62, 0.66, 0.72], [0.86, 0.62, 0.16], [0.20, 0.92, 1.0], [1.0, 0.20, 0.16]],
+            follower: [[0.10, 0.25, 0.58], [0.62, 0.66, 0.72], [0.86, 0.62, 0.16], [0.20, 0.92, 1.0], [0.16, 0.80, 1.0]],
             wild: [[0.30, 0.10, 0.46], [0.42, 0.42, 0.50], [0.72, 0.74, 0.80], [0.86, 0.36, 1.0], [1.0, 0.24, 0.60]],
             baby: [[0.78, 0.82, 0.88], [0.16, 0.52, 0.78], [0.94, 0.56, 0.70], [0.30, 0.95, 1.0], [0.25, 0.85, 1.0]],
             op: [[0.07, 0.07, 0.09], [0.86, 0.64, 0.18], [0.95, 0.78, 0.30], [1.0, 0.80, 0.25], [1.0, 1.0, 0.85]],
@@ -4788,13 +4818,25 @@
                     puzzle(2, [0, 62.4, 0], 4.9, { fine: true, leave: [1] }); plate(2, [0, 62.4, 5.0], [4.3, 4.3, 0.12], { col: [0.02, 0.02, 0.03], skin: MAT.plain, shine: 1, cut: 0.05 }); both((s) => { plate(2, [s * 1.9, 63.3, 5.18], [0.95, 1.05, 0.1], light({ turn: [0, 0, s * 0.12] })); plate(2, [s * 1.9, 65.1, 5.18], [1.1, 0.16, 0.08], light({ turn: [0, 0, s * 0.20] })); }); for (let k = -3; k <= 3; k++) plate(2, [k * 0.62, 60.3 + Math.abs(k) * 0.12, 5.18], [0.2, 0.34 + (k & 1) * 0.12, 0.08], light());
                     ringOf(2, [0, 67.9, 0], [0, 1, 0], 4.2, 0.5, { ...bright, col: TRIM }); for (let k = 0; k < 8; k++) { const q = k / 8 * TAU, tall = k % 2 ? 1.5 : 2.5; put(2, [[Math.sin(q) * 4.2, 67.8, Math.cos(q) * 4.2, 0.9, 0.5], [Math.sin(q) * 4.4, 67.8 + tall, Math.cos(q) * 4.4, 0.5, 0.35], [Math.sin(q) * 4.5, 68.4 + tall * 1.5, Math.cos(q) * 4.5, 0.002, 0.002]], { ...bright, col: TRIM, seg: 8, per: 2, skin: MAT.metal, size: 3 }); lump(2, [Math.sin(q) * 4.55, 68.0, Math.cos(q) * 4.55], [0.42, 0.42, 0.42], { col: CUBE_COLOURS[k % 6], skin: MAT.plain, shine: 1 }); }
                     puzzle(1, [0, 46.4, 7.2], 1.5, { n: 2, mixed: 4 }); both((s) => { for (let k = 0; k < 9; k++) { plate(1, [s * 5.4 + (k % 3 - 1) * 2.0, 47.9 + Math.floor(k / 3) * 1.9, 6.2 - Math.floor(k / 3) * 0.35], [0.85, 0.8, 0.12], { col: CUBE_COLOURS[(k * 7 + (s > 0 ? 2 : 0)) % 6], skin: MAT.plain, shine: 0.7, turn: [0, s * 0.16, 0], cut: 0.05 }); } for (let k = 0; k < 4; k++) { const c = CUBE_COLOURS[(k + (s > 0 ? 3 : 1)) % 6], o = { col: c, skin: MAT.plain, shine: 0.7, cut: 0.08 }; plate(s < 0 ? 3 : 6, [s * 16.4 + (k & 1 ? 1.35 : -1.35), 54.0 - (k >> 1) * 2.3, 4.2 + (k >> 1) * 0.55], [1.1, 0.95, 0.2], o); plate(s < 0 ? 10 : 13, [s * 6 + (k & 1 ? 1.5 : -1.5) * 0.9, 12.6 - (k >> 1) * 2.8, 3.72], [1.0, 1.1, 0.2], o); } });
-                } else {
-                    plate(2, [0, 61.0, -0.2], [3.7, 3.7, 3.9], steel({ top: [0.78, 0.80], cut: 0.7 })); plate(2, [0, 64.4, -0.2], [3.9, 1.6, 4.3], main({ top: [0.55, 0.62], shift: [0, -0.5], cut: 0.5 })); plate(2, [0, 63.0, 3.9], [3.0, 0.55, 0.8], main({ top: [1, 0.6], turn: [0.25, 0, 0], cut: 0.2 })); plate(2, [0, 61.4, 3.55], [2.9, 0.85, 0.35], { ...black, skin: MAT.plain, cut: 0.1 });
-                    plate(2, [0, 58.3, 3.2], [1.7, 1.3, 1.2], second({ top: [1.15, 0.8], cut: 0.4 })); for (let k = 0; k < 3; k++) plate(2, [0, 57.7 + k * 0.65, 4.35], [1.1, 0.14, 0.2], dark({ cut: 0 })); plate(2, [0, 66.6, -1.0], [0.45, 1.9, 2.9], trim({ top: [0.6, 0.35], shift: [0, -1.4], cut: 0.2 })); rod(2, [0, 65.6, 2.2], [0, 65.9, 2.9], 0.55, light());
+                } else { // a hero's face: silver skin, strong chin, straight nose, sharp eyes under a helmet with a golden crest
+                    const skin = (e) => Object.assign({ col: look === 'op' ? [0.92, 0.80, 0.50] : [0.80, 0.83, 0.88], shine: 0.75, skin: MAT.armor, size: 6 }, e), groove = (e) => ({ ...black, skin: MAT.plain, cut: 0.05, ...e });
+                    put(2, [[0, 56.75, 2.9, 0.02, 0.02], [0, 56.8, 2.9, 0.95, 0.75], [0, 57.6, 2.35, 1.55, 1.55], [0, 58.9, 1.5, 2.35, 2.55], [0, 60.3, 1.05, 2.75, 3.05], [0, 61.6, 0.85, 2.80, 3.00], [0, 63.4, 0.5, 2.70, 3.05], [0, 64.4, 0.4, 2.5, 2.9]], skin({ seg: 26, per: 3, round: 2.5 }));
+                    plate(2, [0, 57.35, 3.80], [0.62, 0.42, 0.28], skin({ top: [1.15, 0.7], cut: 0.14 }));                                                        // chin
+                    plate(2, [0, 60.75, 4.25], [0.30, 1.05, 0.34], skin({ top: [0.62, 0.45], shift: [0, -0.18], cut: 0.1 }));                                       // nose
+                    plate(2, [0, 58.93, 4.05], [0.80, 0.13, 0.16], skin({ col: [0.66, 0.69, 0.75], cut: 0.05 })); plate(2, [0, 58.70, 4.02], [0.84, 0.06, 0.12], groove({ col: [0.20, 0.21, 0.25], cut: 0 })); both((s) => plate(2, [s * 0.92, 58.78, 3.93], [0.16, 0.06, 0.10], groove({ col: [0.20, 0.21, 0.25], turn: [0, s * 0.3, s * 0.45], cut: 0 }))); plate(2, [0, 58.42, 3.98], [0.62, 0.16, 0.17], skin({ col: [0.70, 0.73, 0.79], cut: 0.06 })); // calm lips
+                    // helmet: a round shell, a pointed brow and a neck guard
+                    put(2, [[0, 60.2, -1.9, 3.5, 2.6], [0, 62.2, -1.3, 3.95, 3.4], [0, 63.9, -0.7, 4.05, 4.15], [0, 65.4, -0.8, 3.75, 4.0], [0, 66.8, -1.1, 2.75, 3.0], [0, 67.5, -1.3, 1.2, 1.4], [0, 67.6, -1.3, 0.02, 0.02]], main({ seg: 30, per: 4, round: 2.7, cut: undefined }));
+                    plate(2, [0, 59.0, -3.4], [2.9, 1.7, 0.8], main({ top: [1.1, 1], turn: [-0.2, 0, 0], cut: 0.35 })); for (let k = 0; k < 3; k++) plate(2, [0, 57.9 + k * 1.0, -4.15], [2.1, 0.2, 0.2], dark({ cut: 0 }));
+                    plate(2, [0, 66.6, -0.9], [0.62, 1.2, 3.5], second({ top: [0.6, 0.72], shift: [0, -0.5], cut: 0.25 })); plate(2, [0, 64.0, 3.55], [0.75, 1.15, 0.55], second({ top: [0.7, 0.8], shift: [0, -0.35], cut: 0.2 })); lump(2, [0, 64.15, 4.12], [0.42, 0.60, 0.22], light({ seg: 12, steps: 6 }));
                     both((s) => {
-                        plate(2, [s * 1.45, 61.4, 3.95], [1.35, 0.40, 0.14], light({ col: EYES, turn: [0, s * 0.10, s * 0.16] })); plate(2, [s * 1.35, 61.42, 4.08], [0.75, 0.15, 0.08], light({ col: [1, 0.94, 0.90], turn: [0, s * 0.10, s * 0.16] }));
-                        plate(2, [s * 3.4, 59.4, 1.8], [0.6, 2.4, 2.3], main({ top: [1, 0.8], turn: [0, s * 0.12, s * -0.08], cut: 0.3 })); rod(2, [s * 3.5, 61.6, -0.6], [s * 4.7, 61.6, -0.6], 1.35, { ...bright, col: TRIM }); rod(2, [s * 4.6, 61.6, -0.6], [s * 4.95, 61.6, -0.6], 0.7, light());
-                        put(2, [[s * 3.6, 64.0, -0.6, 1.25, 1.25], [s * 6.2, 65.2, -0.2, 1.15, 1.15], [s * 8.4, 67.8, 0.7, 0.90, 0.90], [s * 9.0, 71.4, 1.9, 0.52, 0.52], [s * 8.3, 74.4, 3.0, 0.16, 0.16]], { ...bright, col: [0.20, 0.20, 0.24], seg: 12, per: 4, skin: MAT.metal, size: 3, bump: (p) => 0.05 * Math.sin(p[1] * 5) }); put(2, [[s * 8.55, 73.4, 2.6, 0.32, 0.32], [s * 8.2, 74.8, 3.1, 0.2, 0.2], [s * 7.8, 76.2, 3.7, 0.002, 0.002]], light({ seg: 8, per: 2 }));
+                        plate(2, [s * 1.32, 61.75, 3.72], [1.28, 0.50, 0.30], groove({ turn: [0, s * 0.20, s * 0.13] }));                                                   // eye sockets, eyes and brows
+                        plate(2, [s * 1.36, 61.72, 4.00], [0.98, 0.27, 0.10], light({ col: EYES, turn: [0, s * 0.20, s * 0.17], top: [0.86, 1], shift: [s * 0.10, 0] })); plate(2, [s * 1.12, 61.74, 4.11], [0.34, 0.16, 0.05], light({ col: [1, 0.97, 0.94], turn: [0, s * 0.20, s * 0.17] }));
+                        plate(2, [s * 1.50, 62.62, 3.92], [1.72, 0.36, 0.62], main({ turn: [0.10, s * 0.24, s * 0.20], top: [0.95, 0.7], cut: 0.12 }));
+                        plate(2, [s * 2.0, 60.55, 3.42], [0.62, 0.42, 0.26], skin({ turn: [0, s * 0.50, s * -0.30], cut: 0.1 })); plate(2, [s * 1.86, 59.55, 3.42], [0.05, 0.72, 0.14], light({ turn: [0, s * 0.40, s * 0.34] })); // cheekbones with a thin line of light
+                        plate(2, [s * 3.05, 60.1, 1.75], [0.42, 2.5, 1.55], main({ top: [1, 1.15], turn: [0, s * 0.18, s * 0.10], cut: 0.25 })); plate(2, [s * 2.55, 58.1, 2.85], [0.32, 0.95, 0.70], second({ turn: [0.25, s * 0.35, s * 0.42], top: [1, 0.6], cut: 0.15 })); // cheek guards
+                        rod(2, [s * 3.3, 61.9, -0.7], [s * 4.35, 61.9, -0.7], 1.45, { ...bright, col: STEEL, seg: 22 }); ringOf(2, [s * 4.3, 61.9, -0.7], [1, 0, 0], 1.22, 0.20, { ...bright, col: TRIM, parts: 24 }); rod(2, [s * 4.25, 61.9, -0.7], [s * 4.5, 61.9, -0.7], 0.72, light());
+                        plate(2, [s * 4.55, 65.0, -1.5], [0.20, 3.6, 0.85], main({ top: [0.8, 0.34], turn: [-0.24, 0, s * -0.07], cut: 0.08 })); plate(2, [s * 4.74, 64.6, -1.45], [0.05, 2.6, 0.22], light({ turn: [-0.24, 0, s * -0.07] }));                  // swept fins
+                        plate(2, [s * 2.35, 66.55, 3.35], [0.42, 2.75, 0.16], trim({ turn: [-0.12, s * 0.16, s * -0.92], top: [0.10, 0.6], cut: 0.06 })); plate(2, [s * 1.35, 65.15, 3.75], [0.30, 1.5, 0.12], trim({ turn: [-0.10, s * 0.1, s * -1.25], top: [0.15, 0.7], cut: 0.05 })); // the golden V
                     });
                 }
             }
@@ -4921,7 +4963,7 @@
         function build(species, look) {
             const sp = SPECIES[species];
             corners = indices = 0;
-            if (sp.extras && sp.extras[look]) sp.extras[look](); else sp.build(look === 'horror' ? 0 : look, look === 'horror');
+            if (sp.extras && sp.extras[look]) sp.extras[look](); else if (typeof look === 'string' && look.startsWith('green')) sp.build(Number(look[5]) || 0, false, true); else sp.build(look === 'horror' ? 0 : look, look === 'horror');
             return { data: pack.slice(0, corners * STRIDE), index: packI.slice(0, indices), count: indices, verts: corners };
         }
         return { build, pose, paintSkins, SPECIES, STRIDE, BONES };
@@ -8096,6 +8138,7 @@
         // 🐾 ANIMALS ON SCREEN: AnimalKit makes the bodies; here every animal gets a mood (walk, graze, look at you, wag, flap …)
         // ---------------------------------------------------------------------
         let animalProg = null, aLoc = null, skinTex = null, mayBuildAnimal = false;
+        let cloudProg = null, cloudLoc = null, cloudTex = null, cloudVbo = null, cloudVao = null; // ☁️ real clouds
         let skyProg = null, skyLoc = null, skyTex = null, skyVbo = null, skyVao = null, skyLen = 0;
         const skyVerts = new Float32Array(9 * 36 * 3);
         const ANIMAL_ATTRIBS = [['aPos', 3, 'FLOAT', false, 0], ['aSkin', 2, 'FLOAT', false, 12], ['aNor', 3, 'BYTE', true, 20], ['aCol', 4, 'UNSIGNED_BYTE', true, 24], ['aBone', 4, 'UNSIGNED_BYTE', false, 28]];
@@ -8197,6 +8240,7 @@
             const reach = Math.max(2.6, AnimalKit.SPECIES[species].reach * size * 0.75), calmKind = species === 'villager' || species === 'strider' || (species === 'enderman' && !m.provoked) || (species === 'spider' && m.tamed) || (species === 'piglin' && !m.provoked);
             const hunts = !calmKind && !(mode === 'creative' && CREATIVE_STEALTH_TYPES.has(m.type)) && difficulty !== 'peaceful';
             const mad = species === 'godzilla' ? (m.jawOpen || 0) : species === 'ghast' ? ((m.firingT || 0) > 0 ? 1 : 0) : m.doorFrozen ? (m.type === 'pale_lady' && near < 9 ? 1 : 0) : (hunts && near < reach + 6) || m.provoked || (isNightmare(m.type) && near < 8) ? 1 : 0;
+            a.green = Boolean(m.villagerZombie);
             if (!m.doorFrozen) a.time = elapsed + a.seed; // somebody who is frozen does not move at all
             ease('rage', mad, 5);
             a.hit = mad && near < reach ? Math.max(0, Math.sin(elapsed * 5.5 + a.seed)) : 0;
@@ -8213,10 +8257,12 @@
         // Which body this creature gets: { species, look, scale, worn, lift }
         const JOB_NUMBER = { farmer: 0, librarian: 1, blacksmith: 2, cleric: 3 };
         function bodyLook(m, mobVar) {
-            const scary = Boolean(hauntedMode || m.hauntedMob), breeds = (AnimalKit.SPECIES[m.type] || { breeds: 1 }).breeds, look = mobVar % breeds;
+            const scary = scaryLevel === 'hard' && Boolean(hauntedMode || m.hauntedMob), breeds = (AnimalKit.SPECIES[m.type] || { breeds: 1 }).breeds, look = mobVar % breeds;
             switch (m.type) {
                 case 'chicken_jockey': return { species: 'zombie', look: scary ? 'horror' : look, scale: 0.46, lift: 0.17 };
-                case 'zombie': case 'skeleton': case 'creeper': case 'enderman': case 'piglin': case 'piglin_brute': case 'wither_skeleton': return { species: m.type, look: scary ? 'horror' : look };
+                case 'zombie': if (m.villagerZombie) return { species: 'villager', look: scary ? 'horror' : 'green' + (JOB_NUMBER[m.villagerZombie] || 0) };
+                // falls through
+                case 'skeleton': case 'creeper': case 'enderman': case 'piglin': case 'piglin_brute': case 'wither_skeleton': return { species: m.type, look: scary ? 'horror' : look };
                 case 'horse': return { species: 'horse', look: m.horrorAnimal ? 'horror' : HORSE_COATS.indexOf(m.coat || HORSE_COATS[0]), worn: m.saddled ? 'saddle' : '' };
                 case 'wolf': return { species: 'wolf', look: m.horrorAnimal ? 'horror' : look, worn: m.horrorAnimal ? '' : m.angry ? 'angry' : m.tamed ? 'collar' : '' };
                 case 'sheep': return { species: 'sheep', look: m.horrorAnimal ? 'horror' : m.sheared ? 'shorn' + look : look };
@@ -8277,6 +8323,7 @@
             const y = a.y + (m.hopY || 0) + ((body && body.lift) || 0), r = own ? kind.reach * kind.scale * size * 1.05 : 1.7 * size, top = own ? r * 1.1 : 2.2 * size;
             if (!isChunkInFrustum(frustumPlanes24, m.x - r, y - (own ? r * 0.35 : 0.4), m.z - r, m.x + r, y + top, m.z + r)) return;
             const look = typeof breed === 'string' ? breed : m.horrorAnimal ? 'horror' : breed % kind.breeds, at = { x: m.x, y, z: m.z, yaw: a.yaw, scale: size };
+            if (scaryLevel !== 'hard' && (TOY_COLOURS[species] || look === 'horror')) { drawAnimalBoxes(species, look === 'horror' ? 0 : look, at, a, m.hurt > 0, true); return; }
             if (!animalProg) { drawAnimalBoxes(species, look, at, a, m.hurt > 0); return; }
             const flash = m.type === 'creeper' && (m.fuse || 0) > 0 && Math.floor(elapsed * 7) % 2 === 0; // swells and lights up before it goes boom
             animalQueue.push({ species, look, worn: (body && body.worn) || '', a, at, light: flash ? 2.4 : isNightmare(m.type) || m.type === 'door_watcher' ? Math.max(0.62, dynMul) : dynMul, hurt: m.hurt > 0 ? 0.5 : 0 });
@@ -8311,9 +8358,15 @@
                 ['01010', '11111', '01110', '00100'].forEach((row, v) => { for (let u = 0; u < 5; u++) if (row[u] === '1') spot(x + (u - 2) * w, y - v * w, z, w, [1, 0.24 + 0.1 * (e % 3), 0.60]); });
             }
         }
+        // 🎃 Haunted Mode "Easy", for kids: every monster is a friendly toy out of blocks with big eyes, a smile and pink cheeks. [body, second colour]
+        const TOY_COLOURS = {
+            ghost: [[0.95, 0.96, 1.0], [0.80, 0.86, 1.0]], horror_boss: [[1.0, 0.58, 0.16], [0.46, 0.28, 0.74]], horror_spider: [[0.62, 0.42, 0.90], [0.98, 0.72, 0.30]], door_watcher: [[0.45, 0.75, 0.98], [0.30, 0.46, 0.86]],
+            pale_lady: [[1.0, 0.78, 0.88], [0.93, 0.93, 1.0]], dark_clown: [[1.0, 0.86, 0.34], [0.94, 0.36, 0.36]], sack_man: [[0.72, 0.56, 0.38], [0.40, 0.68, 0.40]], cracked_doll: [[1.0, 0.82, 0.70], [0.60, 0.46, 0.92]], crawler: [[0.56, 0.86, 0.52], [0.36, 0.62, 0.92]]
+        };
+        const TOY_INFECTED = [[0.66, 0.92, 0.52], [0.72, 0.56, 0.94]];
         // Failsafe: if a graphics driver refuses the animal program, every bone is drawn as one box in the animal's own colours
-        function drawAnimalBoxes(species, look, at, mood, hurt) {
-            const key = species + ' ' + look;
+        function drawAnimalBoxes(species, look, at, mood, hurt, toy = false) {
+            const key = (toy ? 'toy ' : '') + species + ' ' + look;
             let boxes = animalBodies.get(key);
             if (!boxes) {
                 const made = AnimalKit.build(species, look), num = new Float32Array(made.data), byte = new Uint8Array(made.data);
@@ -8325,16 +8378,34 @@
                 }
                 animalBodies.set(key, boxes);
             }
-            const rows = AnimalKit.pose(species, at, mood);
-            boxes.forEach((b, bone) => {
+            const rows = AnimalKit.pose(species, at, mood), paint = toy ? TOY_COLOURS[species] || TOY_INFECTED : null, person = Boolean(TOY_COLOURS[species]) && species !== 'horror_spider';
+            const one = (b, bone, col) => {
                 ensureDynCapacity(216);
-                const r = bone * 12, col = hurt ? [1, 0.42, 0.42] : b.sum.map((c) => c / b.n);
+                const r = bone * 12;
                 for (const [corners, shade] of BOX_FACES) for (const c of corners) {
                     const x = c & 1 ? b.hi[0] : b.lo[0], y = c & 2 ? b.hi[1] : b.lo[1], z = c & 4 ? b.hi[2] : b.lo[2];
                     for (let k = 0; k < 3; k++) dynArr[dynFloatLen++] = rows[r + k * 4] * x + rows[r + k * 4 + 1] * y + rows[r + k * 4 + 2] * z + rows[r + k * 4 + 3];
-                    for (let k = 0; k < 3; k++) dynArr[dynFloatLen++] = col[k] * shade * dynMul;
+                    for (let k = 0; k < 3; k++) dynArr[dynFloatLen++] = col[k] * shade * (toy ? Math.max(0.6, dynMul) : dynMul);
                 }
+            };
+            if (toy && !boxes.toy && boxes[2]) { // short hands without a weapon, and nothing in front of the face
+                const at = AnimalKit.SPECIES[species].pivots, head = boxes[2], w = (head.hi[0] - head.lo[0]) * 0.62; boxes = boxes.map((b) => ({ ...b, lo: b.lo.slice(), hi: b.hi.slice() })); boxes.toy = true;
+                if (species === 'horror_boss') for (const q of [6, 9]) if (boxes[q]) for (let k = 0; k < 3; k++) { boxes[q].lo[k] = Math.max(boxes[q].lo[k], at[q][k] - w * 0.32); boxes[q].hi[k] = Math.min(boxes[q].hi[k], at[q][k] + w * 0.32); }
+                if (species === 'horror_spider' && boxes[1]) boxes[1].hi[2] = Math.min(boxes[1].hi[2], head.lo[2] + (head.hi[2] - head.lo[2]) * 0.35);
+                animalBodies.set(key, boxes);
+            }
+            boxes.forEach((b, bone) => {
+                if (toy && person && bone >= 16) return; // no torn cloth and no wild hair
+                one(b, bone, hurt ? [1, 0.42, 0.42] : paint ? paint[bone === 1 || bone === 0 ? 1 : 0] : b.sum.map((c) => c / b.n));
             });
+            const h = toy && boxes[2];
+            if (!h || look === 'ridden') return;
+            const w = h.hi[0] - h.lo[0], t = h.hi[1] - h.lo[1], cx = (h.hi[0] + h.lo[0]) / 2, z = h.hi[2], d = w * 0.05, dot = (x, y, sx, sy, out, col) => one({ lo: [cx + (x - sx / 2) * w, h.lo[1] + (y - sy / 2) * t, z - d], hi: [cx + (x + sx / 2) * w, h.lo[1] + (y + sy / 2) * t, z + d * out] }, 2, col), dark = [0.12, 0.09, 0.16];
+            for (const s of [-1, 1]) {
+                dot(s * 0.24, 0.62, 0.28, 0.28, 1, [1, 1, 1]); dot(s * 0.22, 0.60, 0.15, 0.18, 1.5, dark); dot(s * 0.18, 0.66, 0.06, 0.06, 2, [1, 1, 1]);
+                dot(s * 0.38, 0.40, 0.14, 0.09, 1, [1, 0.60, 0.70]); dot(s * 0.19, 0.31, 0.08, 0.08, 1.2, dark);
+            }
+            dot(0, 0.25, 0.32, 0.07, 1.2, dark); dot(0.05, 0.24, 0.09, 0.08, 1.6, [1, 1, 1]);
         }
         const BOX_FACES = [[[6, 7, 3, 6, 3, 2], 1], [[0, 1, 5, 0, 5, 4], 0.6], [[4, 5, 7, 4, 7, 6], 0.93], [[1, 0, 2, 1, 2, 3], 0.75], [[5, 1, 3, 5, 3, 7], 0.84], [[0, 4, 6, 0, 6, 2], 0.78]]; // corner bits: 1 = x, 2 = y, 4 = z
         function drawAnimals(proj, view, realFlag, fogFarVal, skyLight) {
@@ -8881,6 +8952,59 @@ precision mediump float;
                 gl.bufferData(gl.ARRAY_BUFFER, skyVerts.byteLength, gl.DYNAMIC_DRAW);
                 if (vaoEnabled) { skyVao = createGpuVao(); bindGpuVao(skyVao); skyAttribs(); bindGpuVao(null); }
             }
+            // ☁️ Real clouds: a layer of soft heaps with thickness. For every dot of the sky the shader walks through the layer and adds up light and shadow
+            cloudTex = null; cloudVbo = null; cloudVao = null;
+            cloudProg = makeP(
+                `precision highp float;
+                 attribute vec3 aPos; uniform mat4 uProj; uniform mat4 uView; uniform vec3 uFrom;
+                 varying highp vec3 vRay;
+                 void main() { vRay = aPos; gl_Position = uProj * uView * vec4(uFrom + aPos, 1.0); }`,
+                `precision highp float;
+                 varying highp vec3 vRay;
+                 uniform sampler2D uPuff; uniform vec3 uEye; uniform vec2 uDrift; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uCloud; uniform vec3 uFog; uniform float uHigh; uniform float uCover; uniform float uThin;
+                 float heap(vec2 p) {
+                   return texture2D(uPuff, p).r * 0.56 + texture2D(uPuff, p * 2.63 + vec2(0.31, 0.17)).r * 0.29 + texture2D(uPuff, p * 6.71 + vec2(0.73, 0.41)).g * 0.15;
+                 }
+                 void main() {
+                   vec3 ray = normalize(vRay); float rise = abs(ray.y);
+                   if (rise < 0.035) discard;
+                   vec2 slope = ray.xz / rise;
+                   vec2 at = (uEye.xz + slope * uHigh + uDrift) * 0.00185;
+                   float cover = uCover + (texture2D(uPuff, at * 0.23 + vec2(0.11, 0.57)).g - 0.5) * 0.34;
+                   vec2 walk = slope * 0.0062;
+                   float len = length(walk); if (len > 0.030) walk = walk * (0.030 / len);
+                   vec2 sunStep = uSunDir.xz * 0.011;
+                   float seen = 0.0; vec3 sum = vec3(0.0);
+                   for (int i = 0; i < 6; i++) {
+                     float up = float(i) / 6.0;
+                     vec2 q = at + walk * up;
+                     float d = heap(q) - cover - 0.17 * up * up;
+                     if (d > 0.0) {
+                       float body = clamp(d * 7.5, 0.0, 1.0);
+                       float shade = clamp((heap(q + sunStep) - cover) * 3.4, 0.0, 1.0);
+                       vec3 lit = mix(uCloud * (0.98 + 0.10 * up) + uSunCol * 0.07, uCloud * vec3(0.60, 0.66, 0.76), shade * (1.0 - 0.45 * up) * (0.55 + 0.45 * body));
+                       float a = body * 0.62 * (1.0 - seen);
+                       sum += lit * a; seen += a;
+                     }
+                   }
+                   float veil = smoothstep(0.50, 0.86, texture2D(uPuff, vec2(at.x * 0.55 + at.y * 0.22, at.y * 1.9)).r) * 0.22 * uThin * (1.0 - seen); // thin high streaks
+                   sum += uCloud * veil; seen += veil;
+                   if (seen < 0.004) discard;
+                   vec3 col = sum / seen;
+                   float sun = max(0.0, dot(ray, normalize(uSunDir)));
+                   col += uSunCol * pow(sun, 18.0) * (1.0 - seen) * 0.55; // bright rims around the sun
+                   float far = smoothstep(0.035, 0.24, rise);
+                   col = mix(mix(uFog, uCloud, 0.35), col, 0.35 + 0.65 * far);
+                   gl_FragColor = vec4(min(col, vec3(1.0)), min(1.0, seen * 1.08) * far);
+                 }`
+            );
+            if (cloudProg) {
+                cloudLoc = { aPos: gl.getAttribLocation(cloudProg, 'aPos') };
+                for (const name of ['uProj', 'uView', 'uFrom', 'uPuff', 'uEye', 'uDrift', 'uSunDir', 'uSunCol', 'uCloud', 'uFog', 'uHigh', 'uCover', 'uThin']) cloudLoc[name] = gl.getUniformLocation(cloudProg, name);
+                cloudVbo = gl.createBuffer();
+                gl.bindBuffer(gl.ARRAY_BUFFER, cloudVbo);
+                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, -1, 1, 0, 1, -1, 0, 1].map((v, i) => (i % 3 === 1 ? 5 : v * 88))), gl.STATIC_DRAW);
+            }
             // 🐾 Animals: the same colours and fog, plus bones (3 rows of 4 numbers each), painted skins and soft light on round bodies
             animalBodies.clear(); skinTex = null;
             animalProg = makeP(
@@ -9059,6 +9183,8 @@ precision mediump float;
         let animalBreedReadyAt = 0;    // 📅 Real timestamp when animals can breed again (1 real day after a baby!)
         let mechBreedReadyAt = 0;      // 📅 Real timestamp when Titan Mechs can breed again (1 real day after a Baby Mech!)
         let rainbowChestOpened = false; // 🌈 One buried Rainbow Sword chest per world — opened only once ever!
+        let scaryLevel = 'easy'; // 🎃 how scary Haunted Mode is: 'easy' = funny Halloween for kids, 'hard' = like a horror film
+        try { if (localStorage.getItem('cube_craft_scary') === 'hard') scaryLevel = 'hard'; } catch (_) {}
         let hauntedMode = false; // 👻 Haunted Mode: scary ghosts, dark tricks & disgusting gooey surprises!
         const REALISTIC_COST = 300; // ✨ Realistic Mode costs 300 💰 coins ONCE (synced to your account!)
         const REALISTIC_KEY = 'cube_cc_realistic_mode';
@@ -9884,7 +10010,7 @@ precision mediump float;
                     };
                 }
                 if (typeof variant === 'number') m.colorVariant = variant;
-                if (look) { if (type === 'horse') m.coat = look; else if (type === 'villager') m.profession = look; }
+                if (look) { if (type === 'horse') m.coat = look; else if (type === 'villager') m.profession = look; else if (type === 'zombie') m.villagerZombie = look; }
                 m.saddled = Boolean(gear & 1); m.trappedInCage = Boolean(gear & 2); m.sheared = Boolean(gear & 4); m.eating = gear & 8 ? 1 : 0;
                 m.horrorScale = horrorAnimal ? horrorScaleOf(type) : 1;
                 nextMobs.push(m);
@@ -9920,6 +10046,8 @@ precision mediump float;
                         if (m.hp <= 0) handleMobDeath(m, idx);
                         changed = true;
                     }
+                } else if (kind === 'heal') {
+                    if (zombieToVillager(mobs.find(mm => mm && mm._nid === nid))) changed = true;
                 } else if (kind === 'tame') {
                     const m = mobs.find(mm => mm && mm._nid === nid && mm.type === 'wolf');
                     if (m && !m.tamed) {
@@ -11225,6 +11353,7 @@ precision mediump float;
             sentAwayFrom = mobs;
             for (let i = mobs.length - 1; i >= 0; i--) {
                 const m = mobs[i];
+                if (m.villagerZombie) { zombieToVillager(m); continue; }
                 if ((isHostileMob(m) || m.type === 'spider') && m.type !== 'dragon' && !(m.type === 'enderman' && dimension === 'end') && !m.tamed && !m.spawnedByEgg && m !== player.ridingSpider && m !== climbingSpider) sentAway.push(mobs.splice(i, 1)[0]);
             }
         }
@@ -12121,12 +12250,63 @@ precision mediump float;
             return ghosts.length;
         }
 
+        // 🧟🧑‍🌾 A zombie that touches a villager makes a villager zombie. A Golden Apple or a Rainbow Apple heals it
+        const FOLK_SAFE = 90; // seconds that a healed villager cannot be touched again
+        function villagerToZombie(v) {
+            if (!v || v.type !== 'villager' || v.horrorAnimal) return false;
+            v.type = 'zombie'; v.villagerZombie = v.profession || 'farmer';
+            v.hp = v.maxHp = Math.max(10, v.maxHp || 10); v.timer = 0; v.biteCd = 0; v.scared = 0; v.scaredOf = null; v.hurt = 0.3; v.hopVy = 3.2;
+            if (Math.hypot(v.x - player.x, v.z - player.z) < 32) {
+                spawnBreakParticles('#86efac', 14); playCraftSfx('hiss');
+                addPopup('🧟🧑‍🌾 A VILLAGER IS A VILLAGER ZOMBIE NOW!', '#86efac');
+                announceStatus('🧟🧑‍🌾 A zombie touched a villager. Hold a 🍏 Golden Apple and tap the villager zombie to heal it!');
+            }
+            return true;
+        }
+        function zombieToVillager(m) {
+            if (!m || !m.villagerZombie) return false;
+            m.type = 'villager'; m.profession = m.villagerZombie; m.villagerZombie = null; m.sunBurning = false;
+            m.hp = m.maxHp = 10; m.powered = false; m.safeUntil = elapsed + FOLK_SAFE; m.hopVy = 3.6;
+            return true;
+        }
+        function healVillagerZombie(m, itemKey) {
+            if (!m || !m.villagerZombie || !mobs.includes(m)) return false;
+            if (mode === 'survival' && !opMode && !consumeItem(itemKey, 1)) return false;
+            if (isOnlineGuest()) queueGuestMobAction('heal', m._nid);
+            zombieToVillager(m); playCraftSfx('tame'); spawnBreakParticles('#fde047', 18);
+            addPopup('💛🧑‍🌾 THE VILLAGER IS HEALTHY AGAIN!', '#fde047'); announceStatus('💛🧑‍🌾 You healed the villager zombie. It is a happy villager again!');
+            syncHUD();
+            return true;
+        }
+        // True = this zombie follows a villager right now, not you
+        function zombieMeetsVillager(m, dt, diff) {
+            let near = null, best = mode === 'creative' || godMode ? 16 : Math.min(16, Math.hypot(player.x - m.x, player.z - m.z));
+            for (const v of mobs) {
+                if (v.type !== 'villager' || v.horrorAnimal || (v.safeUntil || 0) > elapsed || Math.abs(v.y - m.y) > 4) continue;
+                const d = Math.hypot(v.x - m.x, v.z - m.z);
+                if (d < best) { best = d; near = v; }
+            }
+            if (!near) return false;
+            if (best < 6) { near.scared = 1.4; near.scaredOf = m; }
+            if (best < 1.25 && Math.abs(near.y - m.y) < 1.8) { villagerToZombie(near); return true; }
+            chaseSmoothly(m, near.x, near.z, Math.max(1.6, diff.speed), dt); m.moving = true;
+            return true;
+        }
+        // An animal with the horror infection infects a villager by touch, also outside Haunted Mode
+        function horrorTouchesVillager(m) {
+            if (m.horrorAnimal || m._curedHorror || hauntedMode) return;
+            for (const h of mobs) if (h.horrorAnimal && elapsed - (h.infectedAt || 0) > 3 && Math.hypot(m.x - h.x, m.z - h.z) < HORROR_TOUCH_DIST && Math.abs(m.y - h.y) < 3) {
+                if (infectAnimal(m) && Math.hypot(m.x - player.x, m.z - player.z) < 32) { spawnBreakParticles('#a855f7', 10); playCraftSfx('hiss'); addPopup('🦠 A VILLAGER CAUGHT THE HORROR INFECTION! A RAINBOW APPLE HEALS IT!', '#f97316'); }
+                return;
+            }
+        }
+
         // 🏘️ Villagers live in villages: spawn 3 when you visit, they wander home paths, fade when you leave!
         function syncVillagers() {
             if (dimension !== 'overworld' || !world.villages) return mobs.filter(m => m.type === 'villager').length;
             for (const vill of world.villages) {
                 const d = Math.hypot(player.x - vill.x, player.z - vill.z);
-                const here = mobs.filter(m => m.type === 'villager' && m.villageId === vill.id && !m.spawnedByEgg);
+                const here = mobs.filter(m => (m.type === 'villager' || m.villagerZombie) && m.villageId === vill.id && !m.spawnedByEgg);
                 if (d < 42 && Math.abs(player.y - vill.y) < 34) {
                     if (here.length === 0) {
                         world.ensureAround(vill.x, vill.z, gl, 10);
@@ -12145,7 +12325,7 @@ precision mediump float;
                         announceStatus('🏘️ You found a Village! Villagers wander the paths — hold 💚 Emerald and tap one to trade for Bread + Wheat!');
                     }
                 } else if (d > 58) {
-                    mobs = mobs.filter(m => !(m.type === 'villager' && m.villageId === vill.id && !m.spawnedByEgg));
+                    mobs = mobs.filter(m => !((m.type === 'villager' || m.villagerZombie) && m.villageId === vill.id && !m.spawnedByEgg));
                 }
             }
             return mobs.filter(m => m.type === 'villager').length;
@@ -12877,7 +13057,7 @@ precision mediump float;
             if (dimension !== 'overworld') return;
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
             const allowHostiles = isNight && mode === 'survival' && diff.maxZombies > 0;
-            const isNightSurfaceHostile = (m) => m && !m.spawnedByEgg && !(m.hauntedMob && hauntedMode) && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton');
+            const isNightSurfaceHostile = (m) => m && !m.spawnedByEgg && !m.villagerZombie && !(m.hauntedMob && hauntedMode) && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton');
             const prevH = mobs.filter(isNightSurfaceHostile).length;
 
             if (!allowHostiles) {
@@ -16707,6 +16887,11 @@ precision mediump float;
                 hauntedBtn.setAttribute('aria-pressed', hauntedMode ? 'true' : 'false');
                 hauntedBtn.textContent = hauntedMode ? '👻 HAUNTED: ON!' : '👻 Haunted Mode';
             }
+            const scaryBtn = document.getElementById('btn-cc-scary');
+            if (scaryBtn) {
+                scaryBtn.hidden = !hauntedMode;
+                scaryBtn.textContent = scaryLevel === 'hard' ? '👁️ Scary: HARD' : '🎃 Scary: EASY';
+            }
             const realisticBtn = document.getElementById('btn-cc-realistic');
             if (realisticBtn) {
                 refreshRealisticOwnershipFromAccount();
@@ -16721,7 +16906,7 @@ precision mediump float;
                 starterBtn.textContent = claimedHere ? '🧰 Tools: Claimed ✓' : (starterOwned ? '🧰 Claim Starting Tools' : `🧰 Starting Tools (${STARTER_COST.toLocaleString()} 💰)`);
             }
             const hauntedOverlay = document.getElementById('cc-haunted-overlay');
-            if (hauntedOverlay) hauntedOverlay.hidden = !hauntedMode;
+            if (hauntedOverlay) hauntedOverlay.hidden = !hauntedMode || scaryLevel !== 'hard';
 
             // 🕷️🐴🚪 Always show an unmissable on-screen + toolbar Get Off Mount button while riding a Spider or Horse!
             const onHorseNow = Boolean(player.ridingHorse && mobs.includes(player.ridingHorse));
@@ -20972,6 +21157,64 @@ precision mediump float;
             m.stuckTimer = (m.stuckTimer || 0) + dt;
             return false;
         }
+        // 🐺🐑 A wild wolf hunts a sheep that it sees. A sheep that notices the wolf runs faster than the wolf, so it mostly gets away
+        const WOLF_SEES = 13;
+        function chaseSmoothly(m, x, z, speed, dt) { const yaw = m.yaw || 0; stepWolfToward(m, x, z, speed, dt); const want = m.yaw; m.yaw = yaw; turnMob(m, want, dt * 9); }
+        function wolfHunts(m, dt) {
+            if (difficulty === 'peaceful' || m.tamed || m.angry || m.isBaby || m.horrorAnimal || dimension === 'cube') { m.prey = null; return false; }
+            m.huntRest = Math.max(0, (m.huntRest === undefined ? 3 + Math.random() * 6 : m.huntRest) - dt);
+            let prey = m.prey;
+            if (prey && (!mobs.includes(prey) || prey.hp <= 0 || prey.trappedInCage)) prey = m.prey = null;
+            if (!prey) {
+                if (m.huntRest > 0) return false;
+                m.huntRest = 0.5; // looks around twice a second
+                let best = WOLF_SEES;
+                for (const o of mobs) {
+                    if (o.type !== 'sheep' || o.isBaby || o.horrorAnimal || o.hp <= 0 || Math.abs(o.y - m.y) > 4) continue;
+                    const d = Math.hypot(o.x - m.x, o.z - m.z);
+                    if (d < best && !raycastVoxel(world, m.x, m.y + 0.7, m.z, (o.x - m.x) / d, (o.y - m.y) / d, (o.z - m.z) / d, Math.max(0, d - 0.8))) { best = d; prey = o; }
+                }
+                if (!prey) return false;
+                m.prey = prey; m.huntTime = 0; m.smells = 0.8 + Math.random() * 2.6; // how near the wolf comes before the sheep notices it
+            }
+            m.huntTime += dt;
+            const dx = prey.x - m.x, dz = prey.z - m.z, d = Math.hypot(dx, dz);
+            if (m.huntTime > 9 || d > WOLF_SEES + 5) { m.prey = null; m.huntRest = 18 + Math.random() * 16; return false; } // tired: the sheep got away
+            if (d < m.smells) prey.scared = Math.max(prey.scared || 0, 3.5);
+            if (prey.scared > 0) prey.scaredOf = m;
+            if (d > 1.15) chaseSmoothly(m, prey.x, prey.z, prey.scared > 0 ? 3.7 : 2.6, dt); else turnMob(m, Math.atan2(dx, dz), dt * 9);
+            m.moving = true;
+            if (d < 1.4 && Math.abs(prey.y - m.y) < 1.6 && !(m.biteCd > 0)) {
+                m.biteCd = 1.1; m.hopVy = 3.2;
+                prey.hp -= prey.scared > 0 ? 3 : 10; prey.hurt = 0.38; prey.scared = 5; prey.scaredOf = m;
+                const near = Math.hypot(player.x - m.x, player.z - m.z) < 24;
+                if (near) playCraftSfx('animal_hit');
+                if (prey.hp <= 0) {
+                    const at = mobs.indexOf(prey);
+                    if (isOnlineGuest() && prey._nid) guestKilledNids.set(prey._nid, elapsed + 6);
+                    if (at >= 0) mobs.splice(at, 1);
+                    if (near) { spawnBreakParticles('#f8fafc', 12); addPopup('🐺 A wolf caught a sheep!', '#cbd5e1'); }
+                    m.prey = null; m.huntRest = 100 + Math.random() * 60; // not hungry any more
+                }
+            }
+            return true;
+        }
+        // A scared sheep (or villager) runs away from the wolf (or zombie) and turns aside when something is in the way. True = it runs right now
+        function runsAway(m, dt, pace) {
+            if (!(m.scared > 0)) return false;
+            m.scared -= dt;
+            const w = m.scaredOf;
+            if (w && mobs.includes(w)) {
+                const away = Math.atan2(m.x - w.x, m.z - w.z), speed = pace * dt;
+                for (const turnAside of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) {
+                    const nx = m.x + Math.sin(away + turnAside) * speed, nz = m.z + Math.cos(away + turnAside) * speed, ny = world.mobStepY(nx, nz, m.y);
+                    if (ny === null || ny === undefined) continue;
+                    turnMob(m, away + turnAside, dt * 12); m.x = nx; m.z = nz; m.y = ny; m.moving = true; m.eating = 0;
+                    return true;
+                }
+            }
+            return false;
+        }
         function breedWolves(a, b) {
             if (!a || !b || a === b || a.type !== 'wolf' || b.type !== 'wolf' || !a.tamed || !b.tamed || a.isBaby || b.isBaby) return false;
             const bx = (a.x + b.x) * 0.5, bz = (a.z + b.z) * 0.5;
@@ -21266,6 +21509,7 @@ precision mediump float;
             if (isHoldingWheat() && BREEDABLE_ANIMALS.has(m.type)) {
                 return tryFeedWheatToMob(m);
             }
+            if (m.villagerZombie && (heldK === 'golden_apple' || heldK === 'rainbow_apple')) return healVillagerZombie(m, heldK);
             // 🌈🍎 Holding a Rainbow Apple and tapping a farm animal (or Villager!) CURES its horror infection — NEVER hits!
             if (heldK === 'rainbow_apple' && (BREEDABLE_ANIMALS.has(m.type) || m.type === 'villager')) {
                 return tryCureWithRainbowApple(m);
@@ -22040,6 +22284,11 @@ precision mediump float;
             doorWatcher = watcher;
             doorKnockStage = 4;
             doorKnockTimer = 2.0; // stares at you for exactly 2 seconds...
+            if (scaryLevel !== 'hard') { // a friendly visitor in a costume
+                playCraftSfx('tame'); spawnBreakParticles('#fdba74', 18);
+                addPopup('🎃 "TRICK OR TREAT!"', '#fdba74'); announceStatus('🎃 A friendly visitor in a costume is at your door: "Trick or treat!"');
+                return watcher;
+            }
             playCraftSfx('scare');
             cameraShake = Math.max(cameraShake, 0.55);
             spawnBreakParticles('#dc2626', 18);
@@ -22098,6 +22347,14 @@ precision mediump float;
                 }
             } else if (doorKnockStage === 4) {
                 if (doorWatcher) doorWatcher.yaw = Math.atan2(player.x - doorWatcher.x, player.z - doorWatcher.z);
+                if (doorKnockTimer <= 0 && scaryLevel !== 'hard') {
+                    mobs = mobs.filter((m) => m !== doorWatcher);
+                    if (doorKnockKey) doorKnockDoneHouses.add(doorKnockKey);
+                    addItem('golden_apple', 1, { silent: true }); spawnBreakParticles('#fde047', 22); playCraftSfx('tame');
+                    addPopup('🍏 THE VISITOR GAVE YOU A GOLDEN APPLE!', '#fde047'); announceStatus('🍏 The visitor gave you a Golden Apple, waved and went home. Happy Halloween!');
+                    resetDoorKnock(120); syncHUD();
+                    return;
+                }
                 if (doorKnockTimer <= 0) {
                     if (doorWatcher) { doorWatcher.doorFrozen = false; doorWatcher.doorChasing = true; }
                     doorKnockStage = 5;
@@ -22124,6 +22381,18 @@ precision mediump float;
             }
         }
 
+        // 🎃 Easy = friendly toy monsters, no fog, no screams, no film people. 👁️ Hard = like a horror film
+        function setScaryLevel(level) {
+            scaryLevel = level === 'hard' ? 'hard' : 'easy';
+            try { localStorage.setItem('cube_craft_scary', scaryLevel); } catch (_) {}
+            Object.assign(nightmare, { nextT: 6, guardT: 2, catchCd: 6, faceT: 0, eventT: 14, event: '', left: 0, heart: 0, fog: 0, dim: 0 });
+            if (scaryLevel === 'easy') { mobs = mobs.filter((m) => !isNightmare(m.type) || m.spawnedByEgg); hushNightmareHum(); if (doorKnockStage >= 4) { mobs = mobs.filter((m) => m !== doorWatcher); resetDoorKnock(60); } }
+            const hard = scaryLevel === 'hard';
+            addPopup(hard ? '👁️ SCARY LEVEL: HARD! LIKE A HORROR FILM...' : '🎃 SCARY LEVEL: EASY! FRIENDLY MONSTERS FOR KIDS', hard ? '#ef4444' : '#fdba74');
+            announceStatus(hard ? '👁️ Scary level HARD: nightmare people, fog and scares. Only for brave players!' : '🎃 Scary level EASY: funny block monsters with a smile. No fog, no screams, no jump scares.');
+            syncHUD();
+            return scaryLevel;
+        }
         // How far you see in Haunted Mode: the fog comes in, stays a while and leaves. High up in the air you look over it
         const hauntedFog = () => { const clear = Math.max(86, player.y + 40), thick = 25 + 3 * Math.sin(elapsed * 0.7), high = Math.max(0, Math.min(1, (player.y - WATER_Y - 34) / 24)); return clear + (thick - clear) * nightmare.fog * (1 - high); };
         // =====================================================================
@@ -22137,11 +22406,12 @@ precision mediump float;
             crawler:      { icon: '🕷️', name: 'The Crawler',    cry: 'HRRRAAAH!', hp: 20, dmg: 1.8, says: '🦴 Something is crawling. Fast. On its hands.' }
         };
         const nightmare = { nextT: 9, guardT: 2, beaten: 0, count: 0, catchCd: 6, faceT: 0, face: '', eventT: 16, event: '', left: 0, stepWait: 0, stopped: 0, heart: 0, beatT: 0, fog: 0, dim: 0, drone: null, told: {} };
-        const nightmareRoom = () => hauntedMode && active && dimension !== 'end' && dimension !== 'cube';
+        const nightmareRoom = () => hauntedMode && scaryLevel === 'hard' && active && dimension !== 'end' && dimension !== 'cube';
         const isNightmare = (type) => Object.prototype.hasOwnProperty.call(NIGHTMARE_PEOPLE, type);
 
         // One sound out of simple parts. side: -1 left ... 1 right
         function nightmareSound(kind, side = 0, loud = 1) {
+            if (scaryLevel !== 'hard') return;
             try {
                 if (typeof global.soundEnabled !== 'undefined' && !global.soundEnabled) return;
                 const ac = (typeof global.getAudioContext === 'function' ? global.getAudioContext() : null) || localAc;
@@ -22206,7 +22476,7 @@ precision mediump float;
 
         // It got you: its face is suddenly right in front of yours
         function jumpScare(type) {
-            if (nightmare.catchCd > 0 || !AnimalKit.SPECIES[type]) return false;
+            if (scaryLevel !== 'hard' || nightmare.catchCd > 0 || !AnimalKit.SPECIES[type]) return false; // no faces that jump at you on Easy
             nightmare.catchCd = 24; nightmare.faceT = 1.0; nightmare.face = type;
             nightmareSound('scream'); cameraShake = Math.max(cameraShake, 0.9);
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('warning');
@@ -22787,6 +23057,10 @@ precision mediump float;
             if (heldK === 'shears') {
                 const sHit = findMobOnRay(aimRay, 6.2, (mm) => mm.type === 'sheep');
                 if (sHit) return shearSheep(sHit.mob);
+            }
+            if (heldK === 'golden_apple' || heldK === 'rainbow_apple') {
+                const zHit = findMobOnRay(aimRay, 6.2, (mm) => Boolean(mm.villagerZombie));
+                if (zHit) return healVillagerZombie(zHit.mob, heldK);
             }
             // 0aab. 🐴🍎🪑 Holding Apple/Golden Apple feeds & heals Horse; holding Saddle equips it; bare hand mounts it!
             if (heldK === 'apple' || heldK === 'golden_apple') {
@@ -23391,19 +23665,18 @@ precision mediump float;
                 hauntedMsgT -= dt;
                 if (hauntedMsgT <= 0) {
                     hauntedMsgT = 14 + Math.random() * 9;
-                    const spooky = [
+                    const spooky = scaryLevel !== 'hard' ? ['🎃 A pumpkin giggles behind the hill!', '👻 "Boo!" says a little ghost. "Did I scare you?"', '🍬 It smells like candy near the Haunted Castle!', '🦇 A bat waves at you!'] : [
                         '👁️ DON\'T TURN AROUND... SOMETHING IS STANDING RIGHT BEHIND YOU!',
                         '🩸 Footsteps echo slowly up from the Haunted Castle basement...',
                         '☠️ A hollow voice rasps your name out of the dark...',
                         '👻 SCREEECH! Glowing red eyes blink in the fog!',
                         '⚡ Claws scrape across the cold Obsidian stone walls!'
                     ];
-                    addPopup(spooky[Math.floor(Math.random() * spooky.length)], '#f87171');
-                    spawnBreakParticles('#dc2626', 10);
-                    cameraShake = Math.max(cameraShake, 0.12);
+                    addPopup(spooky[Math.floor(Math.random() * spooky.length)], scaryLevel !== 'hard' ? '#fdba74' : '#f87171');
+                    spawnBreakParticles(scaryLevel !== 'hard' ? '#fdba74' : '#dc2626', 10);
+                    if (scaryLevel === 'hard') cameraShake = Math.max(cameraShake, 0.12);
                 }
-                syncNightmarePeople();
-                updateNightmare(dt);
+                if (scaryLevel === 'hard') { syncNightmarePeople(); updateNightmare(dt); }
                 updateDoorKnock(dt); // 🚪 knock... knock... (Haunted Mode door event)
             }
             updateKingStatus(dt);
@@ -23422,7 +23695,7 @@ precision mediump float;
                 }
                 if (m.type === 'enderman' && active && !paused && soakEnderman(m, mi, dt)) continue;
                 // ☀️🔥 ALL ZOMBIES BURN IN THE SUN (Overworld daytime, clear sky, not in water, no solid roof above — in ALL modes)!
-                if (m.type === 'zombie' || m.type === 'chicken_jockey') {
+                if ((m.type === 'zombie' && !m.villagerZombie) || m.type === 'chicken_jockey') { // a villager zombie wears a robe and stays: you can still heal it
                     if (isExposedToSun(m.x, m.y, m.z)) {
                         m.sunBurning = true;
                         m.sunBurnTick = (m.sunBurnTick || 0) + dt;
@@ -24204,7 +24477,9 @@ precision mediump float;
                     // 🏘️ Villager: peaceful wander around its village home (paths & well), never chases anyone!
                     const hx2 = (typeof m.homeX === 'number') ? m.homeX : m.x;
                     const hz2 = (typeof m.homeZ === 'number') ? m.homeZ : m.z;
+                    horrorTouchesVillager(m);
                     if (m.horrorAnimal && stalkAsHorror(m, dt, diff)) continue;
+                    if (runsAway(m, dt, 1.7)) continue;
                     wanderToPlaces(m, dt, 0.85, () => {
                         const ta = Math.random() * Math.PI * 2;
                         const tr2 = 2.5 + Math.random() * 8.5; // roam the whole village, not just one corner!
@@ -24212,7 +24487,12 @@ precision mediump float;
                     });
                 } else if (m.type === 'sheep' || m.type === 'pig' || m.type === 'cow' || m.type === 'chicken' || m.type === 'wolf') {
                     if (m.horrorAnimal && stalkAsHorror(m, dt, diff)) continue;
-                    if (m.type === 'sheep' && sheepEatsGrass(m, dt)) continue;
+                    if (m.type === 'sheep' && (runsAway(m, dt, 4.3) || sheepEatsGrass(m, dt))) continue;
+                    if (m.type === 'wolf') {
+                        const before = mobs.length, hunts = wolfHunts(m, dt);
+                        if (mobs.length < before) mi = mobs.indexOf(m); // the caught sheep left the list
+                        if (hunts) continue;
+                    }
                     // ❤️ In-love farm animals seek each other out and breed when they meet (no hitting needed)!
                     let lovePartner = null, loveD = 20;
                     if ((m.inLove || 0) > 0 && !m.isBaby && BREEDABLE_ANIMALS.has(m.type)) {
@@ -24515,6 +24795,7 @@ precision mediump float;
                         if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; } else m.yaw += Math.PI * 0.7;
                     }
                 } else if (m.type === 'zombie' && active && !paused) {
+                    if (!isOnlineGuest() && zombieMeetsVillager(m, dt, diff)) continue;
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
                     if (d > 0.3 && d < 24) {
                         m.yaw = Math.atan2(dx, dz);
@@ -25901,6 +26182,55 @@ precision mediump float;
             pushSkyPicture(c[0] + x * 54 - (rx + ux * up) * half, c[1] + y * 54 - uy * up * half, c[2] + z * 54 - (rz + uz * up) * half, rx * 2 * half, 0, rz * 2 * half, ux * up * 2 * half, uy * up * 2 * half, uz * up * 2 * half, px, 0, 256, 0, r, g, b, a);
         }
         const moonDir = [0, -1, 0];
+        // Soft heaps that repeat without a seam: red = big heaps, green = another set for small detail and for clear and cloudy regions
+        function paintClouds(size = 256) {
+            const px = new Uint8Array(size * size * 4), layer = (seed) => {
+                const out = new Float32Array(size * size); let lo = 9, hi = -9;
+                for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+                    let v = 0, amp = 0.5;
+                    for (let n = 4; n <= 128; n *= 2) {
+                        const u = x / size * n, w = y / size * n, x0 = Math.floor(u), y0 = Math.floor(w), fx = u - x0, fy = w - y0, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy), at = (a, b) => hash2(a % n, b % n, seed + n);
+                        const g = (at(x0, y0) * (1 - sx) + at(x0 + 1, y0) * sx) * (1 - sy) + (at(x0, y0 + 1) * (1 - sx) + at(x0 + 1, y0 + 1) * sx) * sy;
+                        v += amp * (n < 16 ? g : 1 - Math.abs(2 * g - 1)); amp *= 0.55; // the small ones are round, like cauliflower
+                    }
+                    out[y * size + x] = v; lo = Math.min(lo, v); hi = Math.max(hi, v);
+                }
+                return out.map((v) => (v - lo) / (hi - lo));
+            }, a = layer(410), b = layer(733);
+            for (let i = 0; i < size * size; i++) { px[i * 4] = a[i] * 255; px[i * 4 + 1] = b[i] * 255; px[i * 4 + 2] = 0; px[i * 4 + 3] = 255; }
+            return px;
+        }
+        // From below the clouds are painted behind the whole world; when you fly above them they lie under you
+        function drawClouds(proj, view, tone, above) {
+            gl.useProgram(cloudProg);
+            gl.activeTexture(gl.TEXTURE0);
+            if (cloudTex) gl.bindTexture(gl.TEXTURE_2D, cloudTex);
+            else {
+                cloudTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, cloudTex);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, paintClouds(256));
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+                gl.generateMipmap(gl.TEXTURE_2D);
+            }
+            const high = Math.max(12, Math.abs(CLOUD_Y - camPosVec3[1])), storm = weatherIntensity, dull = 1 - 0.42 * storm, c = camPosVec3;
+            gl.uniform1i(cloudLoc.uPuff, 0);
+            gl.uniformMatrix4fv(cloudLoc.uProj, false, proj); gl.uniformMatrix4fv(cloudLoc.uView, false, view);
+            gl.uniform3f(cloudLoc.uFrom, c[0], above ? c[1] - 10 : c[1], c[2]); // the sheet lies 5 blocks over the eye, or 5 under it
+            gl.uniform3f(cloudLoc.uEye, c[0], c[1], c[2]);
+            gl.uniform2f(cloudLoc.uDrift, elapsed * 1.15 % 100000, elapsed * 0.32 % 100000);
+            gl.uniform3f(cloudLoc.uSunDir, sunDirVec3[0], Math.max(0.12, sunDirVec3[1]), sunDirVec3[2]);
+            gl.uniform3f(cloudLoc.uSunCol, sunColVec3[0] * dull, sunColVec3[1] * dull, sunColVec3[2] * dull);
+            gl.uniform3f(cloudLoc.uCloud, tone[0] * dull, tone[1] * dull, tone[2] * dull);
+            gl.uniform3fv(cloudLoc.uFog, fogVec3);
+            gl.uniform1f(cloudLoc.uHigh, high);
+            gl.uniform1f(cloudLoc.uCover, 0.535 - 0.24 * storm); gl.uniform1f(cloudLoc.uThin, 1 - storm);
+            const vao = vaoEnabled; if (vao) bindGpuVao(cloudVao || (cloudVao = createGpuVao()));
+            gl.bindBuffer(gl.ARRAY_BUFFER, cloudVbo); gl.enableVertexAttribArray(cloudLoc.aPos); gl.vertexAttribPointer(cloudLoc.aPos, 3, gl.FLOAT, false, 12, 0);
+            gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE); if (!above) gl.disable(gl.DEPTH_TEST);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND);
+            if (vao) bindGpuVao(null); else gl.disableVertexAttribArray(cloudLoc.aPos);
+        }
         // Before everything else, so that every hill, tree and cloud is in front of the sun and the moon, also far away ones
         function drawSunAndMoon(proj, view, sunSide, sunH, night) {
             const clear = 1 - 0.85 * weatherIntensity, warm = Math.max(0, Math.min(1, (0.45 - sunH) / 0.55));
@@ -26244,7 +26574,7 @@ precision mediump float;
             extractFrustumPlanes(proj, view, vpMat16, frustumPlanes24);
 
             fogVec3[0] = sky[0]; fogVec3[1] = sky[1]; fogVec3[2] = sky[2];
-            let fogFarVal = eyeInWater ? 24.0 : ((godMode ? Math.max(140.0, player.y + 90.0) : (hauntedMode ? hauntedFog() : (realisticMode ? Math.max(66.0, player.y + 50.0) : Math.max(54.0, player.y + 42.0)))) * (dimension === 'overworld' ? (1 - 0.28 * weatherIntensity) : 1));
+            let fogFarVal = eyeInWater ? 24.0 : ((godMode ? Math.max(140.0, player.y + 90.0) : (hauntedMode && scaryLevel === 'hard' ? hauntedFog() : (realisticMode ? Math.max(66.0, player.y + 50.0) : Math.max(54.0, player.y + 42.0)))) * (dimension === 'overworld' ? (1 - 0.28 * weatherIntensity) : 1));
             // 🛡️ NaN failsafes: a single non-finite uniform can make strict GPU drivers shade EVERY terrain fragment as fog/sky (invisible world, visible mobs!) — sanitize before upload!
             if (!Number.isFinite(fogFarVal) || fogFarVal < 14) fogFarVal = 90;
             if (!Number.isFinite(skyLight)) skyLight = 1;
@@ -26322,6 +26652,7 @@ precision mediump float;
                 }
             }
             if (skyProg && dimension === 'overworld' && !eyeInWater) drawSunAndMoon(proj, view, sunSide0, sunH0, skyState.nightFactor);
+            if (cloudProg && dimension === 'overworld' && !eyeInWater && camPosVec3[1] < CLOUD_Y - 2) drawClouds(proj, view, skyState.cloud, false);
             const realFlag = realisticMode ? 1.0 : 0.0;
             gl.useProgram(worldProg);
             gl.uniformMatrix4fv(wLoc.uProj, false, proj);
@@ -26447,8 +26778,8 @@ precision mediump float;
                         pushBox(dynVerts, sx, sy, sz, sSz, sSz, sSz, sc);
                     }
                 }
-                // Hide clouds while riding the Mech so clouds NEVER block your cockpit sight!
-                if (!ridingMech) {
+                // Simple clouds, only for a device that cannot draw the real ones
+                if (!cloudProg && !ridingMech) {
                     const cCol = skyState.cloud;
                     const cHi = [Math.min(1, cCol[0] * 1.08), Math.min(1, cCol[1] * 1.06), Math.min(1, cCol[2] * 1.04)];
                     if (realisticMode) {
@@ -28416,6 +28747,7 @@ announceStatus({
             toggleMechFly: (v) => toggleMechFly(v),
             toggleMechSit: (v) => toggleMechSit(v),
             toggleHaunted: (v) => toggleHauntedMode(v),
+            toggleScary: () => setScaryLevel(scaryLevel === 'hard' ? 'easy' : 'hard'),
             toggleRideMech: (v) => toggleRideMech(v),
             switchRideMech: () => switchRideMech(),
             mechStrike: () => { const actM = getActiveMech(); return actM && actM.bladeMode ? performMechBladeSlash() : triggerMechStrike(); },
@@ -29449,6 +29781,7 @@ announceStatus({
                 return feedGodOreToMech(m);
             },
             _testToggleMechSit(on) { return toggleMechSit(typeof on === 'boolean' ? on : undefined); },
+            _testSetScary(level) { return setScaryLevel(level); },
             _testToggleHaunted(on) { return toggleHauntedMode(typeof on === 'boolean' ? on : undefined); },
             _testSyncHauntedGhosts() { return syncHauntedGhosts(); },
             _testSyncInfection() { return syncHorrorInfection(true); },

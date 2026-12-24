@@ -4882,7 +4882,7 @@
 
     // =========================================================================
     // GAME 9: ✂️ CUT THE CANDY ROPE (rope)
-    // 1000 swinging pendulum physics stages (12 handcrafted + 988 generated & solver-proven, all different)!
+    // 1100 stages: 1-12 by hand, 13-1000 classic, 1001-1100 super hard. No stage is a free fall.
     // =========================================================================
     (function initRopeGame() {
         const ID = 'rope';
@@ -4894,860 +4894,1208 @@
         const W = canvas.width, H = canvas.height;
         const BEST_KEY = 'cube_rope_best';
         const CANDY_R = 20;
-        const RETRY_BTN = { x: W - 118, y: 14, w: 104, h: 36 };
 
-        const STAGES = [
-            {
-                name: '1. First Slice',
-                candy: { x: 360, y: 175 },
-                cubie: { x: 360, y: 422 },
-                ropes: [{ ax: 360, ay: 68, len: 108 }],
-                stars: [{ x: 360, y: 245 }, { x: 360, y: 305 }, { x: 360, y: 365 }]
-            },
-            {
-                name: '2. Pendulum Arc',
-                candy: { x: 225, y: 130 },
-                cubie: { x: 492, y: 422 },
-                ropes: [{ ax: 360, ay: 68, len: 148 }],
-                stars: [{ x: 360, y: 215 }, { x: 452, y: 205 }, { x: 488, y: 332 }]
-            },
-            {
-                name: '3. Twin V-Ropes',
-                candy: { x: 350, y: 192 },
-                cubie: { x: 482, y: 422 },
-                ropes: [{ ax: 245, ay: 78, len: 155 }, { ax: 455, ay: 78, len: 155 }],
-                stars: [{ x: 445, y: 232 }, { x: 515, y: 220 }, { x: 484, y: 338 }]
-            },
-            {
-                name: '4. Bubble Lift!',
-                candy: { x: 210, y: 200 },
-                cubie: { x: 472, y: 422 },
-                ropes: [{ ax: 210, ay: 86, len: 114 }],
-                bubbles: [{ x: 210, y: 308 }],
-                fans: [{ x: 108, y: 132, dir: 1, range: 390 }],
-                stars: [{ x: 210, y: 136 }, { x: 345, y: 136 }, { x: 472, y: 280 }]
-            },
-            {
-                name: '5. Bumper Ricochet',
-                candy: { x: 220, y: 178 },
-                cubie: { x: 498, y: 422 },
-                ropes: [{ ax: 220, ay: 68, len: 110 }],
-                bumpers: [{ x: 195, y: 318, r: 32, kickX: 250, kickY: -220 }],
-                stars: [{ x: 220, y: 248 }, { x: 340, y: 245 }, { x: 448, y: 325 }]
-            },
-            {
-                name: '6. Triple Web',
-                candy: { x: 360, y: 196 },
-                cubie: { x: 525, y: 422 },
-                ropes: [{ ax: 215, ay: 74, len: 185 }, { ax: 360, ay: 66, len: 130 }, { ax: 495, ay: 74, len: 182 }],
-                spikes: [{ x: 290, y: 356, w: 120 }],
-                stars: [{ x: 440, y: 235 }, { x: 518, y: 256 }, { x: 525, y: 342 }]
-            },
-            {
-                name: '7. Magnetic Hook',
-                candy: { x: 110, y: 135 },
-                cubie: { x: 518, y: 422 },
-                ropes: [{ ax: 215, ay: 78, len: 120 }],
-                hooks: [{ ax: 385, ay: 95, r: 128, len: 124 }],
-                stars: [{ x: 255, y: 195 }, { x: 425, y: 218 }, { x: 510, y: 335 }]
-            },
-            {
-                name: '8. Wind Canyon',
-                candy: { x: 175, y: 272 },
-                cubie: { x: 500, y: 422 },
-                ropes: [{ ax: 175, ay: 112, len: 160 }],
-                fans: [{ x: 88, y: 278, dir: 1, range: 480 }],
-                spikes: [{ x: 195, y: 392, w: 155 }],
-                stars: [{ x: 268, y: 280 }, { x: 395, y: 280 }, { x: 495, y: 348 }]
-            },
-            {
-                name: '9. Bubble Escalator',
-                candy: { x: 185, y: 205 },
-                cubie: { x: 500, y: 422 },
-                ropes: [{ ax: 185, ay: 94, len: 112 }],
-                bubbles: [{ x: 185, y: 312 }],
-                fans: [{ x: 96, y: 146, dir: 1, range: 430 }],
-                spikes: [{ x: 135, y: 416, w: 180 }],
-                stars: [{ x: 185, y: 150 }, { x: 350, y: 146 }, { x: 500, y: 295 }]
-            },
-            {
-                name: '10. Pinball Bounce',
-                candy: { x: 175, y: 175 },
-                cubie: { x: 530, y: 422 },
-                ropes: [{ ax: 175, ay: 68, len: 108 }],
-                bumpers: [
-                    { x: 150, y: 306, r: 28, kickX: 290, kickY: -260 },
-                    { x: 390, y: 278, r: 28, kickX: 158, kickY: -175 }
-                ],
-                stars: [{ x: 175, y: 245 }, { x: 290, y: 210 }, { x: 518, y: 325 }]
-            },
-            {
-                name: '11. Relay Swing',
-                candy: { x: 90, y: 130 },
-                cubie: { x: 562, y: 422 },
-                ropes: [{ ax: 180, ay: 78, len: 106 }],
-                hooks: [
-                    { ax: 348, ay: 86, r: 122, len: 118 },
-                    { ax: 515, ay: 94, r: 122, len: 118 }
-                ],
-                spikes: [{ x: 245, y: 404, w: 195 }],
-                stars: [{ x: 215, y: 182 }, { x: 378, y: 202 }, { x: 552, y: 325 }]
-            },
-            {
-                name: '12. Candy Finale',
-                candy: { x: 255, y: 182 },
-                cubie: { x: 615, y: 422 },
-                ropes: [{ ax: 190, ay: 74, len: 126 }, { ax: 320, ay: 74, len: 126 }],
-                hooks: [{ ax: 455, ay: 92, r: 132, len: 128 }],
-                bubbles: [{ x: 472, y: 262 }],
-                fans: [{ x: 395, y: 136, dir: 1, range: 265 }],
-                spikes: [{ x: 185, y: 400, w: 185 }],
-                stars: [{ x: 385, y: 215 }, { x: 472, y: 142 }, { x: 615, y: 315 }]
+        // ---- Physics core: one step is always 1/60 s, so a stage plays the same on every screen. ----
+        // It only changes the world object w. The game reads w.ev (events of the last steps) for sound and sparks.
+        const STEP = 1 / 60, SUB = 6, SDT = STEP / SUB, TAU = Math.PI * 2, GRAV = 560;
+        const { sqrt, sin, cos, abs, atan2, floor, PI } = Math;
+        const hyp = (x, y) => sqrt(x * x + y * y);
+        // -1..1 for everything that moves to and fro (T = seconds for one round, ph = start phase 0..1)
+        const wave = (o, n) => sin(TAU * (n * STEP / o.T + (o.ph || 0)));
+        // Lasers and fans with a clock: true in the first part of each round
+        const isOn = (o, n) => { const c = n * STEP / o.T + (o.ph || 0); return c - floor(c) < o.on; };
+        const fanPower = (f, n) => (!f.T || isOn(f, n) ? 1 : (f.alt || 0));
+        const inWind = (f, x, y) => (f.up ? abs(x - f.x) < 46 && y < f.y && y > f.y - f.range
+            : abs(y - f.y) < 54 && (f.dir > 0 ? (x > f.x && x < f.x + f.range) : (x < f.x && x > f.x - f.range)));
+
+        // Every rope has the same fields: T/dx/dy = rail, k = gummy, reel/min = pulls itself in, fuse = burns through, lock = chain
+        const newRope = (r, id, born) => ({
+            ax: r.ax, ay: r.ay, x0: r.ax, y0: r.ay, len: r.len, dx: r.dx || 0, dy: r.dy || 0, T: r.T || 0, ph: r.ph || 0, mx: 0, my: 0,
+            k: r.k || 0, reel: r.reel || 0, min: r.min || 0, fuse: r.fuse || 0, lock: !!r.lock, id, born, cut: false
+        });
+        // A wooden board; far = squared distance from its middle at which the candy cannot touch it
+        const solid = (x1, y1, x2, y2, hidden) => ({ x1, y1, x2, y2, hidden, mx: (x1 + x2) / 2, my: (y1 + y2) / 2, far: (hyp(x2 - x1, y2 - y1) / 2 + 26) ** 2, hit: false });
+
+        function makeWorld(st) {
+            const all = (list) => (list || []).map((o) => ({ ...o }));
+            const w = {
+                st, n: 0, x: st.candy.x, y: st.candy.y, vx: st.candy.vx || 0, vy: st.candy.vy || 0, px: st.candy.x, py: st.candy.y, down: 1,
+                air: st.air || 0.999, bubble: null, gun: null, gunN: 0, tube: null, tubeN: 0, still: 0, end: '', ev: [], unlocked: false, open: !st.dome,
+                ropes: st.ropes.map((r, i) => newRope(r, i + 1, 0)),
+                stars: st.stars.map((s) => ({ x: s.x, y: s.y, got: false })),
+                bubbles: (st.bubbles || []).map((b) => ({ ...b, active: true, holding: false, left: b.life || 0 })),
+                bumpers: all(st.bumpers), hooks: (st.hooks || []).map((h) => ({ ...h, x: h.ax, y: h.ay, used: false })), fans: all(st.fans), spikes: all(st.spikes),
+                springs: all(st.springs), portals: all(st.portals), guns: all(st.guns), balls: all(st.balls), lasers: all(st.lasers),
+                keys: all(st.keys), orbs: all(st.orbs), solids: (st.planks || []).map((p) => solid(p.x1, p.y1, p.x2, p.y2, false)), cubie: { ...st.cubie, x0: st.cubie.x }
+            };
+            // The back of a spring is a small wooden block
+            for (const s of w.springs) {
+                const tx = -sin(s.a) * 26, ty = cos(s.a) * 26, bx = s.x - cos(s.a) * 7, by = s.y - sin(s.a) * 7;
+                w.solids.push(solid(bx - tx, by - ty, bx + tx, by + ty, true));
             }
-        ];
-
-        // ---- Levels 13-1000: generated, all different, solver-proven at build time ----
-        // Each candidate is simulated with the exact engine physics (60 Hz, 6 substeps) using its
-        // intended solution (cut at the pendulum bottom crossing / in sequence — NO free-fall drops after Level 1).
-        // Cubie/star/spike placement comes from that simulated trajectory, the level is re-simulated
-        // to a WIN collecting all 3 stars, and its geometry signature must be unique across all 1000.
-        function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) | t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-        function rr2(rng, lo, hi) { return lo + rng() * (hi - lo); }
-        function ri2(rng, lo, hi) { return Math.round(rr2(rng, lo, hi)); }
-
-        function simRope(cfg, plan) {
-            const dt = 1 / 60, sub = 6, sdt = dt / sub;
-            const airDrag = Math.pow(0.999, sdt * 360);
-            let px = cfg.candy.x, py = cfg.candy.y, vx = 0, vy = 0;
-            const ropes = cfg.ropes.map(r => ({ ax: r.ax, ay: r.ay, len: r.len, id: r.id || 1, cut: false }));
-            const bumpers = (cfg.bumpers || []).map(b => ({ ...b }));
-            const spikes = cfg.spikes || [];
-            const traj = [{ t: 0, x: px, y: py }];
-            let cutDone = false, tCut = null, landX = null, prevY = py, prevX = px;
-            let planStep = 0;
-            const tCuts = [];
-            let prevDx = px - (plan.type === 'seq' ? plan.steps[0].ax : (plan.ax || 0));
-            let result = 'timeout', minCubieD = Infinity;
-            for (let f = 1; f <= 540; f++) {
-                const t = f * dt;
-                if (plan.type === 'seq') {
-                    if (planStep < plan.steps.length) {
-                        const stp = plan.steps[planStep];
-                        const dx = px - stp.ax;
-                        const bottomHit = f > 2 && ((prevDx > 0 && dx <= 0 && vx < 0) || (prevDx < 0 && dx >= 0 && vx > 0));
-                        const timedHit = stp.type === 'time' && t >= stp.t;
-                        if (timedHit || (!stp.type && bottomHit)) {
-                            for (const r of ropes) if (stp.ids.includes(r.id)) r.cut = true;
-                            tCuts.push(t);
-                            planStep++;
-                            prevDx = px - (planStep < plan.steps.length ? plan.steps[planStep].ax : stp.ax);
-                        } else prevDx = dx;
-                    }
-                } else if (!cutDone) {
-                    let doCut = false;
-                    const dx = px - plan.ax;
-                    if (plan.type === 'time' && t >= plan.t) doCut = true;
-                    if (plan.type === 'bottom' && f > 2 && ((prevDx > 0 && dx <= 0 && vx < 0) || (prevDx < 0 && dx >= 0 && vx > 0))) doCut = true;
-                    if (doCut) { cutDone = true; tCut = t; tCuts.push(t); for (const r of ropes) if (plan.ids.includes(r.id)) r.cut = true; }
-                }
-                if (plan.type !== 'seq') prevDx = px - plan.ax;
-                for (let s = 0; s < sub; s++) {
-                    vy += 560 * sdt; vx *= airDrag;
-                    px += vx * sdt; py += vy * sdt;
-                    for (const r of ropes) {
-                        if (r.cut) continue;
-                        const dx = px - r.ax, dy = py - r.ay; const d = Math.hypot(dx, dy) || 0.001;
-                        if (d > r.len) { const nx = dx / d, ny = dy / d; px = r.ax + nx * r.len; py = r.ay + ny * r.len; const rv = vx * nx + vy * ny; if (rv > 0) { vx -= rv * nx; vy -= rv * ny; } }
-                    }
-                    if (px < CANDY_R + 6) { px = CANDY_R + 6; vx = Math.abs(vx) * 0.6; }
-                    if (px > W - CANDY_R - 6) { px = W - CANDY_R - 6; vx = -Math.abs(vx) * 0.6; }
-                }
-                for (const b of bumpers) {
-                    const dx = px - b.x, dy = py - b.y; const d = Math.hypot(dx, dy);
-                    if (d < CANDY_R + b.r) { const nx = dx / (d || 1), ny = dy / (d || 1); px = b.x + nx * (CANDY_R + b.r + 2); py = b.y + ny * (CANDY_R + b.r + 2); vx = b.kickX; vy = b.kickY; }
-                }
-                traj.push({ t, x: px, y: py });
-                if (cfg.cubieX != null) { const dc = Math.hypot(px - cfg.cubieX, py - 422); if (dc < minCubieD) minCubieD = dc; if (dc < 42) { result = 'win'; break; } }
-                let dead = false;
-                for (const sp of spikes) { if (px + CANDY_R - 4 > sp.x && px - CANDY_R + 4 < sp.x + sp.w && Math.abs(py - sp.y) < CANDY_R + 10) { dead = true; break; } }
-                if (dead) { result = 'spike'; break; }
-                if (landX == null && prevY < 422 && py >= 422 && vy > 0) { const fr = (422 - prevY) / Math.max(0.001, py - prevY); landX = prevX + (px - prevX) * fr; }
-                if (py > H + 40 || py < -60) { result = 'off'; break; }
-                prevY = py; prevX = px;
-            }
-            return { result, traj, tCut: tCuts.length ? tCuts[0] : tCut, tCuts, landX, minCubieD };
+            if (st.inGun) { w.gun = w.guns[0]; w.x = w.px = w.gun.x; w.y = w.py = w.gun.y; }
+            return w;
         }
 
-        function ropeSig(st) {
-            return JSON.stringify({
-                c: [st.candy.x, st.candy.y], cu: st.cubie.x,
-                r: st.ropes.map(r => [r.ax, r.ay, r.len]),
-                s: st.stars.map(s => [s.x, s.y]),
-                b: (st.bumpers || []).map(b => [b.x, b.y, b.r, b.kickX, b.kickY]),
-                sp: (st.spikes || []).map(s => [s.x, s.y, s.w])
-            });
+        function cloneWorld(w) {
+            const all = (list) => list.map((o) => ({ ...o }));
+            const c = {
+                ...w, ev: [], ropes: all(w.ropes), stars: all(w.stars), bubbles: all(w.bubbles), hooks: all(w.hooks), guns: all(w.guns),
+                fans: all(w.fans), orbs: all(w.orbs), keys: all(w.keys), solids: all(w.solids), cubie: { ...w.cubie }
+            };
+            if (w.bubble) c.bubble = c.bubbles[w.bubbles.indexOf(w.bubble)];
+            if (w.gun) c.gun = c.guns[w.guns.indexOf(w.gun)];
+            return c;
         }
 
-        const ROPE_TITLES = {
-            pendulum: 'Pendulum Release', pendulumBumper: 'Ricochet Swing', pendulumSpike: 'Spike Gauntlet',
-            twin: 'Twin Swing', doublePendulum: 'Double Pendulum', doublePendulumBumper: 'Double Ricochet'
-        };
+        const ballX = (b, n) => (b.arm ? b.x + b.arm * cos(TAU * (n * STEP / b.T + (b.ph || 0))) : b.x + (b.dx || 0) * wave(b, n));
+        const ballY = (b, n) => (b.arm ? b.y + b.arm * sin(TAU * (n * STEP / b.T + (b.ph || 0))) : b.y + (b.dy || 0) * wave(b, n));
+        const gunAngle = (g, k) => g.a + g.s * sin(TAU * k * STEP / g.T);
 
-        function buildGeneratedStage(n, seen) {
-            const rng = mulberry32(((n * 2654435761) >>> 0) ^ 0x5EED1000);
-            for (let attempt = 0; attempt < 14; attempt++) {
-                // 🚫 NO free falls after Level 12: every generated family is a TIMED SWING
-                // (cut at the pendulum bottom / in sequence) — straight time-cut drops are gone,
-                // and bumpers appear on only a minority of levels instead of dominating.
-                const famRoll = rng();
-                let family;
-                if (famRoll < 0.28) family = 'pendulum';
-                else if (famRoll < 0.48) family = 'pendulumBumper';
-                else if (famRoll < 0.62) family = 'pendulumSpike';
-                else if (famRoll < 0.77) family = 'twin';
-                else if (famRoll < 0.90) family = 'doublePendulum';
-                else family = 'doublePendulumBumper';
-                const ay = ri2(rng, 62, 118);
-                const len = ri2(rng, 102, 188);
-                const ax = ri2(rng, 150, 570);
-                let candy, ropes, plan;
-                if (family.startsWith('twin')) {
-                    const half = ri2(rng, 80, 140);
-                    const ax1 = Math.max(60, ax - half), ax2 = Math.min(W - 60, ax + half);
-                    const cx = ax + ri2(rng, -36, 36);
-                    const cy = Math.min(300, ay + Math.round(len * rr2(rng, 0.72, 0.9)));
-                    candy = { x: cx, y: cy };
-                    ropes = [
-                        { ax: ax1, ay, len: Math.round(Math.hypot(cx - ax1, cy - ay)), id: 1 },
-                        { ax: ax2, ay, len: Math.round(Math.hypot(cx - ax2, cy - ay)), id: 2 }
-                    ];
-                    // Twin SWING: cut rope 1 at 0.2s to START the swing on rope 2, then cut rope 2 at its bottom!
-                    plan = { type: 'seq', steps: [{ type: 'time', t: 0.2, ax: ax1, ids: [1] }, { ax: ax2, ids: [2] }] };
-                } else if (family.startsWith('doublePendulum')) {
-                    // Two ropes, cut in sequence at each swing's bottom crossing (real two-stage swing!)
-                    const halfP = ri2(rng, 45, 95);
-                    const ax1 = Math.max(55, ax - halfP), ax2 = Math.min(W - 55, ax + halfP);
-                    const dirSign = rng() < 0.5 ? -1 : 1;
-                    const ang = rr2(rng, 0.50, 1.0) * dirSign; // wide, fast swings (super hard, never a drop)
-                    const cx = Math.round(ax + Math.sin(ang) * len * 0.52);
-                    const cy = Math.round(ay + Math.cos(ang) * len * 0.80);
-                    candy = { x: cx, y: cy };
-                    ropes = [
-                        { ax: ax1, ay, len: Math.round(Math.hypot(cx - ax1, cy - ay)) + ri2(rng, 0, 18), id: 1 },
-                        { ax: ax2, ay, len: Math.round(Math.hypot(cx - ax2, cy - ay)) + ri2(rng, 0, 18), id: 2 }
-                    ];
-                    plan = { type: 'seq', steps: [{ ax: ax1, ids: [1] }, { ax: ax2, ids: [2] }] };
-                } else if (family.startsWith('pendulum')) {
-                    const dirSign = rng() < 0.5 ? -1 : 1;
-                    // 😤 SUPER HARD swings: 0.55rad..1.32rad release angles, growing with level number
-                    const ang = rr2(rng, 0.55, 1.02 + Math.min(0.30, n / 1500)) * dirSign;
-                    candy = { x: Math.round(ax + Math.sin(ang) * len), y: Math.round(ay + Math.cos(ang) * len) };
-                    ropes = [{ ax, ay, len, id: 1 }];
-                    plan = { type: 'bottom', ax, ids: [1] };
+        // Tube curve: starts in the direction e of its funnel and ends in the exit direction a
+        function tubePoint(p, t) {
+            const u = 1 - t, b1 = 3 * u * u * t, b2 = 3 * u * t * t, b0 = u * u * u, b3 = t * t * t;
+            return {
+                x: b0 * p.x + b1 * (p.x + cos(p.e) * 110) + b2 * (p.bx - cos(p.a) * 110) + b3 * p.bx,
+                y: b0 * p.y + b1 * (p.y + sin(p.e) * 110) + b2 * (p.by - sin(p.a) * 110) + b3 * p.by
+            };
+        }
+        function leavePortal(w, p) {
+            w.x = w.px = p.bx; w.y = w.py = p.by;
+            w.vx = cos(p.a) * p.v; w.vy = sin(p.a) * p.v;
+            w.ev.push(['portal', p]);
+        }
+
+        function dropRopes(w) { for (const r of w.ropes) if (!r.cut) { r.cut = true; w.ev.push(['snap', r]); } }
+        function cutRope(w, r) {
+            if (r.cut || w.end) return false;
+            if (r.lock && !w.unlocked) { w.ev.push(['clink', r]); return false; }
+            r.cut = true;
+            w.ev.push(['cut', r]);
+            return true;
+        }
+        function popBubble(w, why) {
+            const b = w.bubble;
+            if (!b) return false;
+            b.active = b.holding = false;
+            w.bubble = null;
+            w.vy = Math.max(w.vy, -30);
+            w.ev.push([why || 'pop', b]);
+            return true;
+        }
+        function fireGun(w) {
+            const g = w.gun;
+            if (!g) return false;
+            const a = gunAngle(g, w.n - w.gunN);
+            w.gun = null;
+            g.wait = true;
+            w.x = g.x + cos(a) * 30; w.y = g.y + sin(a) * 30;
+            w.vx = cos(a) * g.v; w.vy = sin(a) * g.v;
+            w.ev.push(['fire', g]);
+            return true;
+        }
+        // One player action: '1'..'9' cuts that rope, ' ' pops the bubble or fires the cannon
+        function act(w, key) {
+            if (w.end) return false;
+            if (key === ' ') return w.gun ? fireGun(w) : popBubble(w);
+            const r = w.ropes.find((q) => !q.cut && q.id === +key);
+            return r ? cutRope(w, r) : false;
+        }
+
+        function stepWorld(w) {
+            if (w.end) return;
+            const n = ++w.n, cu = w.cubie;
+            w.px = w.x; w.py = w.y;
+            if (cu.dx) cu.x = cu.x0 + cu.dx * wave(cu, n);
+            // The candy waits inside the cannon until the player fires
+            if (w.gun) { w.x = w.gun.x; w.y = w.gun.y; w.vx = w.vy = 0; return; }
+            // Inside a glass tube the candy rides along the curve and shoots out at its end
+            if (w.tube) {
+                const p = w.tube, q = tubePoint(p, (n - w.tubeN) / p.go);
+                w.x = q.x; w.y = q.y;
+                if (n - w.tubeN >= p.go) { w.tube = null; leavePortal(w, p); }
+                return;
+            }
+            let x = w.x, y = w.y, vx = w.vx, vy = w.vy, held = false;
+            // Rails move anchors, reels pull ropes in, fuses burn ropes through
+            for (const r of w.ropes) {
+                if (r.cut) continue;
+                if (r.fuse && n >= r.born + r.fuse * 60) { r.cut = true; w.ev.push(['burnt', r]); continue; }
+                held = true;
+                if (r.T) { const q = wave(r, n); r.mx = (r.x0 + r.dx * q - r.ax) / SUB; r.my = (r.y0 + r.dy * q - r.ay) / SUB; }
+                if (r.reel && r.len > r.min) r.len = Math.max(r.min, r.len - r.reel * STEP);
+            }
+            const ropes = w.ropes, fans = w.fans, solids = w.solids, air = w.air, g = GRAV * w.down;
+            for (let s = 0; s < SUB; s++) {
+                if (w.bubble) {
+                    vy -= 145 * SDT;
+                    vy = clamp(vy, -135, 90);
+                    vx *= 0.992;
                 } else {
-                    // Safety net (unreachable with current families): still a timed swing, never a drop
-                    const dirSign = rng() < 0.5 ? -1 : 1;
-                    const ang = rr2(rng, 0.55, 1.0) * dirSign;
-                    candy = { x: Math.round(ax + Math.sin(ang) * len), y: Math.round(ay + Math.cos(ang) * len) };
-                    ropes = [{ ax, ay, len, id: 1 }];
-                    plan = { type: 'bottom', ax, ids: [1] };
+                    vy += g * SDT;
+                    vx *= air;
                 }
-                const cutsOk = (s) => plan.type === 'seq' ? s.tCuts.length === plan.steps.length : (plan.type === 'bottom' ? s.tCut != null : true);
-                let sim = simRope({ candy, ropes, bumpers: [], spikes: [] }, { ...plan });
-                if (sim.landX == null || !cutsOk(sim)) continue;
-                let bumpers = [];
-                if (family.includes('Bumper')) {
-                    const nBump = family === 'doublePendulumBumper' ? 2 : 1;
-                    let placed = true;
-                    for (let bi = 0; bi < nBump; bi++) {
-                        const fr = rr2(rng, 0.30, 0.55);
-                        const p = sim.traj[Math.min(sim.traj.length - 1, Math.floor(sim.traj.length * fr))];
-                        if (p.y > 356) { placed = false; break; }
-                        const br = ri2(rng, 26, 34);
-                        const bx = Math.round(p.x), by = Math.round(p.y + (CANDY_R + br) * 0.72);
-                        const dirToLand = sim.landX >= bx ? 1 : -1;
-                        bumpers.push({ x: bx, y: by, r: br, kickX: Math.round(dirToLand * rr2(rng, 150, 320)), kickY: -Math.round(rr2(rng, 170, 300)) });
-                        sim = simRope({ candy, ropes, bumpers, spikes: [] }, { ...plan });
-                        if (sim.landX == null || !cutsOk(sim)) { placed = false; break; }
+                for (let i = 0; i < fans.length; i++) {
+                    const f = fans[i];
+                    if (!inWind(f, x, y)) continue;
+                    if (f.up) vy -= 1150 * fanPower(f, n) * SDT; else vx += f.dir * 520 * fanPower(f, n) * SDT;
+                }
+                x += vx * SDT;
+                y += vy * SDT;
+                for (let i = 0; i < ropes.length; i++) {
+                    const r = ropes[i];
+                    if (r.cut) continue;
+                    if (r.T) { r.ax += r.mx; r.ay += r.my; }
+                    const dx = x - r.ax, dy = y - r.ay, d = hyp(dx, dy) || 0.001;
+                    if (d <= r.len) continue;
+                    const nx = dx / d, ny = dy / d;
+                    if (r.k) {
+                        // Gummy rope: pulls like a spring instead of stopping the candy
+                        const pull = (r.k * (d - r.len) + 0.5 * (vx * nx + vy * ny)) * SDT;
+                        vx -= nx * pull; vy -= ny * pull;
+                        continue;
                     }
-                    if (!placed) continue;
+                    x = r.ax + nx * r.len;
+                    y = r.ay + ny * r.len;
+                    const out = r.T ? (vx - r.mx / SDT) * nx + (vy - r.my / SDT) * ny : vx * nx + vy * ny;
+                    if (out > 0) { vx -= out * nx; vy -= out * ny; }
                 }
-                if (sim.landX == null || !cutsOk(sim)) continue;
-                const cubieX = Math.max(58, Math.min(W - 58, Math.round(sim.landX)));
-                let spikes = [];
-                if (family.includes('Spike')) {
-                    const sw = ri2(rng, 90, 170);
-                    const sx = cubieX > W / 2 ? ri2(rng, 60, 150) : W - 60 - sw - ri2(rng, 0, 60);
-                    if (cubieX > sx - 70 && cubieX < sx + sw + 70) continue;
-                    spikes = [{ x: sx, y: 404, w: sw }];
+                for (let i = 0; i < solids.length; i++) {
+                    const p = solids[i];
+                    if ((x - p.mx) * (x - p.mx) + (y - p.my) * (y - p.my) > p.far) continue;
+                    const q = pointToSegInfo(x, y, p.x1, p.y1, p.x2, p.y2);
+                    if (q.dist >= CANDY_R + 5) continue;
+                    if (!p.hit && !p.hidden) { p.hit = true; w.ev.push(['slide', p]); }
+                    x = q.cx + q.nx * (CANDY_R + 5); y = q.cy + q.ny * (CANDY_R + 5);
+                    const into = vx * q.nx + vy * q.ny;
+                    if (into < 0) {
+                        const back = into < -40 ? 1.42 : 1;
+                        vx = (vx - back * into * q.nx) * 0.9992; vy = (vy - back * into * q.ny) * 0.9992;
+                        if (into < -60) w.ev.push(['knock', p, -into]);
+                    }
                 }
-                const cutIdx = sim.traj.findIndex(p => p.t >= (sim.tCut || 0));
-                const flight = sim.traj.slice(Math.max(0, cutIdx));
-                if (flight.length < 12) continue;
-                const stars = [0.28, 0.52, 0.76].map(fr => {
-                    const p = flight[Math.floor(flight.length * fr)];
-                    return { x: Math.round(p.x), y: Math.round(Math.min(392, p.y)) };
-                });
-                let starsFar = true;
-                for (let i = 0; i < stars.length; i++) for (let j = i + 1; j < stars.length; j++) {
-                    if (Math.hypot(stars[i].x - stars[j].x, stars[i].y - stars[j].y) < 44) starsFar = false;
-                }
-                if (!starsFar) continue;
-                const fin = simRope({ candy, ropes, bumpers, spikes, cubieX }, { ...plan });
-                if (fin.result !== 'win' || !cutsOk(fin) || fin.minCubieD > 34) continue;
-                let starsOk = true;
-                for (const s of stars) {
-                    let minD = Infinity;
-                    for (const p of fin.traj) { const d = Math.hypot(p.x - s.x, p.y - s.y); if (d < minD) minD = d; }
-                    if (minD > 30) { starsOk = false; break; }
-                }
-                if (!starsOk) continue;
-                const st = {
-                    name: `${n}. ${ROPE_TITLES[family]}`,
-                    candy: { ...candy }, cubie: { x: cubieX, y: 422 },
-                    ropes: ropes.map(r => ({ ax: r.ax, ay: r.ay, len: r.len })),
-                    stars,
-                    _solve: plan.type === 'seq' ? fin.tCuts.map((tt, idx2) => ({ t: Math.round(tt * 100) / 100, key: String(idx2 + 1) })) : plan.type === 'bottom' ? [{ t: Math.round(fin.tCut * 100) / 100, key: '1' }] : plan.ids.map(id => ({ t: 0.2, key: String(id) }))
-                };
-                if (bumpers.length) st.bumpers = bumpers;
-                if (spikes.length) st.spikes = spikes;
-                const sig = ropeSig(st);
-                if (seen.has(sig)) continue;
-                seen.add(sig);
-                return st;
+                if (x < CANDY_R + 6) { x = CANDY_R + 6; vx = abs(vx) * 0.6; }
+                if (x > W - CANDY_R - 6) { x = W - CANDY_R - 6; vx = -abs(vx) * 0.6; }
             }
-            // Fallback: guaranteed wide-swing pendulum level (still solver-proven, never a free fall).
-            for (let k = 0; k < 400; k++) {
-                const ax = 100 + ((n * 53 + k * 7) % 520);
-                const ay = 62 + ((n * 29 + k * 11) % 34);
-                const len = 120 + ((n * 17 + k * 5) % 48);
-                const ang = (0.72 + (k % 5) * 0.11) * (k % 2 ? -1 : 1);
-                const candy = { x: Math.round(ax + Math.sin(ang) * len), y: Math.round(ay + Math.cos(ang) * len) };
-                const ropes = [{ ax, ay, len, id: 1 }];
-                const plan = { type: 'bottom', ax, ids: [1] };
-                let sim = simRope({ candy, ropes, bumpers: [], spikes: [] }, { ...plan });
-                if (sim.landX == null || sim.tCut == null) continue;
-                const cubieX = Math.max(58, Math.min(W - 58, Math.round(sim.landX)));
-                const cutIdx = sim.traj.findIndex(p => p.t >= (sim.tCut || 0));
-                const flight = sim.traj.slice(Math.max(0, cutIdx));
-                if (flight.length < 12) continue;
-                const stars = [0.28, 0.52, 0.76].map(fr => {
-                    const p = flight[Math.floor(flight.length * fr)];
-                    return { x: Math.round(p.x), y: Math.round(Math.min(392, p.y)) };
-                });
-                let starsFar = true;
-                for (let i = 0; i < stars.length; i++) for (let j = i + 1; j < stars.length; j++) {
-                    if (Math.hypot(stars[i].x - stars[j].x, stars[i].y - stars[j].y) < 44) starsFar = false;
-                }
-                if (!starsFar) continue;
-                const fin = simRope({ candy, ropes, bumpers: [], spikes: [], cubieX }, { ...plan });
-                if (fin.result !== 'win' || fin.tCut == null) continue;
-                const st = {
-                    name: `${n}. Pendulum Release`,
-                    candy: { ...candy }, cubie: { x: cubieX, y: 422 },
-                    ropes: ropes.map(r => ({ ax: r.ax, ay: r.ay, len: r.len })),
-                    stars,
-                    _solve: [{ t: Math.round(fin.tCut * 100) / 100, key: '1' }]
-                };
-                const sig = ropeSig(st);
-                if (seen.has(sig)) continue;
-                seen.add(sig);
-                return st;
+
+            for (const f of fans) {
+                const inside = inWind(f, x, y);
+                if (inside && !f.inside) w.ev.push(['wind', f]);
+                f.inside = inside;
             }
-            return null;
+            // Magnetic hooks grab the candy with a new rope
+            for (const h of w.hooks) {
+                if (h.used) continue;
+                if (h.T) { const q = wave(h, n); h.x = h.ax + (h.dx || 0) * q; h.y = h.ay + (h.dy || 0) * q; }
+                const d = hyp(x - h.x, y - h.y);
+                if (d > h.r) continue;
+                h.used = held = true;
+                const r = newRope(h, w.ropes.length + 1, n);
+                r.ax = h.x; r.ay = h.y; r.len = Math.min(h.len, d);
+                w.ropes.push(r);
+                w.ev.push(['hook', h]);
+            }
+            for (const b of w.bubbles) {
+                if (b.active && !w.bubble && hyp(x - b.x, y - b.y) < 34) {
+                    b.holding = true;
+                    w.bubble = b;
+                    vy = -75;
+                    w.ev.push(['bubble', b]);
+                }
+                if (b.holding) {
+                    b.x = x; b.y = y;
+                    if (b.life && (b.left -= STEP) <= 0) { w.vy = vy; popBubble(w, 'burst'); vy = w.vy; }
+                }
+            }
+            for (const b of w.bumpers) {
+                const d = hyp(x - b.x, y - b.y);
+                if (d >= CANDY_R + b.r) continue;
+                const nx = (x - b.x) / (d || 1), ny = (y - b.y) / (d || 1);
+                x = b.x + nx * (CANDY_R + b.r + 2); y = b.y + ny * (CANDY_R + b.r + 2);
+                vx = b.kickX; vy = b.kickY;
+                w.ev.push(['bump', b]);
+            }
+            // A spring throws the candy the way it points; its cup shape pulls the flight towards the middle
+            for (const s of w.springs) {
+                const nx = cos(s.a), ny = sin(s.a), dx = x - s.x, dy = y - s.y, up = dx * nx + dy * ny, side = dx * -ny + dy * nx;
+                if (up <= 0 || up > CANDY_R + 7 || abs(side) > 36 || vx * nx + vy * ny > 0) continue;
+                const fx = nx * 150 + ny * side, fy = ny * 150 - nx * side, f = s.v / hyp(fx, fy);
+                vx = fx * f; vy = fy * f;
+                w.ev.push(['spring', s]);
+            }
+            for (const p of w.portals) {
+                if (hyp(x - p.x, y - p.y) >= 30) continue;
+                dropRopes(w);
+                held = false;
+                if (p.go) { w.tube = p; w.tubeN = n; w.x = p.x; w.y = p.y; w.vx = w.vy = 0; w.ev.push(['tube', p]); return; }
+                leavePortal(w, p);
+                x = w.x; y = w.y; vx = w.vx; vy = w.vy;
+                break;
+            }
+            for (const o of w.orbs) {
+                if (o.used || hyp(x - o.x, y - o.y) >= CANDY_R + 17) continue;
+                o.used = true;
+                w.down = -w.down;
+                w.ev.push(['orb', o]);
+            }
+            for (const k of w.keys) {
+                if (k.got || hyp(x - k.x, y - k.y) >= CANDY_R + 18) continue;
+                k.got = w.unlocked = true;
+                w.ev.push(['key', k]);
+            }
+            let left = 0;
+            for (const s of w.stars) {
+                if (s.got) continue;
+                if (hyp(x - s.x, y - s.y) < CANDY_R + 18) { s.got = true; w.ev.push(['star', s]); } else left++;
+            }
+            for (const c of w.guns) {
+                const d = hyp(x - c.x, y - c.y);
+                if (c.wait) { if (d > 64) c.wait = false; continue; }
+                if (d >= 32 || w.bubble) continue;
+                dropRopes(w);
+                w.gun = c; w.gunN = n;
+                x = c.x; y = c.y; vx = vy = 0;
+                w.ev.push(['load', c]);
+                break;
+            }
+            w.x = x; w.y = y; w.vx = vx; w.vy = vy;
+            if (w.gun) return;
+
+            for (const sp of w.spikes) {
+                if (x + CANDY_R - 4 > sp.x && x - CANDY_R + 4 < sp.x + sp.w && abs(y - sp.y) < CANDY_R + 10) { w.end = 'spike'; return; }
+            }
+            for (const b of w.balls) {
+                if (hyp(x - ballX(b, n), y - ballY(b, n)) < CANDY_R - 3 + b.r) { w.end = 'spike'; return; }
+            }
+            for (const l of w.lasers) {
+                if (isOn(l, n) && pointToSegInfo(x, y, l.x1, l.y1, l.x2, l.y2).dist < CANDY_R - 3) { w.end = 'laser'; return; }
+            }
+            if (!w.open && (w.st.dome === 2 ? w.unlocked : !left)) { w.open = true; w.ev.push(['open']); }
+            const cx = x - cu.x, cy = y - cu.y, dc = hyp(cx, cy);
+            if (w.open) {
+                if (dc < 42) { w.end = 'win'; return; }
+            } else if (dc < 62) {
+                // The closed glass dome is hard: the candy bounces off
+                const nx = cx / (dc || 1), ny = cy / (dc || 1), into = vx * nx + vy * ny;
+                w.x = cu.x + nx * 62; w.y = cu.y + ny * 62;
+                if (into < 0) { w.vx = vx - 1.5 * into * nx; w.vy = vy - 1.5 * into * ny; if (into < -50) w.ev.push(['dome', cu, -into]); }
+            }
+            if (y > H + 40 || y < -60) { w.end = 'off'; return; }
+            // A candy that lies still with no rope left can never win
+            if (!held && !w.bubble && vx * vx + vy * vy < 60) { if (++w.still > 80) w.end = 'stuck'; } else w.still = 0;
+        }
+        // ---- Free falls are forbidden. A stage is a free fall when ----
+        // 1. the candy hangs still at the start (it moves less than 12 px in the first 0.7 s), or
+        // 2. at any moment of the solution (start, turning points, rest) everything can be cut at once and the candy
+        //    drops into Cubie on a path steeper than 4:1 without touching a trick.
+        function dropsIntoCubie(w) {
+            const cu = w.cubie, fall = (cu.y - w.y) * w.down;
+            if (fall < 60 || w.gun || w.tube || !(w.bubble || w.ropes.some((r) => !r.cut))) return false;
+            const t = (sqrt(w.vy * w.vy + 2 * GRAV * fall) - w.vy * w.down) / GRAV;
+            if (abs(w.vx * t) > fall * 0.27 || abs(w.x + w.vx * t * 0.9 - cu.x0) > 50 + abs(cu.dx || 0)) return false;
+            const c = cloneWorld(w);
+            for (const r of c.ropes) r.cut = true;
+            popBubble(c);
+            c.ev = [];
+            for (let i = 0; i < 150 && !c.end && c.ev.every((e) => e[0] === 'star'); i++) stepWorld(c);
+            return c.end === 'win' && abs(c.x - w.x) < fall * 0.25 && c.ev.every((e) => e[0] === 'star');
+        }
+        // Plays the first j actions of a solution, then waits; calls look(w) before every step
+        function playPart(st, j, extra, look) {
+            const w = makeWorld(st), plan = st._solve;
+            let k = 0, stop = 0;
+            while (!w.end) {
+                while (k < j && w.n >= plan[k].n) act(w, plan[k++].key);
+                if (k === j && !stop) stop = w.n + extra;
+                if ((stop && w.n >= stop) || w.n > 1500) break;
+                if (look && look(w, k)) return null;
+                stepWorld(w);
+            }
+            return w;
+        }
+        function isFreeFall(st) {
+            if (!st.inGun) {
+                let far = 0;
+                const w = playPart(st, 0, 42, (q) => { far = Math.max(far, hyp(q.x - st.candy.x, q.y - st.candy.y)); return false; });
+                if (far < 12 && !w.end) return true;
+            }
+            for (let j = 0; j <= st._solve.length; j++) if (!playPart(st, j, 300, (w, k) => k === j && w.n % 3 === 0 && dropsIntoCubie(w))) return true;
+            return false;
+        }
+        // ---- Stages 13-1000: built only when a child opens them, from the stage number and one salt number. ----
+        // The candy really flies through the stage while it is built; every trick is put into its way.
+        // The salts were picked offline: with them each stage can be won with 3 stars and is no free fall.
+        function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) | t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+        // P = one swing, V = two ropes, b = bumper, h = magnetic hook, o = bubble and fan
+        const CLASSIC = ['P V Pb P Vo Ph Po', 'V Po Ph Vb Vo P Phb', 'Ph Vo Vh Phb Pho Po Pbh', 'Pho Vh Phb Vho Voh Poh Phoh', 'Vho Phoh Phb Voh Pho Phob Vhb', 'Phoh Phbo Vho Voh Phhb Pho Vh', 'Phoh Vho Phhb Phbo Vhob Voh Phbh'].map((s) => s.split(' '));
+        const WORDS = { P: 'Swing', V: 'Twin', b: 'Bounce', h: 'Hook', o: 'Bubble' };
+        function buildClassic(n, salt) {
+            const rng = mulberry32(n * 7919 + salt * 104729), r = (a, b) => a + (b - a) * rng(), i = (a, b) => Math.round(r(a, b));
+            const hard = (n - 13) / 987, tier = CLASSIC[Math.min(6, floor(hard * 7))], recipe = tier[n % tier.length];
+            const side = rng() < 0.5 ? 1 : -1, ax = side > 0 ? i(110, 330) : W - i(110, 330), ay = i(74, 108), len = i(95, 165), a = r(0.75, 1.4);
+            const st = {
+                name: `${n}. ${[...recipe].map((c) => WORDS[c]).join(' ')}`,
+                candy: { x: Math.round(clamp(ax - side * sin(a) * len, 30, W - 30)), y: Math.round(ay + cos(a) * len) }, cubie: { x: -500, y: 422 },
+                ropes: [{ ax, ay, len }], stars: [], hooks: [], bumpers: [], bubbles: [], fans: [], spikes: []
+            };
+            if (recipe[0] === 'V') st.ropes.push({ ax: ax + side * i(80, 170), ay: i(74, 100), len: i(110, 210) });
+            const w = makeWorld(st), path = [], plan = [];
+            const go = (k) => { while (k-- > 0 && !w.end && path.length < 900) { stepWorld(w); path.push([w.x, w.y]); } };
+            const act1 = (key) => { plan.push({ n: w.n, key }); act(w, key); };
+            // Rides on rope q until it swings up past the angle b (the longer it takes, the smaller the angle), then cuts it
+            const ride = (q) => { const b = r(0.25, 0.85); go(18); for (let k = 0; k < 260 && !((w.x - q.ax) * w.vx > 0 && abs(w.x - q.ax) > sin(Math.max(0.12, b - k / 250)) * q.len); k++) go(1); act1(String(q.id)); };
+            if (recipe[0] === 'V') { go(i(32, 70)); act1('1'); ride(w.ropes[1]); } else ride(w.ropes[0]);
+            for (const c of recipe.slice(1)) {
+                go(9);
+                for (let k = i(8, 28); k > 0 && (c === 'h' ? w.vy < -20 : w.vy < 0 || w.y < 290); k--) go(1);
+                const v = hyp(w.vx, w.vy) || 1, ux = w.vx / v, uy = w.vy / v, way = w.x < 200 ? 1 : w.x > W - 200 ? -1 : Math.sign(w.vx);
+                if (c === 'b') {
+                    const R = i(26, 34), b = { x: Math.round(w.x + ux * (CANDY_R + R)), y: Math.round(w.y + uy * (CANDY_R + R)), r: R, kickX: way * i(150, 320), kickY: -i(190, 320) };
+                    st.bumpers.push(b); w.bumpers.push({ ...b }); go(1);
+                } else if (c === 'h') {
+                    const R = i(82, 122), t = Math.min(r(0.3, w.y > 230 ? 1.3 : 0.95), Math.asin(clamp((w.y - 80) / R, -1, 1))), h = { ax: Math.round(w.x + Math.sign(w.vx) * cos(t) * R), ay: Math.round(w.y - sin(t) * R), r: R, len: R };
+                    st.hooks.push(h); w.hooks.push({ ...h, x: h.ax, y: h.ay }); go(1); ride(w.ropes[w.ropes.length - 1]);
+                } else {
+                    const b = { x: Math.round(w.x + ux * 30), y: Math.round(w.y + uy * 30) }, f = { x: Math.round(clamp(w.x - way * i(70, 110), 34, W - 34)), y: Math.round(clamp(w.y - i(40, 170), 124, 330)), dir: way, range: i(260, 420) };
+                    st.bubbles.push(b); w.bubbles.push({ ...b, active: true, holding: false, left: 0 }); st.fans.push(f); w.fans.push({ ...f }); 
+                    for (let k = i(70, 190); k > 0 && w.y > 120; k--) go(1);
+                    act1(' ');
+                }
+            }
+            for (let k = 0; k < 400 && w.y < 420; k++) go(1);
+            st.cubie.x = Math.round(clamp(w.x, 50, W - 50));
+            // Three stars along the way, counted from shortly before the first cut
+            const from = Math.max(0, plan[0].n - 14), way = [0];
+            for (let k = from + 1; k < path.length; k++) way.push(way[k - from - 1] + hyp(path[k][0] - path[k - 1][0], path[k][1] - path[k - 1][1]));
+            // the last one a little before Cubie, the others earlier on the way and never close together
+            const back = (k, far) => { while (k > from && !far(path[k])) k--; return path[k]; }, last = r(64, 120), at = (part) => from + way.findIndex((q) => q >= part * way[way.length - 1]);
+            const s3 = back(path.length - 1, (p) => hyp(p[0] - st.cubie.x, p[1] - 422) > last), s2 = back(at(r(0.5, 0.75)), (p) => hyp(p[0] - s3[0], p[1] - s3[1]) > 70), s1 = back(at(r(0.15, 0.4)), (p) => hyp(p[0] - s3[0], p[1] - s3[1]) > 70 && hyp(p[0] - s2[0], p[1] - s2[1]) > 70);
+            for (const p of [s1, s2, s3]) st.stars.push({ x: Math.round(p[0]), y: Math.round(p[1]) });
+            for (let k = 0; k < 2; k++) if (rng() < 0.25 + hard * 0.6) st.spikes.push({ x: i(20, 560), y: k ? i(300, 400) : 440, w: 18 * i(4, 9) });
+            st._solve = plan;
+            return st;
+        }
+        // ---- Stage list. One row = "number. name|letter + values;values|...", the letters stand for these fields. ----
+        const FIELDS = {
+            c: ['candy', 'x', 'y', 'vx', 'vy'], e: ['cubie', 'x', 'y', 'dx', 'T', 'ph'],
+            r: ['ropes', 'ax', 'ay', 'len', 'dx', 'dy', 'T', 'ph', 'k', 'reel', 'min', 'fuse', 'lock'],
+            h: ['hooks', 'ax', 'ay', 'r', 'len', 'dx', 'dy', 'T', 'ph', 'k', 'reel', 'min', 'fuse', 'lock'],
+            s: ['stars', 'x', 'y'], b: ['bubbles', 'x', 'y', 'life'], u: ['bumpers', 'x', 'y', 'r', 'kickX', 'kickY'],
+            f: ['fans', 'x', 'y', 'dir', 'range', 'up', 'T', 'on', 'alt', 'ph'], n: ['spikes', 'x', 'y', 'w'], g: ['springs', 'x', 'y', 'a', 'v'],
+            p: ['portals', 'x', 'y', 'bx', 'by', 'a', 'v', 'e', 'go'], G: ['guns', 'x', 'y', 'a', 's', 'T', 'v'], B: ['balls', 'x', 'y', 'r', 'arm', 'dx', 'dy', 'T', 'ph'],
+            L: ['lasers', 'x1', 'y1', 'x2', 'y2', 'T', 'on', 'ph'], k: ['keys', 'x', 'y'], o: ['orbs', 'x', 'y'], w: ['planks', 'x1', 'y1', 'x2', 'y2'],
+            d: ['dome'], i: ['inGun'], A: ['_solve', 'n', 'key']
+        };
+        function readStage(row) {
+            const part = row.split('|'), n = parseInt(row, 10), st = { name: part[0], ropes: [], stars: [], bubbles: [], bumpers: [], hooks: [], fans: [], spikes: [] };
+            if (n > 1000) st.air = 0.9997;
+            for (const p of part.slice(1)) {
+                const [list, ...names] = FIELDS[p[0]], items = p.slice(1).split(';').map((t) => { const v = t.split(','), o = {}; names.forEach((k, i) => { o[k] = +v[i] || 0; }); return o; });
+                st[list] = !names.length ? +p.slice(1) : list === 'candy' || list === 'cubie' ? items[0] : items;
+            }
+            // Key 0 stands for the space bar
+            for (const a of st._solve) a.key = a.key ? String(a.key) : ' ';
+            return st;
+        }
+        const ROWS = new Map(`
+1. First Slice|c30,167|e342,422|r148,107,165|s205,262;276,247;312,310|A86,1
+2. Pendulum Arc|c521,209|e211,422|r392,108,164|s385,272;314,272;261,320|A66,1
+3. Magnetic Hook|c590,186|e87,422|r446,108,164|h236,195,112,112|s276,297;179,292;120,336|A80,1;143,2
+4. Twin Ropes|c633,141|e60,422|r473,99,165;366,97,194|s348,290;256,257;95,321|n558,440,144|A38,1;89,2
+5. Bubble Lift|c89,224|e650,422|r203,106,164|s396,130;628,242;685,335|b302,314|f172,158,1,407|A62,1;167
+6. Bumper Ricochet|c690,134|e54,422|r538,106,162|s396,227;70,257;30,315|u293,306,34,-319,-278|A77,1
+7. Hook and Float|c520,211|e670,422|r399,108,159|h255,141,120,120|s325,249;548,207;638,303|b320,321|f204,137,1,420|A79,1;228,2;337
+8. Twin Bounce|c572,135|e644,422|r418,99,158;263,95,203|s226,295;529,231;599,321|u367,327,34,288,-310|A49,1;222,2
+9. Relay Swing|c556,172|e640,422|r420,95,156|h239,166,99,99;305,80,112,112|s159,273;583,167;678,306|b151,321|f59,124,1,419|A77,1;147,2;262;308,3
+10. Bubble Express|c522,176|e670,422|r390,97,154;247,98,207|s232,304;494,197;615,327|b286,338|f169,139,1,340|A67,1;254,2;355
+11. Pinball Hook|c557,133|e604,422|r397,105,162|h435,107,111,111|s284,194;525,205;576,305|u154,298,32,316,-312|A74,1;179,2
+12. Candy Finale|c551,132|e624,422|r424,106,130;259,100,136|h129,135,119,119|s64,234;321,127;574,345|b210,319|f93,144,1,380|A63,1;133,2;283,3;394
+68. Ricochet Swing|c552,210|e119,422|r409,118,170|s296,200;216,249;145,361|u451,318,29,-320,-291|A57,1
+85. Double Ricochet|c105,180|e471,422|r111,71,126;225,71,180|s155,203;291,151;405,259|u170,280,32,304,-251;200,232,32,282,-227|A49,1;103,2
+125. Double Ricochet|c260,136|e662,422|r264,76,76;378,76,149|s329,161;477,122;599,242|u340,258,33,260,-296;338,224,33,316,-279|A39,1;87,2
+143. Ricochet Swing|c514,197|e98,422|r443,97,123|s315,139;220,172;139,302|u417,265,30,-288,-300|A49,1
+144. Ricochet Swing|c514,196|e143,422|r353,98,188|s271,189;215,251;161,366|u441,302,33,-277,-299|A63,1
+150. Ricochet Swing|c690,212|e298,422|r567,85,177|s465,184;391,230;326,345|u577,296,28,-276,-285|A57,1
+180. Ricochet Swing|c681,207|e295,422|r562,114,151|s460,169;388,225;324,343|u613,294,32,-293,-300|A51,1
+192. Ricochet Swing|c436,176|e108,422|r331,76,145|s248,183;184,230;131,344|u300,263,30,-213,-201|A54,1
+210. Ricochet Swing|c459,167|e60,422|r317,90,162|s185,170;90,208;37,328|u302,289,31,-320,-298|A58,1
+228. Ricochet Swing|c640,185|e161,422|r537,117,123|s401,167;295,192;205,314|u497,287,33,-316,-290|A50,1
+242. Ricochet Swing|c434,158|e580,422|r568,103,145|s689,165;647,212;601,334|u553,284,31,314,-292|A55,1
+247. Ricochet Swing|c576,185|e184,422|r437,115,156|s339,185;270,237;209,351|u472,304,31,-277,-292|A58,1
+252. Ricochet Swing|c481,166|e61,422|r350,111,142|s240,164;162,222;92,343|u403,281,33,-317,-284|A53,1
+261. Ricochet Swing|c220,181|e645,422|r328,89,142|s452,189;537,237;615,353|u349,273,34,318,-214|A53,1
+355. Ricochet Swing|c574,163|e132,422|r464,68,145|s339,129;251,174;172,308|u455,249,30,-299,-300|A52,1
+372. Ricochet Swing|c662,160|e312,422|r524,88,156|s440,177;382,246;330,365|u588,269,34,-266,-257|A58,1
+396. Ricochet Swing|c619,149|e297,422|r503,83,133|s425,156;366,232;317,355|u562,241,34,-253,-243|A51,1
+399. Ricochet Swing|c728,155|e231,422|r557,90,183|s431,192;342,231;263,346|u550,312,34,-317,-294|A64,1
+414. Double Ricochet|c452,172|e271,422|r455,88,100;599,88,173|s595,183;487,107;352,216|u542,290,34,294,-284;666,206,34,-299,-267|A15,1;59,2
+434. Ricochet Swing|c627,175|e202,422|r490,90,161|s379,167;300,220;231,342|u516,288,34,-298,-291|A57,1
+466. Ricochet Swing|c665,135|e194,422|r529,86,145|s402,149;310,196;230,326|u527,268,32,-314,-292|A56,1
+498. Ricochet Swing|c563,218|e135,422|r412,106,188|s306,199;227,253;160,361|u464,325,34,-317,-299|A59,1
+505. Ricochet Swing|c436,142|e59,422|r331,90,117|s201,173;100,209;34,328|u277,257,33,-319,-199|A50,1
+591. Ricochet Swing|c692,159|e275,422|r563,111,138|s452,164;375,208;307,328|u559,288,34,-276,-300|A55,1
+594. Ricochet Swing|c600,139|e168,422|r464,104,140|s353,161;272,213;201,334|u491,280,34,-305,-285|A56,1
+606. Ricochet Swing|c735,133|e319,422|r555,83,187|s463,196;398,256;340,367|u617,298,34,-293,-267|A67,1
+669. Ricochet Swing|c586,198|e146,422|r452,89,173|s334,180;251,214;179,330|u428,304,34,-277,-299|A59,1
+716. Double Ricochet|c442,206|e586,422|r460,118,96;562,118,166|s510,218;669,151;631,253|u521,318,34,213,-251;543,264,34,320,-286|A43,1;93,2
+740. Ricochet Swing|c712,150|e278,422|r543,102,176|s441,194;368,232;304,346|u535,312,27,-256,-298|A65,1
+758. Ricochet Swing|c647,186|e286,422|r491,102,177|s413,188;355,249;303,366|u549,308,34,-251,-298|A64,1
+763. Ricochet Swing|c226,185|e615,422|r332,103,134|s439,157;516,185;583,312|u368,282,32,234,-300|A52,1
+775. Ricochet Swing|c413,166|e95,422|r300,118,123|s156,164;50,186;67,306|u253,288,33,-319,-298|A51,1
+786. Ricochet Swing|c678,161|e295,422|r570,81,134|s468,149;392,181;327,311|u530,262,33,-228,-273|A52,1
+806. Ricochet Swing|c420,127|e68,422|r307,97,117|s216,129;152,184;97,315|u314,253,34,-231,-298|A53,1
+826. Ricochet Swing|c401,161|e597,422|r556,101,166|s674,177;659,229;614,350|u514,298,30,320,-294|A60,1
+854. Ricochet Swing|c582,210|e230,422|r504,111,126|s402,159;325,213;260,334|u517,275,34,-277,-283|A42,1
+900. Ricochet Swing|c401,147|e61,422|r288,117,117|s165,146;80,194;40,324|u295,272,33,-304,-300|A51,1
+921. Ricochet Swing|c658,163|e196,422|r534,118,132|s401,184;310,224;231,338|u506,292,34,-314,-267|A54,1
+943. Ricochet Swing|c584,160|e188,422|r436,88,165|s342,165;275,215;215,335|u457,289,32,-256,-299|A61,1
+977. Ricochet Swing|c643,138|e159,422|r511,90,140|s377,146;284,187;199,318|u499,266,30,-317,-299|A55,1
+990. Ricochet Swing|c499,206|e76,422|r360,86,184|s251,197;171,251;102,361|u400,302,30,-320,-267|A57,1
+999. Ricochet Swing|c631,178|e151,422|r504,115,142|s371,173;275,207;192,323|u483,295,32,-319,-300|A55,1
+1001. Fuse Bubble Maze|c537,197|e648,303|r374,140,173;167,175,371,,,,,,,,2.8|s436,130;497,177;321,131|b355,212|f179,112,1,400,,2.9,.5,-1,.602|p144,400,513,308,-2.356,490|w610,341,686,341|d1|A316,1;458
+1002. Twin Stretch Tango|c64,177|e655,270|r187,136,130;435,161,372|h403,130,96,96,,,,,23|s302,265;328,150;503,84|p387,429,539,266,-1.833,500|w617,308,693,308|d1|A110,2;274,1;487,3
+1003. Fuse Stretch Safari|c511,187|e369,389|r396,92,150;192,169,320,,,,,,,,2.7|h621,249,96,96,,,,,23|s456,206;210,317;125,313|p159,260,485,385,-1.309,500|G212,409,-1.134,.873,2.4,510|w407,427,331,427|d1|A274,1;433;602,3
+1004. Twin Gust Puzzle|c389,138|e355,415|r511,100,128;684,88,300|s639,175;564,196;167,221|f224,214,-1,440|p257,357,136,290,-1.833,490|G86,179,-.785,-.96,3.3,410|w393,453,317,453|d1|A66,2;164,1;393
+1005. Twin Bubble Dream|c687,150|e138,260|r564,109,130;316,134,372|s600,195;284,376;402,356|b212,385|f443,435,-1,430;334,254,-1,350|p364,402,83,391,-.262,480|w100,298,176,298|d1|A112,2;276,1;454
+1006. Fuse Spark Magic|c679,208|e651,422|r564,113,150;360,190,320,,,,,,,,2.7|h522,135,99,99,,,,,,,,2.8|s660,160;511,271;404,280|p327,281,526,367,-1.833,500|G380,430,-1.134,.873,2.4,510|d1|A279,1;439;578,3
+1007. Fuse Tube Rally|c650,172|e651,422|r481,132,174;221,171,430,,,,,,,,2.8|h522,135,99,99,,,,,,,,2.8|s264,312;643,292;584,180|p173,270,526,367,-1.833,500,-1.833,46|G199,408,-.785,1.047,3.4,490|d1|A309,1;514;686,3
+1008. Rail Spark Rocket|c114,204|e649,422|r261,185,148.3,-129,,3.7|h520,135,99,99,,,,,,,,2.8|s470,247;322,380;623,344|p398,435,524,367,-1.833,500|d1|A134,1;280,2
+1009. Winch Bubble Comet|c206,321|e109,389|r405,189,238.8,,,,,,44,96|s433,243;187,263;484,186|b402,298|f578,198,-1,400,,2.9,.5,-1,.901|p663,439,244,394,-.785,490|B484,388,15,,,57,3.2,.9|w147,427,71,427|d1|A90,1;232
+1010. Gummy Spark Storm|c599,352|e89,293|r628,448,101;430,145,120,,,,,12|h263,132,97,97,,,,,,,,3|s290,189;181,187;578,316|g409,431,-2.094,580|p667,388,263,344,-1.309,380|B183,245,15,,,99,2.6,.55|w127,331,51,331|d1|A51,1;212,2
+1011. Fuse Spring Parade|c687,196|e555,422,-60,3.8,.849|r530,132,170;277,211,411,,,,,,,,2.8|s362,341;302,308;561,189|g133,307,-1.571,580|p297,437,441,361,-2.356,490|G133,148,-.873,-.96,3.4,580|B406,146,14,72,,,2.2,.65|d1|A304,1;609
+1012. Cannon Stretch Jungle|c433,429|e332,425|h410,170,71,71,,,,,28|s413,317;243,140;400,208|f298,207,-1,290|g493,359,-1.658,580|p601,166,261,286,-.524,340|G433,429,-1.571,.785,2.8,600;147,197,-.96,.785,2.9,540|w294,463,370,463|d1|i1|A144;365;676,1
+1013. Twin Tube Express|c600,140|e381,421|r477,99,130;229,124,372|s295,315;383,143;307,185|f250,220,-1,440|p277,392,162,296,-1.833,490,1.833,24|G112,185,-.785,-.96,3.3,410|w419,459,343,459|d1|A108,2;272,1;518
+1014. Winch Reel Dance|c603,332|e118,313|r404,237,220.6,,,,,,56,92|h243,75,114,114,,,,,,57,59|s325,204;187,258;573,302|g622,397,-.873,510|p136,437,494,328,-.262,410|G605,253,-2.356,.611,3.1,520|B435,120,12,80,,,2.7,.85|w80,351,156,351|d1|A72,1;352
+1015. Rail Jet Relay|c580,210|e129,290|r433,191,148.3,129,,3.7|h636,138,82,82,,,,,,56,54;303,129,97,97,,,,,,,,3|s367,251;267,251;297,389|f662,431,,260,1|g449,428,-2.094,580|p296,441,531,379,-1.047,440;493,231,303,341,-1.309,380|w167,328,91,328|d1|A139,1;381,2
+1016. Winch Reel Circus|c97,287|e356,422|r296,155,238.8,,,,,,44,96|h663,320,93,93,,,,,,54,62,,1;601,202,96,96,,,,,,,,3|s623,400;448,249;641,199|g645,451,-1.484,520|p554,405,439,352,-.262,350|k667,377|d1|A85,1;269,2;417,3
+1017. Fuse Tube Maze|c684,203|e560,422,-60,3.8,.744|r521,146,173;314,181,371,,,,,,,,2.8|s277,321;182,177;163,263|g138,307,-1.571,580|p291,406,446,361,-2.356,490,1.833,24|G138,148,-.873,-.96,3.4,580|d1|A307,1;624
+1018. Winch Spark Tango|c575,262|e632,422|r376,130,238.8,,,,,,44,96|h503,135,99,99,,,,,,,,2.8|s578,248;173,236;643,183|p118,380,507,367,-1.833,500|B636,239,14,,,93,3.4,.7|d1|A91,1;259,2
+1019. Fuse Bubble Safari|c617,223|e154,364|r493,173,134;249,174,372,,,,,,,,2.8|s392,315;186,252;233,132|b472,229|f398,385,1,410;629,149,-1,360,,3,.5,-1,.106|p280,439,483,391,-.785,440|G598,323,-2.094,1.047,2.9,540|B382,107,14,87,,,3.2,.65|w116,402,192,402|d1|A265,1;492;585
+1020. Twin Bubble Puzzle|c689,170|e553,422,-106,4.4,.885|r566,129,130;318,154,372|s649,183;175,303;445,275|b261,254|f340,193,-1,440;78,102,1,360|p366,422,248,369,-1.833,480|G96,254,-.873,-1.047,3.4,510|d1|A115,2;279,1;569
+1021. Rail Bubble Dream|c416,205|e655,328|r269,186,148.3,129,,3.7|s590,198;196,400;477,251|b362,237|f186,137,1,400,,2.9,.5,-1,.436|p132,436,520,333,-2.356,490,2.094,50|w617,366,693,366|d1|A134,1;317
+1022. Twin Stretch Magic|c530,146|e298,396|r408,108,128;235,96,300|h376,141,71,71,,,,,28|s278,308;318,239;613,350|g459,330,-1.658,580|p662,365,227,257,-.524,340|B583,121,14,88,,,2.5,.8|w260,434,336,434|d1|A71,2;169,1;464,3
+1023. Gummy Hook Rally|c160,389|e647,423|r130,454,72;326,132,107,,,,,16|h630,210,84,84|s573,313;586,244;540,169|f397,330,1,300|p498,255,480,430,-1.047,490|w609,461,685,461|d1|A67,1;103,2;380,3
+1024. Twin Bubble Rocket|c283,208|e652,362|r405,170,128;578,158,300|s387,288;498,228;334,101|b351,182|f160,94,1,370,,2.8,.5,-1,.252|p151,427,438,247,-2.356,500,2.094,42|B591,127,12,87,,,2.1,.9|w690,400,614,400|d1|A66,2;164,1;334
+1025. Twin Bubble Comet|c477,130|e257,272|r355,92,128;182,80,300|s387,187;274,183;504,243|b334,440|f454,445,-1,340;454,282,-1,460,,3,.5,-1,.289|p609,349,121,391,-.262,390|w219,310,295,310|d1|A71,2;164,1;354
+1026. Twin Spark Storm|c649,158|e251,300|r480,135,171;226,153,424|h425,139,97,97,,,,,,,,3|s637,307;507,339;665,252|g571,438,-2.094,580|p621,376,425,351,-1.309,380|B359,283,13,,,106,3.2,.25|w289,338,213,338;399,403,283,435|d1|A102,2;190,1
+1027. Twin Blast Parade|c390,189|e640,422|r512,151,128;685,139,300|s318,369;441,376;549,406|p258,408,667,287,-2.88,500|G356,326,-.873,-1.047,2.2,560|d1|A68,2;166,1;358
+1028. Twin Reel Jungle|c534,144|e501,422,-61,3.3,.627|r412,106,128;239,94,300|h294,317,103,103,,,,,,58,53|s454,265;191,362;567,268|g626,200,2.793,460|p666,363,397,355,-1.047,480,1.047,34|d1|A61,2;159,1;510,3
+1029. Twin Hook Express|c670,158|e303,264|r508,125,166;281,166,390|h164,239,86,86|s649,326;101,341;110,226|f344,407,-1,390,,3.2,.5,-1,.944|p643,383,207,400,-2.618,400,1.833,55|G107,428,-.873,-.873,1.8,460|w341,302,265,302|d1|A75,2;203,1;499;614,3
+1030. Twin Breeze Dance|c509,187|e264,422,91,4.1,.564|r387,149,128;214,137,300|h191,249,73,73,,,,,,,,2.9|s320,347;522,283;558,331|f84,380,1,430,,3,.5,-1,.389|p641,406,461,365,-2.356,390|B628,231,14,67,,,2.1,.4|d1|A63,2;161,1;358,3
+1031. Cannon Breeze Relay|c562,367|e382,407|s483,362;587,151;403,188|f83,189,1,340,,2,.5,-1,.9;513,206,1,440|p411,138,601,282,-1.309,490|G562,367,-1.222,1.134,2.6,590;288,365,-.785,.611,3.2,580;651,171,-2.356,.96,3.3,410|w344,445,420,445|d1|i1|A115;373;560
+1032. Cannon Stretch Circus|c415,430|e654,359|h402,219,96,96,,,,,23|s535,268;178,108;622,235|f280,208,-1,290|p583,167,538,355,-1.833,500|G415,430,-1.571,.785,2.8,600;129,198,-.96,.785,2.9,540|w616,397,692,397|d1|i1|A144;363;596,1
+1033. Twin Reel Maze|c634,141|e393,422,-61,3.3,.693|r462,120,174;253,180,383|h186,317,103,103,,,,,,58,53|s689,319;363,261;215,349|g518,200,2.793,460|p637,372,289,355,-1.047,480|d1|A92,2;191,1;504,3
+1034. Winch Bubble Tango|c688,263|e149,408|r489,131,238.8,,,,,,44,96|s250,301;212,215;401,212|b467,273|f393,429,1,410;624,193,-1,360,,3,.5,-1,.128|p231,381,478,435,-.785,440|G593,367,-2.094,1.047,2.9,540|w111,446,187,446;343,401,227,433|d1|A87,1;318;404
+1035. Winch Key Safari|c486,187|e69,246|r268,154,220.5,,,,,,58,99,,1|s288,296;303,230;252,205|b572,202|f636,120,-1,400,,2.8,.5,-1,.8;542,443,-1,330|g509,338,-1.222,580|p621,402,347,419,-.262,430,1.571,34|G474,424,-1.833,.698,3.3,580|k150,162|w31,284,107,284|d1|A176,1;312;614
+1036. Gummy Breeze Puzzle|c629,360|e605,142|r668,453,101;490,150,114,,,,,17|h136,148,87,87,,,,,,,,2.9,1|s333,192;371,156;536,96|f152,96,1,330,,3.1,.5,-1,.408|p451,363,415,101,-2.88,500|G338,260,-2.356,-.873,3.2,470|k91,219|w643,180,567,180;703,404,607,430|d1|A52,1;109,2;323,3;494
+1037. Winch Key Dream|c495,155|e104,243|r277,122,220.5,,,,,,58,99,,1|s552,272;670,303;442,300|b581,170|f645,88,-1,400,,2.8,.5,-1,.8;577,440,-1,330|g518,306,-1.222,580|p630,370,382,416,-.262,430|G509,421,-1.833,.698,3.3,580|B303,270,12,87,,,2.6,.95|k159,130|w66,281,142,281|d1|A178,1;307;568
+1038. Twin Hook Magic|c79,183|e646,330|r202,142,130;450,167,372|h629,117,84,84|s657,151;693,94;330,299|f396,237,1,300|p402,435,479,337,-1.047,490|w608,368,684,368|d1|A112,2;276,1;543,3
+1039. Fuse Breeze Rally|c610,203|e154,422,72,4.4,.333|r495,108,150;291,185,320,,,,,,,,2.7|s545,228;671,338;346,266|f409,386,1,350,,2.8,.5,-1,.358|p258,276,525,359,-.524,470|G311,425,-1.134,.873,2.4,510;614,389,-2.356,.96,1.8,470|B650,229,14,77,,,2.7,.9|d1|A270,1;415;541
+1040. Rail Reel Rocket|c683,109|e637,322|r536,90,148.3,129,,3.7|h306,139,113,113,,,,,,48,58,,1|s395,277;604,90;634,144|g120,412,-.96,520|p399,340,284,398,-2.88,450|G468,426,-2.356,-.96,3.2,580|k252,160|w675,360,599,360|d1|A141,1;380,2;585
+1041. Gummy Bubble Comet|c388,385|e91,390|r357,456,78;544,150,111,,,,,12|s634,193;634,322;144,300|b392,210|f583,122,-1,370,,2.8,.5,-1,.86|p612,379,305,275,-.785,500|w53,428,129,428|d1|A45,1;92,2;230
+1042. Fuse Stretch Storm|c529,170|e411,422|r414,75,150;210,152,320,,,,,,,,2.7|h660,184,100,100,,,,,24,,,,1|s223,304;643,255;152,305|f327,301,1,340|p177,243,437,310,-.524,420|G230,392,-1.134,.873,2.4,510;655,406,-2.356,1.047,3.3,450|k672,321|d1|A274,1;433;593,3;808
+1043. Twin Bumper Parade|c633,194|e326,133|r461,173,174;252,233,383|s320,229;530,131;409,122|b400,283|u234,299,31,439,-28|f223,121,1,370,,2.9,.5,-1,.526|p636,425,520,229,-2.618,370|B661,261,14,71,,,3.2,.9|w288,171,364,171|d1|A92,2;191,1;386
+1044. Cannon Bubble Jungle|c202,431|e95,330|s237,315;158,133;321,132|b413,195|f339,351,1,410;570,115,-1,360,,3,.5,-1,.206|p224,254,424,357,-.785,440|G202,431,-1.222,1.134,3.4,540;539,289,-2.094,1.047,2.9,540|L20,129,252,191,2.5,.5,.95|w57,368,133,368|d1|i1|A109;303;400
+1045. Gummy Reel Express|c595,352|e368,422,-61,3.3,.557|r624,448,101;426,145,120,,,,,12|h161,317,103,103,,,,,,58,53|s465,345;204,307;569,306|g493,200,2.793,460|p663,388,264,355,-1.047,480|B333,218,12,72,,,2.7,.75|d1|A48,1;215,2;536,3
+1046. Twin Breeze Parade|c631,189|e148,422,72,4.4,.685|r508,148,130;260,173,372|s574,249;505,248;173,327|f403,386,1,350,,2.8,.5,-1,.912|p308,441,519,359,-.524,470|G608,389,-2.356,.96,1.8,470|B274,275,12,59,,,3.2,.95|d1|A114,2;273,1;445
+1047. Gummy Spark Relay|c397,385|e236,243|r366,456,78;553,150,111,,,,,12|h390,106,107,107,,,,,,,,3|s231,143;477,328;674,360|p621,379,407,325,-1.309,500|w274,281,198,281|d1|A51,1;112,2;292,3
+1048. Twin Tube Circus|c689,165|e520,326|r566,124,130;318,149,372|h336,104,111,111,,,,,,,,2.1|s541,220;368,270;137,404|g110,447,-1.745,580|p366,417,209,300,-1.833,310,1.833,24|G76,277,-1.309,-1.047,2.4,460|w558,364,482,364|d1|A110,2;274,1;549
+1049. Twin Gust Maze|c654,188|e552,422,-102,4.3,.555|r531,147,130;283,172,372|s419,265;315,243;529,337|f303,349,-1,440|p331,440,176,362,-2.356,430|G70,299,-.96,-.96,2,520|d1|A110,2;274,1;456
+1050. Twin Jet Tango|c615,160|e209,323|r492,119,130;244,144,372|s210,241;317,212;369,238|b413,276|f624,416,,180,1;561,112,-1,460|p292,412,486,330,-.524,360,1.833,26|G639,225,-2.269,.96,2.3,580|B279,173,13,,,79,3.1,.2|w171,361,247,361|d1|A110,2;274,1;516;575
+1051. Twin Bubble Safari|c312,187|e109,387|r435,146,130;683,171,372|s171,265;447,228;571,315|b410,207|f601,119,-1,370,,2.8,.5,-1,.812|p635,439,323,272,-.785,500|B229,138,14,88,,,3,.25|w71,425,147,425|d1|A112,2;276,1;405
+1052. Gummy Gust Puzzle|c427,352|e641,400|r456,448,101;258,145,120,,,,,12|s465,318;573,304;158,273|f317,445,-1,440|p495,388,227,406,-2.88,330|G86,411,-.96,-1.047,3.1,570|L463,193,573,383,2.2,.5,.95|w679,438,603,438|d1|A48,1;208,2;450
+1053. Twin Breeze Dream|c633,178|e148,422,72,4.4,.579|r510,137,130;262,162,372|s172,325;303,365;355,209|f403,386,1,350,,2.8,.5,-1,.745|p310,430,519,359,-.524,470,1.833,28|G608,389,-2.356,.96,1.8,470|d1|A114,2;273,1;473
+1054. Cannon Bubble Magic|c371,431|e602,388|s583,243;250,95;450,283|b309,297|f506,209,1,290;133,197,1,400,,2.9,.5,-1,.154|p203,168,467,393,-2.356,490|G371,431,-1.571,-.785,2.8,600;657,199,-2.182,-.785,2.9,540|w564,426,640,426|d1|i1|A144;364;537
+1055. Twin Tube Rally|c651,206|e90,422|r482,183,171;228,201,424|h219,135,99,99,,,,,,,,2.8|s585,296;663,294;49,202|p623,424,215,367,-1.309,500,1.833,51|B105,191,14,79,,,-3.2,.45|d1|A109,2;197,1;418,3
+1056. Twin Spark Rocket|c672,188|e299,314|r549,147,130;301,172,372|h145,177,107,107,,,,,,,,3|s627,199;252,235;308,218|p349,440,128,396,-1.833,500|w261,352,337,352|d1|A112,2;276,1;463,3
+1057. Twin Bumper Comet|c678,150|e530,422,-77,2.3,.03|r555,109,130;307,134,372|h165,291,95,95,,,,,,,,,1|s108,294;585,251;637,248|u515,310,25,-449,-21|p355,402,256,231,-.785,340|G270,391,-1.309,-.873,3.4,580|k170,197|d1|A110,2;274,1;598,3;820
+1058. Twin Blast Storm|c256,189|e107,215|r379,148,130;627,173,372|s337,233;136,139;558,249|p579,441,90,345,-.262,490|G394,385,-2.269,.873,3.4,550|w69,253,145,253|d1|A108,2;272,1;462
+1059. Gummy Bubble Parade|c434,360|e192,294|r395,453,101;573,150,114,,,,,17|s484,98;453,262;366,177|b485,203|f661,103,-1,400,,2.9,.5,-1,.533|p612,363,327,299,-.785,490,1.833,37|w230,332,154,332|d1|A59,1;127,2;289
+1060. Winch Breeze Jungle|c645,317|e134,352|r446,185,238.8,,,,,,44,96|h306,177,106,106,,,,,,,,3|s281,300;250,221;170,258|f505,230,1,390,,3,.5,-1,.028|p188,435,599,248,-.785,310|G656,367,-2.356,.698,3.1,570|B145,181,13,64,,,2.3,.95|w96,390,172,390|d1|A93,1;393;464,2
+1061. Twin Spark Express|c636,202|e97,326|r464,181,174;255,241,383|h281,104,111,111,,,,,,,,2.1|s685,341;503,224;683,267|g507,447,-1.396,580|p639,433,408,300,-1.309,310|G541,277,-1.833,1.047,2.4,460|w59,364,135,364|d1|A104,2;205,1;452;515,3
+1062. Twin Slider Dance|c387,203|e481,422|r231,128,174;56,97,348|h629,143,70,70,74,,3.1|s679,193;537,221;504,278|p71,389,648,336,-1.833,480|d1|A110,2;283,1;411,3
+1063. Gummy Bubble Relay|c388,385|e150,387|r357,456,78;544,150,111,,,,,12|s397,416;666,224;285,179|b451,207|f642,119,-1,370,,2.8,.5,-1,.86|p612,379,364,272,-.785,500|B368,156,15,,,61,3.4,.05|w112,425,188,425|d1|A45,1;97,2;230
+1064. Twin Breeze Circus|c507,222|e259,358|r385,184,128;212,172,300|s610,188;605,121;669,131|f350,153,1,340,,2.9,.5,-1,.647|p639,441,519,170,-1.047,360|G652,225,-2.356,1.047,2.9,470|L669,316,457,373,1.9,.5,.8|w221,396,297,396|d1|A70,2;168,1;454
+1065. Gummy Breeze Maze|c440,360|e89,346|r401,453,101;579,150,114,,,,,17|s604,214;310,189;368,95|f180,141,1,340,,2.9,.5,-1,.705|p618,363,349,158,-1.047,360,1.833,42|G482,213,-2.356,1.047,2.9,470|B212,306,15,,,91,2.8,.35;390,336,13,82,,,3.2,.45|w51,384,127,384|d1|A64,1;122,2;436
+1066. Twin Bubble Tango|c479,222|e144,368|r357,184,128;184,172,300|s412,287;184,268;530,166|b445,188|f636,100,-1,370,,2.8,.5,-1,.502|p611,441,358,253,-.785,500|w106,406,182,406;371,402,235,438|d1|A73,2;166,1;295
+1067. Cannon Gust Safari|c492,428|e650,261|s291,199;317,112;436,239|f357,206,-1,290|p660,165,667,391,-2.88,490|G492,428,-1.571,.785,2.8,600;206,196,-.96,.785,2.9,540;363,431,-.873,-.873,3.4,550|B578,213,15,,,110,3.2,.95|w688,299,612,299|d1|i1|A146;375;570
+1068. Twin Bubble Maze|c690,149|e552,422,-106,4.4,.885|r567,108,130;319,133,372|s255,129;589,230;379,300|b260,254|f339,193,-1,440;77,102,1,360|p367,401,247,369,-1.833,480|G95,254,-.873,-1.047,3.4,510|B581,266,14,,95,,3.3,.95|d1|A111,2;275,1;592;693
+1069. Gummy Tube Dream|c439,360|e143,422|r400,453,101;578,150,114,,,,,17|h306,167,109,109,,,,,,,,3|s259,225;496,137;589,210|f121,175,1,400|p617,363,489,204,-2.094,380,1.833,26|G545,293,-1.92,.873,3.3,430|d1|A62,1;130,2;434;672,3
+1070. Twin Stretch Safari|c522,135|e487,422,-108,3.2,.815|r400,97,128;227,85,300|h176,112,73,73,,,,,34,,,,1|s253,231;466,110;617,231|g85,364,-1.134,520|p654,354,221,338,-2.88,360|G264,409,-2.182,-.96,3.1,550|k138,135|d1|A72,2;162,1;447,3;655
+1071. Twin Bubble Rally|c619,202|e156,387|r447,181,174;238,241,383|s530,311;634,381;450,82|b565,226|f653,120,-1,450|g561,378,-1.571,520|p622,433,304,369,-.524,440|B337,224,13,58,,,2.3,.1|w118,425,194,425|d1|A98,2;197,1;386
+1072. Twin Jet Rocket|c436,178|e226,320|r313,137,130;65,162,372|s370,204;317,180;139,231|b430,273|f641,413,,180,1;578,109,-1,460|p113,430,503,327,-.524,360|G656,222,-2.269,.96,2.3,580|w188,358,264,358|d1|A108,2;272,1;472;524
+1073. Twin Slider Comet|c381,222|e637,321|r259,184,128;86,172,300|h432,98,110,110,,,,,,,,,1;656,128,100,100,-79,,3.3,.899|s197,252;518,374;693,262|g390,367,-1.745,580|p513,441,179,386,-.785,390|B606,152,14,88,,,2.1,.95|k486,191|w675,359,599,359|d1|A62,2;163,1;399,3;585,4
+1074. Twin Stretch Storm|c533,129|e413,422|r410,88,130;162,113,372|h662,184,100,100,,,,,24,,,,1|s492,160;581,307;185,319|f329,301,1,340|p210,381,439,310,-.524,420|G657,406,-2.356,1.047,3.3,450|k674,321|d1|A107,2;271,1;466,3;672
+1075. Twin Tube Parade|c631,210|e232,358|r459,189,174;250,249,383|h414,151,114,114,,,,,,,,2.9|s392,225;598,351;223,283|p634,441,393,413,-1.309,500,2.094,30|w194,396,270,396|d1|A101,2;194,1;398,3
+1076. Twin Stretch Jungle|c94,169|e182,392|r266,148,174;475,208,383|h306,162,112,112,,,,,34|s235,320;313,303;375,354|f406,402,1,380,,2.6,.5,-1,.868|p91,400,480,387,-.262,310|G603,392,-2.356,.96,2,480|B438,247,13,87,,,-2.1,.45|w144,430,220,430|d1|A100,2;191,1;443
+1077. Twin Bubble Express|c689,169|e552,422,-106,4.4,.794|r566,128,130;318,153,372|s391,123;501,200;343,360|b260,254|f339,193,-1,440;77,102,1,360|p366,421,247,369,-1.833,480,1.833,24|G95,254,-.873,-1.047,3.4,510|d1|A107,2;271,1;608;703
+1078. Twin Bubble Dance|c612,187|e155,341|r489,146,130;241,171,372|s263,385;287,120;189,253|b473,206|f399,362,1,410;630,126,-1,360,,3,.5,-1,.044|p289,439,484,368,-.785,440|G599,300,-2.094,1.047,2.9,540|w117,379,193,379|d1|A107,2;271,1;509;623
+1079. Twin Bumper Relay|c685,154|e538,422,-77,2.3,.03|r562,113,130;314,138,372|h173,291,95,95,,,,,,,,,1|s629,240;156,241;558,165|u523,310,25,-449,-21|p362,406,264,231,-.785,340|G278,391,-1.309,-.873,3.4,580|k178,197|d1|A110,2;274,1;598,3;824
+1080. Gummy Hook Circus|c400,385|e380,109|r369,456,78;556,150,111,,,,,12|h241,84,86,86|s469,373;673,158;292,91|f421,252,-1,390,,3.2,.5,-1,.777|p624,379,284,245,-2.618,400|G184,273,-.873,-.873,1.8,460|w418,147,342,147|d1|A45,1;110,2;338;457,3
+1081. Gummy Bubble Maze|c399,385|e545,408|r368,456,78;555,150,111,,,,,12|s562,329;449,146;505,124|b227,273|f301,429,-1,410;70,193,1,360,,3,.5,-1,.022|p623,379,216,435,-2.356,440|G101,367,-1.047,-1.047,2.9,540|B513,199,15,,,102,3.3,.55|w583,446,507,446|d1|A39,1;99,2;328;420
+1082. Twin Key Tango|c689,169|e87,167|r566,128,130;318,153,372|h293,199,100,100,,,,,,,,3,1|s667,198;293,260;430,312|g653,322,-2.705,570|p366,421,500,298,-.262,330|G325,337,-.96,1.047,3.3,580|B202,91,14,67,,,-3.2,.9|k210,255|w49,205,125,205|d1|A113,2;277,1;493,3;657
+1083. Twin Hook Safari|c456,150|e461,266|r333,109,130;85,134,372|h600,241,86,86|s690,366;139,286;551,251|f420,409,1,390,,3.2,.5,-1,.86|p133,402,557,402,-.524,400|G657,430,-2.269,.873,1.8,460|B167,271,13,,,93,2.5,.7|w423,304,499,304|d1|A110,2;274,1;511;629,3
+1084. Twin Spark Puzzle|c388,221|e535,422,-73,4.2,.085|r510,183,128;683,171,300|h247,189,107,107,,,,,,,,2.2|s248,120;392,146;118,130|g532,129,2.793,550|p256,440,163,351,-.262,380|G353,379,-1.92,-.785,3.1,580|d1|A65,2;163,1;385;514,3
+1085. Twin Bubble Relay|c508,209|e381,422,-58,3.6,.791|r386,171,128;213,159,300|s96,213;612,305;251,392|b320,331|f483,163,-1,450|g47,244,.087,580|p640,428,170,370,-2.094,480|G65,366,-1.047,-.785,3.3,440|d1|A69,2;167,1;364;570
+1086. Twin Spark Magic|c528,135|e76,187|r405,94,130;157,119,372|h641,207,110,110,,,,,,,,2.9|s535,195;112,90;266,289|f639,303,-1,340|p205,387,428,274,-.262,470|G374,377,-.873,.873,3.3,570|w38,225,114,225|d1|A113,2;277,1;511,3;697
+1087. Twin Reel Rally|c535,190|e97,291|r413,152,128;240,140,300|h167,306,106,106,,,,,,58,61,,1|s302,216;313,310;230,384|f120,382,1,410|p667,409,423,346,-2.88,500,1.047,32|G330,405,-2.356,-1.047,2.2,570|k226,313|w135,329,59,329|d1|A66,2;164,1;454,3;610
+1088. Twin Reel Rocket|c231,160|e356,422|r354,119,130;602,144,372|h663,320,93,93,,,,,,54,62,,1;601,202,96,96,,,,,,,,3|s226,192;637,220;523,237|g645,451,-1.484,520|p554,412,439,352,-.262,350|k667,377|d1|A98,2;256,1;458,3;607,4
+1089. Twin Slider Magic|c262,219|e542,422,-109,2.9,.697|r384,181,128;557,169,300|h54,144,107,107,-72,,2.6,.603,,,,,1|s171,224;658,343;117,201|g67,367,-1.309,470|p130,438,274,325,-2.356,330|G206,407,-.873,-1.047,3.1,580|k163,159|d1|A72,2;171,1;400,3;645
+1090. Gummy Slider Storm|c396,379|e320,346|r357,456,87;550,149,101,,,,,16|h157,113,67,67,-55,,2.3,.754,,,,,1;438,151,73,73,,,,,26|s50,124;50,194;378,272|f413,234,-1,440|p523,335,315,253,-2.356,500|B164,234,14,50,,,2.8,.95|k261,97|w358,384,282,384|d1|A53,1;95,2;375,3;553,4
+1091. Twin Key Parade|c681,189|e88,188|r558,148,130;310,173,372|h294,220,100,100,,,,,,,,3,1|s231,139;428,319;167,158|g654,343,-2.705,570|p358,441,501,319,-.262,330,1.833,24|G326,358,-.96,1.047,3.3,580|k211,276|w50,226,126,226|d1|A113,2;277,1;517,3;676
+1092. Twin Gravity Jungle|c368,197|e431,92|r246,159,128;73,147,300|h610,453,99,99|s495,137;494,209;363,286|p500,416,303,370,-.524,500|G645,185,1.134,1.047,3.3,540|B653,353,12,66,,,2.2,.45|o522,319|d1|A63,2;161,1;378;575,3
+1093. Gummy Reel Storm|c399,379|e635,318|r360,456,87;553,149,101,,,,,16|h304,135,113,113,,,,,,48,58,,1|s613,139;667,237;393,269|g118,408,-.96,520|p526,335,282,394,-2.88,450|G466,422,-2.356,-.96,3.2,580|B268,116,13,88,,,3.2,.95|k250,156|w673,356,597,356|d1|A53,1;89,2;372,3;567
+1094. Gummy Tube Dance|c440,360|e113,322|r401,453,101;579,150,114,,,,,17|h297,100,111,111,,,,,,,,2.1|s475,245;539,160;156,241|g523,443,-1.396,580|p618,363,424,296,-1.309,310,1.833,26|G557,273,-1.833,1.047,2.4,460|B75,140,12,86,,,3.1,.95|w75,360,151,360;285,380,163,450|d1|A56,1;129,2;377;443,3
+1095. Gummy Tube Relay|c437,360|e102,321|r398,453,101;576,150,114,,,,,17|h286,99,111,111,,,,,,,,2.1|s644,206;174,191;140,248|g512,442,-1.396,580|p615,363,413,295,-1.309,310,1.833,27|G546,272,-1.833,1.047,2.4,460|B287,138,13,83,,,2.3,.8|w64,359,140,359|d1|A63,1;131,2;379;443,3
+1096. Twin Stretch Circus|c387,216|e111,357|r509,178,128;682,166,300|h540,211,61,61,,,,,34|s308,303;351,146;384,309|b412,177|f603,89,-1,370,,2.8,.5,-1,.401|p255,435,408,356,-.785,500;656,439,325,242,-.785,500|w73,395,149,395|d1|A65,2;163,1;349,3;470
+1097. Gummy Spark Maze|c431,360|e100,327|r392,453,101;570,150,114,,,,,17|h284,105,111,111,,,,,,,,2.1|s602,314;474,353;151,236|g510,448,-1.396,580|p609,363,411,301,-1.309,310|G544,278,-1.833,1.047,2.4,460|w62,365,138,365|d1|A63,1;124,2;351;417,3
+1098. Twin Reel Tango|c259,222|e130,267|r381,184,128;554,172,300|h461,84,113,113,,,,,,48,58,,1|s216,359;305,189;101,180|g647,357,-2.182,520|p127,441,483,343,-.262,450|G299,371,-.785,.96,3.2,580|k515,105|w92,305,168,305|d1|A62,2;159,1;420,3;625
+1099. Twin Spark Safari|c633,204|e83,317|r461,183,174;252,243,383|h267,95,111,111,,,,,,,,2.1|s191,211;631,330;123,240|g493,438,-1.396,580|p636,435,394,291,-1.309,310|G527,268,-1.833,1.047,2.4,460|w45,355,121,355;260,362,156,422|d1|A101,2;195,1;434;498,3
+1100. Gummy Jet Puzzle|c496,379|e291,422,-61,3.8,.989|r535,456,87;342,149,101,,,,,16|h634,96,82,82,,,,,,56,54|s93,141;252,309;294,88|f660,389,,260,1|g101,451,-1.658,440|p369,335,529,337,-1.047,440;491,189,197,350,-2.88,370|G80,274,-1.047,-1.047,2.5,480|B200,141,14,73,,,-3.2,.65|d1|A42,1;83,2;382,3;648`.trim().split('\n').map((row) => [parseInt(row, 10), row]));
+        // Two characters for each of the stages 13-1000; ".." = the stage has a row above
+        const SALTS = 'APABBeAAAAAMBMAYAAA6AEAAAOA4ACAACaAAAAAEAOAAAAApABAAALFKAGAAADAAAAAEAEAIABARACAAAZB4ACAAAkACAAAMCBABAAAkACAAAL..AIAAAZAJAAAGAEAAABA9AKABAMAYAJAB..AAAAADAUAAAABaAFABAMATAAAAAoADAAAMCQAIAABoABAAAOBEAPABBdAFAAACBEALAAA8AkAAAEBK..ABA8ALAAARBKACAABdAbAAADAnABAABQAa....AXAAABAsAQ..ARBVAFBXAACeAfARABAEA7AJB-ASAOADAGBtABB4AQAJAAAHAYAHCTBFAB..ADA2AAAMAOAEAAAMAGAJAL..AYABAhAlABAbAYACADATA4AJCSAiAAABAC..ABAPAzADACAFAmADAPAdAAAFAPAvAAAlAN..AHAKAmANBIACACAEACAzACAtAd..AUAAAUAB..AjAjAXAA..ADAlAFAJAVAFABAA..ARAEABAJAPABAZA6ADAcAEBlAAA3A0AIBNABA5ACDdAOAAAJABBQADAGBIAJA5ArAbArCjADA7AAEeBUAFU5ABAEACAxAEANMGAXBQANB6ATANDaADAbAFDODPAFKOAABHAAAsCrADfNABAOAIAmA-ABIRADAKABAwAaAFU0AGBFAQAgAzAPObATAK..DrAPAaORAQBOADDkBsALDRAhATASDJBd..CEANAdACD1BsATILAKApACBQAdAaSfAHAJAGCNAAAFFXAW..AAC-..ARG0AaABACBFAdAYRHAJBYAHAnAq..C_AdAdABBXABAPagAIAWAYBsCaAFRyADAZAABb..ARAGByGeAkBlAmBbA_FxDGADA6APDUAQBjCzBbAFA4IzAKC4GJBMALBMPwAEEW..FiA-BemCA-B5GCBBAKArKqApAnElCrCDA3PlAvAhAADgBIATMlA2ChA9DgAbAs..BcBbCALAAvAW..BfB9CgBHAeARD0BkBwBfBGAXAmVyBmBECaBiAiAFFyBgAiAKCaAxBaDSAcAzBABtBQBhZnA7BJBgDHBlAyHjAGAKAZAdAnBND5AoBmCeBtBsAJKgATAUALA9AVAGC4AfApBgCxAZARXHAaAxAFCxCwBfBMASBzAyBtAnDiFZAM..AXE8..A8AbBeJVBuI7ANANAMBqGD..AqAGCfBuAnDxApBeBWBkBgAFBdAYA2GBBKAJBeFGACHDAxA3AhAHClAsBjANBYAPABCuBXDYBPAsBsBVEDBLAfAlBmBPALCRAKAvBKAKBnAnCmAlC3BjCiAYBrAE..BWAMDkAVBnA9AAANEMAcBeBGByAMGcAQDKBeBJAWBmGvB4BsB8AMDJAKFwBzCOBMAlBtAiBoDBBGBrASBhANCDBhALA7..BJDVAdALAPByBrAnAmAjSnAeBgB-ALBfAQLNAtAwDICVCD..IlAhAjApBrBiA2NFA9ATBsAoA6ALDiA5Aw..CrAmBRMF..BkAvCjDYAFX9BPAKBZCQBl..BqBKBhAyAFCXAmBhBmBe..ALDeBC49AJBgAzAjBNAeFCAdAOAdDrAuAmOKBt..CbApAhBnJlAjAQBBAxBmASUJBlA9CFAHDIAJAZ..BhBJIgFpBPBhAKBRACBpB7AbPgA2AKATFrAuA4I4BkAZC0AWAFBRLS..ACJQAZAbAfD5BnDFDjBFCUAOFABmGjAaDdEeAAHiACF7AmA7JbBzFaAIAKBdA3CoBZdWA0DpB-AXAfBwBOAlBjBAAw..AWBBAiBPADAPJlCdEwADGwAQAXEFB5WPBCBqBxAL..AQAcAUAIAOBNEyASBaBSBSAQAHBpAuSSA7AeAoALBh..DvA2AGClASBuDGHpBnBkBzBJAcBoBdBeBhBMBiJlBOIRBYAAD6AyCbClBZA1AAAIAC..B0F4B9AeBGAuJcCHCDBLBTBE..DQCPHMBkBrC_AqG6..De';
+        const STAGE_COUNT = 1100, SUPER = 1000;
+
+        // ---- Drawing. Everything that never moves is painted once per stage into a picture of its own. ----
+        function layer(w, h, paint, old) {
+            const c = old || document.createElement('canvas');
+            if (!old) { c.width = w; c.height = h; }
+            paint(c.getContext('2d'));
+            return c;
+        }
+        const FONT = 'DynaPuff, Outfit, sans-serif';
+        function disc(g, x, y, r, fill, line, lw) {
+            g.beginPath(); g.arc(x, y, r, 0, TAU);
+            if (fill) { g.fillStyle = fill; g.fill(); }
+            if (line) { g.strokeStyle = line; g.lineWidth = lw || 2; g.stroke(); }
+        }
+        function line(g, x1, y1, x2, y2, col, lw) {
+            g.strokeStyle = col; g.lineWidth = lw;
+            g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+        }
+        function box(g, x, y, w, h, r, fill, edge, lw) {
+            rRect(g, x, y, w, h, r);
+            if (fill) { g.fillStyle = fill; g.fill(); }
+            if (edge) { g.strokeStyle = edge; g.lineWidth = lw || 2; g.stroke(); }
+        }
+        function shade(g, x, y, rx, ry, a) { g.fillStyle = `rgba(30,12,4,${a})`; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); }
+        function ramp(g, x0, y0, x1, y1, ...cols) {
+            const q = g.createLinearGradient(x0, y0, x1, y1);
+            cols.forEach((c, i) => q.addColorStop(i / (cols.length - 1), c));
+            return q;
+        }
+        function glow(g, x, y, r0, r, ...cols) {
+            const q = g.createRadialGradient(x, y, r0, x, y, r);
+            cols.forEach((c, i) => q.addColorStop(i / (cols.length - 1), c));
+            return q;
+        }
+        function words(g, text, x, y, size, col, align) {
+            g.font = `900 ${size}px ${FONT}`; g.textAlign = align || 'center'; g.textBaseline = 'middle';
+            g.fillStyle = col; g.fillText(text, x, y);
+        }
+        function starPath(g, r) {
+            g.beginPath();
+            for (let i = 0; i < 10; i++) { const a = i * PI / 5 - PI / 2, q = i % 2 ? r * 0.5 : r; g.lineTo(cos(a) * q, sin(a) * q); }
+            g.closePath();
         }
 
-        {
-            const seen = new Set();
-            for (const st of STAGES) seen.add(ropeSig(st));
-            for (let n = 13; n <= 1000; n++) {
-                const st = buildGeneratedStage(n, seen);
-                if (!st) break;
-                STAGES.push(st);
+        // The candy kitchen by day (1-1000) and by night with a glowing oven (1001-1100)
+        // The kitchen gets new wallpaper every 100 stages
+        const WALLS = [['#ffe9c7', '#f7c98c'], ['#e2f6d8', '#a9d99a'], ['#dff1fb', '#9ccbe8'], ['#ffe3ea', '#f4b0c0'], ['#ece4fb', '#bfaae6']];
+        let room = null, roomKey = '';
+        function paintRoom(g, night, wall) {
+            const c = night ? { a: '#3b1d4f', b: '#74284a', s: 'rgba(255,190,140,0.045)', sky: ['#1e1b4b', '#4c1d95'], beam: ['#5b2c1d', '#3a1a12'], floor: ['#5d2f22', '#2f1512'], jar: 0.24, far: '#f9a8d4' }
+                : { a: wall[0], b: wall[1], s: 'rgba(150,80,30,0.06)', sky: ['#8fd3ff', '#e6f8ff'], beam: ['#a86432', '#7a431d'], floor: ['#c98548', '#84491f'], jar: 0.32, far: '#fff' };
+            g.fillStyle = ramp(g, 0, 50, 0, 445, c.a, c.b); g.fillRect(0, 0, W, H);
+            g.fillStyle = c.s; for (let x = 0; x < W; x += 48) g.fillRect(x, 50, 24, 395);
+            // Window with the light that falls through it
+            const wx = 74, wy = 104;
+            box(g, wx - 9, wy - 9, 142, 122, 8, night ? '#4a2418' : '#fff7ea', 'rgba(60,25,8,0.35)', 2);
+            g.fillStyle = ramp(g, 0, wy, 0, wy + 104, ...c.sky); g.fillRect(wx, wy, 124, 104);
+            if (night) { disc(g, wx + 88, wy + 30, 13, '#fef3c7'); disc(g, wx + 82, wy + 26, 11, '#2c2166'); for (const [x, y] of [[18, 20], [42, 44], [60, 16], [104, 70], [28, 78]]) disc(g, wx + x, wy + y, 1.6, '#fff'); }
+            else for (const [x, y, r] of [[30, 40, 12], [46, 36, 16], [64, 42, 11], [90, 74, 9], [102, 72, 12]]) disc(g, wx + x, wy + y, r, 'rgba(255,255,255,0.8)');
+            g.fillStyle = night ? '#4a2418' : '#fff7ea'; g.fillRect(wx + 59, wy, 6, 104); g.fillRect(wx, wy + 49, 124, 6);
+            g.fillStyle = night ? 'rgba(165,160,255,0.06)' : 'rgba(255,255,240,0.2)';
+            g.beginPath(); g.moveTo(wx, wy + 113); g.lineTo(wx + 124, wy + 113); g.lineTo(wx + 330, 445); g.lineTo(wx + 120, 445); g.closePath(); g.fill();
+            // Shelves with candy jars, pale because they stand far away
+            g.save(); g.globalAlpha = c.jar;
+            for (const [x, y, n] of [[470, 186, 5], [500, 300, 4], [60, 330, 3]]) {
+                shade(g, x + n * 21, y + 14, n * 23, 6, 0.18);
+                box(g, x - 8, y, n * 42 + 12, 9, 3, night ? '#6b3a26' : '#b97a43');
+                for (let i = 0; i < n; i++) {
+                    const jx = x + i * 42, col = ['#fb7185', '#fbbf24', '#4ade80', '#60a5fa', '#c084fc'][(i + n) % 5];
+                    box(g, jx, y - 38, 32, 38, 7, night ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.75)');
+                    for (let k = 0; k < 7; k++) disc(g, jx + 7 + (k * 9) % 21, y - 6 - floor(k / 3) * 8, 4.6, col);
+                    box(g, jx + 3, y - 44, 26, 8, 3, night ? '#8b5a3c' : '#d6a26a');
+                }
             }
+            g.restore();
+            if (night) { g.fillStyle = glow(g, W - 60, 455, 10, 330, 'rgba(255,140,50,0.42)', 'rgba(255,90,40,0.12)', 'rgba(255,90,40,0)'); g.fillRect(0, 50, W, 400); }
+            // Floor boards run away from the viewer
+            g.fillStyle = ramp(g, 0, 444, 0, H, ...c.floor); g.fillRect(0, 444, W, H - 444);
+            for (let i = -8; i <= 8; i++) line(g, 360 + i * 46, 444, 360 + i * 62, H, 'rgba(40,16,4,0.28)', 1.5);
+            g.fillStyle = night ? '#4a2418' : '#fff3dd'; g.fillRect(0, 434, W, 10);
+            g.fillStyle = 'rgba(60,25,8,0.28)'; g.fillRect(0, 443, W, 3);
+            // Beam that carries the title and the buttons
+            g.fillStyle = 'rgba(40,14,4,0.2)'; g.fillRect(0, 58, W, 7);
+            g.fillStyle = ramp(g, 0, 0, 0, 58, ...c.beam); g.fillRect(0, 0, W, 58);
+            for (const y of [9, 24, 41, 52]) line(g, 0, y, W, y + 3, 'rgba(40,14,4,0.16)', 1.6);
+            g.fillStyle = 'rgba(255,225,170,0.3)'; g.fillRect(0, 56, W, 2);
+            g.fillStyle = glow(g, 360, 235, 210, 480, 'rgba(40,12,0,0)', night ? 'rgba(12,2,20,0.42)' : 'rgba(90,40,5,0.24)'); g.fillRect(0, 58, W, H - 58);
         }
 
-        let active = false, paused = false, raf = null, lastTs = 0;
-        let score = 0, best = readBestScore(BEST_KEY), stageIdx = 0, totalStars = 0;
-        let candy = null, ropes = [], stars = [], bubbles = [], bumpers = [], hooks = [], fans = [], spikes = [];
-        let cubie = { x: 360, y: 422, state: 'wait' };
+        // Sprites are painted once, twice as large as they appear
+        let art = null;
+        function makeArt() {
+            const pic = (r, paint) => ({ r, c: layer(r * 4, r * 4, (g) => { g.scale(2, 2); g.translate(r, r); paint(g); }) });
+            art = {
+                candy: pic(38, (g) => {
+                    for (const s of [-1, 1]) {
+                        g.save(); g.scale(s, 1);
+                        g.beginPath(); g.moveTo(15, 0); g.lineTo(35, -14); g.quadraticCurveTo(30, -6, 36, -2); g.quadraticCurveTo(30, 3, 35, 14); g.closePath();
+                        g.fillStyle = ramp(g, 14, 0, 36, 0, '#fb7185', '#fecdd3'); g.fill(); g.strokeStyle = '#be123c'; g.lineWidth = 1.6; g.stroke();
+                        line(g, 18, -1, 31, -7, 'rgba(190,18,60,0.55)', 1.2); line(g, 18, 1, 31, 6, 'rgba(190,18,60,0.55)', 1.2);
+                        g.restore();
+                    }
+                    disc(g, 0, 0, CANDY_R, glow(g, -5, -6, 2, 25, '#ff8fa3', '#f43f5e', '#b3123b'), '#9f1239', 1.6);
+                    g.save(); g.beginPath(); g.arc(0, 0, CANDY_R - 1.6, 0, TAU); g.clip();
+                    g.fillStyle = 'rgba(255,255,255,0.88)';
+                    for (let i = 0; i < 5; i++) { const a = i * TAU / 5; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(cos(a) * 13, sin(a) * 13, cos(a + 0.75) * 23, sin(a + 0.75) * 23); g.lineTo(cos(a + 1.3) * 23, sin(a + 1.3) * 23); g.quadraticCurveTo(cos(a + 0.6) * 11, sin(a + 0.6) * 11, 0, 0); g.fill(); }
+                    g.fillStyle = glow(g, -4, -5, 8, 24, 'rgba(120,0,40,0)', 'rgba(120,0,40,0.42)'); g.fillRect(-24, -24, 48, 48);
+                    g.restore();
+                }),
+                star: pic(30, (g) => {
+                    disc(g, 0, 0, 27, glow(g, 0, 0, 6, 27, 'rgba(255,214,70,0.6)', 'rgba(255,190,40,0)'));
+                    g.lineJoin = 'round'; g.translate(0, 1);
+                    starPath(g, 17); g.strokeStyle = '#92400e'; g.lineWidth = 4.5; g.stroke();
+                    g.fillStyle = ramp(g, 0, -16, 0, 16, '#fff3a6', '#fbbf24', '#f08c0c'); g.fill();
+                    g.save(); g.scale(0.62, 0.62); g.translate(-2, -3); starPath(g, 17); g.fillStyle = 'rgba(255,255,255,0.4)'; g.fill(); g.restore();
+                }),
+                bubble: pic(34, (g) => {
+                    disc(g, 0, 0, 31, glow(g, -6, -8, 6, 32, 'rgba(255,255,255,0.05)', 'rgba(186,230,253,0.2)', 'rgba(125,211,252,0.62)'), 'rgba(2,132,199,0.75)', 1.8);
+                    g.lineCap = 'round'; g.strokeStyle = 'rgba(244,114,182,0.55)'; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 26, 0.5, 1.7); g.stroke();
+                    g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 23, 3.5, 4.5); g.stroke();
+                    disc(g, -3, -23, 2.2, '#fff');
+                }),
+                bumper: pic(40, (g) => {
+                    disc(g, 0, 3, 36, 'rgba(60,10,30,0.28)');
+                    disc(g, 0, 0, 34, glow(g, -10, -12, 3, 40, '#ffd1e6', '#f472b6', '#be185d'), '#831843', 2.5);
+                    disc(g, 0, 0, 24, null, 'rgba(255,255,255,0.85)', 3);
+                    disc(g, 0, 0, 16, glow(g, -5, -6, 1, 18, '#fff7c2', '#fbbf24', '#ea7a0c'), '#92400e', 1.8);
+                    g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 29, 3.7, 4.6); g.stroke();
+                }),
+                mace: pic(34, (g) => {
+                    g.fillStyle = '#ef4444'; for (let i = 0; i < 10; i++) { const a = i * TAU / 10; g.beginPath(); g.moveTo(cos(a - 0.2) * 20, sin(a - 0.2) * 20); g.lineTo(cos(a) * 31, sin(a) * 31); g.lineTo(cos(a + 0.2) * 20, sin(a + 0.2) * 20); g.closePath(); g.fill(); }
+                    disc(g, 0, 0, 22, glow(g, -7, -8, 2, 26, '#f1f5f9', '#94a3b8', '#334155'), '#0f172a', 2);
+                }),
+                orb: pic(28, (g) => {
+                    disc(g, 0, 0, 26, glow(g, 0, 0, 8, 26, 'rgba(167,139,250,0.65)', 'rgba(167,139,250,0)'));
+                    disc(g, 0, 0, 17, glow(g, -5, -6, 2, 19, '#f5f3ff', '#a78bfa', '#5b21b6'), '#4c1d95', 2);
+                    g.fillStyle = '#fff'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-5 * s, 1 * s); g.lineTo(-5 * s, -5 * s); g.lineTo(-9 * s, -5 * s); g.lineTo(-3 * s, -11 * s); g.lineTo(3 * s, -5 * s); g.lineTo(-1 * s, -5 * s); g.lineTo(-1 * s, 1 * s); g.closePath(); g.fill(); }
+                }),
+                key: pic(26, (g) => {
+                    disc(g, 0, 0, 24, glow(g, 0, 0, 5, 24, 'rgba(255,230,120,0.65)', 'rgba(255,230,120,0)'));
+                    for (const [c, q] of [['#854d0e', 0], ['#fde047', 1]]) {
+                        g.lineCap = 'round'; line(g, -2, 0, 14, 0, c, 6 - q * 3); line(g, 9, 0, 9, 6, c, 5 - q * 3); line(g, 14, 0, 14, 7, c, 5 - q * 3);
+                        disc(g, -8, 0, 7, null, c, 6 - q * 3);
+                    }
+                })
+            };
+        }
+        function put(p, x, y, k, rot, g) {
+            const c = g || ctx;
+            if (!rot) { c.drawImage(p.c, x - p.r * k, y - p.r * k, p.r * 2 * k, p.r * 2 * k); return; }
+            c.save(); c.translate(x, y); c.rotate(rot); c.drawImage(p.c, -p.r * k, -p.r * k, p.r * 2 * k, p.r * 2 * k); c.restore();
+        }
+
+        function pin(g, x, y, big) {
+            shade(g, x + 2, y + 5, 12, 9, 0.22);
+            disc(g, x, y, big ? 12 : 11, glow(g, x - 3, y - 4, 1, 14, '#ffe9b0', '#d99a3c', '#8a5215'), '#5b3410', 2);
+        }
+        function wood(g, x1, y1, x2, y2, h) {
+            const l = hyp(x2 - x1, y2 - y1);
+            g.save(); g.translate(x1, y1); g.rotate(atan2(y2 - y1, x2 - x1));
+            box(g, -4, -h / 2 + 4, l + 8, h, 5, 'rgba(40,14,4,0.22)');
+            box(g, -4, -h / 2, l + 8, h, 5, ramp(g, 0, -h / 2, 0, h / 2, '#e0a562', '#a9692f'), '#5b3410', 2);
+            for (let x = 10; x < l - 6; x += 26) line(g, x, -h / 2 + 3, x + 14, -h / 2 + 4, 'rgba(91,52,16,0.45)', 1.4);
+            disc(g, 2, 0, 2, '#5b3410'); disc(g, l - 2, 0, 2, '#5b3410');
+            g.restore();
+        }
+        const PAIR = ['#f97316', '#0ea5e9', '#a855f7', '#22c55e'];
+
+        function paintStage(g, st, night) {
+            const nr = floor((parseInt(st.name, 10) - 1) / 100) % 5, key = night ? 'night' : 'day' + nr;
+            if (roomKey !== key) { room = layer(W, H, (q) => paintRoom(q, night, WALLS[nr])); roomKey = key; }
+            g.drawImage(room, 0, 0);
+            // Glass tubes lie behind everything else
+            (st.portals || []).forEach((p, i) => {
+                const col = PAIR[i % 4];
+                if (p.go) {
+                    const pts = []; for (let k = 0; k <= 24; k++) pts.push(tubePoint(p, k / 24));
+                    g.lineCap = 'butt'; g.lineJoin = 'round';
+                    for (const [c, lw, dy] of [['rgba(40,14,4,0.2)', 46, 6], [col, 46, 0], ['#eaf7ff', 41, 0], ['rgba(150,205,235,0.75)', 41, 0], ['rgba(255,255,255,0.7)', 6, -10]]) {
+                        g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); pts.forEach((q) => g.lineTo(q.x, q.y + dy)); g.stroke();
+                    }
+                    for (const [x, y, a] of [[p.x, p.y, p.e], [p.bx, p.by, p.a]]) { g.save(); g.translate(x, y); g.rotate(a); box(g, -6, -28, 12, 56, 5, col, '#0f172a', 2); g.restore(); }
+                } else {
+                    // A dotted trail shows where the candy comes out
+                    g.fillStyle = col; g.globalAlpha = 0.4;
+                    for (let k = 1; k < 9; k++) disc(g, lerp(p.x, p.bx, k / 9), lerp(p.y, p.by, k / 9), 2.4, col);
+                    g.globalAlpha = 1;
+                }
+                // Arrow at the exit
+                g.save(); g.translate(p.bx, p.by); g.rotate(p.a); g.globalAlpha = 0.85; g.fillStyle = col;
+                g.beginPath(); g.moveTo(34, -8); g.lineTo(50, 0); g.lineTo(34, 8); g.closePath(); g.fill(); g.restore();
+            });
+            for (const f of st.fans || []) {
+                g.save(); g.translate(f.x, f.y); g.rotate(f.up ? -PI / 2 : f.dir > 0 ? 0 : PI);
+                g.fillStyle = ramp(g, 0, 0, f.range, 0, 'rgba(56,189,248,0.24)', 'rgba(56,189,248,0.04)'); g.fillRect(0, f.up ? -44 : -50, f.range, f.up ? 88 : 100);
+                box(g, -30, -36, 34, 76, 9, 'rgba(40,14,4,0.2)');
+                box(g, -30, -40, 34, 80, 9, ramp(g, 0, -40, 0, 40, '#e8f6ff', '#6fb3d6', '#33708f'), '#143a4e', 2.2);
+                box(g, -5, -34, 9, 68, 4, '#12384c');
+                g.restore();
+            }
+            for (const p of st.planks || []) wood(g, p.x1, p.y1, p.x2, p.y2, 11);
+            for (const s of st.spikes || []) {
+                const cnt = Math.max(3, floor(s.w / 18)), q = s.w / cnt;
+                if (s.y < 425) wood(g, s.x, s.y + 15, s.x + s.w, s.y + 15, 11); else shade(g, s.x + s.w / 2, s.y + 13, s.w / 2 + 6, 5, 0.3);
+                for (let k = 0; k < cnt; k++) {
+                    const x = s.x + k * q; g.beginPath(); g.moveTo(x + 1, s.y + 11); g.lineTo(x + q / 2, s.y - 13); g.lineTo(x + q - 1, s.y + 11); g.closePath();
+                    g.fillStyle = ramp(g, x, 0, x + q, 0, '#fff5f5', '#e2394c', '#8f1525'); g.fill(); g.strokeStyle = '#6b1020'; g.lineWidth = 1.5; g.stroke();
+                }
+            }
+            for (const s of st.springs || []) {
+                g.save(); g.translate(s.x, s.y); g.rotate(s.a);
+                box(g, -13, -30, 9, 60, 3, ramp(g, 0, -30, 0, 30, '#c98548', '#7a431d'), '#4a210c', 2);
+                g.restore();
+            }
+            for (const l of st.lasers || []) for (const [x, y] of [[l.x1, l.y1], [l.x2, l.y2]]) {
+                shade(g, x + 1, y + 4, 13, 11, 0.25); disc(g, x, y, 12, glow(g, x - 3, y - 4, 1, 14, '#e2e8f0', '#64748b', '#1e293b'), '#0f172a', 2);
+            }
+            const rail = (x, y, dx, dy, r) => { if (!dx && !dy) return; g.lineCap = 'round'; for (const [c, lw] of [['rgba(40,14,4,0.3)', r + 5], ['#e2e8f0', r + 1], ['#64748b', r - 3]]) line(g, x - dx, y - dy, x + dx, y + dy, c, lw); };
+            for (const o of [...(st.ropes || []), ...(st.hooks || [])]) if (o.T) rail(o.ax, o.ay, o.dx || 0, o.dy || 0, 8);
+            for (const b of st.balls || []) if (!b.arm) rail(b.x, b.y, b.dx || 0, b.dy || 0, 6);
+            const cu = st.cubie;
+            if (cu.dx) rail(cu.x, cu.y + 34, cu.dx + 24, 0, 8);
+            else if (cu.y < 200) { box(g, cu.x - 44, cu.y - 40, 88, 10, 4, ramp(g, 0, cu.y - 40, 0, cu.y - 30, '#e0a562', '#a9692f'), '#5b3410', 2); }
+            else if (cu.y < 410) { for (const s of [-1, 1]) line(g, cu.x + s * 30, cu.y + 34, cu.x + s * 12, cu.y + 58, '#6b3a1a', 5); wood(g, cu.x - 44, cu.y + 35, cu.x + 44, cu.y + 35, 11); }
+            else { shade(g, cu.x, cu.y + 33, 44, 9, 0.32); box(g, cu.x - 36, cu.y + 25, 72, 11, 6, '#f472b6', '#9d174d', 2); }
+        }
+
+        // ---- What moves ----
+        function drawFan(f, n) {
+            const p = fanPower(f, n), t = clock * (2 + 20 * abs(p));
+            ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.up ? -PI / 2 : f.dir > 0 ? 0 : PI);
+            ctx.fillStyle = '#e0f2fe';
+            for (let k = 0; k < 4; k++) { const y = sin(t + k * PI / 2) * 30; ctx.fillRect(-3, Math.min(0, y), 5, abs(y)); }
+            disc(ctx, 0, 0, 5, '#fbbf24', '#78350f', 1.5);
+            if (f.T) disc(ctx, -20, 0, 5, p > 0 ? '#4ade80' : p < 0 ? '#fb923c' : '#64748b', '#0f172a', 1.5);
+            if (p) {
+                ctx.lineCap = 'round';
+                for (let k = 0; k < 6; k++) {
+                    const q = (clock * 1.1 * abs(p) + k * 0.37) % 1, u = p > 0 ? q : 1 - q, x = 12 + u * (f.range - 50), y = -36 + k * 14;
+                    ctx.globalAlpha = 0.55 * sin(q * PI); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4;
+                    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 14, y - 5, x + 28, y); ctx.stroke();
+                }
+            }
+            ctx.restore();
+        }
+        // Colours of a rope: dark edge, body, light fibre
+        const ropeLook = (r) => (r.k ? ['#9d174d', '#f472b6', '#fbcfe8'] : r.reel ? ['#0f3b57', '#38a3d1', '#d5f1ff'] : r.fuse ? ['#292524', '#78716c', '#d6d3d1'] : r.lock ? ['#1f2937', '#94a3b8', '#f1f5f9'] : ['#6b3a12', '#d29a55', '#fbe3b4']);
+        function strokeRope(look, lw) {
+            ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+            ctx.strokeStyle = look[0]; ctx.lineWidth = lw + 2.6; ctx.stroke();
+            ctx.strokeStyle = look[1]; ctx.lineWidth = lw; ctx.stroke();
+            // Light dashes across the body look like twisted fibres
+            ctx.setLineDash([3, 5]); ctx.strokeStyle = look[2]; ctx.lineWidth = lw * 0.62; ctx.stroke(); ctx.setLineDash([]);
+        }
+        function drawRope(r, x, y) {
+            const dx = x - r.ax, dy = y - r.ay, d = hyp(dx, dy) || 1, slack = r.k ? 0 : Math.max(0, r.len - d), sag = sqrt(slack * d) * 0.6 + slack * 0.3, look = ropeLook(r);
+            // A tight rope swings a little to the side after a jerk
+            const wob = r.wob > 0 ? sin(clock * 46) * r.wob * 7 : 0, mx = r.ax + dx / 2 - dy / d * wob, my = r.ay + dy / 2 + dx / d * wob + sag * 1.6;
+            ctx.beginPath(); ctx.moveTo(r.ax, r.ay); ctx.quadraticCurveTo(mx, my, x, y);
+            strokeRope(look, r.k ? clamp(7 - (d - r.len) * 0.02, 3.4, 7) : 4.6);
+            if (r.fuse) {
+                // The spark creeps from the hook to the candy; the burnt part is dark
+                const t = clamp((world.n - r.born) / (r.fuse * 60), 0, 1), u = 1 - t, sx = u * u * r.ax + 2 * u * t * mx + t * t * x, sy = u * u * r.ay + 2 * u * t * my + t * t * y;
+                line(ctx, r.ax, r.ay, sx, sy, '#1c1917', 5); disc(ctx, sx, sy, 6 + sin(clock * 40) * 1.5, '#fb923c'); disc(ctx, sx, sy, 3, '#fef9c3');
+                if (Math.random() < 0.3) spawnParticles(particles, sx, sy, ['#fde047', '#fb923c'], 1, 60, 2, 0.3);
+            }
+        }
+        function drawAnchor(r) {
+            pin(ctx, r.ax, r.ay, r.reel);
+            if (r.reel) { ctx.save(); ctx.translate(r.ax, r.ay); ctx.rotate(r.len * 0.08); for (let k = 0; k < 3; k++) { ctx.rotate(TAU / 3); line(ctx, 0, 0, 10, 0, '#5b3410', 2.5); } ctx.restore(); }
+            if (r.lock && !world.unlocked) { box(ctx, r.ax + 9, r.ay - 4, 20, 16, 4, '#fbbf24', '#78350f', 2); ctx.beginPath(); ctx.arc(r.ax + 19, r.ay - 4, 6, PI, 0); ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.stroke(); disc(ctx, r.ax + 19, r.ay + 3, 2.4, '#78350f'); }
+            if (!r.cut) { disc(ctx, r.ax, r.ay, 7.5, '#fffaf0'); words(ctx, String(r.id), r.ax, r.ay + 0.5, 11, '#7c2d12'); }
+        }
+        function drawHook(h) {
+            if (h.used) { pin(ctx, h.x, h.y); return; }
+            const col = h.k ? '236,72,153' : h.reel ? '14,165,233' : h.fuse ? '245,158,11' : '2,132,199', p = 0.5 + 0.5 * sin(clock * 3 + h.ax);
+            disc(ctx, h.x, h.y, h.r, `rgba(${col},${0.05 + p * 0.05})`);
+            ctx.setLineDash([9, 8]); disc(ctx, h.x, h.y, h.r, null, `rgba(${col},0.75)`, 2.4); ctx.setLineDash([]);
+            pin(ctx, h.x, h.y);
+            // Horseshoe magnet
+            ctx.lineCap = 'butt'; ctx.beginPath(); ctx.arc(h.x, h.y, 6, 0, PI, true); ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 5; ctx.stroke();
+            for (const s of [-1, 1]) { ctx.fillStyle = '#dc2626'; ctx.fillRect(h.x + s * 6 - 2.5, h.y, 5, 4); ctx.fillStyle = '#f8fafc'; ctx.fillRect(h.x + s * 6 - 2.5, h.y + 4, 5, 4); }
+        }
+        function drawPortal(p, i) {
+            const col = PAIR[i % 4];
+            if (p.go) return;
+            for (const [x, y, s] of [[p.x, p.y, 1], [p.bx, p.by, -1]]) {
+                disc(ctx, x, y, 27, '#1e1033', col, 6);
+                ctx.save(); ctx.translate(x, y); ctx.rotate(clock * 3 * s);
+                for (let k = 0; k < 3; k++) { ctx.rotate(TAU / 3); ctx.beginPath(); ctx.arc(0, 0, 9 + k * 5, 0, 1.7); ctx.strokeStyle = k % 2 ? '#fff' : col; ctx.globalAlpha = 0.85; ctx.lineWidth = 3; ctx.stroke(); }
+                ctx.restore();
+                disc(ctx, x, y, 30.5, null, 'rgba(255,255,255,0.5)', 1.4);
+            }
+        }
+        function drawGun(c) {
+            const a = world.gun === c ? gunAngle(c, world.n - world.gunN) : c.a;
+            shade(ctx, c.x + 2, c.y + 8, 25, 20, 0.22);
+            ctx.save(); ctx.translate(c.x, c.y);
+            if (world.gun === c && c.s) { ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 3; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(0, 0, 52, c.a - abs(c.s), c.a + abs(c.s)); ctx.stroke(); ctx.setLineDash([]); }
+            ctx.rotate(a);
+            box(ctx, -20, -19, 58, 38, 12, ramp(ctx, 0, -19, 0, 19, '#8ea1ff', '#4f46e5', '#2b2380'), '#1e1b4b', 2.5);
+            box(ctx, 31, -23, 11, 46, 4, '#fbbf24', '#78350f', 2);
+            if (world.gun === c) for (let k = 0; k < 4; k++) disc(ctx, 56 + k * 16 + (clock * 30) % 16, 0, 3, 'rgba(255,255,255,0.8)');
+            ctx.restore();
+            disc(ctx, c.x, c.y, 10, '#fbbf24', '#78350f', 2);
+            if (world.gun === c) { words(ctx, 'TAP', c.x, c.y + 0.5, 9, '#7c2d12'); }
+        }
+        function drawSpring(s, i) {
+            const q = springKick[i] || 0, out = 8 + q * 12;
+            ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a);
+            ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+            for (const y of [-14, 14]) { ctx.beginPath(); ctx.moveTo(-5, y); for (let k = 1; k <= 4; k++) ctx.lineTo(-5 + (out + 1) * k / 4, y + (k % 2 ? 6 : -6)); ctx.stroke(); }
+            box(ctx, out - 5, -33, 8, 66, 4, ramp(ctx, 0, -33, 0, 33, '#bbf7d0', '#22c55e', '#15803d'), '#14532d', 2);
+            ctx.fillStyle = 'rgba(21,128,61,0.75)'; for (const x of [18, 28]) { ctx.beginPath(); ctx.moveTo(x, -7); ctx.lineTo(x + 7, 0); ctx.lineTo(x, 7); ctx.closePath(); ctx.fill(); }
+            ctx.restore();
+        }
+        function drawLaser(l, n) {
+            const on = isOn(l, n), c = n * STEP / l.T + (l.ph || 0), warn = !on && c - floor(c) > 0.85;
+            ctx.lineCap = 'round';
+            if (on) { line(ctx, l.x1, l.y1, l.x2, l.y2, 'rgba(239,68,68,0.3)', 13); line(ctx, l.x1, l.y1, l.x2, l.y2, '#ef4444', 5); line(ctx, l.x1, l.y1, l.x2, l.y2, '#fff1f2', 2); }
+            else { ctx.setLineDash([3, 9]); line(ctx, l.x1, l.y1, l.x2, l.y2, warn ? 'rgba(239,68,68,0.9)' : 'rgba(239,68,68,0.4)', 2); ctx.setLineDash([]); }
+            for (const [x, y] of [[l.x1, l.y1], [l.x2, l.y2]]) disc(ctx, x, y, 5, on ? '#fecaca' : warn ? '#f59e0b' : '#7f1d1d');
+        }
+        function drawBall(b, n) {
+            const x = ballX(b, n), y = ballY(b, n);
+            if (b.arm) { ctx.lineCap = 'round'; line(ctx, b.x, b.y, x, y, '#3f3f46', 7); line(ctx, b.x, b.y, x, y, '#a1a1aa', 3); pin(ctx, b.x, b.y); }
+            put(art.mace, x, y, b.r / 24, clock * 2);
+        }
+
+        // Cubie looks at the candy, opens the mouth when it comes near, chews when fed and is sad when it is lost
+        function drawCubie(cx, cy) {
+            const cu = world.cubie, mood = stageState === 'WIN' ? 'chew' : stageState === 'FAIL' ? 'sad' : '', d = hyp(cx - cu.x, cy - cu.y), up = cu.y < 200;
+            const open = mood ? 0 : clamp((190 - d) / 110, 0, 1), chew = mood === 'chew' ? abs(sin(stateClock * 13)) : 0, hop = mood === 'chew' ? abs(sin(stateClock * 7)) * 7 : mood ? -2 : sin(clock * 3) * 1.5;
+            if (cu.dx) { for (const s of [-1, 1]) disc(ctx, cu.x + s * 20, cu.y + 33, 7, '#475569', '#0f172a', 2); box(ctx, cu.x - 34, cu.y + 23, 68, 9, 4, '#f472b6', '#9d174d', 2); }
+            ctx.save();
+            ctx.translate(cu.x, cu.y);
+            if (up) ctx.rotate(PI);
+            ctx.translate(0, 26 - hop);
+            ctx.scale(1 + open * 0.05 + chew * 0.05, 1 - chew * 0.07 + open * 0.05 + (mood === 'sad' ? -0.06 : 0));
+            drawMiniCubie(ctx, 0, -28, 56, { useSkin: true, stickers: ['#22c55e', '#4ade80', '#38bdf8', '#facc15'], face: false });
+            // Light from above and a face plate that keeps the face readable on every skin
+            box(ctx, -25, -53, 50, 13, 6, 'rgba(255,255,255,0.22)');
+            box(ctx, -23, -44, 46, 37, 13, 'rgba(255,250,235,0.93)', 'rgba(15,23,42,0.35)', 1.5);
+            const s = up ? -1 : 1, l = d || 1, ex = (cx - cu.x) / l * 3 * s, ey = (cy - cu.y) / l * 3 * s, blink = !mood && (clock % 3.4) < 0.12;
+            for (const q of [-10, 10]) {
+                if (blink || mood === 'chew') { ctx.beginPath(); ctx.arc(q, -30, 5, PI * 1.1, PI * 1.9); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.stroke(); continue; }
+                disc(ctx, q, -31, 7, '#fff', '#1e293b', 1.8); disc(ctx, q + ex, -31 + ey, 3.6, '#1e293b'); disc(ctx, q + ex - 1.2, -32.2 + ey, 1.2, '#fff');
+                if (mood === 'sad') { ctx.lineCap = 'round'; line(ctx, q - 5 * Math.sign(q), -42, q + 5 * Math.sign(q), -39, '#1e293b', 2.4); }
+            }
+            ctx.fillStyle = 'rgba(251,113,133,0.5)'; for (const q of [-17, 17]) { ctx.beginPath(); ctx.ellipse(q, -21, 4, 2.6, 0, 0, TAU); ctx.fill(); }
+            ctx.lineCap = 'round'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2.8;
+            if (mood === 'sad') { ctx.beginPath(); ctx.arc(0, -10, 7, 1.15 * PI, 1.85 * PI); ctx.stroke(); disc(ctx, 14, -20 + (stateClock * 14) % 10, 2.6, '#38bdf8'); }
+            else if (mood === 'chew') { ctx.beginPath(); ctx.ellipse(0, -16, 9, 2 + chew * 5, 0, 0, TAU); ctx.fillStyle = '#9f1239'; ctx.fill(); ctx.stroke(); }
+            else if (open > 0.05) { ctx.beginPath(); ctx.ellipse(0, -16, 7 + open * 4, 2 + open * 8, 0, 0, TAU); ctx.fillStyle = '#7f1d1d'; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(0, -13 + open * 2, 5 + open * 2, 1 + open * 3, 0, 0, TAU); ctx.fillStyle = '#fb7185'; ctx.fill(); }
+            else { ctx.beginPath(); ctx.arc(0, -20, 7, 0.15 * PI, 0.85 * PI); ctx.stroke(); }
+            ctx.restore();
+            if (world.st.dome) drawDome(cu, up);
+        }
+        // The glass dome opens as soon as all three star lamps shine (or the key is found)
+        function drawDome(cu, up) {
+            const t = world.open ? clamp((world.n - openN) / 24, 0, 1) : 0, s = up ? -1 : 1;
+            if (t >= 1) return;
+            ctx.save(); ctx.translate(cu.x, cu.y - t * 46 * s); ctx.scale(1, s); ctx.globalAlpha = 1 - t;
+            ctx.beginPath(); ctx.moveTo(-42, 34); ctx.lineTo(-42, -4); ctx.arc(0, -4, 42, PI, 0); ctx.lineTo(42, 34); ctx.closePath();
+            ctx.fillStyle = 'rgba(190,230,255,0.3)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = 'rgba(56,130,170,0.7)'; ctx.lineWidth = 1.2; ctx.stroke();
+            ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, -4, 34, 3.5, 4.3); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 5; ctx.stroke();
+            box(ctx, -46, 31, 92, 8, 4, '#cbd5e1', '#475569', 1.6);
+            ctx.scale(1, s);
+            const got = world.stars.filter((q) => q.got).length;
+            if (world.st.dome === 2) put(art.key, 0, -52 * s, 0.7);
+            else for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate((i - 1) * 19, (i === 1 ? -52 : -46) * s); starPath(ctx, 8.5); ctx.fillStyle = i < got ? '#fde047' : '#475569'; ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8; ctx.stroke(); ctx.restore(); }
+            ctx.restore();
+        }
+
+        // ---- Game ----
+        // Stages are read or built when they are needed and then kept
+        const made = [];
+        function stageAt(idx) {
+            if (!made[idx]) {
+                const n = idx + 1, q = (n - 13) * 2, digit = (c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'.indexOf(c);
+                const st = ROWS.has(n) ? readStage(ROWS.get(n)) : buildClassic(n, digit(SALTS[q]) * 64 + digit(SALTS[q + 1]));
+                for (const a of st._solve) a.t = (a.n - 0.5) * STEP;
+                made[idx] = st;
+            }
+            return made[idx];
+        }
+        // What is explained in the first super-hard stage that has it
+        const NEWS = [
+            [(s) => s.dome === 1, '🔮 The glass dome opens when you have all 3 stars!'], [(s) => s.dome === 2, '🔑 Only the key opens this dome!'], [(s) => s.keys && s.ropes.concat(s.hooks).some((r) => r.lock), '🔑 A locked rope cannot be cut before you have the key!'],
+            [(s) => s.springs, '🟢 Springs throw the candy the way they point!'], [(s) => s.portals && s.portals.some((p) => !p.go), '🌀 Portals: in at one ring, out at the other!'], [(s) => s.portals && s.portals.some((p) => p.go), '🧪 Glass tubes carry the candy to their other end!'],
+            [(s) => s.lasers, '🔴 Lasers go on and off. Pass while the beam is off!'], [(s) => s.guns, '💥 Tap the cannon when it points the right way!'], [(s) => s.balls, '🪨 Stay away from the prickly balls!'],
+            [(s) => s.orbs, '🟣 The purple ball turns up and down around!'], [(s) => s.planks && s.planks.some((p) => abs(p.y1 - s.cubie.y) !== 38), '🪵 The candy bounces off wooden boards!'], [(s) => s.cubie.dx, '🛒 Cubie rides to and fro. Time your cut!'],
+            [(s) => s.ropes.concat(s.hooks).some((r) => r.fuse), '🧨 A fuse burns: this rope lets go by itself!'], [(s) => s.ropes.concat(s.hooks).some((r) => r.k), '🍬 Pink gummy ropes stretch!'], [(s) => s.ropes.concat(s.hooks).some((r) => r.reel), '🎣 Blue ropes roll themselves up!'],
+            [(s) => s.ropes.concat(s.hooks).some((r) => r.T), '🛤️ This hook rides on a rail!'], [(s) => s.fans.some((f) => f.up), '💨 This wind blows upwards!'], [(s) => s.fans.some((f) => f.T), '💨 This fan has a clock. Watch its lamp!'], [(s) => s.bubbles.some((b) => b.life), '🫧 This bubble bursts by itself!']
+        ];
+        let firstAt = null;
+        function newsFor(idx) {
+            if (idx < SUPER) return [];
+            if (!firstAt) { firstAt = NEWS.map(() => -1); for (let i = SUPER; i < STAGE_COUNT; i++) NEWS.forEach((q, k) => { if (firstAt[k] < 0 && q[0](stageAt(i))) firstAt[k] = i; }); }
+            return NEWS.filter((_, k) => firstAt[k] === idx).map((q) => q[1]);
+        }
+
+        const BTN = { prev: [226, 13, 34, 34], next: [264, 13, 34, 34], hard: [306, 13, 172, 34], retry: [W - 112, 13, 100, 34] };
+        const hit = (b, p) => p.x >= b[0] && p.x <= b[0] + b[2] && p.y >= b[1] - 6 && p.y <= b[1] + b[3] + 6;
+
+        let active = false, paused = false, raf = null, lastTs = 0, bank = 0, mix = 1;
+        let score = 0, best = readBestScore(BEST_KEY), stageIdx = 0, totalStars = 0, starsOf = {};
+        let world = null, picture = null, bar = null, news = [];
         let stageState = 'PLAY'; // 'PLAY' | 'WIN' | 'FAIL'
-        let stateT = 0, inBubble = null;
-        let slicing = false, slicePts = [], particles = [], popups = [], clock = 0;
+        let stateT = 0, stateClock = 0, combo = 0, openN = 0, spin = 0, springKick = [];
+        let slicing = false, slicePts = [], particles = [], popups = [], scraps = [], clock = 0;
 
+        const inStore = (n) => (global.CubeProgress && typeof global.CubeProgress[n] === 'function' ? global.CubeProgress[n].bind(global.CubeProgress) : null);
         function progLoad(id, def) {
             try {
-                if (global.CubeProgress && typeof global.CubeProgress.load === 'function') return global.CubeProgress.load(id, def);
+                const get = inStore('load');
+                if (get) return get(id, def);
                 const v = parseInt(localStorage.getItem('cube_prog_' + id), 10);
                 return Number.isFinite(v) && v >= 1 ? v : def;
             } catch (_) { return def; }
         }
         function progSave(id, v) {
             try {
-                if (global.CubeProgress && typeof global.CubeProgress.save === 'function') global.CubeProgress.save(id, v);
-                else localStorage.setItem('cube_prog_' + id, String(v));
+                const set = inStore('save');
+                if (set) set(id, v); else localStorage.setItem('cube_prog_' + id, String(v));
             } catch (_) {}
         }
-        function savedStageIdx() {
-            return Math.max(0, Math.min(STAGES.length - 1, progLoad(ID, 1) - 1));
-        }
+        const savedStageIdx = () => clamp(progLoad(ID, 1) - 1, 0, STAGE_COUNT - 1);
 
         function loadStage(idx) {
-            stageIdx = Math.max(0, Math.min(STAGES.length - 1, idx));
+            stageIdx = clamp(floor(idx) || 0, 0, STAGE_COUNT - 1);
+            const hard = stageIdx >= SUPER, st = stageAt(stageIdx);
             progSave(ID, stageIdx + 1);
-            const st = STAGES[stageIdx];
-            candy = { x: st.candy.x, y: st.candy.y, vx: 0, vy: 0, rot: 0 };
-            cubie = { x: st.cubie.x, y: st.cubie.y, state: 'wait' };
-            ropes = st.ropes.map((r, i) => ({ ax: r.ax, ay: r.ay, len: r.len, cut: false, id: i + 1 }));
-            stars = st.stars.map(s => ({ x: s.x, y: s.y, got: false }));
-            bubbles = (st.bubbles || []).map(b => ({ x: b.x, y: b.y, active: true, holding: false }));
-            bumpers = (st.bumpers || []).map(b => ({ ...b, hitFlash: 0 }));
-            hooks = (st.hooks || []).map(h => ({ ...h, used: false }));
-            fans = (st.fans || []).map(f => ({ ...f }));
-            spikes = (st.spikes || []).map(s => ({ ...s }));
-            inBubble = null;
+            progSave(ID + (hard ? '_super' : '_classic'), stageIdx + 1);
+            world = makeWorld(st);
+            if (!art) makeArt();
+            picture = layer(W, H, (g) => paintStage(g, st, hard), picture);
+            bar = layer(W, 58, (g) => { g.drawImage(room, 0, 0); paintBar(g, st, hard); }, bar);
             stageState = 'PLAY';
-            stateT = 0;
-            slicePts = [];
-            setElText(ID + '-status', `✂️ ${st.name} — Swipe/click ropes to slice (or press 1/2/3)! Tap bubble to pop • [R] Retry • [←/→] Stage`);
+            stateT = stateClock = combo = bank = spin = 0; mix = 1;
+            slicePts = []; scraps = []; springKick = [];
+            news = newsFor(stageIdx);
+            setElText(ID + '-status', news.length ? `${st.name}: ${news.join(' ')}` : `✂️ ${st.name} — Swipe or tap ropes to cut (keys 1-9) • Tap bubble or cannon (Space) • [R] Retry • [←/→] Stage • [H] ${hard ? 'Classic' : 'Super hard'}`);
             updateHud();
+        }
+        // Jumps between the classic and the super-hard stages; each side remembers its stage
+        function switchSide() {
+            const hard = stageIdx < SUPER, v = progLoad(ID + (hard ? '_super' : '_classic'), hard ? SUPER + 1 : 1);
+            loadStage(hard ? clamp(v - 1, SUPER, STAGE_COUNT - 1) : clamp(v - 1, 0, SUPER - 1));
+            playChord(hard ? [330, 415, 494] : [523, 659, 784], 0.25, 'triangle', 0.12);
         }
 
         function updateHud() {
             setElText(ID + '-score', score);
-            setElText(ID + '-stat2', `Stage ${stageIdx + 1}/${STAGES.length}`);
-            setElText(ID + '-stat3', `⭐ ${totalStars}/${STAGES.length * 3}`);
+            setElText(ID + '-stat2', `Stage ${stageIdx + 1}/${STAGE_COUNT}`);
+            setElText(ID + '-stat3', `⭐ ${totalStars}/${STAGE_COUNT * 3}`);
             setElText(ID + '-best', best);
         }
+        function addScore(v) { score += v; best = saveBestScore(BEST_KEY, score, ID + '-best'); }
+        const burst = (x, y, cols, n, v) => spawnParticles(particles, x, y, cols, n, v || 150, 3.6, 0.5);
 
-        function cutRope(r) {
-            if (r.cut) return;
-            r.cut = true;
-            const mx = (r.ax + candy.x) / 2, my = (r.ay + candy.y) / 2;
-            spawnParticles(particles, mx, my, ['#fde047', '#f59e0b', '#ffffff'], 12, 140, 3.5, 0.45);
-            playTone(740, 0.09, 'triangle', 0.14, 1180);
-        }
-
-        function popActiveBubble() {
-            if (!inBubble) return;
-            spawnParticles(particles, candy.x, candy.y, ['#7dd3fc', '#ffffff', '#38bdf8'], 18, 175, 4, 0.5);
-            playTone(880, 0.1, 'sine', 0.14, 1400);
-            inBubble.active = false;
-            inBubble.holding = false;
-            inBubble = null;
-            candy.vy = Math.max(candy.vy, -30);
-        }
-
-        function trySliceSegment(x1, y1, x2, y2) {
-            if (stageState !== 'PLAY') return;
-            for (const r of ropes) {
-                if (!r.cut && segIntersect(x1, y1, x2, y2, r.ax, r.ay, candy.x, candy.y)) {
-                    cutRope(r);
-                }
+        // A cut rope becomes two loose pieces: one hangs from the hook, one trails behind the candy
+        function addScraps(r) {
+            const look = ropeLook(r), d = Math.min(r.len, hyp(world.x - r.ax, world.y - r.ay)), seg = d / 12, ux = (world.x - r.ax) / (d || 1), uy = (world.y - r.ay) / (d || 1);
+            for (const s of [0, 1]) {
+                const pts = [];
+                for (let i = 0; i <= 6; i++) { const t = s ? d - i * seg : i * seg, x = r.ax + ux * t, y = r.ay + uy * t, j = s ? 1 : -1; pts.push({ x, y, px: x - uy * j * i * 0.4, py: y + ux * j * i * 0.4 }); }
+                scraps.push({ pts, seg, look, r: s ? null : r, life: s ? 0.9 : 1.6 });
             }
         }
-
-        function update(dt) {
-            clock += dt;
-
-            if (stageState === 'WIN') {
-                stateT -= dt;
-                updateParticles(particles, dt);
-                updatePopups(popups, dt);
-                if (stateT <= 0) {
-                    if (stageIdx + 1 < STAGES.length) {
-                        loadStage(stageIdx + 1);
-                    } else {
-                        // All stages beaten!
-                        active = false; paused = false;
-                        if (raf) cancelAnimationFrame(raf);
-                        score += 500;
-                        best = saveBestScore(BEST_KEY, score, ID + '-best');
-                        safeCoins(35, '✂️ Candy Rope Grand Master!', ID, false);
-                        safeConfetti(42);
-                        updateHud();
-                        draw(`🍬 ALL ${STAGES.length} STAGES CLEARED!`, `Total Stars ⭐${totalStars}/${STAGES.length * 3} • Score ${score} • Best ${best}!`, '#facc15');
+        function moveScraps() {
+            for (const c of scraps) {
+                c.life -= STEP;
+                for (const p of c.pts) { const vx = (p.x - p.px) * 0.985, vy = (p.y - p.py) * 0.985; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + 0.2; }
+                for (let k = 0; k < 3; k++) {
+                    const a = c.pts[0]; a.x = c.r ? c.r.ax : world.x; a.y = c.r ? c.r.ay : world.y;
+                    for (let i = 1; i < c.pts.length; i++) {
+                        const p = c.pts[i - 1], q = c.pts[i], dx = q.x - p.x, dy = q.y - p.y, d = hyp(dx, dy) || 1, e = (d - c.seg) / d * (i === 1 ? 1 : 0.5);
+                        q.x -= dx * e; q.y -= dy * e;
+                        if (i > 1) { p.x += dx * e; p.y += dy * e; }
                     }
                 }
-                return;
             }
-            if (stageState === 'FAIL') {
-                stateT -= dt;
-                updateParticles(particles, dt);
-                updatePopups(popups, dt);
-                if (stateT <= 0) loadStage(stageIdx);
-                return;
-            }
+            scraps = scraps.filter((c) => c.life > 0);
+        }
 
-            // Sub-stepped rope constraint physics for crisp taut swings (dt-normalized drag)
-            const sub = 6;
-            const sdt = dt / sub;
-            const dragScale = sdt * 360;
-            const bubbleDrag = Math.pow(0.992, dragScale);
-            const airDrag = Math.pow(0.999, dragScale);
-            for (let s = 0; s < sub; s++) {
-                // Gravity or Bubble buoyancy
-                if (inBubble) {
-                    candy.vy -= 145 * sdt;
-                    candy.vy = clamp(candy.vy, -135, 90);
-                    candy.vx *= bubbleDrag;
-                } else {
-                    candy.vy += 560 * sdt;
-                    candy.vx *= airDrag;
-                }
+        // Sounds, sparks and points for everything the physics reports
+        function trick(x, y, text) {
+            combo++;
+            if (combo > 1) { addScore(combo * 10); spawnPopup(popups, clamp(x, 70, W - 70), Math.max(90, y - 30), `${text} x${combo}`, '#fdba74', 15); updateHud(); }
+        }
+        const HAPPEN = {
+            cut(r) { addScraps(r); burst((r.ax + world.x) / 2, (r.ay + world.y) / 2, ['#fde047', '#d29a55', '#fff'], 12); playTone(740, 0.09, 'triangle', 0.14, 1180); jerk(); },
+            snap(r) { addScraps(r); }, burnt(r) { addScraps(r); burst(r.ax, r.ay, ['#fb923c', '#fde047'], 12); playTone(300, 0.2, 'sawtooth', 0.06, 90); },
+            clink(r) { burst(r.ax, r.ay, ['#fbbf24', '#cbd5e1'], 6, 90); spawnPopup(popups, r.ax, Math.max(90, r.ay - 14), '🔒 Get the key!', '#fde047', 14); playTone(1500, 0.07, 'square', 0.05, 1200); },
+            pop(b) { burst(b.x, b.y, ['#7dd3fc', '#fff', '#38bdf8'], 18, 175); playTone(880, 0.1, 'sine', 0.14, 1400); }, burst(b) { HAPPEN.pop(b); },
+            fire(c) { burst(world.x, world.y, ['#fde047', '#fb923c', '#fff'], 20, 220); playTone(150, 0.22, 'sawtooth', 0.14, 60); trick(c.x, c.y, 'BOOM!'); }, load() { playTone(260, 0.12, 'square', 0.07, 180); },
+            hook(h) { burst(h.x, h.y, ['#38bdf8', '#fde047'], 12, 130); playTone(620, 0.12, 'sine', 0.12, 920); jerk(); trick(h.x, h.y, 'Catch!'); },
+            bubble(b) { playTone(540, 0.14, 'sine', 0.12, 760); trick(b.x, b.y, 'Float!'); },
+            bump(b) { b.flash = 1; burst(b.x, b.y, ['#ec4899', '#fde047', '#fff'], 14, 180); playTone(460, 0.14, 'triangle', 0.14, 880); trick(b.x, b.y, 'Boing!'); },
+            spring(s) { springKick[world.springs.indexOf(s)] = 1; burst(s.x, s.y, ['#4ade80', '#fff'], 10); playTone(320, 0.18, 'sine', 0.16, 980); trick(s.x, s.y, 'Jump!'); },
+            portal(p) { burst(p.bx, p.by, ['#c084fc', '#fff', '#38bdf8'], 14); playTone(980, 0.16, 'sine', 0.1, 420); trick(p.bx, p.by, p.go ? 'Whee!' : 'Zap!'); }, tube() { playTone(240, 0.35, 'sine', 0.1, 700); },
+            orb(o) { burst(o.x, o.y, ['#a78bfa', '#fff'], 18); playTone(300, 0.3, 'sine', 0.13, 1200); trick(o.x, o.y, 'Flip!'); },
+            key(k) { burst(k.x, k.y, ['#fde047', '#fff'], 18); playChord([784, 988, 1175], 0.22, 'triangle', 0.12); },
+            star(s) {
+                const got = world.stars.filter((q) => q.got).length;
+                if (got > (starsOf[stageIdx] || 0)) { starsOf[stageIdx] = got; totalStars++; addScore(100); }
+                burst(s.x, s.y, ['#fde047', '#fff', '#fb923c'], 14, 160); spawnPopup(popups, s.x, Math.max(90, s.y - 18), `⭐ ${got}/3`, '#fde047', 16);
+                playTone(760 + got * 120, 0.12, 'triangle', 0.13, 1200); updateHud();
+            },
+            slide() { playTone(200, 0.06, 'triangle', 0.08); }, knock(p, v) { playTone(150 + v * 0.2, 0.05, 'triangle', Math.min(0.12, v / 2500)); }, wind() { playTone(180, 0.3, 'sine', 0.05, 320); },
+            open() { openN = world.n; playChord([523, 784, 1046], 0.3, 'sine', 0.13); burst(world.cubie.x, world.cubie.y - 40, ['#bae6fd', '#fff', '#fde047'], 16); },
+            dome(c, v) { playTone(1250, 0.12, 'sine', Math.min(0.12, v / 2000), 900); if (combo > 0) combo = 0; }
+        };
+        // A jerk makes the tight ropes tremble for a moment
+        function jerk() { for (const r of world.ropes) if (!r.cut) r.wob = 1; }
+        function report() {
+            for (const e of world.ev) HAPPEN[e[0]](e[1], e[2]);
+            world.ev.length = 0;
+        }
+        function press(key) {
+            if (stageState !== 'PLAY' || !act(world, key)) { report(); return; }
+            report();
+        }
 
-                // Wind fans
-                for (const f of fans) {
-                    const inBandY = Math.abs(candy.y - f.y) < 54;
-                    const inRangeX = f.dir > 0 ? (candy.x > f.x && candy.x < f.x + f.range) : (candy.x < f.x && candy.x > f.x - f.range);
-                    if (inBandY && inRangeX) {
-                        candy.vx += f.dir * 520 * sdt;
-                    }
-                }
-
-                candy.x += candy.vx * sdt;
-                candy.y += candy.vy * sdt;
-
-                // Rope distance constraints
-                for (const r of ropes) {
-                    if (r.cut) continue;
-                    const dx = candy.x - r.ax, dy = candy.y - r.ay;
-                    const d = Math.hypot(dx, dy) || 0.001;
-                    if (d > r.len) {
-                        const nx = dx / d, ny = dy / d;
-                        candy.x = r.ax + nx * r.len;
-                        candy.y = r.ay + ny * r.len;
-                        const radialV = candy.vx * nx + candy.vy * ny;
-                        if (radialV > 0) {
-                            candy.vx -= radialV * nx;
-                            candy.vy -= radialV * ny;
-                        }
-                    }
-                }
-
-                // Soft side wall bounce
-                if (candy.x < CANDY_R + 6) { candy.x = CANDY_R + 6; candy.vx = Math.abs(candy.vx) * 0.6; }
-                if (candy.x > W - CANDY_R - 6) { candy.x = W - CANDY_R - 6; candy.vx = -Math.abs(candy.vx) * 0.6; }
-            }
-
-            candy.rot += candy.vx * dt * 0.012;
-
-            // Magnetic auto-grab hooks
-            for (const h of hooks) {
-                if (!h.used && dist(candy.x, candy.y, h.ax, h.ay) <= h.r) {
-                    h.used = true;
-                    ropes.push({ ax: h.ax, ay: h.ay, len: Math.min(h.len, dist(candy.x, candy.y, h.ax, h.ay)), cut: false, id: ropes.length + 1 });
-                    spawnParticles(particles, h.ax, h.ay, ['#38bdf8', '#fde047'], 12, 130, 3.5, 0.4);
-                    playTone(620, 0.12, 'sine', 0.12, 920);
-                }
-            }
-
-            // Bubbles catching candy
-            for (const b of bubbles) {
-                if (b.active && !inBubble && dist(candy.x, candy.y, b.x, b.y) < 34) {
-                    b.holding = true;
-                    inBubble = b;
-                    candy.vy = -75;
-                    playTone(540, 0.14, 'sine', 0.12, 760);
-                }
-                if (b.holding) { b.x = candy.x; b.y = candy.y; }
-            }
-
-            // Pinball bumpers
-            for (const b of bumpers) {
-                if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt * 4);
-                const d = dist(candy.x, candy.y, b.x, b.y);
-                if (d < CANDY_R + b.r) {
-                    const nx = (candy.x - b.x) / (d || 1), ny = (candy.y - b.y) / (d || 1);
-                    candy.x = b.x + nx * (CANDY_R + b.r + 2);
-                    candy.y = b.y + ny * (CANDY_R + b.r + 2);
-                    candy.vx = b.kickX;
-                    candy.vy = b.kickY;
-                    b.hitFlash = 1;
-                    spawnParticles(particles, b.x, b.y, ['#ec4899', '#fde047', '#ffffff'], 14, 180, 4, 0.45);
-                    playTone(460, 0.14, 'triangle', 0.14, 880);
-                }
-            }
-
-            // Collect Stars
-            for (const st of stars) {
-                if (!st.got && dist(candy.x, candy.y, st.x, st.y) < CANDY_R + 18) {
-                    st.got = true;
-                    score += 100;
-                    totalStars++;
-                    best = saveBestScore(BEST_KEY, score, ID + '-best');
-                    spawnParticles(particles, st.x, st.y, ['#fde047', '#ffffff', '#fb923c'], 14, 160, 4, 0.5);
-                    spawnPopup(popups, st.x, st.y - 18, '⭐ +100', '#fde047', 16);
-                    playTone(760 + stars.filter(s => s.got).length * 120, 0.12, 'triangle', 0.13, 1200);
-                    updateHud();
-                }
-            }
-
-            // Spikes hazard
-            for (const sp of spikes) {
-                if (candy.x + CANDY_R - 4 > sp.x && candy.x - CANDY_R + 4 < sp.x + sp.w && Math.abs(candy.y - sp.y) < CANDY_R + 10) {
-                    stageState = 'FAIL';
-                    stateT = 0.9;
-                    cubie.state = 'sad';
-                    spawnParticles(particles, candy.x, candy.y, ['#ef4444', '#fde047'], 20, 190, 4.5, 0.6);
-                    spawnPopup(popups, candy.x, candy.y - 20, 'OUCH! Retrying...', '#f87171', 16);
-                    playTone(170, 0.24, 'sawtooth', 0.13, 80);
-                    return;
-                }
-            }
-
-            // Hungry Cubie mouth excitement & catch!
-            const dCubie = dist(candy.x, candy.y, cubie.x, cubie.y);
-            cubie.state = dCubie < 120 ? 'open' : 'wait';
-            if (dCubie < 42) {
+        function endStage() {
+            const x = clamp(world.x, 100, W - 100), y = clamp(world.y, 100, H - 40), got = world.stars.filter((s) => s.got).length;
+            stateClock = 0;
+            if (world.end === 'win') {
                 stageState = 'WIN';
-                stateT = 1.25;
-                cubie.state = 'chomp';
-                const gotCount = stars.filter(s => s.got).length;
-                const bonus = 150 + gotCount * 50;
-                score += bonus;
-                best = saveBestScore(BEST_KEY, score, ID + '-best');
-                safeCoins(4 + gotCount * 2, `🍬 Cleared Stage ${stageIdx + 1}!`, ID, true);
-                if (gotCount === 3) safeConfetti(16);
-                spawnParticles(particles, cubie.x, cubie.y - 12, ['#fde047', '#4ade80', '#f472b6', '#38bdf8'], 28, 220, 5, 0.75);
-                spawnPopup(popups, cubie.x, cubie.y - 44, `😋 YUM! ${'⭐'.repeat(gotCount)} +${bonus}`, '#4ade80', 19);
+                stateT = 1.35;
+                const plan = stageAt(stageIdx)._solve, quick = world.n < plan[plan.length - 1].n + 190, bonus = 150 + got * 50 + combo * 20 + (quick ? 50 : 0);
+                addScore(bonus);
+                safeCoins((stageIdx >= SUPER ? 8 : 4) + got * 2, `🍬 Cleared Stage ${stageIdx + 1}!`, ID, true);
+                if (got === 3) safeConfetti(stageIdx >= SUPER ? 26 : 16);
+                burst(world.cubie.x, world.cubie.y - 12, ['#fde047', '#4ade80', '#f472b6', '#38bdf8'], 28, 220);
+                spawnPopup(popups, clamp(world.cubie.x, 160, W - 160), Math.max(100, world.cubie.y - 62), `😋 YUM! ${'⭐'.repeat(got)} +${bonus}${quick ? ' ⚡ FAST' : ''}`, '#4ade80', 19);
                 playChord([523, 659, 784, 1046], 0.34, 'triangle', 0.14);
                 updateHud();
                 return;
             }
+            stageState = 'FAIL';
+            stateT = 0.95;
+            const prick = world.end === 'spike', zap = world.end === 'laser';
+            burst(world.x, world.y, prick || zap ? ['#fb7185', '#fff', '#fecdd3'] : ['#fecdd3', '#fff'], 22, 190);
+            spawnPopup(popups, x, y - 20, prick ? 'Ouch! Try again!' : zap ? 'Zap! Try again!' : world.end === 'stuck' ? 'Stuck! Try again!' : 'Missed! Try again!', '#fdba74', 17);
+            playTone(prick || zap ? 260 : 210, 0.24, 'triangle', 0.13, 110);
+        }
 
-            // Off-screen fail (bottom or top float-away)
-            if (candy.y > H + 40 || candy.y < -60) {
-                stageState = 'FAIL';
-                stateT = 0.85;
-                cubie.state = 'sad';
-                spawnPopup(popups, clamp(candy.x, 90, W - 90), clamp(candy.y, 60, H - 40), 'MISSED! Retrying...', '#fb923c', 16);
-                playTone(210, 0.22, 'sawtooth', 0.12, 110);
+        // One fixed step of 1/60 s
+        function tick() {
+            clock += STEP; stateClock += STEP;
+            if (stageState === 'PLAY') {
+                stepWorld(world);
+                spin += (world.x - world.px) * 0.045;
+                report();
+                if (world.end) endStage();
+            } else {
+                stateT -= STEP;
+                // Crumbs fly while Cubie chews
+                if (stageState === 'WIN' && stateT > 0.35 && Math.random() < 0.35) spawnParticles(particles, world.cubie.x, world.cubie.y + 10, ['#fb7185', '#fff', '#fecdd3'], 2, 90, 2.6, 0.45);
             }
+            for (const r of world.ropes) if (r.wob > 0) r.wob -= STEP * 2.6;
+            for (const b of world.bumpers) if (b.flash > 0) b.flash -= STEP * 4;
+            springKick = springKick.map((q) => Math.max(0, q - STEP * 5));
+            if (scraps.length) moveScraps();
+            updateParticles(particles, STEP);
+            updatePopups(popups, STEP);
+            if (slicePts.length > (slicing ? 12 : 0)) slicePts.shift();
+        }
+        function nextStage() {
+            if (stageState === 'FAIL') { loadStage(stageIdx); return; }
+            if (stageIdx + 1 < STAGE_COUNT) { loadStage(stageIdx + 1); return; }
+            active = false; paused = false;
+            addScore(500);
+            safeCoins(35, '✂️ Candy Rope Grand Master!', ID, false);
+            safeConfetti(42);
+            updateHud();
+            draw(`🍬 ALL ${STAGE_COUNT} STAGES CLEARED!`, `Total Stars ⭐${totalStars}/${STAGE_COUNT * 3} • Score ${score} • Best ${best}!`, '#facc15');
+        }
 
-            // Decay swipe trail
-            if (slicePts.length > 0 && !slicing) slicePts.shift();
-            if (slicePts.length > 12) slicePts.shift();
-
-            updateParticles(particles, dt);
-            updatePopups(popups, dt);
+        // Title and buttons on the wooden beam (drawn over rings and wind, but behind the candy)
+        function paintBar(g, st, hard) {
+            const key = (b, text, cols, edge, size) => { box(g, b[0], b[1] + 3, b[2], b[3], 10, 'rgba(30,8,0,0.35)'); box(g, b[0], b[1], b[2], b[3], 10, ramp(g, 0, b[1], 0, b[1] + b[3], ...cols), edge, 2); words(g, text, b[0] + b[2] / 2, b[1] + b[3] / 2 + 1, size, '#fff'); };
+            box(g, 12, 13, 206, 34, 10, hard ? '#4c0519' : '#fff3dd', hard ? '#fb923c' : '#6b3a12', 2);
+            g.save(); rRect(g, 14, 13, 202, 34, 9); g.clip();
+            words(g, st.name, 22, 31, st.name.length > 25 ? 11 : st.name.length > 21 ? 12.5 : 14, hard ? '#ffedd5' : '#6b3a12', 'left');
+            g.restore();
+            key(BTN.prev, '◀', ['#fbbf24', '#d97706'], '#78350f', 15); key(BTN.next, '▶', ['#fbbf24', '#d97706'], '#78350f', 15);
+            if (hard) key(BTN.hard, '🍬 CLASSIC 1–1000', ['#38bdf8', '#0369a1'], '#0c4a6e', 13); else key(BTN.hard, '🔥 SUPER HARD 1001+', ['#fb7185', '#be123c'], '#4c0519', 13);
+            key(BTN.retry, '↻ RETRY [R]', ['#f87171', '#dc2626'], '#7f1d1d', 13);
         }
 
         function draw(overlayTitle, overlaySub, accent) {
-            // Warm candy-box cardboard workshop background
-            const bg = ctx.createLinearGradient(0, 0, 0, H);
-            bg.addColorStop(0, '#fef3c7');
-            bg.addColorStop(1, '#fde68a');
-            ctx.fillStyle = bg;
-            ctx.fillRect(0, 0, W, H);
-
-            // Stitched cardboard border
-            ctx.save();
-            ctx.strokeStyle = '#d97706';
-            ctx.lineWidth = 3;
-            ctx.setLineDash([10, 8]);
-            rRect(ctx, 10, 10, W - 20, H - 20, 16);
-            ctx.stroke();
-            ctx.restore();
-
-            // Stage title badge
-            ctx.fillStyle = '#78350f';
-            rRect(ctx, 16, 14, 210, 36, 12); ctx.fill();
-            ctx.fillStyle = '#fef3c7';
-            ctx.font = '900 14px DynaPuff, Outfit, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText(`✂️ ${STAGES[stageIdx].name}`, 28, 37);
-
-            // Retry Button
-            ctx.fillStyle = '#ef4444';
-            ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
-            rRect(ctx, RETRY_BTN.x, RETRY_BTN.y, RETRY_BTN.w, RETRY_BTN.h, 10); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '900 13px Outfit, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('↻ RETRY [R]', RETRY_BTN.x + RETRY_BTN.w / 2, RETRY_BTN.y + 23);
-
-            // Wind Fans
-            for (const f of fans) {
-                ctx.save();
-                ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
-                ctx.fillRect(f.x, f.y - 44, f.range, 88);
-                // Animated wind streaks
-                ctx.strokeStyle = 'rgba(2, 132, 199, 0.45)';
-                ctx.lineWidth = 2.5;
-                for (let k = 0; k < 4; k++) {
-                    const off = ((clock * 220 + k * 95) % f.range);
-                    const wy = f.y - 26 + k * 17;
-                    ctx.beginPath(); ctx.moveTo(f.x + off, wy); ctx.lineTo(f.x + Math.min(f.range, off + 36), wy); ctx.stroke();
-                }
-                // Fan housing
-                ctx.fillStyle = '#0284c7';
-                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
-                rRect(ctx, f.x - 24, f.y - 32, 28, 64, 8); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#bae6fd';
-                ctx.font = '18px Outfit, sans-serif';
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('💨', f.x - 10, f.y);
-                ctx.restore();
+            const w = world, n = w.n, x = lerp(w.px, w.x, mix), y = lerp(w.py, w.y, mix), hidden = w.gun || stageState === 'WIN' || (stageState === 'FAIL' && (w.end === 'spike' || w.end === 'laser'));
+            ctx.drawImage(picture, 0, 0);
+            for (const f of w.fans) drawFan(f, n);
+            for (const h of w.hooks) drawHook(h);
+            w.portals.forEach(drawPortal);
+            w.bumpers.forEach((b) => put(art.bumper, b.x, b.y, b.r / 34 * (1 + Math.max(0, b.flash || 0) * 0.2)));
+            w.springs.forEach(drawSpring);
+            for (const l of w.lasers) drawLaser(l, n);
+            for (const b of w.balls) drawBall(b, n);
+            w.stars.forEach((s, i) => { if (!s.got) put(art.star, s.x, s.y + sin(clock * 2.4 + i * 2) * 2, 1 + sin(clock * 4 + i) * 0.06, sin(clock * 1.7 + i) * 0.12); });
+            for (const k of w.keys) if (!k.got) put(art.key, k.x, k.y + sin(clock * 3) * 3, 1);
+            for (const o of w.orbs) if (!o.used) put(art.orb, o.x, o.y, 1 + sin(clock * 4) * 0.06);
+            for (const c of w.guns) drawGun(c);
+            ctx.drawImage(bar, 0, 0);
+            // Stars of this try
+            for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(510 + i * 30, 30); starPath(ctx, 12); ctx.fillStyle = w.stars.filter((s) => s.got).length > i ? '#fde047' : 'rgba(40,14,4,0.45)'; ctx.fill(); ctx.strokeStyle = '#5b3410'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+            for (const c of scraps) {
+                ctx.globalAlpha = clamp(c.life * 2, 0, 1);
+                ctx.beginPath(); ctx.moveTo(c.pts[0].x, c.pts[0].y);
+                for (let i = 1; i < c.pts.length - 1; i++) ctx.quadraticCurveTo(c.pts[i].x, c.pts[i].y, (c.pts[i].x + c.pts[i + 1].x) / 2, (c.pts[i].y + c.pts[i + 1].y) / 2);
+                strokeRope(c.look, 4.2); ctx.globalAlpha = 1;
             }
-
-            // Magnetic Auto-Grab Hook Rings
-            for (const h of hooks) {
-                ctx.save();
-                ctx.strokeStyle = h.used ? 'rgba(56,189,248,0.2)' : 'rgba(2,132,199,0.55)';
-                ctx.lineWidth = 2.5;
-                ctx.setLineDash([7, 7]);
-                ctx.beginPath(); ctx.arc(h.ax, h.ay, h.r, 0, Math.PI * 2); ctx.stroke();
-                ctx.setLineDash([]);
-                ctx.fillStyle = '#0284c7';
-                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.arc(h.ax, h.ay, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.restore();
+            for (const r of w.ropes) if (!r.cut) drawRope(r, x, y);
+            for (const r of w.ropes) drawAnchor(r);
+            drawCubie(x, y);
+            if (!hidden) {
+                // Soft shadow on the wall behind the candy
+                shade(ctx, x + 7, y + 10, CANDY_R, CANDY_R * 0.92, 0.2);
+                put(art.candy, x, y, w.tube ? 0.86 : 1, spin);
+                disc(ctx, x - 7, y - 8, 4.6, 'rgba(255,255,255,0.9)'); disc(ctx, x - 1, y - 12, 2, 'rgba(255,255,255,0.8)');
             }
-
-            // Spikes
-            for (const sp of spikes) {
-                const cnt = Math.max(3, Math.floor(sp.w / 18));
-                const step = sp.w / cnt;
-                ctx.fillStyle = '#dc2626';
-                ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2;
-                for (let k = 0; k < cnt; k++) {
-                    const sx = sp.x + k * step;
-                    ctx.beginPath();
-                    ctx.moveTo(sx, sp.y + 10); ctx.lineTo(sx + step / 2, sp.y - 12); ctx.lineTo(sx + step, sp.y + 10);
-                    ctx.closePath(); ctx.fill(); ctx.stroke();
-                }
-            }
-
-            // Pinball Bumpers
-            for (const b of bumpers) {
-                const sc = 1 + b.hitFlash * 0.22;
-                ctx.save();
-                ctx.translate(b.x, b.y);
-                ctx.scale(sc, sc);
-                ctx.fillStyle = b.hitFlash > 0.2 ? '#fde047' : '#ec4899';
-                ctx.strokeStyle = '#831843'; ctx.lineWidth = 3.5;
-                ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.strokeStyle = '#fbcfe8'; ctx.lineWidth = 2.5;
-                ctx.beginPath(); ctx.arc(0, 0, b.r - 8, 0, Math.PI * 2); ctx.stroke();
-                ctx.fillStyle = '#ffffff';
-                ctx.font = '900 14px Outfit, sans-serif';
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('BOING', 0, 1);
-                ctx.restore();
-            }
-
-            // Ropes & Anchor Pins
-            for (const r of ropes) {
-                ctx.fillStyle = '#78350f';
-                ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.arc(r.ax, r.ay, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                if (!r.cut) {
-                    const taut = dist(r.ax, r.ay, candy.x, candy.y) >= r.len * 0.96;
-                    ctx.strokeStyle = taut ? '#92400e' : '#b45309';
-                    ctx.lineWidth = 5;
-                    ctx.beginPath();
-                    ctx.moveTo(r.ax, r.ay);
-                    if (taut) {
-                        ctx.lineTo(candy.x, candy.y);
-                    } else {
-                        const mx = (r.ax + candy.x) / 2, my = (r.ay + candy.y) / 2 + 18;
-                        ctx.quadraticCurveTo(mx, my, candy.x, candy.y);
-                    }
-                    ctx.stroke();
-                    // Rope key tag
-                    ctx.fillStyle = '#ffffff';
-                    ctx.font = '900 10px Outfit, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(String(r.id), r.ax, r.ay + 3.5);
-                }
-            }
-
-            // Collectible Stars
-            for (const st of stars) {
-                if (st.got) continue;
-                const pulse = 1 + Math.sin(clock * 6 + st.x) * 0.1;
-                ctx.save();
-                ctx.translate(st.x, st.y);
-                ctx.scale(pulse, pulse);
-                ctx.fillStyle = 'rgba(245,158,11,0.22)';
-                ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#f59e0b';
-                ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
-                ctx.font = '28px Outfit, sans-serif';
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('★', 0, 1);
-                ctx.restore();
-            }
-
-            // Hungry Cubie Waiting!
-            ctx.save();
-            const cBob = Math.sin(clock * 5) * 2.5;
-            ctx.fillStyle = 'rgba(120,53,15,0.2)';
-            ctx.beginPath(); ctx.ellipse(cubie.x, cubie.y + 30, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
-            drawMiniCubie(ctx, cubie.x, cubie.y + cBob, 56, { useSkin: true, stickers: ['#22c55e', '#4ade80', '#38bdf8', '#facc15'], face: true });
-            // Expressive mouth!
-            ctx.fillStyle = '#7f1d1d';
-            if (cubie.state === 'open') {
-                ctx.beginPath(); ctx.arc(cubie.x, cubie.y + 11 + cBob, 12, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#fb7185';
-                ctx.beginPath(); ctx.arc(cubie.x, cubie.y + 16 + cBob, 6, 0, Math.PI, true); ctx.fill();
-            } else if (cubie.state === 'chomp') {
-                ctx.strokeStyle = '#14532d'; ctx.lineWidth = 3.5;
-                ctx.beginPath(); ctx.arc(cubie.x, cubie.y + 6 + cBob, 10, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-            } else if (cubie.state === 'sad') {
-                ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.arc(cubie.x, cubie.y + 18 + cBob, 9, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
-            } else {
-                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
-                ctx.beginPath(); ctx.arc(cubie.x, cubie.y + 8 + cBob, 7, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-            }
-            ctx.restore();
-
-            // Golden Candy Cube (unless eaten)
-            if (stageState !== 'WIN' && candy) {
-                ctx.save();
-                ctx.translate(candy.x, candy.y);
-                ctx.rotate(candy.rot);
-                ctx.fillStyle = 'rgba(250,204,21,0.35)';
-                ctx.beginPath(); ctx.arc(0, 0, CANDY_R + 6, 0, Math.PI * 2); ctx.fill();
-                drawMiniCubie(ctx, 0, 0, CANDY_R * 1.85, { stickers: ['#fde047', '#f59e0b', '#fb923c', '#fef08a'], face: false, stroke: '#92400e' });
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath(); ctx.arc(-6, -6, 4, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
-            }
-
-            // Bouncy Air Bubbles (draw OVER candy when carrying!)
-            for (const b of bubbles) {
+            for (const b of w.bubbles) {
                 if (!b.active) continue;
-                ctx.save();
-                ctx.fillStyle = 'rgba(125, 211, 252, 0.34)';
-                ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.arc(b.x, b.y, 31, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = 'rgba(255,255,255,0.75)';
-                ctx.beginPath(); ctx.ellipse(b.x - 10, b.y - 11, 7, 4, -0.6, 0, Math.PI * 2); ctx.fill();
-                if (b.holding) {
-                    ctx.fillStyle = '#0369a1';
-                    ctx.font = '900 10px Outfit, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('TAP TO POP!', b.x, b.y - 38);
-                }
-                ctx.restore();
+                const bx = b.holding ? x : b.x, by = b.holding ? y : b.y, q = sin(clock * 3.2 + b.x * 0.05) * 0.035;
+                put(art.bubble, bx, by, 1 + q);
+                if (b.life) { ctx.beginPath(); ctx.arc(bx, by, 35, -PI / 2, -PI / 2 + TAU * clamp(b.left / b.life, 0, 1)); ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3.5; ctx.stroke(); }
+                if (b.holding) { ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(12,40,60,0.85)'; ctx.font = `900 12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText('TAP TO POP!', clamp(bx, 50, W - 50), by - 44); words(ctx, 'TAP TO POP!', clamp(bx, 50, W - 50), by - 44, 12, '#fff'); }
             }
-
-            // Glowing Scissor Slice Trail
+            if (w.down < 0) { ctx.globalAlpha = 0.6; words(ctx, '⬆', x, y - 36, 18, '#a78bfa'); ctx.globalAlpha = 1; }
+            // New things are explained one after the other
+            const tip = stageState === 'PLAY' ? news[floor(stateClock / 3.5)] : '';
+            if (tip) { box(ctx, 110, H - 31, W - 220, 26, 12, 'rgba(30,10,40,0.86)', '#fde047', 1.8); words(ctx, tip, W / 2, H - 17.5, 14, '#fff7d6'); }
             if (slicePts.length > 1) {
-                ctx.save();
-                ctx.strokeStyle = '#06b6d4';
-                ctx.lineWidth = 6; ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.moveTo(slicePts[0].x, slicePts[0].y);
-                for (let i = 1; i < slicePts.length; i++) ctx.lineTo(slicePts[i].x, slicePts[i].y);
-                ctx.stroke();
-                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
-                ctx.restore();
+                ctx.lineCap = ctx.lineJoin = 'round';
+                ctx.beginPath(); for (const p of slicePts) ctx.lineTo(p.x, p.y);
+                ctx.strokeStyle = 'rgba(34,211,238,0.75)'; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4; ctx.stroke();
             }
-
             drawParticles(ctx, particles);
             drawPopups(ctx, popups);
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
@@ -5755,26 +6103,32 @@
 
         function loop(ts) {
             if (!active || paused) return;
-            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            // After a long break the game goes on where it was instead of catching up
+            bank += clamp((ts - lastTs) / 1000, 0, 0.1);
             lastTs = ts;
-            update(dt);
+            while (bank >= STEP - 1e-4 && active) {
+                bank -= STEP;
+                tick();
+                if (stageState !== 'PLAY' && stateT <= 0) nextStage();
+            }
             if (!active) return;
+            mix = clamp(bank / STEP, 0, 1);
             draw();
             raf = requestAnimationFrame(loop);
         }
+        function go() { lastTs = performance.now(); raf = requestAnimationFrame(loop); }
 
         function start() {
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
             active = true; paused = false;
-            score = 0; totalStars = 0;
+            score = 0; totalStars = 0; starsOf = {};
             particles = []; popups = [];
             loadStage(savedStageIdx());
             setPauseBtn(ID, false);
             safeSfx('fanfare');
-            lastTs = performance.now();
-            raf = requestAnimationFrame(loop);
+            go();
         }
 
         function togglePause() {
@@ -5784,69 +6138,52 @@
             if (paused) {
                 if (raf) cancelAnimationFrame(raf);
                 draw('⏸️ PUZZLE PAUSED', 'Press Pause or tap screen to keep slicing!', '#facc15');
-            } else {
-                lastTs = performance.now();
-                raf = requestAnimationFrame(loop);
-            }
+            } else go();
         }
 
         function renderIdle() {
-            if (!candy) loadStage(savedStageIdx());
+            if (!world) loadStage(savedStageIdx());
             updateHud();
-            draw('✂️ CUT THE CANDY ROPE!', `Swipe across ropes (or tap them) to collect 3 Stars & feed Hungry Cubie across ${STAGES.length} stages!`, '#f59e0b');
+            draw('✂️ CUT THE CANDY ROPE!', `Swing the candy, collect 3 stars and feed Cubie! ${STAGE_COUNT} stages`, '#f59e0b');
         }
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { start(); return; }
-            if (paused) { togglePause(); return; }
             const pt = getCanvasPoint(canvas, e);
-
-            // Retry button
-            if (pt.x >= RETRY_BTN.x && pt.x <= RETRY_BTN.x + RETRY_BTN.w && pt.y >= RETRY_BTN.y && pt.y <= RETRY_BTN.y + RETRY_BTN.h) {
-                loadStage(stageIdx);
-                playTone(420, 0.1, 'triangle', 0.1);
-                return;
-            }
-            // Tap bubble to pop!
-            if (inBubble && dist(pt.x, pt.y, candy.x, candy.y) < 42) {
-                popActiveBubble();
-                return;
-            }
-            // Direct click on a rope also slices it!
-            for (const r of ropes) {
-                if (!r.cut && pointToSegInfo(pt.x, pt.y, r.ax, r.ay, candy.x, candy.y).dist < 16) {
-                    cutRope(r);
-                    return;
-                }
-            }
+            if (!active) { start(); if (hit(BTN.hard, pt)) switchSide(); return; }
+            if (paused) { togglePause(); return; }
+            if (hit(BTN.retry, pt)) { loadStage(stageIdx); playTone(420, 0.1, 'triangle', 0.1); return; }
+            if (hit(BTN.prev, pt)) { loadStage(stageIdx - 1); return; }
+            if (hit(BTN.next, pt)) { loadStage(stageIdx + 1); return; }
+            if (hit(BTN.hard, pt)) { switchSide(); return; }
+            // A tap on the bubble pops it, a tap on the loaded cannon fires it
+            if ((world.bubble || world.gun) && dist(pt.x, pt.y, world.x, world.y) < 48) { press(' '); return; }
+            // A tap on a rope cuts the nearest one
+            let near = null, d0 = 18;
+            for (const r of world.ropes) { const d = r.cut ? 99 : pointToSegInfo(pt.x, pt.y, r.ax, r.ay, world.x, world.y).dist; if (d < d0) { d0 = d; near = r; } }
+            if (near) { press(String(near.id)); return; }
             slicing = true;
             slicePts = [pt];
         });
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused || !slicing) return;
-            const pt = getCanvasPoint(canvas, e);
-            const prev = slicePts[slicePts.length - 1];
-            if (prev && dist(prev.x, prev.y, pt.x, pt.y) > 4) {
-                trySliceSegment(prev.x, prev.y, pt.x, pt.y);
-                slicePts.push(pt);
-            }
+            const pt = getCanvasPoint(canvas, e), prev = slicePts[slicePts.length - 1];
+            if (!prev || dist(prev.x, prev.y, pt.x, pt.y) <= 4) { if (!prev) slicePts.push(pt); return; }
+            for (const r of world.ropes.slice()) if (!r.cut && segIntersect(prev.x, prev.y, pt.x, pt.y, r.ax, r.ay, world.x, world.y)) press(String(r.id));
+            slicePts.push(pt);
         });
-        window.addEventListener('pointerup', () => { slicing = false; });
+        for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => { slicing = false; });
 
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive(ID) || isTypingTarget(e)) return;
             if (e.key === ' ' && !active) { e.preventDefault(); start(); return; }
             if (!active || paused) return;
-            if (e.key === 'r' || e.key === 'R') { loadStage(stageIdx); return; }
-            if (e.key === 'ArrowRight') { e.preventDefault(); loadStage(Math.min(STAGES.length - 1, stageIdx + 1)); return; }
-            if (e.key === 'ArrowLeft') { e.preventDefault(); loadStage(Math.max(0, stageIdx - 1)); return; }
-            if (e.key === ' ') { e.preventDefault(); popActiveBubble(); return; }
-            const num = parseInt(e.key, 10);
-            if (num >= 1 && num <= 9) {
-                const r = ropes.find(rp => !rp.cut && rp.id === num);
-                if (r) cutRope(r);
-            }
+            if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'ArrowLeft') e.preventDefault();
+            if (e.key === 'r' || e.key === 'R') loadStage(stageIdx);
+            else if (e.key === 'h' || e.key === 'H') switchSide();
+            else if (e.key === 'ArrowRight') loadStage(stageIdx + 1);
+            else if (e.key === 'ArrowLeft') loadStage(stageIdx - 1);
+            else if (e.key === ' ' || (e.key >= '1' && e.key <= '9')) press(e.key);
         });
 
         bindPanelButtons(ID, start, togglePause);
@@ -5859,11 +6196,13 @@
             start, togglePause,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
             isActive: () => active, isPaused: () => paused, renderIdle,
-            getStages: () => STAGES,
-            loadStage,
+            getStages: () => Array.from({ length: STAGE_COUNT }, (_, i) => stageAt(i)),
+            loadStage, stageAt, isFreeFall, peek: () => ({ state: stageState, n: world.n, end: world.end }),
+            physics: { makeWorld, stepWorld, act },
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        // The picture for the closed panel is only painted when it can be seen
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================

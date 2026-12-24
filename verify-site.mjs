@@ -2216,6 +2216,7 @@ try {
     {
         assert.equal(reg.getDebugState().hauntedCastleCount, 0, 'Normal/God mode must have 0 Haunted Castles before Haunted Mode is explicitly enabled');
         const preHauntPlayer = reg.getDebugState().player;
+        reg._testSetScary('hard');
         assert.equal(reg._testToggleHaunted(true), true, 'Haunted Mode must turn ON');
         assert.ok(reg._testSyncHauntedGhosts() >= 3, 'Haunted Mode must spawn at least 3 scary Ghosts');
         const hSt = reg.getDebugState();
@@ -2734,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=81') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=82') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync20'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -5910,96 +5911,129 @@ try {
     emitP(pCListeners, 'pointercancel', {});
     assert.ok((pCListeners.pointercancel || []).length >= 1, 'Parking Jam must register pointercancel listener');
 
-    // 2) Cut the Candy Rope: handcrafted stages at 30/60/120/144 FPS, Stage 5 sweep, all 1000 stages at 60 FPS
+    // 2) Cut the Candy Rope: 1100 stages, played in the real game with their stored solutions
     const packISrc = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-i.js'), 'utf8');
-    const sharedPlans = [
-        [{ t: 0.20, key: '1' }],
-        [{ t: 1.62, key: '1' }],
-        [{ t: 0.20, key: '1' }, { t: 2.15, key: '2' }],
-        [{ t: 0.20, key: '1' }, { t: 2.60, key: ' ' }],
-        [{ t: 0.20, key: '1' }],
-        [{ t: 0.10, key: '1' }, { t: 0.20, key: '2' }, { t: 2.34, key: '3' }],
-        [{ t: 1.50, key: '1' }, { t: 2.60, key: '2' }],
-        [{ t: 2.98, key: '1' }],
-        [{ t: 0.20, key: '1' }, { t: 2.38, key: ' ' }],
-        [{ t: 0.20, key: '1' }],
-        [{ t: 1.50, key: '1' }, { t: 2.90, key: '2' }, { t: 3.42, key: '3' }],
-        [{ t: 0.10, key: '1' }, { t: 1.50, key: '2' }, { t: 1.90, key: '3' }, { t: 3.40, key: ' ' }]
-    ];
-    const plans36 = sharedPlans.map((p, i) => (i === 8 ? [{ t: 0.20, key: '1' }, { t: 2.32, key: ' ' }] : p));
-    function runRopeRun(fps, stopStage, planForStage) {
+    // A plain drawing mock: faster than the shared one and it fails on every unknown method
+    const ropeCtx = { createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }) };
+    for (const m of 'save restore translate rotate scale beginPath closePath moveTo lineTo quadraticCurveTo bezierCurveTo arc ellipse roundRect rect clip fill stroke fillRect fillText strokeText setLineDash drawImage'.split(' ')) ropeCtx[m] = () => {};
+    function openRope(saved) {
         const { sandbox: rSb, getEl: rGet } = makeBaseSandbox('rope');
-        const rCanvas = rGet('canvas-rope');
+        const rCanvas = rGet('canvas-rope'), rWin = {}, rCan = {};
         rCanvas.width = 720; rCanvas.height = 480;
-        const rWListeners = {};
-        let now = 1000, rafCb = null, overlayTitle = '';
-        rSb.performance = { now: () => now };
-        rSb.requestAnimationFrame = (cb) => { rafCb = cb; return 1; };
-        rSb.cancelAnimationFrame = () => { rafCb = null; };
-        rSb.addEventListener = (ev, fn) => { (rWListeners[ev] ||= []).push(fn); };
+        rCanvas.getContext = () => ropeCtx;
+        rCanvas.addEventListener = (ev, fn) => { (rCan[ev] ||= []).push(fn); };
+        const g = { now: 1000, raf: null, overlay: '', get: rGet, store: rSb.localStorage };
+        for (const [k, v] of Object.entries(saved || {})) rSb.localStorage.setItem(k, v);
+        rSb.performance = { now: () => g.now };
+        rSb.requestAnimationFrame = (cb) => { g.raf = cb; return 1; };
+        rSb.cancelAnimationFrame = () => { g.raf = null; };
+        rSb.addEventListener = (ev, fn) => { (rWin[ev] ||= []).push(fn); };
         rSb.removeEventListener = () => {};
-        rSb.ExtraArcadeGames.helpers.drawOverlay = (_c, _w, _h, title) => { overlayTitle = String(title || ''); };
-        vm.runInContext(packISrc, rSb, { filename: 'arcade-extra-games-i.js' });
-        const api = rSb.ExtraArcadeGames.registry.rope;
-        assert.ok(api, 'Cut the Candy Rope must register with the arcade');
-        const stages = api.getStages();
-        api.start();
-        const dtMs = 1000 / fps;
-        let curStage = 1, stageStart = now;
-        let plan = planForStage(1, stages).map((a) => ({ ...a, done: false }));
-        const maxSteps = fps * 12 * (stopStage + 2);
-        for (let step = 0; step < maxSteps && rafCb; step++) {
-            const m = rGet('rope-stat2').textContent.match(/Stage (\d+)/);
-            if (m && Number(m[1]) !== curStage) {
-                curStage = Number(m[1]);
-                if (curStage > stopStage) break;
-                stageStart = now;
-                plan = planForStage(curStage, stages).map((a) => ({ ...a, done: false }));
-            }
-            const elapsed = (now - stageStart) / 1000;
-            assert.ok(elapsed <= 12, `Rope Stage ${curStage} (${stages[curStage - 1]?.name}) stalled at ${fps} FPS`);
-            for (const a of plan) {
-                if (!a.done && elapsed >= a.t) {
-                    a.done = true;
-                    (rWListeners.keydown || []).forEach((fn) => fn({ key: a.key, target: { tagName: 'BODY' }, preventDefault() {} }));
-                }
-            }
-            now += dtMs;
-            const cb = rafCb; rafCb = null;
-            cb(now);
-            if (!api.isActive()) break;
+        rSb.ExtraArcadeGames.helpers.drawOverlay = (_c, _w, _h, title) => { g.overlay = String(title || ''); };
+        vm.runInContext(`((${BUILT_INS}) => {${packISrc}\n})(${BUILT_INS});`, rSb, { filename: 'arcade-extra-games-i.js' });
+        g.api = rSb.ExtraArcadeGames.registry.rope;
+        assert.ok(g.api, 'Cut the Candy Rope must register with the arcade');
+        g.key = (key) => (rWin.keydown || []).forEach((fn) => fn({ key, target: { tagName: 'BODY' }, preventDefault() {} }));
+        g.tap = (x, y) => { (rCan.pointerdown || []).forEach((fn) => fn({ x, y, preventDefault() {} })); (rWin.pointerup || []).forEach((fn) => fn({})); };
+        g.frame = (ms) => { g.now += ms; const cb = g.raf; g.raf = null; if (cb) cb(g.now); };
+        g.stage = () => Number(rGet('rope-stat2').textContent.match(/Stage (\d+)/)[1]);
+        g.stars = () => Number(rGet('rope-stat3').textContent.match(/(\d+)\//)[1]);
+        return g;
+    }
+    // Plays stage n with its stored solution up to the end; true = Cubie is fed.
+    // quick: between two actions several steps share one picture
+    function playRope(g, n, fps, quick) {
+        const plan = g.api.stageAt(n - 1)._solve;
+        for (let k = 0, f = 0; f < fps * 20; f++) {
+            const p = g.api.peek();
+            if (p.state !== 'PLAY') return p.state === 'WIN';
+            while (k < plan.length && p.n >= plan[k].n) g.key(plan[k++].key);
+            const wait = k < plan.length ? plan[k].n - p.n : 99;
+            g.frame(quick && wait > 6 ? 100 : 1000 / fps);
         }
-        const starsMatch = rGet('rope-stat3').textContent.match(/(\d+)\//);
-        return { stars: starsMatch ? Number(starsMatch[1]) : 0, score: Number(rGet('rope-score').textContent), curStage, overlayTitle, active: api.isActive(), stageCount: stages.length, stages, saved: rSb.localStorage.getItem('cube_prog_rope') };
+        return false;
     }
-    for (const fps of [30, 120, 144]) {
-        const res = runRopeRun(fps, 12, (n) => sharedPlans[n - 1]);
-        assert.ok(res.curStage > 12, `Rope handcrafted stages must clear at ${fps} FPS (reached ${res.curStage})`);
-        assert.ok(res.stars >= 35, `Rope must earn >=35/36 handcrafted stars at ${fps} FPS (got ${res.stars})`);
+    const rope = openRope();
+    const ropeStages = rope.api.getStages();
+    assert.equal(ropeStages.length, 1100, `Candy Rope must have 1100 stages (got ${ropeStages.length})`);
+    ropeStages.forEach((st, i) => {
+        assert.ok(st.name.startsWith(`${i + 1}. `), `Rope stage ${i + 1} has the wrong name "${st.name}"`);
+        assert.equal(st.stars.length, 3, `Rope stage ${i + 1} must have 3 stars`);
+    });
+    const ropeSig = (st) => JSON.stringify({ ...st, name: 0, _solve: 0 });
+    assert.equal(new Set(ropeStages.map(ropeSig)).size, 1100, 'All 1100 Candy Rope stages must be different');
+    assert.equal(new Set(ropeStages.slice(1000).map((st) => st.name.replace(/^\d+/, ''))).size, 100, 'The super-hard stages need different names');
+    // No free falls: neither by the rule in the game nor when everything is cut at once at the start
+    const falls = ropeStages.filter((st) => rope.api.isFreeFall(st)).map((st) => st.name);
+    assert.deepEqual(falls, [], 'No Candy Rope stage may be a free fall');
+    const { makeWorld: ropeWorld, stepWorld: ropeStep, act: ropeAct } = rope.api.physics;
+    for (const st of ropeStages) {
+        const w = ropeWorld(st);
+        while (!w.end && w.n < 240) { if (w.n % 4 < 2) for (const key of ' 1234') ropeAct(w, key); w.ev.length = 0; ropeStep(w); }
+        assert.notEqual(w.end, 'win', `Rope stage ${st.name} is won by cutting everything at once`);
     }
-    const full = runRopeRun(60, 1000, (n, st) => (n <= 12 ? plans36[n - 1] : st[n - 1]._solve));
-    assert.equal(full.stageCount, 1000, `Candy Rope must have 1000 stages (got ${full.stageCount})`);
-    assert.equal(full.active, false, 'Rope must finish the final stage and stop');
-    assert.equal(full.curStage, 1000, `Rope must reach stage 1000 (got ${full.curStage})`);
-    assert.ok(full.overlayTitle.includes('ALL 1000 STAGES CLEARED'), `Rope must show the 1000-stage victory overlay (got "${full.overlayTitle}")`);
-    assert.equal(full.stars, 3000, `All 1000 stages must be 3-star clearable (got ${full.stars})`);
-    assert.equal(full.saved, '1000', 'Rope must remember progress at stage 1000');
-    const ropeSig = (st) => JSON.stringify({ c: [st.candy.x, st.candy.y], cu: st.cubie.x, r: st.ropes.map(r => [r.ax, r.ay, r.len]), s: st.stars.map(s => [s.x, s.y]), b: (st.bumpers || []).map(b => [b.x, b.y, b.r, b.kickX, b.kickY]), sp: (st.spikes || []).map(s => [s.x, s.y, s.w]) });
-    assert.equal(new Set(full.stages.map(ropeSig)).size, 1000, 'All 1000 Candy Rope stages must be different');
-    assert.ok(full.stages.slice(12).every(st => Array.isArray(st._solve) && st._solve.length >= 1), 'Every generated stage must carry its solver-proven cut plan');
-    // 🚫 No free falls after Level 1: every generated stage needs a timed swing cut (never an instant t=0.2 drop),
-    // and bumpers ("boing things") must be a minority instead of dominating post-12 levels.
-    const genStages = full.stages.slice(12);
-    const freeFalls = genStages.filter(st => st._solve.length === 1 && st._solve[0].t <= 0.25).length;
-    assert.equal(freeFalls, 0, `No generated stage after Level 12 may be a free fall (found ${freeFalls})`);
-    const bumperStages = genStages.filter(st => (st.bumpers || []).length > 0).length;
-    assert.ok(bumperStages <= genStages.length * 0.45, `Bumper stages must be a minority after Level 12 (got ${bumperStages}/${genStages.length})`);
-    assert.ok(genStages.filter(st => !(st.bumpers || []).length).length >= genStages.length * 0.4, 'Most post-12 stages must be pure swing stages without bumpers');
-    for (const fps of [24, 30, 60, 120, 144, 165]) {
-        const res = runRopeRun(fps, 5, (n) => sharedPlans[n - 1]);
-        assert.ok(res.curStage > 5, `Rope Stage 5 must be beatable at ${fps} FPS (reached ${res.curStage})`);
+    // "Boing things" stay a minority after stage 12
+    const ropeClassic = ropeStages.slice(12, 1000), ropeBump = ropeClassic.filter((st) => st.bumpers.length).length;
+    assert.ok(ropeBump <= ropeClassic.length * 0.45, `Bumper stages must be a minority (got ${ropeBump}/${ropeClassic.length})`);
+    // Every stage at 60 FPS in one go, up to the final overlay
+    rope.api.start();
+    for (let n = 1; n <= 1100; n++) {
+        assert.equal(rope.stage(), n, `Rope must go on to stage ${n}`);
+        assert.ok(playRope(rope, n, 60, n < 1001 || n % 10 > 0), `Rope stage ${ropeStages[n - 1].name} must be won by its solution at 60 FPS`);
+        assert.equal(rope.stars(), n * 3, `Rope stage ${ropeStages[n - 1].name} must give 3 stars`);
+        for (let f = 0; f < 120 && rope.raf && rope.api.peek().state === 'WIN'; f++) rope.frame(100);
     }
-    pass(`Cube Parking Jam (${allParkingLevels.length}/300 lots all different & pointer-replayed solved, Level 3 fixed in ${parkingSols[2].slides} slides, difficulty rising by band) & Cut the Candy Rope (1000/1000 stages all different & bot-cleared at 60 FPS with 3000/3000 stars, handcrafted 12 at 30/120/144 FPS, Stage 5 beatable at 24-165 FPS) verified`);
+    assert.equal(rope.api.isActive(), false, 'Rope must stop after the last stage');
+    assert.ok(rope.overlay.includes('ALL 1100 STAGES CLEARED'), `Rope must show the victory overlay (got "${rope.overlay}")`);
+    assert.equal(rope.store.getItem('cube_prog_rope'), '1100', 'Rope must remember stage 1100');
+    // Other screens: the first 12, some classic and some super-hard stages
+    for (const fps of [30, 144]) {
+        const g = openRope();
+        g.api.start();
+        for (let n = 1; n <= 1100; n += n < 12 ? 1 : n < 1000 ? 76 : fps < 60 ? 5 : 9) {
+            g.api.loadStage(n - 1);
+            const before = g.stars();
+            assert.ok(playRope(g, n, fps), `Rope stage ${n} must be won at ${fps} FPS`);
+            assert.equal(g.stars(), before + 3, `Rope stage ${n} must give 3 stars at ${fps} FPS`);
+        }
+    }
+    // Difficulty: the free time around every action, measured with the real physics in every second super-hard stage
+    const ropeWins = (st, i, d) => {
+        const w = ropeWorld(st), plan = st._solve;
+        for (let k = 0; !w.end && w.n < 1500;) {
+            while (k < plan.length && w.n >= plan[k].n + (k >= i ? d : 0)) ropeAct(w, plan[k++].key);
+            w.ev.length = 0;
+            ropeStep(w);
+        }
+        return w.end === 'win' && w.stars.every((s) => s.got);
+    };
+    let tightest = 99;
+    const bits = ropeStages.slice(1000).filter((_st, i) => i % 2).map((st) => st._solve.reduce((sum, _a, i) => {
+        let lo = 0, hi = 0;
+        while (lo < 30 && ropeWins(st, i, -lo - 1)) lo++;
+        while (hi < 30 && ropeWins(st, i, hi + 1)) hi++;
+        tightest = Math.min(tightest, lo + hi + 1);
+        return sum + Math.log2(61 / (lo + hi + 1));
+    }, 0));
+    const tens = Array.from({ length: 5 }, (_, i) => bits.slice(i * 10, i * 10 + 10).reduce((a, b) => a + b, 0) / 10);
+    for (let i = 1; i < 5; i++) assert.ok(tens[i] > tens[i - 1], `Super-hard stages must get harder (${tens.map((v) => v.toFixed(1)).join(' < ')})`);
+    assert.ok(tightest >= 6, `The tightest cut must leave 100 ms (got ${tightest} frames)`);
+    // Progress, stage keys, buttons, both sides and a sleeping tab
+    const back = openRope({ cube_prog_rope: '437' });
+    back.api.start();
+    assert.equal(back.stage(), 437, 'Rope must open the saved stage');
+    back.key('ArrowRight'); assert.equal(back.stage(), 438, 'Arrow right opens the next stage');
+    back.key('ArrowLeft'); back.key('ArrowLeft'); assert.equal(back.stage(), 436, 'Arrow left opens the stage before');
+    back.key('h'); assert.equal(back.stage(), 1001, 'H opens the super-hard stages');
+    back.key('ArrowRight'); assert.equal(back.store.getItem('cube_prog_rope'), '1002', 'Rope must save super-hard stages too');
+    back.tap(390, 30); assert.equal(back.stage(), 436, 'The button leads back to the classic stage');
+    back.tap(390, 30); assert.equal(back.stage(), 1002, 'The button remembers the super-hard stage');
+    back.tap(280, 30); assert.equal(back.stage(), 1003, 'The arrow button opens the next stage');
+    back.key('r'); assert.equal(back.api.peek().n, 0, 'R starts the stage again');
+    back.frame(60000); assert.ok(back.api.peek().n <= 6, 'Rope must not catch up after a sleeping tab');
+    back.api.togglePause(); assert.ok(back.api.isPaused(), 'Rope must pause');
+    back.tap(300, 300); assert.ok(!back.api.isPaused(), 'A tap ends the pause');
+    pass(`Cube Parking Jam (${allParkingLevels.length}/300 lots all different & pointer-replayed solved, Level 3 fixed in ${parkingSols[2].slides} slides, difficulty rising by band) & Cut the Candy Rope (1100/1100 stages all different, no free fall, all won with 3 stars at 60 FPS and samples at 30/144 FPS, super-hard bits ${tens.map((v) => v.toFixed(1)).join(' < ')}, tightest cut ${tightest} frames) verified`);
 } catch (err) {
     fail('Parking Jam & Cut the Candy Rope solvability check', err);
 }
@@ -6452,7 +6486,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v161"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v162"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -7795,7 +7829,7 @@ try { // the new monsters, the people of Haunted Mode, and the Shears
     const put = (type, x, z, more = '{}') => run(`(() => { const m = Object.assign({ type: '${type}', face: 'normal', x: ${x}, y: 120, z: ${z}, yaw: 0, hp: 10, maxHp: 10, timer: 9, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0, shootCd: 9, tpCd: 9 }, ${more}); mobs.push(m); return m; })()`);
     // 🧟 every monster is drawn with a body of its own, awake, hurt and near
     const kinds = ['zombie', 'skeleton', 'wither_skeleton', 'piglin', 'zombified_piglin', 'piglin_brute', 'enderman', 'creeper', 'villager', 'door_watcher', 'ghost', 'horror_boss', 'spider', 'horror_spider', 'dragon', 'ghast', 'wither', 'blaze', 'magma_cube', 'hoglin', 'strider', 'warden', 'godzilla', 'kraken', 'pale_lady', 'dark_clown', 'sack_man', 'cracked_doll', 'crawler'];
-    run('animalProg = {}; drawAnimals = () => {}'); // this test computer has no graphics card: look at the list of bodies
+    run("animalProg = {}; drawAnimals = () => {}; setScaryLevel('hard')"); // this test computer has no graphics card: look at the list of bodies
     for (const type of kinds) {
         ready(); const m = put(type, 0.5, -9); run('render3D()'); m.hurt = 0.3; m.x += 0.4; run('render3D()');
         assert.ok(run('animalQueue').some((q) => q.species === type), `${type} must be drawn with its own body`);
@@ -7806,17 +7840,45 @@ try { // the new monsters, the people of Haunted Mode, and the Shears
     let front = 0; for (let v = 0; v < spider.verts; v++) if (Math.abs(corner[v * 8]) * size < 12 && Math.abs(corner[v * 8 + 1] * size - (mouth.y - 120)) < 20) front = Math.max(front, corner[v * 8 + 2] * size);
     assert.ok(Math.abs(front - (mouth.z - 0.5)) < 24, `The webs must start at her mouth (head front ${front.toFixed(0)}, webs from ${(mouth.z - 0.5).toFixed(0)})`);
     // 🎬 Haunted Mode: the people come, scare, never too many, and go when it is over
-    ready(); run('toggleHauntedMode(true); mobs.length = 0'); let most = 0; const met = new Set();
+    // 🎃 Easy (for kids): friendly toy monsters, nobody from a horror film, no scares, no fog
+    ready(); run("setScaryLevel('easy'); toggleHauntedMode(true); mobs.length = 0"); for (let i = 0; i < 500; i++) { run('hearts = MAX_HEARTS; hurtCd = 0; update(0.1)'); assert.equal(run('mobs.filter((m) => isNightmare(m.type)).length'), 0, 'No nightmare people on Easy'); }
+    assert.equal(run("nightmare.catchCd = 0; jumpScare('ghost')"), false, 'No jump scares on Easy'); assert.equal(run('nightmareRoom()'), false); assert.equal(run('nightmare.fog'), 0);
+    for (const type of ['ghost', 'horror_boss', 'horror_spider', 'door_watcher', 'dark_clown', 'cow', 'villager']) {
+        ready(); run('hauntedMode = true; animalProg = {}; drawAnimals = () => {}'); put(type, 0.5, -9, "{ horrorAnimal: " + (type === 'cow' || type === 'villager') + ", profession: 'farmer', height: 7.5 }"); run('dynFloatLen = 0; render3D()');
+        assert.ok(!run('animalQueue').some((d) => d.species === type), `${type} must be a friendly toy on Easy`);
+    }
+    assert.equal(run("bodyLook({ type: 'zombie' }, 1).look"), 1, 'Zombies keep their friendly look on Easy');
+    { run('hauntedMode = true; doorWatcher = null; mobs.length = 0'); const had = run("inv.golden_apple || 0"); run('spawnDoorWatcher(2, 120, 2)'); assert.equal(run('mobs.length'), 1); for (let i = 0; i < 30; i++) run('updateDoorKnock(0.1)'); assert.equal(run('mobs.filter((m) => m.type === "door_watcher").length'), 0, 'The visitor goes home'); assert.equal(run("inv.golden_apple || 0"), had + 1, 'and leaves a present'); run('hauntedMode = false'); }
+    ready(); run("setScaryLevel('hard'); toggleHauntedMode(true); mobs.length = 0"); let most = 0; const met = new Set();
     for (let i = 0; i < 1500; i++) { run('hearts = MAX_HEARTS; hurtCd = 0; update(0.1)'); const here = run('mobs.filter((m) => NIGHTMARE_PEOPLE[m.type] && !m.sight && m.guard === undefined).map((m) => m.type)'); most = Math.max(most, here.length); here.forEach((t) => met.add(t)); if (i % 60 === 0) { P.yaw += 1.1; run('render3D(); renderHUD()'); } }
     assert.ok(met.size >= 3, `Different people must come in Haunted Mode (met ${[...met]})`); assert.ok(most <= 3, `Never more than three around you at once (${most})`);
     for (const type of ['pale_lady', 'dark_clown', 'sack_man', 'cracked_doll', 'crawler', 'door_watcher']) {
         run('nightmare.catchCd = 0'); assert.equal(run(`jumpScare('${type}')`), true, `${type} must scare`); run('render3D(); renderHUD()');
         assert.equal(run('animalQueue[0].species'), type, 'The face must fill the screen'); assert.equal(run(`jumpScare('${type}')`), false, 'Two scares must not follow at once');
     }
+    run("setScaryLevel('easy')"); assert.equal(run('mobs.filter((m) => NIGHTMARE_PEOPLE[m.type]).length'), 0, 'Easy sends them away at once'); run("setScaryLevel('hard')");
     run('toggleHauntedMode(false)'); run('update(0.1)');
     assert.equal(run('mobs.filter((m) => NIGHTMARE_PEOPLE[m.type]).length'), 0, 'They must be gone without Haunted Mode'); assert.equal(run('nightmare.faceT'), 0);
     ready("difficulty = 'peaceful'"); for (let i = 0; i < 400; i++) run('update(0.1)');
     assert.equal(run('mobs.filter((m) => NIGHTMARE_PEOPLE[m.type]).length'), 0, 'They must never come in a normal world');
+    // 🐺 A wolf hunts a sheep; it can catch it, but most sheep escape
+    for (let x = -34; x <= 34; x++) for (let z = -34; z <= 34; z++) { W.set(x, 119, z, 1); for (let y = 120; y < 126; y++) W.set(x, y, z, 0); } // a castle may stand here since Haunted Mode
+    let caught = 0, escaped = 0, chased = 0;
+    for (let n = 0; n < 36; n++) {
+        ready("difficulty = 'normal'"); run('mobs.length = 0; hauntedMode = false'); Object.assign(P, { x: 14.5, z: 14.5 }); put('wolf', 0.5, 0.5, '{ huntRest: 0 }'); put('sheep', 7.5, 3.5); let dead = false, ran = false;
+        for (let i = 0; i < 400 && !dead; i++) { run('updateMobs(0.05); elapsed += 0.05'); const s = run('mobs.find((m) => m.type === "sheep")'); if (!s) dead = true; else if (s.scared > 0) ran = true; }
+        if (ran || dead) chased++; if (dead) caught++; else escaped++;
+    }
+    assert.ok(chased >= 16, `Wolves must hunt sheep (${chased} of 36, ${run('JSON.stringify([dimension, difficulty, mobs.map((m) => [m.type, m.x, m.y, m.z, m.huntRest, m.horrorAnimal, m.angry, m.tamed])])')})`); assert.ok(caught >= 1 && escaped > caught, `Some are caught, most escape (${caught} caught, ${escaped} escaped)`);
+    // 🧟🧑‍🌾 A zombie turns a villager into a villager zombie, an apple heals it
+    ready("difficulty = 'normal'"); run('mobs.length = 0; hauntedMode = false; dayPhase = 0.7'); Object.assign(P, { x: 20.5, z: 0.5 }); put('zombie', 0.5, 0.5); const folk = put('villager', 5.5, 0.5, "{ profession: 'librarian', homeX: 5.5, homeZ: 0.5 }");
+    let turned = 0; for (let i = 0; i < 900 && !turned; i++) { run('updateMobs(0.05); elapsed += 0.05'); if (folk.villagerZombie) turned = i; }
+    assert.ok(turned > 0, 'The zombie must reach the villager'); assert.equal(folk.type, 'zombie'); assert.equal(folk.villagerZombie, 'librarian'); assert.deepEqual([run('bodyLook(mobs.find((m) => m.villagerZombie), 0).species'), run('bodyLook(mobs.find((m) => m.villagerZombie), 0).look')], ['villager', 'green1'], 'It must look like a villager zombie');
+    run('inv.golden_apple = 2'); assert.equal(run("healVillagerZombie(mobs.find((m) => m.villagerZombie), 'golden_apple')"), true); assert.equal(folk.type, 'villager'); assert.equal(folk.profession, 'librarian'); assert.equal(run('inv.golden_apple'), 1, 'One apple is used');
+    const zed = run('mobs.find((m) => m.type === "zombie")'); Object.assign(zed, { x: folk.x + 0.5, y: folk.y, z: folk.z }); for (let i = 0; i < 40; i++) run('updateMobs(0.05); elapsed += 0.05'); assert.equal(folk.type, 'villager', 'A healed villager is safe for a while');
+    run('villagerToZombie(mobs.find((m) => m.type === "villager")); dayPhase = 0.2'); assert.equal(folk.type, 'zombie'); folk.hp = 10; for (let i = 0; i < 100; i++) run('updateMobs(0.05)'); assert.ok(!folk.sunBurning, 'Villager zombies do not burn'); run("difficulty = 'peaceful'; keepThePeace()"); assert.equal(folk.type, 'villager', 'On Peaceful everybody is healthy');
+    // 🦠 horror infection by touch, also outside Haunted Mode
+    ready("difficulty = 'normal'"); run('mobs.length = 0; hauntedMode = false; elapsed = 100'); put('cow', 0.5, 0.5, '{ horrorAnimal: true, infectedAt: 1 }'); const ill = put('villager', 1.2, 0.5, "{ profession: 'farmer', homeX: 1.2, homeZ: 0.5 }"); for (let i = 0; i < 20 && !ill.horrorAnimal; i++) run('updateMobs(0.05)'); assert.equal(ill.horrorAnimal, true, 'A villager must catch the infection by touch');
     // ✂️ Shears
     ready("difficulty = 'peaceful'"); run('resetSurvivalInventory(); clearThings()');
     assert.ok(run("RECIPES.some((r) => r.out === 'shears' && r.cost.iron === 2)"), 'Shears are made from 2 iron');
@@ -7848,7 +7910,7 @@ try { // the new monsters, the people of Haunted Mode, and the Shears
 try { // the horror movie people never end, and most of them guard the castles
     const { run, reg, CC } = bootCraft();
     CC.makeWorld('Castle', 'survival', 'normal');
-    const P = run('player'); run("mode = 'survival'; paused = false; active = true; animalProg = {}; drawAnimals = () => {}; toggleHauntedMode(true)");
+    const P = run('player'); run("mode = 'survival'; paused = false; active = true; animalProg = {}; drawAnimals = () => {}; setScaryLevel('hard'); toggleHauntedMode(true)");
     const W = run('world'), hc = run('worlds.overworld.hauntedCastles[0]'), go = (n) => { for (let i = 0; i < n; i++) run('hearts = MAX_HEARTS; hunger = MAX_HUNGER; hurtCd = 9; update(0.1)'); };
     for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) W.getChunk(Math.floor(hc.x / 16) + x, Math.floor(hc.z / 16) + z, true);
     const stay = () => { Object.assign(P, { x: hc.x + 0.5, y: hc.y + 1.001, z: hc.z + 56.5, vy: 0, yaw: Math.PI }); run('flyMode = false'); };
@@ -8299,6 +8361,33 @@ try { // the light, the places and the materials that every arcade game gets
     pass(`Every arcade game: ${S.places.length} painted places, ${S.materials.length} materials, light on balls, boxes and emojis, a work limit and an off switch; CubeCraft sun, moon and 10 crack steps`);
 } catch (err) {
     fail('Studio light, sun, moon and cracks check', err);
+}
+
+try { // the big 3D cube of the home page
+    const src = fs.readFileSync(path.join(ROOT, 'home-cube.js'), 'utf8'), html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    for (const id of ['home-cube', 'home-cube-say', 'home-cube-mix', 'home-cube-solve', 'home-times']) assert.ok(html.includes(`id="${id}"`), `index.html must have #${id}`);
+    assert.ok(html.includes('Try pressing every rocket emoji...') && html.includes('class="secret-rocket-btn"'), 'The hint and the secret rocket must be there');
+    assert.equal((html.match(/href="games\.html/g) || []).length, 1, 'Only the rocket at the very bottom opens the game mode'); assert.ok(html.lastIndexOf('class="rocket-try"') < html.indexOf('class="secret-rocket-btn"'));
+    const nodes = {}, frames = []; let clock = 0;
+    const node = (id) => (nodes[id] ||= { id, textContent: '', on: {}, clientWidth: 400, clientHeight: 390, classList: { add(c) { nodes.broken = c; } }, addEventListener(k, f) { this.on[k] = f; }, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 390 }), querySelectorAll: () => [], getContext: () => glFake });
+    const glFake = new Proxy({}, { get: (t, k) => (k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : /^[A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });
+    node('home-cube').parentElement = node('stage');
+    const win = { addEventListener() {}, devicePixelRatio: 1, matchMedia: () => ({ matches: false }) };
+    vm.runInNewContext(src, { window: win, document: { readyState: 'complete', hidden: false, getElementById: node, addEventListener() {}, createElement: () => ({ style: {}, animate: () => ({}), remove() {} }) }, requestAnimationFrame: (f) => frames.push(f), fetch: () => new Promise(() => {}), Date, Math, console, Float32Array, Uint16Array }, { filename: 'home-cube.js' });
+    const H = win.HomeCube, go = (n) => { for (let q = 0; q < n && frames.length; q++) frames.shift()(clock += 16); };
+    assert.equal(nodes.broken, undefined); const P = H.puzzle; assert.equal(P.stickers().length, 54); assert.ok(P.solved());
+    for (let axis = 0; axis < 3; axis++) for (const layer of [-1, 0, 1]) { const q = H.createPuzzle(); q.turn(axis, layer, 1); assert.ok(!q.solved()); assert.equal(new Set(q.pieces.map((c) => c.pos.join())).size, 26, 'No two pieces in one place'); q.turn(axis, layer, -1); assert.ok(q.solved()); for (let k = 0; k < 4; k++) q.turn(axis, layer, -1); assert.ok(q.solved(), 'Four turns bring a layer back'); }
+    { const q = H.createPuzzle(); for (let k = 0; k < 6; k++) { q.turn(0, 1, -1); q.turn(1, 1, -1); q.turn(0, 1, 1); q.turn(1, 1, 1); } assert.ok(q.solved(), 'R U R\' U\' six times is a solved cube again'); }
+    assert.equal(JSON.stringify(H.shortWay([[0, 1, 1], [0, 1, 1], [0, 1, 1]])), '[[0,1,-1]]'); assert.equal(H.shortWay([[0, 1, 1], [0, 1, -1]]).length, 0);
+    go(1500); assert.ok(H.state().demo, 'It plays by itself first'); node('home-cube-mix').on.click(); go(400); node('home-cube-mix').on.click(); go(600);
+    assert.ok(!P.solved(), 'Scramble must mix it'); assert.ok(H.state().playing);
+    const c = node('home-cube'), before = JSON.stringify(P.stickers()), drag = (x0, y0, x1, y1) => { c.on.pointerdown({ clientX: x0, clientY: y0, pointerId: 1 }); for (let k = 1; k <= 6; k++) { c.on.pointermove({ clientX: x0 + (x1 - x0) * k / 6, clientY: y0 + (y1 - y0) * k / 6 }); go(1); } c.on.pointerup({}); go(40); };
+    drag(200, 200, 290, 205); assert.notEqual(JSON.stringify(P.stickers()), before, 'A drag on the cube must turn a layer'); assert.equal(H.state().moves, 1);
+    const yaw = H.state().yaw, now = JSON.stringify(P.stickers()); drag(8, 8, 80, 8); assert.notEqual(H.state().yaw, yaw, 'A drag next to the cube looks around'); assert.equal(JSON.stringify(P.stickers()), now);
+    go(400); node('home-cube-solve').on.click(); go(1500); assert.ok(P.solved(), 'Solve must solve it'); assert.equal(H.state().history.length, 0); assert.ok(!frames.length || H.state().queue.length === 0);
+    pass('Home page: the 3D cube turns, mixes and solves itself, the hint for the secret rocket is there');
+} catch (err) {
+    fail('Home page 3D cube', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

@@ -1,15 +1,18 @@
 # Summary
-- What changed (`arcade-extra-games-k.js?v=81`, `cube4fun-app-v161`), CubeCraft:
-  - **Everything that flies has a real 3D body**: Ender Pearl (polished pearl with violet wisps), Eye of Ender (glass eye that looks at you), arrows with steel head and feathers, Blaze, Ghast and dragon fireballs, Wither skulls, Warden sound waves, the nightmare eye, mech rockets, laser beams, explosions and lit TNT with a fuse.
-  - They point and turn in the direction of their flight and leave sparks or smoke.
-- How verified:
-  - `verify-site.mjs` in parts, with a new test for all flying things. Pictures of each one.
-- What to review: throw an Ender Pearl and an Eye of Ender.
-- Assumptions: speed, damage and hits did not change.
+- What changed (`arcade-extra-games-k.js?v=82`, `cube4fun-app-v162`), CubeCraft:
+  - **Haunted Mode has 2 levels**: button "Scary: EASY / HARD". EASY (the default) has friendly block monsters with a smile. HARD is the horror film.
+  - **Friendly zombies**: big kind eyes, one tooth, pink cheeks. Clothes of villagers and zombies have colours again (they were black).
+  - **Villager zombies**: a zombie that touches a villager turns it. A Golden Apple or a Rainbow Apple heals it. Villagers catch the horror infection by touch.
+  - **Wolves hunt sheep**: most sheep escape. **Godzilla** looks like in the films. **Mechs** have a hero face. **Clouds** are soft, thick and lit by the sun.
+- **Cut the Candy Rope** (`arcade-extra-games-i.js?v=22`): no free falls, 1100 stages, 100 super hard ones (1001-1100, key H) with portals, lasers, springs, fuse ropes and more. New candy kitchen pictures.
+- **Home page** (`index.html`, `home-cube.js`): a realistic 3D cube to turn, scramble and solve, Cole's best official times (read from `bc-rankings.html`), buttons in 3 groups, the hint "Try pressing every rocket emoji...".
+- How verified: `verify-site.mjs` in parts with new tests, pictures of each new body and of the sky.
+- What to review: the home page on a phone, Candy Rope stage 1001, Haunted Mode with both levels, a village at night, the sky at noon and at sunset.
+- Assumptions: EASY is the default, because small children play. Wolves do not hunt on Peaceful.
 - Blockers: None
 
 Status: IN PROGRESS
-Goal / Definition of done: every request live. Next pushes: giant Cube Land, new mechs, 100 new Candy Rope levels.
+Goal / Definition of done: every request live. Next pushes: Cube-a-Verse, 100 new Candy Rope levels, more Plants vs Cubes, Battle mechs, 30 videos, better pictures in every game.
 Tasks:
 - [x] CubeCraft: Ghast fireballs, bounce back, arrows one-shot, sword 2-3 hits
 - [x] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
@@ -25,7 +28,7 @@ Tasks:
 - [x] CubeCraft: endless horror movie people that guard the castles
 - [x] CubeCraft: ocean water like in real life
 - [x] Plants vs Cubes: 30 more plants, 50 more levels, harder and harder
-- [ ] Cut the Candy Rope: no free falls, 100 more super hard levels
+- [x] Cut the Candy Rope: no free falls, 100 more super hard levels
 - [x] Plants vs Cubes: much more realistic plants, zombies and garden
 - [x] CubeCraft: Shears (sheep lose their wool, it grows back when they eat grass, leaves break at once)
 - [x] CubeCraft: realistic rainbow ore
@@ -38,11 +41,20 @@ Tasks:
 - [x] Plants vs Cubes: ice melts after 7 seconds, 1 second with a fire plant, fire plants never freeze
 - [x] Plants vs Cubes: stronger zombies
 - [x] Plants vs Cubes: sleepy sunflowers at night, new Sun-Shroom
+- [x] CubeCraft: Haunted Mode Easy and Hard, friendly zombies, villager zombies, wolves hunt sheep, film Godzilla, hero mech face, real clouds
+- [ ] CubeCraft: animals and other mobs even more realistic
+- [ ] Plants vs Cubes: still more plants, levels and zombie types
+- [ ] Battle: realistic little mechs and a big mech
+- [ ] 10 realistic cube videos with human voices, then 20 more funny ones
+- [x] Home page: 3D cube, best times, groups of buttons, hint for the secret rocket
+- [ ] Every page: check looks, speed and phones
+- [ ] Every game: replace weak pictures with cool, realistic ones, upgrade details
 - [ ] Plants vs Cubes: more levels, plants and zombie types
 - [ ] Battle...: realistic little mechs, big realistic boss mech, realistic arena
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-23: CubeCraft: Haunted Mode Easy/Hard, friendly zombies, villager zombies, wolves hunt, film Godzilla, mech face, real clouds. Candy Rope with 1100 stages. New home page. BC rankings checked: no changes.
 - 2026-12-23: CubeCraft: real bodies for everything that flies (sw v161). BC rankings checked: no changes.
 - 2026-12-23: Plants vs Cubes: ice melts in 7 seconds (1 with fire), stronger zombies, Sun-Shroom (sw v160). BC rankings checked: no changes.
 - 2026-12-23: Realistic mechs, stronger Ender Dragon, Endermen that stay (sw v159). BC rankings checked: no changes.
