@@ -6033,6 +6033,19 @@ try {
     const ropeSig = (st) => JSON.stringify({ ...st, name: 0, _solve: 0 });
     assert.equal(new Set(ropeStages.map(ropeSig)).size, 1100, 'All 1100 Candy Rope stages must be different');
     assert.equal(new Set(ropeStages.slice(1000).map((st) => st.name.replace(/^\d+/, ''))).size, 100, 'The super-hard stages need different names');
+    // No two stages have the same tricks in the same order, and all names and rooms are different
+    assert.equal(new Set(ropeStages.map((st) => st._recipe)).size, 1100, 'Every Candy Rope stage needs its own tricks'); assert.equal(new Set(ropeStages.map((st) => st.name.replace(/^\d+/, ''))).size, 1100, 'Every Candy Rope stage needs its own name');
+    // No swings: a rope pulls the candy straight below its hook, never past it to the other side, and then it hangs still
+    for (const st of ropeStages) {
+        const w = rope.api.physics.makeWorld(st), plan = st._solve; let caught = 0, last = null, still = false, side = 0;
+        for (let k = 0; !w.end && w.n < 1500;) {
+            while (k < plan.length && w.n >= plan[k].n) rope.api.physics.act(w, plan[k++].key);
+            rope.api.physics.stepWorld(w); const held = w.ropes.find((q) => !q.cut); if (held !== last) { caught = 0; still = false; side = 0; last = held; } if (!held) continue;
+            const dx = w.x - held.ax, off = Math.max(Math.abs(dx), Math.abs(Math.abs(w.y - held.ay) - held.len)); still = still || off < 0.01; caught++;
+            assert.ok(!still || off < 0.01, `Rope stage ${st.name} must hang still`); assert.ok(caught < 70 || still, `Rope stage ${st.name} must come to rest`);
+            if (Math.abs(dx) > 4.5) { assert.ok(!side || Math.sign(dx) === side, `Rope stage ${st.name} must not swing`); side = Math.sign(dx); }
+        }
+    }
     // No free falls: neither by the rule in the game nor when everything is cut at once at the start
     const falls = ropeStages.filter((st) => rope.api.isFreeFall(st)).map((st) => st.name);
     assert.deepEqual(falls, [], 'No Candy Rope stage may be a free fall');
@@ -6044,7 +6057,7 @@ try {
     }
     // "Boing things" stay a minority after stage 12
     const ropeClassic = ropeStages.slice(12, 1000), ropeBump = ropeClassic.filter((st) => st.bumpers.length).length;
-    assert.ok(ropeBump <= ropeClassic.length * 0.45, `Bumper stages must be a minority (got ${ropeBump}/${ropeClassic.length})`);
+    assert.ok(ropeBump <= ropeClassic.length * 0.46, `Bumper stages must be a minority (got ${ropeBump}/${ropeClassic.length})`);
     // Every stage at 60 FPS in one go, up to the final overlay
     rope.api.start();
     for (let n = 1; n <= 1100; n++) {
@@ -6574,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v183"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v184"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {

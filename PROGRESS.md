@@ -1,4 +1,5 @@
 # Summary
+- What changed (`arcade-extra-games-i.js?v=25`, `cube4fun-app-v184`), **Cut the Candy Rope**: no more swings, a rope holds the candy still below its hook. All 1100 stages are new and different: no two stages have the same tricks in the same order, and every stage has its own name. Each stage is solved by the test with 3 stars. Fixed: two stars in the same moment count as two.
 - What changed (`arcade-extra-games-n.js?v=17`, `cube4fun-app-v183`), **Battle...**: every gun shoots realistic bullets now: copper and brass bullets with light on the metal, steel balls, a real grenade, rockets with fins, fire and smoke, a long sniper bullet that pushes rings of air, a laser beam. The big guns are not shown in the hands any more (they looked weird); the shots and the flash are bigger instead. **All guns in the Gun Shop cost 2 times more** (Turbo SMG 600 ... Bazooka 9000, MEGA Bazooka 16000).
 - New (`arcade-extra-games-k.js?v=88`), **Cube-a-Verse: the Cube King walks**: every 5 minutes the robot king leaves the throne, makes himself small for the gate, walks around the whole park and looks if everything is OK. Visitors make way and cheer; he bends down to you. **Six sneaky crooks** hide behind shops and statues in cloaks with the colours of the ground, freeze while you look and run when you come near. X catches them (gold, all six: 3 diamonds). The King catches some, too.
 - Fixed: visitors do not walk through the wheel, the carousel and the cups any more, and clothes have a real knitted pattern (before, a machine pattern).
@@ -90,6 +91,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Cut the Candy Rope: no swings, 1100 different stages, star counter fixed (sw v184). BC rankings checked: no changes.
 - 2026-12-24: Battle... realistic bullets, no big guns in the hands, prices x2; Cube-a-Verse: the King walks every 5 minutes, six sneaky crooks (sw v183). BC rankings checked: no changes.
 - 2026-12-24: Cube-a-Verse: only hot food is cooked (sw v182). BC rankings checked: no changes.
 - 2026-12-24: Cube-a-Verse chefs cook in 7 seconds (sw v181). BC rankings checked: no changes.
