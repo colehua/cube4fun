@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=89') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=90') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync21'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }

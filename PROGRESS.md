@@ -1,4 +1,5 @@
 # Summary
+- What changed (`arcade-extra-games-k.js?v=90`, `cube4fun-app-v186`), **CubeCraft: cooler mechs**. Smooth hero armour with fine panel lines, screws and small signs; a slim waist, a chest with a sharp prow, pointed shoulders with fins and jets, knees like arrows, leg fins with light, twelve long wing blades with edges of light, longer golden horns, and a hero pose. All kinds have it: Titan, wild, baby, partner, OP and the Cube King.
 - New (`arcade-extra-games-k.js?v=89`, `cube4fun-app-v185`), **CubeCraft: call the police**. When you see a bad guy, the button "CALL THE POLICE" comes (key Y). A police helicopter flies in, an officer slides down the rope, and takes the bad guy away. It works for the sneaky crooks in the Cube-a-Verse and for small monsters in the normal land (zombie, skeleton, creeper, spider, Enderman). Bosses are too strong, and there is no phone signal in the Nether and the End.
 - Fixed: **the food of the Cube-a-Verse shops is real now** in Creative too: it goes into a square that you see. It stays in the park when you go home, and the block search does not show it.
 - Changed: the mechs have no nose any more; the mask is smooth and the chin is flat.
@@ -94,6 +95,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: CubeCraft: new hero armour, wings and pose for all mechs (sw v186). BC rankings checked: no changes.
 - 2026-12-24: CubeCraft: police helicopter (key Y), real park food that stays in the park, mech faces without a nose (sw v185). BC rankings checked: no changes.
 - 2026-12-24: Cut the Candy Rope: no swings, 1100 different stages, star counter fixed (sw v184). BC rankings checked: no changes.
 - 2026-12-24: Battle... realistic bullets, no big guns in the hands, prices x2; Cube-a-Verse: the King walks every 5 minutes, six sneaky crooks (sw v183). BC rankings checked: no changes.
