@@ -3395,7 +3395,7 @@
         const TILE = 128, SKIN = TILE * 4;
         const T = { fur: 0, long: 1, wool: 2, down: 3, wing: 4, barred: 5, hide: 6, patch: 7, dapple: 8, horn: 9, nose: 10, scale: 11, comb: 12, eyes: 13, eyes2: 14, cloth: 15 };
         // Quarter tiles (eyes, saddle cloth): tile * 4 + corner
-        const EYE = { dark: 52, pig: 53, wolf: 54, sheep: 55, bird: 56, horror: 57 }, MAT = { plain: 58, leather: 60, blanket: 61, metal: 62 };
+        const EYE = { dark: 52, pig: 53, wolf: 54, sheep: 55, bird: 56, horror: 57 }, MAT = { plain: 58, leather: 60, blanket: 61, metal: 62, armor: 59, tech: 63 };
         function paintSkins() {
             const img = new Float32Array(SKIN * SKIN * 3);
             const at = (tile, x, y) => ((Math.floor(tile / 4) * TILE + (y & 127)) * SKIN + (tile % 4) * TILE + (x & 127)) * 3;
@@ -3469,7 +3469,11 @@
             paintEye(EYE.bird, [0.86, 0.42, 0.08], [1.0, 0.66, 0.16], round(0.34), [0.30, 0.10, 0.06]);
             paintEye(EYE.horror, [0.95, 0.06, 0.05], [1.0, 0.42, 0.10], bar(0.10, 0.44), [0.30, 0.0, 0.02]);
             const quarter = (id, fn) => { const x0 = (Math.floor(id / 4) % 4) * TILE + (id % 2) * 64, y0 = Math.floor(id / 16) * TILE + (Math.floor(id / 2) % 2) * 64; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const v = fn(x, y), o = ((y0 + y) * SKIN + x0 + x) * 3; img[o] = img[o + 1] = img[o + 2] = v; } };
-            for (const id of [MAT.plain, 59, 63]) quarter(id, () => 1);
+            quarter(MAT.plain, () => 1);
+            // Armour: plates with thin gaps, bolts and fine scratches. Tech: small modules, slots and conductor lines
+            const cuts = [[2, 2, 40, 26], [44, 2, 61, 26], [2, 30, 22, 61], [26, 30, 61, 46], [26, 50, 61, 61]];
+            quarter(MAT.armor, (x, y) => { let v = 0.90 + 0.10 * noise(x / 5, y / 5, 62) - 0.05 * noise(x / 1.4, y / 9, 63), inside = false; for (const [a, b, c, d] of cuts) if (x >= a && x <= c && y >= b && y <= d) { inside = true; if (y === d || x === c) v -= 0.12; if (y === b || x === a) v += 0.06; if ((x === a + 2 || x === c - 2) && (y === b + 2 || y === d - 2)) v -= 0.28; } return inside ? Math.min(1, v) : 0.50; });
+            quarter(MAT.tech, (x, y) => { const gx = Math.floor(x / 16), gy = Math.floor(y / 16), k = hash(gx, gy, 64), u = x % 16, w = y % 16; if (u === 0 || w === 0) return 0.45; if (k < 0.35) return w % 4 < 2 ? 0.55 : 0.92; if (k < 0.6) return u % 5 === 2 || (w === 8 && u > 3) ? 1.0 : 0.70; if (k < 0.8) return Math.hypot(u - 8, w - 8) < 4 ? 0.58 : 0.88; return 0.80 + 0.15 * hash(x >> 1, y >> 1, 65); });
             quarter(MAT.leather, (x, y) => 0.82 + 0.16 * noise(x / 3, y / 3, 61) + ((x === 5 || x === 58) && y % 6 < 3 ? 0.35 : 0));
             quarter(MAT.blanket, (x, y) => (y % 21 < 5 ? 1.0 : 0.74) + ((x >> 1) + (y >> 1)) % 2 * 0.10);
             quarter(MAT.metal, (x, y) => 0.80 + 0.20 * Math.sin((x + y) / 64 * TAU));
@@ -3496,13 +3500,13 @@
             return Math.abs(s - 2 * Math.round(s / 2));
         });
         // Packed corners, 32 bytes each: place 12, skin 8, normal 4, colour and glow 4, bones 4
-        const STRIDE = 32, ROOM = 26000, pack = new ArrayBuffer(ROOM * STRIDE), packF = new Float32Array(pack), packB = new Int8Array(pack), packU = new Uint8Array(pack), packI = new Uint16Array(ROOM * 7);
-        let corners = 0, indices = 0;
+        const STRIDE = 32, ROOM = 42000, pack = new ArrayBuffer(ROOM * STRIDE), packF = new Float32Array(pack), packB = new Int8Array(pack), packU = new Uint8Array(pack), packI = new Uint16Array(ROOM * 7);
+        let corners = 0, indices = 0, gloss = 0; // gloss: how much the surface mirrors the sky
         function corner(p, n, u, v, col, glow, boneA, boneB, blend) {
             const f = corners * 8, o = corners * STRIDE;
             packF[f] = p[0]; packF[f + 1] = p[1]; packF[f + 2] = p[2]; packF[f + 3] = u / SKIN; packF[f + 4] = v / SKIN;
             for (let k = 0; k < 3; k++) { packB[o + 20 + k] = n[k] * 127; packU[o + 24 + k] = clamp01(col[k]) * 255; }
-            packU[o + 27] = (typeof glow === 'function' ? glow(p) : glow) * 255; packU[o + 28] = boneA; packU[o + 29] = boneB; packU[o + 30] = blend * 255; packU[o + 31] = 0;
+            packU[o + 27] = (typeof glow === 'function' ? glow(p) : glow) * 255; packU[o + 28] = boneA; packU[o + 29] = boneB; packU[o + 30] = blend * 255; packU[o + 31] = gloss * 255;
             corners++;
         }
         function square(a, b, c, d) { packI[indices++] = a; packI[indices++] = b; packI[indices++] = c; packI[indices++] = b; packI[indices++] = d; packI[indices++] = c; }
@@ -3510,6 +3514,7 @@
         // options: seg (corners per ring), per (spline steps), skin, size (metres per tile), side, col (colour or function), bump, round (corner shape), glow
         const ring = new Float64Array(80 * 6), axis = new Float64Array(80 * 3), grid = new Float64Array(80 * 40 * 3), norm = new Float64Array(80 * 40 * 3);
         function tube(o) {
+            gloss = o.shine || 0;
             const keys = o.rings, seg = o.seg || 12, per = o.per || 3, chain = o.chain, last = keys.length - 1, n = last * per + 1, W = seg + 1, pow = 2 / (o.round || 2), want = o.side || [1, 0, 0], along = [0];
             let girth = 0;
             for (let i = 0; i < n; i++) {
@@ -3567,7 +3572,7 @@
         }
         // An eyeball: a dome that looks along `dir`, with the painted eye flat on it
         function eyeball(bone, c, r, dir, picture, glow) {
-            const d = unit3(dir), right = unit3(cross3([0, 1, 0], d)), up = cross3(d, right), box = tileBox(picture), base = corners, steps = 5, seg = 12, white = [1, 1, 1];
+            const d = unit3(dir), right = unit3(cross3([0, 1, 0], d)), up = cross3(d, right), box = tileBox(picture), base = corners, steps = 5, seg = 12, white = [1, 1, 1]; gloss = 0;
             for (let i = 0; i <= steps; i++) for (let k = 0; k <= seg; k++) {
                 const a = i / steps * 1.45, b = k / seg * TAU, x = Math.sin(a) * Math.cos(b), y = Math.sin(a) * Math.sin(b), z = Math.cos(a), nn = [0, 1, 2].map((q) => right[q] * x + up[q] * y + d[q] * z), q = base + i * (seg + 1) + k;
                 corner([c[0] + nn[0] * r, c[1] + nn[1] * r, c[2] + nn[2] * r], nn, box[0] + (0.5 + 0.5 * x) * box[2], box[1] + (0.5 + 0.5 * y) * box[2], white, glow || 0.25, bone, bone, 0);
@@ -4349,37 +4354,53 @@
         // ---- the Ender Dragon
         SPECIES.dragon = rig([[-1, [0, 1.2, 0]], [0, [0, 1.35, 1.35]], [1, [0, 1.62, 1.95]], [2, [0, 1.78, 2.45]], [3, [0, 1.66, 2.62]], [0, [0, 1.25, -1.35]], [5, [0, 1.22, -2.1]], [6, [0, 1.15, -2.9]],
             [0, [-0.48, 1.62, 0.75]], [8, [-1.75, 2.0, 0.70]], [0, [0.48, 1.62, 0.75]], [10, [1.75, 2.0, 0.70]], [0, [-0.5, 1.05, 0.85]], [12, [-0.62, 0.62, 0.70]], [0, [0.5, 1.05, 0.85]], [14, [0.62, 0.62, 0.70]], [0, [-0.48, 1.05, -0.95]], [16, [-0.64, 0.55, -0.75]], [0, [0.48, 1.05, -0.95]], [18, [0.64, 0.55, -0.75]], [7, [0, 1.12, -3.7]]], {
-            reach: 5.4,
+            reach: 5.4, breeds: 2,
             move(rot, a, slide) {
-                const t = a.time * 5.2, f = Math.sin(t), g = Math.sin(t - 0.9);
-                slide(0, 0, -0.13 * f, 0); rot(0, 0.05 * Math.sin(t * 0.5));
+                const land = a.land || 0, t = a.time * (land > 0.5 ? 1.4 : 4.2), f = Math.sin(t) * (1 - land * 0.85), g = Math.sin(t - 0.9) * (1 - land * 0.85);
+                slide(0, 0, -0.13 * f, 0); rot(0, 0.05 * Math.sin(t * 0.5) + (a.climb || 0), 0, a.bank || 0);
+                if (land) both((s, i) => { rot(8 + i * 2, 0, -s * 0.5 * land, s * 0.55 * land); rot(9 + i * 2, 0, -s * 0.9 * land, -s * 0.95 * land); }); // folded wings
                 both((s, i) => { rot(8 + i * 2, 0, s * 0.10 * f, s * (0.16 + 0.56 * f)); rot(9 + i * 2, 0, 0, s * (-0.14 + 0.52 * g)); });
                 for (let k = 0; k < 3; k++) rot(1 + k, (k ? 0.10 : -0.12) + 0.05 * Math.sin(t * 0.5 - k * 0.7) + a.nod * 0.3, 0.13 * Math.sin(a.time * 1.1 - k * 0.6) + a.look * 0.2);
                 rot(4, 0.10 + 0.55 * Math.max(a.bite, a.rage));
                 [5, 6, 7, 20].forEach((b, k) => rot(b, 0.06 * Math.sin(t * 0.5 - k), 0.20 * Math.sin(a.time * 1.6 - k * 0.8)));
-                for (let k = 0; k < 4; k++) { rot(12 + k * 2, 0.75 + 0.08 * Math.sin(t + k)); rot(13 + k * 2, k < 2 ? -0.5 : 0.45); }
+                for (let k = 0; k < 4; k++) { rot(12 + k * 2, (0.75 + 0.08 * Math.sin(t + k)) * (1 - land)); rot(13 + k * 2, (k < 2 ? -0.5 : 0.45) * (1 - land)); }
             },
             build(breed) {
-                const black = (p, n) => mix3(mix3([0.105, 0.10, 0.135], [0.055, 0.05, 0.07], noise3(p, 2.6, 111)), [0.27, 0.23, 0.35], 0.42 * ramp(0.35, 1, n[1])), belly = (p, n) => mix3(black(p, n), [0.33, 0.29, 0.37], ramp(-0.35, -0.8, n[1])), o = { skin: T.scale, size: 0.62, col: belly }, hornC = [0.62, 0.58, 0.68], spine = { skin: T.horn, size: 0.5, col: (p, n, t) => mix3([0.33, 0.30, 0.38], [0.80, 0.76, 0.84], t) };
+                const mad = breed === 1, HOT = mad ? [1.0, 0.30, 0.42] : [0.80, 0.26, 1.0], CORE = mad ? [1.0, 0.86, 0.72] : [1.0, 0.84, 1.0], lava = (more) => glowing(HOT, more);
+                const black = (p, n) => mix3(mix3([0.165, 0.15, 0.225], [0.085, 0.075, 0.125], noise3(p, 2.6, 111)), [0.36, 0.30, 0.48], 0.42 * ramp(0.35, 1, n[1])), belly = (p, n) => mix3(black(p, n), [0.33, 0.29, 0.37], ramp(-0.35, -0.8, n[1])), o = { skin: T.scale, size: 0.62, col: belly, shine: 0.32 }, hornC = [0.62, 0.58, 0.68], spine = { skin: T.horn, size: 0.5, col: (p, n, t) => mix3([0.33, 0.30, 0.38], [0.80, 0.76, 0.84], t) };
                 put(0, [[0, 1.30, 1.62, 0.26, 0.26], [0, 1.24, 1.25, 0.46, 0.50], [0, 1.14, 0.65, 0.68, 0.68], [0, 1.14, 0.0, 0.60, 0.60], [0, 1.18, -0.75, 0.54, 0.54], [0, 1.24, -1.35, 0.36, 0.38], [0, 1.24, -1.6, 0.26, 0.27]], { ...o, seg: 30, per: 5, bump: (p, n) => 0.035 * Math.max(0, Math.sin(p[2] * 15)) * ramp(-0.4, -0.9, n[1]) + 0.05 * Math.exp(-(p[0] * p[0]) / 0.02) * ramp(0.2, 0.8, n[1]) });
                 put([0, 1, 2, 3], [[0, 1.28, 1.25, 0.35, 0.38, 0.4], [0, 1.38, 1.55, 0.27, 0.30, 1], [0, 1.58, 1.95, 0.22, 0.25, 1.7], [0, 1.73, 2.3, 0.19, 0.22, 2.4], [0, 1.78, 2.6, 0.18, 0.19, 3]], { ...o, seg: 20, per: 5 });
                 const H = 3, J = 4; // head: a long skull with brows, a snout, horns and real teeth
+                // armour over the neck and the back, and cracks where the fire inside shines through
+                const shell = { col: mad ? [0.24, 0.13, 0.17] : [0.21, 0.18, 0.30], shine: 0.7, skin: T.horn, size: 1.4, cut: 0.03, worn: false };
+                for (let k = 0; k < 12; k++) { const z = 2.2 - k * 0.31, b = z > 1.9 ? 2 : z > 1.45 ? 1 : 0, y = z > 1.3 ? 1.42 + (z - 1.3) * 0.40 : 1.70 - 0.10 * Math.abs(z - 0.4), w = z > 1.3 ? 0.13 : z > -0.9 ? 0.27 : 0.20; both((s) => plate(b, [s * w, y - w * 0.18, z], [w * 0.72, 0.045, 0.20], { ...shell, top: [0.8, 0.6], turn: [-0.22, 0, -s * 0.52] })); }
+                const crack = (b, pts, w = 0.016) => put(b, pts.map((q, i) => [...q, w * (i === 0 || i === pts.length - 1 ? 0.2 : 1), w * (i === 0 || i === pts.length - 1 ? 0.2 : 1)]), lava({ seg: 6, per: 2 }));
+                both((s) => {
+                    for (let k = 0; k < 6; k++) { const z = 1.15 - k * 0.36, R = k < 1 ? 0.52 : k < 3 ? 0.665 : k < 4 ? 0.60 : 0.545, o1 = (a, q) => [s * Math.cos(a) * R * 1.0, 1.15 + Math.sin(a) * R * 1.0, z + q]; crack(0, [o1(0.42, 0), o1(0.18, 0.09), o1(-0.10, 0.02), o1(-0.36, 0.12), o1(-0.66, 0.05)]); crack(0, [o1(-0.10, 0.02), o1(-0.20, -0.10), o1(-0.42, -0.14)], 0.011); }
+                    crack([1], [[s * 0.27, 1.38, 1.50], [s * 0.262, 1.46, 1.66], [s * 0.245, 1.52, 1.78], [s * 0.225, 1.62, 1.95]]); crack([2], [[s * 0.215, 1.62, 2.02], [s * 0.205, 1.72, 2.18], [s * 0.19, 1.74, 2.34]]);
+                    crack(5, [[s * 0.30, 1.26, -1.55], [s * 0.255, 1.20, -1.75], [s * 0.24, 1.26, -1.95]]); crack(6, [[s * 0.205, 1.22, -2.25], [s * 0.18, 1.17, -2.5], [s * 0.155, 1.20, -2.75]], 0.012);
+                    spike(H, [[s * 0.10, 2.06, 2.55], [s * 0.12, 2.30, 2.36], [s * 0.10, 2.50, 2.06], [s * 0.05, 2.62, 1.78]], 0.055, { ...spine, seg: 9, per: 4 }); spike(H, [[s * 0.29, 1.98, 2.60], [s * 0.42, 2.10, 2.42], [s * 0.50, 2.26, 2.12]], 0.05, { ...spine });
+                    for (let k = 0; k < 4; k++) { spike(J, [[s * (0.19 - k * 0.02), 1.57, 2.62 + k * 0.24], [s * (0.23 - k * 0.02), 1.46, 2.52 + k * 0.24], [s * (0.23 - k * 0.02), 1.38, 2.36 + k * 0.24]], 0.03, { ...spine }); crack(H, [[s * (0.300 - k * 0.022), 1.80, 2.72 + k * 0.17], [s * (0.293 - k * 0.022), 1.86, 2.77 + k * 0.17], [s * (0.27 - k * 0.022), 1.92, 2.80 + k * 0.17]], 0.007); }
+                    spike(0, [[s * 0.52, 1.52, 1.05], [s * 0.72, 1.86, 0.92], [s * 0.74, 2.14, 0.62]], 0.085, { ...spine, seg: 10, per: 3 });
+                });
+                spike(H, [[0, 1.98, 2.98], [0, 2.12, 2.94], [0, 2.24, 2.82]], 0.045, { ...spine }); lump(H, [0, 1.72, 2.62], [0.12, 0.09, 0.22], glowing(CORE, { seg: 10 })); lump(0, [0, 0.62, 0.72], [0.20, 0.10, 0.30], lava({ seg: 14 })); lump(0, [0, 0.575, 0.72], [0.11, 0.08, 0.18], glowing(CORE, { seg: 10 }));
                 put(H, [[0, 1.80, 2.32, 0.10, 0.10], [0, 1.83, 2.45, 0.27, 0.23], [0, 1.85, 2.72, 0.32, 0.25], [0, 1.80, 3.0, 0.25, 0.19], [0, 1.76, 3.35, 0.205, 0.135], [0, 1.755, 3.58, 0.165, 0.105], [0, 1.73, 3.68, 0.06, 0.05], [0, 1.73, 3.70, 0.002, 0.002]], { ...o, seg: 22, per: 4, col: black, round: 2.5 });
                 put(J, [[0, 1.62, 2.45, 0.21, 0.09], [0, 1.585, 2.8, 0.215, 0.085], [0, 1.585, 3.2, 0.165, 0.065], [0, 1.60, 3.5, 0.12, 0.05], [0, 1.60, 3.58, 0.002, 0.002]], { ...o, seg: 16, per: 3 }); put(J, [[0, 1.645, 2.6, 0.13, 0.02], [0, 1.655, 3.1, 0.09, 0.025], [0, 1.67, 3.42, 0.03, 0.01]], { skin: T.comb, size: 0.3, col: [0.52, 0.12, 0.42], seg: 10 });
                 both((s) => {
                     put(H, [[s * 0.13, 1.985, 3.02, 0.03, 0.03], [s * 0.21, 2.03, 2.86, 0.07, 0.055], [s * 0.25, 2.02, 2.62, 0.06, 0.05], [s * 0.24, 1.97, 2.45, 0.01, 0.01]], { ...o, col: black, seg: 10 });
-                    lump(H, [s * 0.235, 1.90, 2.90], [0.060, 0.050, 0.095], glowing([0.86, 0.22, 1.0], { dir: [s * 0.35, 0, 1], seg: 10 })); lump(H, [s * 0.262, 1.90, 2.935], [0.014, 0.044, 0.045], glowing([1, 0.92, 1], { dir: [s * 0.35, 0, 1] })); lump(H, [s * 0.09, 1.83, 3.60], [0.030, 0.020, 0.03], { col: [0.02, 0.01, 0.03], skin: MAT.plain });
+                    lump(H, [s * 0.235, 1.90, 2.90], [0.060, 0.050, 0.095], glowing(HOT, { dir: [s * 0.35, 0, 1], seg: 10 })); lump(H, [s * 0.262, 1.90, 2.935], [0.014, 0.044, 0.045], glowing([1, 0.92, 1], { dir: [s * 0.35, 0, 1] })); lump(H, [s * 0.09, 1.83, 3.60], [0.030, 0.020, 0.03], { col: [0.02, 0.01, 0.03], skin: MAT.plain });
                     spike(H, [[s * 0.17, 2.02, 2.52], [s * 0.27, 2.24, 2.25], [s * 0.30, 2.36, 1.88], [s * 0.24, 2.52, 1.60]], 0.085, { ...spine, seg: 10, per: 4 }); spike(H, [[s * 0.27, 1.90, 2.50], [s * 0.44, 1.92, 2.25], [s * 0.50, 2.0, 2.0]], 0.055, { ...spine }); spike(H, [[s * 0.25, 1.74, 2.50], [s * 0.38, 1.66, 2.32], [s * 0.42, 1.66, 2.12]], 0.04, { ...spine });
                     for (let k = 0; k < 9; k++) { const z = 3.62 - k * 0.095, x = s * (0.145 + k * 0.0115), l = [0.13, 0.17, 0.10, 0.09, 0.12, 0.08, 0.09, 0.07, 0.06][k]; spike(H, [[x, 1.70, z], [x * 1.02, 1.70 - l * 0.6, z - 0.01], [x * 0.98, 1.70 - l, z - 0.03]], 0.021, { size: 0.1, per: 1, seg: 6 }); if (k < 8) spike(J, [[x * 0.80, 1.63, z - 0.09], [x * 0.82, 1.63 + l * 0.75, z - 0.10]], 0.018, { size: 0.1, per: 1, seg: 6 }); }
                 });
                 put([0, 5, 6, 7, 20], [[0, 1.24, -1.35, 0.35, 0.36, 0.3], [0, 1.23, -1.8, 0.25, 0.27, 1], [0, 1.20, -2.4, 0.185, 0.20, 2], [0, 1.15, -3.0, 0.135, 0.145, 3], [0, 1.12, -3.8, 0.085, 0.09, 4], [0, 1.12, -4.5, 0.03, 0.03, 4], [0, 1.12, -4.55, 0.002, 0.002, 4]], { ...o, seg: 16, per: 5 });
-                both((s) => { spike(20, [[s * 0.03, 1.12, -4.2], [s * 0.22, 1.14, -4.45], [s * 0.30, 1.14, -4.75]], 0.05, spine); });
+                both((s) => { spike(20, [[s * 0.03, 1.12, -4.0], [s * 0.34, 1.14, -4.35], [s * 0.42, 1.14, -4.95]], 0.075, spine); spike(20, [[s * 0.03, 1.12, -4.4], [s * 0.20, 1.14, -4.75], [s * 0.18, 1.14, -5.3]], 0.05, spine); spike(20, [[0, 1.14, -4.1], [0, 1.14 + s * 0.24, -4.4], [0, 1.14 + s * 0.28, -4.85]], 0.05, spine); });
                 for (let k = 0; k < 26; k++) { const z = 2.35 - k * 0.265, b = z > 2.2 ? 2 : z > 1.65 ? 1 : z > -1.4 ? 0 : z > -2.1 ? 5 : z > -2.9 ? 6 : z > -3.7 ? 7 : 20, y = z > 1.3 ? 1.55 + (z - 1.3) * 0.42 : z > -1 ? 1.78 - 0.10 * Math.abs(z - 0.4) : 1.60 - (-1 - z) * 0.13, l = (z > -1.5 && z < 1.4 ? 0.34 : 0.23) * (z < -3.4 ? 0.6 : 1); put(b, [[0, y - 0.07, z, 0.028, 0.11], [0, y + l * 0.55, z - 0.07, 0.019, 0.07], [0, y + l, z - 0.17, 0.001, 0.001]], { ...spine, seg: 7, per: 2 }); }
-                const memb = { skin: T.nose, size: 1.1, col: (p) => mix3([0.25, 0.14, 0.33], [0.13, 0.08, 0.19], noise3(p, 2.4, 112)) }, bone = { skin: T.scale, size: 0.5, col: (p) => mix3([0.13, 0.12, 0.17], [0.34, 0.30, 0.42], noise3(p, 4, 113)) };
+                const memb = { skin: T.nose, size: 1.1, col: (p) => mix3(mad ? [0.44, 0.12, 0.24] : [0.36, 0.17, 0.52], [0.15, 0.08, 0.24], noise3(p, 2.4, 112)) }, bone = { skin: T.scale, size: 0.5, col: (p) => mix3([0.13, 0.12, 0.17], [0.34, 0.30, 0.42], noise3(p, 4, 113)) };
                 both((s, i) => {
                     const inn = 8 + i * 2, out = inn + 1, S = [s * 0.42, 1.60, 0.75], E = [s * 1.75, 2.0, 0.70], tips = [[s * 4.0, 2.10, 0.10], [s * 3.95, 1.98, -0.95], [s * 3.15, 1.90, -1.65], [s * 2.05, 1.82, -1.80]];
                     limb([0, inn, out], [[...S, 0.16, 0.6], [...along3(S, E, 0.4), 0.135, 1], [...along3(S, E, 0.8), 0.095, 1], [...E, 0.115, 1.5]], { ...bone, seg: 12 }); spike(out, [[E[0], 2.05, 0.75], [E[0] + s * 0.06, 2.20, 0.98], [E[0] + s * 0.02, 2.20, 1.22]], 0.05, spine);
                     for (const t of tips) limb([out], [[...E, 0.085, 0], [...along3(E, t, 0.4).map((v, k) => v + (k === 1 ? 0.06 : 0)), 0.055, 0], [...along3(E, t, 0.8), 0.032, 0], [...t, 0.003, 0]], { ...bone, seg: 8 });
+                    for (let q = 0; q < 3; q++) { const A = tips[q], B = tips[q + 1], M0 = along3(E, along3(A, B, 0.5), 0.22), M1 = along3(E, along3(A, B, 0.42), 0.50), M2 = along3(E, along3(A, B, 0.58), 0.80), up = (v, h) => [v[0], v[1] + h, v[2]]; for (const h of [0.02, -0.02]) { crack(out, [up(M0, h), up(M1, h), up(M2, h)], 0.017); crack(out, [up(M1, h), up(along3(E, along3(A, B, 0.22), 0.68), h)].concat([up(along3(E, along3(A, B, 0.16), 0.80), h)]), 0.011); } }
                     web(out, E, tips, memb, 0.80); web(inn, E, [tips[3], [s * 1.15, 1.72, -1.60], [s * 0.42, 1.50, -1.15]], memb, 0.82); web(inn, E, [[s * 0.42, 1.50, -1.15], [s * 0.42, 1.56, 0.0], S], memb, 1);
                 });
                 for (let k = 0; k < 4; k++) { const s = k % 2 ? 1 : -1, back = k > 1, z = back ? -0.95 : 0.85, u = 12 + (k > 1 ? 4 : 0) + (k % 2) * 2, c = [0, u, u + 1], Z = back ? -0.75 : 0.70, r = back ? 1.35 : 1;
@@ -4627,6 +4648,168 @@
                 headOf(h, { ...o, col: (p, n) => mix3(o.col(p, n), [0.08, 0.05, 0.07], 0.85 * ramp(0.050, 0.020, Math.hypot(Math.abs(p[0]) - 0.048, p[1] - 1.560))) }); both((s) => { lump(HEAD, [s * 0.048, 1.560, 0.122], [0.024, 0.022, 0.018], { skin: MAT.plain, col: [0.92, 0.91, 0.86], seg: 12 }); lump(HEAD, [s * 0.048, 1.560, 0.1385], [0.005, 0.005, 0.004], glowing([1, 0.12, 0.08])); }); mouthOf({ ...h, w: 0.12 }, 1.455, 0.072, o, [0.05, 0.01, 0.02], 0.022); earsOf(h, o, 0.7); hairOf(HEAD, h, 26, 0.22, [0.09, 0.08, 0.09]);
                 both((s, i) => { armOf(D, i, 0.036, o); handOf(D, i, 0.034, { ...o, claw: [0.14, 0.11, 0.10] }, 0.055); legOf(D, i, 0.046, o); shoe(D, i, 0.042, { ...o, skin: T.hide }); lump(ARM[i][2], [s * D.sx, D.shoulder - D.upper, 0], [0.040, 0.044, 0.040], o); lump(SHANK[i][2], [s * D.hx, D.knee, 0.02], [0.046, 0.050, 0.044], o); });
                 rags(0, [0, 0.66, 0], 0.150, 0.100, 10, 0.20, [0.24, 0.21, 0.19], { seed: 41 });
+            }
+        });
+        // ---------------------------------------------------------------- machines: hard plates with cut edges and flat sides
+        const quadOf = (bone, a, b, c, d, out, o) => { // corners in a Z: a b / c d
+            let n = cross3(sub3(b, a), sub3(c, a)); if (len3(n) < 1e-9) n = cross3(sub3(d, b), sub3(c, b)); if (len3(n) < 1e-9) return;
+            n = unit3(n); if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) { [b, c] = [c, b]; n = [-n[0], -n[1], -n[2]]; }
+            const box = tileBox(o.skin), size = o.size, w = Math.min(1, Math.max(len3(sub3(b, a)), len3(sub3(d, c))) / size), h = Math.min(1, Math.max(len3(sub3(c, a)), len3(sub3(d, b))) / size), u0 = hash(corners, 1, 91) * (1 - w), v0 = hash(corners, 2, 91) * (1 - h), k = corners;
+            [a, b, c, d].forEach((p, i) => { const low = o.worn && p[1] < o.mid ? 0.84 : 1, col = typeof o.col === 'function' ? o.col(p, n) : o.col; corner(p, n, box[0] + (u0 + (i & 1 ? w : 0)) * box[2], box[1] + (v0 + (i & 2 ? h : 0)) * box[2], low < 1 ? [col[0] * low, col[1] * low, col[2] * low] : col, o.glow || 0, bone, bone, 0); });
+            square(k, k + 1, k + 2, k + 3);
+        };
+        // A box: centre, half sizes. cut = width of the cut edge, top = [width, depth] of the upper side against the lower one, shift = the upper side moves, turn = angles x, y, z
+        function plate(bone, c, half, opt = {}) {
+            const o = Object.assign({ skin: MAT.armor, size: 9, col: [0.5, 0.5, 0.5], shine: 0.6, worn: true, mid: c[1] }, opt), top = o.top || [1, 1], shift = o.shift || [0, 0], t = o.turn || [0, 0, 0], [hx, hy, hz] = half, cut = Math.min(o.cut || 0, hx * 0.9, hy * 0.9, hz * 0.9);
+            gloss = o.glow ? 0 : o.shine;
+            const cx = Math.cos(t[0]), sx = Math.sin(t[0]), cy = Math.cos(t[1]), sy = Math.sin(t[1]), cz = Math.cos(t[2]), sz = Math.sin(t[2]);
+            const at = (x, y, z) => { const q = (y / hy + 1) / 2; x = x * lerp(1, top[0], q) + shift[0] * q; z = z * lerp(1, top[1], q) + shift[1] * q; let a = x * cz - y * sz, b = x * sz + y * cz; const d = b * cx - z * sx, e = b * sx + z * cx; return [c[0] + a * cy + e * sy, c[1] + d, c[2] - a * sy + e * cy]; };
+            const from = (p) => [p[0] - c[0], p[1] - c[1], p[2] - c[2]], P = (i, j, k, side) => at(i * (side === 0 ? hx : hx - cut), j * (side === 1 ? hy : hy - cut), k * (side === 2 ? hz : hz - cut)), S = [-1, 1];
+            for (const i of S) { quadOf(bone, P(i, -1, -1, 0), P(i, -1, 1, 0), P(i, 1, -1, 0), P(i, 1, 1, 0), sub3(at(i * hx, 0, 0), at(0, 0, 0)), o); quadOf(bone, P(-1, i, -1, 1), P(1, i, -1, 1), P(-1, i, 1, 1), P(1, i, 1, 1), sub3(at(0, i * hy, 0), at(0, 0, 0)), o); quadOf(bone, P(-1, -1, i, 2), P(1, -1, i, 2), P(-1, 1, i, 2), P(1, 1, i, 2), sub3(at(0, 0, i * hz), at(0, 0, 0)), o); }
+            if (!cut) return;
+            const edge = Object.assign({}, o, { skin: MAT.plain, col: typeof o.col === 'function' ? o.col : o.glow ? o.col : mix3(o.col, [1, 1, 1], 0.16), worn: false }); // the edges are worn bright
+            for (const i of S) for (const j of S) {
+                quadOf(bone, P(i, j, -1, 0), P(i, j, 1, 0), P(i, j, -1, 1), P(i, j, 1, 1), from(at(i * hx, j * hy, 0)), edge);
+                quadOf(bone, P(i, -1, j, 0), P(i, 1, j, 0), P(i, -1, j, 2), P(i, 1, j, 2), from(at(i * hx, 0, j * hz)), edge);
+                quadOf(bone, P(-1, i, j, 1), P(1, i, j, 1), P(-1, i, j, 2), P(1, i, j, 2), from(at(0, i * hy, j * hz)), edge);
+                for (const k of S) quadOf(bone, P(i, j, k, 0), P(i, j, k, 1), P(i, j, k, 2), P(i, j, k, 2), from(at(i * hx, j * hy, k * hz)), edge);
+            }
+        }
+        // A round rod with closed ends from a to b
+        const rod = (bone, a, b, ra, o = {}, rb = ra) => { const m = (t) => along3(a, b, t), e = Math.min(0.2, 0.22 * Math.max(ra, rb) / Math.max(0.01, len3(sub3(b, a)))); put(bone, [[...m(0), 0.001, 0.001], [...m(0.0005), ra * 0.86, ra * 0.86], [...m(e), ra, ra], [...m(1 - e), rb, rb], [...m(0.9995), rb * 0.86, rb * 0.86], [...m(1), 0.001, 0.001]], Object.assign({ skin: MAT.metal, size: 3, seg: 14, shine: 0.8, col: [0.42, 0.45, 0.50], side: sideOf(a, b) }, o)); };
+        const ringOf = (bone, c, dir, R, wide, o) => { const d = unit3(dir), x = unit3(cross3(Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], d)), y = cross3(d, x), n = o.parts || 28, list = []; for (let k = 0; k <= n; k++) { const a = k / n * TAU; list.push([0, 1, 2].map((q) => c[q] + (x[q] * Math.cos(a) + y[q] * Math.sin(a)) * R).concat(wide, o.deep || wide)); } put(bone, list, Object.assign({ skin: MAT.metal, size: 3, seg: 8, shine: 0.8, col: [0.42, 0.45, 0.50], side: d }, o)); };
+        // A real puzzle cube: black plastic with cut edges and shiny stickers. half = half its width; mixed = 0 is solved
+        const CUBE_COLOURS = [[0.93, 0.93, 0.90], [0.02, 0.56, 0.26], [0.72, 0.05, 0.12], [0.04, 0.24, 0.66], [0.93, 0.36, 0.05], [0.95, 0.77, 0.04]]; // up, front, right, back, left, down
+        function puzzle(bone, c, half, o = {}) {
+            const n = o.n || 3, step = half * 2 / n, leave = o.leave || [], turn = o.turn || [0, 0, 0], ct = Math.cos(turn[1]), st = Math.sin(turn[1]);
+            plate(bone, c, [half, half, half], { cut: half * 0.09, col: o.body || [0.045, 0.045, 0.055], skin: MAT.plain, shine: 0.55, worn: false, turn });
+            const faces = [[[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]]];
+            faces.forEach(([N, A, B], f) => { if (leave.includes(f)) return; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+                const a = (i - (n - 1) / 2) * step, b = (j - (n - 1) / 2) * step, m = [0, 1, 2].map((q) => N[q] * half * 1.004 + A[q] * a + B[q] * b), w = step * 0.43, thin = half * 0.018, size = [0, 1, 2].map((q) => Math.abs(N[q]) * thin + (Math.abs(A[q]) + Math.abs(B[q])) * w), col = CUBE_COLOURS[o.mixed ? Math.floor(hash(f * 9 + i, j, o.mixed) * 6) : f];
+                plate(bone, [c[0] + m[0] * ct + m[2] * st, c[1] + m[1], c[2] - m[0] * st + m[2] * ct], size, { cut: o.fine ? thin * 0.9 : 0, col, skin: MAT.plain, shine: 0.5, worn: false, turn, glow: o.glow || 0 });
+            } });
+        }
+
+        // 🤖 The Titan Mech: 70 units high. Forward = +z. Its cockpit door is at the front of the hips (y 27 to 32)
+        const MECH_PAINT = { // main armour, second armour, trim, light, eyes
+            follower: [[0.10, 0.25, 0.58], [0.62, 0.66, 0.72], [0.86, 0.62, 0.16], [0.20, 0.92, 1.0], [1.0, 0.20, 0.16]],
+            wild: [[0.30, 0.10, 0.46], [0.42, 0.42, 0.50], [0.72, 0.74, 0.80], [0.86, 0.36, 1.0], [1.0, 0.24, 0.60]],
+            baby: [[0.78, 0.82, 0.88], [0.16, 0.52, 0.78], [0.94, 0.56, 0.70], [0.30, 0.95, 1.0], [0.25, 0.85, 1.0]],
+            op: [[0.07, 0.07, 0.09], [0.86, 0.64, 0.18], [0.95, 0.78, 0.30], [1.0, 0.80, 0.25], [1.0, 1.0, 0.85]],
+            cube: [[0.055, 0.055, 0.07], [0.90, 0.90, 0.90], [0.86, 0.62, 0.16], [0.35, 0.95, 1.0], [0.30, 0.95, 1.0]]
+        };
+        const mechJoints = [[-1, [0, 30, 0]], [0, [0, 34, 0]], [1, [0, 57, 0]], [1, [-14.5, 51, 0]], [3, [-16, 39, 0]], [4, [-16.4, 28.4, 0]], [1, [14.5, 51, 0]], [6, [16, 39, 0]], [7, [16.4, 28.4, 0]], [0, [-5.6, 29, 0]], [9, [-6, 16.5, 0.6]], [10, [-6, 4.2, -0.2]], [0, [5.6, 29, 0]], [12, [6, 16.5, 0.6]], [13, [6, 4.2, -0.2]], [1, [-7, 50, -8.4]], [1, [7, 50, -8.4]], [8, [16.5, 25.8, 2.4]], [4, [-20, 34, 1]], [1, [0, 46.4, 6.2]], [1, [-13.2, 58.4, -2]], [1, [13.2, 58.4, -2]]];
+        SPECIES.titan_mech = rig(mechJoints, {
+            reach: 40, extras: {
+                door() { plate(0, [0, 29.5, 5.95], [2.6, 1.85, 0.3], { col: [0.10, 0.95, 0.45], glow: 1, skin: MAT.tech, size: 5, cut: 0.2 }); },
+                door_shut() { plate(0, [0, 29.5, 5.95], [2.6, 1.85, 0.3], { col: [0.10, 0.60, 0.80], glow: 1, skin: MAT.tech, size: 5, cut: 0.2 }); },
+                shield() { // a dome of light made of six-sided cells
+                    for (let row = -5; row <= 5; row++) { const up = row / 5.6, R = 27 * Math.sqrt(1 - up * up * 0.86), y = 36 + row * 7.0, n = Math.max(8, Math.round(TAU * R / 8.1)), w = 4.5; for (let k = 0; k < n; k++) { // six edges around every cell, laid on the dome
+                        const a = (k + (row & 1) / 2) / n * TAU, corner6 = (q) => { const t = a + Math.sin(q * TAU / 6) * w * 0.94 / R, h = y + Math.cos(q * TAU / 6) * w * 0.94, m = Math.max(-0.99, Math.min(0.99, (h - 36) / 39.2)), rr = 27 * Math.sqrt(1 - m * m * 0.86); return [Math.sin(t) * rr, h, Math.cos(t) * rr]; };
+                        for (let q = 0; q < 6; q++) rod(0, corner6(q), corner6(q + 1), 0.13, { col: q % 3 ? [0.20, 0.80, 1.0] : [0.55, 1.0, 1.0], glow: 1, skin: MAT.plain, seg: 4, shine: 0 });
+                    } }
+                }
+            },
+            move(rot, a, slide) {
+                const st = a.stride || 0, go = a.go || 0, fly = a.fly || 0, sit = a.sit || 0, rest = a.rest || 0, low = sit + rest, t = a.time || 0, walk = go * (1 - fly) * (1 - low), hit = a.swing || 0, breath = Math.sin(t * 1.3);
+                for (let i = 0; i < 2; i++) { const k = 9 + i * 3, ph = st + i * Math.PI, c = Math.sin(ph) * walk, up = Math.max(0, Math.cos(ph)) * walk; rot(k, -c * 0.30 - up * 0.30 + fly * 0.10 - sit * 1.52 - rest * 2.32, (i ? 1 : -1) * rest * 0.12, (i ? 1 : -1) * (0.02 + sit * 0.10)); rot(k + 1, up * 0.62 + 0.04 + fly * 0.20 + sit * 1.50 + rest * 1.62); rot(k + 2, c * 0.26 - up * 0.30 + fly * 0.35 + sit * 0.02 + rest * 0.66); }
+                slide(0, 0, -Math.abs(Math.sin(st)) * walk * 0.9 - sit * 13.2 - rest * 24 + (1 - fly) * 0.05 * breath, 0);
+                rot(1, 0.03 * walk + fly * 0.10, Math.sin(st) * 0.09 * walk - hit * 0.30, 0.01 * breath); rot(2, (a.nod || 0) - fly * 0.10, (a.look || 0) + hit * 0.25, 0);
+                rot(3, Math.sin(st) * 0.34 * walk - 0.10 - low * 0.35, 0, -0.07 - 0.015 * breath - fly * 0.22); rot(4, -0.34 - fly * 0.10 - low * 0.95); rot(5, 0.1);
+                rot(6, -Math.sin(st) * 0.34 * walk - 0.10 - hit * 1.75 - low * 0.35, -hit * 0.35, 0.07 + 0.015 * breath + fly * 0.22); rot(7, -0.30 - hit * 0.25 - low * 0.95); rot(8, 0.2);
+                rot(15, 0, fly * 0.10, -0.10 - fly * 0.30 + 0.02 * breath); rot(16, 0, -fly * 0.10, 0.10 + fly * 0.30 - 0.02 * breath);
+                turn[17 * 6 + 5] = 1 + 0.75 * (a.blade || 0); turn[17 * 6 + 3] = turn[17 * 6 + 4] = 1 + 0.45 * (a.blade || 0); if (low) rot(17, -0.9 * low);
+                rot(19, 0, 0, t * 1.6); rot(20, -0.05 + 0.03 * Math.sin(t * 0.7) - fly * 0.1); rot(21, -0.05 - 0.03 * Math.sin(t * 0.7) - fly * 0.1);
+                if (a.young) turn[2 * 6 + 3] = turn[2 * 6 + 4] = turn[2 * 6 + 5] = 1 + 0.35 * a.young;
+            },
+            build(look) {
+                const [MAIN, SECOND, TRIM, LIGHT, EYES] = MECH_PAINT[look] || MECH_PAINT.follower, DARK = [0.095, 0.10, 0.125], STEEL = [0.34, 0.37, 0.42], cube = look === 'cube';
+                const main = (e) => Object.assign({ col: MAIN, cut: 0.5, shine: 0.62 }, e), second = (e) => Object.assign({ col: SECOND, cut: 0.4, shine: 0.6 }, e), dark = (e) => Object.assign({ col: DARK, cut: 0.3, skin: MAT.tech, size: 7, shine: 0.45 }, e), steel = (e) => Object.assign({ col: STEEL, cut: 0.35, skin: MAT.tech, size: 7, shine: 0.7 }, e), trim = (e) => Object.assign({ col: TRIM, cut: 0.3, shine: 0.9 }, e), light = (e) => Object.assign({ col: LIGHT, glow: 1, skin: MAT.plain }, e);
+                const bright = { col: [0.72, 0.75, 0.80], shine: 1 }, black = { col: [0.07, 0.07, 0.085], shine: 0.4 };
+                // hips, waist and cables
+                plate(0, [0, 29.6, -0.2], [6.2, 2.5, 3.9], dark()); plate(0, [0, 31.9, 0], [5.0, 0.8, 3.7], steel()); plate(0, [0, 29.5, 4.7], [3.7, 2.8, 1.1], trim({ cut: 0.6 })); plate(0, [0, 25.8, 4.0], [1.9, 1.4, 1.0], main({ top: [1.3, 1.1] })); plate(0, [0, 28.6, -4.6], [4.2, 3.0, 0.8], main({ top: [1.2, 1] }));
+                put([0, 1], [[0, 31, 0, 5.0, 3.6, 0], [0, 33, 0, 4.7, 3.4, 0.3], [0, 35, 0, 4.8, 3.5, 0.8], [0, 37, 0, 5.2, 3.7, 1]], { ...black, col: [0.13, 0.135, 0.16], round: 3.4, seg: 16, per: 3, skin: MAT.tech, size: 5 });
+                both((s) => { for (const [x, z] of [[4.0, 3.0], [5.4, 0.4], [4.0, -3.2]]) put([0, 1], [[s * x, 31, z, 0.5, 0.5, 0], [s * (x + 1.2), 34, z * 1.15, 0.5, 0.5, 0.5], [s * (x + 0.8), 38, z, 0.5, 0.5, 1]], { ...bright, col: [0.30, 0.31, 0.34], seg: 8, per: 4, bump: (p) => 0.09 * Math.sin(p[1] * 9) }); });
+                plate(1, [0, 34.4, 3.4], [2.3, 1.5, 0.7], main({ top: [1.25, 1], cut: 0.35 })); plate(1, [0, 34.5, 4.15], [1.2, 0.28, 0.12], light());
+                // belly and chest
+                for (let k = 0; k < 3; k++) plate(1, [0, 36.6 + k * 2.1, 0.7], [4.9 + k * 0.8, 0.92, 3.7 + k * 0.3], k & 1 ? dark() : steel());
+                plate(1, [0, 42.6, 0.2], [7.4, 1.4, 4.5], dark({ top: [1.18, 1.08] })); plate(1, [0, 48.2, -0.6], [9.4, 5.2, 5.0], main({ top: [0.86, 0.78], cut: 0.9 }));
+                plate(1, [0, 46.6, 5.0], [3.9, 4.4, 1.0], steel({ top: [1.1, 0.8] })); rod(1, [0, 46.4, 5.6], [0, 46.4, 6.5], 3.3, { ...black, seg: 24 }); ringOf(1, [0, 46.4, 6.5], [0, 0, 1], 3.0, 0.42, { ...bright, col: TRIM }); rod(1, [0, 46.4, 6.2], [0, 46.4, 6.75], 2.0, light({ seg: 20 })); rod(1, [0, 46.4, 6.6], [0, 46.4, 7.0], 0.95, light({ col: [1, 1, 1], seg: 16 }));
+                for (let k = 0; k < 6; k++) { const q = k / 6 * TAU; plate(19, [Math.sin(q) * 2.45, 46.4 + Math.cos(q) * 2.45, 6.75], [0.55, 0.42, 0.22], steel({ turn: [0, 0, -q], cut: 0.1 })); }
+                both((s) => {
+                    plate(1, [s * 5.4, 49.6, 4.6], [3.5, 3.1, 1.5], main({ top: [0.92, 0.45], turn: [0, s * 0.16, s * -0.05], cut: 0.55 })); plate(1, [s * 5.6, 50.9, 5.7], [2.6, 0.32, 0.45], light({ turn: [0, s * 0.16, s * -0.05] }));
+                    plate(1, [s * 6.4, 44.2, 4.7], [2.3, 1.7, 0.9], dark({ turn: [0, s * 0.18, 0] })); for (let k = 0; k < 4; k++) plate(1, [s * 6.4, 43.0 + k * 0.8, 5.5], [2.0, 0.17, 0.35], steel({ turn: [0.35, s * 0.18, 0], cut: 0 }));
+                    plate(1, [s * 9.2, 45.8, 0.2], [0.9, 3.6, 3.4], second({ turn: [0, 0, s * -0.10] })); plate(1, [s * 10.1, 46.4, 0.3], [0.25, 0.4, 2.4], light()); plate(1, [s * 4.2, 53.8, 0.4], [2.6, 0.8, 3.6], second({ turn: [0, 0, s * -0.16], top: [0.8, 0.8] }));
+                    // the engines on the back
+                    plate(1, [s * 6.2, 46.6, -7.6], [2.7, 5.6, 2.1], second({ top: [0.8, 0.7], cut: 0.6 })); rod(1, [s * 6.2, 41.4, -8.1], [s * 6.2, 49.5, -8.6], 1.9, { ...bright, col: STEEL }); for (let k = 0; k < 3; k++) ringOf(1, [s * 6.2, 42.6 + k * 2.2, -8.25], [0, 1, 0], 1.95, 0.2, { ...bright, col: TRIM, parts: 18, seg: 6 });
+                    put(1, [[s * 6.25, 41.4, -8.1, 1.1, 1.1], [s * 6.25, 39.6, -8.1, 1.5, 1.5], [s * 6.25, 37.2, -8.1, 2.3, 2.3], [s * 6.25, 35.7, -8.1, 2.6, 2.6], [s * 6.25, 35.6, -8.1, 2.2, 2.2], [s * 6.25, 37.4, -8.1, 1.6, 1.6]], { ...bright, col: [0.24, 0.24, 0.27], seg: 20, per: 2, skin: MAT.metal, size: 2 }); rod(1, [s * 6.25, 37.2, -8.1], [s * 6.25, 37.6, -8.1], 1.7, light({ col: [1, 0.72, 0.30] }));
+                    // wings: three blades with a line of light
+                    const wing = s < 0 ? 15 : 16; plate(wing, [s * 8.8, 50.2, -9.2], [2.6, 1.7, 1.2], steel()); rod(wing, [s * 7.4, 50.2, -10.6], [s * 7.4, 50.2, -7.9], 1.5, bright);
+                    for (let k = 0; k < 4; k++) { const tilt = 0.72 - k * 0.36, L = 8.8 - k * 1.1, x = 10.0 + Math.cos(tilt) * L, y = 50.4 + Math.sin(tilt) * L - k * 0.5; plate(wing, [s * x, y, -9.6 - k * 0.45], [1.35, L, 0.30], main({ turn: [0, 0, s * (tilt - Math.PI / 2)], top: [0.30, 0.6], cut: 0.18, col: k & 1 ? SECOND : MAIN })); plate(wing, [s * (x + Math.sin(tilt) * 1.05), y - Math.cos(tilt) * 1.05, -9.6 - k * 0.45], [0.16, L * 0.94, 0.36], light({ turn: [0, 0, s * (tilt - Math.PI / 2) + s * 0.07] })); }
+                    // shoulder guns
+                    const gun = s < 0 ? 20 : 21; plate(gun, [s * 13.2, 59.6, -2.6], [2.2, 1.9, 4.2], second({ top: [0.75, 0.85], cut: 0.5 })); plate(gun, [s * 13.2, 57.6, -1.8], [1.2, 1.1, 1.8], steel()); for (const x of [-0.95, 0.95]) { rod(gun, [s * 13.2 + x, 59.5, 0.5], [s * 13.2 + x, 59.5, 11.4], 0.62, { ...bright, col: [0.22, 0.23, 0.26] }); rod(gun, [s * 13.2 + x, 59.5, 9.2], [s * 13.2 + x, 59.5, 12.6], 0.92, bright); rod(gun, [s * 13.2 + x, 59.5, 12.55], [s * 13.2 + x, 59.5, 12.8], 0.55, light({ col: s < 0 ? LIGHT : [1, 0.55, 0.15] })); }
+                    plate(gun, [s * 13.2, 61.7, -3.4], [1.5, 0.6, 2.4], dark()); for (let k = 0; k < 3; k++) plate(gun, [s * 15.5, 59.6, -5.0 + k * 1.9], [0.2, 1.1, 0.55], light());
+                });
+                plate(1, [0, 50.4, -5.6], [2.4, 4.6, 1.0], dark()); for (let k = 0; k < 6; k++) plate(1, [0, 41.4 + k * 2.2, -5.6 - (k < 2 ? 0 : 0.9)], [1.3, 0.75, 0.9], second({ top: [0.6, 0.6], cut: 0.25 })); plate(1, [0, 53.9, -0.4], [4.2, 1.0, 3.9], dark({ top: [0.8, 0.8] }));
+                // legs
+                both((s, i) => {
+                    const hip = 9 + i * 3, shin = hip + 1, foot = hip + 2, x = s * 6;
+                    rod(hip, [s * 2.9, 29, 0], [s * 8.7, 29, 0], 2.7, { ...bright, col: STEEL, seg: 20 }); rod(hip, [s * 8.6, 29, 0], [s * 9.1, 29, 0], 1.5, { ...bright, col: TRIM });
+                    rod(hip, [x, 28, 0], [x, 17.5, 0.4], 1.9, black); plate(hip, [s * 6.5, 23.4, 0.1], [2.9, 4.4, 3.1], main({ top: [1.12, 1.12], cut: 0.7 })); plate(hip, [x, 23.6, 3.3], [1.7, 3.3, 0.55], second({ top: [0.8, 1] })); plate(hip, [x, 23.6, 3.95], [0.22, 2.5, 0.12], light()); plate(hip, [s * 9.3, 24.0, 0], [0.35, 2.5, 1.7], steel()); plate(hip, [s * 5.4, 22.6, -3.4], [1.7, 3.0, 0.6], dark());
+                    for (const z of [-2.3, 2.0]) { rod(hip, [s * 3.3, 27, z], [s * 3.3, 22, z], 0.55, { ...bright, col: [0.20, 0.21, 0.24] }); rod(hip, [s * 3.3, 23, z], [s * 3.5, 17.5, z * 0.8], 0.30, bright); }
+                    plate(0, [s * 9.7, 29.2, 0.2], [0.8, 3.4, 3.2], main({ turn: [0, 0, s * 0.18], top: [1, 0.75], cut: 0.4 })); plate(0, [s * 4.9, 28.9, 4.3], [1.5, 2.7, 0.6], second({ turn: [-0.10, 0, s * 0.06], top: [1, 1] }));
+                    rod(shin, [s * 3.2, 16.5, 0.6], [s * 8.8, 16.5, 0.6], 2.25, { ...bright, col: STEEL, seg: 20 }); for (const e of [3.0, 9.0]) rod(shin, [s * e, 16.5, 0.6], [s * (e + (e > 5 ? 0.35 : -0.35)), 16.5, 0.6], 1.2, light());
+                    rod(shin, [x, 16, 0.4], [x, 4.4, -0.2], 1.6, black); plate(shin, [x, 10.4, 1.1], [2.9, 5.0, 2.5], main({ top: [1.12, 1.05], cut: 0.7 })); plate(shin, [x, 10.9, 3.8], [1.3, 4.4, 0.6], second({ top: [1.25, 1] })); plate(shin, [x, 10.7, 4.5], [0.26, 3.4, 0.14], light());
+                    plate(shin, [x, 11.0, -2.5], [2.5, 4.1, 1.7], second({ top: [0.9, 0.7], cut: 0.5 })); for (let k = 0; k < 5; k++) plate(shin, [x, 8.4 + k * 1.15, -4.25], [1.7, 0.24, 0.35], dark({ turn: [-0.4, 0, 0], cut: 0 })); plate(shin, [s * 9.1, 10.6, 0.3], [0.45, 3.6, 2.0], steel({ top: [1, 0.8] })); plate(shin, [s * 9.6, 11.4, 0.3], [0.12, 0.8, 1.2], light());
+                    plate(shin, [x, 17.4, 3.2], [2.5, 2.5, 0.9], trim({ top: [0.6, 0.8], cut: 0.5 })); put(shin, [[x, 17.0, 3.9, 0.95, 0.95], [x, 17.6, 5.6, 0.75, 0.75], [x, 18.7, 7.6, 0.32, 0.32], [x, 19.5, 8.8, 0.002, 0.002]], { ...bright, seg: 8, per: 2, skin: MAT.metal, size: 3 });
+                    for (const z of [-3.2, 2.6]) { rod(shin, [s * 3.1, 13.5, z], [s * 3.1, 8.5, z], 0.5, { ...bright, col: [0.20, 0.21, 0.24] }); rod(foot, [s * 3.2, 9.0, z], [s * 3.4, 3.4, z], 0.27, bright); }
+                    plate(foot, [x, 1.0, 0.8], [3.7, 1.0, 5.4], dark({ cut: 0.4 })); plate(foot, [x, 2.9, 3.4], [3.2, 1.2, 2.6], main({ top: [0.82, 0.55], shift: [0, -1.2], cut: 0.45 })); for (const t of [-1.9, 1.9]) plate(foot, [x + t, 1.35, 7.0], [1.45, 1.25, 1.9], second({ top: [0.75, 0.55], shift: [0, -0.7], cut: 0.35 })); plate(foot, [x, 2.4, -4.4], [2.3, 1.9, 1.5], main({ top: [0.85, 0.6], shift: [0, 0.5] })); plate(foot, [x, 1.7, -6.1], [0.9, 1.1, 0.9], trim({ top: [0.5, 0.5] }));
+                    plate(foot, [x, 4.1, -0.3], [2.6, 1.5, 2.7], steel({ top: [0.75, 0.75] })); rod(foot, [s * 3.1, 4.3, -0.2], [s * 8.9, 4.3, -0.2], 1.25, { ...bright, col: STEEL }); for (const e of [-1, 1]) plate(foot, [x + e * 3.65, 1.6, 0.6], [0.14, 0.24, 3.2], light());
+                });
+                // arms
+                both((s, i) => {
+                    const up = 3 + i * 3, fore = up + 1, hand = up + 2, x = s * 16;
+                    rod(up, [s * 10.6, 51, 0], [s * 15.6, 51, 0], 2.5, { ...bright, col: STEEL, seg: 20 });
+                    plate(up, [s * 16.4, 52.8, 0], [4.3, 3.5, 4.8], main({ top: [0.62, 0.70], shift: [s * -0.9, 0], cut: 0.8 })); plate(up, [s * 17.0, 48.6, 0], [3.7, 0.95, 4.4], second({ cut: 0.35 })); plate(up, [s * 17.5, 46.9, 0], [2.9, 0.75, 3.7], second({ cut: 0.3 })); plate(up, [s * 16.6, 50.0, 4.75], [3.3, 0.24, 0.24], light()); plate(up, [s * 20.4, 51.8, 0], [0.4, 1.7, 2.6], trim({ turn: [0, 0, s * 0.30] }));
+                    for (const z of [-2.4, 2.4]) put(up, [[s * 17.6, 55.6, z, 0.9, 0.9], [s * 18.8, 57.6, z, 0.66, 0.66], [s * 19.4, 60.4, z * 1.1, 0.002, 0.002]], { ...bright, seg: 8, per: 3, skin: MAT.metal, size: 3, col: TRIM });
+                    rod(up, [x, 49, 0], [x, 39, 0], 1.7, black); plate(up, [x, 43.2, 0], [2.4, 3.0, 2.5], steel({ cut: 0.5 })); plate(up, [s * 18.5, 43.2, 0], [0.4, 2.2, 1.7], main()); rod(up, [s * 14.0, 46, 2.2], [s * 14.2, 40, 2.0], 0.4, bright);
+                    rod(fore, [s * 13.2, 39, 0], [s * 18.8, 39, 0], 2.0, { ...bright, col: STEEL, seg: 18 }); rod(fore, [s * 18.7, 39, 0], [s * 19.1, 39, 0], 1.1, light());
+                    plate(fore, [s * 16.3, 33.4, 0], [2.8, 4.4, 3.1], main({ top: [0.84, 0.84], cut: 0.7 })); plate(fore, [s * 16.3, 33.6, 3.3], [1.5, 3.2, 0.5], second()); plate(fore, [s * 16.3, 33.6, 3.9], [0.22, 2.4, 0.12], light()); plate(fore, [s * 16.3, 33.8, -3.3], [1.6, 3.2, 0.7], dark()); for (let k = 0; k < 4; k++) plate(fore, [s * 16.3, 31.6 + k * 1.3, -4.0], [1.2, 0.22, 0.3], steel({ cut: 0 }));
+                    put(fore, [[s * 16.2, 37.6, -2.8, 1.0, 1.0], [s * 16.6, 39.4, -5.0, 0.8, 0.8], [s * 17.0, 42.4, -6.6, 0.002, 0.002]], { ...bright, seg: 8, per: 3, skin: MAT.metal, size: 3 }); ringOf(fore, [s * 16.4, 28.9, 0], [0, 1, 0], 2.3, 0.45, { ...bright, col: TRIM, parts: 20 });
+                    plate(hand, [s * 16.5, 26.6, 0.1], [1.35, 1.7, 1.9], steel({ cut: 0.4 })); plate(hand, [s * 17.9, 26.9, 0.1], [0.35, 1.3, 1.5], main({ cut: 0.2 }));
+                    for (let f = 0; f < 4; f++) { const z = f < 3 ? 1.35 - f * 1.35 : 1.5, tx = f < 3 ? 0 : s * -1.4; for (const [y0, y1, r, inx] of [[25.2, 23.6, 0.55, 0], [23.6, 22.1, 0.47, 0.5]]) rod(hand, [s * (16.7 - inx * 0.6) + tx, y0, z], [s * (16.7 - inx * 0.6 - 0.45) + tx, y1, z + (f === 3 ? 0.4 : 0)], r, { ...bright, seg: 8, col: [0.46, 0.48, 0.53] }); put(hand, [[s * 15.95 + tx, 22.2, z, 0.42, 0.42], [s * 15.4 + tx, 21.0, z, 0.22, 0.22], [s * 14.9 + tx, 20.2, z, 0.002, 0.002]], light({ seg: 7, per: 2 })); }
+                });
+                // the sword in the right hand and the shield on the left arm
+                rod(17, [16.5, 25.8, -1.2], [16.5, 25.8, 3.6], 0.62, black); plate(17, [16.5, 25.8, 4.0], [2.7, 0.7, 0.6], trim({ cut: 0.25 })); plate(17, [16.5, 25.8, 5.3], [1.5, 0.75, 1.0], steel()); plate(17, [16.5, 25.8, 16.4], [1.15, 11.0, 0.30], { col: [0.80, 0.84, 0.90], shine: 1, skin: MAT.plain, cut: 0.2, turn: [Math.PI / 2, 0, 0], top: [0.42, 0.6] }); for (const e of [-1, 1]) plate(17, [16.5 + e * 1.12, 25.8, 16.4], [0.32, 10.9, 0.15], light({ turn: [Math.PI / 2, 0, e * 0.055] })); plate(17, [16.5, 25.8, 28.2], [0.62, 1.3, 0.2], light({ turn: [Math.PI / 2, 0, 0], top: [0.05, 0.6] })); plate(17, [16.5, 26.15, 14.5], [0.18, 8.0, 0.1], light({ turn: [Math.PI / 2, 0, 0], col: [1, 1, 1] }));
+                plate(18, [-20.4, 38.2, 1.2], [0.75, 5.4, 6.0], main({ top: [1, 0.55], cut: 0.5 })); plate(18, [-20.4, 27.8, 1.2], [0.75, 5.0, 2.0], main({ top: [1, 3.0], cut: 0.4 })); plate(18, [-21.2, 38.0, 1.2], [0.35, 4.2, 4.4], second({ top: [1, 0.55], cut: 0.25 })); plate(18, [-21.2, 28.8, 1.2], [0.35, 3.8, 1.5], second({ top: [1, 2.9], cut: 0.25 })); plate(18, [-19.4, 34, 1.2], [0.9, 2.0, 2.0], steel()); rod(18, [-21.3, 34.6, 1.2], [-22.0, 34.6, 1.2], 1.9, light()); ringOf(18, [-21.6, 34.6, 1.2], [1, 0, 0], 2.2, 0.35, { ...bright, col: TRIM }); for (const [y, z, w, l] of [[42.4, 1.2, 0.2, 2.6], [25.6, 1.2, 1.9, 0.2]]) plate(18, [-21.65, y, z], [0.14, w, l], light());
+                // the head
+                put([1, 2], [[0, 53.5, -0.3, 2.2, 2.2, 0], [0, 55.5, -0.2, 1.9, 1.9, 0.4], [0, 57.6, 0, 2.1, 2.1, 1]], { ...black, seg: 14, per: 4, bump: (p) => 0.14 * Math.sin(p[1] * 7) });
+                if (cube) {
+                    puzzle(2, [0, 62.4, 0], 4.9, { fine: true, leave: [1] }); plate(2, [0, 62.4, 5.0], [4.3, 4.3, 0.12], { col: [0.02, 0.02, 0.03], skin: MAT.plain, shine: 1, cut: 0.05 }); both((s) => { plate(2, [s * 1.9, 63.3, 5.18], [0.95, 1.05, 0.1], light({ turn: [0, 0, s * 0.12] })); plate(2, [s * 1.9, 65.1, 5.18], [1.1, 0.16, 0.08], light({ turn: [0, 0, s * 0.20] })); }); for (let k = -3; k <= 3; k++) plate(2, [k * 0.62, 60.3 + Math.abs(k) * 0.12, 5.18], [0.2, 0.34 + (k & 1) * 0.12, 0.08], light());
+                    ringOf(2, [0, 67.9, 0], [0, 1, 0], 4.2, 0.5, { ...bright, col: TRIM }); for (let k = 0; k < 8; k++) { const q = k / 8 * TAU, tall = k % 2 ? 1.5 : 2.5; put(2, [[Math.sin(q) * 4.2, 67.8, Math.cos(q) * 4.2, 0.9, 0.5], [Math.sin(q) * 4.4, 67.8 + tall, Math.cos(q) * 4.4, 0.5, 0.35], [Math.sin(q) * 4.5, 68.4 + tall * 1.5, Math.cos(q) * 4.5, 0.002, 0.002]], { ...bright, col: TRIM, seg: 8, per: 2, skin: MAT.metal, size: 3 }); lump(2, [Math.sin(q) * 4.55, 68.0, Math.cos(q) * 4.55], [0.42, 0.42, 0.42], { col: CUBE_COLOURS[k % 6], skin: MAT.plain, shine: 1 }); }
+                    puzzle(1, [0, 46.4, 7.2], 1.5, { n: 2, mixed: 4 }); both((s) => { for (let k = 0; k < 9; k++) { plate(1, [s * 5.4 + (k % 3 - 1) * 2.0, 47.9 + Math.floor(k / 3) * 1.9, 6.2 - Math.floor(k / 3) * 0.35], [0.85, 0.8, 0.12], { col: CUBE_COLOURS[(k * 7 + (s > 0 ? 2 : 0)) % 6], skin: MAT.plain, shine: 0.7, turn: [0, s * 0.16, 0], cut: 0.05 }); } for (let k = 0; k < 4; k++) { const c = CUBE_COLOURS[(k + (s > 0 ? 3 : 1)) % 6], o = { col: c, skin: MAT.plain, shine: 0.7, cut: 0.08 }; plate(s < 0 ? 3 : 6, [s * 16.4 + (k & 1 ? 1.35 : -1.35), 54.0 - (k >> 1) * 2.3, 4.2 + (k >> 1) * 0.55], [1.1, 0.95, 0.2], o); plate(s < 0 ? 10 : 13, [s * 6 + (k & 1 ? 1.5 : -1.5) * 0.9, 12.6 - (k >> 1) * 2.8, 3.72], [1.0, 1.1, 0.2], o); } });
+                } else {
+                    plate(2, [0, 61.0, -0.2], [3.7, 3.7, 3.9], steel({ top: [0.78, 0.80], cut: 0.7 })); plate(2, [0, 64.4, -0.2], [3.9, 1.6, 4.3], main({ top: [0.55, 0.62], shift: [0, -0.5], cut: 0.5 })); plate(2, [0, 63.0, 3.9], [3.0, 0.55, 0.8], main({ top: [1, 0.6], turn: [0.25, 0, 0], cut: 0.2 })); plate(2, [0, 61.4, 3.55], [2.9, 0.85, 0.35], { ...black, skin: MAT.plain, cut: 0.1 });
+                    plate(2, [0, 58.3, 3.2], [1.7, 1.3, 1.2], second({ top: [1.15, 0.8], cut: 0.4 })); for (let k = 0; k < 3; k++) plate(2, [0, 57.7 + k * 0.65, 4.35], [1.1, 0.14, 0.2], dark({ cut: 0 })); plate(2, [0, 66.6, -1.0], [0.45, 1.9, 2.9], trim({ top: [0.6, 0.35], shift: [0, -1.4], cut: 0.2 })); rod(2, [0, 65.6, 2.2], [0, 65.9, 2.9], 0.55, light());
+                    both((s) => {
+                        plate(2, [s * 1.45, 61.4, 3.95], [1.35, 0.40, 0.14], light({ col: EYES, turn: [0, s * 0.10, s * 0.16] })); plate(2, [s * 1.35, 61.42, 4.08], [0.75, 0.15, 0.08], light({ col: [1, 0.94, 0.90], turn: [0, s * 0.10, s * 0.16] }));
+                        plate(2, [s * 3.4, 59.4, 1.8], [0.6, 2.4, 2.3], main({ top: [1, 0.8], turn: [0, s * 0.12, s * -0.08], cut: 0.3 })); rod(2, [s * 3.5, 61.6, -0.6], [s * 4.7, 61.6, -0.6], 1.35, { ...bright, col: TRIM }); rod(2, [s * 4.6, 61.6, -0.6], [s * 4.95, 61.6, -0.6], 0.7, light());
+                        put(2, [[s * 3.6, 64.0, -0.6, 1.25, 1.25], [s * 6.2, 65.2, -0.2, 1.15, 1.15], [s * 8.4, 67.8, 0.7, 0.90, 0.90], [s * 9.0, 71.4, 1.9, 0.52, 0.52], [s * 8.3, 74.4, 3.0, 0.16, 0.16]], { ...bright, col: [0.20, 0.20, 0.24], seg: 12, per: 4, skin: MAT.metal, size: 3, bump: (p) => 0.05 * Math.sin(p[1] * 5) }); put(2, [[s * 8.55, 73.4, 2.6, 0.32, 0.32], [s * 8.2, 74.8, 3.1, 0.2, 0.2], [s * 7.8, 76.2, 3.7, 0.002, 0.002]], light({ seg: 8, per: 2 }));
+                    });
+                }
+            }
+        });
+        // The fire of its engines: four plumes that are stretched while it burns
+        SPECIES.mech_fire = rig([[-1, [0, 0, 0]], [0, [-6.25, 35.9, -8.1]], [0, [6.25, 35.9, -8.1]], [0, [-6, 0.2, -2.6]], [0, [6, 0.2, -2.6]]], {
+            reach: 40, breeds: 2,
+            move(rot, a) { for (let k = 0; k < 4; k++) { const t = a.time * 27 + k * 2.3, long = (k < 2 ? a.jets : a.feet) * (1 + 0.13 * Math.sin(t) + 0.07 * Math.sin(t * 1.71)), q = (k + 1) * 6; turn[q + 3] = turn[q + 5] = Math.max(0.001, (long > 0.01 ? 0.75 + 0.25 * Math.min(1, long) : 0.001) * (1 + 0.06 * Math.sin(t * 1.3))); turn[q + 4] = Math.max(0.001, long); rot(k + 1, 0.05 * Math.sin(t * 0.4) + (k < 2 ? 0.12 : 0), 0, 0.04 * Math.cos(t * 0.33)); } },
+            build(look) {
+                const heat = look ? [[0.95, 1, 1], [0.35, 0.95, 1], [0.15, 0.45, 1], [0.20, 0.10, 0.70]] : [[1, 1, 0.94], [1, 0.86, 0.34], [1, 0.45, 0.08], [0.70, 0.10, 0.03]];
+                [[-6.25, 35.9, -8.1, 2.0], [6.25, 35.9, -8.1, 2.0], [-6, 0.2, -2.6, 2.1], [6, 0.2, -2.6, 2.1]].forEach(([x, y, z, w], k) => {
+                    const tone = (p, n, t) => (t < 0.18 ? mix3(heat[0], heat[1], t / 0.18) : t < 0.55 ? mix3(heat[1], heat[2], (t - 0.18) / 0.37) : mix3(heat[2], heat[3], (t - 0.55) / 0.45)), lick = (p, n, t) => w * 0.22 * t * Math.sin(Math.atan2(p[0] - x, p[2] - z) * 5 + t * 14);
+                    put(k + 1, [[x, y, z, w * 0.7, w * 0.7], [x, y - 1.2, z, w, w], [x, y - 3.4, z, w * 1.02, w * 1.02], [x, y - 6.4, z, w * 0.72, w * 0.72], [x, y - 9.2, z, w * 0.34, w * 0.34], [x, y - 11, z, 0.01, 0.01]], glowing(tone, { seg: 14, per: 3, bump: lick }));
+                    for (let j = 0; j < 4; j++) { const a = j * 1.571 + 0.5; put(k + 1, [[x + Math.sin(a) * w * 0.8, y - 3, z + Math.cos(a) * w * 0.8, 0.3, 0.3], [x + Math.sin(a) * w * 1.25, y - 6.5 - j * 0.5, z + Math.cos(a) * w * 1.25, 0.32, 0.32], [x + Math.sin(a) * w * 1.1, y - 9.5 - j, z + Math.cos(a) * w * 1.1, 0.002, 0.002]], glowing(heat[2], { seg: 6, per: 2 })); }
+                });
             }
         });
         // (end of the monsters)
@@ -7903,7 +8086,7 @@
         function animalMood(m, species, size = getMobScale(m)) {
             const moods = m.type === 'chicken_jockey' && species === 'zombie' ? riderMoods : animalMoods;
             let a = moods.get(m);
-            if (!a) moods.set(m, a = { t: elapsed, x: m.x, y: m.y, z: m.z, yaw: m.yaw || 0, seed: Math.random() * 100, walk: Math.random(), go: 0, run: 0, still: 0, graze: 0, look: 0, nod: 0, wag: 0, wagT: 0, tail: 0, ears: 0, flap: 0, bite: 0, rage: 0, hit: 0, time: elapsed, fuse: 0, split: 0, stride: 0, cold: 0, ride: 0, breath: 0 });
+            if (!a) moods.set(m, a = { t: elapsed, x: m.x, y: m.y, z: m.z, yaw: m.yaw || 0, seed: Math.random() * 100, walk: Math.random(), go: 0, run: 0, still: 0, graze: 0, look: 0, nod: 0, wag: 0, wagT: 0, tail: 0, ears: 0, flap: 0, bite: 0, rage: 0, land: 0, hit: 0, time: elapsed, fuse: 0, split: 0, stride: 0, cold: 0, ride: 0, breath: 0 });
             const dt = Math.max(0, Math.min(0.1, elapsed - a.t));
             a.t = elapsed;
             if (!(dt > 0)) return a; // paused: hold still
@@ -7962,6 +8145,7 @@
             a.bite = species === 'godzilla' ? (m.jawOpen || 0) : mad ? 0.25 + 0.45 * a.hit : 0;
             a.fuse = Math.min(1, (m.fuse || 0) * 0.8);
             a.split = Math.min(0.20, (m.hopY || 0) * 0.14);
+            if (species === 'dragon') { ease('rage', (m.breathT || 0) > 0 || (m.roarT || 0) > 0 ? 1 : 0, 9); ease('land', m.landed ? 1 : 0, 3); a.bite = a.hit = 0; a.bank = m.bank || 0; a.climb = m.landed ? 0 : m.climb || 0; }
             a.cold = m.onLava ? 0 : 1;
             a.ride = m.type === 'chicken_jockey' && species === 'zombie' ? 1 : 0;
             if (a.ride) { a.young = 0.6; a.go = 0; }
@@ -7981,7 +8165,7 @@
                 case 'villager': return { species: 'villager', look: m.horrorAnimal ? 'horror' : (JOB_NUMBER[m.profession] || 0) };
                 case 'ghast': return { species: 'ghast', look: (m.firingT || 0) > 0 ? 1 : 0 };
                 case 'strider': return { species: 'strider', look: m.onLava ? 1 : 0 };
-                case 'dragon': return { species: 'dragon', look: 0, scale: 1.2 };
+                case 'dragon': return { species: 'dragon', look: dragonMad(m) ? 1 : 0, scale: 2.3 };
                 case 'spider': return { species: 'spider', look: m === player.ridingSpider ? 'ridden saddle' : (m.tamed || m.mountedBy === 'player') ? 'saddle' : 0 }; // the head must not hide the view of its rider
                 case 'horror_spider': return { species: 'horror_spider', look: m === player.ridingSpider ? 'ridden' : 0, scale: (m.height || 132) / 34 };
                 case 'horror_boss': return { species: 'horror_boss', look: 0, scale: (m.height || 7.5) / 7.5 };
@@ -8026,8 +8210,8 @@
             } else if (m.type === 'wither' || m.type === 'ghost' || m.type === 'horror_boss') { // dark mist below the ones that float
                 const k = m.type === 'horror_boss' ? (m.height || 7.5) / 2.4 : 1;
                 for (let i = 0; i < 6; i++) { const t = (elapsed * 0.45 + i / 6) % 1, a = i * 2.4 + elapsed * 0.7, w = (0.06 + 0.10 * t) * k; pushBox(dynVerts, m.x + Math.cos(a) * 0.35 * k * (1 - t * 0.5) - w / 2, m.y + bob + (0.55 - t * 0.7) * k, m.z + Math.sin(a) * 0.35 * k * (1 - t * 0.5) - w / 2, w, w * 0.6, w, [0.10, 0.09, 0.13]); }
-            } else if (m.type === 'dragon') { // violet breath
-                for (let i = 0; i < 8; i++) { const t = (elapsed * 0.8 + i / 8) % 1, z = 4.4 + t * 1.6, x = Math.sin(i * 5 + elapsed * 2) * 0.35 * t, w = 0.05 + 0.10 * t; pushLocalBox(dynVerts, m.x, m.y + bob, m.z, m.yaw, x, 1.95 - t * 0.5 + 0.1 * Math.sin(i * 3), z, w, w, w, [0.66 - t * 0.3, 0.20, 0.86 - t * 0.3]); }
+            } else if (m.type === 'dragon' && ((m.breathT || 0) > 0 || (m.roarT || 0) > 0)) { // violet fire
+                for (let i = 0; i < 34; i++) { const t = (elapsed * 1.6 + i / 34) % 1, wide = 0.15 + t * 1.5, x = Math.sin(i * 5 + elapsed * 3) * wide, w = 0.18 + 0.62 * t * (1.15 - t); pushLocalBox(dynVerts, m.x, m.y + bob, m.z, m.yaw, x - w / 2, 3.75 - t * 3.0 + Math.cos(i * 3.7) * wide * 0.6 - w / 2, 8.4 + t * 6.2 - w / 2, w, w, w, t < 0.25 ? [1, 0.88, 1] : t < 0.6 ? [0.95, 0.42, 1.0] : [0.55, 0.16, 0.78]); }
             }
         }
         function queueAnimal(m, species, breed, body = null) {
@@ -8038,6 +8222,34 @@
             if (!animalProg) { drawAnimalBoxes(species, look, at, a, m.hurt > 0); return; }
             const flash = m.type === 'creeper' && (m.fuse || 0) > 0 && Math.floor(elapsed * 7) % 2 === 0; // swells and lights up before it goes boom
             animalQueue.push({ species, look, worn: (body && body.worn) || '', a, at, light: flash ? 2.4 : isNightmare(m.type) || m.type === 'door_watcher' ? Math.max(0.62, dynMul) : dynMul, hurt: m.hurt > 0 ? 0.5 : 0 });
+        }
+        // 🤖 A Titan Mech: the machine, its door, its fire, its shield of light and sparks
+        const mechMoods = new WeakMap();
+        function queueMech(tm) {
+            const sc = getMechScale(tm), reach = 42 * sc;
+            if (!isChunkInFrustum(frustumPlanes24, tm.x - reach, tm.y - 14 * sc, tm.z - reach, tm.x + reach, tm.y + 82 * sc, tm.z + reach)) return;
+            let a = mechMoods.get(tm);
+            if (!a) mechMoods.set(tm, a = { stride: tm.stride || 0, go: 0, fly: 0, rest: 0, swing: 0, look: 0, nod: 0, blade: 0, young: 0, time: elapsed, jets: 1, feet: 0 });
+            const dt = Math.max(0, Math.min(0.1, elapsed - a.time)), ease = Math.min(1, dt * 5), pace = dt > 0 ? Math.abs((tm.stride || 0) - a.stride) / dt : 0;
+            a.go += ((pace > 0.9 && !tm.sitting ? 1 : 0) - a.go) * ease; a.fly += ((tm.flying ? 1 : 0) - a.fly) * ease; a.rest += ((tm.sitting ? 1 : 0) - a.rest) * ease; a.blade += ((tm.bladeMode ? 1 : 0) - a.blade) * ease;
+            a.stride = tm.stride || 0; a.swing = Math.max(0, Math.min(1, tm.armSwing || 0)); a.time = elapsed; a.young = tm.role === 'baby' ? 1 - Math.max(0, Math.min(1, tm.growth || 0)) : 0;
+            const near = worldToMechLocal(tm, player.x, player.y + 1.5, player.z), far = Math.hypot(near.lx, near.lz), sees = near.lz > 0 && far < 130 && a.go < 0.5; // it looks at you while it stands
+            a.look += ((sees ? Math.max(-0.7, Math.min(0.7, Math.atan2(near.lx, near.lz))) : 0) - a.look) * ease * 0.5; a.nod += ((sees ? Math.max(-0.2, Math.min(0.5, Math.atan2(56 - near.ly, far))) : 0) - a.nod) * ease * 0.5;
+            const look = opMode ? 'op' : tm.role === 'wild' || tm.role === 'mate' ? 'wild' : tm.role === 'baby' ? 'baby' : 'follower', at = { x: tm.x, y: tm.y, z: tm.z, yaw: tm.yaw, scale: sc }, hurt = (tm.hurt || 0) > 0 ? 0.45 : 0, light = Math.max(0.5, dynMul);
+            const show = (species, kind, bright, mood = a) => { if (animalProg) animalQueue.push({ species, look: kind, worn: '', a: mood, at, light: bright, hurt: species === 'titan_mech' ? hurt : 0 }); else drawAnimalBoxes(species, kind, at, mood, hurt > 0); };
+            show('titan_mech', look, light); show('titan_mech', isMechRideable(tm) ? 'door' : 'door_shut', light);
+            if (tm === getActiveMech() && mechShieldActiveTimer > 0) show('titan_mech', 'shield', light);
+            a.jets = tm.sitting ? 0 : tm.flying ? 1.9 : tm.bladeMode ? 1.4 : 0.55; a.feet = tm.flying ? 1.3 : tm.bladeMode ? 0.5 : 0;
+            if (a.jets) show('mech_fire', tm.bladeMode ? 1 : 0, light);
+            const spot = (lx, ly, lz, size, col) => { const q = mechLocalToWorld(tm, lx, ly, lz), w = size * sc; pushBox(null, q.x - w / 2, q.y - w / 2, q.z - w / 2, w, w, w, col); };
+            if (a.jets) for (let e = 0; e < 14; e++) { // glowing sparks fall out of the fire
+                const k = e % (a.feet ? 4 : 2), t = (elapsed * 1.7 + e * 0.173) % 1, x = (k % 2 ? 1 : -1) * 6.1, z = k < 2 ? -8.1 : -2.6, y = k < 2 ? 34 - a.jets * 9 : -8, wide = 1 + t * 3;
+                spot(x + Math.sin(e * 2.7 + elapsed * 3) * wide, y - t * 13, z + Math.cos(e * 3.1 + elapsed * 2.6) * wide, 0.42 * (1 - t), tm.bladeMode ? [0.5, 0.95, 1] : t < 0.4 ? [1, 0.88, 0.40] : [1, 0.46, 0.10]);
+            }
+            if ((tm.inLove || 0) > 0) for (let e = 0; e < 5; e++) { // hearts rise after a meal of God Ore
+                const t = (elapsed * 0.4 + e / 5) % 1, x = Math.sin(e * 2.4 + elapsed) * 9, y = 66 + t * 18, z = 6 + Math.cos(e * 1.9) * 4, w = 0.75 * Math.sin(Math.PI * t) + 0.15;
+                ['01010', '11111', '01110', '00100'].forEach((row, v) => { for (let u = 0; u < 5; u++) if (row[u] === '1') spot(x + (u - 2) * w, y - v * w, z, w, [1, 0.24 + 0.1 * (e % 3), 0.60]); });
+            }
         }
         // Failsafe: if a graphics driver refuses the animal program, every bone is drawn as one box in the animal's own colours
         function drawAnimalBoxes(species, look, at, mood, hurt) {
@@ -8632,6 +8844,13 @@ precision mediump float;
                    vOwn = step(0.9, aCol.a); // infected eyes glow in the dark
                    vec3 light = mix(uTint.rgb, vec3(1.0), vOwn);
                    vCol = mix(aCol.rgb * mix(shade, 1.0, aCol.a), vec3(1.0, 0.16, 0.14) * shade, uTint.w) * light;
+                   if (aBone.w > 0.5) { // metal and plastic mirror the sky, the ground and the sun
+                     vec3 back = reflect(normalize(mv.xyz), normalize((uView * vec4(n, 0.0)).xyz));
+                     vec3 to = vec3(dot(uView[0].xyz, back), dot(uView[1].xyz, back), dot(uView[2].xyz, back));
+                     vec3 seen = mix(vec3(0.13, 0.11, 0.10), vec3(0.60, 0.74, 0.95), smoothstep(-0.25, 0.60, to.y)) + 0.30 * pow(max(0.0, 1.0 - abs(to.y)), 5.0);
+                     float sun = pow(max(0.0, dot(to, uLampDir)), 14.0), gloss = aBone.w / 255.0;
+                     vCol = vCol * (1.0 - 0.30 * gloss) + gloss * uTint.rgb * (seen * (0.12 + 0.38 * aCol.rgb) + vec3(0.95, 0.90, 0.80) * sun * 0.70);
+                   }
                    vWorldPos = at;
                    vSkin = aSkin;
                    vDist = length(mv.xyz);
@@ -10518,6 +10737,13 @@ precision mediump float;
                     osc2.connect(g2); g2.connect(ac.destination); osc2.start(t); osc2.stop(t + 0.18);
                     return;
                 }
+                if (kind === 'roar') { // two deep growling voices through a mouth that opens and closes
+                    const mouth = ac.createBiquadFilter(), vol = ac.createGain();
+                    mouth.type = 'lowpass'; mouth.Q.value = 5; mouth.frequency.setValueAtTime(260, t); mouth.frequency.linearRampToValueAtTime(1150, t + 0.35); mouth.frequency.linearRampToValueAtTime(220, t + 1.4);
+                    vol.gain.setValueAtTime(0.0001, t); vol.gain.exponentialRampToValueAtTime(0.16, t + 0.12); vol.gain.exponentialRampToValueAtTime(0.0001, t + 1.5); mouth.connect(vol); vol.connect(ac.destination);
+                    for (const f of [58, 87, 91]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.7, t + 0.35); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + 1.5); o.connect(mouth); o.start(t); o.stop(t + 1.55); }
+                    return;
+                }
                 if (kind === 'boom') {
                     const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.55), ac.sampleRate);
                     const ch = buf.getChannelData(0);
@@ -10911,12 +11137,35 @@ precision mediump float;
             if (!paused && document.pointerLockElement === glCanvas && document.exitPointerLock) document.exitPointerLock();
             paused = true; mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null; directMinePending = null;
         }
-        // 🕊️ Peaceful: every evil mob goes away (not your own spider, and the Ender Dragon stays harmless in her End)
+        // 👾 The End is the home of the Endermen: there are always ten of them, in every mode and on every difficulty
+        const ENDERMEN = 10;
+        function addEnderman(i, near = 5, far = 17.5) {
+            const a = (i / ENDERMEN) * Math.PI * 2 + 0.25, spot = world.findSafeMobSpot(0.5, 0.5, near, far, a);
+            mobs.push({ type: 'enderman', x: spot.x, y: spot.y, z: spot.z, yaw: a + Math.PI, hp: 12, timer: 1.5 + (i % 3), hurt: 0, provoked: false, tpCd: 0 });
+        }
+        let enderWait = 0;
+        function keepEndermen(dt) {
+            if (dimension !== 'end' || isOnlineGuest() || !active || paused) return;
+            const have = mobs.reduce((n, m) => n + (m.type === 'enderman' && !m.spawnedByEgg ? 1 : 0), 0);
+            if (have >= ENDERMEN) { enderWait = 8; return; }
+            enderWait -= dt;
+            if (enderWait > 0) return;
+            enderWait = have < 4 ? 1 : 8; // a new one steps out of the dark
+            addEnderman(Math.random() * ENDERMEN, 11, 18);
+        }
+        let sentAway = [], sentAwayFrom = null; // evil mobs that wait until Peaceful is over
+        // 🕊️ Peaceful: every evil mob goes away (not your own spider; the Ender Dragon and the Endermen stay harmless in The End)
         function keepThePeace() {
-            if (difficulty !== 'peaceful' || mode !== 'survival' || hauntedMode || isOnlineGuest()) return;
+            if (isOnlineGuest()) return;
+            if (sentAway.length && (sentAwayFrom !== mobs || sentAway.length > 60)) sentAway = []; // another place or another world
+            if (difficulty !== 'peaceful' || mode !== 'survival' || hauntedMode) { // the rule is over: whoever had to go comes back (night mobs come back with the night)
+                if (sentAway.length) { mobs.push(...sentAway.filter((m) => dimension !== 'overworld' || !['zombie', 'skeleton', 'creeper', 'spider', 'enderman'].includes(m.type))); sentAway = []; }
+                return;
+            }
+            sentAwayFrom = mobs;
             for (let i = mobs.length - 1; i >= 0; i--) {
                 const m = mobs[i];
-                if ((isHostileMob(m) || m.type === 'spider') && m.type !== 'dragon' && !m.tamed && !m.spawnedByEgg && m !== player.ridingSpider && m !== climbingSpider) mobs.splice(i, 1);
+                if ((isHostileMob(m) || m.type === 'spider') && m.type !== 'dragon' && !(m.type === 'enderman' && dimension === 'end') && !m.tamed && !m.spawnedByEgg && m !== player.ridingSpider && m !== climbingSpider) sentAway.push(mobs.splice(i, 1)[0]);
             }
         }
         // 💀 Hard: mobs have far more health (the giants have more than enough already, and a Ghast still falls from one good hit)
@@ -11208,12 +11457,8 @@ precision mediump float;
                 ensureChestSlots(4, 28, -23);
             } else if (dest === 'end') {
                 // Iconic End Realm: Ender Dragon + a BUNCH of Endermen (10) ONLY in The End!
-                mobs.push({ type: 'dragon', x: 0.5, y: 53, z: -10, yaw: 0, orbitAng: 0, hp: 40, maxHp: 40, timer: 0, hurt: 0, shootCd: 3.0 });
-                for (let i = 0; i < 10; i++) {
-                    const a = (i / 10) * Math.PI * 2 + 0.25;
-                    const spot = world.findSafeMobSpot(0.5, 0.5, 5.0, 17.5, a);
-                    mobs.push({ type: 'enderman', x: spot.x, y: spot.y, z: spot.z, yaw: a + Math.PI, hp: 12, timer: 1.5 + (i % 3), hurt: 0, provoked: false, tpCd: 0 });
-                }
+                mobs.push({ type: 'dragon', x: 0.5, y: 61, z: -19, yaw: 0, orbitAng: -1.57, hp: 80, maxHp: 80, timer: 0, hurt: 0, shootCd: 3.0 });
+                for (let i = 0; i < ENDERMEN; i++) addEnderman(i);
             }
             else if (dest === 'cube') {
                 // Friends only: sheep in rainbow colours and cube fans who came to see the statues. No monster ever gets in here
@@ -12694,7 +12939,8 @@ precision mediump float;
             };
         }
 
-        function isMechLocalRideHatch(lx, ly, lz) {
+        function isMechLocalRideHatch(lx, ly, lz, sitting = false) {
+            if (sitting) ly += 24; // it sits on the ground: the door is low
             return Math.abs(lx) <= 5.2 && ly >= 25.0 && ly <= 33.8 && lz >= 2.2 && lz <= 9.6;
         }
 
@@ -12709,7 +12955,7 @@ precision mediump float;
                 const wx = ex + ray.x * t, wy = ey + ray.y * t, wz = ez + ray.z * t;
                 for (const tm of list) {
                     const loc = worldToMechLocal(tm, wx, wy, wz);
-                    if (isMechRideable(tm) && isMechLocalRideHatch(loc.lx, loc.ly, loc.lz)) {
+                    if (isMechRideable(tm) && isMechLocalRideHatch(loc.lx, loc.ly, loc.lz, tm.sitting)) {
                         return { mech: tm, part: 'ride_hatch', t, lx: loc.lx, ly: loc.ly, lz: loc.lz };
                     }
                     if (!bodyHit && Math.abs(loc.lx) <= 13.5 && loc.ly >= 0 && loc.ly <= 74.5 && Math.abs(loc.lz) <= 9.5) {
@@ -20178,7 +20424,7 @@ precision mediump float;
             strider:  { icon: '🟥', name: 'Strider',  cry: 'WARBLE!', col: '#dc2626', rad: 0.82, cy: 0.72 },
             wither:   { icon: '💀', name: 'The Wither', cry: 'WITHER!!', col: '#a855f7', rad: 1.65, cy: 1.45 },
             warden:   { icon: '🌌', name: 'The Warden', cry: 'SHRIEK!!', col: '#22d3ee', rad: 1.35, cy: 1.55 },
-            dragon:   { icon: '🐉', name: 'Ender Dragon', cry: 'ROAAAR!', col: '#a855f7', rad: 2.4, cy: 1.4 },
+            dragon:   { icon: '🐉', name: 'Ender Dragon', cry: 'ROAAAR!', col: '#a855f7', rad: 4.0, cy: 2.9 },
             godzilla: { icon: '🦖', name: 'Godzilla', cry: 'SKREEEONK!!', col: '#22d3ee', rad: 14.0, cy: 34.0 },
             kraken:   { icon: '🦑', name: 'Ocean Kraken', cry: 'GURGLE-ROAR!!', col: '#be123c', rad: 3.4, cy: 2.8 },
             horror_boss: { icon: '☠️', name: 'Nightmare Reaper', cry: 'SHRIEEEEEEEK!!', col: '#dc2626', rad: 2.4, cy: 3.8 },
@@ -20339,6 +20585,7 @@ precision mediump float;
                 playCraftSfx('place');
             } else if (m.type === 'dragon') {
                 // 🐉🏆 Beating the Ender Dragon is the biggest win in the game: +100 whole levels!
+                dragonGone = { x: m.x, y: m.y, z: m.z, yaw: m.yaw, t: 0, dim: dimension }; playCraftSfx('roar');
                 H_API.safeCoins(100, 'Ender Dragon Defeated!', 'cubecraft', true);
                 loot('ender_pearl', 6);
                 loot('b_20', 1);
@@ -20444,7 +20691,7 @@ precision mediump float;
                 const m = mobs[i];
                 if (filterFn && !filterFn(m)) continue;
                 const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
-                const effMax = m.type === 'godzilla' ? Math.max(maxDist, 32) : (m.type === 'horror_boss' ? Math.max(maxDist, 14) : (m.type === 'kraken' ? Math.max(maxDist, 10) : (m.type === 'ghast' ? Math.max(maxDist, 8.5) : maxDist)));
+                const effMax = m.type === 'godzilla' ? Math.max(maxDist, 32) : (m.type === 'horror_boss' ? Math.max(maxDist, 14) : (m.type === 'kraken' || m.type === 'dragon' ? Math.max(maxDist, 10) : (m.type === 'ghast' ? Math.max(maxDist, 8.5) : maxDist)));
                 const mx = m.x - ex, my = (m.y + meta.cy + (m.hopY || 0)) - ey, mz = m.z - ez;
                 const t = mx * ray.x + my * ray.y + mz * ray.z;
                 if (t <= 0.1 || t >= effMax || (t >= bestT && m.type !== 'godzilla' && m.type !== 'ghast')) continue;
@@ -23020,7 +23267,7 @@ precision mediump float;
 
         function updateMobs(dt) {
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
-            keepThePeace();
+            keepThePeace(); keepEndermen(dt);
             if (diff.mobPower && mode === 'survival' && !isOnlineGuest()) giveMobsPower(diff.mobPower);
             // Survival healing: ONLY eating food heals you when hurt, and it heals SLOWLY (+0.5 heart every 2.5s)!
             if (active && !paused && mode === 'survival' && hearts < MAX_HEARTS && foodHealPool > 0) {
@@ -23202,14 +23449,7 @@ precision mediump float;
                     continue;
                 }
                 if (m.type === 'dragon') {
-                    // Iconic circling Ender Dragon boss gliding above The End island!
-                    m.orbitAng = (m.orbitAng || 0) + dt * 0.55;
-                    const rad = 14.5;
-                    const tx = Math.cos(m.orbitAng) * rad;
-                    const tz = Math.sin(m.orbitAng) * rad;
-                    const ty = 50 + Math.sin(m.orbitAng * 2.2) * 3.5;
-                    m.yaw = Math.atan2(tx - m.x, tz - m.z);
-                    m.x = tx; m.y = ty; m.z = tz;
+                    if (active && !paused) updateDragon(m, dt, diff);
                     continue;
                 }
                 if (m.type === 'wither') {
@@ -24134,7 +24374,7 @@ precision mediump float;
                     // 👾 Tall Teleporting Enderman: STARE at its eyes to anger it forever — it teleports ANYWHERE, water BURNS it, and it never stops hunting you!
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
                     // 👀 EYE CONTACT: point the crosshair at its eyes, with nothing in between, and it hunts you until you kill it
-                    if (!m.provoked && d < 32 && mode === 'survival' && isLookedInTheEyes(m)) {
+                    if (!m.provoked && d < 32 && mode === 'survival' && diff.dmg > 0 && isLookedInTheEyes(m)) {
                         m.provoked = true; m.tpCd = 0;
                         playCraftSfx('scare');
                         addPopup('👾😡 YOU LOOKED IT IN THE EYES! ENDERMAN IS ANGRY!', '#c084fc');
@@ -24334,9 +24574,87 @@ precision mediump float;
             return true;
         }
 
+        // 🐉 The Ender Dragon: she circles, breathes violet fire, dives at you and rests on the island. Below half health she is furious
+        let dragonClouds = [], dragonGone = null;
+        const dragonMad = (m) => m.hp < (m.maxHp || 80) / 2;
+        function updateDragon(m, dt, diff) {
+            const home = m.home || (m.home = dimension === 'end' && !m.spawnedByEgg ? { x: 0.5, y: 52, z: 0.5 } : { x: m.x, y: m.y - 4, z: m.z });
+            const mad = dragonMad(m), dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz) || 1, hunts = mode === 'survival' && !godMode && diff.dmg > 0 && d < 80;
+            if (!m.act) { m.act = 'circle'; m.actT = 6; m.turnNo = 0; m.v = [0, 0, 0]; }
+            const begin = (act, time) => { m.act = act; m.actT = time; m.shots = 0; m.struck = false; m.landed = false; };
+            const roar = (loud = 0.35) => { m.roarT = 1.1; if (d < 60) { playCraftSfx('roar'); cameraShake = Math.max(cameraShake, loud); } };
+            if (mad && !m.wasMad) { m.wasMad = true; roar(0.7); addPopup('🐉🔥 THE DRAGON IS FURIOUS!', '#f0abfc'); announceStatus('🐉🔥 The Ender Dragon has lost half her health. Now she is furious and much faster!'); }
+            m.actT -= dt; m.roarT = Math.max(0, (m.roarT || 0) - dt); m.breathT = Math.max(0, (m.breathT || 0) - dt);
+            let tx, ty, tz, speed = mad ? 17 : 12, face = null;
+            if (m.act === 'circle') {
+                m.orbitAng = (m.orbitAng || 0) + dt * (mad ? 0.75 : 0.52);
+                tx = home.x + Math.cos(m.orbitAng) * 19; tz = home.z + Math.sin(m.orbitAng) * 19; ty = home.y + 9 + Math.sin(m.orbitAng * 2.2) * 3;
+                if (m.actT <= 0) { // what comes next: fire, a dive, fire, a rest
+                    const next = hunts ? ['breath', 'dive', 'breath', 'rest'][m.turnNo++ % 4] : 'rest';
+                    if (next !== 'rest') roar();
+                    begin(next, next === 'breath' ? 6 : next === 'dive' ? 4 : 9);
+                    if (next === 'dive') m.aim = [player.x + dx / d * 22, player.y + 1, player.z + dz / d * 22];
+                }
+            } else if (m.act === 'breath') {
+                tx = player.x - dx / d * 18; tz = player.z - dz / d * 18; ty = player.y + 9; face = Math.atan2(dx, dz);
+                m.shootCd = Math.max(0, (m.shootCd || 0) - dt);
+                if (d < 27 && m.shootCd <= 0 && m.actT < 5 && hunts) {
+                    const from = dragonMouth(m), ax = player.x - from[0], ay = player.y + 0.9 - from[1], az = player.z - from[2], len = Math.hypot(ax, ay, az) || 1, v = mad ? 19 : 15;
+                    arrows.push({ x: from[0], y: from[1], z: from[2], vx: ax / len * v, vy: ay / len * v, vz: az / len * v, owner: 'dragon', ownerMob: m, dmg: Math.max(1.5, diff.dmg * 2), life: 5 });
+                    m.shootCd = mad ? 0.55 : 0.85; m.breathT = 0.5; m.shots++; playCraftSfx('hiss');
+                }
+                if (m.actT <= 0 || m.shots >= (mad ? 5 : 3) || !hunts) begin('circle', mad ? 3 : 5);
+            } else if (m.act === 'dive') {
+                const [ax, ay, az] = m.aim, left = Math.hypot(ax - m.x, az - m.z), low = Math.hypot(player.x - m.x, player.z - m.z) < 20 || left < 24;
+                tx = ax; tz = az; ty = left < 9 ? home.y + 6 : low ? ay - 1 : ay + 6; speed = mad ? 27 : 21;
+                if (hunts && !m.struck && Math.hypot(dx, player.y + 0.9 - (m.y + 2), dz) < 4.2) { m.struck = true; cameraShake = Math.max(cameraShake, 0.6); player.vy = 8.5; damagePlayer(Math.max(1.5, diff.dmg * 2.5), '🐉 DRAGON DIVE!', false, false, m); }
+                if (left < 4 || m.actT <= 0) begin('circle', mad ? 3 : 5);
+            } else { // she rests on the ground: now a sword can reach her
+                tx = home.x; tz = home.z + 7; const ground = world.groundHeight(tx, tz); ty = (ground > 2 ? ground : home.y) + 0.05; speed = 11;
+                m.landed = Math.hypot(tx - m.x, tz - m.z) < 1.6 && Math.abs(m.y - ty) < 0.5; if (m.landed || Math.hypot(tx - m.x, tz - m.z) < 5) face = Math.atan2(dx, dz);
+                if (m.landed && d < 11) { m.breathT = 0.3; if (hunts && d < 9 && Math.abs(player.y - m.y) < 4 && hurtCd <= 0) { hurtCd = 1; damagePlayer(Math.max(1, diff.dmg * 1.2), '🐉🔥 DRAGON BREATH!', false, false, m); } }
+                if (m.actT <= 0) { begin('circle', mad ? 4 : 7); roar(0.2); }
+            }
+            const wx = tx - m.x, wy = ty - m.y, wz = tz - m.z, far = Math.hypot(wx, wy, wz) || 1, pace = Math.min(speed, far * 2.4), k = Math.min(1, dt * (m.act === 'dive' ? 3.4 : 2.2)), v = m.v;
+            v[0] += (wx / far * pace - v[0]) * k; v[1] += (wy / far * pace - v[1]) * k; v[2] += (wz / far * pace - v[2]) * k;
+            m.x += v[0] * dt; m.y += v[1] * dt; m.z += v[2] * dt;
+            if (face === null) face = Math.hypot(v[0], v[2]) > 0.6 ? Math.atan2(v[0], v[2]) : m.yaw;
+            const turn = Math.atan2(Math.sin(face - m.yaw), Math.cos(face - m.yaw)), step = turn * Math.min(1, dt * 3.2);
+            m.yaw += step; m.bank = (m.bank || 0) + (Math.max(-0.6, Math.min(0.6, -step / Math.max(dt, 0.001) * 0.45)) * (m.landed ? 0 : 1) - (m.bank || 0)) * k; m.climb = Math.max(-0.7, Math.min(0.7, -v[1] / 18));
+        }
+        // Where her fire comes out
+        const dragonMouth = (m) => { const q = 2.3 * getMobScale(m), s = Math.sin(m.yaw), c = Math.cos(m.yaw); return [m.x + s * 3.7 * q, m.y + 1.6 * q, m.z + c * 3.7 * q]; };
+        function updateDragonClouds(dt) {
+            for (let i = dragonClouds.length - 1; i >= 0; i--) {
+                const c = dragonClouds[i];
+                if ((c.t -= dt) <= 0 || c.dim !== dimension) { dragonClouds.splice(i, 1); continue; }
+                const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
+                if (mode === 'survival' && !godMode && diff.dmg > 0 && hurtCd <= 0 && Math.hypot(player.x - c.x, player.z - c.z) < 2.3 && Math.abs(player.y - c.y) < 2) { hurtCd = 0.9; damagePlayer(Math.max(0.5, diff.dmg * 0.7), '🐉🔥 DRAGON BREATH!'); }
+            }
+            if (dragonGone && ((dragonGone.t += dt) > 5 || dragonGone.dim !== dimension)) { if (dragonGone.dim === dimension) { playCraftSfx('boom'); cameraShake = Math.max(cameraShake, 0.8); spawnBreakParticles(['#f0abfc', '#ffffff', '#fde047'], 28); } dragonGone = null; }
+        }
+        // Violet fire on the ground, and the last flight of the dragon in a star of light
+        function drawDragonMagic() {
+            for (const c of dragonClouds) for (let e = 0; e < 26; e++) {
+                const t = (elapsed * 0.7 + e * 0.137) % 1, a = e * 2.4 + elapsed * 0.6, R = 2.3 * Math.sqrt((e + 0.5) / 26) * Math.min(1, (5 - c.t) * 3), w = 0.34 * Math.sin(Math.PI * t) * Math.min(1, c.t);
+                pushBox(null, c.x + Math.cos(a) * R - w / 2, c.y + t * 0.9, c.z + Math.sin(a) * R - w / 2, w, w, w, t < 0.4 ? [0.98, 0.62, 1.0] : t < 0.7 ? [0.76, 0.22, 0.95] : [0.36, 0.10, 0.52]);
+            }
+            const g = dragonGone;
+            if (!g) return;
+            const y = g.y + g.t * 1.8, at = { x: g.x, y, z: g.z, yaw: g.yaw + g.t * 0.5, scale: 2.3 }, a = { time: elapsed, rage: 1, bite: 1, nod: -0.5, look: 0, climb: -0.35, bank: 0, go: 0, run: 0, walk: 0, breath: 0 };
+            if (animalProg) animalQueue.push({ species: 'dragon', look: 1, worn: '', a, at, light: 1 + g.t * 0.5, hurt: 0 }); else drawAnimalBoxes('dragon', 1, at, a, false);
+            for (let k = 0; k < Math.min(22, 4 + g.t * 5); k++) { // beams break out of her
+                const p = k * 2.4 + g.t * 0.5, h = 1 - 2 * ((k * 0.618) % 1), R = Math.sqrt(1 - h * h), L = 5 + 12 * Math.min(1, (g.t - k * 0.16) * 0.9), w = 0.5, X = Math.cos(p) * R, Z = Math.sin(p) * R;
+                if (L <= 5) continue;
+                const cy = y + 2.6, col = k % 3 ? [0.96, 0.60, 1.0] : [1, 0.96, 1];
+                pushQuad(g.x + X * L / 2, cy + h * L / 2, g.z + Z * L / 2, X * L / 2, h * L / 2, Z * L / 2, -Z * w, 0, X * w, col); pushQuad(g.x + X * L / 2, cy + h * L / 2, g.z + Z * L / 2, X * L / 2, h * L / 2, Z * L / 2, 0, w, 0, col);
+            }
+        }
+
         function updateArrows(dt) {
+            updateDragonClouds(dt);
             for (let i = arrows.length - 1; i >= 0; i--) {
-                const ar = arrows[i], ball = ar.owner === 'ghast';
+                const ar = arrows[i], ball = ar.owner === 'ghast' || ar.owner === 'dragon';
                 ar.life -= dt;
                 if (!ball) ar.vy -= 14.5 * dt; // fireballs fly straight, arrows drop
                 ar.x += ar.vx * dt;
@@ -24347,7 +24665,7 @@ precision mediump float;
                     continue;
                 }
                 if (ar.life <= 0 || (!ar.returned && isSolidAt(ar.x, ar.y, ar.z))) {
-                    if (ball && ar.life > 0) ghastBallBoom(ar.x, ar.y, ar.z);
+                    if (ar.owner === 'dragon') { if (ar.life > 0 && dragonClouds.length < 6) dragonClouds.push({ x: ar.x - ar.vx * dt, y: Math.floor(ar.y) + 1, z: ar.z - ar.vz * dt, t: 5, dim: dimension }); } else if (ball && ar.life > 0) ghastBallBoom(ar.x, ar.y, ar.z);
                     arrows.splice(i, 1);
                     continue;
                 }
@@ -24388,8 +24706,8 @@ precision mediump float;
                         }
                     }
                     if (hitMob) continue;
-                } else if (!ar.returned && (ar.owner === 'skeleton' || ar.owner === 'blaze' || ar.owner === 'ghast' || ar.owner === 'wither' || ar.owner === 'warden' || ar.owner === 'horror_boss') && mode === 'survival') {
-                    if (Math.hypot(player.x - ar.x, (player.y + 0.95) - ar.y, player.z - ar.z) < (ar.owner === 'ghast' ? 1.45 : 0.95)) {
+                } else if (!ar.returned && (ar.owner === 'skeleton' || ar.owner === 'blaze' || ar.owner === 'ghast' || ar.owner === 'wither' || ar.owner === 'warden' || ar.owner === 'horror_boss' || ar.owner === 'dragon') && mode === 'survival') {
+                    if (Math.hypot(player.x - ar.x, (player.y + 0.95) - ar.y, player.z - ar.z) < (ball ? 1.45 : 0.95)) {
                         if (hurtCd <= 0) {
                             hurtCd = 0.8;
                             if (ar.owner === 'horror_boss') {
@@ -24402,6 +24720,10 @@ precision mediump float;
                                 cameraShake = Math.max(cameraShake, 0.45);
                                 playCraftSfx('boom');
                                 damagePlayer(ar.dmg, '👻🔥 GHAST FIREBALL BLAST!', false, false, ar.ownerMob || null);
+                            } else if (ar.owner === 'dragon') {
+                                spawnBreakParticles('#d946ef', 22);
+                                cameraShake = Math.max(cameraShake, 0.4);
+                                damagePlayer(ar.dmg, '🐉🔥 DRAGON FIREBALL!', false, false, ar.ownerMob || null);
                             } else if (ar.owner === 'blaze') {
                                 spawnBreakParticles('#f97316', 14);
                                 damagePlayer(ar.dmg, '🔥 BLAZE FIREBALL!', false, false, ar.ownerMob || null);
@@ -26182,6 +26504,7 @@ precision mediump float;
                     pushBox(dynVerts, t.x - 0.07 + Math.sin(elapsed * 22) * 0.08, t.y + 0.68 * swell + spT * 0.45, t.z - 0.07 + Math.cos(elapsed * 18) * 0.08, 0.14 * (1 - spT * 0.5), 0.14 * (1 - spT * 0.5), 0.14 * (1 - spT * 0.5), spT < 0.5 ? [1.0, 0.92, 0.28] : [0.55, 0.55, 0.58]);
                 }
             }
+            drawDragonMagic();
             // 3D Flying Arrows, Blaze Fireballs, Wither Skulls & Warden Sonic Booms!
             for (const ar of arrows) {
                 if (ar.owner === 'ghast') {
@@ -26196,6 +26519,10 @@ precision mediump float;
                     lump(0.78, 0.78, 0.78, [0.74, 0.20, 0.05]);
                     lump(0.94, 0.60, 0.60, flame); lump(0.60, 0.94, 0.60, flame); lump(0.60, 0.60, 0.94, flame);
                     lump(0.98, hot, hot, core); lump(hot, 0.98, hot, core); lump(hot, hot, 0.98, core);
+                } else if (ar.owner === 'dragon') {
+                    const v = Math.hypot(ar.vx, ar.vy, ar.vz) || 1;
+                    for (let k = 7; k >= 1; k--) { const w = 0.72 - k * 0.08, q = Math.sin(elapsed * 15 + k * 2.1) * 0.12; pushBox(dynVerts, ar.x - ar.vx / v * k * 0.42 - w / 2 + q, ar.y - ar.vy / v * k * 0.42 - w / 2, ar.z - ar.vz / v * k * 0.42 - w / 2 - q, w, w, w, k > 4 ? [0.30, 0.10, 0.44] : [0.80, 0.24 + k * 0.05, 0.98]); }
+                    pushBox(dynVerts, ar.x - 0.52, ar.y - 0.52, ar.z - 0.52, 1.04, 1.04, 1.04, [0.86, 0.28, 1.0]); pushBox(dynVerts, ar.x - 0.56, ar.y - 0.3, ar.z - 0.3, 1.12, 0.6, 0.6, [1, 0.86, 1]); pushBox(dynVerts, ar.x - 0.3, ar.y - 0.56, ar.z - 0.3, 0.6, 1.12, 0.6, [1, 0.86, 1]); pushBox(dynVerts, ar.x - 0.3, ar.y - 0.3, ar.z - 0.56, 0.6, 0.6, 1.12, [1, 0.86, 1]);
                 } else if (ar.owner === 'blaze') {
                     pushBox(dynVerts, ar.x - 0.18, ar.y - 0.18, ar.z - 0.18, 0.36, 0.36, 0.36, [0.98, 0.44, 0.08]);
                     pushBox(dynVerts, ar.x - 0.10, ar.y - 0.10, ar.z - 0.10, 0.20, 0.20, 0.20, [1.0, 0.94, 0.38]);
@@ -26305,264 +26632,7 @@ precision mediump float;
                 }
             }
             dynMul = 1; // mechs, missiles, explosions & laser beams shine by themselves
-            // 🤖⚡ ULTRA-GIGANTIC CLOUD-REACHING GOD MODE TITAN MECH FAMILY (FOLLOWER + WILD/MATE + GROWING BABY MECH!)
-            if (godMode) {
-                const allMechs = getAllTitanMechs();
-                // Helper: Ultra-realistic multi-layer flickering jetpack & foot thruster flame cone + falling sparks/embers!
-                const pushRealisticFlame = (M, cx, topY, cz, w, len, seedOff, cyanBoost) => {
-                    const f1 = 0.88 + 0.16 * Math.sin(elapsed * 31.0 + seedOff) + 0.08 * Math.cos(elapsed * 49.0 + seedOff * 1.7);
-                    const swayX = Math.sin(elapsed * 27.0 + seedOff * 2.1) * (w * 0.16);
-                    const swayZ = Math.cos(elapsed * 23.0 + seedOff * 1.3) * (w * 0.14);
-                    const L = Math.max(2.2, len * f1);
-                    // 1) Blinding white-hot nozzle core (0..34%)
-                    const h0 = L * 0.34, w0 = w * 0.56;
-                    M(cx - w0 * 0.5, topY - h0, cz - w0 * 0.5, w0, h0, w0, cyanBoost ? [0.92, 1.0, 1.0] : [1.0, 0.99, 0.90]);
-                    // 2) Electric yellow-gold (or hyper-cyan) inner cone (15..64%)
-                    const h1 = L * 0.52, w1 = w * 0.82;
-                    M(cx - w1 * 0.5 + swayX * 0.35, topY - L * 0.12 - h1, cz - w1 * 0.5 + swayZ * 0.35, w1, h1, w1, cyanBoost ? [0.22, 0.96, 1.0] : [1.0, 0.88, 0.20]);
-                    // 3) Blazing tangerine-orange mid plume (34..86%)
-                    const h2 = L * 0.52, w2 = w * 0.96;
-                    M(cx - w2 * 0.5 + swayX * 0.72, topY - L * 0.34 - h2, cz - w2 * 0.5 + swayZ * 0.72, w2, h2, w2, cyanBoost ? [0.98, 0.62, 0.14] : [1.0, 0.46, 0.06]);
-                    // 4) Flickering deep-crimson outer flame tongue tips (68..100%)
-                    const h3 = L * 0.34, w3 = w * 0.54;
-                    M(cx - w3 * 0.5 + swayX * 1.15, topY - L * 0.66 - h3, cz - w3 * 0.5 + swayZ * 1.15, w3, h3, w3, [0.88, 0.14, 0.04]);
-                    // 5) Animated falling hot fire sparks & glowing embers trailing beneath the flame!
-                    for (let e = 0; e < 5; e++) {
-                        const ph = ((elapsed * 4.4 + e * 0.21 + seedOff * 0.37) % 1 + 1) % 1;
-                        const ex = cx + Math.sin(seedOff + e * 2.7 + elapsed * 7.0) * (w * (0.28 + ph * 0.65));
-                        const ez = cz + Math.cos(seedOff + e * 3.1 + elapsed * 6.0) * (w * (0.28 + ph * 0.65));
-                        const ey = topY - L * (0.52 + ph * 0.95);
-                        const es = w * (0.34 - ph * 0.20);
-                        const eCol = ph < 0.35 ? [1.0, 0.92, 0.34] : (ph < 0.72 ? [1.0, 0.48, 0.08] : [0.76, 0.14, 0.05]);
-                        M(ex - es * 0.5, ey, ez - es * 0.5, es, es * 1.25, es, eCol);
-                    }
-                };
-
-                for (let mi = 0; mi < allMechs.length; mi++) {
-                    const tm = allMechs[mi];
-                    // First-person cockpit view: hide ONLY the currently ridden Mech's opaque body so looking down is unobstructed AND the other 2 Mechs stay visible!
-                    if (ridingMech && tm === riddenMech) continue;
-                    const sc = getMechScale(tm); // Follower/Wild = 1.0+ (70+ blocks); Baby scales 0.22 -> 1.0 as it grows!
-                    const sitSquash = tm.sitting ? 0.84 : 1.0; // 🪑 sitting Mechs crouch down low!
-                    const M = (lx, ly, lz, sx, sy, sz, col) => {
-                        const sq = (tm.sitting && ly >= 20) ? sitSquash : 1.0;
-                        return pushLocalBox(dynVerts, tm.x, tm.y, tm.z, tm.yaw, lx * sc, ly * sq * sc, lz * sc, sx * sc, sy * sq * sc, sz * sc, col);
-                    };
-                    const pulse = 0.84 + 0.16 * Math.sin(elapsed * 6.0 + mi);
-                    const hurtM = (tm.hurt || 0) > 0;
-                    const stepL = tm.flying ? -2.2 : Math.sin(tm.stride || 0) * 1.4;
-                    const stepR = tm.flying ? -2.2 : -stepL;
-                    const swing = (tm.armSwing || 0) * 4.5;
-                    const isWild = tm.role === 'wild' || tm.role === 'mate';
-                    const isBaby = tm.role === 'baby';
-                    const STEEL   = hurtM ? [0.98, 0.28, 0.28] : (isBaby ? [0.22, 0.28, 0.38] : [0.18, 0.22, 0.30]);
-                    const DARK    = hurtM ? [0.72, 0.16, 0.18] : [0.09, 0.11, 0.17];
-                    const COBALT  = hurtM ? [1.0, 0.32, 0.32] : (isWild ? [0.46, 0.16, 0.76] : (isBaby ? [0.12, 0.62, 0.92] : [0.12, 0.34, 0.78]));
-                    const GOLD    = opMode ? [1.0, 0.88, 0.24] : (isBaby ? [0.98, 0.72, 0.86] : [0.98, 0.78, 0.16]);
-                    const opHue = (elapsed * 3.5 + mi) % 6;
-                    const opPrism = [0.55 + 0.45 * Math.sin(opHue), 0.55 + 0.45 * Math.sin(opHue + 2.09), 0.55 + 0.45 * Math.sin(opHue + 4.18)];
-                    const CYAN    = opMode ? opPrism : (isWild ? [0.92 * pulse, 0.36 * pulse, 1.0] : [0.12 * pulse, 0.92 * pulse, 1.0]);
-                    const WHITE   = [0.96, 0.99, 1.0];
-                    const CRIMSON = [0.98, 0.18, 0.26];
-                    const PLASMA  = [0.98, 0.56, 0.12];
-
-                    // 1) Massive Armored Mecha Feet & Hydraulic Ankle Pistons (y = 0..5)
-                    M(-9.5, 0, -4.5 + stepL, 7.0, 4.0, 10.5, DARK);
-                    M( 2.5, 0, -4.5 + stepR, 7.0, 4.0, 10.5, DARK);
-                    M(-9.0, 1.2, 5.2 + stepL, 6.0, 2.2, 1.4, GOLD);
-                    M( 3.0, 1.2, 5.2 + stepR, 6.0, 2.2, 1.4, GOLD);
-                    M(-8.0, 3.8, -2.5 + stepL, 4.2, 2.5, 4.8, STEEL);
-                    M( 3.8, 3.8, -2.5 + stepR, 4.2, 2.5, 4.8, STEEL);
-                    // Glowing thruster nozzle rings under each foot!
-                    M(-7.8, -0.5, -1.8 + stepL, 3.6, 0.8, 4.2, DARK);
-                    M( 4.2, -0.5, -1.8 + stepR, 3.6, 0.8, 4.2, DARK);
-
-                    // 2) Colossal Armored Legs + Glowing Knee Reactors (y = 6..27)
-                    M(-8.6, 6.0, -3.2 + stepL * 0.7, 5.4, 10.5, 6.4, COBALT);
-                    M( 3.2, 6.0, -3.2 + stepR * 0.7, 5.4, 10.5, 6.4, COBALT);
-                    M(-9.0, 15.5, 2.4 + stepL * 0.5, 6.2, 4.0, 2.2, GOLD);  // gold knee guards
-                    M( 2.8, 15.5, 2.4 + stepR * 0.5, 6.2, 4.0, 2.2, GOLD);
-                    // 🦵⚔️ KNEE SPIKES: jagged forward spike + twin upward spikes on BOTH armored knees!
-                    M(-7.2, 16.2 + stepL * 0.5, 4.4, 2.2, 2.2, 2.6, WHITE);   // left knee spike base!
-                    M(-7.0, 16.6 + stepL * 0.5, 6.6, 1.4, 1.4, 2.4, GOLD);    // left knee spike mid!
-                    M(-6.9, 17.0 + stepL * 0.5, 8.6, 0.8, 0.8, 1.8, CYAN);    // left knee spike tip (glowing)!
-                    M( 4.6, 16.2 + stepR * 0.5, 4.4, 2.2, 2.2, 2.6, WHITE);   // right knee spike base!
-                    M( 4.8, 16.6 + stepR * 0.5, 6.6, 1.4, 1.4, 2.4, GOLD);    // right knee spike mid!
-                    M( 4.9, 17.0 + stepR * 0.5, 8.6, 0.8, 0.8, 1.8, CYAN);    // right knee spike tip!
-                    M(-8.6, 19.4 + stepL * 0.5, 3.0, 1.0, 3.0, 1.0, STEEL);   // left knee upward fin spike!
-                    M( 3.4, 19.4 + stepR * 0.5, 3.0, 1.0, 3.0, 1.0, STEEL);   // right knee upward fin spike!
-                    M(-7.4, 16.5, 4.0 + stepL * 0.5, 3.0, 2.0, 0.8, CYAN);  // glowing knee reactors
-                    M( 4.4, 16.5, 4.0 + stepR * 0.5, 3.0, 2.0, 0.8, CYAN);
-                    M(-8.4, 17.5, -3.0 + stepL * 0.4, 5.2, 10.0, 6.0, STEEL);
-                    M( 3.2, 17.5, -3.0 + stepR * 0.4, 5.2, 10.0, 6.0, STEEL);
-
-                    // 3) Armored Waist Pelvis + Glowing Green Cockpit Boarding Hatch Button (y = 27..33)
-                    const hatchPulse = 0.78 + 0.22 * Math.sin(elapsed * 8.0);
-                    const EMERALD = [0.08 * hatchPulse, 0.96 * hatchPulse, 0.44 * hatchPulse];
-                    M(-9.5, 27.0, -4.5, 19.0, 5.5, 9.0, DARK);
-                    M(-10.2, 28.5, -5.0, 20.4, 2.4, 10.0, GOLD);
-                    // Prominent Lower-Front Pelvis Boarding Hatch (click/tap on ANY friendly Mech to go inside!)
-                    M(-3.6, 26.8, 4.6, 7.2, 5.0, 1.3, GOLD);
-                    M(-2.6, 27.5, 5.5, 5.2, 3.6, 0.9, isMechRideable(tm) ? EMERALD : CYAN);
-                    M(-1.1, 28.4, 6.1, 2.2, 1.8, 0.6, WHITE);
-
-                    // 4) Monstrous Reinforced Armored Chest Torso (Solid Titanium Chestplate — NO weak spot!)
-                    const rbHue = (elapsed * 2.2 + mi) % 6;
-                    const rainbowHeart = [
-                        0.55 + 0.45 * Math.sin(rbHue),
-                        0.55 + 0.45 * Math.sin(rbHue + 2.09),
-                        0.55 + 0.45 * Math.sin(rbHue + 4.18)
-                    ];
-                    const HEART_CORE = isBaby ? rainbowHeart : CYAN;
-                    M(-11.5, 32.5, -6.0, 23.0, 23.0, 12.0, COBALT);
-                    M(-12.2, 42.0, -6.6, 24.4, 11.5, 13.2, STEEL);          // heavy upper chest armor
-                    M(-11.0, 34.5,  5.6, 22.0, 4.0,  1.6, DARK);            // lower rib vents
-                    M(-9.6,  42.6,  6.2, 19.2, 9.8,  1.5, STEEL);           // solid armored chest shield plate
-                    M(-7.4,  44.0,  7.0, 14.8, 7.0,  1.2, GOLD);            // gold armored chest crest trim
-                    M(-4.2,  45.4,  7.6,  8.4, 4.2,  1.0, isBaby ? rainbowHeart : CYAN); // sealed power core vent
-                    // 100x upgraded cyber-armor trim details (exact same 70-block silhouette — NOT larger!)
-                    M(-10.8, 39.2,  6.1,  3.2, 1.4,  0.9, CYAN);            // left chest reactor conduit
-                    M(  7.6, 39.2,  6.1,  3.2, 1.4,  0.9, CYAN);            // right chest reactor conduit
-                    M( -7.8,  8.5,  3.3 + stepL * 0.7, 2.2, 6.2, 0.6, CYAN); // left shin energy bar
-                    M(  5.6,  8.5,  3.3 + stepR * 0.7, 2.2, 6.2, 0.6, CYAN); // right shin energy bar
-                    M(-23.2, 46.8, -10.8, 2.4, 4.2, 2.2, PLASMA);           // left wingtip hyper-ion pod
-                    M( 20.8, 46.8, -10.8, 2.4, 4.2, 2.2, PLASMA);           // right wingtip hyper-ion pod
-                    // Shimmering 3D Hyper Energy Shield hexagonal barrier panels when Shield is raised!
-                    if (tm === getActiveMech() && mechShieldActiveTimer > 0) {
-                        const sPulse = 0.72 + 0.28 * Math.sin(elapsed * 22.0);
-                        const shCol = [0.15 * sPulse, 0.96 * sPulse, 1.0];
-                        M(-24.0, 22.0,  11.5, 48.0, 2.2, 1.2, shCol);
-                        M(-24.0, 44.0,  11.5, 48.0, 2.2, 1.2, shCol);
-                        M(-24.0, 62.0,  11.5, 48.0, 2.2, 1.2, shCol);
-                        M(-24.0, 22.0, -13.5, 48.0, 2.2, 1.2, shCol);
-                        M(-24.0, 44.0, -13.5, 48.0, 2.2, 1.2, shCol);
-                    }
-
-                    // 5) Winged Jetpack Thrusters on Back + REALISTIC MULTI-LAYER FLICKERING JETPACK & FOOT FIRE!
-                    M(-9.5,  37.0, -10.5, 6.5, 17.0, 4.8, DARK);
-                    M( 3.0,  37.0, -10.5, 6.5, 17.0, 4.8, DARK);
-                    M(-8.8,  35.6, -10.0, 5.1,  1.8, 3.8, STEEL);           // left jetpack bell nozzle
-                    M( 3.7,  35.6, -10.0, 5.1,  1.8, 3.8, STEEL);           // right jetpack bell nozzle
-                    M(-22.0, 46.0, -10.0, 13.0, 8.5, 2.2, COBALT);          // huge left jet wing!
-                    M(  9.0, 46.0, -10.0, 13.0, 8.5, 2.2, COBALT);          // huge right jet wing!
-                    M(-23.5, 51.5, -10.4, 14.5, 2.2, 2.6, tm.bladeMode ? GOLD : CYAN); // glowing wing edges!
-                    M(  9.0, 51.5, -10.4, 14.5, 2.2, 2.6, tm.bladeMode ? GOLD : CYAN);
-                    const jetLen = tm.flying ? 21.0 : (tm.bladeMode ? 15.5 : 8.5);
-                    pushRealisticFlame(M, -6.25, 35.6, -8.1, 4.6, jetLen, mi * 5.1 + 1.1, Boolean(tm.bladeMode));
-                    pushRealisticFlame(M,  6.25, 35.6, -8.1, 4.6, jetLen, mi * 5.1 + 3.7, Boolean(tm.bladeMode));
-                    if (tm.flying) {
-                        // Blazing realistic multi-layer rocket flames & ember sparks under BOTH feet while flying!
-                        pushRealisticFlame(M, -6.0, -0.5, 0.3 + stepL, 4.8, 14.5, mi * 5.1 + 7.2, Boolean(tm.bladeMode));
-                        pushRealisticFlame(M,  6.0, -0.5, 0.3 + stepR, 4.8, 14.5, mi * 5.1 + 9.8, Boolean(tm.bladeMode));
-                    } else if (tm.bladeMode) {
-                        // Hot speed-boost afterburner flames beneath feet during Blade Mode sprint!
-                        pushRealisticFlame(M, -6.0, 1.0, -5.0 + stepL, 3.2, 6.2, mi * 5.1 + 4.3, true);
-                        pushRealisticFlame(M,  6.0, 1.0, -5.0 + stepR, 3.2, 6.2, mi * 5.1 + 6.9, true);
-                    }
-
-                    // 6) Giant Spiked Shoulder Pauldrons + TWIN SHOULDER MISSILE & RAILGUN CANNONS!
-                    M(-18.5, 48.0, -6.5, 7.5, 9.5, 13.0, COBALT);
-                    M( 11.0, 48.0, -6.5, 7.5, 9.5, 13.0, COBALT);
-                    M(-19.5, 55.5, -5.5, 8.5, 3.0, 11.0, GOLD);
-                    M( 11.0, 55.5, -5.5, 8.5, 3.0, 11.0, GOLD);
-                    M(-16.5, 58.0, -5.0, 4.2, 4.5, 18.0, DARK);
-                    M( 12.3, 58.0, -5.0, 4.2, 4.5, 18.0, DARK);
-                    M(-15.7, 59.0, 12.2, 2.6, 2.6, 2.6, CYAN);
-                    M( 13.1, 59.0, 12.2, 2.6, 2.6, 2.6, PLASMA);
-
-                    // 7) Colossal Articulated Arms — Left: GIANT ENERGY SHIELD, Right: ULTRA PLASMA GREATSWORD!
-                    M(-17.8, 28.0, -3.5, 5.8, 21.0, 6.8, STEEL);
-                    M(-18.6, 24.5, -4.0, 6.8,  5.5, 7.8, DARK);
-                    M(-21.2, 24.0,  2.5, 2.2, 24.0, 12.0, COBALT);
-                    M(-22.0, 26.5,  4.2, 1.4, 19.0,  8.6, CYAN);
-                    const bladeLen = tm.bladeMode ? 38.0 : 22.0;
-                    const bladeW = tm.bladeMode ? 3.2 : 2.0;
-                    const bladeCol = tm.bladeMode ? [0.98, 0.84, 0.14] : CYAN;
-                    M( 12.0, 28.0 + swing, -3.5, 5.8, 21.0, 6.8, STEEL);
-                    M( 11.8, 24.5 + swing, -4.0, 6.8,  5.5, 7.8, DARK);
-                    M( 13.5, 24.0 + swing,  3.0, 3.2,  3.2, 6.5, GOLD);
-                    M( 13.8, 24.2 + swing,  9.2, bladeW, bladeW, bladeLen, bladeCol);
-                    M( 14.4, 24.9 + swing, 10.0, 1.4, 1.4, bladeLen - 1.2, WHITE);
-                    if (tm.bladeMode) {
-                        M( 13.0, 25.0 + swing, 10.5, 4.8, 0.8, bladeLen - 2.0, CYAN);
-                        M( 14.8, 22.8 + swing, 10.5, 0.8, 5.2, bladeLen - 2.0, HEART_CORE);
-                    }
-
-                    // 💪⚔️ UPGRADED ARMS: ELBOW SPIKES + THREE CLAWS on each hand + forearm energy fins!
-                    // Left elbow spikes (stepped, sweeping up & back from the shield-arm elbow!)
-                    M(-19.8, 26.5, -6.2, 2.4, 3.4, 2.4, GOLD);               // left elbow spike base!
-                    M(-20.2, 29.4, -7.6, 1.6, 3.0, 1.6, WHITE);              // left elbow spike mid!
-                    M(-20.4, 32.0, -8.8, 0.9, 2.4, 0.9, CYAN);               // left elbow spike glowing tip!
-                    M(-21.6, 25.0, -4.6, 1.4, 2.2, 1.4, STEEL);              // left elbow side spur!
-                    // Right elbow spikes (sword-arm elbow!)
-                    M( 12.4, 26.5, -6.2, 2.4, 3.4, 2.4, GOLD);               // right elbow spike base!
-                    M( 12.8, 29.4, -7.6, 1.6, 3.0, 1.6, WHITE);              // right elbow spike mid!
-                    M( 13.0, 32.0, -8.8, 0.9, 2.4, 0.9, CYAN);               // right elbow spike glowing tip!
-                    M( 10.6, 25.0, -4.6, 1.4, 2.2, 1.4, STEEL);              // right elbow side spur!
-                    // 🦅 THREE CLAWS on the LEFT shield hand (gold base -> white mid -> glowing cyan tip!)
-                    for (const clawX of [-22.4, -21.0, -19.6]) {
-                        M(clawX, 23.2, 12.8, 1.1, 1.1, 3.2, GOLD);           // claw base!
-                        M(clawX + 0.15, 22.9, 15.6, 0.8, 0.8, 2.6, WHITE);    // claw mid!
-                        M(clawX + 0.25, 22.6, 17.8, 0.5, 0.5, 1.8, CYAN);     // claw razor tip!
-                    }
-                    // 🦅 THREE CLAWS on the RIGHT plasma-sword hand (curling under the sword grip!)
-                    for (const clawX of [12.2, 13.6, 15.0]) {
-                        M(clawX, 21.6 + swing, 9.4, 1.1, 1.1, 3.0, GOLD);     // claw base!
-                        M(clawX + 0.15, 21.3 + swing, 12.0, 0.8, 0.8, 2.4, WHITE); // claw mid!
-                        M(clawX + 0.25, 21.0 + swing, 14.0, 0.5, 0.5, 1.7, CYAN);  // claw razor tip!
-                    }
-                    // Forearm energy fins + baked cooling vents (extra upgraded detail!)
-                    M(-22.6, 36.0, 2.2, 0.8, 9.0, 8.0, CYAN);                // left forearm power fin!
-                    M( 16.4, 36.0 + swing, 2.2, 0.8, 9.0, 8.0, CYAN);         // right forearm power fin!
-                    M(-15.5, 55.5, -5.5, 2.0, 4.4, 2.0, DARK);                // left shoulder vent spike!
-                    M( 14.5, 55.5, -5.5, 2.0, 4.4, 2.0, DARK);                // right shoulder vent spike!
-                    // Hip side blades + heel spurs (full upgraded silhouette!)
-                    M(-11.8, 28.5, -1.5, 2.2, 5.5, 7.0, STEEL);              // left hip blade!
-                    M(  9.6, 28.5, -1.5, 2.2, 5.5, 7.0, STEEL);              // right hip blade!
-                    M(-7.6, 1.0 + stepL, -5.8, 3.4, 1.8, 2.0, GOLD);          // left heel spur!
-                    M( 4.4, 1.0 + stepR, -5.8, 3.4, 1.8, 2.0, GOLD);          // right heel spur!
-                    // 🪑 Golden seat cushion visible while SITTING (mech crouches onto it!)
-                    if (tm.sitting) {
-                        M(-4.8, 23.4, 3.2, 9.6, 2.4, 4.6, GOLD);              // sitting cushion!
-                        M(-4.2, 25.2, 6.2, 8.4, 1.4, 1.6, [0.98, 0.35, 0.55]); // pink cushion trim!
-                    }
-
-                    // 8) Towering Mecha Head + ORIGINAL Glowing Crimson-White Visor (exact beginning style!) + Curved 3D Horns!
-                    const eyeHot = (tm.eyeGlow || 0) > 0;
-                    // 👑🌈 OP Mode ON = RAINBOW Mech eyes! OP OFF = original crimson visor!
-                    const EYE_COL = opMode ? opPrism : (eyeHot ? [1.0, 0.35, 0.25] : CRIMSON);
-                    const EYE_SLIT = opMode ? [0.55 + 0.45 * Math.sin(rbHue + 1.3), 0.55 + 0.45 * Math.sin(rbHue + 3.4), 0.55 + 0.45 * Math.sin(rbHue + 5.5)] : WHITE;
-                    M(-5.8, 56.0, -5.2, 11.6, 10.2, 10.4, STEEL);
-                    M(-6.2, 63.0, -5.6, 12.4,  3.6, 11.2, COBALT);          // armored helmet brow
-                    M(-4.8, 59.5,  4.8,  9.6,  2.8,  1.2, EYE_COL);         // original glowing fierce visor!
-                    M(-3.8, 60.2,  5.5,  7.6,  1.4,  0.8, EYE_SLIT);        // bright visor slit (RAINBOW in OP Mode!)
-                    M(-1.6, 65.5, -2.5,  3.2,  5.0,  5.5, GOLD);            // center cyber crown crest
-                    M(-1.2, 68.8,  1.8,  2.4,  2.4,  2.4, CYAN);            // sky-crown beacon
-
-                    // 🐂⚡ COLOSSAL CURVED 3D CYBER-MECHA HORNS (4 dramatic sweeping segments on BOTH sides!)
-                    // Left Horn (curves outward -X, forward +Z, and sweeps sharply upward to y = +76.5!)
-                    M( -8.2, 62.4, -0.4,  2.8,  3.2,  3.4, DARK);           // horn base socket
-                    M(-10.8, 64.6,  0.8,  3.0,  3.4,  3.0, GOLD);           // lower sweeping horn curve
-                    M(-12.8, 67.6,  2.0,  2.6,  4.2,  2.6, DARK);           // rising horn shaft
-                    M(-12.2, 71.4,  2.8,  2.0,  4.6,  2.0, GOLD);           // razor curved upper horn!
-                    M(-11.4, 75.0,  3.3,  1.2,  2.2,  1.2, CYAN);           // glowing plasma horn tip!
-                    // Right Horn (symmetrical mirror sweeping out +X and high upward to y = +76.5!)
-                    M(  5.4, 62.4, -0.4,  2.8,  3.2,  3.4, DARK);           // horn base socket
-                    M(  7.8, 64.6,  0.8,  3.0,  3.4,  3.0, GOLD);           // lower sweeping horn curve
-                    M( 10.2, 67.6,  2.0,  2.6,  4.2,  2.6, DARK);           // rising horn shaft
-                    M( 10.2, 71.4,  2.8,  2.0,  4.6,  2.0, GOLD);           // razor curved upper horn!
-                    M( 10.2, 75.0,  3.3,  1.2,  2.2,  1.2, CYAN);           // glowing plasma horn tip!
-
-                    // 9) Floating 3D Rainbow Love Hearts when fed 🌈 God Ore!
-                    if ((tm.inLove || 0) > 0) {
-                        const bobH = Math.sin(elapsed * 6.0) * 1.8;
-                        M(-4.5, 76.5 + bobH, 0.5, 2.6, 2.6, 2.0, [1.0, 0.22, 0.62]);
-                        M( 1.9, 76.5 + bobH, 0.5, 2.6, 2.6, 2.0, [1.0, 0.22, 0.62]);
-                        M(-2.8, 74.4 + bobH, 0.5, 5.6, 2.4, 2.0, rainbowHeart);
-                        M(-1.2, 72.6 + bobH, 0.5, 2.4, 2.0, 2.0, [1.0, 0.85, 0.25]);
-                    }
-                }
-            }
+            if (godMode) for (const tm of getAllTitanMechs()) if (!(ridingMech && tm === riddenMech)) queueMech(tm); // from the cockpit you do not see your own machine
             // 3D Flying 10,000x-TNT Hyper-Nuke Titan Mech Missiles with Blazing Plasma Plumes!
             for (const ms of mechMissiles) {
                 pushBox(dynVerts, ms.x - 0.85, ms.y - 0.85, ms.z - 0.85, 1.70, 1.70, 1.70, [0.98, 0.14, 0.16]);

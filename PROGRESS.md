@@ -1,11 +1,12 @@
 # Summary
-- What changed (`arcade-extra-games-k.js?v=79`, `arcade-studio-fx.js?v=1`, `cube4fun-app-v158`):
-  - **Every arcade game**: painted places instead of black backgrounds (space, castle, stadium, forest at night, city, stage, dojo, laboratory...), real grass, wood, water, stone, sand and clouds, round balls with light and shadow, blocks with bright and dark edges, emojis with depth.
-  - **CubeCraft**: a real sun with a glow, a real moon with craters and 8 moon phases (big and red in Haunted Mode), cracks that branch and grow while you mine.
+- What changed (`arcade-extra-games-k.js?v=80`, `cube4fun-app-v159`):
+  - **CubeCraft mechs**: every Titan Mech has a new realistic body: armour plates, steel joints, pistons, cables, glowing reactor, jets, moving legs, arms and head.
+  - **Ender Dragon**: armour, glowing cracks and veins, 80 health. It circles, breathes purple clouds, dives and rests. It gets furious at low health.
+  - **Endermen in The End**: they stay on Creative and Peaceful, and The End always fills up to 10 again. Other monsters that Peaceful sends away come back.
 - How verified:
-  - Pictures of 144 games before and after. `verify-site.mjs` in parts, with a new test for the light, the sun, the moon and the cracks.
-- What to review: speed on a slow phone. The light does less by itself when a device is slow.
-- Assumptions: games keep their rules, sizes and colours; only the drawing changed.
+  - `verify-site.mjs` in parts, with a new test for the dragon, the Endermen and the mechs. Pictures of the mechs and the dragon.
+- What to review: the fight with the dragon (it has 80 health now, before 40).
+- Assumptions: the chicken walking test now measures the farthest place, because a chicken may walk back.
 - Blockers: None
 
 Status: IN PROGRESS
@@ -31,10 +32,15 @@ Tasks:
 - [x] CubeCraft: realistic rainbow ore
 - [x] All games: better and more realistic looks
 - [x] CubeCraft: realistic sun, moon and mining cracks
-- [ ] CubeCraft: giant Cube Land with rides, shops, cube people, cube mobs, the Cube God statue, a castle with a mech on the throne
-- [ ] CubeCraft: realistic high-tech mechs in God Mode
+- [ ] CubeCraft: the Cube-a-Verse: giant Cube Land with a welcome sign, rides, shops, cube people, cube mobs, the Cube God statue, a castle with a mech on the throne
+- [x] CubeCraft: realistic high-tech mechs in God Mode
+- [x] CubeCraft: cooler Ender Dragon, Endermen stay in The End
+- [ ] CubeCraft: realistic ender pearl, eye of ender, arrows and other things that fly
+- [ ] Plants vs Cubes: ice melts after 7 seconds, 1 second with a fire plant, fire plants never freeze
+- [ ] Plants vs Cubes: stronger zombies
 
 Log (newest first, one line each):
+- 2026-12-23: Realistic mechs, stronger Ender Dragon, Endermen that stay (sw v159). BC rankings checked: no changes.
 - 2026-12-23: New look for every arcade game, realistic sun, moon and mining cracks (sw v158). BC rankings checked: no changes.
 - 2026-12-23: Endless horror movie people, castle guards (sw v157). BC rankings checked: no changes.
 - 2026-12-23: Cube Portal + Cube Heaven, Plants vs Cubes with 52 plants and 60 levels (sw v156). BC rankings checked: no changes.

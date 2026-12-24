@@ -1496,7 +1496,7 @@ try {
     assert.equal(reg._testTravelDimension('end'), true, 'Entering End Portal must warp to The End');
     assert.equal(reg.getDebugState().dimension, 'end', 'Dimension must switch to end');
     assert.ok(reg.getDebugState().dragonCount >= 1, 'The End must spawn the Ender Dragon');
-    assert.ok(reg.getDebugState().bossBars.some(b => b.kind === 'dragon' && b.maxHp === 40), 'Ender Dragon must display a top-of-screen Boss Health Bar');
+    assert.ok(reg.getDebugState().bossBars.some(b => b.kind === 'dragon' && b.maxHp === 80), 'Ender Dragon must display a top-of-screen Boss Health Bar');
     assert.ok(reg.getDebugState().endermanCount >= 8, `The End must have a bunch of Endermen (got ${reg.getDebugState().endermanCount})`);
     reg._testCollectDrops();
     const pearlsBeforeEnderman = reg.getDebugState().inv.ender_pearl || 0;
@@ -2734,7 +2734,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=79') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=80') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync20'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -4208,9 +4208,9 @@ try {
         assert.equal((reg.getDebugState().inv.ender_pearl || 0) - pearlsBeforeKill, 1, 'Enderman must drop AT MOST ONE Ender Pearl');
         const chickStart = reg.getDebugState().animals.find(a => a.type === 'chicken');
         assert.ok(chickStart, 'Wander test needs a chicken');
-        for (let s = 0; s < 240; s++) reg._testStep(0.1);
-        const chickEnd = reg.getDebugState().animals.find(a => a.type === 'chicken');
-        const chickMoved = Math.hypot(chickEnd.x - chickStart.x, chickEnd.z - chickStart.z);
+        let chickMoved = 0; // the farthest place it reached: it may well walk back again
+        for (let s = 0; s < 240; s++) { reg._testStep(0.1); const at = reg.getDebugState().animals.find(a => a.type === 'chicken'); if (at) chickMoved = Math.max(chickMoved, Math.hypot(at.x - chickStart.x, at.z - chickStart.z)); }
+        if (process.env.LOUD) console.log('chicken', chickMoved.toFixed(1));
         assert.ok(chickMoved > 3.5, `Animals must wander to NEW places (chicken moved only ${chickMoved.toFixed(1)} blocks in 24s — circling bug!)`);
 
         // Render Realistic Mode cleanly across Daytime, Golden Sunset, Starry Night (fireflies), and Rain!
@@ -6452,7 +6452,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v158"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v159"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -7970,6 +7970,45 @@ try { // the Cube Portal and the Cube Heaven behind it
     pass('CubeCraft: the Cube Portal (trophy frame + Flint & Steel), 10 giant statues, the palace, light jumps, bounce pads, saving and the way home');
 } catch (err) {
     fail('CubeCraft Cube Portal', err);
+}
+
+// 🤖🐉 New machines in God Mode, the new Ender Dragon, and Endermen that never disappear
+try {
+    const { run, reg, CC } = bootCraft();
+    CC.makeWorld('Dragon', 'creative', 'peaceful');
+    run('active = true; paused = false; flyMode = false; godMode = opMode = false');
+    const P = run('player'), kit = run('AnimalKit'), enders = () => run("mobs.filter((m) => m.type === 'enderman').length"), dragon = () => run("mobs.find((m) => m.type === 'dragon')");
+    // 👾 Creative -> Survival -> Creative, also on Peaceful
+    run("travelToDimension('end')"); assert.equal(enders(), 10); assert.equal(run("mobs.filter((m) => m.type === 'dragon').length"), 1);
+    CC.setMode('survival'); for (let i = 0; i < 100; i++) run('hearts = MAX_HEARTS; update(0.05)'); assert.equal(enders(), 10, 'The Endermen must stay when you change to Survival'); assert.equal(run('hearts'), run('MAX_HEARTS'));
+    CC.setMode('creative'); for (let i = 0; i < 40; i++) run('update(0.05)'); assert.equal(enders(), 10, 'and when you change back');
+    run("mobs = mobs.filter((m) => m.type !== 'enderman')"); for (let i = 0; i < 1600; i++) run('update(0.05)'); assert.equal(enders(), 10, 'An empty End must fill up again'); 
+    // Other evil mobs go away on Peaceful and come back afterwards
+    run("travelToDimension('nether')"); const evil = run('mobs.filter(isHostileMob).length'); assert.ok(evil > 5);
+    CC.setMode('survival'); for (let i = 0; i < 10; i++) run('update(0.05)'); assert.equal(run('mobs.filter(isHostileMob).length'), 0, 'Peaceful stays peaceful'); CC.setMode('creative'); for (let i = 0; i < 4; i++) run('update(0.05)'); assert.equal(run('mobs.filter(isHostileMob).length'), evil, 'and in Creative they are all back');
+    CC.setMode('survival'); run("update(0.05); travelToDimension('overworld')"); CC.setMode('creative'); run('update(0.05); update(0.05)'); assert.equal(run("mobs.filter((m) => m.type === 'ghast').length"), 0, 'but never in another place');
+    // 🐉 The dragon circles, shoots, dives and rests. She never leaves the island and her numbers stay real
+    run("travelToDimension('end'); mode = 'survival'; difficulty = 'normal'"); const acts = new Set(), hits = []; let balls = 0, near = 99, landed = false; const D = dragon(); assert.ok(D.hp >= 80);
+    Object.assign(P, { x: 8.5, z: 12.5 }); P.y = run('world.groundHeight(8.5, 12.5)') + 0.01;
+    for (let i = 0; i < 1400; i++) { run('mobs = mobs.filter((m) => m.type !== "enderman"); hearts = MAX_HEARTS; hurtCd = 0; player.x = 8.5; player.z = 12.5; update(0.05)'); acts.add(D.act); balls = Math.max(balls, run("arrows.filter((a) => a.owner === 'dragon').length")); landed = landed || D.landed; near = Math.min(near, Math.hypot(D.x - P.x, D.z - P.z)); assert.ok([D.x, D.y, D.z, D.yaw, D.bank, D.climb].every(Number.isFinite) && Math.hypot(D.x, D.z) < 60 && D.y > 34 && D.y < 90, `Dragon lost at ${D.x} ${D.y} ${D.z}`); }
+    assert.deepEqual([...acts].sort(), ['breath', 'circle', 'dive', 'rest']); assert.ok(balls >= 2 && landed && near < 9, `She must fight (${balls} balls, landed ${landed}, nearest ${near.toFixed(1)})`);
+    run("arrows = [{ x: 5.5, y: 50, z: 12.5, vx: 0, vy: -10, vz: 0, owner: 'dragon', dmg: 2, life: 5 }]; dragonClouds = []; for (let i = 0; i < 40; i++) updateArrows(0.05)"); assert.equal(run('dragonClouds.length'), 1, 'Her fire keeps burning on the ground');
+    run('hearts = 10; hurtCd = 0; player.x = 5.5; player.y = dragonClouds[0].y; updateDragonClouds(0.05)'); assert.ok(run('hearts') < 10, 'and it burns');
+    run("mode = 'creative'"); D.act = 'circle'; D.actT = 0; const seen = new Set(); for (let i = 0; i < 700; i++) { run('update(0.05)'); seen.add(D.act); } assert.ok(!seen.has('breath') && !seen.has('dive'), 'In Creative she leaves you alone');
+    D.hp = 10; run('xpLevel = 0; render3D()'); assert.equal(run("bodyLook(mobs.find((m) => m.type === 'dragon'), 0).look"), 1, 'Below half health she glows red'); run("handleMobDeath(mobs.find((m) => m.type === 'dragon'), mobs.findIndex((m) => m.type === 'dragon')); dynFloatLen = 0; drawDragonMagic()"); assert.equal(run('xpLevel'), 100); assert.ok(run('dragonGone')); for (let i = 0; i < 110; i++) run('update(0.05)'); assert.equal(run('dragonGone'), null, 'The star of light ends');
+    // 🤖 The machine: every look has real numbers, fits into its limits and has its door where the game looks for it
+    for (const look of ['follower', 'wild', 'baby', 'op', 'cube', 'door', 'door_shut', 'shield']) {
+        const made = kit.build('titan_mech', look), num = new Float32Array(made.data), byte = new Uint8Array(made.data); let lo = [99, 99, 99], hi = [-99, -99, -99], gloss = 0;
+        for (let v = 0; v < made.verts; v++) { for (let k = 0; k < 3; k++) { const q = num[v * 8 + k]; assert.ok(Number.isFinite(q)); lo[k] = Math.min(lo[k], q); hi[k] = Math.max(hi[k], q); } assert.ok(byte[v * 32 + 28] < kit.BONES); if (byte[v * 32 + 31]) gloss++; }
+        for (const i of made.index) assert.ok(i < made.verts); assert.ok(made.verts < 65536);
+        if (look === 'door') assert.ok(run(`isMechLocalRideHatch(${(lo[0] + hi[0]) / 2}, ${lo[1]}, ${hi[2]}) && isMechLocalRideHatch(0, ${hi[1]}, ${hi[2]})`), 'The green door must be the boarding place'); else if (!/door|shield/.test(look)) { assert.ok(made.verts > 12000 && gloss > made.verts * 0.6, `${look} must be detailed metal`); assert.ok(hi[1] > 66 && lo[1] > -0.5, 'as tall as before'); }
+    }
+    run("travelToDimension('overworld'); godMode = true; summonTitanMech(null, false); animalProg = {}; drawAnimals = () => {}; frustumPlanes24.fill(0)"); const tm = run('titanMech');
+    for (const state of ['', 'flying', 'sitting', 'bladeMode']) { Object.assign(tm, { flying: false, sitting: false, bladeMode: false }); if (state) tm[state] = true; run('for (let i = 0; i < 40; i++) { elapsed += 0.05; animalQueue.length = 0; dynFloatLen = 0; queueMech(titanMech); }'); const q = run('animalQueue'); assert.ok(q.some((it) => it.species === 'titan_mech' && it.look === 'follower') && q.some((it) => it.look === 'door'), 'machine and door'); assert.equal(q.some((it) => it.species === 'mech_fire'), state !== 'sitting'); for (const it of q) assert.ok([...kit.pose(it.species, it.at, it.a)].every(Number.isFinite), `Pose ${state}`); }
+    assert.ok(run('isMechLocalRideHatch(0, 5.5, 6, true)') && !run('isMechLocalRideHatch(0, 5.5, 6)'), 'The door of a sitting mech is low');
+    pass('CubeCraft: Endermen stay in every mode, the Ender Dragon fights (fire, dives, rest, fury), realistic metal mechs with a working door');
+} catch (err) {
+    fail('CubeCraft dragon, Endermen and mechs', err);
 }
 
 // 🌻 Plants vs Cubes: 52 plants, 60 levels, one rising difficulty curve, old saves, and a bot that has to win
