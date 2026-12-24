@@ -5617,34 +5617,40 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
             }
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 28 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
+        const S = global.Block3D ? global.Block3D(ctx, W, H, { pitch: 0.84, fit: [8, 8, W - 8, H - 8, 4, 78] }) : null;
+        const place = (e) => { const q = getCanvasPoint(canvas, e); return S ? S.ground(q) : q; };
+        // A sports hall: shiny parquet, two team colours, stands on three sides, lamps and a score board
+        function hall() {
+            S.sky('#101a30', '#22345a');
+            S.face([[-220, -150, 0], [W + 220, -150, 0], [W + 220, -150, 320], [-220, -150, 320]], '#2b3f6b'); for (let i = 0; i < 9; i++) { const x = -120 + i * 120; S.face([[x - 44, -149, 236], [x + 44, -149, 236], [x + 44, -149, 252], [x - 44, -149, 252]], '#fffbe0'); }
+            S.box(W / 2, -140, 168, 120, 5, 24, '#0b1120'); S.words('DODGEBALL', W / 2, -133, 184, 21, '#fde047');
+            for (let k = 3; k >= 0; k--) { const y = -26 - k * 28, z = 14 + k * 20; S.box(W / 2, y, 0, W / 2 + 140, 14, z / 2, k % 2 ? '#33507f' : '#2c4670'); S.crowd(S.row(-110, y, W + 110, y, z, 32, 0.95), 5 + k); }
+            S.planks(-60, -10, W + 60, H + 60, 20, ['#d59a5a', '#cf9152', '#dba263', '#c98b4d']);
+            S.face(S.flat(18, 18, W / 2, H - 18, 0.8), 'rgba(37,99,235,0.42)'); S.face(S.flat(W / 2, 18, W - 18, H - 18, 0.8), 'rgba(220,38,38,0.42)');
+            for (const l of [[18, 18, W - 18, 18], [18, H - 18, W - 18, H - 18], [18, 18, 18, H - 18], [W - 18, 18, W - 18, H - 18], [W * 0.27, 18, W * 0.27, H - 18], [W * 0.73, 18, W * 0.73, H - 18]]) S.line(...l, 5, '#ffffff', 1);
+            S.line(W / 2, 18, W / 2, H - 18, 8, '#fde047', 1); S.band(W / 2, H / 2, 1, 54, 59, '#ffffff'); S.many([S.flat(60, 30, 130, H - 60, 1.2), S.flat(W - 220, 60, W - 170, H - 30, 1.2)], 'rgba(255,255,255,0.10)');
+            for (const x of [-34, W + 34]) for (let i = 0; i < 4; i++) S.box(x, 70 + i * 110, 0, 12, 34, 6, x < 0 ? '#2563eb' : '#dc2626');
+        }
         function draw(ot, os, oc) {
             const twoP = is2P();
-            ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(18, 18, W - 36, H - 36);
-            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]);
-            ctx.beginPath(); ctx.moveTo(W / 2, 18); ctx.lineTo(W / 2, H - 18); ctx.stroke(); ctx.setLineDash([]);
-            for (const a of allies) {
-                if (!a.alive) continue;
-                drawMiniCubie(ctx, a.x, a.y, a.player ? 38 : 30, { useSkin: !!a.player, body: a.player ? '#0284c7' : '#38bdf8', stickers: ['#38bdf8', '#fde047', '#ffffff', '#22c55e'] });
-                if (a.hasBall && !global.CubeProps?.draw(ctx, 'volleyball', a.x + 18, a.y, 21, { colors: ['#ef3b36', '#ffb3ae', '#ffffff'] })) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(a.x + 18, a.y, 9, 0, Math.PI * 2); ctx.fill(); }
-                if (twoP && a.player) { ctx.fillStyle = '#7dd3fc'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('P1', a.x, a.y - 25); }
-            }
-            if (catchT > 0 && allies[0]) { ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(allies[0].x, allies[0].y, 32, 0, Math.PI * 2); ctx.stroke(); }
-            for (const f of foes) {
-                if (!f.alive) continue;
-                drawMiniCubie(ctx, f.x, f.y, (twoP && f.player2) ? 38 : 34, { body: '#dc2626', stickers: ['#ef4444', '#f97316', '#fde047', '#0f172a'] });
-                if (f.hasBall && !global.CubeProps?.draw(ctx, 'volleyball', f.x - 18, f.y, 21, { colors: ['#ef3b36', '#ffb3ae', '#ffffff'] })) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(f.x - 18, f.y, 9, 0, Math.PI * 2); ctx.fill(); }
-                if (twoP && f.player2) { ctx.fillStyle = '#fda4af'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('P2', f.x, f.y - 25); }
-            }
-            if (catchT2 > 0 && foes[1]) { ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(foes[1].x, foes[1].y, 32, 0, Math.PI * 2); ctx.stroke(); }
+            if (!S) { if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#f43f5e'); return; }
+            S.begin(); S.still('hall', hall);
+            const foeOf = (q, team) => { let b = null, d = 1e9; for (const t of team) if (t.alive) { const e = Math.hypot(t.x - q.x, t.y - q.y); if (e < d) { d = e; b = t; } } return b; };
+            const show = (a, i, blue) => {
+                if (!a.alive) { S.person({ x: a.x, y: a.y, look: i + 1, shirt: blue ? '#64748b' : '#7c5c5c', size: 1.3, pose: 'lie', hurt: true, badge: false }, a); return; }
+                const t = foeOf(a, blue ? foes : allies), me = Boolean(a.player), two = Boolean(twoP && a.player2);
+                S.person({ x: a.x, y: a.y, me, look: blue ? i : i + 2, size: me || two ? 1.55 : 1.35, shirt: blue ? '#2563eb' : '#dc2626', pants: blue ? '#1e3a8a' : '#7f1d1d', hat: 'band', hatCol: blue ? '#38bdf8' : '#f97316', pose: a.hasBall ? 'throw' : (me && catchT > 0) || (two && catchT2 > 0) ? 'push' : 'hold', hold: a.hasBall ? 'ball' : null, ballCol: blue ? '#2e9bff' : '#ef3b36', mad: !blue, name: twoP && me ? 'P1' : two ? 'P2' : me ? 'YOU' : '', nameCol: blue ? '#a5e3ff' : '#ffb4bd', face: t ? Math.atan2(t.y - a.y, t.x - a.x) : undefined }, a);
+            };
+            if (allies[0] && allies[0].alive) S.add(allies[0].x, allies[0].y, -60, () => S.band(allies[0].x, allies[0].y, 1.4, 20, 25, 'rgba(253,224,71,0.9)'), true);
+            allies.forEach((a, i) => show(a, i, true)); foes.forEach((f, i) => show(f, i, false));
+            for (const [t, a] of [[catchT, allies[0]], [catchT2, foes[1]]]) if (t > 0 && a) S.add(a.x, a.y, 40, () => { S.band(a.x, a.y, 30, 30, 35, 'rgba(74,222,128,0.9)'); });
             for (const b of balls) {
-                if (global.CubeProps?.ready()) { ctx.strokeStyle = b.owner === 'free' ? '#fde047' : (b.owner === 'player' ? '#38bdf8' : '#ef4444'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, 14, 0, Math.PI * 2); ctx.stroke(); }
-                if (global.CubeProps?.draw(ctx, 'volleyball', b.x, b.y, 24, { colors: b.owner === 'free' ? ['#ffd23a', '#fff3b8', '#ffffff'] : b.owner === 'player' ? ['#2e9bff', '#bfe3ff', '#ffffff'] : ['#ef3b36', '#ffb3ae', '#ffffff'], angle: b.x * 0.04 })) continue;
-                ctx.fillStyle = b.owner === 'free' ? '#fde047' : (b.owner === 'player' ? '#38bdf8' : '#ef4444');
-                ctx.beginPath(); ctx.arc(b.x, b.y, 11, 0, Math.PI * 2); ctx.fill();
+                const col = b.owner === 'free' ? '#ffd23a' : b.owner === 'player' ? '#2e9bff' : '#ef3b36', fast = Math.hypot(b.vx, b.vy), z = fast > 40 ? 34 : 11 + Math.abs(Math.sin(S.clock * 4)) * 8;
+                S.add(b.x, b.y, -60, () => S.shadow(b.x, b.y, 1, 10, 0.34), true); if (fast > 40) for (let k = 1; k < 5; k++) S.add(b.x - b.vx * 0.014 * k, b.y - b.vy * 0.014 * k, z, () => { ctx.globalAlpha = 0.34 - k * 0.07; S.ball(b.x - b.vx * 0.014 * k, b.y - b.vy * 0.014 * k, z, 11 - k, col); ctx.globalAlpha = 1; });
+                S.add(b.x, b.y, z, () => { S.ball(b.x, b.y, z, 12, col); const q = S.spot(b.x, b.y, z); if (q) { ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.6 * q.s; ctx.beginPath(); ctx.ellipse(q.x, q.y, 11 * q.s, 4 * q.s, S.clock * 6, 0, Math.PI * 2); ctx.stroke(); } });
             }
-            ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
-            for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
+            S.end();
+            ctx.save(); for (const pp of pops) S.words(pp.txt, pp.x, pp.y, 72, 18, pp.col); ctx.restore();
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#f43f5e');
         }
         function loop(ts) {
@@ -5658,7 +5664,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
                 if (onlineRole !== 'none' && global.CubeJoin) { global.CubeJoin.rematch(); return; }
                 startGame(); return;
             }
-            const pt = getCanvasPoint(canvas, e);
+            const pt = place(e);
             if (onlineRole === 'guest') {
                 ptr2.down = true; ptr2.id = e.pointerId; ptr2.x = pt.x; ptr2.y = pt.y;
                 guestActSeq++; if (global.CubeJoin) global.CubeJoin.pushNow(ID); return;
@@ -5670,7 +5676,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
             }
         });
         canvas.addEventListener('pointermove', (e) => {
-            const pt = getCanvasPoint(canvas, e);
+            const pt = place(e);
             if (ptr.down && e.pointerId === ptr.id) { ptr.x = pt.x; ptr.y = pt.y; }
             if (ptr2.down && e.pointerId === ptr2.id) { ptr2.x = pt.x; ptr2.y = pt.y; }
         });

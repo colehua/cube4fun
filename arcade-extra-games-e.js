@@ -4037,28 +4037,36 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
             if (!twoP && foes.length === 0) { round++; score += 100; safeCoins(8, 'Sumo Round Win!', ID, false); spawnRound(round); }
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 26 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
+        const S = global.Block3D ? global.Block3D(ctx, W, H, { pitch: 0.70, fit: [W / 2 - 212, H / 2 - 212, W / 2 + 212, H / 2 + 212, 4, 104] }) : null;
+        const place = (e) => { const q = getCanvasPoint(canvas, e); return S ? S.ground(q) : q; };
+        // The dojo: a raised clay ring, wooden floor, people who watch, paper walls and lanterns
+        function dojo() {
+            const X = W / 2, Y = H / 2; S.sky('#2a1710', '#5a3420');
+            S.face([[-160, -120, -26], [W + 160, -120, -26], [W + 160, -120, 330], [-160, -120, 330]], '#7a4a28');
+            for (let i = 0; i < 12; i++) { const x = -150 + i * 88; S.face([[x, -119, 20], [x + 74, -119, 20], [x + 74, -119, 190], [x, -119, 190]], '#f6e8c8'); for (let k = 1; k < 3; k++) S.face([[x + k * 25 - 1.5, -118, 20], [x + k * 25 + 1.5, -118, 20], [x + k * 25 + 1.5, -118, 190], [x + k * 25 - 1.5, -118, 190]], '#6b3f20'); S.face([[x, -118, 100], [x + 74, -118, 100], [x + 74, -118, 104], [x, -118, 104]], '#6b3f20'); }
+            S.planks(-160, -120, W + 160, H + 190, 26, ['#a9693a', '#9c5f33', '#b27342', '#a4653a']); 
+            for (const [z, y] of [[34, -92], [18, -62], [2, -32]]) { S.box(X, y, -26, 330, 15, z * 0.5 + 13, '#7c2d2d'); S.crowd(S.row(X - 320, y, X + 320, y, z, 26, 0.95), y + 200); }
+            for (const s of [-1, 1]) for (let k = 0; k < 2; k++) { const x = X + s * (282 + k * 34); S.crowd(S.row(x, 40, x, H + 20, k * 14 - 8, 12, 0.95), 40 + k + s); }
+            S.box(X, Y, -26, 232, 222, 13, '#96612f'); S.face(S.flat(X - 232, Y - 222, X + 232, Y + 222, 0), '#a8713f'); S.specks(X - 230, Y - 220, X + 230, Y + 220, 620, ['rgba(120,70,20,0.16)', 'rgba(255,236,190,0.22)', 'rgba(90,50,16,0.12)'], 4, 5);
+            S.many([S.flat(X - 232, Y - 222, X + 232, Y - 216, 0.4), S.flat(X - 232, Y + 216, X + 232, Y + 222, 0.4), S.flat(X - 232, Y - 222, X - 226, Y + 222, 0.4), S.flat(X + 226, Y - 222, X + 232, Y + 222, 0.4)], '#f3dca4');
+        }
         function draw(ot, os, oc) {
             const twoP = is2P();
-            ctx.save();
-            if (shake > 0) ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
-            ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 10;
-            ctx.beginPath(); ctx.arc(W / 2, H / 2, ringR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            for (const f of foes) {
-                drawMiniCubie(ctx, f.x, f.y, f.r * 2, { body: f.slamT > 0 ? '#fde047' : f.col, stickers: ['#fde047', '#ef4444', '#f97316', '#0f172a'] });
-                if (twoP && f.isP2) {
-                    ctx.fillStyle = '#fda4af'; ctx.font = '900 12px Outfit, sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText('P2 (Arrows+Enter)', f.x, f.y - 30);
-                }
-            }
-            drawMiniCubie(ctx, p.x, p.y, p.r * 2, { useSkin: true, body: p.slamT > 0 ? '#fde047' : '#0284c7', stickers: ['#38bdf8', '#fde047', '#ffffff', '#22c55e'] });
-            if (twoP) {
-                ctx.fillStyle = '#7dd3fc'; ctx.font = '900 12px Outfit, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText('P1 (WASD+Space)', p.x, p.y - 30);
-            }
-            ctx.font = '900 17px Outfit, sans-serif'; ctx.textAlign = 'center';
-            for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
-            ctx.restore();
+            if (!S) { if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#fbbf24'); return; }
+            S.begin(); if (shake > 0) ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+            S.still('dojo', dojo);
+            const X = W / 2, Y = H / 2; S.face(S.disc(X, Y, 0.6, ringR, 56), '#c08a55'); S.band(X, Y, 0.8, ringR * 0.50, ringR * 0.52, 'rgba(255,240,210,0.55)');
+            S.line(X - 26, Y - 20, X - 26, Y + 20, 6, '#fffaf0', 0.9); S.line(X + 26, Y - 20, X + 26, Y + 20, 6, '#fffaf0', 0.9);
+            // the ring of rice straw gets smaller, so the bales come nearer
+            const n = Math.round(ringR / 6.4); for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * Math.PI * 2, x = X + Math.cos(a) * (ringR + 6), y = Y + Math.sin(a) * (ringR + 6); S.add(x, y, 3, () => S.box(x, y, 0, 6, ringR * Math.PI / n * 0.94, 3.6, i % 2 ? '#e9cf86' : '#dcbd6c', null, a)); }
+            for (const [a, c] of [[0.4, '#ef4444'], [1.25, '#f8fafc'], [1.9, '#facc15'], [2.74, '#38bdf8']]) { const x = X + Math.cos(a) * 236, y = Y - 250; S.add(x, y, 80, () => { const t = Math.sin(S.clock * 1.6 + a) * 2; S.ball(x + t, y, 92, 13, c, 1.2); S.box(x + t, y, 104, 6, 6, 2, '#1f1410'); S.box(x + t, y, 76, 5, 5, 2, '#1f1410'); }); }
+            const man = (f, me, look, belt, name) => S.person({ x: f.x, y: f.y, me, look, bare: true, belly: true, belt, shoes: f.boss ? '#e8b080' : '#ffd2a0', wide: 1.5, deep: 1.6, size: f.r / 14, hat: f.boss ? 'horns' : 'topknot', skin: f.boss ? '#e8b080' : '#ffd2a0', pose: f.slamT > 0 ? 'push' : 'guard', lean: f.slamT > 0 ? 0.42 : 0.14, mad: f.boss, stance: 0.16, name, nameCol: me ? '#a5e3ff' : '#ffb4bd', face: f === p && foes[0] ? Math.atan2(near(f).y - f.y, near(f).x - f.x) : Math.atan2(p.y - f.y, p.x - f.x) }, f);
+            const near = (f) => foes.reduce((q, g) => (Math.hypot(g.x - f.x, g.y - f.y) < Math.hypot(q.x - f.x, q.y - f.y) ? g : q), foes[0]);
+            foes.forEach((f, i) => man(f, false, f.boss ? 2 : i + 1, f.boss ? '#9333ea' : '#dc2626', twoP && f.isP2 ? 'P2 (Arrows+Enter)' : f.boss ? 'YOKOZUNA' : ''));
+            man(p, true, 0, '#1d4ed8', twoP ? 'P1 (WASD+Space)' : '');
+            for (const f of [p, ...foes]) if (f.slamT > 0) S.add(f.x, f.y, 2, () => { for (let k = 0; k < 6; k++) S.ball(f.x - f.vx * 0.05 * k + Math.sin(k * 5 + S.clock * 20) * 9, f.y - f.vy * 0.05 * k + Math.cos(k * 7) * 9, 5 + k, 5 + k * 0.7, '#ead2a2'); });
+            S.end();
+            ctx.save(); for (const pp of pops) S.words(pp.txt, pp.x, pp.y, 66, 20, pp.col); ctx.restore();
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#fbbf24');
         }
         function loop(ts) {
@@ -4072,7 +4080,7 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
                 if (onlineRole !== 'none' && global.CubeJoin) { global.CubeJoin.rematch(); return; }
                 startGame(); return;
             }
-            const pt = getCanvasPoint(canvas, e);
+            const pt = place(e);
             if (onlineRole === 'guest') {
                 ptr2.down = true; ptr2.id = e.pointerId; ptr2.x = pt.x; ptr2.y = pt.y;
                 guestSlamSeq++; if (global.CubeJoin) global.CubeJoin.pushNow(ID); return;
@@ -4084,7 +4092,7 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
             }
         });
         canvas.addEventListener('pointermove', (e) => {
-            const pt = getCanvasPoint(canvas, e);
+            const pt = place(e);
             if (ptr.down && e.pointerId === ptr.id) { ptr.x = pt.x; ptr.y = pt.y; }
             if (ptr2.down && e.pointerId === ptr2.id) { ptr2.x = pt.x; ptr2.y = pt.y; }
         });
