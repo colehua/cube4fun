@@ -6539,7 +6539,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v178"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v179"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8648,6 +8648,60 @@ try { // the realistic cube videos: scrambles in the timer, algorithms
     pass(`Cube videos: ${played} algorithms play to the end, all 493 ZBLL and all 302 ZBLS cases are there and proven, pictures and videos agree, play, pause, back and jump work`);
 } catch (err) {
     fail('Cube video player check', err);
+}
+
+// 4q. Cube solving machine: every puzzle is solved for real, wrong inputs are explained, and the camera reads all sides
+try {
+    const page = fs.readFileSync(path.join(ROOT, 'cube-solving-machine.html'), 'utf8'), read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), box = vm.createContext({ console, setTimeout, performance });
+    box.self = box; box.postMessage = (m) => box.out.push(m); box.out = []; box.location = { search: '?v=2' }; box.importScripts = (f) => vm.runInContext(read(f.split('?')[0]), box); vm.runInContext(read('cube-solver-worker.js'), box); // like in the real worker: no window
+    const cut = (t, a, b) => { const i = t.indexOf(a); assert.ok(i >= 0, a); return t.slice(i, t.indexOf(b, i)); };
+    const S = box.CubeSolver; box.window = undefined; vm.runInContext(read('cube-scan-colours.js'), box); const C = box.CubeScanColours;
+    let seed = 41; const rnd = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) % n; };
+    const cube = { U: 'white', D: 'yellow', F: 'green', B: 'blue', L: 'orange', R: 'red' }, mega = { U: 'white', F: 'red', FR: 'yellow', BR: 'darkblue', BL: 'darkgreen', FL: 'purple', D: 'silver', DF: 'cream', DR: 'pink', DBR: 'cyan', DBL: 'orange', DL: 'lime' }, pyra = { U: 'yellow', L: 'green', R: 'red', B: 'blue' };
+    const solved = (k) => { const m = k === 'megaminx' ? mega : k === 'pyraminx' ? pyra : cube, n = k === 'megaminx' ? 11 : k === 'pyraminx' ? 9 : k === 'skewb' ? 5 : k * k; return Object.fromEntries(Object.keys(m).map((f) => [f, Array(n).fill(m[f])])); };
+    const turnsOf = (k) => (k === 'skewb' ? ['R', 'U', 'L', 'B'] : k === 'pyraminx' ? [...'ULRBulrb'] : k === 'megaminx' ? Object.keys(mega) : Object.keys(cube).flatMap((f) => ['', '2', '3'].slice(0, Math.max(1, k >> 1)).map((d) => d + f))).flatMap((f) => [f, f + "'"]);
+    const mix = (k, n) => { const f = solved(k), m = turnsOf(k); for (let i = 0; i < n; i++) S.applyMoveToFaces(f, k, m[rnd(m.length)]); return f; }, same = (a, b) => Object.keys(b).every((f) => Array.from(a[f]).join() === b[f].join());
+    // each turn is a real turn: after its full circle everything is back, and forward and back cancel
+    for (const [k, circle] of [[2, 4], [3, 4], [5, 4], [7, 4], ['skewb', 3], ['pyraminx', 3], ['megaminx', 5]]) for (const m of turnsOf(k)) { const start = mix(k, 25), f = S.cloneFaces(start); S.applyMoveToFaces(f, k, m); assert.ok(!same(f, start), `${k} ${m} does nothing`); S.applyMoveToFaces(f, k, m.endsWith("'") ? m.slice(0, -1) : m + "'"); assert.ok(same(f, start), `${k} ${m}`); for (let i = 0; i < circle; i++) S.applyMoveToFaces(f, k, m); assert.ok(same(f, start), `${k} ${m} circle`); }
+    { const f = mix(5, 30), g = S.cloneFaces(f); S.applyMoveToFaces(f, 5, 'Rw'); S.applyMoveToFaces(g, 5, 'R'); S.applyMoveToFaces(g, 5, '2R'); assert.ok(same(f, g), 'Rw must be R and 2R together'); assert.ok(!same(S.cloneFaces(f), solved(5))); }
+    // the corners and middles of a real Skewb: a half turn of the puzzle moves one middle ring and four corners. (The old tables moved the wrong stickers)
+    { const f = solved('skewb'); S.applyMoveToFaces(f, 'skewb', 'R'); assert.equal(Object.keys(f).filter((s) => f[s][0] !== cube[s]).sort().join(''), 'FRU'); assert.equal(Object.values(f).flat().length - Object.keys(f).reduce((n, s) => n + f[s].filter((c) => c === cube[s]).length, 0), 15); }
+    // random puzzles, solved in the worker, and every answer played on the puzzle
+    for (const [k, times] of [[2, 12], [3, 8], [4, 2], [5, 1], ['skewb', 6], ['pyraminx', 8], ['megaminx', 3]]) for (let i = 0; i < times; i++) {
+        const f = mix(k, k === 'megaminx' ? 70 : 40), g = S.cloneFaces(f); box.onmessage({ data: { id: i, job: 'solve', size: k, faces: S.cloneFaces(f) } }); const r = box.out.pop().result; assert.ok(r && r.success, `${k} must be solved: ${r && r.reason}`);
+        for (const m of r.moves.split(' ').filter(Boolean)) S.applyMoveToFaces(g, k, m); assert.ok(S.checkFacesSolved(k, g), `${k}: the moves must solve it`); assert.equal(r.steps.length, r.moveCount); if (r.steps.length) { assert.ok(same(r.steps[0].facesBefore, f)); assert.ok(r.steps.every((s) => s.explanation && !/undefined|Turn layer/.test(s.explanation))); }
+        if (k === 3) assert.ok(r.moveCount <= 24); if (k === 'skewb' || k === 2) assert.ok(r.moveCount <= 12);
+    }
+    // impossible puzzles get the reason, quickly
+    const swap = (f, a, b) => { const t = f[a[0]][a[1]]; f[a[0]][a[1]] = f[b[0]][b[1]]; f[b[0]][b[1]] = t; return f; }, twist = (f, a, b, c) => { const t = f[a[0]][a[1]]; f[a[0]][a[1]] = f[b[0]][b[1]]; f[b[0]][b[1]] = f[c[0]][c[1]]; f[c[0]][c[1]] = t; return f; };
+    const says = (k, f, text) => { const r = S.solveCube(k, f); assert.ok(!r.success, text); assert.match(r.reason, text); return r; };
+    says(3, swap(solved(3), ['U', 7], ['F', 1]), /edge is flipped/); says(3, swap(solved(3), ['F', 1], ['R', 1]), /Two pieces are swapped/); says(3, twist(solved(3), ['U', 8], ['R', 0], ['F', 2]), /corner is twisted/); says(2, twist(solved(2), ['U', 3], ['R', 0], ['F', 1]), /corner is twisted/);
+    { const f = solved(3); f.U[0] = 'red'; says(3, f, /1 red too many, 1 white too few/); const g = solved(4); g.B[5] = 'grey'; assert.equal(JSON.stringify(says(4, g, /grey/).spots), '[["B",5]]'); const h = says(3, swap(solved(3), ['F', 0], ['D', 8]), /Look at this/); assert.ok(h.spots.length); }
+    says('pyraminx', swap(solved('pyraminx'), ['U', 0], ['L', 0]), /tip/); says('skewb', swap(solved('skewb'), ['F', 1], ['R', 2]), /corner/); says('megaminx', swap(solved('megaminx'), ['U', 1], ['F', 3]), /edge/);
+    // sides that were filled in turned are found
+    for (const N of [2, 3, 4]) for (let i = 0; i < 4; i++) { const f = mix(N, 30), t = { ...S.cloneFaces(f), U: S.turnFace(f.U, N, rnd(4)), D: S.turnFace(f.D, N, rnd(4)) }, r = S.fitScan(N, t); assert.ok(r, `${N}: must fit`); if (r.ways === 1) assert.ok(same(r.faces, f)); }
+
+    // the camera: warm light, shadow, noise. All sides one after the other, taken by itself when the cube is still
+    const els = {}, el = (id) => (els[id] ??= { id, style: {}, dataset: {}, className: '', innerHTML: '', textContent: '', children: [], classList: { add() {}, remove() {}, toggle() {} }, firstElementChild: { textContent: '' }, setAttribute() {}, replaceChildren() { this.children = []; }, appendChild(x) { this.children.push(x); }, querySelectorAll: () => [] });
+    const scan = vm.createContext({ console, Math, performance, CubeSolver: S, CubeScanColours: C, document: { getElementById: el, createElement: () => el('new' + Math.random()), body: { style: {} } }, window: { addEventListener() {} }, navigator: {}, cancelAnimationFrame() {}, requestAnimationFrame() {} });
+    vm.runInContext(cut(page, '        const PALETTE_COLORS = {', '        };\n') + '};' + "let solverSize = 3, solverFaces = {}, scannerCurrentFace = 'U', scannerVideoStream = null, scannerUsingBackCamera = true, scannerDetectedColors = [], scannerCorrectionColor = 'white', scannerFacesDone = {}, isScannerRotating = false, scannerRotX, scannerRotY; const nothing = () => {}; var renderSolver3DCube = nothing, renderSolverNet = nothing, updateColorBadgesAndBanner = nothing, renderScanner3DGuideCube = nothing, renderScannerReticleGrid = nothing, renderScannerPaletteStrip = nothing, setupScanner3DOrbitListeners = nothing, renderScannerReviewGrid = nothing, playSound = nothing, updateScanner3DGuideRotation = nothing, calculateCubeSolution = nothing;" + read('cube-scanner.js') + '; globalThis.test = { size: (n) => { solverSize = n; solverFaces = {}; }, open: openCameraScannerModal, look: (raw, ms) => lookAtScannerSide(raw, guessSide(raw), ms), state: () => ({ faces: solverFaces, side: scannerCurrentFace, done: scannerFacesDone, end: scannerFinished }), box: scannerFrameBox, list: getFaceListForScanner, snap: captureAndAnalyzeFrame };', scan);
+    const photo = (f, side, N) => { const dim = 0.75 + rnd(100) / 250; return f[side].map((c, i) => C.LOOK[c].map((v, k) => Math.max(0, Math.min(255, v * dim * [1.08, 1, 0.9][k] * (1 + 0.1 * ((i % N) / N - 0.5)) + rnd(9) - 4)))); };
+    for (const N of [3, 2, 4, 5]) {
+        const f = mix(N, 30), T = scan.test; T.size(N); T.open(); T.snap(); assert.ok(!Object.values(T.state().done).some(Boolean), 'Without a camera picture no side may be invented');
+        const order = Array.from(T.list(), (s) => s.key); assert.equal(order.join(''), 'FRBLUD'); if (N === 3) { assert.match(els['scanner-now'].innerHTML, /Side 1 of 6[\s\S]*GREEN side/); assert.match(els['scanner-next'].innerHTML, /RED side/); assert.equal(els['scan-edge-top'].firstElementChild.textContent, 'WHITE'); }
+        if (N === 3) { const wrong = photo(f, 'L', 3); for (let q = 0; q < 20; q++) T.look(wrong, 110); assert.ok(!T.state().done.F, 'The orange side is not the green side'); assert.match(els['scanner-hud-status-text'].textContent, /I see ORANGE/); }
+        for (const side of order) { assert.equal(T.state().side, side); const raw = photo(f, side, N); let q = 0; while (!T.state().done[side] && q++ < 60) T.look(raw.map((v) => v.map((x) => x + rnd(5) - 2)), 110); assert.ok(q > 7 && q < 30, `${N} ${side}: taken after ${q} looks`); }
+        assert.ok(T.state().end && T.state().end.good, `${N}: the six sides must fit`); assert.ok(same(T.state().faces, f), `${N}: the camera must read the right colours`);
+    }
+    { const b = scan.test.box({ left: 0, top: 0, width: 600, height: 340 }, { left: 187, top: 57, width: 226, height: 226 }, 640, 480); assert.ok(Math.abs(b.x + b.w / 2 - 320) < 1 && Math.abs(b.y + b.h / 2 - 240) < 1 && Math.abs(b.w - 226 / (600 / 640)) < 0.01, 'The measured part must be the drawn frame'); }
+    for (const size of ['pyraminx', 'megaminx', 'skewb']) { scan.test.size(size); for (const s of scan.test.list()) { assert.ok(s.name && s.hold && !/undefined/.test(JSON.stringify(s))); } }
+    // the page: all parts are there and no old part is left
+    for (const id of new Set([...read('cube-scanner.js').matchAll(/scanEl\('([\w-]+)'\)/g)].map((m) => m[1]))) assert.ok(page.includes(`id="${id}"`), `The page needs #${id}`);
+    for (const f of ['cube-solver-engine.js', 'cube-scan-colours.js', 'cube-scanner.js']) assert.ok(page.includes(`src="${f}?v=`), f); for (const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(m[1]);
+    for (const m of page.matchAll(/on(?:click|change)="(?:if\([^)]*\) )?([a-zA-Z]+)\(/g)) assert.ok(new RegExp(`function ${m[1]}\\(`).test(page + read('cube-scanner.js') + read('theme.js')) || m[1] === 'if', `Button without a function: ${m[1]}`);
+    pass('Cube solving machine: 2x2 to 5x5, Skewb, Pyraminx and Megaminx are solved and proven, wrong inputs get a reason, the camera reads all sides by itself');
+} catch (err) {
+    fail('Cube solving machine check', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

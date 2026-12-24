@@ -1130,7 +1130,6 @@
             right: 0;
             bottom: 0;
             background: rgba(3, 7, 18, 0.92);
-            backdrop-filter: blur(10px);
             z-index: 10000;
             display: flex;
             align-items: flex-start;
@@ -1908,6 +1907,42 @@
             color: #030712 !important;
             border-color: #ffffff !important;
         }
+
+        /* ===== NEW SCANNER: clear guide, no costly glow over the live picture ===== */
+        .solver-reason { display: inline-block; margin-top: 6px; font-weight: 700; }
+        .spot-bad { outline: 4px solid #ff2bd6 !important; outline-offset: -2px; animation: spotBad 0.7s steps(2, jump-none) infinite; z-index: 5; }
+        polygon.spot-bad { stroke: #ff2bd6; stroke-width: 7; outline: none !important; }
+        @keyframes spotBad { 0% { opacity: 1; } 100% { opacity: 0.45; } }
+        .scanner-now { display: flex; flex-direction: column; gap: 3px; background: #082f49; border: 2px solid #38bdf8; border-radius: 14px; padding: 10px 14px; line-height: 1.35; }
+        .scanner-now small { color: #7dd3fc; font-weight: 800; }
+        .scanner-now b { font-family: 'DynaPuff', cursive; font-size: 1.35em; color: #ffffff; display: flex; align-items: center; gap: 8px; }
+        .scanner-now span { color: #e0f2fe; font-size: 0.98em; }
+        .scanner-next { background: rgba(148, 163, 184, 0.14); border-radius: 10px; padding: 7px 14px; color: #cbd5e1; font-size: 0.95em; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+        .scan-chip { display: inline-block; width: 1em; height: 1em; border-radius: 4px; border: 2px solid #ffffff; box-sizing: border-box; flex: none; margin-right: 4px; vertical-align: -0.1em; }
+        .scanner-face-tab .scan-chip { width: 0.9em; height: 0.9em; }
+        .camera-scanner-modal .scanner-viewport-wrapper { margin-top: 0; }
+        .camera-scanner-modal .scanner-viewport { height: 340px; box-shadow: none; contain: strict; }
+        .scanner-hud-overlay { padding-bottom: 26px; box-sizing: border-box; }
+        .camera-scanner-modal .scanner-reticle-box { width: 226px; height: 226px; border: 0; box-shadow: 0 0 0 999px rgba(3, 7, 18, 0.42); }
+        .reticle-corner { filter: none; }
+        .scan-edge { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-weight: 900; font-size: 11px; letter-spacing: 0.4px; white-space: nowrap; border: 1px solid rgba(255, 255, 255, 0.7); box-sizing: border-box; }
+        #scan-edge-top { left: 0; right: 0; top: -25px; height: 20px; } #scan-edge-bottom { left: 0; right: 0; bottom: -25px; height: 20px; }
+        #scan-edge-left { top: 0; bottom: 0; left: -25px; width: 20px; } #scan-edge-right { top: 0; bottom: 0; right: -25px; width: 20px; }
+        #scan-edge-left span { transform: rotate(-90deg); } #scan-edge-right span { transform: rotate(90deg); }
+        .camera-scanner-modal .scanner-cell-dot { width: 14px; height: 14px; border: 2px solid #0f172a; outline: 1.5px solid #ffffff; box-shadow: none; }
+        .scanner-still { position: absolute; left: 0; bottom: 0; height: 6px; width: 100%; background: #22c55e; transform: scaleX(0); transform-origin: 0 50%; }
+        .camera-scanner-modal .scanner-hud-ticker { bottom: 10px; font-size: 0.92em; color: #ffffff; background: rgba(3, 7, 18, 0.86); justify-content: center; }
+        .scanner-arrow { position: absolute; font-size: 84px; opacity: 0; left: 50%; top: 45%; transform: translate(-50%, -50%); }
+        .scanner-arrow.go { animation: scanArrow 1.5s ease-out; }
+        @keyframes scanArrow { 0% { opacity: 0; } 20% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+        .scan-taken { animation: scanTaken 0.35s ease-out; }
+        @keyframes scanTaken { 0% { opacity: 0.2; } 100% { opacity: 1; } }
+        .camera-scanner-modal .scanner-face-tab.active, .scanner-guide-face-tag { box-shadow: none; animation: none; text-shadow: none; transform: none; }
+        .camera-scanner-modal .scanner-mini-face.active-target { box-shadow: 0 0 0 4px #00f0ff !important; animation: none; filter: none; }
+        .camera-scanner-modal .scanner-mini-face.active-target::after { animation: none; box-shadow: none; }
+        #scanner-done-note { font-weight: 800; margin-bottom: 10px; line-height: 1.4; }
+        @media (max-width: 860px) { .scanner-subtitle { display: none; } .camera-scanner-modal { padding: 8px; } .camera-scanner-dialog { padding: 12px; } }
+        @media (prefers-reduced-motion: reduce) { .spot-bad, .scanner-arrow.go, .scan-taken { animation: none; } }
     </style>
 </head>
 <body>
@@ -2169,7 +2204,8 @@
     </div>
 
     <!-- AUDIO FX & DEPENDENCIES -->
-    <script src="cube-solver-engine.js"></script>
+    <script src="cube-solver-engine.js?v=2"></script>
+    <script src="cube-scan-colours.js?v=1"></script>
     <script src="theme.js"></script>
     <script>
         // --- SOUND EFFECTS ---
@@ -2319,7 +2355,8 @@
         }
 
         function switchSolverCube(size, skipSound = false) {
-            solverSize = size;
+            solverSize = size; solveNumber++;
+            if (!skipSound && (size === 'megaminx' || (size > 3 && size <= 7))) askSolver('warm', size);
             const tabs = [2, 3, 4, 5, 6, 7, 8, 9, 10, 100, 1000, 'pyraminx', 'skewb', 'megaminx'];
             tabs.forEach(t => {
                 const btn = document.getElementById(`solver-tab-${t}`);
@@ -2420,6 +2457,7 @@
         }
 
         function scrambleCurrentPuzzle() {
+            solveNumber++;
             stopStepAutoPlay();
             const resPanel = document.getElementById('solver-result-panel');
             if (resPanel) resPanel.style.display = 'none';
@@ -2433,7 +2471,7 @@
                     B: new Array(9).fill('blue')
                 };
                 const moves = ['U', "U'", 'L', "L'", 'R', "R'", 'B', "B'", 'u', "u'", 'l', "l'", 'r', "r'", 'b', "b'"];
-                const count = 4 + Math.floor(Math.random() * 3);
+                const count = 12 + Math.floor(Math.random() * 4);
                 for (let i = 0; i < count; i++) {
                     const m = moves[Math.floor(Math.random() * moves.length)];
                     CubeSolver.applyMoveToFaces(solverFaces, 'pyraminx', m);
@@ -2448,7 +2486,7 @@
                     R: new Array(5).fill('red')
                 };
                 const moves = ['R', "R'", 'L', "L'", 'U', "U'", 'B', "B'"];
-                const count = 4 + Math.floor(Math.random() * 3);
+                const count = 10 + Math.floor(Math.random() * 3);
                 for (let i = 0; i < count; i++) {
                     const m = moves[Math.floor(Math.random() * moves.length)];
                     CubeSolver.applyMoveToFaces(solverFaces, 'skewb', m);
@@ -2462,11 +2500,11 @@
                 for (const f of ['U', 'F', 'FR', 'BR', 'BL', 'FL', 'D', 'DF', 'DR', 'DBR', 'DBL', 'DL']) {
                     solverFaces[f] = new Array(11).fill(megaCols[f]);
                 }
-                const moves = ['U', "U'", 'F', "F'", 'FR', "FR'", 'BR', "BR'", 'BL', "BL'", 'FL', "FL'"];
-                const count = 3 + Math.floor(Math.random() * 2);
+                const moves = Object.keys(megaCols).flatMap((f) => [f, f + "'"]);
+                const count = 45;
                 let lastBase = '';
                 for (let i = 0; i < count; i++) {
-                    const validMoves = lastBase ? moves.filter(m => !m.startsWith(lastBase)) : moves;
+                    const validMoves = lastBase ? moves.filter(m => m.replace("'", '') !== lastBase) : moves;
                     const m = validMoves[Math.floor(Math.random() * validMoves.length)];
                     lastBase = m.replace("'", "");
                     CubeSolver.applyMoveToFaces(solverFaces, 'megaminx', m);
@@ -2487,9 +2525,13 @@
                 } else {
                     moves = ['R', "R'", 'R2', 'U', "U'", 'U2', 'F', "F'", 'F2', 'L', "L'", 'L2', 'B', "B'", 'B2', 'D', "D'", 'D2'];
                 }
-                const count = Math.min(8, 4 + Math.floor(Math.random() * 4));
+                // big cubes: the inner layers are mixed too (100 and 1000 only outside, their inner layers can not be solved)
+                if (N > 3 && N <= 10) for (let k = 2; k <= Math.floor(N / 2); k++) for (const f of ['U', 'D', 'F', 'B', 'L', 'R']) moves.push(k + f, k + f + "'", k + f + '2');
+                const count = N === 2 ? 11 : N === 3 || N > 10 ? 22 : N * 10;
+                let last = '';
                 for (let i = 0; i < count; i++) {
-                    const m = moves[Math.floor(Math.random() * moves.length)];
+                    let m; do m = moves[Math.floor(Math.random() * moves.length)]; while (m.replace(/['2]$/, '') === last);
+                    last = m.replace(/['2]$/, '');
                     CubeSolver.applyMoveToFaces(solverFaces, N, m);
                 }
             }
@@ -3411,7 +3453,7 @@
         // --- PAINT STICKER ON 3D & 2D ---
         function paintSticker(faceKey, index) {
             if (!solverFaces || !solverFaces[faceKey]) return;
-            solverFaces[faceKey][index] = solverColor;
+            solverFaces[faceKey][index] = solverColor; solveNumber++; clearBadSpots();
             const hex = PALETTE_COLORS[solverColor] ? PALETTE_COLORS[solverColor].hex : solverColor;
 
             if (solverSize === 100 || solverSize === 1000) {
@@ -3600,6 +3642,7 @@
         }
 
         function resetToGreyCube() {
+            solveNumber++;
             solverFaces = initSolverFaces(solverSize);
             const resPanel = document.getElementById('solver-result-panel');
             if (resPanel) resPanel.style.display = 'none';
@@ -3612,66 +3655,91 @@
         }
 
         // --- SOLVE EXECUTION ---
-        function calculateCubeSolution() {
-            playSound('turn');
-            const banner = document.getElementById('solver-status-banner');
+        // --- THE SOLVER RUNS BESIDE THE PAGE (cube-solver-worker.js). Without that it runs here ---
+        let solverWorker = null, solverJobs = new Map(), solverJobId = 0, solveNumber = 0;
+        const solverText = "ERROR this is a unsolvible case you might want to check if you filled it in correct or not";
 
-            const t0 = performance.now();
-            const res = CubeSolver.solveCube(solverSize, solverFaces);
-            const calcTime = Math.max(1, Math.round(performance.now() - t0));
-
-            if (!res.success) {
-                banner.className = 'solver-banner error';
-                banner.innerHTML = `🚨 <strong>ERROR this is a unsolvible case you might want to check if you filled it in correct or not</strong>`;
-                banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                playSound('glitch');
-                const resultPanel = document.getElementById('solver-result-panel');
-                if (resultPanel) resultPanel.style.display = 'none';
-                return;
-            }
-
-            if (res.alreadySolved) {
-                banner.className = 'solver-banner ready';
-                banner.innerHTML = `🎉 <strong>Puzzle is already 100% Solved!</strong> No moves required.`;
-                playSound('victory');
-                return;
-            }
-
-            banner.className = 'solver-banner ready';
-            banner.innerHTML = `🚀 <strong>Fastest solution calculated in ${calcTime}ms!</strong> Solved in <strong>${res.moveCount} moves</strong>. Step through below!`;
-
-            currentSolutionData = res;
-            currentStepIndex = 0;
-
-            const resultPanel = document.getElementById('solver-result-panel');
-            resultPanel.style.display = 'block';
-
-            document.getElementById('result-headline').textContent = `⚡ Solved in ${res.moveCount} Moves! (Calculated in ${calcTime}ms)`;
-            document.getElementById('solution-moves-box').textContent = res.moves;
-
-            const remEl = document.getElementById('solution-orientation-reminder');
-            if (remEl) {
-                if (solverSize === 'pyraminx') {
-                    const topCol = (solverFaces.U && (solverFaces.U[2] || solverFaces.U[0]) ? (solverFaces.U[2] || solverFaces.U[0]) : 'Yellow').toUpperCase();
-                    const leftCol = (solverFaces.L && (solverFaces.L[5] || solverFaces.L[0]) ? (solverFaces.L[5] || solverFaces.L[0]) : 'Green').toUpperCase();
-                    const rightCol = (solverFaces.R && (solverFaces.R[5] || solverFaces.R[0]) ? (solverFaces.R[5] || solverFaces.R[0]) : 'Red').toUpperCase();
-                    remEl.innerHTML = `⚠️ <strong>Orientation Reminder:</strong> Always keep holding your Pyraminx with <strong>${topCol} ON TOP</strong>, <strong>${leftCol} ON LEFT</strong>, and <strong>${rightCol} ON RIGHT</strong> while executing each move!`;
-                } else if (solverSize === 'megaminx') {
-                    const topCol = (solverFaces.U && solverFaces.U[0] ? solverFaces.U[0] : 'White').toUpperCase();
-                    const frontCol = (solverFaces.F && solverFaces.F[0] ? solverFaces.F[0] : 'Red').toUpperCase();
-                    remEl.innerHTML = `⚠️ <strong>Orientation Reminder:</strong> Always keep holding your Megaminx with <strong>${topCol} ON TOP</strong> and <strong>${frontCol} IN FRONT</strong> while executing each move!`;
-                } else {
-                    const N = typeof solverSize === 'number' ? solverSize : 3;
-                    const mid = Math.floor((N * N) / 2);
-                    const topCol = (solverFaces.U && (solverFaces.U[mid] || solverFaces.U[0]) ? (solverFaces.U[mid] || solverFaces.U[0]) : 'White').toUpperCase();
-                    const frontCol = (solverFaces.F && (solverFaces.F[mid] || solverFaces.F[0]) ? (solverFaces.F[mid] || solverFaces.F[0]) : 'Green').toUpperCase();
-                    remEl.innerHTML = `⚠️ <strong>Orientation Reminder:</strong> Always keep holding your cube with <strong>${topCol} ON TOP</strong> and <strong>${frontCol} IN FRONT</strong> while executing each move!`;
+        function askSolver(job, size, faces) {
+            return new Promise((done) => {
+                const here = () => {
+                    solverWorker = false;
+                    setTimeout(() => {
+                        try { done(job === 'warm' ? null : CubeSolver.solveCube(size, faces)); } catch (e) { done(null); }
+                    }, 30);
+                };
+                if (solverWorker === null) {
+                    try {
+                        solverWorker = new Worker('cube-solver-worker.js?v=2');
+                        solverWorker.onmessage = (e) => { const j = solverJobs.get(e.data.id); if (!j) return; solverJobs.delete(e.data.id); if (e.data.failed) j.here(); else j.done(e.data.result); };
+                        solverWorker.onerror = () => { solverWorker = false; const jobs = [...solverJobs.values()]; solverJobs.clear(); jobs.forEach((j) => j.here()); };
+                    } catch (e) { solverWorker = false; }
                 }
-            }
+                if (!solverWorker) { here(); return; }
+                const id = ++solverJobId; solverJobs.set(id, { done, here });
+                try { solverWorker.postMessage({ id, job, size, faces }); } catch (e) { solverJobs.delete(id); here(); }
+            });
+        }
 
-            updateStepPlayerUI();
-            playSound('victory');
-            resultPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        function clearBadSpots() { document.querySelectorAll('.spot-bad').forEach((e) => e.classList.remove('spot-bad')); }
+        function showBadSpots(spots) {
+            clearBadSpots();
+            (spots || []).forEach(([f, i]) => document.querySelectorAll(`#solver-3d-cube [data-face="${f}"][data-index="${i}"], #cube-net-container [data-face="${f}"][data-index="${i}"]`).forEach((e) => e.classList.add('spot-bad')));
+        }
+
+        // Some people hold the top or the bottom side the other way round when they fill it in. If exactly one real cube fits, turn those sides
+        function fixTurnedSides() {
+            if (typeof solverSize !== 'number' || solverSize > 10) return null;
+            const fit = CubeSolver.fitScan(solverSize, solverFaces); if (!fit || fit.ways !== 1) return null;
+            const names = { U: 'top', D: 'bottom', F: 'front', B: 'back', L: 'left', R: 'right' }, turned = Object.keys(names).filter((f) => fit.turns[f]);
+            if (!turned.length) return null; solverFaces = fit.faces; renderSolver3DCube(); renderSolverNet(); updateColorBadgesAndBanner(); return turned.map((f) => names[f]);
+        }
+
+        // --- SOLVE EXECUTION ---
+        async function calculateCubeSolution() {
+            const banner = document.getElementById('solver-status-banner'), resultPanel = document.getElementById('solver-result-panel'), mine = ++solveNumber, size = solverSize;
+            playSound('turn'); stopStepAutoPlay(); clearBadSpots();
+            banner.className = 'solver-banner warning'; const t0 = performance.now(), big = size === 'megaminx' || size > 3;
+            const clock = () => { if (mine !== solveNumber) return; const s = Math.floor((performance.now() - t0) / 1000); banner.innerHTML = `🧠 <strong>Thinking... ${s ? s + ' s' : ''}</strong>${big ? ' This is a big puzzle. The first time can take a while.' : ''}`; };
+            clock(); const timer = setInterval(clock, 500);
+            const plain = (faces) => { const o = {}; for (const f in faces) o[f] = Array.from(faces[f]); return o; };
+            let res = null, turned = null;
+            try {
+                res = await askSolver('solve', size, plain(solverFaces));
+                if (mine === solveNumber && res && !res.success && (turned = fixTurnedSides())) { const again = await askSolver('solve', size, plain(solverFaces)); if (again && again.success) res = again; }
+            } finally { clearInterval(timer); }
+            if (mine !== solveNumber) { if (/Thinking/.test(banner.textContent)) updateColorBadgesAndBanner(); return; } // the puzzle was changed meanwhile
+
+            if (!res || !res.success) {
+                banner.className = 'solver-banner error';
+                banner.innerHTML = `🚨 <strong>${solverText}</strong><br><span class="solver-reason">🔎 ${(res && res.reason) || 'Look at every side again.'}${res && res.spots && res.spots.length ? ' The place blinks in pink.' : ''}</span>`;
+                showBadSpots(res && res.spots);
+                banner.scrollIntoView({ behavior: 'smooth', block: 'center' }); playSound('glitch');
+                if (resultPanel) resultPanel.style.display = 'none';
+                currentSolutionData = null; return;
+            }
+            if (res.alreadySolved) {
+                banner.className = 'solver-banner ready'; banner.innerHTML = '🎉 <strong>Puzzle is already 100% Solved!</strong> No moves required.';
+                if (resultPanel) resultPanel.style.display = 'none'; currentSolutionData = null; playSound('victory'); return;
+            }
+            const calcTime = Math.max(1, Math.round(performance.now() - t0)), took = calcTime < 1000 ? calcTime + ' ms' : (calcTime / 1000).toFixed(1) + ' s';
+            banner.className = 'solver-banner ready';
+            banner.innerHTML = `🚀 <strong>Solution found in ${took}!</strong> <strong>${res.moveCount} moves</strong>, tested on this puzzle. Step through below!` + (turned ? `<br><span class="solver-reason">🔄 The ${turned.join(' and the ')} side was filled in turned. I turned it for you.</span>` : '');
+            currentSolutionData = res; currentStepIndex = 0; resultPanel.style.display = 'block';
+            document.getElementById('result-headline').textContent = `⚡ Solved in ${res.moveCount} Moves! (Calculated in ${took})`;
+            document.getElementById('solution-moves-box').textContent = res.moves;
+            const remEl = document.getElementById('solution-orientation-reminder');
+            if (remEl) remEl.innerHTML = '⚠️ <strong>Hold it like this, from the first to the last move:</strong> ' + holdText(solverFaces);
+            updateStepPlayerUI(); playSound('victory'); resultPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // How to hold the puzzle. Odd cubes and the Megaminx: by the middles. The others have no fixed middle: by one corner
+        function holdText(faces) {
+            const w = (c) => `<strong>${String(c).toUpperCase()}</strong>`, N = solverSize;
+            if (N === 'megaminx') return `${w(faces.U[0])} middle on top, ${w(faces.F[0])} middle in front.`;
+            if (N === 'pyraminx') return `the big corner at the top shows ${w(faces.U[2])} in front, ${w(faces.L[2])} on the left and ${w(faces.R[2])} on the right.`;
+            if (N === 'skewb') return `${w(faces.U[0])} middle on top, ${w(faces.F[0])} middle in front, at the start. Do not turn the whole puzzle.`;
+            if (N % 2) { const m = (N * N - 1) / 2; return `${w(faces.U[m])} middle on top, ${w(faces.F[m])} middle in front.`; }
+            return `the corner at the top, front and right shows ${w(faces.U[N * N - 1])} on top, ${w(faces.F[N - 1])} in front and ${w(faces.R[0])} on the right, at the start. Do not turn the whole cube.`;
         }
 
         function copySolutionMoves() {
@@ -3921,586 +3989,14 @@
             }
         });
 
-        // --- 8. AI VISION CAMERA & PHOTO SCANNER ENGINE ---
+        // --- 8. CAMERA SCANNER: values and pictures (the camera itself is in cube-scanner.js) ---
         let scannerCurrentFace = 'U';
         let scannerVideoStream = null;
         let scannerUsingBackCamera = true;
-        let scannerLiveInterval = null;
         let scannerDetectedColors = [];
         let scannerCorrectionColor = 'white';
         let scannerFacesDone = { U: false, F: false, R: false, B: false, L: false, D: false };
         let isScannerRotating = false;
-
-        function getFaceListForScanner() {
-            if (solverSize === 'pyraminx') {
-                return [
-                    { key: 'U', name: 'Top (Yellow)', color: 'yellow', hint: 'Hold Yellow on Top, Green on Left, Red on Right' },
-                    { key: 'L', name: 'Left (Green)', color: 'green', hint: 'Green face facing camera' },
-                    { key: 'R', name: 'Right (Red)', color: 'red', hint: 'Red face facing camera' },
-                    { key: 'B', name: 'Bottom Base (Blue)', color: 'blue', hint: 'Blue bottom base facing camera' }
-                ];
-            } else if (solverSize === 'megaminx') {
-                return [
-                    { key: 'U',   name: 'Top (White / U)',              color: 'white',     hint: 'Hold White on Top, Red in Front' },
-                    { key: 'F',   name: 'Front (Red / F)',              color: 'red',       hint: 'Hold Red in Front, White on Top' },
-                    { key: 'FR',  name: 'Front-Right (Yellow / FR)',    color: 'yellow',    hint: 'Yellow face facing camera' },
-                    { key: 'BR',  name: 'Back-Right (Dark Blue / BR)',  color: 'darkblue',  hint: 'Dark Blue face facing camera' },
-                    { key: 'BL',  name: 'Back-Left (Dark Green / BL)',  color: 'darkgreen', hint: 'Dark Green face facing camera' },
-                    { key: 'FL',  name: 'Front-Left (Purple / FL)',     color: 'purple',    hint: 'Purple face facing camera' },
-                    { key: 'D',   name: 'Bottom (Silver / D)',          color: 'silver',    hint: 'Silver bottom face facing camera' },
-                    { key: 'DF',  name: 'Down-Front (Cream / DF)',      color: 'cream',     hint: 'Cream face facing camera' },
-                    { key: 'DR',  name: 'Down-Right (Pink / DR)',       color: 'pink',      hint: 'Pink face facing camera' },
-                    { key: 'DBR', name: 'Down-Back-R (Cyan / DBR)',     color: 'cyan',      hint: 'Cyan / Light Blue face facing camera' },
-                    { key: 'DBL', name: 'Down-Back-L (Orange / DBL)',   color: 'orange',    hint: 'Orange face facing camera' },
-                    { key: 'DL',  name: 'Down-Left (Lime / DL)',        color: 'lime',      hint: 'Lime / Light Green face facing camera' }
-                ];
-            } else {
-                return [
-                    { key: 'U', name: 'Top (White)', color: 'white', hint: 'Hold White on Top, Green in Front' },
-                    { key: 'F', name: 'Front (Green)', color: 'green', hint: 'Hold Green in Front, White on Top' },
-                    { key: 'R', name: 'Right (Red)', color: 'red', hint: 'Hold Red on Right, White on Top' },
-                    { key: 'B', name: 'Back (Blue)', color: 'blue', hint: 'Hold Blue on Back, White on Top' },
-                    { key: 'L', name: 'Left (Orange)', color: 'orange', hint: 'Hold Orange on Left, White on Top' },
-                    { key: 'D', name: 'Bottom (Yellow)', color: 'yellow', hint: 'Hold Yellow on Bottom, Green in Front' }
-                ];
-            }
-        }
-
-        function rgbToHsv(r, g, b) {
-            r /= 255; g /= 255; b /= 255;
-            const max = Math.max(r, g, b), min = Math.min(r, g, b);
-            const d = max - min;
-            let h = 0, s = max === 0 ? 0 : d / max, v = max;
-            if (max !== min) {
-                switch (max) {
-                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-                    case g: h = (b - r) / d + 2; break;
-                    case b: h = (r - g) / d + 4; break;
-                }
-                h *= 60;
-            }
-            return { h, s, v };
-        }
-
-        function classifyColor(r, g, b, allowedColors) {
-            const { h, s, v } = rgbToHsv(r, g, b);
-            const maxDiff = Math.max(r, g, b) - Math.min(r, g, b);
-
-            // Check for white if allowed
-            if (allowedColors.includes('white')) {
-                if (s < 0.22 || (s < 0.32 && v > 0.68 && maxDiff < 48)) {
-                    return 'white';
-                }
-            }
-
-            // Check for silver if allowed
-            if (allowedColors.includes('silver')) {
-                if (s < 0.20 && v >= 0.35 && v <= 0.85) {
-                    return 'silver';
-                }
-            }
-
-            // Hue based classification
-            let col = allowedColors[0] || 'white';
-            if (h >= 345 || h < 14) {
-                if (allowedColors.includes('pink') && s < 0.65 && v > 0.65) col = 'pink';
-                else col = 'red';
-            } else if (h >= 14 && h < 46) {
-                col = 'orange';
-            } else if (h >= 46 && h < 74) {
-                if (allowedColors.includes('cream') && s < 0.50 && v > 0.75) col = 'cream';
-                else col = 'yellow';
-            } else if (h >= 74 && h < 100) {
-                if (allowedColors.includes('lime')) col = 'lime';
-                else col = 'green';
-            } else if (h >= 100 && h < 165) {
-                if (allowedColors.includes('darkgreen') && v < 0.70) col = 'darkgreen';
-                else col = 'green';
-            } else if (h >= 165 && h < 205) {
-                if (allowedColors.includes('cyan')) col = 'cyan';
-                else col = 'blue';
-            } else if (h >= 205 && h < 265) {
-                if (allowedColors.includes('darkblue')) col = 'darkblue';
-                else col = 'blue';
-            } else if (h >= 265 && h < 315) {
-                col = allowedColors.includes('purple') ? 'purple' : 'blue';
-            } else if (h >= 315 && h < 345) {
-                if (allowedColors.includes('pink')) col = 'pink';
-                else if (allowedColors.includes('purple')) col = 'purple';
-                else col = 'red';
-            }
-
-            if (!allowedColors.includes(col)) {
-                if (col === 'orange') col = (h > 30) ? 'yellow' : 'red';
-                else if (col === 'white') col = allowedColors.includes('silver') ? 'silver' : 'yellow';
-                else col = allowedColors[0];
-            }
-            return col;
-        }
-
-        function getAverageRGB(ctx, cx, cy, radius = 6) {
-            const x = Math.max(0, Math.round(cx - radius));
-            const y = Math.max(0, Math.round(cy - radius));
-            const w = radius * 2;
-            const h = radius * 2;
-            try {
-                const imgData = ctx.getImageData(x, y, w, h).data;
-                let r = 0, g = 0, b = 0, count = 0;
-                for (let i = 0; i < imgData.length; i += 4) {
-                    r += imgData[i];
-                    g += imgData[i + 1];
-                    b += imgData[i + 2];
-                    count++;
-                }
-                if (count === 0) return { r: 128, g: 128, b: 128 };
-                return { r: Math.round(r / count), g: Math.round(g / count), b: Math.round(b / count) };
-            } catch(e) {
-                return { r: 128, g: 128, b: 128 };
-            }
-        }
-
-        function getSamplePoints(w, h) {
-            const pts = [];
-            const side = Math.min(w, h) * 0.62;
-            const x0 = (w - side) / 2;
-            const y0 = (h - side) / 2;
-
-            if (solverSize === 'pyraminx') {
-                const coords = [
-                    { x: 0.50, y: 0.18 },
-                    { x: 0.35, y: 0.48 },
-                    { x: 0.50, y: 0.52 },
-                    { x: 0.65, y: 0.48 },
-                    { x: 0.20, y: 0.78 },
-                    { x: 0.35, y: 0.82 },
-                    { x: 0.50, y: 0.78 },
-                    { x: 0.65, y: 0.82 },
-                    { x: 0.80, y: 0.78 }
-                ];
-                coords.forEach(c => {
-                    pts.push({ x: x0 + c.x * side, y: y0 + c.y * side });
-                });
-            } else if (solverSize === 'skewb') {
-                pts.push({ x: x0 + 0.50 * side, y: y0 + 0.50 * side });
-                pts.push({ x: x0 + 0.22 * side, y: y0 + 0.22 * side });
-                pts.push({ x: x0 + 0.78 * side, y: y0 + 0.22 * side });
-                pts.push({ x: x0 + 0.22 * side, y: y0 + 0.78 * side });
-                pts.push({ x: x0 + 0.78 * side, y: y0 + 0.78 * side });
-            } else if (solverSize === 'megaminx') {
-                // 0: Center
-                pts.push({ x: x0 + 0.50 * side, y: y0 + 0.50 * side });
-                // 1..5: Edge centers at radius 0.28 * side
-                for (let k = 0; k < 5; k++) {
-                    const ang = (-54 + k * 72) * Math.PI / 180;
-                    pts.push({
-                        x: x0 + 0.50 * side + Math.cos(ang) * 0.28 * side,
-                        y: y0 + 0.50 * side + Math.sin(ang) * 0.28 * side
-                    });
-                }
-                // 6..10: Corner tips at radius 0.44 * side
-                for (let k = 0; k < 5; k++) {
-                    const ang = (-90 + k * 72) * Math.PI / 180;
-                    pts.push({
-                        x: x0 + 0.50 * side + Math.cos(ang) * 0.44 * side,
-                        y: y0 + 0.50 * side + Math.sin(ang) * 0.44 * side
-                    });
-                }
-            } else {
-                const N = (solverSize === 100 || solverSize === 1000) ? 10 : solverSize;
-                const cell = side / N;
-                for (let r = 0; r < N; r++) {
-                    for (let c = 0; c < N; c++) {
-                        pts.push({
-                            x: x0 + (c + 0.5) * cell,
-                            y: y0 + (r + 0.5) * cell
-                        });
-                    }
-                }
-            }
-            return pts;
-        }
-
-        function openCameraScannerModal() {
-            const modal = document.getElementById('camera-scanner-modal');
-            if (!modal) return;
-            modal.style.display = 'flex';
-            modal.scrollTop = 0;
-            document.body.style.overflow = 'hidden';
-
-            const faceList = getFaceListForScanner();
-            scannerFacesDone = {};
-            faceList.forEach(f => { scannerFacesDone[f.key] = false; });
-            const firstUnfinished = faceList.find(f => !scannerFacesDone[f.key]);
-            scannerCurrentFace = firstUnfinished ? firstUnfinished.key : faceList[0].key;
-            scannerCorrectionColor = (solverSize === 'pyraminx') ? 'yellow' : 'white';
-
-            renderScannerFaceTabs();
-            renderScannerReticleGrid();
-            renderScannerPaletteStrip();
-            renderScannerFacesSummary();
-            renderScanner3DGuideCube();
-            renderScannerAngleButtons();
-            setupScanner3DOrbitListeners();
-            updateScanner3DGuideRotation(scannerCurrentFace, '0s');
-
-            document.getElementById('scanner-review-panel').style.display = 'none';
-            document.getElementById('scanner-all-done-banner').style.display = 'none';
-
-            startScannerCamera();
-            playSound('scan');
-        }
-
-        function closeCameraScannerModal() {
-            const modal = document.getElementById('camera-scanner-modal');
-            if (modal) {
-                modal.style.display = 'none';
-                modal.scrollTop = 0;
-            }
-            document.body.style.overflow = '';
-            stopScannerCamera();
-        }
-
-        async function startScannerCamera() {
-            stopScannerCamera();
-            const video = document.getElementById('scanner-video');
-            const imgPreview = document.getElementById('scanner-img-preview');
-            const statusText = document.getElementById('scanner-hud-status-text');
-
-            if (imgPreview) imgPreview.style.display = 'none';
-            if (video) video.style.display = 'block';
-
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                if (statusText) statusText.textContent = "Live webcam unavailable. Click 'Upload Picture' to snap or choose photo!";
-                return;
-            }
-
-            try {
-                const constraints = {
-                    video: {
-                        facingMode: scannerUsingBackCamera ? { ideal: 'environment' } : 'user',
-                        width: { ideal: 1280 },
-                        height: { ideal: 720 }
-                    }
-                };
-                const stream = await navigator.mediaDevices.getUserMedia(constraints);
-                scannerVideoStream = stream;
-                if (video) {
-                    video.srcObject = stream;
-                    await video.play();
-                }
-                if (statusText) statusText.textContent = "OPTICAL TRACKING LOCKED • ALIGN " + scannerCurrentFace + " FACE IN RETICLE";
-                scannerLiveInterval = setInterval(sampleLiveCameraReticle, 280);
-            } catch (err) {
-                if (statusText) statusText.textContent = "Camera access blocked or inactive. Click 'Upload Picture' to snap or choose photo!";
-            }
-        }
-
-        function stopScannerCamera() {
-            if (scannerVideoStream) {
-                try {
-                    scannerVideoStream.getTracks().forEach(t => t.stop());
-                } catch(e) {}
-                scannerVideoStream = null;
-            }
-            if (scannerLiveInterval) {
-                clearInterval(scannerLiveInterval);
-                scannerLiveInterval = null;
-            }
-            const video = document.getElementById('scanner-video');
-            if (video) video.srcObject = null;
-        }
-
-        function flipCameraFacing() {
-            scannerUsingBackCamera = !scannerUsingBackCamera;
-            startScannerCamera();
-            playSound('turn');
-        }
-
-        function sampleLiveCameraReticle() {
-            const video = document.getElementById('scanner-video');
-            if (!video || video.style.display === 'none' || video.readyState < 2) return;
-
-            const canvas = document.getElementById('scanner-canvas');
-            if (!canvas) return;
-            const w = video.videoWidth || 640;
-            const h = video.videoHeight || 480;
-            if (canvas.width !== w || canvas.height !== h) {
-                canvas.width = w; canvas.height = h;
-            }
-            const ctx = canvas.getContext('2d', { willReadFrequently: true });
-            ctx.drawImage(video, 0, 0, w, h);
-
-            const activeColors = (solverSize === 'pyraminx')
-                ? ['yellow', 'green', 'blue', 'red']
-                : (solverSize === 'megaminx')
-                ? ['white', 'red', 'yellow', 'darkblue', 'darkgreen', 'purple', 'silver', 'cream', 'pink', 'cyan', 'orange', 'lime']
-                : ['white', 'yellow', 'green', 'blue', 'orange', 'red'];
-
-            const samplePoints = getSamplePoints(w, h);
-            const dots = document.querySelectorAll('.scanner-cell-dot');
-            samplePoints.forEach((pt, idx) => {
-                const rgb = getAverageRGB(ctx, pt.x, pt.y, 6);
-                const col = classifyColor(rgb.r, rgb.g, rgb.b, activeColors);
-                if (dots[idx]) {
-                    const hex = PALETTE_COLORS[col] ? PALETTE_COLORS[col].hex : col;
-                    dots[idx].style.backgroundColor = hex;
-                    dots[idx].style.boxShadow = `0 0 8px ${hex}`;
-                }
-            });
-        }
-
-        function captureAndAnalyzeFrame() {
-            if (isScannerRotating) return;
-            playSound('snap');
-            const viewport = document.getElementById('scanner-viewport');
-            if (viewport) {
-                viewport.classList.remove('shutter-flash');
-                void viewport.offsetWidth;
-                viewport.classList.add('shutter-flash');
-            }
-
-            const video = document.getElementById('scanner-video');
-            const imgPreview = document.getElementById('scanner-img-preview');
-            const canvas = document.getElementById('scanner-canvas');
-            if (!canvas) return;
-
-            let sourceEl = null;
-            let srcW = 640, srcH = 480;
-
-            if (imgPreview && imgPreview.style.display !== 'none' && imgPreview.complete) {
-                sourceEl = imgPreview;
-                srcW = imgPreview.naturalWidth || 640;
-                srcH = imgPreview.naturalHeight || 480;
-            } else if (video && video.readyState >= 2) {
-                sourceEl = video;
-                srcW = video.videoWidth || 640;
-                srcH = video.videoHeight || 480;
-            }
-
-            const activeColors = (solverSize === 'pyraminx')
-                ? ['yellow', 'green', 'blue', 'red']
-                : (solverSize === 'megaminx')
-                ? ['white', 'red', 'yellow', 'darkblue', 'darkgreen', 'purple', 'silver', 'cream', 'pink', 'cyan', 'orange', 'lime']
-                : ['white', 'yellow', 'green', 'blue', 'orange', 'red'];
-
-            scannerDetectedColors = [];
-
-            if (sourceEl) {
-                canvas.width = srcW;
-                canvas.height = srcH;
-                const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                ctx.drawImage(sourceEl, 0, 0, srcW, srcH);
-
-                if (solverSize === 100 || solverSize === 1000) {
-                    const N = solverSize;
-                    const side = Math.min(srcW, srcH) * 0.62;
-                    const x0 = (srcW - side) / 2;
-                    const y0 = (srcH - side) / 2;
-                    const cell = side / N;
-                    const imgData = ctx.getImageData(0, 0, srcW, srcH).data;
-
-                    for (let r = 0; r < N; r++) {
-                        const py = Math.min(srcH - 1, Math.max(0, Math.round(y0 + (r + 0.5) * cell)));
-                        const rowOffset = py * srcW * 4;
-                        for (let c = 0; c < N; c++) {
-                            const px = Math.min(srcW - 1, Math.max(0, Math.round(x0 + (c + 0.5) * cell)));
-                            const offset = rowOffset + px * 4;
-                            const red = imgData[offset];
-                            const green = imgData[offset + 1];
-                            const blue = imgData[offset + 2];
-                            const col = classifyColor(red, green, blue, activeColors);
-                            scannerDetectedColors.push(col);
-                        }
-                    }
-                } else {
-                    const samplePoints = getSamplePoints(srcW, srcH);
-                    samplePoints.forEach(pt => {
-                        const rgb = getAverageRGB(ctx, pt.x, pt.y, 8);
-                        const col = classifyColor(rgb.r, rgb.g, rgb.b, activeColors);
-                        scannerDetectedColors.push(col);
-                    });
-                }
-            } else {
-                // Graceful fallback if camera is blocked/inactive and no photo uploaded
-                const faceList = getFaceListForScanner();
-                const curFaceInfo = faceList.find(f => f.key === scannerCurrentFace);
-                const defaultCol = (curFaceInfo && curFaceInfo.color) ? curFaceInfo.color : 'white';
-                const totalStickers = (solverSize === 'pyraminx') ? 9 : (solverSize === 'skewb') ? 5 : (solverSize === 'megaminx') ? 11 : (solverSize * solverSize);
-                scannerDetectedColors = new Array(totalStickers).fill(defaultCol);
-            }
-
-            // Immediately memorize and apply detected colors to solver state
-            if (solverFaces && solverFaces[scannerCurrentFace]) {
-                solverFaces[scannerCurrentFace] = [...scannerDetectedColors];
-            }
-            scannerFacesDone[scannerCurrentFace] = true;
-
-            // Immediately update 3D guide cube and solver UI
-            renderSolver3DCube();
-            renderSolverNet();
-            updateColorBadgesAndBanner();
-            renderScannerFaceTabs();
-            renderScannerFacesSummary();
-            renderScanner3DGuideCube();
-            renderScannerReviewGrid();
-
-            playSound('lock');
-
-            const faceList = getFaceListForScanner();
-            const curFaceObj = faceList.find(f => f.key === scannerCurrentFace) || { name: scannerCurrentFace };
-            const nextUnfinished = faceList.find(f => !scannerFacesDone[f.key]);
-            const statusEl = document.getElementById('scanner-hud-status-text');
-
-            if (nextUnfinished) {
-                isScannerRotating = true;
-                if (statusEl) {
-                    statusEl.textContent = `✅ ${curFaceObj.name.toUpperCase()} MEMORIZED! ROTATING CUBE TO ${nextUnfinished.name.toUpperCase()}...`;
-                }
-
-                // Smoothly scroll 3D cube into view if partially hidden
-                const guideContainer = document.querySelector('.scanner-3d-guide-container');
-                if (guideContainer && typeof guideContainer.scrollIntoView === 'function') {
-                    guideContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }
-
-                // Brief pause so the user sees the face color memorized before rotating
-                setTimeout(() => {
-                    scannerCurrentFace = nextUnfinished.key;
-                    updateScanner3DGuideRotation(nextUnfinished.key, '1.6s');
-                    playSound('turn');
-                    renderScannerFaceTabs();
-                    renderScannerReticleGrid();
-                    renderScannerFacesSummary();
-
-                    if (statusEl) {
-                        statusEl.textContent = `🔄 TURNING CUBE TO ${nextUnfinished.name.toUpperCase()}...`;
-                    }
-
-                    setTimeout(() => {
-                        isScannerRotating = false;
-                        if (statusEl && scannerCurrentFace === nextUnfinished.key) {
-                            statusEl.textContent = `READY • NOW SCAN ${nextUnfinished.name.toUpperCase()} (ALIGN IN TARGET)`;
-                        }
-                    }, 1600);
-                }, 400);
-
-            } else {
-                isScannerRotating = false;
-                if (statusEl) {
-                    statusEl.textContent = "🎉 ALL FACES MEMORIZED! READY TO SOLVE!";
-                }
-                const allDoneBanner = document.getElementById('scanner-all-done-banner');
-                if (allDoneBanner) allDoneBanner.style.display = 'block';
-
-                // Rotate cube slowly to showcase isometric angle
-                const cubeEl = document.getElementById('scanner-mini-3d-cube');
-                if (cubeEl) {
-                    cubeEl.style.transition = 'transform 1.6s cubic-bezier(0.25, 1, 0.5, 1)';
-                    scannerRotX = -25;
-                    scannerRotY = -45;
-                    cubeEl.style.transform = `rotateX(${scannerRotX}deg) rotateY(${scannerRotY}deg)`;
-                }
-                playSound('victory');
-
-                if (allDoneBanner && typeof allDoneBanner.scrollIntoView === 'function') {
-                    allDoneBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }
-            }
-        }
-
-        function handleImageFileUpload(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const imgPreview = document.getElementById('scanner-img-preview');
-                const video = document.getElementById('scanner-video');
-
-                stopScannerCamera();
-                if (video) video.style.display = 'none';
-
-                if (imgPreview) {
-                    imgPreview.onload = function() {
-                        captureAndAnalyzeFrame();
-                    };
-                    imgPreview.src = e.target.result;
-                    imgPreview.style.display = 'block';
-                }
-            };
-            reader.readAsDataURL(file);
-            playSound('scan');
-        }
-
-        function renderScannerFaceTabs() {
-            const container = document.getElementById('scanner-face-tabs');
-            if (!container) return;
-            container.replaceChildren();
-
-            const list = getFaceListForScanner();
-            list.forEach(item => {
-                const tab = document.createElement('button');
-                tab.className = 'scanner-face-tab' + (item.key === scannerCurrentFace ? ' active' : '') + (scannerFacesDone[item.key] ? ' memorized' : '');
-                tab.textContent = item.name + (scannerFacesDone[item.key] ? ' ✅' : '');
-                tab.onclick = () => {
-                    setScannerFace(item.key);
-                    playSound('turn');
-                };
-                container.appendChild(tab);
-            });
-
-            const cur = list.find(f => f.key === scannerCurrentFace);
-            if (cur) {
-                document.getElementById('scanner-current-step-label').textContent = `Scanning Face: ${cur.name}`;
-                document.getElementById('scanner-current-guide-hint').textContent = cur.hint;
-            }
-        }
-
-        function renderScannerFacesSummary() {
-            const container = document.getElementById('scanner-faces-summary');
-            if (!container) return;
-            container.replaceChildren();
-            const list = getFaceListForScanner();
-            list.forEach(item => {
-                const badge = document.createElement('div');
-                const isDone = !!scannerFacesDone[item.key];
-                const isCur = item.key === scannerCurrentFace;
-                badge.className = `scanner-summary-chip ${isDone ? 'done' : ''} ${isCur ? 'active' : ''}`;
-                badge.style.display = 'inline-flex';
-                badge.style.alignItems = 'center';
-                badge.style.gap = '6px';
-                badge.style.padding = '4px 10px';
-                badge.style.borderRadius = '8px';
-                badge.style.fontSize = '0.78em';
-                badge.style.background = isDone ? 'rgba(57, 255, 20, 0.15)' : (isCur ? 'rgba(56, 189, 248, 0.2)' : 'rgba(255, 255, 255, 0.05)');
-                badge.style.border = `1px solid ${isDone ? '#39ff14' : (isCur ? '#38bdf8' : 'rgba(255, 255, 255, 0.15)')}`;
-                badge.style.color = isDone ? '#39ff14' : (isCur ? '#38bdf8' : '#94a3b8');
-                badge.style.cursor = 'pointer';
-                badge.title = `Switch to ${item.name}`;
-                badge.innerHTML = `<span>${isDone ? '✅' : (isCur ? '▶' : '⭕')}</span> <strong>${item.name}</strong>`;
-                badge.onclick = () => setScannerFace(item.key);
-                container.appendChild(badge);
-            });
-        }
-
-        function setScannerFace(faceKey) {
-            scannerCurrentFace = faceKey;
-            const isDone = !!scannerFacesDone[faceKey];
-            const reviewPanel = document.getElementById('scanner-review-panel');
-            if (isDone && solverFaces[faceKey]) {
-                scannerDetectedColors = [...solverFaces[faceKey]];
-                renderScannerPaletteStrip();
-                renderScannerReviewGrid();
-                if (reviewPanel) reviewPanel.style.display = 'block';
-            } else {
-                if (reviewPanel) reviewPanel.style.display = 'none';
-            }
-            renderScannerFaceTabs();
-            renderScannerReticleGrid();
-            renderScannerFacesSummary();
-            updateScanner3DGuideRotation(faceKey, '1.6s');
-            startScannerCamera();
-        }
 
         function renderScannerReticleGrid() {
             const gridEl = document.getElementById('scanner-grid-overlay');
@@ -4788,43 +4284,6 @@
             sceneEl.addEventListener('pointercancel', stopDrag);
         }
 
-        function renderScannerAngleButtons() {
-            const container = document.getElementById('scanner-angle-btns');
-            if (!container) return;
-            if (solverSize === 'pyraminx') {
-                container.innerHTML = `
-                    <button class="btn-angle" onclick="setScannerFace('U')" title="Target Top Face (Yellow)">Top (U)</button>
-                    <button class="btn-angle" onclick="setScannerFace('L')" title="Target Left Face (Green)">Left (L)</button>
-                    <button class="btn-angle" onclick="setScannerFace('R')" title="Target Right Face (Red)">Right (R)</button>
-                    <button class="btn-angle" onclick="setScannerFace('B')" title="Target Bottom Base Face (Blue)">Bottom Base (B)</button>
-                `;
-            } else if (solverSize === 'megaminx') {
-                container.innerHTML = `
-                    <button class="btn-angle" onclick="setScannerFace('U')" title="Top White Face">⚪ Top (U)</button>
-                    <button class="btn-angle" onclick="setScannerFace('F')" title="Front Red Face">🔴 Front (F)</button>
-                    <button class="btn-angle" onclick="setScannerFace('FR')" title="Front-Right Yellow Face">🟡 FR (Yellow)</button>
-                    <button class="btn-angle" onclick="setScannerFace('BR')" title="Back-Right Dark Blue Face">🔷 BR (Blue)</button>
-                    <button class="btn-angle" onclick="setScannerFace('BL')" title="Back-Left Dark Green Face">🟢 BL (Green)</button>
-                    <button class="btn-angle" onclick="setScannerFace('FL')" title="Front-Left Purple Face">🟣 FL (Purple)</button>
-                    <button class="btn-angle" onclick="setScannerFace('DR')" title="Down-Right Pink Face">🌸 DR (Pink)</button>
-                    <button class="btn-angle" onclick="setScannerFace('DBR')" title="Down-Back-Right Cyan Face">💠 DBR (Cyan)</button>
-                    <button class="btn-angle" onclick="setScannerFace('DL')" title="Down-Back Lime Face">🍏 DL (Lime)</button>
-                    <button class="btn-angle" onclick="setScannerFace('DBL')" title="Down-Back-Left Orange Face">🟠 DBL (Orange)</button>
-                    <button class="btn-angle" onclick="setScannerFace('DF')" title="Down-Front Cream Face">🍦 DF (Cream)</button>
-                    <button class="btn-angle" onclick="setScannerFace('D')" title="Bottom Silver Face">🔘 Bottom (D)</button>
-                `;
-            } else {
-                container.innerHTML = `
-                    <button class="btn-angle" onclick="setScannerFace('U')" title="Target Top Face (White)">Top (U)</button>
-                    <button class="btn-angle" onclick="setScannerFace('F')" title="Target Front Face (Green)">Front (F)</button>
-                    <button class="btn-angle" onclick="setScannerFace('R')" title="Target Right Face (Red)">Right (R)</button>
-                    <button class="btn-angle" onclick="setScannerFace('B')" title="Target Back Face (Blue)">Back (B)</button>
-                    <button class="btn-angle" onclick="setScannerFace('L')" title="Target Left Face (Orange)">Left (L)</button>
-                    <button class="btn-angle" onclick="setScannerFace('D')" title="Target Bottom Face (Yellow)">Bottom (D)</button>
-                `;
-            }
-        }
-
         function renderScanner3DGuideCube() {
             const cubeEl = document.getElementById('scanner-mini-3d-cube');
             if (!cubeEl) return;
@@ -4833,10 +4292,10 @@
             if (solverSize === 'pyraminx') {
                 cubeEl.className = 'scanner-mini-3d-cube mini-pyraminx';
                 const pyraFaces = [
-                    { key: 'U', cls: 'pyraminx-U', name: 'Top (Yellow)' },
-                    { key: 'L', cls: 'pyraminx-L', name: 'Left (Green)' },
-                    { key: 'R', cls: 'pyraminx-R', name: 'Right (Red)' },
-                    { key: 'B', cls: 'pyraminx-B', name: 'Bottom (Blue)' }
+                    { key: 'U', cls: 'pyraminx-U', name: 'Front' },
+                    { key: 'L', cls: 'pyraminx-L', name: 'Left' },
+                    { key: 'R', cls: 'pyraminx-R', name: 'Right' },
+                    { key: 'B', cls: 'pyraminx-B', name: 'Bottom' }
                 ];
                 const miniCoords = [
                     { x: 58.7, y: 0,      dir: 'up' },
@@ -5047,7 +4506,7 @@
             const faceList = getFaceListForScanner();
             const curInfo = faceList.find(f => f.key === faceKey);
             if (tagEl) {
-                tagEl.textContent = `TARGET IN FRONT: ${curInfo ? curInfo.name : faceKey}`;
+                tagEl.textContent = curInfo ? curInfo.name : faceKey;
             }
 
             let targetX = -20;
@@ -5084,12 +4543,13 @@
             } else {
                 // 3D Isometric View with active face prominently in front, matching the 3D cube earlier:
                 const cubeRotations = {
-                    F: { x: -20, y: -25 },
-                    R: { x: -20, y: -115 },
-                    B: { x: -20, y: -205 },
-                    L: { x: -20, y: -295 },
-                    U: { x: -65, y: -25 },
-                    D: { x: 65,  y: -25 }
+                    // nearly straight, so the picture is the same as what the camera should see
+                    F: { x: -20, y: -18 },
+                    R: { x: -20, y: -108 },
+                    B: { x: -20, y: -198 },
+                    L: { x: -20, y: -288 },
+                    U: { x: -68, y: 0 },
+                    D: { x: 68,  y: 0 }
                 };
                 const rot = cubeRotations[faceKey] || { x: -20, y: -25 };
                 targetX = rot.x;
@@ -5107,67 +4567,15 @@
             cubeEl.style.transform = `rotateX(${scannerRotX}deg) rotateY(${scannerRotY}deg)`;
         }
 
-        function confirmAndApplyScannedFace() {
-            if (!scannerDetectedColors || !scannerDetectedColors.length) return;
-            if (!solverFaces[scannerCurrentFace]) return;
-
-            solverFaces[scannerCurrentFace] = [...scannerDetectedColors];
-            scannerFacesDone[scannerCurrentFace] = true;
-
-            renderSolver3DCube();
-            renderSolverNet();
-            updateColorBadgesAndBanner();
-            playSound('victory');
-
-            renderScannerFaceTabs();
-            renderScannerFacesSummary();
-            renderScanner3DGuideCube();
-
-            const faceList = getFaceListForScanner();
-            const nextUnfinished = faceList.find(f => !scannerFacesDone[f.key]);
-
-            if (nextUnfinished) {
-                setScannerFace(nextUnfinished.key);
-                document.getElementById('scanner-review-panel').style.display = 'none';
-                startScannerCamera();
-            } else {
-                document.getElementById('scanner-review-panel').style.display = 'none';
-                document.getElementById('scanner-all-done-banner').style.display = 'block';
-                document.getElementById('scanner-hud-status-text').textContent = "🎉 ALL FACES MEMORIZED! CLICK SOLVE NOW!";
-                const cubeEl = document.getElementById('scanner-mini-3d-cube');
-                if (cubeEl) {
-                    cubeEl.style.transition = 'transform 1.6s cubic-bezier(0.25, 1, 0.5, 1)';
-                    scannerRotX = -25;
-                    scannerRotY = -45;
-                    cubeEl.style.transform = `rotateX(${scannerRotX}deg) rotateY(${scannerRotY}deg)`;
-                }
-                playSound('victory');
-            }
-        }
-
-        function retakeCurrentFaceScan() {
-            document.getElementById('scanner-review-panel').style.display = 'none';
-            startScannerCamera();
-            playSound('turn');
-        }
-
-        function finishScannerAndSolve() {
-            closeCameraScannerModal();
-            calculateCubeSolution();
-        }
-
         // Initialize solver on DOM load
         window.addEventListener('DOMContentLoaded', () => {
             setup3DOrbitListeners();
             switchSolverCube(3, true);
-            // Pre-warm solver tables in background so all solutions solve instantaneously
-            setTimeout(() => {
-                if (window.CubeSolver && CubeSolver.init) {
-                    CubeSolver.init();
-                }
-            }, 300);
+            // the tables of the solver are made beside the page, so the page never stops
+            setTimeout(() => askSolver('warm', 3), 300);
         });
     </script>
+    <script src="cube-scanner.js?v=1"></script>
 
     <!-- CAMERA SCANNER MODAL OVERLAY -->
     <div id="camera-scanner-modal" class="camera-scanner-modal" style="display: none;" onclick="if(event.target===this) closeCameraScannerModal()">
@@ -5177,156 +4585,80 @@
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <span style="font-size: 1.8em;">📸</span>
                     <div>
-                        <h3 class="scanner-title">AI Vision Cube Scanner</h3>
-                        <div class="scanner-subtitle">Align face in target reticle, snap or upload photo to memorize colors!</div>
+                        <h3 class="scanner-title">Cube Scanner</h3>
+                        <div class="scanner-subtitle">Show one side after the other. The photo is taken by itself when you hold still.</div>
                     </div>
                 </div>
-                <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
-                    <button class="btn-scanner-back" onclick="closeCameraScannerModal()" title="Back to Cube Solving Machine">
-                        ⬅️ Back to Cube Solving Machine
-                    </button>
-                    <button class="scanner-btn-close" onclick="closeCameraScannerModal()" title="Close Scanner">✖</button>
-                </div>
+                <button class="scanner-btn-close" onclick="closeCameraScannerModal()" title="Close the scanner" aria-label="Close the scanner">✖</button>
             </div>
 
-            <!-- TWO-COLUMN CONTENT GRID: CAMERA ON LEFT, 3D CUBE GUIDE ON RIGHT -->
             <div class="scanner-content-grid">
-                <!-- LEFT COLUMN: CAMERA VIEWFINDER & CAPTURE CONTROLS -->
                 <div class="scanner-col-camera">
-                    <!-- STEP / FACE TABS -->
-                    <div style="margin-bottom: 6px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
-                            <span id="scanner-current-step-label" style="font-weight: 800; color: #38bdf8; font-size: 0.95em;">
-                                Scanning Face: Top (White)
-                            </span>
-                            <span id="scanner-current-guide-hint" style="color: #94a3b8; font-size: 0.82em;">
-                                White on Top, Green in Front
-                            </span>
-                        </div>
-                        <div class="scanner-face-tabs" id="scanner-face-tabs">
-                            <!-- Populated dynamically -->
-                        </div>
-                    </div>
+                    <!-- WHICH SIDE NOW, HOW TO HOLD IT, WHICH SIDE NEXT -->
+                    <div class="scanner-now" id="scanner-now" aria-live="polite"></div>
+                    <div class="scanner-next" id="scanner-next"></div>
 
-                    <!-- VIEWFINDER & COOL SCANNING HUD -->
                     <div class="scanner-viewport-wrapper">
                         <div class="scanner-viewport" id="scanner-viewport">
                             <video id="scanner-video" autoplay playsinline muted></video>
-                            <img id="scanner-img-preview" style="display: none;" alt="Uploaded Cube Face">
+                            <img id="scanner-img-preview" style="display: none;" alt="Uploaded cube side">
                             <canvas id="scanner-canvas" style="display: none;"></canvas>
-
-                            <!-- CYBER SCANNING HUD OVERLAYS -->
                             <div class="scanner-hud-overlay" id="scanner-hud">
-                                <!-- Neon Sweeping Laser Line -->
-                                <div class="scanner-laser-line" id="scanner-laser"></div>
-
-                                <!-- Reticle Box with 4 corner brackets -->
                                 <div class="scanner-reticle-box" id="scanner-reticle-box">
                                     <div class="reticle-corner corner-tl"></div>
                                     <div class="reticle-corner corner-tr"></div>
                                     <div class="reticle-corner corner-bl"></div>
                                     <div class="reticle-corner corner-br"></div>
-
-                                    <!-- Dynamic Grid Overlay with center targeting dots -->
-                                    <div class="scanner-grid-overlay" id="scanner-grid-overlay">
-                                        <!-- Populated dynamically -->
-                                    </div>
+                                    <div class="scan-edge" id="scan-edge-top"><span></span></div>
+                                    <div class="scan-edge" id="scan-edge-right"><span></span></div>
+                                    <div class="scan-edge" id="scan-edge-bottom"><span></span></div>
+                                    <div class="scan-edge" id="scan-edge-left"><span></span></div>
+                                    <div class="scanner-grid-overlay" id="scanner-grid-overlay"></div>
                                 </div>
-
-                                <!-- Status Ticker -->
-                                <div class="scanner-hud-ticker">
-                                    <span class="hud-dot-pulse">●</span>
-                                    <span id="scanner-hud-status-text">OPTICAL SCANNER READY • ALIGN CUBE FACE INSIDE BRACKETS</span>
-                                </div>
+                                <div class="scanner-arrow" id="scanner-arrow" aria-hidden="true"></div>
+                                <div class="scanner-hud-ticker"><span id="scanner-hud-status-text" role="status">Starting the camera...</span></div>
+                                <div class="scanner-still" id="scanner-still"></div>
                             </div>
                         </div>
 
-                        <!-- CONTROLS -->
                         <div class="scanner-cam-controls">
-                            <button class="btn-scanner-action btn-snap" id="btn-snap-photo" onclick="captureAndAnalyzeFrame()">
-                                📸 Take Picture & Memorize Face
-                            </button>
-                            <label class="btn-scanner-action btn-upload" title="Take a photo with camera app or choose image file">
-                                📁 Upload Picture
-                                <input type="file" id="scanner-file-input" name="scanner_file" aria-label="Upload cube face photo" accept="image/*" capture="environment" style="display: none;" onchange="handleImageFileUpload(event)">
+                            <button class="btn-scanner-action btn-snap" id="btn-snap-photo" onclick="captureAndAnalyzeFrame()">📸 Take picture</button>
+                            <button class="btn-scanner-action btn-flip" id="btn-scanner-auto" onclick="toggleScannerAuto()" aria-pressed="true">✨ Auto photo: ON</button>
+                            <button class="btn-scanner-action btn-flip" id="btn-flip-camera" onclick="flipCameraFacing()" title="Use the other camera">🔄 Other camera</button>
+                            <label class="btn-scanner-action btn-upload" title="Use a photo of this side">
+                                📁 Upload picture
+                                <input type="file" id="scanner-file-input" name="scanner_file" aria-label="Upload a photo of this side" accept="image/*" style="display: none;" onchange="handleImageFileUpload(event)">
                             </label>
-                            <button class="btn-scanner-action btn-flip" id="btn-flip-camera" onclick="flipCameraFacing()" title="Switch Front/Back Camera">
-                                🔄 Flip Camera
-                            </button>
-                            <button class="btn-scanner-action btn-scanner-return" onclick="closeCameraScannerModal()" title="Back to Cube Solving Machine">
-                                ⬅️ Back to Solver
-                            </button>
                         </div>
-                    </div>
-
-                    <!-- REVIEW & COLOR VERIFICATION PANEL -->
-                    <div class="scanner-review-panel" id="scanner-review-panel" style="display: none;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-                            <div style="font-weight: 700; color: #39ff14; font-size: 0.95em; display: flex; align-items: center; gap: 6px;">
-                                <span>✅</span> Colors Recognized! Tap spot to change if needed:
-                            </div>
-                            <div class="scanner-palette-strip" id="scanner-palette-strip">
-                                <!-- Color buttons for manual correction -->
-                            </div>
-                        </div>
-
-                        <div class="scanner-detected-grid-container" id="scanner-detected-grid-container">
-                            <!-- Dynamic review grid -->
-                        </div>
-
-                        <div class="scanner-review-actions">
-                            <button class="btn-cyber btn-green" onclick="confirmAndApplyScannedFace()" style="padding: 9px 20px; font-size: 0.95em;">
-                                💾 Save Face & Scan Next ▶️
-                            </button>
-                            <button class="btn-cyber btn-pink" onclick="retakeCurrentFaceScan()" style="padding: 9px 16px; font-size: 0.88em;">
-                                🔄 Retake Photo
-                            </button>
-                            <button class="btn-scanner-back" onclick="closeCameraScannerModal()" style="padding: 9px 16px; font-size: 0.88em;" title="Back to Cube Solving Machine">
-                                ⬅️ Back to Solver
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- PROGRESS BADGES -->
-                    <div class="scanner-faces-summary" id="scanner-faces-summary">
-                        <!-- Faces Done Badges -->
                     </div>
                 </div>
 
-                <!-- RIGHT COLUMN: 3D CUBE ORIENTATION GUIDE -->
                 <div class="scanner-col-guide">
-                    <div class="scanner-3d-guide-container">
-                        <div class="scanner-3d-guide-header">
-                            <span style="font-weight: 800; color: #38bdf8; font-size: 0.9em; display: flex; align-items: center; gap: 6px;">
-                                🧭 <strong>3D Orientation Guide</strong> (Front face is target):
-                            </span>
-                            <span id="scanner-guide-face-tag" class="scanner-guide-face-tag">
-                                FRONT: Top (White)
-                            </span>
-                        </div>
-                        <div class="scanner-mini-3d-scene" id="scanner-mini-3d-scene">
-                            <div class="scanner-mini-3d-cube" id="scanner-mini-3d-cube">
-                                <!-- Populated dynamically by renderScanner3DGuideCube() -->
-                            </div>
-                        </div>
-                        <div class="solver-angle-btns" id="scanner-angle-btns" style="margin: 8px 0 10px 0;">
-                            <!-- Angle quick buttons populated by renderScannerAngleButtons() -->
-                        </div>
-                        <div class="scanner-3d-guide-hint">
-                            💡 Drag to rotate in 3D, or click any face button to inspect target!
-                        </div>
-                        <div style="margin-top: 14px; text-align: center;">
-                            <button class="btn-scanner-back" onclick="closeCameraScannerModal()" title="Back to Cube Solving Machine">
-                                ⬅️ Back to Cube Solving Machine
-                            </button>
+                    <div id="scanner-all-done-banner" style="display: none; margin-bottom: 14px; text-align: center;">
+                        <div id="scanner-done-note"></div>
+                        <button class="btn-action-solve" onclick="finishScannerAndSolve()" style="margin: 0; padding: 12px 28px; font-size: 1.05em;">⚡ SOLVE NOW ⚡</button>
+                    </div>
+
+                    <!-- LOOK AT A SIDE AND CHANGE STICKERS -->
+                    <div class="scanner-review-panel" id="scanner-review-panel" style="display: none; margin: 0 0 14px 0;">
+                        <div style="font-weight: 700; color: #7dd3fc; margin-bottom: 8px;"><span id="scanner-review-name"></span>: pick a colour, then tap a wrong sticker.</div>
+                        <div class="scanner-palette-strip" id="scanner-palette-strip"></div>
+                        <div class="scanner-detected-grid-container" id="scanner-detected-grid-container"></div>
+                        <div class="scanner-review-actions">
+                            <button class="btn-cyber btn-green" onclick="confirmAndApplyScannedFace()" style="padding: 9px 20px; font-size: 0.95em;">💾 Save this side</button>
+                            <button class="btn-cyber btn-pink" onclick="retakeCurrentFaceScan()" style="padding: 9px 16px; font-size: 0.88em;">🔄 Take it again</button>
                         </div>
                     </div>
 
-                    <!-- ALL DONE ACTION -->
-                    <div id="scanner-all-done-banner" style="display: none; margin-top: 14px; text-align: center;">
-                        <button class="btn-action-solve" onclick="finishScannerAndSolve()" style="margin: 0; padding: 12px 28px; font-size: 1.05em;">
-                            ⚡ ALL FACES MEMORIZED! SOLVE NOW ⚡
-                        </button>
+                    <div class="scanner-3d-guide-container">
+                        <div class="scanner-3d-guide-header">
+                            <span style="font-weight: 800; color: #38bdf8;">🧭 Hold it like this</span>
+                            <span id="scanner-guide-face-tag" class="scanner-guide-face-tag"></span>
+                        </div>
+                        <div class="scanner-mini-3d-scene" id="scanner-mini-3d-scene">
+                            <div class="scanner-mini-3d-cube" id="scanner-mini-3d-cube"></div>
+                        </div>
+                        <div class="scanner-face-tabs" id="scanner-face-tabs" style="justify-content: center;"></div>
                     </div>
                 </div>
             </div>

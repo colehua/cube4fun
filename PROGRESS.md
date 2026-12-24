@@ -1,4 +1,5 @@
 # Summary
+- Fixed and new (`cube-solver-engine.js?v=2`, `cube-solver-worker.js`, `cube-scanner.js?v=1`, `cube-scan-colours.js?v=1`, `cube4fun-app-v179`), **Cube Solving Machine**: real solvers for 4x4 to 10x10, Skewb, Pyraminx and Megaminx (before, 4x4 and bigger always ended with the error, and the turns of Skewb and Pyraminx did not match a real puzzle). Every answer is played on a copy first. A wrong input now names the faulty piece, and it blinks. Sides that were filled in turned are turned back. The solver runs beside the page. **New camera scanner**: one camera stream, a small picture, no glow effects, big text for the side now and the side next, coloured edges that show which neighbour belongs where, an arrow, and an automatic photo when the cube is still. Colours are compared over all sides, not with fixed limits. How verified: test block 48 (random puzzles of 7 kinds, impossible puzzles, a simulated camera). Not tested with a real camera.
 - What changed (`case-pics.js?v=1`, `case-cube-1.png`, `cube4fun-app-v178`), **Algorithms: realistic pictures for all 1079 cases**: a real 3D cube with glossy plastic, rounded tiles, light and shadow, seen from the corner, bigger than before. The arrows are the same, now with a shadow. Pictures are painted only when they are on the screen.
 - Fixed (`cube4fun-app-v177`): in **Cube Hole.io** trees and buildings were invisible and only rings were seen. Cause: `sw.js` ignored the `?v=` of pictures, so an old picture sheet stood in for the new one. Now the sheet has a new file name for each version (`arcade-props-4.png`), `sw.js` respects versions, and an old sheet makes simple shapes, not empty places.
 - What changed (`cube4fun-app-v177`), **food and sea games are realistic now** (38 new 3D models): **Fruit Slicer** (real fruits, cut halves that show the inside, juice, stains, a shining blade), **Cube Fishing** (fish, octopuses, pufferfish, corals, rays of light, wooden boat), **Pizza** (baked crust, sauce, melted cheese, 3D toppings, steam), **Burger**, **Sushi**, **Lemonade** and **Farm**. Rules and points are the same.
@@ -82,6 +83,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Cube Solving Machine: real solvers for all puzzles, clear reasons, new camera scanner (sw v179). BC rankings checked: no changes.
 - 2026-12-24: Realistic pictures for all 1079 algorithm cases (sw v178). BC rankings checked: no changes.
 - 2026-12-24: Realistic fruit, fishing, pizza, burger, sushi, lemonade and farm games (sw v177). BC rankings checked: no changes.
 - 2026-12-24: Realistic Cube Hole.io with 14 new city models (sw v176). BC rankings checked: no changes.

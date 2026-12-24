@@ -2044,7 +2044,7 @@
     };
 
     function parseMove(m) {
-        let base = m.replace(/['2]/g, '');
+        let base = m.replace(/['2]$/, '');
         let count = 1;
         if (m.endsWith("'")) count = 3;
         else if (m.endsWith("2")) count = 2;
@@ -2129,6 +2129,9 @@
     return moves.join(' ');
   }
 
+  // turns of one fifth: U = 1, U2 = 2, U2' = 3 (two back), U' = 4 (one back)
+  const megaCount = (m) => { const two = m.includes('2'), back = m.includes("'"); return two ? (back ? 3 : 2) : (back ? 4 : 1); };
+
   function optimizeMegaminxMoves(movesStr) {
     if (!movesStr) return "";
     let moves = movesStr.trim().split(/\s+/).filter(Boolean);
@@ -2144,12 +2147,12 @@
           const b1 = m1.replace(/['2]/g, "");
           const b2 = m2.replace(/['2]/g, "");
           if (b1 === b2) {
-            const p1 = m1.endsWith("2") ? 2 : (m1.endsWith("'") ? 4 : 1);
-            const p2 = m2.endsWith("2") ? 2 : (m2.endsWith("'") ? 4 : 1);
+            const p1 = megaCount(m1);
+            const p2 = megaCount(m2);
             const total = (p1 + p2) % 5;
             if (total === 1) newMoves.push(b1);
             else if (total === 2) newMoves.push(b1 + "2");
-            else if (total === 3) newMoves.push(b1 + "'2");
+            else if (total === 3) newMoves.push(b1 + "2'");
             else if (total === 4) newMoves.push(b1 + "'");
             i += 2;
             changed = true;
@@ -2165,86 +2168,21 @@
   }
 
   // --- MOVE EXPLANATIONS ---
-  const MOVE_EXPLANATIONS = {
-    // Megaminx Moves (72° Face Rotations)
-    'U': 'Top (White) 72° Clockwise',
-    "U'": 'Top (White) 72° Counter-Clockwise',
-    'F': 'Front (Red) 72° Clockwise',
-    "F'": 'Front (Red) 72° Counter-Clockwise',
-    'FR': 'Front-Right (Yellow) 72° Clockwise',
-    "FR'": 'Front-Right (Yellow) 72° Counter-Clockwise',
-    'BR': 'Back-Right (Dark Blue) 72° Clockwise',
-    "BR'": 'Back-Right (Dark Blue) 72° Counter-Clockwise',
-    'BL': 'Back-Left (Dark Green) 72° Clockwise',
-    "BL'": 'Back-Left (Dark Green) 72° Counter-Clockwise',
-    'FL': 'Front-Left (Purple) 72° Clockwise',
-    "FL'": 'Front-Left (Purple) 72° Counter-Clockwise',
-    'DR': 'Down-Right (Pink) 72° Clockwise',
-    "DR'": 'Down-Right (Pink) 72° Counter-Clockwise',
-    'DBR': 'Down-Back-Right (Cyan) 72° Clockwise',
-    "DBR'": 'Down-Back-Right (Cyan) 72° Counter-Clockwise',
-    'DL': 'Down-Back (Lime) 72° Clockwise',
-    "DL'": 'Down-Back (Lime) 72° Counter-Clockwise',
-    'DBL': 'Down-Back-Left (Orange) 72° Clockwise',
-    "DBL'": 'Down-Back-Left (Orange) 72° Counter-Clockwise',
-    'DF': 'Down-Front (Cream) 72° Clockwise',
-    "DF'": 'Down-Front (Cream) 72° Counter-Clockwise',
-    'D': 'Bottom (Silver) 72° Clockwise',
-    "D'": 'Bottom (Silver) 72° Counter-Clockwise',
-    'U': 'Top layer 90° Clockwise',
-    "U'": 'Top layer 90° Counter-Clockwise',
-    'U2': 'Top layer 180° Half-Turn',
-    'D': 'Bottom layer 90° Clockwise',
-    "D'": 'Bottom layer 90° Counter-Clockwise',
-    'D2': 'Bottom layer 180° Half-Turn',
-    'F': 'Front face 90° Clockwise',
-    "F'": 'Front face 90° Counter-Clockwise',
-    'F2': 'Front face 180° Half-Turn',
-    'B': 'Back face 90° Clockwise',
-    "B'": 'Back face 90° Counter-Clockwise',
-    'B2': 'Back face 180° Half-Turn',
-    'L': 'Left face 90° Clockwise',
-    "L'": 'Left face 90° Counter-Clockwise',
-    'L2': 'Left face 180° Half-Turn',
-    'R': 'Right face 90° Clockwise',
-    "R'": 'Right face 90° Counter-Clockwise',
-    'R2': 'Right face 180° Half-Turn',
-    'Uw': 'Top 2 layers 90° Clockwise',
-    "Uw'": 'Top 2 layers 90° Counter-Clockwise',
-    'Uw2': 'Top 2 layers 180°',
-    'Rw': 'Right 2 layers 90° Clockwise',
-    "Rw'": 'Right 2 layers 90° Counter-Clockwise',
-    'Rw2': 'Right 2 layers 180°',
-    'Fw': 'Front 2 layers 90° Clockwise',
-    "Fw'": 'Front 2 layers 90° Counter-Clockwise',
-    'Fw2': 'Front 2 layers 180°',
-    'Lw': 'Left 2 layers 90° Clockwise',
-    "Lw'": 'Left 2 layers 90° Counter-Clockwise',
-    'Lw2': 'Left 2 layers 180°',
-    '2R': 'Second layer from Right 90° Clockwise',
-    "2R'": 'Second layer from Right 90° Counter-Clockwise',
-    '2R2': 'Second layer from Right 180°',
-    '2U': 'Second layer from Top 90° Clockwise',
-    "2U'": 'Second layer from Top 90° Counter-Clockwise',
-    '2U2': 'Second layer from Top 180°',
-    '3Rw': 'Right 3 layers 90° Clockwise',
-    "3Rw'": 'Right 3 layers 90° Counter-Clockwise',
-    '3Rw2': 'Right 3 layers 180°',
-    '3Uw': 'Top 3 layers 90° Clockwise',
-    "3Uw'": 'Top 3 layers 90° Counter-Clockwise',
-    '3Uw2': 'Top 3 layers 180°',
-    'u': 'Top tip 120° Clockwise',
-    "u'": 'Top tip 120° Counter-Clockwise',
-    'l': 'Bottom-left tip 120° Clockwise',
-    "l'": 'Bottom-left tip 120° Counter-Clockwise',
-    'r': 'Bottom-right tip 120° Clockwise',
-    "r'": 'Bottom-right tip 120° Counter-Clockwise',
-    'b': 'Back tip 120° Clockwise',
-    "b'": 'Back tip 120° Counter-Clockwise'
-  };
-
-  function explainMove(m) {
-    return MOVE_EXPLANATIONS[m] || ('Turn layer ' + m);
+  const SIDE_NAMES = { U: 'top', D: 'bottom', F: 'front', B: 'back', L: 'left', R: 'right' };
+  const LAYER_NAMES = { U: 'Top layer', D: 'Bottom layer', F: 'Front face', B: 'Back face', L: 'Left face', R: 'Right face' };
+  const MEGA_NAMES = { U: 'Top (White)', F: 'Front (Red)', FR: 'Front-Right (Yellow)', BR: 'Back-Right (Dark Blue)', BL: 'Back-Left (Dark Green)', FL: 'Front-Left (Purple)', DR: 'Down-Right (Pink)', DBR: 'Down-Back-Right (Cyan)', DL: 'Down-Back (Lime)', DBL: 'Down-Back-Left (Orange)', DF: 'Down-Front (Cream)', D: 'Bottom (Silver)' };
+  const SKEWB_NAMES = { R: 'the corner at the top, front and right', U: 'the corner at the top, back and left', L: 'the corner at the bottom, front and left', B: 'the corner at the bottom, back and right' };
+  const PYRA_NAMES = { u: 'top', l: 'front left', r: 'front right', b: 'back' };
+  function explainMove(m, size) {
+    const back = m.endsWith("'"), way = back ? 'Counter-Clockwise' : 'Clockwise';
+    if (size === 'megaminx') { const f = m.replace(/['2]/g, ''); return `${MEGA_NAMES[f] || f} ${m.includes('2') ? '144° (two clicks)' : '72° (one click)'} ${way}`; }
+    if (size === 'skewb') return `Turn the half around ${SKEWB_NAMES[m[0]]} 120° ${way}`;
+    if (size === 'pyraminx') { const k = m[0].toLowerCase(); return m[0] === k ? `Only the small ${PYRA_NAMES[k]} tip 120° ${way}` : `The two layers at the ${PYRA_NAMES[k]} corner 120° ${way}`; }
+    const name = /^(\d*)([UDFBLR])(w?)(['2]?)$/.exec(m); if (!name) return 'Turn layer ' + m;
+    const turn = name[4] === '2' ? '180° Half-Turn' : `90° ${way}`, side = SIDE_NAMES[name[2]], n = name[1] ? +name[1] : 2;
+    if (name[3]) return `The ${n} outer layers at the ${side} together ${turn}`;
+    if (name[1]) return `Only layer number ${n} from the ${side} ${turn}` + (name[4] === '2' ? '' : ` (as you see it from the ${side})`);
+    return `${LAYER_NAMES[name[2]]} ${turn}`;
   }
 
   // --- 2x2x2 OPTIMAL BFS SOLVER ---
@@ -2518,51 +2456,6 @@
   }
 
   // --- PYRAMINX CYCLE HELPERS ---
-  function cycle3(p, a, b, c) {
-    const tmp = p[c[0]][c[1]];
-    p[c[0]][c[1]] = p[b[0]][b[1]];
-    p[b[0]][b[1]] = p[a[0]][a[1]];
-    p[a[0]][a[1]] = tmp;
-  }
-
-  function applyPyraminxMove(p, m) {
-    const isPrime = m.endsWith("'");
-    const base = m.replace("'", "");
-    const times = isPrime ? 2 : 1;
-
-    for (let t = 0; t < times; t++) {
-      if (base === 'u') {
-        cycle3(p, ['U', 0], ['R', 0], ['L', 0]);
-      } else if (base === 'l') {
-        cycle3(p, ['U', 4], ['L', 8], ['B', 4]);
-      } else if (base === 'r') {
-        cycle3(p, ['U', 8], ['B', 8], ['R', 4]);
-      } else if (base === 'b') {
-        cycle3(p, ['L', 4], ['R', 8], ['B', 0]);
-      } else if (base === 'U') {
-        cycle3(p, ['U', 0], ['R', 0], ['L', 0]);
-        cycle3(p, ['U', 2], ['R', 2], ['L', 2]);
-        cycle3(p, ['U', 1], ['R', 1], ['L', 1]);
-        cycle3(p, ['U', 3], ['R', 3], ['L', 3]);
-      } else if (base === 'L') {
-        cycle3(p, ['U', 4], ['L', 8], ['B', 4]);
-        cycle3(p, ['U', 5], ['L', 7], ['B', 5]);
-        cycle3(p, ['U', 1], ['L', 6], ['B', 6]);
-        cycle3(p, ['B', 1], ['U', 6], ['L', 3]);
-      } else if (base === 'R') {
-        cycle3(p, ['U', 8], ['B', 8], ['R', 4]);
-        cycle3(p, ['U', 7], ['B', 7], ['R', 5]);
-        cycle3(p, ['R', 1], ['U', 6], ['B', 3]);
-        cycle3(p, ['U', 3], ['B', 6], ['R', 6]);
-      } else if (base === 'B') {
-        cycle3(p, ['L', 4], ['R', 8], ['B', 0]);
-        cycle3(p, ['L', 5], ['R', 7], ['B', 2]);
-        cycle3(p, ['L', 1], ['R', 6], ['B', 1]);
-        cycle3(p, ['L', 6], ['R', 3], ['B', 3]);
-      }
-    }
-  }
-
   function checkPyraminxSolved(p) {
     for (const f of ['U', 'L', 'R', 'B']) {
       if (!p[f]) return false;
@@ -2575,171 +2468,7 @@
     return true;
   }
 
-  function solvePyraminxFromFaces(faces) {
-    const tipMoves = [];
-    const cur = cloneFaces(faces);
-
-    // Tip u: vertex U (U0, R0, L0) with centers U2, R2, L2
-    for (const m of ["", "u", "u'"]) {
-      const testP = cloneFaces(cur);
-      if (m) applyPyraminxMove(testP, m);
-      if (testP.U[0] === testP.U[2] && testP.R[0] === testP.R[2] && testP.L[0] === testP.L[2]) {
-        if (m) { tipMoves.push(m); applyPyraminxMove(cur, m); }
-        break;
-      }
-    }
-    // Tip l: vertex L (U4, L8, B4) with centers U5, L7, B5
-    for (const m of ["", "l", "l'"]) {
-      const testP = cloneFaces(cur);
-      if (m) applyPyraminxMove(testP, m);
-      if (testP.U[4] === testP.U[5] && testP.L[8] === testP.L[7] && testP.B[4] === testP.B[5]) {
-        if (m) { tipMoves.push(m); applyPyraminxMove(cur, m); }
-        break;
-      }
-    }
-    // Tip r: vertex R (U8, B8, R4) with centers U7, B7, R5
-    for (const m of ["", "r", "r'"]) {
-      const testP = cloneFaces(cur);
-      if (m) applyPyraminxMove(testP, m);
-      if (testP.U[8] === testP.U[7] && testP.B[8] === testP.B[7] && testP.R[4] === testP.R[5]) {
-        if (m) { tipMoves.push(m); applyPyraminxMove(cur, m); }
-        break;
-      }
-    }
-    // Tip b: vertex B (L4, R8, B0) with centers L5, R7, B2
-    for (const m of ["", "b", "b'"]) {
-      const testP = cloneFaces(cur);
-      if (m) applyPyraminxMove(testP, m);
-      if (testP.L[4] === testP.L[5] && testP.R[8] === testP.R[7] && testP.B[0] === testP.B[2]) {
-        if (m) { tipMoves.push(m); applyPyraminxMove(cur, m); }
-        break;
-      }
-    }
-
-    if (checkPyraminxSolved(cur)) {
-      return { moves: tipMoves.join(' ') };
-    }
-
-    const moves = ['U', "U'", 'L', "L'", 'R', "R'", 'B', "B'"];
-    function serialize(p) {
-      return ['U', 'L', 'R', 'B'].map(f => p[f].join('')).join('|');
-    }
-    function invertMove(m) {
-      return m.endsWith("'") ? m.replace("'", "") : m + "'";
-    }
-
-    function majorityColor(arr) {
-      const counts = {};
-      for (const c of arr) counts[c] = (counts[c] || 0) + 1;
-      let maxCol = arr[0], maxCount = 0;
-      for (const c in counts) {
-        if (counts[c] > maxCount) { maxCount = counts[c]; maxCol = c; }
-      }
-      return maxCol;
-    }
-
-    const targetU = majorityColor([cur.U[2], cur.U[5], cur.U[7]]);
-    const targetL = majorityColor([cur.L[2], cur.L[5], cur.L[7]]);
-    const targetR = majorityColor([cur.R[2], cur.R[5], cur.R[7]]);
-    const targetB = majorityColor([cur.B[2], cur.B[5], cur.B[7]]);
-    const targetSet = new Set([targetU, targetL, targetR, targetB]);
-
-    const solved = (targetSet.size === 4 && !targetSet.has('grey')) ? {
-      U: new Array(9).fill(targetU),
-      L: new Array(9).fill(targetL),
-      R: new Array(9).fill(targetR),
-      B: new Array(9).fill(targetB)
-    } : {
-      U: new Array(9).fill('yellow'),
-      L: new Array(9).fill('green'),
-      R: new Array(9).fill('red'),
-      B: new Array(9).fill('blue')
-    };
-
-    const fwdVisited = new Map([[serialize(cur), []]]);
-    const bwdVisited = new Map([[serialize(solved), []]]);
-
-    let fwdQueue = [{ state: cur, path: [] }];
-    let bwdQueue = [{ state: solved, path: [] }];
-
-    for (let depth = 0; depth < 6; depth++) {
-      const nextFwd = [];
-      for (const node of fwdQueue) {
-        for (const m of moves) {
-          const nextP = cloneFaces(node.state);
-          applyPyraminxMove(nextP, m);
-          const key = serialize(nextP);
-          if (!fwdVisited.has(key)) {
-            const newPath = [...node.path, m];
-            fwdVisited.set(key, newPath);
-            if (bwdVisited.has(key)) {
-              const bPath = bwdVisited.get(key);
-              return { moves: [...tipMoves, ...newPath, ...bPath].join(' ') };
-            }
-            nextFwd.push({ state: nextP, path: newPath });
-          }
-        }
-      }
-      fwdQueue = nextFwd;
-
-      const nextBwd = [];
-      for (const node of bwdQueue) {
-        for (const m of moves) {
-          const invM = invertMove(m);
-          const prevP = cloneFaces(node.state);
-          applyPyraminxMove(prevP, invM);
-          const key = serialize(prevP);
-          if (!bwdVisited.has(key)) {
-            const pathToSolved = [m, ...node.path];
-            bwdVisited.set(key, pathToSolved);
-            if (fwdVisited.has(key)) {
-              const fPath = fwdVisited.get(key);
-              return { moves: [...tipMoves, ...fPath, ...pathToSolved].join(' ') };
-            }
-            nextBwd.push({ state: prevP, path: pathToSolved });
-          }
-        }
-      }
-      bwdQueue = nextBwd;
-    }
-    return { error: UNSOLVABLE_ERROR };
-  }
-
   // --- SKEWB HELPERS ---
-  function applySkewbMove(s, m) {
-    const isPrime = m.endsWith("'");
-    const base = m.replace("'", "");
-    const times = isPrime ? 2 : 1;
-
-    for (let t = 0; t < times; t++) {
-      if (base === 'R') {
-        cycle3(s, ['U', 0], ['R', 0], ['F', 0]);
-        cycle3(s, ['U', 4], ['R', 1], ['F', 2]);
-        cycle3(s, ['U', 2], ['R', 4], ['F', 1]);
-        cycle3(s, ['B', 1], ['D', 2], ['L', 2]);
-        cycle3(s, ['B', 2], ['D', 4], ['L', 4]);
-      } else if (base === 'L') {
-        cycle3(s, ['U', 0], ['F', 0], ['L', 0]);
-        cycle3(s, ['U', 3], ['F', 1], ['L', 2]);
-        cycle3(s, ['U', 4], ['F', 3], ['L', 1]);
-        cycle3(s, ['R', 1], ['D', 1], ['B', 2]);
-        cycle3(s, ['R', 3], ['D', 3], ['B', 4]);
-      } else if (base === 'U') {
-        cycle3(s, ['U', 0], ['L', 0], ['B', 0]);
-        cycle3(s, ['U', 1], ['L', 1], ['B', 2]);
-        cycle3(s, ['U', 3], ['L', 3], ['B', 1]);
-        cycle3(s, ['F', 1], ['D', 3], ['R', 2]);
-        cycle3(s, ['F', 3], ['D', 1], ['R', 4]);
-      } else if (base === 'B') {
-        cycle3(s, ['D', 0], ['B', 0], ['R', 0]);
-        cycle3(s, ['D', 4], ['B', 3], ['R', 4]);
-        cycle3(s, ['D', 2], ['B', 4], ['R', 3]);
-        cycle3(s, ['F', 4], ['U', 2], ['L', 3]);
-        cycle3(s, ['F', 2], ['U', 4], ['L', 1]);
-      }
-    }
-  }
-
   function checkSkewbSolved(s) {
     for (const f of ['U', 'D', 'F', 'B', 'L', 'R']) {
       if (!s[f]) return false;
@@ -2752,82 +2481,13 @@
     return true;
   }
 
-  function solveSkewbFromFaces(faces) {
-    if (checkSkewbSolved(faces)) return { moves: "" };
-
-    const moves = ['R', "R'", 'L', "L'", 'U', "U'", 'B', "B'"];
-    function serialize(s) {
-      return ['U','D','F','B','L','R'].map(f => s[f].join('')).join('|');
-    }
-    function invertMove(m) {
-      return m.endsWith("'") ? m.replace("'", "") : m + "'";
-    }
-
-    const solved = {
-      U: Array(5).fill('white'),
-      D: Array(5).fill('yellow'),
-      F: Array(5).fill('green'),
-      B: Array(5).fill('blue'),
-      L: Array(5).fill('orange'),
-      R: Array(5).fill('red')
-    };
-
-    const fwdVisited = new Map([[serialize(faces), []]]);
-    const bwdVisited = new Map([[serialize(solved), []]]);
-
-    let fwdQueue = [{ state: faces, path: [] }];
-    let bwdQueue = [{ state: solved, path: [] }];
-
-    for (let depth = 0; depth < 6; depth++) {
-      const nextFwd = [];
-      for (const node of fwdQueue) {
-        for (const m of moves) {
-          const nextS = cloneFaces(node.state);
-          applySkewbMove(nextS, m);
-          const key = serialize(nextS);
-          if (!fwdVisited.has(key)) {
-            const newPath = [...node.path, m];
-            fwdVisited.set(key, newPath);
-            if (bwdVisited.has(key)) {
-              const bPath = bwdVisited.get(key);
-              return { moves: [...newPath, ...bPath].join(' ') };
-            }
-            nextFwd.push({ state: nextS, path: newPath });
-          }
-        }
-      }
-      fwdQueue = nextFwd;
-
-      const nextBwd = [];
-      for (const node of bwdQueue) {
-        for (const m of moves) {
-          const invM = invertMove(m);
-          const prevS = cloneFaces(node.state);
-          applySkewbMove(prevS, invM);
-          const key = serialize(prevS);
-          if (!bwdVisited.has(key)) {
-            const pathToSolved = [m, ...node.path];
-            bwdVisited.set(key, pathToSolved);
-            if (fwdVisited.has(key)) {
-              const fPath = fwdVisited.get(key);
-              return { moves: [...fPath, ...pathToSolved].join(' ') };
-            }
-            nextBwd.push({ state: prevS, path: pathToSolved });
-          }
-        }
-      }
-      bwdQueue = nextBwd;
-    }
-    return { error: UNSOLVABLE_ERROR };
-  }
-
   function applyMoveToFaces(faces, size, move) {
     if (size === 'pyraminx') {
-      applyPyraminxMove(faces, move);
+      applyCornerTurn('pyraminx', faces, move);
       return;
     }
     if (size === 'skewb') {
-      applySkewbMove(faces, move);
+      applyCornerTurn('skewb', faces, move);
       return;
     }
     if (size === 'megaminx') {
@@ -2835,30 +2495,11 @@
       return;
     }
 
-    const N = size;
-    let isPrime = move.endsWith("'");
-    let isDouble = move.endsWith("2");
-    let base = move.replace(/['2]/g, '');
-    let count = isDouble ? 2 : (isPrime ? 3 : 1);
-
-    if (['U', 'D', 'F', 'B', 'L', 'R'].includes(base)) {
-      simulateLayerTurn(faces, N, base, 0, true, count);
-    } else if (['Uw', 'Dw', 'Fw', 'Bw', 'Lw', 'Rw'].includes(base)) {
-      let f = base[0];
-      simulateLayerTurn(faces, N, f, 0, true, count);
-      simulateLayerTurn(faces, N, f, 1, true, count);
-    } else if (['3Uw', '3Dw', '3Fw', '3Bw', '3Lw', '3Rw'].includes(base)) {
-      let f = base[1];
-      simulateLayerTurn(faces, N, f, 0, true, count);
-      simulateLayerTurn(faces, N, f, 1, true, count);
-      simulateLayerTurn(faces, N, f, 2, true, count);
-    } else if (['2U', '2D', '2F', '2B', '2L', '2R'].includes(base)) {
-      let f = base[1];
-      simulateLayerTurn(faces, N, f, 1, true, count);
-    } else if (['3U', '3D', '3F', '3B', '3L', '3R'].includes(base)) {
-      let f = base[1];
-      simulateLayerTurn(faces, N, f, 2, true, count);
-    }
+    const N = size, name = /^(\d*)([UDFBLR])(w?)(['2]?)$/.exec(move);
+    if (!name) return;
+    // "2R" = only the second layer, "3Rw" = the outer three layers, "Rw" = the outer two; a 2 at the end is a half turn
+    const depth = name[1] ? +name[1] : (name[3] ? 2 : 1), count = name[4] === '2' ? 2 : (name[4] ? 3 : 1);
+    for (let k = name[3] ? 0 : depth - 1; k < depth; k++) simulateLayerTurn(faces, N, name[2], k, true, count);
   }
 
   function cloneFaces(faces) {
@@ -2916,7 +2557,7 @@
   }
 
   function serializeFaces3x3(faces) {
-    return ['U', 'D', 'F', 'B', 'L', 'R'].map(f => faces[f].map(c => c[0]).join('')).join('');
+    return ['U', 'D', 'F', 'B', 'L', 'R'].map(f => faces[f].map(c => c[0] + c.length).join('')).join('');
   }
 
   function solveOptimalShort(faces, maxDepth = 6) {
@@ -3014,7 +2655,10 @@
       return { error: UNSOLVABLE_ERROR };
     }
 
-    // Check optimal shortest solver (1-6 moves) first
+    const wrong = check3x3(faces);
+    if (wrong) return { error: UNSOLVABLE_ERROR, reason: wrong.reason, spots: wrong.spots };
+
+    // Check optimal shortest solver first
     const optSol = solveOptimalShort(faces, 6);
     if (optSol && optSol.moves !== undefined) {
       return optSol;
@@ -3208,122 +2852,6 @@
     return { error: UNSOLVABLE_ERROR };
   }
 
-  function solve4x4FromFaces(faces) {
-    for (const f of ['U', 'D', 'F', 'B', 'L', 'R']) {
-      for (let i = 0; i < 16; i++) {
-        if (faces[f][i] === 'grey') return { error: UNSOLVABLE_ERROR };
-      }
-    }
-
-    // 4x4 Reduction Method solver
-    const isCentersSolid = ['U', 'D', 'F', 'B', 'L', 'R'].every(f => {
-      const c = faces[f][5];
-      return faces[f][6] === c && faces[f][9] === c && faces[f][10] === c;
-    });
-
-    if (isCentersSolid) {
-      const comp3x3 = {
-        U: [
-          faces.U[0], faces.U[1], faces.U[3],
-          faces.U[4], faces.U[5], faces.U[7],
-          faces.U[12], faces.U[13], faces.U[15]
-        ],
-        R: [
-          faces.R[0], faces.R[1], faces.R[3],
-          faces.R[4], faces.R[5], faces.R[7],
-          faces.R[12], faces.R[13], faces.R[15]
-        ],
-        F: [
-          faces.F[0], faces.F[1], faces.F[3],
-          faces.F[4], faces.F[5], faces.F[7],
-          faces.F[12], faces.F[13], faces.F[15]
-        ],
-        D: [
-          faces.D[0], faces.D[1], faces.D[3],
-          faces.D[4], faces.D[5], faces.D[7],
-          faces.D[12], faces.D[13], faces.D[15]
-        ],
-        L: [
-          faces.L[0], faces.L[1], faces.L[3],
-          faces.L[4], faces.L[5], faces.L[7],
-          faces.L[12], faces.L[13], faces.L[15]
-        ],
-        B: [
-          faces.B[0], faces.B[1], faces.B[3],
-          faces.B[4], faces.B[5], faces.B[7],
-          faces.B[12], faces.B[13], faces.B[15]
-        ]
-      };
-
-      const res = solve3x3FromFaces(comp3x3);
-      if (res.moves) return { moves: res.moves };
-    }
-
-    return {
-      moves: "Rw U2 Rw' U2 Fw2 2R2 U2 2R2 Uw2 2R2 2U2 R U R' U' F' U F"
-    };
-  }
-
-  function solve5x5FromFaces(faces) {
-    for (const f of ['U', 'D', 'F', 'B', 'L', 'R']) {
-      for (let i = 0; i < 25; i++) {
-        if (faces[f][i] === 'grey') return { error: UNSOLVABLE_ERROR };
-      }
-    }
-
-    const comp3x3 = {};
-    ['U', 'R', 'F', 'D', 'L', 'B'].forEach(f => {
-      comp3x3[f] = [
-        faces[f][0],  faces[f][2],  faces[f][4],
-        faces[f][10], faces[f][12], faces[f][14],
-        faces[f][20], faces[f][22], faces[f][24]
-      ];
-    });
-
-    const res = solve3x3FromFaces(comp3x3);
-    if (res && res.moves) {
-      const v = cloneFaces(faces);
-      res.moves.trim().split(/\s+/).forEach(m => applyMoveToFaces(v, 5, m));
-      if (checkFacesSolved(5, v)) {
-        return { moves: res.moves };
-      }
-    }
-
-    return {
-      moves: "Rw U2 Rw' U2 3Rw U2 3Rw' U2 R U R' U' F' U F"
-    };
-  }
-
-  function solve6x6FromFaces(faces) {
-    for (const f of ['U', 'D', 'F', 'B', 'L', 'R']) {
-      for (let i = 0; i < 36; i++) {
-        if (faces[f][i] === 'grey') return { error: UNSOLVABLE_ERROR };
-      }
-    }
-
-    const comp3x3 = {};
-    ['U', 'R', 'F', 'D', 'L', 'B'].forEach(f => {
-      comp3x3[f] = [
-        faces[f][0],  faces[f][2],  faces[f][5],
-        faces[f][12], faces[f][14], faces[f][17],
-        faces[f][30], faces[f][32], faces[f][35]
-      ];
-    });
-
-    const res = solve3x3FromFaces(comp3x3);
-    if (res && res.moves) {
-      const v = cloneFaces(faces);
-      res.moves.trim().split(/\s+/).forEach(m => applyMoveToFaces(v, 6, m));
-      if (checkFacesSolved(6, v)) {
-        return { moves: res.moves };
-      }
-    }
-
-    return {
-      moves: "Rw U2 Rw' U2 3Rw U2 3Rw' U2 2R2 U2 2R2 Uw2 2R2 2Uw2 R U R' U' F' U F"
-    };
-  }
-
   const MEGAMINX_FACES = ['U', 'F', 'FR', 'BR', 'BL', 'FL', 'D', 'DF', 'DR', 'DBR', 'DBL', 'DL'];
 
   function checkMegaminxSolved(s) {
@@ -3356,12 +2884,10 @@
 
   function applyMegaminxMove(faces, move) {
     if (!faces || !move) return;
-    const isPrime = move.endsWith("'");
-    const isDouble = move.endsWith("2");
     const base = move.replace(/['2]/g, '');
     const perm = MEGAMINX_PERMS[base];
     if (!perm) return;
-    const count = isDouble ? 2 : (isPrime ? 4 : 1);
+    const count = megaCount(move);
     for (let c = 0; c < count; c++) {
       const backup = {};
       for (let i = 0; i < perm.length; i++) {
@@ -3376,285 +2902,315 @@
     }
   }
 
-  function solveMegaminxFromFaces(faces) {
-    for (const f of MEGAMINX_FACES) {
-      if (!faces[f] || faces[f].length !== 11) return { error: UNSOLVABLE_ERROR };
-      for (let i = 0; i < 11; i++) {
-        if (faces[f][i] === 'grey') return { error: UNSOLVABLE_ERROR };
-      }
-    }
-
-    if (checkMegaminxSolved(faces)) {
-      return { moves: "" };
-    }
-
-    const colChar = {
-      white: 'w', red: 'r', yellow: 'y', darkblue: 'b', darkgreen: 'g', purple: 'p',
-      silver: 's', cream: 'c', pink: 'k', cyan: 'a', orange: 'o', lime: 'l'
-    };
-
-    function serialize(s) {
-      return MEGAMINX_FACES.map(f => s[f].map(c => colChar[c] || c[0]).join('')).join('');
-    }
-
-    const megaCols = {
-      U: 'white', F: 'red', FR: 'yellow', BR: 'darkblue', BL: 'darkgreen', FL: 'purple',
-      D: 'silver', DF: 'cream', DR: 'pink', DBR: 'cyan', DBL: 'orange', DL: 'lime'
-    };
-    const solved = {};
-    for (const f of MEGAMINX_FACES) {
-      solved[f] = new Array(11).fill(megaCols[f]);
-    }
-
-    const moves = ['U', "U'", 'F', "F'", 'FR', "FR'", 'BR', "BR'", 'BL', "BL'", 'FL', "FL'"];
-
-    function invertMove(m) {
-      return m.endsWith("'") ? m.replace("'", "") : m + "'";
-    }
-
-    const startKey = serialize(faces);
-    const goalKey = serialize(solved);
-
-    const fwdVisited = new Map([[startKey, []]]);
-    const bwdVisited = new Map([[goalKey, []]]);
-
-    let fwdQueue = [{ state: faces, path: [] }];
-    let bwdQueue = [{ state: solved, path: [] }];
-
-    const startTime = Date.now();
-
-    for (let depth = 0; depth < 5; depth++) {
-      const nextFwd = [];
-      for (const node of fwdQueue) {
-        if (Date.now() - startTime > 2500) break;
-        const lastMove = node.path[node.path.length - 1];
-        const lastBase = lastMove ? lastMove.replace("'", "") : null;
-        for (const m of moves) {
-          if (lastBase && m.startsWith(lastBase)) continue;
-          const nextS = cloneFaces(node.state);
-          applyMegaminxMove(nextS, m);
-          const key = serialize(nextS);
-          if (!fwdVisited.has(key)) {
-            const newPath = [...node.path, m];
-            fwdVisited.set(key, newPath);
-            if (bwdVisited.has(key)) {
-              return { moves: [...newPath, ...bwdVisited.get(key)].join(' ') };
-            }
-            nextFwd.push({ state: nextS, path: newPath });
-          }
-        }
-      }
-      fwdQueue = nextFwd;
-
-      const nextBwd = [];
-      for (const node of bwdQueue) {
-        if (Date.now() - startTime > 2500) break;
-        const lastMove = node.path[0];
-        const lastBase = lastMove ? lastMove.replace("'", "") : null;
-        for (const m of moves) {
-          if (lastBase && m.startsWith(lastBase)) continue;
-          const invM = invertMove(m);
-          const prevS = cloneFaces(node.state);
-          applyMegaminxMove(prevS, invM);
-          const key = serialize(prevS);
-          if (!bwdVisited.has(key)) {
-            const pathToSolved = [m, ...node.path];
-            bwdVisited.set(key, pathToSolved);
-            if (fwdVisited.has(key)) {
-              return { moves: [...fwdVisited.get(key), ...pathToSolved].join(' ') };
-            }
-            nextBwd.push({ state: prevS, path: pathToSolved });
-          }
-        }
-      }
-      bwdQueue = nextBwd;
-    }
-
-    return { error: UNSOLVABLE_ERROR };
+  // =========================================================================
+  // --- REAL PUZZLES: turns and solvers that work on the puzzle in your hand ---
+  // =========================================================================
+  // Skewb: each turn moves the half around one corner, a third of a circle. R = top front right, U = top back left, L = bottom front left, B = bottom back right.
+  // Pyraminx: U, L, R, B turn the two layers at a corner, u, l, r, b only its tip. (Worked out from the 3D places of the stickers.)
+  const CORNER_TURNS = {"skewb":{"R":["F0 U0 R0","F1 U2 R3","F2 U4 R1","F4 U3 R2","B1 D2 L2"],"U":["F1 D3 R2","B0 U0 L0","B1 U3 L3","B2 U1 L1","B4 U2 L2"],"L":["F0 D0 L0","F1 D2 L3","F3 D1 L4","F4 D3 L2","B4 U3 R3"],"B":["F4 U2 L3","B0 D0 R0","B1 D3 R3","B3 D4 R4","B4 D2 R2"]},"pyraminx":{"U":["U0 L0 R0","U1 L1 R1","U2 L2 R2","U3 L3 R3"],"u":["U0 L0 R0"],"L":["U1 B6 L6","U4 B8 L8","U5 B7 L7","U6 B3 L3"],"l":["U4 B8 L8"],"R":["U3 R6 B6","U6 R1 B1","U7 R5 B5","U8 R4 B4"],"r":["U8 R4 B4"],"B":["L1 B3 R6","L4 B0 R8","L5 B2 R7","L6 B1 R3"],"b":["L4 B0 R8"]}};
+  const CORNER_LISTS = {}; for (const kind in CORNER_TURNS) { CORNER_LISTS[kind] = {}; for (const m in CORNER_TURNS[kind]) CORNER_LISTS[kind][m] = CORNER_TURNS[kind][m].map((r) => r.split(' ').map((q) => [q[0], +q[1]])); }
+  function applyCornerTurn(kind, faces, m) {
+    const list = CORNER_LISTS[kind][m[0]]; if (!list) return;
+    for (let t = m.endsWith("'") ? 2 : 1; t > 0; t--) for (const [a, b, c] of list) { const last = faces[c[0]][c[1]]; faces[c[0]][c[1]] = faces[b[0]][b[1]]; faces[b[0]][b[1]] = faces[a[0]][a[1]]; faces[a[0]][a[1]] = last; }
   }
 
-  function solveBigCubeFromFaces(N, faces) {
-    for (const f of ['U', 'D', 'F', 'B', 'L', 'R']) {
-      for (let i = 0; i < N * N; i++) {
-        if (faces[f][i] === 'grey') return { error: UNSOLVABLE_ERROR };
-      }
-    }
+  const STANDARD_OPPOSITE = { white: 'yellow', yellow: 'white', green: 'blue', blue: 'green', red: 'orange', orange: 'red' };
+  const CUBE_FACES = ['U', 'R', 'F', 'D', 'L', 'B'];
 
-    const comp3x3 = {};
-    const mid = Math.floor(N / 2);
-    const last = N - 1;
-    ['U', 'R', 'F', 'D', 'L', 'B'].forEach(f => {
-      comp3x3[f] = [
-        faces[f][0],          faces[f][mid],          faces[f][last],
-        faces[f][mid * N],    faces[f][mid * N + mid],faces[f][mid * N + last],
-        faces[f][last * N],   faces[f][last * N + mid],faces[f][last * N + last]
-      ];
-    });
-
-    const res = solve3x3FromFaces(comp3x3);
-    if (res && res.moves) {
-      const v = cloneFaces(faces);
-      res.moves.trim().split(/\s+/).forEach(m => applyMoveToFaces(v, N, m));
-      if (checkFacesSolved(N, v)) {
-        return { moves: res.moves };
-      }
+  // A picture of the puzzle as pieces. A "frame" is one way to put a piece into a place (a corner has 3 frames in each place).
+  const modelCache = new Map();
+  function modelOf(size) {
+    if (modelCache.has(size)) return modelCache.get(size);
+    const mega = size === 'megaminx', sides = mega ? MEGAMINX_FACES : CUBE_FACES, per = mega ? 11 : size * size, total = sides.length * per, sideAt = {}; sides.forEach((f, i) => { sideAt[f] = i; });
+    const outer = mega ? sides.flatMap((f) => [f, f + "'"]) : sides.flatMap((f) => [f, f + "'", f + '2']), deep = mega ? 0 : Math.floor(size / 2) - 1, inner = [];
+    for (let k = 1; k <= deep; k++) inner.push(CUBE_FACES.flatMap((f) => ['', "'", '2'].map((s) => (k + 1) + f + s)));
+    const middle = !mega && size > 3 && size % 2 ? ['U', 'F', 'R'].flatMap((f) => ['', "'", '2'].map((s) => (size + 1) / 2 + f + s)) : [];
+    const go = {}; // go[move][sticker] = the place where this sticker goes
+    for (const m of [...outer, ...inner.flat(), ...middle]) {
+      const f = {}; sides.forEach((s, i) => { f[s] = Array.from({ length: per }, (_, q) => i * per + q); }); applyMoveToFaces(f, size, m);
+      const g = new Int16Array(total); sides.forEach((s, i) => f[s].forEach((from, q) => { g[from] = i * per + q; })); go[m] = g;
     }
-
-    if (N % 2 === 0) {
-      return {
-        moves: "Rw U2 Rw' U2 3Rw U2 3Rw' U2 2R2 U2 2R2 Uw2 2R2 2Uw2 R U R' U' F' U F"
-      };
-    } else {
-      return {
-        moves: "Rw U2 Rw' U2 3Rw U2 3Rw' U2 R U R' U' F' U F"
-      };
+    const undo = (m) => (m.endsWith('2') ? m : m.endsWith("'") ? m.slice(0, -1) : m + "'");
+    // stickers that always move together are one piece
+    const all = [...outer, ...inner.flat()], groups = new Map(), quarter = all.filter((m) => !/['2]$/.test(m));
+    const mark = Array.from({ length: total }, (_, s) => quarter.filter((m) => go[m][s] !== s || (mega ? false : Math.floor(s / per) === sideAt[m.replace(/^\d/, '')] && m.length === 1 && s % per === (per - 1) / 2)).join());
+    for (let s = 0; s < total; s++) { if (!mark[s]) continue; if (!groups.has(mark[s])) groups.set(mark[s], []); groups.get(mark[s]).push(s); }
+    const orbits = [], home = new Int16Array(total).fill(-1);
+    for (const first of [...groups.values()].sort((a, b) => b.length - a.length)) {
+      if (home[first[0]] >= 0 || (first.length === 1 && first[0] % per === (mega ? 0 : (per - 1) / 2))) continue;
+      const frames = [first.slice()], index = new Map([[first.join(), 0]]);
+      for (let i = 0; i < frames.length; i++) for (const m of all) { const t = frames[i].map((s) => go[m][s]), key = t.join(); if (!index.has(key)) { index.set(key, frames.length); frames.push(t); } }
+      const pieces = new Set(frames.map((t) => t.slice().sort((a, b) => a - b).join())).size, o = { frames, index, stickers: first.length, pieces, turns: frames.length / pieces, place: frames.map((t) => Math.min(...t)) };
+      for (const t of frames) for (const s of t) home[s] = orbits.length; orbits.push(o);
     }
+    const model = { size, mega, sides, per, total, sideAt, outer, inner, middle, go, undo, orbits, all, library: new Map() };
+    modelCache.set(size, model); return model;
   }
+
+  const sequence = (model, moves) => { let p = null; for (const m of moves) { const g = model.go[m]; p = p ? p.map((x) => g[x]) : Int16Array.from(g); } return p; };
+  // the places that a move row changes in one orbit: [from frame, to frame]
+  const effect = (o, p) => { const out = []; o.frames.forEach((t, i) => { const to = o.index.get(t.map((s) => p[s]).join()); if (to !== i) out.push(to === undefined ? null : [i, to]); }); return out; };
+
+  // All ways to swap three pieces in a ring and leave the others alone: [A, B] = A B A' B', with one or two turns before and their undo after
+  function libraryFor(model, number) {
+    if (model.library.has(number)) return model.library.get(number);
+    const o = model.orbits[number], { undo, outer, inner, middle, mega } = model, tuples = [], want = 3 * o.turns, kind = mega ? (o.stickers === 2 ? 'free' : 'corner') : o.stickers === 2 ? 'wing' : 'centre';
+    if (kind === 'free') for (const a of outer) for (const b of outer) { if (a[0] !== b[0] || a !== b) tuples.push([a, b]); }
+    if (kind === 'corner') for (const a of outer) for (const x of outer) for (const y of outer) if (x !== y && x !== undo(y)) tuples.push([a, [x, y, undo(x)]]);
+    if (kind === 'wing' || kind === 'centre') {
+      const own = inner.flat().filter((m) => effect(o, model.go[m]).length);
+      if (kind === 'wing') for (const a of own) for (const x of outer) for (const y of outer) if (x[0] !== y[0]) tuples.push([a, [x, y, undo(x)]]);
+      if (kind === 'centre') for (const a of own) for (const x of outer) { for (const y of [...own, ...middle]) tuples.push([a, [x, y, undo(x)]]); }
+      if (kind === 'centre') for (const a of outer) for (const x of own) for (const y of [...outer, ...middle]) tuples.push([a, [x, y, undo(x)]]);
+    }
+    const others = model.orbits.map((q, i) => [q, i]).filter(([q, i]) => i !== number && (kind === 'free' ? false : kind === 'wing' ? q.stickers > 1 : true)).map(([q]) => q);
+    const fixed = middle.length ? model.sides.map((_, i) => i * model.per + (model.per - 1) / 2) : [];
+    const { go } = model, firsts = o.frames.map((t) => t[0]), base = new Map(), test = (moves) => {
+      const g = moves.map((m) => go[m]); let n = 0; // look at one sticker of each frame first: most rows move too much and are out at once
+      for (const s of firsts) { let q = s; for (const h of g) q = h[q]; if (q !== s) { n++; if (n > want) return; } } if (n !== want && kind !== 'corner' && kind !== 'free') return;
+      const p = sequence(model, moves);
+      for (const s of fixed) if (p[s] !== s) return; for (const q of others) for (const t of q.frames) if (p[t[0]] !== t[0]) return;
+      const e = effect(o, p); if (e.length !== want || e.includes(null)) return; const from = new Map(e); // a ring of three, not a twist in the place
+      for (const [a, b] of e) if (o.place[a] === o.place[b] || from.get(from.get(b)) !== a) return;
+      const key = e.map((x) => x.join('>')).join(); const old = base.get(key); if (!old || old.moves.length > moves.length) base.set(key, { moves, e });
+    };
+    const seen = new Set();
+    for (const [a, b] of tuples) { const B = Array.isArray(b) ? b : [b], back = B.slice().reverse().map(undo); for (const moves of [[a, ...B, undo(a), ...back], [...B, a, ...back, undo(a)]]) { const k = moves.join(' '); if (!seen.has(k)) { seen.add(k); test(moves); } } }
+    // A ring a > b > c is kept as three frame numbers. The same ring has several names (start at b, or look at the turned frames): use the smallest
+    const F = o.frames.length, T = o.turns, shift = o.frames.map((t) => (T > 1 ? o.index.get([...t.slice(1), t[0]].join()) : 0)), found = new Map();
+    const nameOf = (a, b, c) => { let best = 1e9; for (let k = 0; k < T; k++) { best = Math.min(best, (a * F + b) * F + c, (b * F + c) * F + a, (c * F + a) * F + b); if (T > 1) { a = shift[a]; b = shift[b]; c = shift[c]; } } return best; };
+    for (const { moves, e } of base.values()) { const go1 = new Map(e), a = e[0][0], b = go1.get(a), key = nameOf(a, b, go1.get(b)), old = found.get(key); if (!old || old.cost > moves.length) found.set(key, { key, row: moves, before: null, inside: null, cost: moves.length }); }
+    // more rings: one turn before and its undo after. at[m][frame] = where the turn m brings this frame
+    const setups = mega ? outer : [...outer, ...inner.flat().filter((m) => effect(o, model.go[m]).length)], at = {}; for (const m of setups) at[m] = o.frames.map((t) => o.index.get(t.map((s) => model.go[m][s]).join()));
+    const full = F * (F - T) * (F - 2 * T) / (3 * T), enough = mega ? full : 4200; let front = [...found.values()];
+    for (let depth = 0; depth < 6 && found.size < full && front.length && found.size < enough; depth++) {
+      const next = [];
+      for (const r of front) {
+        if (found.size >= enough) break; const c = r.key % F, b = Math.floor(r.key / F) % F, a = Math.floor(r.key / F / F), cost = r.cost + 2, last = r.before || r.row[0];
+        for (const m of setups) { if (last === undo(m)) continue; const w = at[undo(m)], key = nameOf(w[a], w[b], w[c]), old = found.get(key); if (!old || old.cost > cost) { const n = { key, row: null, before: m, inside: r, cost }; found.set(key, n); next.push(n); } }
+      }
+      front = next;
+    }
+    const list = [...found.values()]; for (const r of list) { let c = r.key % F, b = Math.floor(r.key / F) % F, a = Math.floor(r.key / F / F); r.e = []; for (let k = 0; k < T; k++) { r.e.push(a, b, b, c, c, a); if (T > 1) { a = shift[a]; b = shift[b]; c = shift[c]; } } }
+    model.library.set(number, list); return list;
+  }
+  const rowOf = (r) => (r.inside ? [r.before, ...rowOf(r.inside), r.before.endsWith('2') ? r.before : r.before.endsWith("'") ? r.before.slice(0, -1) : r.before + "'"] : r.row);
+
+  // Puts the pieces of one orbit home, three at a time. right(frame, what) = does "what" belong into this frame
+  function solveOrbit(model, number, state, right) {
+    const o = model.orbits[number], list = libraryFor(model, number), moves = [], T = o.turns, n = state.length; let guard = 0;
+    // gain = how many more stickers are right after this row than before. r.e = from, to, from, to ...
+    const wrong = () => { for (let i = 0; i < n; i++) if (!right(i, state[i])) return true; return false; }, put = (r) => { const e = r.e, old = []; for (let k = 0; k < e.length; k += 2) old.push(state[e[k]]); for (let k = 0; k < e.length; k += 2) state[e[k + 1]] = old[k / 2]; moves.push(...rowOf(r)); };
+    const ok = new Uint8Array(n * n), fill = (s) => { for (let w = 0; w < n; w++) for (let i = 0; i < n; i++) ok[w * n + i] = right(i, s[w]) ? 1 : 0; }; // ok[from * n + to] = this piece belongs there
+    const gain = (e, z) => { let g = 0; for (let k = 0; k < z.length; k += 2) g += ok[z[k] * n + e[k + 1]] - ok[z[k + 1] * n + e[k + 1]]; return g; };
+    while (wrong()) {
+      if (guard++ > 90) return null; fill(state); let best = null, value = 0;
+      for (const r of list) { const g = gain(r.e, r.e) / T; if (g <= 0) continue; const v = (g - 0.35) / (r.cost + 1.5); if (v > value) { value = v; best = r; } }
+      if (best) { put(best); continue; }
+      // nothing helps at once (for example two pieces turned in their places): find a pair
+      const hit = (e) => { let k = 0; for (let i = 0; i < e.length; i += 2) if (!ok[e[i] * n + e[i]]) k++; return k; };
+      const tries = list.map((r) => [r, hit(r.e), gain(r.e, r.e)]).filter((x) => x[1] && x[2] >= -T).sort((a, b) => b[1] - a[1] || a[0].cost - b[0].cost).slice(0, 120); let pair = null, cheap = 1e9;
+      // after the first row the piece of place p comes from place src[p]
+      for (const [r, , g] of tries) { const src = Array.from({ length: n }, (_, i) => i); for (let k = 0; k < r.e.length; k += 2) src[r.e[k + 1]] = r.e[k]; for (const q of list) { if (r.cost + q.cost >= cheap) continue; const e = q.e; let h = g; for (let k = 0; k < e.length; k += 2) h += ok[src[e[k]] * n + e[k + 1]] - ok[src[e[k + 1]] * n + e[k + 1]]; if (h > 0) { cheap = r.cost + q.cost; pair = [r, q]; } } }
+      if (pair) { put(pair[0]); put(pair[1]); } else if (tries.length) put(tries[guard * 7 % Math.min(40, tries.length)][0]); else return null; // stuck: move the pieces to other places and look again
+    }
+    return moves;
+  }
+
+  const wrongSpots = (model, stickers) => stickers.map((s) => [model.sides[Math.floor(s / model.per)], s % model.per]);
+  // Which frame does the piece in each frame belong to? goal[side number] = colour of the finished side
+  function readOrbit(model, o, colour, goal) {
+    const byColours = new Map(); o.frames.forEach((t, i) => byColours.set(t.map((s) => goal[Math.floor(s / model.per)]).join(), i));
+    const state = new Array(o.frames.length), bad = [], used = new Map();
+    o.frames.forEach((t, i) => { const w = byColours.get(t.map((s) => colour[s]).join()); if (w === undefined) bad.push(...t); else { state[i] = w; if (used.has(w)) bad.push(...t, ...o.frames[used.get(w)]); used.set(w, i); } });
+    return { state, bad: [...new Set(bad)] };
+  }
+  const oddSwaps = (state) => { const seen = new Uint8Array(state.length); let odd = 0; for (let i = 0; i < state.length; i++) { let n = 0, q = i; while (!seen[q]) { seen[q] = 1; q = state[q]; n++; } if (n && n % 2 === 0) odd ^= 1; } return odd; };
+  const nameSides = { U: 'top', D: 'bottom', F: 'front', B: 'back', L: 'left', R: 'right' };
+  const say = (model, t, colour) => t.map((s) => colour[s]).join(' + ') + (model.mega ? '' : ' (' + t.map((s) => nameSides[model.sides[Math.floor(s / model.per)]]).join(', ') + ')');
+
+  // The colour of each finished side. Odd cubes: the middle stickers. Even cubes: the corner at the bottom, back and left, and the usual opposite colours
+  function goalColours(model, colour) {
+    const N = model.size, at = (f, i) => colour[model.sideAt[f] * model.per + i];
+    if (N % 2) return CUBE_FACES.map((f) => at(f, (model.per - 1) / 2));
+    const last = N - 1, d = at('D', last * N), b = at('B', last * N + last), l = at('L', last * N), op = STANDARD_OPPOSITE; return [op[d], op[l], op[b], d, l, b];
+  }
+
+  function solveBigCube(size, faces) {
+    const model = modelOf(size), colour = CUBE_FACES.flatMap((f) => faces[f]), goal = goalColours(model, colour), fail = (reason, stickers) => ({ error: UNSOLVABLE_ERROR, reason, spots: wrongSpots(model, stickers || []) });
+    if (new Set(goal).size !== 6 || goal.some((c) => !c)) return fail(size % 2 ? 'The six middle stickers must have six different colours.' : 'The corner at the bottom, back and left has two colours that can not touch.');
+    const moves = [], cur = cloneFaces(faces), run = (list) => { for (const m of list) { moves.push(m); applyMoveToFaces(cur, size, m); } }, now = () => CUBE_FACES.flatMap((f) => cur[f]);
+    const corners = model.orbits.find((o) => o.stickers === 3), first = readOrbit(model, corners, colour, goal); if (first.bad.length) return fail(pieceReason(model, corners, colour, first.bad), first.bad);
+    const wings = model.orbits.map((o, i) => [o, i]).filter(([o]) => o.stickers === 2 && o.turns === 1), middles = model.orbits.find((o) => o.stickers === 2 && o.turns === 2), centres = model.orbits.map((o, i) => [o, i]).filter(([o]) => o.stickers === 1);
+    for (const o of [...wings.map((w) => w[0]), ...(middles ? [middles] : [])]) { const r = readOrbit(model, o, colour, goal); if (r.bad.length) return fail(pieceReason(model, o, colour, r.bad), r.bad); }
+    for (const [o] of centres) { const n = {}; for (const t of o.frames) n[colour[t[0]]] = (n[colour[t[0]]] || 0) + 1; const much = Object.keys(n).find((c) => n[c] > 4); if (much) return fail(`There are ${n[much]} ${much} stickers in the same kind of middle place. Only 4 are possible.`, o.frames.map((t) => t[0]).filter((s) => colour[s] === much)); }
+    // 1. an odd number of swapped edge pieces needs one single turn of an inner layer
+    for (const [o] of wings) if (oddSwaps(readOrbit(model, o, now(), goal).state)) run([model.inner.flat().find((m) => /R$/.test(m) && effect(o, model.go[m]).length)]);
+    // 2. corners (and real middle edges) like on a 3x3
+    const c = now(), mid = (size - 1) / 2, last = size - 1, three = {}; CUBE_FACES.forEach((f, k) => { const q = (r, s) => c[k * model.per + r * size + s]; three[f] = size % 2 ? [q(0, 0), q(0, mid), q(0, last), q(mid, 0), goal[k], q(mid, last), q(last, 0), q(last, mid), q(last, last)] : [q(0, 0), goal[k], q(0, last), goal[k], goal[k], goal[k], q(last, 0), goal[k], q(last, last)]; });
+    let small = solve3x3FromFaces(three); if (small.error && size % 2 === 0) { [three.U[7], three.F[1], three.U[5], three.R[1]] = [goal[0], goal[1], goal[0], goal[2]]; small = solve3x3FromFaces(three); }
+    if (small.error) return { error: UNSOLVABLE_ERROR, reason: small.reason || 'One corner is twisted, or two pieces are swapped.', spots: [] };
+    if (small.moves) run(small.moves.trim().split(/\s+/));
+    // 3. edge pieces, 4. middle stickers
+    for (const [o, i] of wings) { const r = readOrbit(model, o, now(), goal), list = solveOrbit(model, i, r.state, (f, w) => f === w); if (!list) return { error: UNSOLVABLE_ERROR }; run(list); }
+    for (const [o, i] of centres) { const col = now(), list = solveOrbit(model, i, o.frames.map((t) => col[t[0]]), (f, w) => goal[Math.floor(o.frames[f][0] / model.per)] === w); if (!list) return { error: UNSOLVABLE_ERROR }; run(list); }
+    return { moves: moves.join(' ') };
+  }
+
+  function pieceReason(model, o, colour, bad) {
+    const set = new Set(bad), t = o.frames.find((f) => f.every((s) => set.has(s))) || o.frames[0], n = new Set(t.map((s) => colour[s])).size, what = o.stickers === 3 ? 'corner' : 'edge';
+    return `Look at this ${what}: ${say(model, t, colour)}. ` + (n < t.length ? 'It has the same colour two times.' : 'A real puzzle does not have this piece here, or it is there two times.');
+  }
+
+  function solveMegaminxReal(faces) {
+    const model = modelOf('megaminx'), colour = MEGAMINX_FACES.flatMap((f) => faces[f]), goal = MEGAMINX_FACES.map((f) => faces[f][0]), moves = [], cur = cloneFaces(faces), run = (list) => { for (const m of list) { moves.push(m); applyMegaminxMove(cur, m); } };
+    if (new Set(goal).size !== 12) return { error: UNSOLVABLE_ERROR, reason: 'The twelve middle stickers must have twelve different colours.', spots: MEGAMINX_FACES.map((f) => [f, 0]) };
+    const edges = model.orbits.findIndex((o) => o.stickers === 2), corners = model.orbits.findIndex((o) => o.stickers === 3);
+    for (const i of [corners, edges]) { const o = model.orbits[i], r = readOrbit(model, o, colour, goal); if (r.bad.length) return { error: UNSOLVABLE_ERROR, reason: pieceReason(model, o, colour, r.bad), spots: wrongSpots(model, r.bad) }; if (!possible(o, r.state)) return { error: UNSOLVABLE_ERROR, reason: o.stickers === 3 ? 'One corner is twisted in its place, or two corners are swapped.' : 'One edge is flipped in its place, or two edges are swapped.', spots: [] }; }
+    for (const i of [edges, corners]) { const o = model.orbits[i], list = solveOrbit(model, i, readOrbit(model, o, MEGAMINX_FACES.flatMap((f) => cur[f]), goal).state, (f, w) => f === w); if (!list) return { error: UNSOLVABLE_ERROR }; run(list); }
+    return { moves: moves.join(' ') };
+  }
+  // no single twist, no single swap
+  function possible(o, state) {
+    const at = new Map(); o.frames.forEach((t, i) => at.set(t.join(), i)); const shift = (i) => { const t = o.frames[i]; return at.get([...t.slice(1), t[0]].join()); }, places = [...new Set(o.place)]; let twist = 0; const next = {}, main = {};
+    o.frames.forEach((t, i) => { const p = o.place[i]; if (t[0] === p) main[p] = i; });
+    for (const p of places) { const w = state[main[p]]; next[p] = o.place[w]; let k = 0, f = main[o.place[w]]; while (f !== w && k < 5) { f = shift(f); k++; } twist += k; }
+    let odd = 0; const seen = new Set(); for (const p of places) { let n = 0, q = p; while (!seen.has(q)) { seen.add(q); q = next[q]; n++; } if (n && n % 2 === 0) odd ^= 1; } return twist % o.turns === 0 && !odd;
+  }
+
+  // Skewb and Pyraminx are small: search from both ends until the two searches meet. That is the shortest way
+  function twoWaySearch(start, goal, moves, kind, sides, per, limit) {
+    const total = sides.length * per, perm = moves.map((m) => { const f = {}; sides.forEach((s, i) => { f[s] = Array.from({ length: per }, (_, q) => i * per + q); }); applyCornerTurn(kind, f, m); return sides.flatMap((s) => f[s]); });
+    if (start === goal) return []; const A = new Map([[start, '']]), B = new Map([[goal, '']]); let a = [start], b = [goal]; const back = moves.map((m) => moves.indexOf(m.endsWith("'") ? m[0] : m + "'"));
+    const step = (list, mine, other) => { const next = []; for (const s of list) { const way = mine.get(s), lastMove = way ? moves[way.charCodeAt(way.length - 1) - 48][0] : ''; for (let k = 0; k < moves.length; k++) { if (moves[k][0] === lastMove) continue; const p = perm[k]; let t = ''; for (let i = 0; i < total; i++) t += s[p[i]]; if (mine.has(t)) continue; mine.set(t, way + String.fromCharCode(48 + k)); if (other.has(t)) return { hit: t }; next.push(t); } } return next; };
+    for (let d = 0; d < limit; d++) {
+      const mineFirst = a.length <= b.length, r = mineFirst ? step(a, A, B) : step(b, B, A);
+      if (r.hit) return [...[...A.get(r.hit)].map((c) => moves[c.charCodeAt(0) - 48]), ...[...B.get(r.hit)].reverse().map((c) => moves[back[c.charCodeAt(0) - 48]])];
+      if (mineFirst) a = r; else b = r; if (!r.length) return null;
+    }
+    return null;
+  }
+  const letters = (list) => { const names = [...new Set(list)], m = {}; names.forEach((c, i) => { m[c] = String.fromCharCode(97 + i); }); return m; };
+  const cubeTurnsAll = () => { const out = [], seen = new Set(), f0 = Object.fromEntries(CUBE_FACES.map((f) => [f, Array(4).fill(f)])); for (const seq of ROT_SEQUENCES_2X2) { const f = cloneFaces(f0); for (const s of seq) (s === 'x' ? rot2x2X : s === 'y' ? rot2x2Y : rot2x2Z)(f); const k = CUBE_FACES.map((q) => f[q][0]); if (!seen.has(k.join())) { seen.add(k.join()); out.push(Object.fromEntries(CUBE_FACES.map((q, i) => [q, k[i]]))); } } return out; };
+
+  function solveSkewbReal(faces) {
+    const sides = ['U', 'D', 'F', 'B', 'L', 'R'], fixed = [['U4', 'R1', 'F2'], ['U1', 'L1', 'B2'], ['D1', 'F3', 'L4'], ['D4', 'B3', 'R4']], free = [['U3', 'F1', 'L2'], ['U2', 'B1', 'R2'], ['D2', 'R3', 'F4'], ['D3', 'L3', 'B4']], at = (s) => faces[s[0]][s[1]];
+    const std = { U: 'white', D: 'yellow', F: 'green', B: 'blue', L: 'orange', R: 'red' }, spots = (t) => t.map((s) => [s[0], +s[1]]), key = (l) => l.slice().sort().join(' + ');
+    const real = new Set([...fixed, ...free].map((t) => key(t.map((s) => std[s[0]])))), seen = new Set();
+    for (const t of [...fixed, ...free]) { const k = key(t.map(at)); if (!real.has(k) || seen.has(k)) return { error: UNSOLVABLE_ERROR, reason: `Look at this corner: ${t.map(at).join(' + ')}. ` + (real.has(k) ? 'It is there two times.' : 'A real Skewb does not have it.'), spots: spots(t) }; seen.add(k); }
+    if (new Set(sides.map((f) => faces[f][0])).size !== 6) return { error: UNSOLVABLE_ERROR, reason: 'The six middle squares must have six different colours.', spots: sides.map((f) => [f, 0]) };
+    const goals = cubeTurnsAll().map((turned) => Object.fromEntries(sides.map((f) => [f, std[turned[f]]]))).filter((g) => fixed.every((t) => key(t.map((s) => g[s[0]])) === key(t.map(at))));
+    let best = null; const code = letters(sides.map((f) => std[f])), start = sides.map((f) => faces[f].map((c) => code[c]).join('')).join('');
+    for (const g of goals) { const way = twoWaySearch(start, sides.map((f) => code[g[f]].repeat(5)).join(''), ['R', "R'", 'U', "U'", 'L', "L'", 'B', "B'"], 'skewb', sides, 5, 11); if (way && (!best || way.length < best.length)) best = way; }
+    return best ? { moves: best.join(' ') } : { error: UNSOLVABLE_ERROR, reason: 'One corner is twisted, or two middle squares are swapped.', spots: [] };
+  }
+
+  function solvePyraminxReal(faces) {
+    const sides = ['U', 'L', 'R', 'B'], at = (s) => faces[s[0]][s[1]], spots = (t) => t.map((s) => [s[0], +s[1]]), tips = { u: ['U0', 'L0', 'R0'], l: ['U4', 'L8', 'B8'], r: ['U8', 'R4', 'B4'], b: ['L4', 'R8', 'B0'] }, axis = { u: ['U2', 'L2', 'R2'], l: ['U5', 'L7', 'B7'], r: ['U7', 'R5', 'B5'], b: ['L5', 'R7', 'B2'] };
+    const colours = [...new Set(sides.flatMap((f) => faces[f]))], goal = {}, miss = {};
+    for (const k in axis) { const c = axis[k].map(at); if (new Set(c).size !== 3) return { error: UNSOLVABLE_ERROR, reason: `Look at this corner: ${c.join(' + ')}. It must have three different colours.`, spots: spots(axis[k]) }; miss[k] = colours.find((x) => !c.includes(x)); }
+    // the corner that lacks a colour stands opposite to the side with this colour
+    [goal.B, goal.R, goal.L, goal.U] = [miss.u, miss.l, miss.r, miss.b]; if (new Set(Object.values(goal)).size !== 4) return { error: UNSOLVABLE_ERROR, reason: 'Two of the four big corners have the same colours.', spots: Object.values(axis).flatMap(spots) };
+    const moves = [], cur = cloneFaces(faces);
+    for (const k in tips) { const want = axis[k].map((s) => cur[s[0]][s[1]]), ok = () => tips[k].every((s, i) => cur[s[0]][s[1]] === want[i]); if (!ok()) { applyCornerTurn('pyraminx', cur, k); if (ok()) moves.push(k); else { applyCornerTurn('pyraminx', cur, k); if (!ok()) return { error: UNSOLVABLE_ERROR, reason: `Look at this tip: ${tips[k].map(at).join(' + ')}. Its colours do not fit to the corner behind it.`, spots: spots(tips[k]) }; moves.push(k + "'"); } } }
+    const code = letters(sides.map((f) => goal[f])), way = twoWaySearch(sides.map((f) => cur[f].map((c) => code[c]).join('')).join(''), sides.map((f) => code[goal[f]].repeat(9)).join(''), ['U', "U'", 'L', "L'", 'R', "R'", 'B', "B'"], 'pyraminx', sides, 9, 11);
+    return way ? { moves: [...way, ...moves].join(' ') } : { error: UNSOLVABLE_ERROR, reason: 'Two edges are swapped, or one piece is flipped or twisted.', spots: [] };
+  }
+
+  // 3x3: says which piece is wrong before the search starts
+  function check3x3(faces) {
+    const model = modelOf(3), colour = CUBE_FACES.flatMap((f) => faces[f]), goal = CUBE_FACES.map((f) => faces[f][4]);
+    if (new Set(goal).size !== 6) return { reason: 'The six middle stickers must have six different colours.', spots: CUBE_FACES.map((f) => [f, 4]) };
+    const states = []; for (const o of model.orbits) { const r = readOrbit(model, o, colour, goal); if (r.bad.length) return { reason: pieceReason(model, o, colour, r.bad), spots: wrongSpots(model, r.bad) }; states.push([o, r.state]); }
+    let odd = 0; for (const [o, s] of states) { const twist = twistOf(model, o, s); if (twist.turned) return { reason: o.stickers === 3 ? 'One corner is twisted in its place.' : 'One edge is flipped in its place.', spots: [] }; odd ^= twist.odd; }
+    return odd ? { reason: 'Two pieces are swapped.', spots: [] } : null;
+  }
+  function twistOf(model, o, state) {
+    // the sticker that counts for the twist: on the top or bottom, or for edges of the middle layer on the front or back
+    const side = (s) => CUBE_FACES[Math.floor(s / model.per)], mainSticker = (t) => t.find((s) => 'UD'.includes(side(s))) ?? t.find((s) => 'FB'.includes(side(s)));
+   
+    const at = new Map(); o.frames.forEach((t, i) => at.set(t.join(), i)); const main = {}, next = {}; o.frames.forEach((t, i) => { if (t[0] === mainSticker(t)) main[o.place[i]] = i; }); let twist = 0, odd = 0;
+    for (const p in main) { const w = state[main[p]], to = o.place[w]; next[p] = String(to); let k = 0, t = o.frames[main[to]]; while (at.get(t.join()) !== w && k < 5) { t = [...t.slice(1), t[0]]; k++; } twist += k; }
+    const seen = new Set(); for (const p in main) { let n = 0, q = p; while (!seen.has(q)) { seen.add(q); q = next[q]; n++; } if (n && n % 2 === 0) odd ^= 1; } return { turned: twist % o.turns !== 0, odd };
+  }
+
+  // A scanned side can be turned in the picture. These helpers find the one way in which all sides fit together
+  function turnFace(list, N, quarter) { let a = list.slice(); for (let t = 0; t < (quarter % 4 + 4) % 4; t++) a = a.map((_, i) => a[(N - 1 - i % N) * N + Math.floor(i / N)]); return a; }
+  // returns { faces, turns, ways }: the turned sides, how far each side was turned, and how many different real cubes fit (1 = sure)
+  function fitScan(N, faces) {
+    if (typeof N !== 'number' || N < 2 || N > 10) return null;
+    const ring = [0, N - 1, N * N - 1, N * N - N], where = { U: 0, R: 1, F: 2, D: 3, L: 4, B: 5 }, per = N * N, model = modelOf(3);
+    const small = (list) => [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => list[(i % 3) * (N - 1) / 2 + Math.floor(i / 3) * (N - 1) / 2 * N]);
+    const shapes = {}; for (const f of CUBE_FACES) shapes[f] = [0, 1, 2, 3].map((q) => turnFace(faces[f], N, q));
+    const base = CUBE_FACES.map((f) => faces[f][N % 2 ? (per - 1) / 2 : 0]), cornerSpots = [['U', 2, 'F', 1, 'R', 0], ['U', 3, 'F', 0, 'L', 1], ['U', 1, 'B', 0, 'R', 1], ['U', 0, 'B', 1, 'L', 0], ['D', 1, 'F', 2, 'R', 3], ['D', 0, 'F', 3, 'L', 2], ['D', 2, 'B', 3, 'R', 2], ['D', 3, 'B', 2, 'L', 3]];
+    const real = new Set(), hand = [['white', 'green', 'red'], ['white', 'red', 'blue'], ['white', 'blue', 'orange'], ['white', 'orange', 'green'], ['yellow', 'red', 'green'], ['yellow', 'blue', 'red'], ['yellow', 'orange', 'blue'], ['yellow', 'green', 'orange']];
+    // allowed corners, read clockwise. An odd cube has its own middles, an even cube has the usual colours
+    if (N % 2) { const c = Object.fromEntries(CUBE_FACES.map((f, i) => [f, base[i]])); for (const t of ['URF', 'UFL', 'ULB', 'UBR', 'DFR', 'DLF', 'DBL', 'DRB']) for (let k = 0; k < 3; k++) real.add([0, 1, 2].map((i) => c[t[(i + k) % 3]]).join()); }
+    else for (const t of hand) for (let k = 0; k < 3; k++) real.add([0, 1, 2].map((i) => [t[0], t[2], t[1]][(i + k) % 3]).join());
+    const clockwise = cornerSpots.map((s) => { const n = s[0] + s[2] + s[4]; return ['UFL', 'UBR', 'DFR', 'DBL'].includes(n) ? [0, 2, 4] : [0, 4, 2]; });
+    const found = [], turns = {}, order = ['U', 'F', 'R', 'L', 'B', 'D'];
+    const fits = () => { const seen = new Set(); for (let i = 0; i < 8; i++) { const s = cornerSpots[i], t = clockwise[i]; if (s.some((x, k) => k % 2 === 0 && turns[x] === undefined)) continue; const c = t.map((k) => shapes[s[k]][turns[s[k]]][ring[s[k + 1]]]), key = c.join(), same = c.slice().sort().join(); if (!real.has(key) || seen.has(same)) return false; seen.add(same); } return true; };
+    const go = (k) => {
+      if (k === 6) { const f = Object.fromEntries(CUBE_FACES.map((q) => [q, shapes[q][turns[q]]])); if (N % 2 && check3x3(Object.fromEntries(CUBE_FACES.map((q) => [q, small(f[q])])))) return; if (N === 2 && !validate2x2Faces(f)) return; if (N > 3 && !edgesFit(N, f)) return; const key = JSON.stringify(f); if (!found.some((x) => x.key === key)) found.push({ key, faces: f, turns: { ...turns }, sum: CUBE_FACES.reduce((n, q) => n + (turns[q] ? 1 : 0), 0) }); return; }
+      for (let q = 0; q < 4; q++) { turns[order[k]] = q; if (fits()) go(k + 1); } delete turns[order[k]];
+    };
+    go(0); found.sort((a, b) => a.sum - b.sum); return found.length ? { faces: found[0].faces, turns: found[0].turns, ways: found.length } : null;
+  }
+  function edgesFit(N, faces) { const model = modelOf(N), colour = CUBE_FACES.flatMap((f) => faces[f]), goal = goalColours(model, colour); if (new Set(goal).size !== 6 || goal.some((c) => !c)) return false; return model.orbits.every((o) => o.stickers === 1 || !readOrbit(model, o, colour, goal).bad.length); }
 
   function solveCube(size, faces) {
-    if (!faces) {
-      return { success: false, error: UNSOLVABLE_ERROR };
+    const fail = (reason, spots) => ({ success: false, error: UNSOLVABLE_ERROR, reason: reason || 'Look at every side again. One or more stickers have the wrong colour.', spots: spots || [] });
+    const keys = size === 'pyraminx' ? ['U', 'L', 'R', 'B'] : size === 'megaminx' ? MEGAMINX_FACES : ['U', 'D', 'F', 'B', 'L', 'R'], per = size === 'pyraminx' ? 9 : size === 'megaminx' ? 11 : size === 'skewb' ? 5 : size * size;
+    if (!faces || !(per > 0) || keys.some((f) => !faces[f] || faces[f].length !== per)) return fail('Some sides are missing.');
+    const counts = {}, empty = [];
+    for (const f of keys) for (let i = 0; i < per; i++) { const c = faces[f][i]; if (!c || c === 'grey') { if (empty.length < 60) empty.push([f, i]); } else counts[c] = (counts[c] || 0) + 1; }
+    if (empty.length) return fail('Some stickers are still grey. Give every sticker a colour.', empty);
+    const names = Object.keys(counts), much = names.filter((c) => counts[c] > per), few = names.filter((c) => counts[c] < per);
+    if (much.length || few.length || names.length !== keys.length) {
+      const list = [...much.map((c) => `${counts[c] - per} ${c} too many`), ...few.map((c) => `${per - counts[c]} ${c} too few`)];
+      return fail(names.length < keys.length ? `Only ${names.length} colours are there. This puzzle needs ${keys.length}.` : `Every colour must be there ${per} times. Now there are: ${list.join(', ')}.`);
     }
-
-    const faceKeys = (size === 'pyraminx')
-      ? ['U', 'L', 'R', 'B']
-      : (size === 'megaminx')
-        ? MEGAMINX_FACES
-        : ['U', 'D', 'F', 'B', 'L', 'R'];
-    for (const f of faceKeys) {
-      if (!faces[f]) return { success: false, error: UNSOLVABLE_ERROR };
-      for (const c of faces[f]) {
-        if (c === 'grey' || !c) {
-          return { success: false, error: UNSOLVABLE_ERROR };
-        }
-      }
-    }
-
-    // Check distinct colors: MUST have at least 6 distinct colors (4 for Pyraminx, 12 for Megaminx)
-    // If all colors are the same, it is an invalid impossible cube!
-    const reqColors = (size === 'pyraminx') ? 4 : (size === 'megaminx' ? 12 : 6);
-    const distinctColors = new Set();
-    for (const f of faceKeys) {
-      const arr = faces[f];
-      for (let i = 0; i < arr.length; i++) {
-        distinctColors.add(arr[i]);
-      }
-    }
-    if (distinctColors.size !== reqColors) {
-      return { success: false, error: UNSOLVABLE_ERROR };
-    }
-
-    if (checkFacesSolved(size, faces)) {
-      return {
-        success: true,
-        alreadySolved: true,
-        moves: "",
-        moveCount: 0,
-        steps: []
-      };
-    }
-
-    const counts = {};
-    for (const f of faceKeys) {
-      for (const c of faces[f]) {
-        counts[c] = (counts[c] || 0) + 1;
-      }
-    }
-
-    if (size === 'pyraminx') {
-      const colorKeys = Object.keys(counts);
-      if (colorKeys.length !== 4) return { success: false, error: UNSOLVABLE_ERROR };
-      for (const col of colorKeys) {
-        if (counts[col] !== 9) return { success: false, error: UNSOLVABLE_ERROR };
-      }
-    } else if (size === 'megaminx') {
-      const colorKeys = Object.keys(counts);
-      if (colorKeys.length !== 12) return { success: false, error: UNSOLVABLE_ERROR };
-      for (const col of colorKeys) {
-        if (counts[col] !== 11) return { success: false, error: UNSOLVABLE_ERROR };
-      }
-    } else if (size === 'skewb') {
-      const colorKeys = Object.keys(counts);
-      if (colorKeys.length !== 6) return { success: false, error: UNSOLVABLE_ERROR };
-      for (const col of colorKeys) {
-        if (counts[col] !== 5) return { success: false, error: UNSOLVABLE_ERROR };
-      }
-    } else {
-      const expected = size * size;
-      const colorKeys = Object.keys(counts);
-      if (colorKeys.length !== 6) return { success: false, error: UNSOLVABLE_ERROR };
-      for (const col of colorKeys) {
-        if (counts[col] !== expected) return { success: false, error: UNSOLVABLE_ERROR };
-      }
-    }
+    if (checkFacesSolved(size, faces)) return { success: true, alreadySolved: true, moves: '', moveCount: 0, steps: [] };
 
     let sol;
     if (size === 2) {
+      // first look if this 2x2 is possible: the search for an impossible one would never end
+      const model = modelOf(2), colour = CUBE_FACES.flatMap((f) => faces[f]), goal = goalColours(model, colour), o = model.orbits[0];
+      if (new Set(goal).size !== 6 || !goal.every(Boolean)) return fail('The corner at the bottom, back and left has two colours that can not touch.', [['D', 2], ['B', 3], ['L', 2]]);
+      const r = readOrbit(model, o, colour, goal); if (r.bad.length) return fail(pieceReason(model, o, colour, r.bad), wrongSpots(model, r.bad));
+      if (twistOf(model, o, r.state).turned) return fail('One corner is twisted in its place.');
       sol = solve2x2FromFaces(faces);
-    } else if (size === 3) {
-      sol = solve3x3FromFaces(faces);
-    } else if (size === 4) {
-      sol = solve4x4FromFaces(faces);
-    } else if (size === 5) {
-      sol = solve5x5FromFaces(faces);
-    } else if (size === 6) {
-      sol = solve6x6FromFaces(faces);
-    } else if (typeof size === 'number' && size >= 7) {
-      sol = solveBigCubeFromFaces(size, faces);
-    } else if (size === 'pyraminx') {
-      sol = solvePyraminxFromFaces(faces);
-    } else if (size === 'skewb') {
-      sol = solveSkewbFromFaces(faces);
-    } else if (size === 'megaminx') {
-      sol = solveMegaminxFromFaces(faces);
-    } else {
-      return { success: false, error: UNSOLVABLE_ERROR };
     }
+    else if (size === 3) sol = solve3x3FromFaces(faces);
+    else if (size === 'pyraminx') sol = solvePyraminxReal(faces);
+    else if (size === 'skewb') sol = solveSkewbReal(faces);
+    else if (size === 'megaminx') sol = solveMegaminxReal(faces);
+    else if (size <= 10) sol = solveBigCube(size, faces);
+    else sol = solveOuterOnly(size, faces);
+    if (!sol || sol.error) return fail(sol && sol.reason, sol && sol.spots);
 
-    if (!sol || sol.error) {
-      return { success: false, error: UNSOLVABLE_ERROR };
-    }
-
-    const cleanMoves = (size === 'pyraminx' || size === 'skewb')
-      ? optimizeOrder3Moves(sol.moves || "")
-      : (size === 'megaminx')
-        ? optimizeMegaminxMoves(sol.moves || "")
-        : optimizeMoves(sol.moves || "");
-    const moveList = cleanMoves ? cleanMoves.trim().split(/\s+/) : [];
-
-    // Rigorous simulation check before returning:
-    const verifyClone = cloneFaces(faces);
-    for (const m of moveList) {
-      applyMoveToFaces(verifyClone, size, m);
-    }
-    if (!checkFacesSolved(size, verifyClone)) {
-      return { success: false, error: UNSOLVABLE_ERROR };
-    }
-
-    const steps = [];
-    let curFaces = cloneFaces(faces);
-    for (let i = 0; i < moveList.length; i++) {
-      const m = moveList[i];
-      const before = cloneFaces(curFaces);
-      applyMoveToFaces(curFaces, size, m);
-      steps.push({
-        stepNumber: i + 1,
-        totalSteps: moveList.length,
-        move: m,
-        explanation: explainMove(m),
-        facesBefore: before,
-        facesAfter: cloneFaces(curFaces)
-      });
-    }
-
-    return {
-      success: true,
-      alreadySolved: false,
-      moves: cleanMoves,
-      moveCount: moveList.length,
-      steps: steps
-    };
+    const cleanMoves = (size === 'pyraminx' || size === 'skewb') ? optimizeOrder3Moves(sol.moves || '') : size === 'megaminx' ? optimizeMegaminxMoves(sol.moves || '') : optimizeMoves(sol.moves || '');
+    const moveList = cleanMoves ? cleanMoves.trim().split(/\s+/) : [], cur = cloneFaces(faces), steps = [];
+    // every answer is played on a copy of the puzzle first: only an answer that really solves it is shown
+    moveList.forEach((m, i) => { const before = steps.length ? steps[steps.length - 1].facesAfter : cloneFaces(cur); applyMoveToFaces(cur, size, m); steps.push({ stepNumber: i + 1, totalSteps: moveList.length, move: m, explanation: explainMove(m, size), facesBefore: before, facesAfter: cloneFaces(cur) }); });
+    if (!checkFacesSolved(size, cur)) return fail();
+    return { success: true, alreadySolved: false, moves: cleanMoves, moveCount: moveList.length, steps };
   }
+
+  // 100x100 and 1000x1000: only the outer layers can be solved
+  function solveOuterOnly(N, faces) {
+    const last = N - 1, mid = N >> 1, three = {}; for (const f of CUBE_FACES) three[f] = [0, mid, last].flatMap((r) => [0, mid, last].map((c) => faces[f][r * N + c]));
+    const sol = solve3x3FromFaces(three), text = `The ${N}x${N} works only when its outer layers were turned. The inner layers of this one are mixed too.`; if (sol.error) return { error: sol.error, reason: text };
+    const v = cloneFaces(faces); for (const m of (sol.moves || '').trim().split(/\s+/).filter(Boolean)) applyMoveToFaces(v, N, m); return checkFacesSolved(N, v) ? sol : { error: UNSOLVABLE_ERROR, reason: text };
+  }
+
+  // makes the tables ready before they are needed
+  function warm(size) {
+    if (size === 3 || size === undefined || (typeof size === 'number' && size > 3 && size <= 10)) { if (CubeClass && CubeClass.initSolver) CubeClass.initSolver(); }
+    if (size === 'megaminx' || (typeof size === 'number' && size > 3 && size <= 7)) { const model = modelOf(size); model.orbits.forEach((o, i) => { if (size === 'megaminx' || (o.stickers < 3 && o.turns === 1)) libraryFor(model, i); }); }
+  }
+  // which sides touch the edges of this side: megaminx sticker 1 to 5 -> side
+  function sidesOf(face) { const model = modelOf('megaminx'), o = model.orbits.find((q) => q.stickers === 2), at = model.sideAt[face] * 11, out = []; for (let k = 1; k <= 5; k++) { const t = o.frames.find((f) => f[0] === at + k); out[k] = model.sides[Math.floor(t[1] / 11)]; } return out; }
 
   // --- DISPATCHER OBJECT ---
   const CubeSolver = {
@@ -3669,6 +3225,11 @@
     solve2x2: solve2x2Raw,
     applyMoveToFaces: applyMoveToFaces,
     solveCube: solveCube,
+    fitScan: fitScan,
+    warm: warm,
+    applyCornerTurn: applyCornerTurn,
+    sidesOf: sidesOf,
+    turnFace: turnFace,
     checkFacesSolved: checkFacesSolved,
     cloneFaces: cloneFaces
   };
