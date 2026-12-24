@@ -136,7 +136,7 @@
         function words(text, x, y, z, size, col) { const p = spot(x, y, z); if (!p) return; ctx.font = `900 ${size}px Outfit, sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = Math.max(2.5, size * 0.22); ctx.strokeStyle = 'rgba(8,12,24,0.8)'; ctx.strokeText(text, p.x, p.y); ctx.fillStyle = col; ctx.fillText(text, p.x, p.y); }
         function sky(top, low, horizon = H) { const g = ctx.createLinearGradient(0, 0, 0, horizon); if (g && g.addColorStop) { g.addColorStop(0, top); g.addColorStop(1, low); } ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
         if (o.fit) fit(...o.fit); aim();
-        api = { W, H, cam, free() { stills = Object.create(null); }, aim, fit, ground, spot, see, face, many, frame, barrel, coin, star, sprite, bits, notes, clamp, band, line, block, box, ball, cone, pipe, shadow, specks, planks, crowd, row, person, add, begin, end, still, words, sky, stickers, patch, disc, flat, lit, dice, CUBE, HUES, get ctx() { return ctx; }, get clock() { return clock; } };
+        api = { W, H, cam, free() { stills = Object.create(null); }, aim, fit, ground, spot, see, face, many, skin: () => ownSkin() || CUBE, frame, barrel, coin, star, sprite, bits, notes, clamp, band, line, block, box, ball, cone, pipe, shadow, specks, planks, crowd, row, person, add, begin, end, still, words, sky, stickers, patch, disc, flat, lit, dice, CUBE, HUES, get ctx() { return ctx; }, get clock() { return clock; } };
         return api;
     };
 })(typeof window !== 'undefined' ? window : globalThis);

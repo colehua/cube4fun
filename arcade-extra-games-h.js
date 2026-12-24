@@ -3097,169 +3097,37 @@
             }
         }
 
+        // The treasure cave from above: the floor is 1:1 with the picture, stone lids stand up from it
+        const S = global.Block3D ? global.Block3D(ctx, W, H, { pitch: Math.PI / 2, x: W / 2, y: H / 2, z: 0, dist: 620, F: 620, cy: H / 2 }) : null;
+        function cave() {
+            const r = S.dice(8), c = S.ctx; S.sky('#2a2026', '#2a2026', H); const p = [[], [], []]; for (let j = 0; j < 12; j++) for (let i = 0; i < 13; i++) { const x = i * 64 - 20 + (j % 2) * 32, y = j * 44 - 10; p[Math.floor(r() * 3)].push(S.flat(x + 1.5, y + 1.5, x + 62, y + 42, 0)); } S.many(p[0], '#5a4a42'); S.many(p[1], '#64534a'); S.many(p[2], '#51423b');
+            const g = c.createRadialGradient(240, 230, 120, 330, 240, 470); if (g && g.addColorStop) { g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(5,2,8,0.78)'); } c.fillStyle = g; c.fillRect(0, 0, W, H); const bw = N * CELL + (N - 1) * GAP, x0 = OX - 13, y0 = OY - 13, x1 = OX + bw + 13, y1 = OY + bw + 13; S.face(S.flat(x0, y0, x1, y1, 0.5), '#1c1417');
+            for (const [x, y, hx, hy] of [[(x0 + x1) / 2, y0, (x1 - x0) / 2 + 6, 6], [(x0 + x1) / 2, y1, (x1 - x0) / 2 + 6, 6], [x0, (y0 + y1) / 2, 6, (y1 - y0) / 2], [x1, (y0 + y1) / 2, 6, (y1 - y0) / 2]]) S.box(x, y, 0, hx, hy, 6, '#c9962e', (f, br, q) => { if (f === 4) S.many([S.patch(q, hx > hy ? 0.01 : 0.3, hx > hy ? 0.3 : 0.01, hx > hy ? 0.99 : 0.7, hx > hy ? 0.7 : 0.99)], '#f3cf6b'); }); for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) S.box(x, y, 0, 10, 10, 8, '#e0b144', (f, br, q) => { if (f === 4) S.face(S.patch(q, 0.28, 0.28, 0.72, 0.72), '#e5323e', '#7a1520', 1); });
+        }
+        function gem(x, y, z, r, col, t) { const n = 8, ring = (q, h, o) => Array.from({ length: n }, (_, i) => { const a = (i + o) / n * Math.PI * 2 + 0.2; return [x + Math.cos(a) * q, y + Math.sin(a) * q, h]; }), a = ring(r, z + 3, 0), b = ring(r * 0.62, z + 13, 0), k = Math.floor(t * 5) % n; for (let i = 0; i < n; i++) { const j = (i + 1) % n, l = 0.7 + 0.55 * (0.5 - 0.5 * Math.sin((i + 0.5) / n * Math.PI * 2 + 0.9)); S.face([a[i], a[j], b[j], b[i]], S.lit(col, i === k ? 1.7 : l), 'rgba(255,255,255,0.7)', 0.8); } S.face(b, S.lit(col, 1.3), '#ffffff', 1); const c = b.map(q => [x + (q[0] - x) * 0.55 - 2, y + (q[1] - y) * 0.55 - 2, z + 13.1]); S.face(c, S.lit(col, 1.65)); }
         function draw(overlayTitle, overlaySub, accent) {
-            ctx.save();
-            drawDarkBg(ctx, W, H, '#0c0a20', '#1a1130', 'rgba(250,204,21,0.045)');
-            fx.applyShake(ctx);
-            const tNow = performance.now() / 1000;
-            const revealAll = phase !== 'play';
-
-            // 5x5 Vault Grid Frame
-            const bw = N * CELL + (N - 1) * GAP;
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-            ctx.strokeStyle = 'rgba(250, 204, 21, 0.38)';
-            ctx.lineWidth = 3;
-            rRect(ctx, OX - 12, OY - 12, bw + 24, bw + 24, 18);
-            ctx.fill();
-            ctx.stroke();
-
-            for (let r = 0; r < N; r++) {
-                for (let c = 0; c < N; c++) {
-                    const tile = grid[r][c];
-                    const x = OX + c * (CELL + GAP);
-                    const y = OY + r * (CELL + GAP);
-                    const isHover = active && phase === 'play' && ((r === hoverR && c === hoverC) || (r === curR && c === curC));
-                    const shown = tile.open || revealAll;
-                    const scaleX = shown ? Math.max(0.15, Math.abs(Math.cos(tile.flip * Math.PI * 0.5))) : 1;
-
-                    ctx.save();
-                    ctx.translate(x + CELL / 2, y + CELL / 2);
-                    ctx.scale(scaleX, 1);
-
-                    if (!shown) {
-                        const g = ctx.createLinearGradient(0, -CELL / 2, 0, CELL / 2);
-                        g.addColorStop(0, isHover ? '#4f46e5' : '#312e81');
-                        g.addColorStop(1, isHover ? '#3730a3' : '#1e1b4b');
-                        ctx.fillStyle = g;
-                        ctx.strokeStyle = isHover ? '#fde047' : 'rgba(165, 180, 252, 0.35)';
-                        ctx.lineWidth = isHover ? 3 : 2;
-                        rRect(ctx, -CELL / 2, -CELL / 2, CELL, CELL, 12);
-                        ctx.fill();
-                        ctx.stroke();
-
-                        ctx.fillStyle = 'rgba(255,255,255,0.12)';
-                        rRect(ctx, -CELL / 2 + 6, -CELL / 2 + 5, CELL - 12, 16, 6);
-                        ctx.fill();
-
-                        ctx.fillStyle = isHover ? '#fde047' : 'rgba(199,210,254,0.5)';
-                        ctx.font = '900 24px Outfit, sans-serif';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText('?', 0, 2);
-                    } else {
-                        const dim = !tile.open && revealAll;
-                        ctx.globalAlpha = dim ? 0.55 : 1;
-                        if (tile.type === 'skull') {
-                            const hit = explodedCell && explodedCell.r === r && explodedCell.c === c;
-                            ctx.fillStyle = hit ? '#dc2626' : '#450a0a';
-                            ctx.strokeStyle = '#f87171';
-                            ctx.lineWidth = hit ? 3.5 : 2;
-                            rRect(ctx, -CELL / 2, -CELL / 2, CELL, CELL, 12);
-                            ctx.fill();
-                            ctx.stroke();
-                            ctx.font = '900 32px Outfit, sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = 'middle';
-                            ctx.fillText('💀', 0, 2);
-                        } else if (tile.type === 'gold') {
-                            const g = ctx.createLinearGradient(0, -CELL / 2, 0, CELL / 2);
-                            g.addColorStop(0, '#f59e0b');
-                            g.addColorStop(1, '#b45309');
-                            ctx.fillStyle = g;
-                            ctx.strokeStyle = '#fef08a';
-                            ctx.lineWidth = 3;
-                            rRect(ctx, -CELL / 2, -CELL / 2, CELL, CELL, 12);
-                            ctx.fill();
-                            ctx.stroke();
-                            drawMiniCubie(ctx, 0, 0, 38, { body: '#78350f', stickers: ['#fde047', '#ffffff', '#facc15', '#f59e0b'], stroke: '#fef08a', face: false });
-                        } else {
-                            const g = ctx.createLinearGradient(0, -CELL / 2, 0, CELL / 2);
-                            g.addColorStop(0, '#0e7490');
-                            g.addColorStop(1, '#164e63');
-                            ctx.fillStyle = g;
-                            ctx.strokeStyle = '#22d3ee';
-                            ctx.lineWidth = 2.5;
-                            rRect(ctx, -CELL / 2, -CELL / 2, CELL, CELL, 12);
-                            ctx.fill();
-                            ctx.stroke();
-                            ctx.font = '900 30px Outfit, sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = 'middle';
-                            ctx.fillText('💎', 0, 2);
-                        }
-                    }
-                    ctx.restore();
-                }
+            if (!S) { if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent || '#facc15'); return; }
+            ctx.save(); fx.applyShake(ctx); S.begin(); S.still('cave', cave); const t = S.clock, all = phase !== 'play', RUNE = [[[-1, 1], [0, -1], [1, 1], [-1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[0, -1], [0, 1], [-1, 0], [1, 0]], [[-1, -1], [-1, 1], [1, 1], [1, -1]], [[0, -1], [1, 0], [0, 1], [-1, 0], [0, -1]]];
+            for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+                const tile = grid[r][c], x = OX + c * (CELL + GAP) + CELL / 2, y = OY + r * (CELL + GAP) + CELL / 2, h = CELL / 2, hover = active && phase === 'play' && ((r === hoverR && c === hoverC) || (r === curR && c === curC)), shown = tile.open || all;
+                if (!shown) { S.box(x, y, 0, h, h, 9, hover ? '#b9a48c' : '#938170', (f, br, p) => { if (f !== 4) return; const n = (r * 7 + c * 3) % 5, col = hover ? '#ffe27a' : '#5d4c40'; S.face(S.patch(p, 0.1, 0.1, 0.9, 0.9), hover ? '#cdb79c' : '#a39080', hover ? '#fff0b8' : '#6e5d50', 2); S.many([S.patch(p, 0.16, 0.2, 0.2, 0.23), S.patch(p, 0.72, 0.74, 0.82, 0.76), S.patch(p, 0.7, 0.18, 0.78, 0.2)], 'rgba(60,45,35,0.5)'); S.band(x, y, 18.3, 21, 24, col, 1, 24); ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); RUNE[n].forEach(([a, b], i) => { const q = S.spot(x + a * 10, y + b * 10, 18.5); if (q) ctx[i && !(n === 2 && i === 2) ? 'lineTo' : 'moveTo'](q.x, q.y); }); ctx.stroke(); }); continue; }
+                const hit = explodedCell && explodedCell.r === r && explodedCell.c === c, bad = tile.type === 'skull', gold = tile.type === 'gold'; ctx.globalAlpha = !tile.open && all ? 0.6 : 1; const k = Math.max(0.1, Math.abs(Math.cos(tile.flip * Math.PI * 0.5)));
+                S.face(S.flat(x - h, y - h, x + h, y + h, 0.8), bad ? (hit ? '#b3202a' : '#4a1a1c') : gold ? '#7a4d10' : '#17414a', bad ? '#ff8a8a' : gold ? '#ffe58a' : '#5ee0ea', 2.5); S.many([S.flat(x - h + 3, y - h + 3, x + h - 3, y - h + 11, 1)], 'rgba(0,0,0,0.35)'); S.shadow(x + 3, y + 5, 1, 24 * k, 0.45);
+                if (bad) { S.box(x, y - 3, 1, 17 * k, 14, 8, '#f3efe4', (f, br, p) => { if (f === 4) { S.many([S.patch(p, 0.14, 0.22, 0.42, 0.62), S.patch(p, 0.58, 0.22, 0.86, 0.62)], '#1b1420'); S.many([S.patch(p, 0.24, 0.32, 0.33, 0.45), S.patch(p, 0.68, 0.32, 0.77, 0.45)], hit ? '#ff5a3c' : '#ffd166'); S.face(S.patch(p, 0.45, 0.7, 0.55, 0.86), '#1b1420'); } }); S.box(x, y + 16, 1, 11 * k, 6, 6, '#e6dfcf', (f, br, p) => { if (f === 4) S.many([0.2, 0.42, 0.64].map(u => S.patch(p, u, 0.1, u + 0.1, 0.9)), '#1b1420'); }); }
+                else if (gold) { for (let i = 0; i < 9; i++) { const a = i * 2.4, q = 14 + (i * 7) % 14; S.coin(x + Math.cos(a) * q, y + Math.sin(a) * q, 3, 5, 1.2 + i, '#f7c62f'); } S.box(x, y, 1, 13 * k, 13, 12, '#8a5a08', S.stickers(['#fde047', '#fff3b0', '#facc15', '#f59e0b'], 2), 0.4); }
+                else gem(x, y, 1, 21 * k, ['#22d3ee', '#4ade80', '#f472b6', '#a78bfa', '#fb7185'][(r * 2 + c * 3) % 5], t + r + c);
+                ctx.globalAlpha = 1;
             }
-
-            // Right Vault Panel
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-            ctx.strokeStyle = 'rgba(250, 204, 21, 0.4)';
-            ctx.lineWidth = 2.5;
-            rRect(ctx, 470, 26, 232, 426, 18);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#fde047';
-            ctx.font = '900 18px DynaPuff, Outfit, sans-serif';
-            ctx.fillText(`🗺️ RAID #${round}`, 586, 58);
-
-            ctx.fillStyle = '#fca5a5';
-            ctx.font = '800 13px Outfit, sans-serif';
-            ctx.fillText(`💀 ${traps} SKULLS  •  💎 ${safeTotal - gemsFound} LEFT`, 586, 84);
-
-            // Live Multiplier Display
-            ctx.fillStyle = 'rgba(30, 41, 59, 0.95)';
-            rRect(ctx, 486, 102, 200, 92, 14);
-            ctx.fill();
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '800 11px Outfit, sans-serif';
-            ctx.fillText('LIVE MULTIPLIER', 586, 122);
-            ctx.fillStyle = gemsFound > 0 ? '#4ade80' : '#cbd5e1';
-            ctx.font = '900 38px DynaPuff, Outfit, sans-serif';
-            ctx.fillText(`${mult.toFixed(1)}x`, 586, 164);
-
-            // Live Unbanked Haul Card
-            ctx.fillStyle = 'rgba(30, 41, 59, 0.95)';
-            rRect(ctx, 486, 206, 200, 74, 14);
-            ctx.fill();
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '800 11px Outfit, sans-serif';
-            ctx.fillText('UNBANKED HAUL', 586, 226);
-            ctx.fillStyle = '#fde047';
-            ctx.font = '900 26px Outfit, sans-serif';
-            ctx.fillText(`+${liveHaul} PTS`, 586, 256);
-
-            // Next Tile Preview
-            const nextM = calcMult(gemsFound + 1, goldBonusTotal);
-            ctx.fillStyle = '#38bdf8';
-            ctx.font = '800 12px Outfit, sans-serif';
-            ctx.fillText(`Next Gem -> ${nextM.toFixed(1)}x (+${Math.round(stake * nextM)})`, 586, 302);
-
-            // Glowing CASH OUT Button
-            const canCash = active && phase === 'play' && gemsFound > 0;
-            const pulse = canCash ? 10 + Math.sin(tNow * 6) * 5 : 0;
-            drawPillBtn(ctx, CASHOUT_BTN, canCash ? `💰 CASH OUT +${liveHaul}` : '💰 UNCOVER A GEM', {
-                bg: canCash ? 'rgba(22, 163, 74, 0.45)' : 'rgba(30, 41, 59, 0.7)',
-                stroke: canCash ? '#4ade80' : '#475569',
-                textCol: canCash ? '#fef08a' : '#64748b',
-                glow: pulse,
-                radius: 14,
-                font: '900 15px Outfit, sans-serif'
-            });
-
-            // Shield Hearts
-            ctx.fillStyle = '#e2e8f0';
-            ctx.font = '800 15px Outfit, sans-serif';
-            ctx.fillText(`SHIELDS: ${lives > 0 ? '❤️ '.repeat(lives).trim() : 'NONE'}`, 586, 412);
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '700 11px Outfit, sans-serif';
-            ctx.fillText('Arrows + Space • [C] Cash Out', 586, 438);
-
-            fx.draw(ctx);
-            ctx.restore();
-            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent || '#facc15');
+            S.end();
+            // the panel: a wood board with a gold edge
+            const g = ctx.createLinearGradient(470, 0, 702, 0); if (g && g.addColorStop) { g.addColorStop(0, '#5b3a22'); g.addColorStop(0.5, '#6d4629'); g.addColorStop(1, '#4b2f1b'); } ctx.fillStyle = 'rgba(0,0,0,0.45)'; rRect(ctx, 475, 33, 232, 426, 16); ctx.fill(); ctx.fillStyle = g; ctx.strokeStyle = '#d9a83c'; ctx.lineWidth = 4; rRect(ctx, 470, 26, 232, 426, 16); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(30,15,5,0.35)'; for (let i = 1; i < 6; i++) ctx.fillRect(474, 26 + i * 71, 224, 2); for (const [x, y] of [[484, 40], [688, 40], [484, 438], [688, 438]]) { ctx.fillStyle = '#f3cf6b'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); }
+            ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#ffe27a'; ctx.font = '900 18px DynaPuff, Outfit, sans-serif'; ctx.fillText(`🗺️ RAID #${round}`, 586, 58); ctx.fillStyle = '#ffc9c0'; ctx.font = '800 13px Outfit, sans-serif'; ctx.fillText(`💀 ${traps} SKULLS  •  💎 ${safeTotal - gemsFound} LEFT`, 586, 84);
+            for (const [y, h] of [[102, 92], [206, 74]]) { ctx.fillStyle = '#23150c'; rRect(ctx, 486, y, 200, h, 10); ctx.fill(); ctx.strokeStyle = 'rgba(217,168,60,0.55)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+            ctx.fillStyle = '#d6bd98'; ctx.font = '800 11px Outfit, sans-serif'; ctx.fillText('LIVE MULTIPLIER', 586, 122); ctx.fillText('UNBANKED HAUL', 586, 226); ctx.fillStyle = gemsFound > 0 ? '#6ee787' : '#e8dcc6'; ctx.font = '900 38px DynaPuff, Outfit, sans-serif'; ctx.fillText(`${mult.toFixed(1)}x`, 586, 164); ctx.fillStyle = '#ffe27a'; ctx.font = '900 26px Outfit, sans-serif'; ctx.fillText(`+${liveHaul} PTS`, 586, 256);
+            const nextM = calcMult(gemsFound + 1, goldBonusTotal); ctx.fillStyle = '#9be7ff'; ctx.font = '800 12px Outfit, sans-serif'; ctx.fillText(`Next Gem -> ${nextM.toFixed(1)}x (+${Math.round(stake * nextM)})`, 586, 302);
+            const can = active && phase === 'play' && gemsFound > 0; drawPillBtn(ctx, CASHOUT_BTN, can ? `💰 CASH OUT +${liveHaul}` : '💰 UNCOVER A GEM', { bg: can ? '#15803d' : 'rgba(30,20,14,0.85)', stroke: can ? '#6ee787' : '#8a6a48', textCol: can ? '#fff6c2' : '#b89f7e', glow: can ? 10 + Math.sin(t * 6) * 5 : 0, radius: 14, font: '900 15px Outfit, sans-serif' });
+            ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fbeed6'; ctx.font = '800 15px Outfit, sans-serif'; ctx.fillText(`SHIELDS: ${lives > 0 ? '❤️ '.repeat(lives).trim() : 'NONE'}`, 586, 412); ctx.fillStyle = '#d6bd98'; ctx.font = '700 11px Outfit, sans-serif'; ctx.fillText('Arrows + Space • [C] Cash Out', 586, 434);
+            fx.draw(ctx); ctx.restore(); if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent || '#facc15');
         }
 
         function loop(ts) {
@@ -5119,28 +4987,25 @@
             if (comboT > 0) { comboT -= dt; if (comboT <= 0) { combo = 1; updateHud(); } }
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 28 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
+        // Straight from above: every tile keeps its place for the finger; the thick side goes down and to the right
+        const S = global.Block3D ? global.Block3D(ctx, W, H, { pitch: Math.PI / 2, x: W / 2, y: H / 2, z: 0, dist: 620, F: 620, cy: H / 2 }) : null;
+        function table() {
+            const c = S.ctx, r = S.dice(6); S.sky('#5a3319', '#5a3319', H); const l = []; for (let i = 0; i < 9; i++) l.push(S.flat(-10, i * 56, W + 10, i * 56 + 54, 0)); S.many(l.filter((_, i) => i % 2), '#7c4a26'); S.many(l.filter((_, i) => i % 2 === 0), '#74431f'); c.strokeStyle = 'rgba(50,24,8,0.28)'; c.lineWidth = 1.3; for (let i = 0; i < 60; i++) { const x = r() * W, y = r() * H; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + 40, y - 3, x + 80, y + 4, x + 130, y); c.stroke(); }
+            S.box(W / 2 + 10, H / 2 + 8, 0, 296, 208, 5, '#4a2811', (f, br, p) => { if (f === 4) S.face(p, '#a8672f', '#e0a35c', 2); }); c.fillStyle = '#0f6b4c'; c.beginPath(); c.roundRect(W / 2 - 272, H / 2 - 186, 564, 388, 14); c.fill(); c.strokeStyle = '#0a4a35'; c.lineWidth = 5; c.stroke(); c.fillStyle = 'rgba(255,255,255,0.045)'; for (let i = 0; i < 1100; i++) c.fillRect(W / 2 - 268 + r() * 554, H / 2 - 182 + r() * 378, 2, 1.2); c.strokeStyle = 'rgba(240,210,130,0.5)'; c.lineWidth = 2; c.beginPath(); c.roundRect(W / 2 - 262, H / 2 - 176, 544, 368, 9); c.stroke();
+        }
         function draw(ot, os, oc) {
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
-            const sorted = tiles.filter(t => !t.gone).sort((a, b) => a.z - b.z || a.r - b.r || a.c - b.c);
-            for (const t of sorted) {
-                const p = tilePos(t), free = isFree(t);
-                const isSel = sel && sel.id === t.id;
-                const isHint = hintPair && (hintPair[0].id === t.id || hintPair[1].id === t.id);
-                ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.roundRect(p.x + 4, p.y + 6, p.w, p.h, 8); ctx.fill();
-                ctx.fillStyle = isSel ? '#fef08a' : (free ? '#f8fafc' : '#64748b');
-                ctx.strokeStyle = isSel ? '#f59e0b' : (isHint ? '#4ade80' : t.col);
-                ctx.lineWidth = isSel || isHint ? 4 : 2.5;
-                ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 8); ctx.fill(); ctx.stroke();
-                ctx.font = '28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText(t.sym, p.x + p.w / 2, p.y + p.h / 2 + 2);
+            if (!S) { if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#f472b6'); return; }
+            S.begin(); S.still('table', table); S.end(); const box = (x, y, w, h, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); }, list = tiles.filter(t => !t.gone).sort((a, b) => a.z - b.z || a.r - b.r || a.c - b.c), t = S.clock;
+            for (const q of list) {
+                const p = tilePos(q), free = isFree(q), isSel = sel && sel.id === q.id, isHint = hintPair && (hintPair[0].id === q.id || hintPair[1].id === q.id), up = isSel ? 5 : 0, x = p.x - up * 0.5, y = p.y - up;
+                box(p.x + 7 + up, p.y + 10 + up, p.w, p.h, 9, 'rgba(0,20,10,0.42)'); box(x + 5, y + 7, p.w, p.h, 8, '#0c5b3a'); box(x + 4, y + 5.4, p.w, p.h, 8, '#17905c'); box(x + 2.6, y + 3.4, p.w, p.h, 8, '#b9a77f'); box(x + 1.4, y + 1.8, p.w, p.h, 8, '#e2d3ae');
+                const g = ctx.createLinearGradient(x, y, x + p.w, y + p.h); if (g && g.addColorStop) { g.addColorStop(0, isSel ? '#fffbd8' : '#fffdf5'); g.addColorStop(1, isSel ? '#ffe27a' : '#f1e6cb'); } box(x, y, p.w, p.h, 8, g); ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x + 8, y + 1.4); ctx.lineTo(x + p.w - 8, y + 1.4); ctx.stroke();
+                ctx.strokeStyle = q.col; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x + 5, y + 5, p.w - 10, p.h - 10, 5); ctx.stroke(); ctx.fillStyle = q.col; for (const [a, b] of [[10, 10], [p.w - 10, p.h - 10]]) { ctx.beginPath(); ctx.arc(x + a, y + b, 2.6, 0, Math.PI * 2); ctx.fill(); }
+                ctx.font = '33px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2b2118'; ctx.fillText(q.sym, x + p.w / 2, y + p.h / 2 + 2); if (!free) box(x, y, p.w, p.h, 8, 'rgba(28,30,46,0.40)');
+                if (isSel || isHint) { ctx.strokeStyle = isSel ? '#ff9a1f' : `rgba(34,220,100,${0.65 + 0.35 * Math.sin(t * 7)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(x - 1, y - 1, p.w + 2, p.h + 2, 9); ctx.stroke(); }
             }
-            ctx.textBaseline = 'alphabetic';
-            // Hint Button
-            ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.roundRect(W - 114, 14, 98, 34, 10); ctx.fill();
-            ctx.fillStyle = '#fff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('💡 HINT', W - 65, 36);
-            for (const pp of pops) { ctx.fillStyle = pp.col; ctx.font = '900 16px Outfit, sans-serif'; ctx.fillText(pp.txt, pp.x, pp.y); }
-            if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#f472b6');
+            ctx.textBaseline = 'alphabetic'; box(W - 114, 18, 98, 34, 10, '#075985'); box(W - 114, 14, 98, 34, 10, '#0ea5e9'); box(W - 108, 17, 86, 10, 5, 'rgba(255,255,255,0.28)'); ctx.fillStyle = '#fff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💡 HINT', W - 65, 36);
+            for (const pp of pops) { ctx.font = '900 16px Outfit, sans-serif'; ctx.strokeStyle = 'rgba(10,20,15,0.85)'; ctx.lineWidth = 4; ctx.strokeText(pp.txt, pp.x, pp.y); ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); } if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#f472b6');
         }
         function loop(ts) {
             if (!active || paused) return;
