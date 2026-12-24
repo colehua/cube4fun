@@ -1,5 +1,11 @@
 # Summary
-- What changed (`arcade-extra-games-n.js?v=15`, `cube4fun-app-v164`), **Battle...**: the players are realistic little mechs, the boss is a big realistic mech, the arena is a hangar. The rules are the same.
+- What changed (`arcade-extra-games-k.js?v=83`, `cube4fun-app-v165`), CubeCraft: **the Cube-a-Verse** behind the Cube Portal, a round cloud island 300 blocks wide:
+  - A big sign "WELCOME TO CUBE-A-VERSE", 150 visitors (children and adults with cube heads), chefs, customers, dancers, guards and cube pets. They stop, look at you and wave.
+  - 7 rides you can sit in (press X): Cube Wheel, Carousel, Spinning Cups, Rainbow Roller Coaster, Flying Rockets, Sky Drop Tower, Cloud Express train.
+  - 10 shops with a free snack (7 new foods), the Cube Castle with a big cube mech on the throne, 10 statues, the giant Cube God that holds the cube universe.
+  - 12 golden cubes and 7 ride stamps every day. Old saves keep the blocks you placed there.
+  - You see clouds below you when you fly over them.
+- Before that (`arcade-extra-games-n.js?v=15`, `cube4fun-app-v164`), **Battle...**: the players are realistic little mechs, the boss is a big realistic mech, the arena is a hangar. The rules are the same.
 - Before that (sw v163), **Plants vs Cubes** in `games.html`: 100 levels (40 new), 73 plants (20 new), 12 new zombies, 4 new bosses, 4 new worlds (Coral Reef, Volcano, Dino Jungle, Cube Castle). A test bot wins every level from 1 to 100.
 - Before that (`arcade-extra-games-k.js?v=82`, sw v162), CubeCraft:
   - **Haunted Mode has 2 levels**: button "Scary: EASY / HARD". EASY (the default) has friendly block monsters with a smile. HARD is the horror film.
@@ -14,7 +20,7 @@
 - Blockers: None
 
 Status: IN PROGRESS
-Goal / Definition of done: every request live. Next pushes: Cube-a-Verse, 30 videos, better pictures in every game.
+Goal / Definition of done: every request live. Next pushes: 30 videos, better pictures in every game.
 Tasks:
 - [x] CubeCraft: Ghast fireballs, bounce back, arrows one-shot, sword 2-3 hits
 - [x] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
@@ -38,7 +44,7 @@ Tasks:
 - [x] CubeCraft: realistic rainbow ore
 - [x] All games: better and more realistic looks
 - [x] CubeCraft: realistic sun, moon and mining cracks
-- [ ] CubeCraft: the Cube-a-Verse: giant Cube Land with a welcome sign, rides, shops, cube people, cube mobs, the Cube God statue, a castle with a mech on the throne
+- [x] CubeCraft: the Cube-a-Verse: giant Cube Land with a welcome sign, rides, shops, cube people, cube mobs, the Cube God statue, a castle with a mech on the throne
 - [x] CubeCraft: realistic high-tech mechs in God Mode
 - [x] CubeCraft: cooler Ender Dragon, Endermen stay in The End
 - [x] CubeCraft: realistic ender pearl, eye of ender, arrows and other things that fly
@@ -58,6 +64,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-23: CubeCraft: the Cube-a-Verse with rides, shops, visitors, castle and Cube God (k.js?v=83, sw v165). BC rankings checked: no changes.
 - 2026-12-23: Battle: realistic mechs, boss and arena (sw v164). BC rankings checked: no changes.
 - 2026-12-23: Plants vs Cubes: 100 levels, 73 plants, 12 new zombies, 4 bosses, 4 worlds (sw v163). BC rankings checked: no changes.
 - 2026-12-23: CubeCraft: Haunted Mode Easy/Hard, friendly zombies, villager zombies, wolves hunt, film Godzilla, mech face, real clouds. Candy Rope with 1100 stages. New home page. BC rankings checked: no changes.

@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=82') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=83') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync20'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -6516,7 +6516,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v164"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v165"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8007,7 +8007,7 @@ try { // Peaceful, Easy, Normal and Hard are really different
     fail('CubeCraft difficulty rules', err);
 }
 
-try { // the Cube Portal and the Cube Heaven behind it
+try { // the Cube Portal and the Cube-a-Verse behind it
     const { run, reg, CC } = bootCraft();
     CC.makeWorld('Cubes', 'survival', 'normal');
     const W = run('world'), P = run('player'), go = (n, dt = 0.05) => { for (let i = 0; i < n; i++) run(`hunger = MAX_HUNGER; update(${dt})`); };
@@ -8022,44 +8022,63 @@ try { // the Cube Portal and the Cube Heaven behind it
     CC.place(); for (let x = 0; x <= 1; x++) for (let y = 121; y <= 123; y++) assert.equal(W.get(x, y, -5), 194, 'Flint & Steel on a Cube Trophy frame (corners optional) must open the Cube Portal');
     // 🚶 walk in
     run('portalCooldown = 0; overworldReturnPos = null'); Object.assign(P, { x: 0.5, y: 121.001, z: -4.5 }); go(1);
-    assert.equal(run('dimension'), 'cube', 'Walking into the Cube Portal must lead to the Cube Heaven');
-    const H = run('world'), land = run('CubeLand'); for (let x = -8; x <= 8; x++) for (let z = -8; z <= 8; z++) H.getChunk(x, z, true);
+    assert.equal(run('dimension'), 'cube', 'Walking into the Cube Portal must lead to the Cube-a-Verse');
+    const H = run('world'), land = run('CubeLand'), park = run('CubePark'); for (let x = -3; x <= 3; x++) for (let z = -15; z <= 3; z++) H.getChunk(x, z, true);
     assert.ok(Math.abs(P.x - 0.5) < 0.6 && P.y > 40.9 && P.y < 41.6, 'You must stand on the arrival square'); assert.equal(H.getBiomeAt(0, 0), 'cube_heaven');
-    assert.equal(H.get(0, 42, 6), 194, 'The way home must stand behind you'); assert.equal(H.get(-1, 42, 6), 20);
+    assert.equal(H.get(0, 43, 13), 194, 'The way home must stand behind you'); assert.equal(H.get(-1, 42, 13), 20);
     go(60); assert.equal(run('dimension'), 'cube', 'and you must not fall back through it');
-    // 🗿 the statues are all different and stand on the ground; roads are free
-    const kinds = new Set(); for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) kinds.add(land.kindAt(x, z)); assert.equal(kinds.size, 12, '10 statues, the palace and the arrival square lie close together');
-    const looks = new Set(); for (let kx = -2; kx <= 2; kx++) for (let kz = -2; kz <= 2; kz++) {
-        const kind = land.kindAt(kx, kz); if (typeof kind !== 'number' || looks.has(kind)) continue;
-        for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) H.getChunk(kx * 3 + x, kz * 3 + z, true);
-        let blocks = 0, top = 0; for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) for (let y = 43; y < 76; y++) if (H.get(kx * 48 + x, y, kz * 48 + z)) { blocks++; top = Math.max(top, y); }
-        assert.ok(blocks > 500 && top >= 55, `Statue ${kind} must be giant (${blocks} blocks, top at ${top})`); looks.add(kind);
+    // 🗺️ the park: every way is free and every place has ground
+    const solid = (x, y, z) => { H.getChunk(Math.floor(x / 16), Math.floor(z / 16), true); return reg._testIsSolid(x + 0.5, y + 0.5, z + 0.5); };
+    for (let z = 5; z > -203; z--) { if (Math.hypot(0, z + 90) < 8) continue; for (const y of [41, 42, 45]) assert.ok(!solid(0, y, z), `The rainbow road to the throne must be free (${z})`); assert.ok(H.get(0, 40, z), `and have a floor (${z})`); }
+    assert.ok(solid(25, 45, -181) && !solid(0, 45, -181), 'The castle wall is solid, its gate is open'); assert.equal(run('raycastVoxel(world, 25.5, 45.5, -170, 0, 0, -1, 14)'), null, 'You cannot mine the castle');
+    assert.equal(H.set(25, 45, -181, 3), false, 'and not build into it'); assert.ok(solid(25, 45, -181));
+    assert.equal(new Set(park.STATUES.map(([k]) => k)).size, 10, 'Ten different statues'); const kit = run('AnimalKit');
+    for (const name of ['cube_statue', 'cube_shop', 'cube_pet', 'cube_kid', 'cube_adult', 'cube_chef', 'cube_god', 'cube_castle', 'cube_sign', 'ride_wheel']) assert.ok(kit.SPECIES[name], name);
+    for (const [cx, cy, cz] of land.CHESTS) { H.getChunk(Math.floor(cx / 16), Math.floor(cz / 16), true); assert.equal(H.get(cx, cy, cz), 29); assert.ok(run(`ensureChestSlots(${cx}, ${cy}, ${cz})`).filter(Boolean).length >= 5, 'The treasure chest must be full'); }
+    assert.ok(park.CROWD.length > 130 && park.PETS.length > 20, 'The park is full of visitors');
+    for (const p of park.CROWD.concat(park.PETS)) for (let s = 0; s < p.way.len; s += 2.3) { const [x, z] = p.way.at(s); assert.ok(Math.hypot(x, z + 90) < 149 && !park.wallAt(Math.floor(x + 0.5), 41, Math.floor(z + 0.5)), `Nobody walks through a wall (${x.toFixed(1)}, ${z.toFixed(1)})`); }
+    // 🎡 every ride: get on, move, stay in the park, get off on free ground
+    for (const ride of park.RIDES) {
+        const spot = []; for (let x = -13; x <= 13; x++) for (let z = -13; z <= 13; z++) if (ride.zone(ride.at[0] + x, ride.at[1] + z)) spot.push([ride.at[0] + x, ride.at[1] + z]); assert.ok(spot.length > 10, `${ride.name} has an entrance`);
+        const [sx, sz] = spot[spot.length >> 1]; Object.assign(P, { x: sx + 0.5, y: 41.001, z: sz + 0.5, vx: 0, vy: 0, vz: 0 }); run('player.ridingHorse = null; hearts = MAX_HEARTS'); go(16); assert.equal(run('parkSpot && parkSpot.ride && parkSpot.ride.id'), ride.id, `X must offer the ride ${ride.name}`);
+        assert.ok(run('useParkSpot()')); assert.ok(run('Boolean(parkRide)')); const from = [P.x, P.y, P.z]; let far = 0, top = 0;
+        for (let i = 0; i < 260 && run('Boolean(parkRide)'); i++) { go(1, 0.1); assert.ok([P.x, P.y, P.z, P.yaw, P.pitch].every(Number.isFinite)); assert.ok(Math.hypot(P.x, P.z + 90) < 150 && P.y > 39, `${ride.name} stays in the park`); far = Math.max(far, Math.hypot(P.x - from[0], P.y - from[1], P.z - from[2])); top = Math.max(top, P.y); }
+        assert.ok(far > (ride.id === 'cups' ? 5 : 7), `${ride.name} must move you (${far.toFixed(1)})`); if (ride.id === 'coaster' || ride.id === 'drop' || ride.id === 'wheel') assert.ok(top > 72, `${ride.name} must go high (${top.toFixed(1)})`);
+        if (run('Boolean(parkRide)')) run('exitSpiderAction()'); assert.equal(run('parkRide'), null); assert.ok(!solid(Math.floor(P.x), 41, Math.floor(P.z)) && H.get(Math.floor(P.x), 40, Math.floor(P.z)), `${ride.name}: you get off on free ground`); assert.equal(run('hearts'), run('MAX_HEARTS'));
     }
-    assert.equal(looks.size, 10, 'All ten statues must exist');
-    for (let z = 5; z > -56; z--) for (const y of (z < -54 ? [44, 45] : [41, 42])) assert.equal(H.get(0, y, z), 0, `The rainbow road to the throne must be free (z ${z})`);
-    assert.equal(H.get(0, 43, -57), 20, 'A Cube Trophy stands on the throne');
-    for (const [x, y, z] of land.CHESTS) { assert.equal(H.get(x, y, z), 29); assert.ok(run(`ensureChestSlots(${x}, ${y}, ${z})`).filter(Boolean).length >= 5, 'The treasure chest must be full'); }
+    assert.equal(run('parkPass().rides.length'), 7, 'Seven stamps for seven rides');
+    // 🍕 the shops: one free snack, then you wait
+    for (const shop of park.SHOPS) {
+        const [x, z] = park.toWorld(shop, 0, 5.6); Object.assign(P, { x: x + 0.5, y: 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0 }); go(14); assert.equal(run('parkSpot && parkSpot.shop && parkSpot.shop.name'), shop.name); assert.ok(run(`Boolean(ITEMS['${shop.gift}'])`));
+        const had = run(`inv['${shop.gift}'] || 0`); run('useParkSpot(); useParkSpot()'); assert.equal(run(`inv['${shop.gift}'] || 0`), had + 1, `${shop.name} gives one snack`);
+    }
+    // 🧊✨ golden cubes, a talk, and the edge of the island
+    const gold = run('inv.gold || 0'); for (const [x, z] of park.GOLD) { Object.assign(P, { x: x + 0.5, y: 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0 }); go(1); } assert.equal(run('parkPass().gold.length'), 12, 'All golden cubes can be found'); assert.equal(run('inv.gold'), gold + 24);
+    run('for (const [p, f] of parkFolk) if (p.kind) { player.x = f.x; player.z = f.z; break; }'); P.y = 41.001; go(8); assert.ok(['talk', 'pet'].includes(run('parkSpot && parkSpot.kind')), 'You can talk to the visitors'); run('useParkSpot()');
+    Object.assign(P, { x: 400, y: 41.001, z: -90, vx: 0, vy: 0, vz: 0 }); go(2); assert.ok(Math.hypot(P.x, P.z + 90) < 148.6 && P.y > 40, 'You cannot fall off the island');
     // 🪶 light, soft and safe
     for (let i = 0; i < 40; i++) run('update(0.05)'); Object.assign(P, { x: 3.5, y: 41.001, z: -6.5, vy: 0 }); go(4); let high = 0; run('jumpBufferTimer = 0.2; coyoteTimer = 0.2'); for (let i = 0; i < 60; i++) { go(1, 0.03); high = Math.max(high, P.y); }
     assert.ok(high > 43.2 && high < 45, `You must jump high here (${(high - 41).toFixed(1)} blocks)`);
     run('hearts = MAX_HEARTS'); Object.assign(P, { x: 3.5, y: 100, z: -6.5, vy: 0 }); go(200); assert.ok(P.y < 42); assert.equal(run('hearts'), run('MAX_HEARTS'), 'Falling must not hurt');
-    Object.assign(P, { x: 10.5, y: 41.2, z: -9.5, vy: 0 }); high = 0; for (let i = 0; i < 80; i++) { go(1, 0.03); high = Math.max(high, P.y); } assert.ok(high > 57.5, `A bounce pad must throw you to the top of the statues (${high.toFixed(1)})`);
+    Object.assign(P, { x: park.STATUES[0][1] + 6.5, y: 41.2, z: park.STATUES[0][2] + 0.5, vy: 0 }); high = 0; for (let i = 0; i < 80; i++) { go(1, 0.03); high = Math.max(high, P.y); } assert.ok(high > 57.5, `A bounce pad must throw you to the top of the statues (${high.toFixed(1)})`);
     run('dayPhase = 0.7; isNight = true; syncNightZombies(false)'); go(100); assert.equal(run('mobs.filter(isHostileMob).length'), 0, 'No monster may come in here'); assert.ok(run("mobs.filter((m) => m.type === 'sheep' || m.type === 'horse').length") >= 3, 'Friendly animals live here');
-    // 🎠 the moving things: real numbers, with every colour
-    run('animalProg = {}; drawAnimals = () => {}; frustumPlanes24.fill(0)'); let drawn = 0; const inks = new Set();
-    run(`dynFloatLen = 0; drawCubeHeaven()`); drawn = run('dynFloatLen'); const arr = run('dynArr'); assert.ok(drawn > 20000 && drawn < 900000, `The sky must be full (${drawn})`);
+    // 🎠 the pictures: real numbers, with every colour, and everybody is there
+    Object.assign(P, { x: 0.5, y: 41.001, z: -60 }); run('animalProg = {}; animalQueue.length = 0; drawAnimals = () => {}; frustumPlanes24.fill(0); dynFloatLen = 0; drawCubeAVerse()'); const drawn = run('dynFloatLen'), arr = run('dynArr'), inks = new Set(); assert.ok(drawn > 20000 && drawn < 900000, `The sky must be full (${drawn})`);
     for (let i = 0; i < drawn; i++) assert.ok(Number.isFinite(arr[i]), 'only real numbers'); for (let i = 3; i < drawn; i += 6) inks.add([arr[i], arr[i + 1], arr[i + 2]].map((c) => c.toFixed(1)).join()); assert.ok(inks.size > 12);
+    const shown = run('animalQueue.slice()'), seen = new Set(shown.map((q) => q.species)); for (const name of ['cube_island', 'cube_castle', 'cube_god', 'cube_sign', 'cube_shop', 'cube_statue', 'cube_fountain', 'cube_kid', 'cube_adult', 'cube_chef', 'cube_pet', 'ride_wheel', 'ride_carousel', 'ride_cups', 'coaster_track', 'coaster_car', 'ride_rockets', 'ride_drop', 'park_train', 'park_rails']) assert.ok(seen.has(name), `${name} must be drawn`);
+    for (const q of shown) assert.ok([...kit.pose(q.species, q.at, q.a)].every(Number.isFinite), `${q.species} must stand on real numbers`);
     run('render3D(); renderHUD(); dynFloatLen = 0');
     // 💾 what you build here stays, and things on the ground too
     H.set(5, 45, 5, 12); const saved = JSON.parse(JSON.stringify(run('snapshotCurrentWorld()'))); assert.ok(saved.cubeEdits.some(([k, id]) => k === '5,45,5' && id === 12), 'Your blocks must be saved');
     assert.ok(Math.abs(saved.p.z + 4.5) < 4, 'A saved world starts again beside the portal in the Overworld');
     // 🏠 home again, and an animal can come along
-    run('portalCooldown = 0'); Object.assign(P, { x: 0.5, y: 42.001, z: 6.5, vy: 0 }); go(1); assert.equal(run('dimension'), 'overworld', 'The portal must lead home'); assert.ok(Math.hypot(P.x - 0.5, P.z + 4.5) < 5, 'to the place where you went in');
+    run('portalCooldown = 0'); Object.assign(P, { x: 0.5, y: 42.001, z: 13.5, vy: 0 }); go(1); assert.equal(run('dimension'), 'overworld', 'The portal must lead home'); assert.ok(Math.hypot(P.x - 0.5, P.z + 4.5) < 5, 'to the place where you went in');
     run("mobs.length = 0; mobs.push({ type: 'pig', x: 0.5, y: 121, z: -4.5, yaw: 0, hp: 3, maxHp: 3, hurt: 0, timer: 9 }); updateMobs(0.02)"); assert.ok(run("portalAnimalsByDim.cube.some((a) => a.type === 'pig')"), 'Animals can walk in, too');
     run("travelToDimension('cube')"); assert.ok(run("mobs.some((m) => m.type === 'pig')")); assert.ok(run('mobs.length') <= 7, 'Every visit must not add more animals'); run('world.getChunk(0, 0, true)'); assert.equal(run('world.get(5, 45, 5)'), 12);
     run('hearts = MAX_HEARTS'); const back = run('getRespawnPoint()'); assert.ok(back.y > 41 && back.y < 41.1 && back.x === 0.5);
     run(`applyLoadedWorldRecord(${JSON.stringify(saved)})`); assert.equal(run('dimension'), 'overworld'); run('worlds.cube.getChunk(0, 0, true)'); assert.equal(run('worlds.cube.get(5, 45, 5)'), 12, 'Loading must bring your cube buildings back');
-    pass('CubeCraft: the Cube Portal (trophy frame + Flint & Steel), 10 giant statues, the palace, light jumps, bounce pads, saving and the way home');
+    run(`applyLoadedWorldRecord(${JSON.stringify(Object.assign({}, saved, { cubeLand: undefined, cubeEdits: [['12,45,5', 12], ['25,45,-181', 0], ['0,40,-20', 0], ['0,43,-90', 7]] }))})`); assert.equal(run('worlds.cube.edits.size'), 1, 'A save from the old Cube Heaven keeps your blocks, but makes no holes in the park');
+    pass('CubeCraft: the Cube Portal (trophy frame + Flint & Steel), the Cube-a-Verse with 7 rides, 10 shops, visitors, pets, the castle, 10 statues, golden cubes, light jumps, bounce pads, saving and the way home');
 } catch (err) {
     fail('CubeCraft Cube Portal', err);
 }
