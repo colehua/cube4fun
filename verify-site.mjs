@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v199"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v200"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8292,6 +8292,47 @@ try {
     pass('CubeCraft: Endermen stay in every mode, the Ender Dragon fights (fire, dives, rest, fury), realistic metal mechs with a working door, real bodies for everything that flies');
 } catch (err) {
     fail('CubeCraft dragon, Endermen and mechs', err);
+}
+
+// 📰 Cubing news: official stories, newest first, new ones come by themselves
+try {
+    const box = { module: { exports: {} } }; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'news-feed.js'), 'utf8'), box); const News = box.module.exports;
+    assert.deepEqual([['333', 'single', 251], ['555bf', 'single', 11859], ['333fm', 'single', 16], ['333fm', 'average', 1900], ['333mbf', 'single', 380350302]].map((q) => News.result(...q)), ['2.51 seconds', '1:58.59', '16 moves', '19.00 moves', '63/65 cubes in 58:23']);
+    const was = { world: { 333: { single: 276, average: 351 } }, canada: { 333: { single: 313, average: 480 } } }, now = { world: { 333: { single: 251, average: 351 } }, canada: { 333: { single: 251, average: 479 } } };
+    const wr = News.recordNews(was, now, '2026-12-24T00:00:00Z');
+    assert.deepEqual([...wr].map((n) => n.id), ['wr-world-333-single-251', 'wr-canada-333-average-479'], 'Each better record is one story, the biggest one only');
+    assert.equal(News.recordNews(null, now, 'x').length + News.recordNews(now, now, 'x').length + News.recordNews(now, was, 'x').length, 0);
+    const comps = News.competitionNews([{ id: 'Fun2027', name: 'Fun <b>2027', city: 'Vancouver, British Columbia', country_iso2: 'CA', announced_at: '2026-12-20T00:00:00Z', end_date: '2027-01-02', event_ids: ['333', 'clock'] }, { id: 'X', name: 'X', country_iso2: 'US', announced_at: '2026-12-20T00:00:00Z' }]);
+    assert.ok(comps.length === 1 && comps[0].title === '⭐ In BC: Fun 2027 is coming!' && comps[0].text.includes('3x3, Clock') && comps[0].until === '2027-01-02');
+    const item = (title, date, link, text) => `<item><title>${title}</title><description><![CDATA[${text}]]></description><pubDate>${date}</pubDate><dc:creator>A</dc:creator><link>${link}</link></item>`;
+    const posts = News.postNews(item('Big &amp; New', 'Wed, 23 Dec 2026 01:00:00 +0000', 'https://www.worldcubeassociation.org/posts/big-new', '<p>Dear WCA Community, <script>bad()</script>hello</p>') + item('Integrity Committee Digest', 'Wed, 23 Dec 2026 01:00:00 +0000', 'https://www.worldcubeassociation.org/posts/i', 'x') + item('Trick', 'Wed, 23 Dec 2026 02:00:00 +0000', 'javascript:alert(1)', 'x'));
+    assert.deepEqual([...posts].map((p) => [p.title, p.text, p.url].join('|')), ['📰 Big & New|hello|https://www.worldcubeassociation.org/posts/big-new', '📰 Trick|x|https://www.worldcubeassociation.org/']);
+    assert.deepEqual([...News.merge(comps, posts, posts)].map((p) => p.iso.slice(0, 13)), ['2026-12-23T02', '2026-12-23T01', '2026-12-20T00'], 'Newest first, each story once');
+    // The page: the robot file first, then the official site; a second look adds the new story
+    const page = fs.readFileSync(path.join(ROOT, 'news.html'), 'utf8'), feed = JSON.parse(fs.readFileSync(path.join(ROOT, 'news-feed.json'), 'utf8'));
+    assert.ok(feed.items.length >= 20 && feed.records.world['333'].single > 0 && feed.items.every((n) => n.url.startsWith('https://www.worldcubeassociation.org/')));
+    const code = page.slice(page.indexOf('        // --- LIVE NEWS'), page.indexOf('        function getCategoryName(cat)')), help = page.slice(page.indexOf('        function escapeHTML(str)'), page.indexOf('        // --- REACTION HANDLER'));
+    const els = {}, el = () => ({ innerHTML: '', textContent: '', hidden: false, classList: { toggle() {} }, kids: [], replaceChildren() { this.kids = []; }, appendChild(k) { this.kids.push(k); } }), said = [];
+    let answers = {}; const get = async (url) => { const a = Object.entries(answers).find(([k]) => url.includes(k)); return { ok: Boolean(a), json: async () => a && a[1] }; };
+    const run = new Function('document', 'fetch', 'CubeNews', 'showToast', 'isAdminLoggedIn', 'newsListContainer', 'articlesCountBadge', 'getCategoryName', `let newsArticles = [{ id: 'news-1', title: 'Old', date: 'June 2026', category: 'tips', author: 'a', content: 'c' }], userReactions = {}, currentFilter = 'all', searchQuery = '';\n${code}\n${help}\nreturn { refreshLiveNews, renderArticles, shown: () => newsShown };`)(
+        { getElementById: (id) => (els[id] ||= el()), createElement: el }, get, News, (t) => said.push(t), async () => false, els.list = el(), els.count = el(), String);
+    const story = (id, iso, title) => ({ id, iso, title, category: 'community', badge: 'B', author: 'A', text: 'T', url: 'https://www.worldcubeassociation.org/x', link: 'Go' });
+    answers = { 'news-data/news-feed.json': { items: [story('a', '2026-12-01T00:00:00Z', 'First')], records: { world: { 333: { single: 276 } }, canada: {} } } };
+    await run.refreshLiveNews(); await run.renderArticles();
+    assert.ok(els.list.kids.length === 2 && els.list.kids[0].innerHTML.includes('First') && els.list.kids[1].innerHTML.includes('Old'));
+    answers['news-data/news-feed.json'].items.unshift(story('b', '2026-12-24T00:00:00Z', 'Second <img>'));
+    answers['api/v0/records'] = { world_records: { 333: { single: 251 } }, national_records: {} };
+    await run.refreshLiveNews(); await run.renderArticles();
+    const top = els.list.kids.map((k) => k.innerHTML);
+    assert.ok(top.length === 4 && top.some((t) => t.includes('Second &lt;img&gt;')) && top.slice(0, 2).some((t) => t.includes('New 3x3 single world record: 2.51 seconds')) && said.join().includes('2 new stories'), 'New stories must come by themselves');
+    assert.ok(els['live-records'].innerHTML.includes('2.51 seconds'));
+    answers = {}; await run.refreshLiveNews(); await run.renderArticles();
+    assert.equal(els.list.kids.length, 4, 'Without internet the stories stay'); assert.match(els['live-status'].textContent, /Offline/);
+    const job = fs.readFileSync(path.join(ROOT, '.github/workflows/cubing-news.yml'), 'utf8');
+    assert.ok(/cron: '7,37 /.test(job) && job.includes('tools/update-news.mjs') && job.includes('HEAD:news-data'));
+    pass('Cubing news: official records, competitions and posts become stories, newest first; the page adds new ones by itself, stays safe and works offline');
+} catch (err) {
+    fail('Cubing news check', err);
 }
 
 // ⛳ Cube Golf: one shot for each hole, and each hole can be done with one shot

@@ -1,0 +1,40 @@
+# Looks for new cubing news every 30 minutes and saves it on the branch "news-data".
+# The news page reads the file from there, so new stories appear by themselves.
+name: Cubing news
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [news-feed.js, tools/update-news.mjs, .github/workflows/cubing-news.yml]
+permissions:
+  contents: write
+concurrency:
+  group: cubing-news
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the stories that we have
+        run: |
+          git config user.name "news robot"
+          git config user.email "news-robot@users.noreply.github.com"
+          if git fetch --depth=1 origin news-data; then
+            git worktree add -B news-data ../news-data FETCH_HEAD
+          else
+            git worktree add --detach ../news-data
+            cd ../news-data
+            git checkout --orphan news-data
+            git rm -rfq .
+            cp "$GITHUB_WORKSPACE/news-feed.json" .
+          fi
+      - name: Look for new stories
+        run: node tools/update-news.mjs ../news-data/news-feed.json
+      - name: Save them
+        run: |
+          cd ../news-data
+          git add news-feed.json
+          git diff --cached --quiet || { git commit -qm "Cubing news update" && git push origin HEAD:news-data; }

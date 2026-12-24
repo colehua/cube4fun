@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="theme.css">
     <script src="site-lang.js?v=1"></script>
     <script src="theme.js"></script>
+    <script src="news-feed.js?v=1"></script>
     <style>
         html {
             scroll-behavior: smooth;
@@ -415,6 +416,23 @@
             box-shadow: 0 1px 0 #1e272e;
         }
 
+        .live-card { background: var(--glass-bg); border: 4px solid var(--card-border); border-radius: 22px; padding: 16px 20px; margin-bottom: 28px; box-shadow: 0 6px 0 var(--card-border); color: var(--text-dark); }
+        .live-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+        .live-head h2 { margin: 0; font-family: 'DynaPuff', cursive; font-size: 1.35em; }
+        .live-status { font-weight: 700; font-size: 0.92em; padding: 4px 12px; border-radius: 999px; background: #dcfce7; color: #14532d; border: 2px solid #16a34a; }
+        .live-status.old { background: #fef3c7; color: #713f12; border-color: #d97706; }
+        .live-records { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 12px 0 8px; }
+        .live-record { background: #fff; color: #1e272e; border: 2.5px solid #1e272e; border-radius: 12px; padding: 6px 10px; line-height: 1.25; }
+        .live-record b { display: block; font-size: 0.9em; }
+        .live-record span { font-family: 'DynaPuff', cursive; color: #0052cc; }
+        .live-record small { display: block; color: #475569; font-weight: 700; }
+        .live-note { margin: 0; font-size: 0.88em; font-weight: 600; }
+        .live-note a { color: #0052cc; }
+        .news-tag-badge.fresh-badge { background: #16a34a; color: #fff; }
+        .news-link { display: inline-block; margin-top: 12px; padding: 9px 18px; border-radius: 12px; border: 3px solid #1e272e; background: #ffd93d; color: #1e272e; font-family: 'DynaPuff', cursive; text-decoration: none; }
+        .news-link:hover, .news-link:focus-visible { background: #ffe680; }
+        .more-news { display: block; margin: 26px auto 0; }
+        .more-news[hidden] { display: none; }
         .articles-count-badge {
             font-size: 0.95em;
             font-weight: bold;
@@ -1111,10 +1129,21 @@
             </div>
         </div>
 
+        <!-- LIVE: official records and when the news was checked -->
+        <section class="live-card" aria-labelledby="live-title">
+            <div class="live-head">
+                <h2 id="live-title">🏆 World records right now</h2>
+                <span id="live-status" class="live-status" role="status">⏳ Looking for new news…</span>
+            </div>
+            <div id="live-records" class="live-records"></div>
+            <p class="live-note">New stories come here by themselves. Source: <a href="https://www.worldcubeassociation.org/results/records" target="_blank" rel="noopener noreferrer">World Cube Association</a>, the official home of speedcubing.</p>
+        </section>
+
         <!-- NEWS ARTICLES FEED -->
         <div id="news-list" class="news-grid">
             <!-- Articles rendered by JavaScript -->
         </div>
+        <button id="btn-more-news" type="button" class="cat-tab more-news" hidden>⬇️ Show older news</button>
 
     </main>
 
@@ -1860,25 +1889,85 @@
             }
 
             renderArticles();
+            refreshLiveNews();
+            // Look again while the page is open, and when you come back to it
+            setInterval(() => { if (!document.hidden) refreshLiveNews(); }, NEWS_CHECK_MS);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - newsCheckedAt > NEWS_CHECK_MS) refreshLiveNews(); });
         }
 
         function saveArticlesLocally() {
             localStorage.setItem('cube4fun_news_articles', JSON.stringify(newsArticles));
         }
 
+        // --- LIVE NEWS: new official stories come by themselves ---
+        // 1. The robot job saves stories on the branch "news-data" all day. 2. The page also asks the World Cube Association itself.
+        const NEWS_FEEDS = ['https://raw.githubusercontent.com/colehua/cube4fun/news-data/news-feed.json', 'news-feed.json'];
+        const NEWS_CHECK_MS = 10 * 60 * 1000, NEWS_PAGE = 12;
+        let autoNews = [], autoRecords = null, newsShown = NEWS_PAGE, newsCheckedAt = 0, newsBusy = false;
+        async function loadJson(url) {
+            try {
+                const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
+                return r.ok ? await r.json() : null;
+            } catch (e) { return null; }
+        }
+        async function refreshLiveNews() {
+            if (newsBusy) return;
+            newsBusy = true;
+            const [cloud, comps, live] = await Promise.all([loadJson(NEWS_FEEDS[0]), loadJson(CubeNews.urls.competitions), loadJson(CubeNews.urls.records)]);
+            const feed = cloud || await loadJson(NEWS_FEEDS[1]) || {}, known = new Set(autoNews.map((a) => a.id)), first = !autoNews.length;
+            const now = live ? CubeNews.pickRecords(live) : null, answered = Boolean(cloud || comps || live);
+            autoNews = CubeNews.merge(autoNews, CubeNews.recordNews(feed.records || autoRecords, now, new Date().toISOString()), CubeNews.competitionNews(comps), feed.items || []);
+            autoRecords = now || feed.records || autoRecords;
+            newsBusy = false;
+            newsCheckedAt = Date.now();
+            const status = document.getElementById('live-status');
+            if (status) {
+                status.classList.toggle('old', !answered);
+                status.textContent = answered ? `🟢 Checked at ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : '🟡 Offline: these are saved stories';
+            }
+            const fresh = autoNews.filter((a) => !known.has(a.id));
+            if (!first && fresh.length) showToast(`📰 ${fresh.length} new ${fresh.length === 1 ? 'story' : 'stories'}!`);
+            renderLiveRecords();
+            if (first || fresh.length) renderArticles();
+        }
+        function renderLiveRecords() {
+            const box = document.getElementById('live-records');
+            if (!box || !autoRecords) return;
+            box.innerHTML = [['333', '3x3'], ['222', '2x2'], ['444', '4x4'], ['555', '5x5'], ['333oh', '3x3 One-Handed'], ['pyram', 'Pyraminx'], ['skewb', 'Skewb'], ['333bf', '3x3 Blindfolded']].map(([e, name]) => {
+                const r = (autoRecords.world || {})[e] || {};
+                return r.single > 0 ? `<div class="live-record"><b>${name}</b><span>${escapeHTML(CubeNews.result(e, 'single', r.single))}</span><small>Average: ${r.average > 0 ? escapeHTML(CubeNews.result(e, 'average', r.average)) : '–'}</small></div>` : '';
+            }).join('');
+        }
+        // All stories, the newest on top. Stories of a competition that is over are left out.
+        function newsTime(a) {
+            if (a.iso) return new Date(a.iso).getTime();
+            const made = /^news-(\d{13})$/.exec(a.id);
+            return made ? Number(made[1]) : Date.parse(a.date) || 0;
+        }
+        function allNews() {
+            const today = new Date().toISOString().slice(0, 10);
+            const auto = autoNews.filter((a) => !a.until || a.until >= today).map((a) => ({
+                ...a, auto: true, title: escapeHTML(a.title), date: CubeNews.day(a.iso), fresh: Date.now() - new Date(a.iso) < 7 * 864e5,
+                content: `<p>${escapeHTML(a.text)}</p><a class="news-link" href="${escapeHTML(a.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(a.link || 'Read more')} ↗</a>`,
+                reactions: Object.fromEntries(['fire', 'rocket', 'clap', 'heart'].map((k) => [k, userReactions[a.id + '_' + k] ? 1 : 0]))
+            }));
+            return [...auto, ...newsArticles].sort((a, b) => newsTime(b) - newsTime(a));
+        }
+
         // --- RENDER ARTICLES ---
         async function renderArticles() {
             const loggedIn = await isAdminLoggedIn();
+            const stories = allNews();
             newsListContainer.replaceChildren();
 
             // Dynamically update breaking ticker with top verified stories
             const tickerEl = document.getElementById('breaking-ticker-text');
-            if (tickerEl && newsArticles.length > 0) {
-                const headlines = newsArticles.slice(0, 3).map(a => a.title.replace(/^[🚨⭐⚙️📍🏆💡🧊]+\s*/, '')).join(' • ');
-                tickerEl.textContent = `🚨 ${headlines} • Free weekly cubing Wednesdays 7-8 PM at Wesbrook Community Centre!`;
+            if (tickerEl && stories.length > 0) {
+                const headlines = stories.slice(0, 3).map(a => a.title.replace(/^[^\p{L}\p{N}]+/u, '')).join(' • ');
+                tickerEl.innerHTML = `🚨 ${headlines} • Free weekly cubing Wednesdays 7-8 PM at Wesbrook Community Centre!`;
             }
 
-            let filtered = newsArticles.filter(item => {
+            let filtered = stories.filter(item => {
                 // Category filter
                 if (currentFilter !== 'all' && item.category !== currentFilter) {
                     return false;
@@ -1897,6 +1986,8 @@
                 return true;
             });
 
+            const more = document.getElementById('btn-more-news');
+            if (more) more.hidden = filtered.length <= newsShown;
             articlesCountBadge.textContent = `Showing ${filtered.length} article${filtered.length === 1 ? '' : 's'}`;
 
             if (filtered.length === 0) {
@@ -1911,7 +2002,7 @@
                 return;
             }
 
-            filtered.forEach(article => {
+            filtered.slice(0, newsShown).forEach(article => {
                 const card = document.createElement('article');
                 card.className = `news-card ${article.isFeatured ? 'featured-card' : ''}`;
                 card.id = `article-${article.id}`;
@@ -1927,6 +2018,7 @@
                 card.innerHTML = `
                     <div class="news-card-header">
                         <div class="news-tags-group">
+                            ${article.fresh ? `<span class="news-tag-badge fresh-badge">🆕 NEW</span>` : ''}
                             ${article.isFeatured ? `<span class="news-tag-badge featured-badge">🔥 FEATURED</span>` : ''}
                             <span class="news-tag-badge">${escapeHTML(article.badge || getCategoryName(article.category))}</span>
                         </div>
@@ -1967,8 +2059,8 @@
                         </div>
 
                         <div class="card-action-btns">
-                            <button class="btn-card-action" onclick="shareArticle('${article.id}', '${escapeAttr(article.title)}')">🔗 Share</button>
-                            ${loggedIn ? `
+                            <button class="btn-card-action" onclick="shareArticle('${article.id}', '')">🔗 Share</button>
+                            ${loggedIn && !article.auto ? `
                                 <button class="btn-card-action btn-edit" onclick="editArticle('${article.id}')">✏️ Edit</button>
                                 <button class="btn-card-action btn-delete" onclick="deleteArticle('${article.id}')">🗑️ Delete</button>
                             ` : ''}
@@ -2011,7 +2103,7 @@
 
         // --- REACTION HANDLER ---
         window.handleReaction = function(articleId, reactType) {
-            const article = newsArticles.find(a => a.id === articleId);
+            const article = newsArticles.find(a => a.id === articleId) || autoNews.find(a => a.id === articleId);
             if (!article) return;
             if (!article.reactions) article.reactions = { fire: 0, rocket: 0, clap: 0, heart: 0 };
 
@@ -2050,6 +2142,7 @@
         if (newsSearchInput) {
             newsSearchInput.addEventListener('input', (e) => {
                 searchQuery = e.target.value;
+                newsShown = NEWS_PAGE;
                 renderArticles();
             });
         }
@@ -2061,9 +2154,12 @@
                 document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 currentFilter = btn.getAttribute('data-cat');
+                newsShown = NEWS_PAGE;
                 renderArticles();
             });
         }
+
+        document.getElementById('btn-more-news')?.addEventListener('click', () => { newsShown += NEWS_PAGE; renderArticles(); });
 
         window.clearNewsFilters = function() {
             currentFilter = 'all';
