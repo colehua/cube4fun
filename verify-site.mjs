@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v187"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v188"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -6811,7 +6811,7 @@ try {
     }
     const packCSrcNow = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-c.js'), 'utf8');
     assert.ok(!packCSrcNow.includes('initTugwarGame'), 'Pack C must not contain the deleted Tug of War engine');
-    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=21') && upHtml.includes('arcade-extra-games-a.js?v=30'), 'cache-busters must be bumped for Pack A/C changes');
+    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=21') && upHtml.includes('arcade-extra-games-a.js?v=31'), 'cache-busters must be bumped for Pack A/C changes');
 
     // Behavioral: Rush doubles coin rewards; XP Scholar multiplies XP (extracted real functions)
     {
@@ -8846,6 +8846,25 @@ try {
     pass('Cube solving machine: 2x2 to 5x5, Skewb, Pyraminx and Megaminx are solved and proven, wrong inputs get a reason, the camera reads all sides by itself');
 } catch (err) {
     fail('Cube solving machine check', err);
+}
+
+try { // Stay in the Circle: 29 challenges, 8 maps, every one works and can be survived
+    const src = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-a.js'), 'utf8'), { sandbox: sb } = makeBaseSandbox('circle'); let raf = null; sb.requestAnimationFrame = (f) => { raf = f; return 1; }; sb.cancelAnimationFrame = () => { raf = null; }; vm.runInContext(src, sb, { filename: 'arcade-extra-games-a.js' });
+    const G = sb.CircleGame, S = G.state; assert.equal(G.LIST.length, 29, '29 challenges'); assert.equal(G.MAPS.length, 8); assert.equal(new Set(G.LIST.map((k) => G.CH[k].name)).size, 29, 'All challenges have their own name'); for (const k of G.LIST) assert.ok(G.CH[k].hint.length > 8 && G.CH[k].icon && G.CH[k].t >= 6);
+    const fine = (a) => [a.x, a.y, a.z, a.vx, a.vy, a.vz, a.outSec].every(Number.isFinite);
+    for (const type of G.LIST) { // a careful cubie must live through each one, in 3 of 5 tries or more
+        let alive = 0; for (let n = 0; n < 5; n++) { sb.startCircleGame(); G.auto(true); G.setMap(n % 8); S().player.skill = 0.9; G.play(type); assert.equal(S().ev.type, type); let k = 0; while (S().active && S().ev.type === type && k++ < 400) { G.tick(1 / 30); if (n === 0 && k % 90 === 40) { G.show(); assert.ok(S().rivals.concat(S().player).every(fine), `${type}: numbers`); } } if (S().active) alive++; assert.ok(k < 400, `${type} must end`); } assert.ok(alive >= 3, `${G.CH[type].name} must be possible (${alive} of 5)`);
+    }
+    // outside the circle your hearts go down, inside they come back, and then you are out
+    sb.startCircleGame(); G.auto(false); G.play('COINS'); let s = S(); s.powers.length = 0; for (const r of s.rivals) { r.x = 500; r.y = 480; } s.player.x = 500; s.player.y = 60; G.tick(0.05); assert.ok(s.player.outSec > 0); s.player.x = 500; s.player.y = 560; const was = s.player.outSec; for (let i = 0; i < 20; i++) G.tick(0.05); assert.ok(s.player.outSec < was || s.player.outSec === 0); for (let i = 0; i < 60 && S().active; i++) { s.player.x = 500; s.player.y = 60; G.tick(0.05); } assert.equal(S().active, false, 'Two seconds outside: you are out'); assert.ok(S().place > 1);
+    // pushing works, jumping works, and you win when everybody else is out
+    sb.startCircleGame(); G.play('COINS'); s = S(); const r0 = s.rivals[0]; for (const r of s.rivals) { r.x = 640; r.y = 640; } r0.x = s.player.x + 24; r0.y = s.player.y; Object.assign(s.player, { fx: 1, fy: 0, pushCd: 0 }); r0.vx = 0; G.push(); assert.ok(r0.vx > 5, 'PUSH pushes'); G.jump(); G.tick(0.03); assert.ok(s.player.z > 0, 'JUMP jumps');
+    for (const r of s.rivals) r.alive = false; s.player.x = s.circle.x; s.player.y = s.circle.y; const before = S().score; G.tick(0.03); assert.equal(S().ev.type, 'WIN'); assert.ok(S().score >= before + 150); for (let i = 0; i < 120; i++) { s.player.outSec = 0; G.tick(0.05); if (S().ev.type === 'CALM') break; } assert.equal(S().round, 2); assert.equal(S().rivals.filter((r) => r.alive).length, 11);
+    // all 29 come before one comes again, and the state for friends online is small plain data
+    sb.startCircleGame(); const seen = new Set(); for (let i = 0; i < 29; i++) { for (const a of S().rivals.concat(S().player)) { a.outSec = 0; a.shield = 9; } seen.add(G.play().type); } assert.equal(seen.size, 29, 'No challenge comes two times');
+    pass('Stay in the Circle: 29 different challenges on 8 maps, each one can be survived; hearts, push, jump, winning and the next round work');
+} catch (err) {
+    fail('Stay in the Circle', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
