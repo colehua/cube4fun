@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=91') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=92') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync21'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v193"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v194"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -7821,7 +7821,8 @@ try { // Ghasts, walking animals and their bodies
     assert.equal(notes.reduce((a, n) => a + n.jerk, 0), 0, 'Animals must turn smoothly');
     // 🐄 Bodies: every species and breed is one closed, finite, detailed model whose legs move
     const Kit = run('AnimalKit');
-    for (const species of Object.keys(Kit.SPECIES)) for (const look of [...Array(Kit.SPECIES[species].breeds).keys(), 'horror', ...Object.keys(Kit.SPECIES[species].extras || {}).filter((k) => k.startsWith('shorn'))]) {
+    // (the big parts of the park have the name of a ride as their look, so they have no breeds and no horror look)
+    for (const species of Object.keys(Kit.SPECIES).filter((k) => !k.startsWith('park_'))) for (const look of [...Array(Kit.SPECIES[species].breeds).keys(), 'horror', ...Object.keys(Kit.SPECIES[species].extras || {}).filter((k) => k.startsWith('shorn'))]) {
         const body = Kit.build(species, look), num = new Float32Array(body.data);
         assert.ok(body.verts > 900 && body.verts < 65536, `${species} ${look} must be detailed (${body.verts} corners)`);
         const kind = Kit.SPECIES[species], limit = Math.max(4, kind.reach || 0, 2 * Math.max(...kind.pivots.flat().map(Math.abs))); let far = 0;
@@ -8214,20 +8215,13 @@ try { // the police, and the food of the park
     CC.makeWorld('Police', 'survival', 'normal'); run("mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false; dimension = 'overworld'");
     const P = run('player'), pol = run('police'), step = (n, dt = 0.05) => { for (let i = 0; i < n; i++) run(`elapsed += ${dt}; stepPolice(${dt})`); }, words = () => run('document.getElementById("cc-status-live") && ""') || '';
     void words; const gy = 60; run(`isNight = true; mobs.length = 0`);
-    // in the normal land: a zombie in front of you on a high place under the open sky
-    run(`for (let x = -14; x <= 14; x++) for (let z = -14; z <= 14; z++) { world.set(x, ${gy + 9}, z, 1); for (let y = ${gy + 10}; y < ${gy + 24}; y++) world.set(x, y, z, 0); }`); const top = gy + 10;
-    Object.assign(P, { x: 0.5, y: top + 0.001, z: 8.5, yaw: 0, pitch: 0 }); run(`mobs.push({ type: 'zombie', x: 0.5, y: ${top}, z: -3.5, yaw: 0, hp: 20, maxHp: 20, height: 1.9 })`);
-    assert.equal(run('Boolean(seenBadGuy())'), true, 'You see the zombie'); P.yaw = Math.PI; assert.equal(run('seenBadGuy()'), null, 'Not behind your back'); assert.equal(run('callPolice()'), false); P.yaw = 0;
-    run(`for (let x = -3; x <= 4; x++) for (let y = ${top}; y < ${top + 4}; y++) world.set(x, y, 3, 1)`); assert.equal(run('seenBadGuy()'), null, 'Not through a wall'); run(`for (let x = -3; x <= 4; x++) for (let y = ${top}; y < ${top + 4}; y++) world.set(x, y, 3, 0)`);
-    run(`world.set(0, ${top + 6}, -4, 1)`); assert.equal(run('callPolice()'), false, 'Not under a roof'); run(`world.set(0, ${top + 6}, -4, 0)`);
-    step(10); assert.equal(run('Boolean(police.seen)'), true, 'The button is there'); const xp = run('xp + xpLevel * 1000'); assert.equal(run('callPolice()'), true); assert.equal(pol.state, 'come'); assert.equal(run('callPolice()'), false, 'One helicopter');
-    let t = 0; while (pol.state === 'come' && t < 400) { step(1); t++; } assert.equal(pol.state, 'down'); assert.ok(t * 0.05 < 9, `The police come fast (${(t * 0.05).toFixed(1)} s)`); assert.equal(run('mobs.length'), 0, 'The bad guy cannot hurt you now'); assert.equal(pol.load.length, 1);
-    run('animalProg = {}; drawAnimals = () => {}; animalQueue.length = 0; drawPolice()'); const seen = run('animalQueue.map((q) => q.species)'); assert.ok(seen.includes('police_heli') && seen.includes('cube_police'), `The helicopter and the officer are in the picture (${seen})`);
-    while (pol.state !== 'go' && t < 800) { step(1); t++; } assert.equal(pol.load.length, 0); assert.equal(run('mobs.length'), 0, 'The zombie is gone'); assert.ok(run('xp + xpLevel * 1000') > xp, 'You get XP'); step(130); assert.equal(pol.state, ''); assert.equal(run('callPolice()'), false); step(200);
-    // the bad guy goes away before the police come
-    run(`mobs.push({ type: 'skeleton', x: 0.5, y: ${top}, z: -3.5, yaw: 0, hp: 20, maxHp: 20, height: 1.9 })`); assert.equal(run('callPolice()'), true); step(10); run('mobs.length = 0'); step(2); assert.equal(pol.state, 'go'); step(400);
-    run("mobs.push({ type: 'warden', x: 0.5, y: player.y, z: -3.5, hp: 500, height: 3 }, { type: 'zombie', tamed: true, x: 0.5, y: player.y, z: -3.5, hp: 20 }, { type: 'pig', x: 0.5, y: player.y, z: -3.5, hp: 20 })"); assert.equal(run('seenBadGuy()'), null, 'Bosses, friends and animals stay'); run('mobs.length = 0');
-    run("dimension = 'nether'"); assert.equal(run('callPolice()'), false, 'No phone in the Nether'); run("dimension = 'overworld'");
+    // in the normal land there are no crooks and no police: no button, no helicopter, no picture
+    Object.assign(P, { x: 0.5, y: gy, z: 8.5, yaw: 0, pitch: 0 }); run(`mobs.push({ type: 'zombie', x: 0.5, y: player.y, z: 4.5, yaw: 0, hp: 20, maxHp: 20, height: 1.9 })`);
+    for (const d of ['overworld', 'nether', 'end']) { run(`dimension = '${d}'`); assert.equal(run('seenBadGuy()'), null); assert.equal(run('callPolice()'), false, `No police in ${d}`); step(10); assert.equal(pol.state, ''); assert.equal(run('Boolean(police.seen)'), false, 'No button'); } run("dimension = 'overworld'; mobs.length = 0");
+    run('animalProg = {}; drawAnimals = () => {}; animalQueue.length = 0; police.state = "come"; drawPolice(); police.state = ""'); assert.equal(run('animalQueue.length'), 0, 'No helicopter in the picture of the normal land');
+    // the animals of the park stay in the park; your own horse goes home with you
+    run("travelToDimension('cube')"); assert.ok(run('mobs.length >= 5 && mobs.every(livesInPark)')); run("player.ridingHorse = mobs.find((m) => m.type === 'horse'); travelToDimension('overworld')"); assert.equal(run('mobs.filter((m) => m.park).length'), 0, 'No animal of the park at home'); assert.equal(run('player.ridingHorse'), null); assert.equal(run('portalAnimalsByDim.overworld.length'), 0);
+    run("mobs.length = 0; mobs.push({ type: 'horse', x: player.x, y: player.y, z: player.z, yaw: 0, hp: 15, maxHp: 15, tamed: true }); player.ridingHorse = mobs[0]; travelToDimension('cube')"); assert.equal(run('mobs.filter((m) => m.tamed && !livesInPark(m)).length'), 1, 'Your horse came with you'); assert.equal(run('mobs.filter(livesInPark).length'), 5); run("player.ridingHorse = mobs.find((m) => m.tamed); travelToDimension('overworld')"); assert.equal(run('mobs.filter((m) => m.tamed && m.type === "horse").length'), 1, 'Your horse is home again'); run('mobs.length = 0');
     // in the Cube-a-Verse: all six crooks
     run("travelToDimension('cube'); king.clock = 0"); run('stepPark(0.05); stepCrooks(0)'); const crooks = run('crooks'); assert.equal(crooks.length, 6);
     const dia = run('inv.diamond || 0'); let got = 0; for (const c of crooks) { Object.assign(c, { x: 0, z: -40 - 4 * (c.id % 2), state: 'hide', stay: 99 }); Object.assign(P, { x: 0.5, y: 41.001, z: c.z + 14, yaw: 0, pitch: 0 }); crooks.forEach((o) => { if (o !== c && !o.caught) Object.assign(o, { x: 0, z: 40, state: 'hide', stay: 99 }); });
@@ -8245,7 +8239,7 @@ try { // the police, and the food of the park
         run("addItem('apple', 2); travelToDimension('overworld'); parkLookCd = 0; stepPark(0.05)"); for (const f of foods) assert.ok(!run(`inv['${f}']`) && !run(`[...survivalHotbar, ...survivalBag, ...creativeHotbar, ...creativeBag].includes('${f}')`), `${m}: ${f} stays in the park`); assert.ok(run('inv.apple') >= 2, 'Other food stays with you'); assert.ok(run('inv.gold_helmet') >= 1, 'The hat too');
     }
     assert.ok(fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8').includes('CubeCraftActions.callPolice()'), 'The button calls the police');
-    pass('CubeCraft: the police helicopter comes for zombies and for all six crooks; the food of the Cube-a-Verse is real, eaten, lost at home and not in the search');
+    pass('CubeCraft: crooks, police and park animals are only in the Cube-a-Verse, and the helicopter takes all six crooks; the food of the Cube-a-Verse is real, eaten, lost at home and not in the search');
 } catch (err) {
     fail('CubeCraft police and park food', err);
 }

@@ -4654,17 +4654,21 @@
                 const leaf = horror ? [[0.20, 0.23, 0.19], [0.08, 0.10, 0.09], [0.34, 0.08, 0.08]] : breed ? [[0.34, 0.58, 0.24], [0.17, 0.36, 0.14], [0.58, 0.72, 0.38]] : [[0.32, 0.62, 0.28], [0.15, 0.38, 0.16], [0.62, 0.80, 0.46]];
                 const col = (p) => { const a = noise3(p, 8, 61), b = noise3(p, 19, 62); return mix3(mix3(leaf[0], leaf[1], ramp(0.46, 0.60, a)), leaf[2], 0.75 * ramp(0.58, 0.68, b)); };
                 const o = { skin: T.comb, size: 0.5, col, bump: (p) => 0.020 * (noise3(p, 13, 63) - 0.5) };
-                put(0, [[0, 0.40, 0, 0.15, 0.10], [0, 0.44, 0, 0.205, 0.145], [0, 0.62, 0, 0.196, 0.136], [0, 0.88, 0, 0.180, 0.124], [0, 1.10, 0, 0.188, 0.130], [0, 1.25, 0, 0.130, 0.105], [0, 1.31, 0, 0.09, 0.09]], { ...o, seg: 24, per: 4, round: 3 });
-                const h = { y: 1.275, top: 1.79, w: 0.236, d: 0.232, z: 0.01, eyeX: 0.112, eyeY: 1.600, eyeR: 0.066, round: 4.2, sunk: 0.55, brow: 0.35 };
-                headOf(h, { ...o, bump: (p) => 0.014 * (noise3(p, 15, 64) - 0.5) });
-                // the famous sad face: hollows with soft edges
-                const hollow = { skin: MAT.plain, col: horror ? [0.10, 0.0, 0.01] : [0.035, 0.055, 0.035], seg: 14, steps: 6 }, fz = h.z + h.d - 0.028;
-                both((s) => { lump(1, [s * 0.108, 1.600, fz], [0.062, 0.058, 0.036], hollow); lump(1, [s * 0.086, 1.395, fz + 0.002], [0.036, 0.085, 0.034], hollow); });
-                lump(1, [0, 1.465, fz + 0.003], [0.056, 0.085, 0.036], hollow);
-                both((s) => lump(1, [s * 0.108, 1.598, fz + 0.030], horror ? [0.026, 0.026, 0.014] : [0.014, 0.014, 0.010], glowing(horror ? [1, 0.12, 0.08] : [0.62, 0.90, 0.50], { seg: 8, steps: 4 })));
-                if (horror) teeth(1, 1.44, fz + 0.040, 0.10, 6, 0.075, 0);
-                for (let i = 0; i < 46; i++) { const a = hash(i, 1, 65) * TAU, y = 0.55 + hash(i, 2, 65) * 1.24, top = y > 1.3, r = top ? 0.225 : 0.165, x = Math.sin(a) * r * (top ? 1 : 1.1), z = Math.cos(a) * r * (top ? 1 : 0.78); if (top && z > 0.12) continue; // little leaves
-                    put(top ? 1 : 0, [[x, y, z, 0.004, 0.004], [x * 1.12, y + 0.012, z * 1.12, 0.030, 0.007], [x * 1.24, y - 0.012, z * 1.24, 0.024, 0.005], [x * 1.32, y - 0.040, z * 1.32, 0.001, 0.001]], { skin: T.wing, size: 0.2, col: mix3(leaf[1], leaf[2], hash(i, 4, 65)), seg: 6, side: [Math.cos(a), 0, -Math.sin(a)] }); }
+                put(0, [[0, 0.40, 0, 0.15, 0.10], [0, 0.44, 0, 0.205, 0.145], [0, 0.62, 0, 0.196, 0.136], [0, 0.88, 0, 0.180, 0.124], [0, 1.10, 0, 0.190, 0.132], [0, 1.25, 0, 0.178, 0.126], [0, 1.31, 0, 0.12, 0.10]], { ...o, seg: 24, per: 4, round: 3 });
+                // the head is a real cube with a skin of small squares and the famous sad face
+                const H = 0.250, hy = 1.285 + H, q = H / 4, box = (x, y, z, hx, hy2, hz, c, more) => plate(1, [x, y, z], [hx, hy2, hz], { col: c, skin: MAT.plain, shine: 0.05, worn: false, ...more }), dark = horror ? [0.10, 0.0, 0.01] : [0.030, 0.045, 0.030];
+                box(0, hy, 0, H, H, H, mix3(leaf[0], leaf[1], 0.25), { cut: 0.012 });
+                const FACE = new Set(); for (const [c, r] of [[1, 2], [2, 2], [1, 3], [2, 3], [3, 4], [2, 5], [3, 5], [2, 6], [3, 6], [2, 7]]) FACE.add(c + r * 8).add(7 - c + r * 8);
+                for (let side = 0; side < 6; side++) for (let c = 0; c < 8; c++) for (let r = 0; r < 8; r++) {
+                    const k = hash(c + side * 8, r, 65); if ((side === 0 && FACE.has(c + r * 8)) || k < 0.42) continue;
+                    const u = (c - 3.5) * q, v = (3.5 - r) * q, e = q * 0.5, far = H - 0.001, t = 0.004, g = k < 0.62 ? mix3(leaf[0], leaf[1], 0.62) : k < 0.80 ? leaf[0] : k < 0.93 ? mix3(leaf[0], leaf[2], 0.55) : leaf[2], a = [c, 7 - c].includes(0) || r === 0 || r === 7 ? e - 0.007 : e;
+                    if (side < 2) box(u, hy + v, side ? -far : far, a, a, t, g); else if (side < 4) box(side === 2 ? far : -far, hy + v, u, t, a, a, g); else box(u, side === 4 ? hy + far : hy - far, v, a, t, a, g);
+                }
+                both((s) => { box(s * 2 * q, hy + q, H, q, q, 0.004, dark); box(s * 2 * q, hy + q * 0.95, H + 0.003, q * 0.36, q * 0.36, 0.004, horror ? [1, 0.12, 0.08] : [0.12, 0.20, 0.12], horror ? { glow: 1 } : {}); box(s * 1.5 * q, hy - 3.5 * q, H, q * 0.5, q * 0.5 - 0.004, 0.004, dark); });
+                box(0, hy - q * 0.5, H, q, q * 0.5, 0.004, dark); box(0, hy - 2 * q, H, 2 * q, q, 0.004, dark);
+                if (horror) teeth(1, hy - 1.7 * q, H + 0.012, 0.10, 6, 0.075, 0);
+                for (let i = 0; i < 26; i++) { const a = hash(i, 1, 65) * TAU, y = 0.55 + hash(i, 2, 65) * 0.62, r = 0.165, x = Math.sin(a) * r * 1.1, z = Math.cos(a) * r * 0.78; // little leaves
+                    put(0, [[x, y, z, 0.004, 0.004], [x * 1.12, y + 0.012, z * 1.12, 0.030, 0.007], [x * 1.24, y - 0.012, z * 1.24, 0.024, 0.005], [x * 1.32, y - 0.040, z * 1.32, 0.001, 0.001]], { skin: T.wing, size: 0.2, col: mix3(leaf[1], leaf[2], hash(i, 4, 65)), seg: 6, side: [Math.cos(a), 0, -Math.sin(a)] }); }
                 for (let i = 0; i < 4; i++) { const x = (i % 2 ? 1 : -1) * 0.12, z = i < 2 ? 0.13 : -0.13, c = [0, 2 + i * 2, 3 + i * 2], k = i < 2 ? 1 : -1;
                     put(c, [[x * 0.9, 0.50, z * 0.75, 0.095, 0.080, 0.3], [x, 0.38, z, 0.102, 0.098, 1], [x * 1.06, 0.24, z * 1.2, 0.086, 0.090, 1.5], [x * 1.08, 0.10, z * 1.3, 0.078, 0.090, 2], [x * 1.08, 0.04, z * 1.4, 0.096, 0.120, 2], [x * 1.08, 0.004, z * 1.42, 0.092, 0.115, 2], [x * 1.08, 0.002, z * 1.42, 0.002, 0.002, 2]], { ...o, seg: 14, per: 3, round: 2.8 });
                     for (const t of [-1, 0, 1]) spike(c[2], [[x * 1.08 + t * 0.052, 0.045, z * 1.4 + 0.085], [x * 1.08 + t * 0.058, 0.040, z * 1.4 + 0.145], [x * 1.08 + t * 0.060, 0.004, z * 1.4 + 0.170]], 0.021, { col: [0.13, 0.13, 0.10] }); }
@@ -12282,10 +12286,12 @@ precision mediump float;
             portalAnimalsByDim.end.length = 0;
             portalAnimalsByDim.cube.length = 0;
         }
+        // Who was born in the Cube-a-Verse stays there. Only an animal that came with you may go home again
+        const livesInPark = (m) => Boolean(m.park || (dimension === 'cube' && !m.viaPortal));
         function packPortalAnimal(m, fromDim) {
             const mv = ensureMobVariant(m);
             return {
-                type: m.type,
+                type: m.type, park: Boolean(m.park || (fromDim === 'cube' && !m.viaPortal)),
                 face: m.face || 'normal',
                 colorVariant: mv,
                 coat: m.coat,
@@ -12304,7 +12310,7 @@ precision mediump float;
             };
         }
         function checkAnimalPortalTeleport(m, mobIdx) {
-            if (!m || !EARTH_ANIMAL_TYPES.has(m.type)) return false;
+            if (!m || livesInPark(m) || !EARTH_ANIMAL_TYPES.has(m.type)) return false; // an animal of the Cube-a-Verse never leaves it
             if ((m.portalCd || 0) > 0) return false;
             const ix = Math.floor(m.x), iz = Math.floor(m.z);
             const footBlk = world.get(ix, Math.floor(m.y + 0.08), iz);
@@ -12356,6 +12362,7 @@ precision mediump float;
                 if (throughPortal) gates[dest] = Object.assign({}, overworldReturnPos);
             }
             // If riding a Horse through a portal, bring your Horse with you into the destination dimension!
+            if (player.ridingHorse && livesInPark(player.ridingHorse)) player.ridingHorse = null; // a horse of the Cube-a-Verse waits there for you
             if (player.ridingHorse && mobs.includes(player.ridingHorse)) {
                 portalAnimalsByDim[dest].push(packPortalAnimal(player.ridingHorse, prevDim));
                 const rhIdx = mobs.indexOf(player.ridingHorse);
@@ -12493,10 +12500,10 @@ precision mediump float;
                 for (let i = 0; i < ENDERMEN; i++) addEnderman(i);
             }
             else if (dest === 'cube') {
-                // Friends only: sheep in rainbow colours and cube fans who came to see the statues. No monster ever gets in here
+                // Friends only: sheep in rainbow colours and horses. They stay here and never come to the normal world. No monster ever gets in here
                 for (let i = portalAnimalsByDim.cube.length; i < 5; i++) { // the animals of your last visit are still here
                     const a = i * 1.257 + 0.5, spot = world.findSafeMobSpot(player.x, player.z, 7, 13, a), kind = i < 3 ? 'sheep' : 'horse';
-                    mobs.push({ type: kind, face: 'normal', coat: kind === 'horse' ? HORSE_COATS[i % HORSE_COATS.length] : undefined, colorVariant: nextMobVariantCounter++, x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: kind === 'horse' ? 15 : 3, maxHp: kind === 'horse' ? 15 : 3, timer: 1.5 + i, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0 });
+                    mobs.push({ type: kind, park: true, face: 'normal', coat: kind === 'horse' ? HORSE_COATS[i % HORSE_COATS.length] : undefined, colorVariant: nextMobVariantCounter++, x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: kind === 'horse' ? 15 : 3, maxHp: kind === 'horse' ? 15 : 3, timer: 1.5 + i, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0 });
                 }
                 for (const [cx, cy, cz] of CubeLand.CHESTS) ensureChestSlots(cx, cy, cz);
             }
@@ -12520,7 +12527,7 @@ precision mediump float;
                     ay = (gySafe !== null && gySafe !== undefined) ? gySafe : ty;
                 }
                 mobs.push({
-                    type: aRec.type, face: aRec.face || 'normal',
+                    type: aRec.type, park: Boolean(aRec.park), face: aRec.face || 'normal',
                     colorVariant: typeof aRec.colorVariant === 'number' ? aRec.colorVariant : nextMobVariantCounter++,
                     coat: aRec.coat, profession: aRec.profession, saddled: Boolean(aRec.saddled), sheared: Boolean(aRec.sheared),
                     tamed: Boolean(aRec.tamed), angry: Boolean(aRec.angry),
@@ -26996,24 +27003,22 @@ precision mediump float;
             for (let k = 0; k < 20; k++) { const a = k * 2.4, r = age * 3; pushBox(null, b.x + Math.sin(a) * r, 41.2 + (k % 5) * 0.4 + age * 2, b.z + Math.cos(a) * r, 0.16, 0.16, 0.16, [1, 0.85, 0.3]); }
         }
 
-        // ---- 🚓 The police: when you see a bad guy, call them (button or key Y). A helicopter comes, an officer slides down the rope and takes the bad guy away
+        // ---- 🚓 The police of the Cube-a-Verse: when you see a crook, call them (button or key Y). A helicopter comes, an officer slides down the rope and takes the bad guy away
         const police = { state: '', t: 0, rest: 0, look: 0, seen: null, foe: null, crook: false, load: [], x: 0, y: 0, z: 0, yaw: 0, tilt: 0, line: 0, deep: 0, floor: 0, siren: 0, drop: 0 };
-        const POLICE_MOBS = new Set(['zombie', 'skeleton', 'creeper', 'spider', 'enderman', 'chicken_jockey', 'ghost']);
-        const policeWorks = () => dimension === 'overworld' || dimension === 'cube';
+        const policeWorks = () => dimension === 'cube'; // crooks and police live only in the Cube-a-Verse
         const policeCrook = (o) => crooks.includes(o);
         const foeAt = (o) => (policeCrook(o) ? { x: o.x + 0.5, y: 41 + (o.lift || 0), z: o.z + 0.5 } : { x: o.x, y: o.y, z: o.z });
         const foeFree = (o) => (policeCrook(o) ? !o.caught : mobs.includes(o) && !(o.hp <= 0));
         function seenBadGuy() { // the nearest bad guy that you really see: in front of you, with no wall in between
             let best = null, far = 46;
             const look = (o, tall) => { const p = foeAt(o), d = Math.hypot(p.x - player.x, p.y - player.y, p.z - player.z); if (d < far && (d < 2 || inFrontOfYou(p.x, p.z) > 0.74) && canSeeSpot(p.x, p.y + tall, p.z)) { far = d; best = o; } };
-            if (dimension === 'cube') for (const c of crooks) if (!c.caught) look(c, 0.7);
-            if (!isOnlineGuest()) for (const m of mobs) if ((POLICE_MOBS.has(m.type) || isNightmare(m.type)) && !m.tamed && !m.bossName && m !== player.ridingSpider && m !== climbingSpider && m.hp > 0 && (m.height || 1) < 4) look(m, 1.1);
+            if (policeWorks()) for (const c of crooks) if (!c.caught) look(c, 0.7);
             return best;
         }
         const underSky = (p) => { for (let h = 2.4; h < 34; h++) if (isSolidAt(p.x, p.y + h, p.z)) { const b = BLOCKS[world.get(Math.floor(p.x), Math.floor(p.y + h), Math.floor(p.z))]; if (!b || !/leaves/i.test(b.name)) return false; } return true; };
         function callPolice() {
             const say = (big, words) => { addPopup(big, '#60a5fa'); announceStatus(words); return false; };
-            if (!policeWorks()) return say('📵 NO PHONE SIGNAL HERE', '📵 Your phone does not work here. The police come to the normal land and to the Cube-a-Verse.');
+            if (!policeWorks()) return say('📵 NO PHONE SIGNAL HERE', '📵 The police work only in the Cube-a-Verse, because all the crooks are there.');
             if (police.state) return say('🚓 THE POLICE ARE HERE ALREADY', '🚁 The police helicopter is already on a job. Wait until it flies home.');
             const foe = seenBadGuy(); if (!foe) return say('👀 NO BAD GUY HERE', '👀 You do not see a bad guy now. Look at one, and then call the police.');
             if (police.rest > 0) return say(`🚁 WAIT ${Math.ceil(police.rest)} SECONDS`, '🚁 The helicopter brings the last bad guy to the police station. It is free again in a moment.');
@@ -27053,7 +27058,7 @@ precision mediump float;
             P.load = []; playCraftSfx('levelup'); syncHUD(); policeLeave('');
         }
         function drawPolice() {
-            const P = police; if (!P.state) return;
+            const P = police; if (!P.state || !policeWorks()) return;
             showBody('police_heli', 0, { x: P.x, y: P.y, z: P.z, yaw: P.yaw, scale: 1 }, { time: elapsed, pitch: P.tilt, roll: 0.03 * Math.sin(elapsed * 1.3) }, Math.max(0.75, dynMul));
             const flash = Math.floor(elapsed * 5) & 1, c = flash ? [1, 0.12, 0.16] : [0.15, 0.40, 1]; for (const s of [-1, 1]) pushBox(null, P.x + Math.cos(P.yaw) * s * 0.9 - 0.12, P.y + 0.62, P.z - Math.sin(P.yaw) * s * 0.9 - 0.12, 0.24, 0.2, 0.24, s > 0 === Boolean(flash) ? c : [0.2, 0.2, 0.25]);
             if (P.state === 'go' || P.state === 'come') { if (P.state === 'come' && P.t > 1) { const p = foeAt(P.foe); for (let k = 0; k < 14; k++) { const a = k / 14 * 6.2832 + elapsed; pushBox(null, p.x + Math.sin(a) * 1.3 - 0.07, P.floor + 0.05, p.z + Math.cos(a) * 1.3 - 0.07, 0.14, 0.05, 0.14, k & 1 ? [1, 0.95, 0.6] : c); } } return; }
