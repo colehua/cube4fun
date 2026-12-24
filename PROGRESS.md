@@ -1,5 +1,6 @@
 # Summary
-- What changed (`arcade-extra-games-k.js`), **Cube Prison in the Cube-a-Verse**: a stone prison with two cube towers, guards, a police desk and nine cells stands east of the big wheel. Every crook that you, the police or the King catch sits behind bars there. Three old rascals are always inside. You can go in and talk to them. With the next round of the King the six crooks sneak out again.
+- What changed (`games.html`, `cube-fun11…20-*`), **Ten new funny films in CubeTube (Ep 41-50)**: drop test, bowling, cup trick, cube toast, tall tower, strong cube, temple run, moon trip, hide and seek, grandpa disco. All have voices, sound and captions. CubeTube has 50 films now.
+- Before (`arcade-extra-games-k.js`), **Cube Prison in the Cube-a-Verse**: a stone prison with two cube towers, guards, a police desk and nine cells stands east of the big wheel. Every crook that you, the police or the King catch sits behind bars there. Three old rascals are always inside. You can go in and talk to them. With the next round of the King the six crooks sneak out again.
 - Before (`arcade-extra-games-k.js`, `guide.html`, `media/pieces`), **softer Blocky Mode, creepers without claws, guide film with sound**: the outer edges of the blocks are a little round. Creepers have smooth feet. The film about centers, edges and corners has voices (Mia, Leo, 1x1 Cube), sounds, light music and captions.
 - Before (`arcade-extra-games-k.js`, `games.html`), **CubeCraft Blocky Mode**: a new free button "🧱 Blocky Mode". All animals, monsters, villagers, bosses, mechs and park people are cut into real blocks. They keep their true fur, faces, clothes, saddles and joints. The game cuts the blocks a little in every picture, so it does not stop. The switch is remembered. Every player chooses it alone online. Easy Haunted Mode keeps its toy monsters.
 - Before (news.html, news-feed.js, news-feed.json, tools/update-news.mjs, .github/workflows/cubing-news.yml), **Cubing news that updates itself, v200**: a job looks every 30 minutes for new posts, records and Canadian competitions of the World Cube Association and saves them on the branch news-data; the page shows the newest story first, looks again every 10 minutes and also asks the official site itself; a card shows the world records of today. Assumption: staff matters (for example Integrity digests) are left out for kids. How verified: test with made-up new stories, first real run gave 42 stories. Not tested in a real browser
@@ -111,6 +112,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Ten funny films ep41-50 added (sw v204). 11 test groups pass; picture sheets and captions read; not played in a browser.
 - 2026-12-24: Cube Prison added (sw v203). 18 test groups pass. BC rankings checked: no changes.
 - 2026-12-24: Round edges in Blocky Mode, no creeper claws, sound for the pieces film (sw v202). 26 test groups pass. BC rankings checked: no changes.
 - 2026-12-24: CubeCraft Blocky Mode added (sw v201). Tests: CubeCraft, basic and the new Blocky Mode test pass. BC rankings checked: no changes.

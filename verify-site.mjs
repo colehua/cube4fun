@@ -6509,14 +6509,14 @@ try {
     fail('Universal 3D Mode & Make Your Game complex command test', err);
 }
 
-// 4p. CubeTube 40 episodes (Ep 1-10 originals, Ep 11-30 five-minute cartoons, Ep 31-40 short real cube movies with voices)
+// 4p. CubeTube 50 episodes (Ep 1-10 originals, Ep 11-30 five-minute cartoons, Ep 31-50 short real cube movies with voices)
 try {
     const ctHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
     const ctMatch = ctHtml.match(/const CUBETUBE_CACHE_V = '([^']+)';\s*const CUBETUBE_EPISODES = (\[[\s\S]*?\n        \]);/);
     assert.ok(ctMatch, 'CUBETUBE_EPISODES array not found in games.html');
     assert.equal(ctMatch[1], 'fun2d30', 'CUBETUBE_CACHE_V must stay fun2d30 (the movies have new file names, so old videos stay cached)');
     const ctEps = vm.runInNewContext('(' + ctMatch[2] + ')', { CUBETUBE_CACHE_V: ctMatch[1] });
-    assert.equal(ctEps.length, 40, `CubeTube library must have 40 episodes (got ${ctEps.length})`);
+    assert.equal(ctEps.length, 50, `CubeTube library must have 50 episodes (got ${ctEps.length})`);
     const ctTriviaMatch = ctHtml.match(/const CUBETUBE_TRIVIA = (\{[\s\S]*?\n        \});/);
     assert.ok(ctTriviaMatch, 'CUBETUBE_TRIVIA not found in games.html');
     const ctTrivia = vm.runInNewContext('(' + ctTriviaMatch[1] + ')', {});
@@ -6546,7 +6546,7 @@ try {
             if (!isMovie) {
                 assert.ok(ctDurSec(ep.duration) >= 300, `Episode ${ep.num} must be 5:00+ (got ${ep.duration})`);
             } else {
-                assert.ok(mp4.length <= 14000000, `Movie ${ep.num} must stay small (got ${mp4.length} bytes)`);
+                assert.ok(mp4.length <= (ep.num >= 41 ? 6000000 : 14000000), `Movie ${ep.num} must stay small (got ${mp4.length} bytes)`);
                 const moov = mp4.indexOf('moov', 0, 'latin1');
                 assert.ok(moov > 0 && moov < mp4.indexOf('mdat', 0, 'latin1'), `Movie ${ep.num} must start fast (moov before mdat)`);
                 const sec = ctMp4Sec(mp4);
@@ -6562,16 +6562,16 @@ try {
         const tr = ctTrivia[ep.id];
         assert.ok(tr && tr.q && (ep.num <= 10 ? tr.opts.length >= 3 : tr.opts.length === 4) && new Set(tr.opts).size === tr.opts.length && tr.opts[tr.ans] && tr.winMsg, `CubeTube trivia must include a full question for ${ep.id}`);
     }
-    assert.equal(ctTitles.size, 40, 'All CubeTube episode titles must be unique');
-    assert.ok(!ctHtml.includes(`id: 'ep${40 + 1}'`), 'games.html must not reference an episode without files');
+    assert.equal(ctTitles.size, 50, 'All CubeTube episode titles must be unique');
+    assert.ok(!ctHtml.includes(`id: 'ep${50 + 1}'`), 'games.html must not reference an episode without files');
     for (const oldFile of ['cube-ep11-museum-heist.mp4', 'cube-ep30-time-capsule.mp4', 'cube-ep41-desert-crossing.mp4', 'cube-ep60-rainbow-falls.mp4']) {
         assert.ok(!fs.existsSync(path.join(ROOT, oldFile)), `Deleted boring episode file must be gone: ${oldFile}`);
     }
-    assert.ok(ctHtml.includes('40 EPS • EP11-30: 5-MIN COMEDY CARTOONS! • EP31-40: REAL CUBE MOVIES!') && ctHtml.includes('WATCHED 0/40') && ctHtml.includes('EP 1 / 40') && ctHtml.includes('(40 Fun Videos'), 'games.html CubeTube UI copy must show 40 episodes');
-    assert.ok(ctHtml.includes('cube-ep11-prank-war.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep20-alien-cookoff.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep30-comedy-awards.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-real1-speed-solve.mp4?v=${CUBETUBE_CACHE_V}'), 'games.html must wire the comedy episodes and the real cube movies');
-    pass('CubeTube 40 episodes (Ep 1-10 originals, Ep 11-30 five-minute cartoons, Ep 31-40 real cube movies: MP4 length, fast start, captions with two voices, scenes and trivia) verified');
+    assert.ok(ctHtml.includes('50 EPS • EP11-30: 5-MIN COMEDY CARTOONS! • EP31-50: REAL CUBE MOVIES!') && ctHtml.includes('WATCHED 0/50') && ctHtml.includes('EP 1 / 50') && ctHtml.includes('(50 Fun Videos'), 'games.html CubeTube UI copy must show 50 episodes');
+    assert.ok(ctHtml.includes('cube-ep11-prank-war.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep20-alien-cookoff.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep30-comedy-awards.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-real1-speed-solve.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-fun11-drop-test.mp4?v=${CUBETUBE_CACHE_V}'), 'games.html must wire the comedy episodes and the real cube movies');
+    pass('CubeTube 50 episodes (Ep 1-10 originals, Ep 11-30 five-minute cartoons, Ep 31-50 real cube movies: MP4 length, fast start, captions with two voices, scenes and trivia) verified');
 } catch (err) {
-    fail('CubeTube 40 episodes verification', err);
+    fail('CubeTube 50 episodes verification', err);
 }
 
 // 4q. Visual Realism Polish for every game canvas & card
@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v203"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v204"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
