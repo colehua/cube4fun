@@ -39,6 +39,7 @@
     <script src="arcade-realism-fx.js?v=4"></script>
     <script src="arcade-multiplayer.js?v=9"></script>
     <script src="arcade-likes-history.js?v=3"></script>
+    <script src="game-home.js?v=1"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
         @media (prefers-reduced-motion: no-preference) {
@@ -259,6 +260,8 @@
             initial-value: 0px;
         }
 
+        body.at-game-home #main-content > :not(#game-home):not(dialog) { display: none !important; }
+        body:not(.at-game-home) #game-home { display: none; }
         .game-tabs-shell {
             display: flex;
             align-items: center;
@@ -9228,6 +9231,7 @@
     </style>
 </head>
 <body>
+    <script>if (!/[?&]game=./.test(location.search)) document.body.classList.add('at-game-home');</script>
 
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <div class="arcade-container">
@@ -9268,6 +9272,8 @@
         </nav>
 
         <main id="main-content">
+        <!-- HOME SCREEN: ALL GAMES WITH PICTURES AND SEARCH (game-home.js) -->
+        <section id="game-home" aria-label="All games"></section>
         <!-- SLIM AUDIO & THEME BAR (ZERO DUPLICATE BUTTONS) -->
         <div class="arcade-audio-strip">
             <div class="arcade-audio-group">
@@ -9291,6 +9297,7 @@
 
         <!-- SINGLE-ROW SCROLLABLE GAME SWITCHER TABS + ALL-GAMES PICKER -->
         <div class="game-tabs-shell">
+            <button id="btn-game-home" type="button" onclick="GameHome.show()" title="Back to all games">🏠 All Games</button>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(-260)" aria-label="Scroll games left" title="Scroll games left">‹</button>
             <div id="arcade-game-tabs" class="game-tabs" role="tablist" aria-label="Cube Arcade Games">
                 <button type="button" role="tab" aria-selected="true" class="game-tab-btn active" onclick="switchGame('runner')">
@@ -9727,7 +9734,6 @@
             <div class="game-tabs-quick-actions">
                 <button id="btn-liked-games" type="button" class="game-tabs-all-btn game-tabs-liked-btn" onclick="openLikedGamesDialog()" title="See every game you liked">❤️ Liked <span id="liked-games-count-badge" class="tabs-count-pill">0</span></button>
                 <button id="btn-history-games" type="button" class="game-tabs-all-btn game-tabs-history-btn" onclick="openHistoryGamesDialog()" title="See every game you played">🕒 History <span id="history-games-count-badge" class="tabs-count-pill">0</span></button>
-                <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 200 unique games by category">☰ All (200)</button>
                 <button id="btn-make-game-quick" type="button" class="game-tabs-all-btn" onclick="switchGame('mygame')" title="🛠️ Make Your Game — type commands in plain English to build your own game!" style="background:linear-gradient(135deg,#16a34a,#0284c7); color:#fff; border-color:#86efac;">🛠️ MAKE GAME</button>
             </div>
         </div>
@@ -19061,6 +19067,7 @@
         let currentActiveGameId = 'runner';
 
         function switchGame(gameId) {
+            if (window.GameHome) window.GameHome.leave(gameId);
             currentActiveGameId = gameId || 'runner';
             document.querySelectorAll('.game-tab-btn').forEach(b => {
                 b.classList.remove('active');

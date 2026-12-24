@@ -1,5 +1,6 @@
 # Summary
-- What changed (`games.html`, `cube-fun11…20-*`), **Ten new funny films in CubeTube (Ep 41-50)**: drop test, bowling, cup trick, cube toast, tall tower, strong cube, temple run, moon trip, hide and seek, grandpa disco. All have voices, sound and captions. CubeTube has 50 films now.
+- What changed (`game-home.js`, `games.html`, `media/games/`), **Home screen of game mode**: game mode opens with all 199 games, like apps on a phone. A search field is on top; it finds other names (Minecraft, Subway Surfers) and forgives spelling mistakes. 143 games have a real picture of the game, 56 mini games have a bright icon. Rows: Keep playing, Popular, Liked. Groups: Action, Sports, Puzzle and more. The button **🏠 All Games** and the back button lead back.
+- Before (`games.html`, `cube-fun11…20-*`), **Ten new funny films in CubeTube (Ep 41-50)**: drop test, bowling, cup trick, cube toast, tall tower, strong cube, temple run, moon trip, hide and seek, grandpa disco. All have voices, sound and captions. CubeTube has 50 films now.
 - Before (`arcade-extra-games-k.js`), **Cube Prison in the Cube-a-Verse**: a stone prison with two cube towers, guards, a police desk and nine cells stands east of the big wheel. Every crook that you, the police or the King catch sits behind bars there. Three old rascals are always inside. You can go in and talk to them. With the next round of the King the six crooks sneak out again.
 - Before (`arcade-extra-games-k.js`, `guide.html`, `media/pieces`), **softer Blocky Mode, creepers without claws, guide film with sound**: the outer edges of the blocks are a little round. Creepers have smooth feet. The film about centers, edges and corners has voices (Mia, Leo, 1x1 Cube), sounds, light music and captions.
 - Before (`arcade-extra-games-k.js`, `games.html`), **CubeCraft Blocky Mode**: a new free button "🧱 Blocky Mode". All animals, monsters, villagers, bosses, mechs and park people are cut into real blocks. They keep their true fur, faces, clothes, saddles and joints. The game cuts the blocks a little in every picture, so it does not stop. The switch is remembered. Every player chooses it alone online. Easy Haunted Mode keeps its toy monsters.
@@ -112,6 +113,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Game mode opens with a home screen of all games and a search field (sw v205). 28 test groups pass. Not tested in a real browser. BC rankings: checked today, no changes.
 - 2026-12-24: Ten funny films ep41-50 added (sw v204). 11 test groups pass; picture sheets and captions read; not played in a browser.
 - 2026-12-24: Cube Prison added (sw v203). 18 test groups pass. BC rankings checked: no changes.
 - 2026-12-24: Round edges in Blocky Mode, no creeper claws, sound for the pieces film (sw v202). 26 test groups pass. BC rankings checked: no changes.

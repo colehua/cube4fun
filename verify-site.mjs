@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v204"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v205"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -9082,6 +9082,39 @@ try { // Stay in the Circle: 29 challenges, 8 maps, every one works and can be s
     pass('Stay in the Circle: 29 different challenges on 8 maps, each one can be survived; hearts, push, jump, winning and the next round work');
 } catch (err) {
     fail('Stay in the Circle', err);
+}
+
+try { // 🏠 game mode opens with a home screen: every game has a picture, and there is a search field
+    const page = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), code = fs.readFileSync(path.join(ROOT, 'game-home.js'), 'utf8');
+    class El { constructor(tag, text = '') { this.tagName = tag.toUpperCase(); this.kids = []; this.attr = {}; this.style = {}; this.text = text; this.cls = new Set(); this.parent = null; const c = this.cls; this.classList = { add: (x) => c.add(x), remove: (x) => c.delete(x), contains: (x) => c.has(x) }; }
+        set className(v) { this.cls.clear(); String(v).split(/\s+/).filter(Boolean).forEach((x) => this.cls.add(x)); } get className() { return [...this.cls].join(' '); }
+        get textContent() { return this.text + this.kids.map((k) => k.textContent).join(''); } set textContent(v) { this.text = String(v); this.kids = []; } get firstChild() { return this.text ? { textContent: this.text } : this.kids[0] || null; }
+        append(...k) { for (const x of k) { x.parent = x.parentNode = this; this.kids.push(x); } } remove() { if (this.parent) this.parent.kids = this.parent.kids.filter((x) => x !== this); } setAttribute(k, v) { this.attr[k] = String(v); } getAttribute(k) { return k in this.attr ? this.attr[k] : null; } hasAttribute(k) { return k in this.attr; }
+        all(out = []) { for (const k of this.kids) { out.push(k); k.all(out); } return out; } contains(x) { return x === this || this.all().includes(x); } fits(s) { return s.startsWith('.') ? s.slice(1).split('.').every((c) => this.cls.has(c)) : s.startsWith('[') ? s.slice(1, -1) in this.attr : this.tagName === s.toUpperCase(); }
+        querySelectorAll(s) { return this.all().filter((k) => k.fits(s)); } querySelector(s) { return this.querySelectorAll(s)[0] || null; } focus() { doc.activeElement = this; } blur() {} }
+    const attrs = (e, s) => { for (const m of s.matchAll(/([\w-]+)="([^"]*)"/g)) m[1] === 'class' ? e.className = m[2] : e.setAttribute(m[1], m[2]); return e; }, clean = (s) => s.replace(/&amp;/g, '&');
+    const from = page.indexOf('id="games-picker-dialog"'), picker = page.slice(from, page.indexOf('</dialog>', from)), sections = picker.split(/<div(?: class="games-picker-section")?>\s*(?=<h3)/).slice(1).map((s) => { const sec = new El('div'); sec.className = 'games-picker-section'; const h = new El('h3', clean(s.match(/<h3 class="games-picker-cat-title"[^>]*>([^<]*)/)[1])); h.className = 'games-picker-cat-title'; sec.append(h); for (const m of s.matchAll(/<button type="button" class="games-picker-item"([^>]*)>([\s\S]*?)<\/button>/g)) { const b = attrs(new El('button'), m[1]); b.className = 'games-picker-item'; for (const q of m[2].matchAll(/<span([^>]*)>([^<]*)<\/span>/g)) b.append(attrs(new El('span', clean(q[2])), q[1])); sec.append(b); } return sec; });
+    const home = new El('section'), body = new El('body'), runner = new El('div'); runner.className = 'game-panel active'; body.append(home, runner); body.className = 'at-game-home'; const on = {}, went = [], paused = []; let played = [{ id: 'pvz' }], liked = ['golf'];
+    const doc = { readyState: 'complete', body, head: new El('head'), activeElement: null, createElement: (t) => new El(t), getElementById: (id) => id === 'game-home' ? home : home.all().find((e) => e.id === id) || null, querySelector: () => null, querySelectorAll: (s) => s === '#games-picker-dialog .games-picker-cat-title' ? sections.map((x) => x.kids[0]) : s === '.game-panel.active' ? [runner].filter((r) => r.cls.has('active')) : [] };
+    const past = [{ state: null }], win = { document: doc, location: { pathname: '/games.html', search: '' }, scrollY: 0, scrollTo() {}, addEventListener: (n, f) => { on[n] = f; }, CubeLikesHistory: { getLikedIds: () => liked, getHistory: () => played }, pauseAllActiveGames: (x) => paused.push(x), history: { get state() { return past.at(-1).state; }, pushState: (state, _, url) => past.push({ state, url }), replaceState: (state, _, url) => { past[past.length - 1] = { state, url }; }, back() { past.pop(); on.popstate({ state: past.at(-1).state }); } }, setTimeout: (f) => { f(); return 1; }, clearTimeout() {}, URLSearchParams, console };
+    win.switchGame = (id) => { win.GameHome.leave(id); went.push(id); }; win.window = win; const box = vm.createContext(win); vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-mega-200-catalog.js'), 'utf8'), box); vm.runInContext(code, box);
+    const G = win.GameHome, list = G.list(), shown = () => home.all().filter((e) => e.attr['data-home-game']).map((e) => e.attr['data-home-game']);
+    // every game that has a tab, and every game of the catalog, is there: with a name, an icon and a picture
+    const tabs = [...page.slice(page.indexOf('id="arcade-game-tabs"'), page.indexOf('game-tabs-quick-actions', page.indexOf('id="arcade-game-tabs"'))).matchAll(/switchGame\('([^']+)'\)/g)].map((m) => m[1]); for (const id of [...tabs, ...win.MEGA_200_GAMES.map((g) => g.id)]) assert.ok(list.some((g) => g.id === id), `${id} is on the home screen`);
+    assert.ok(list.length >= 199 && new Set(list.map((g) => g.id)).size === list.length); for (const g of list) { assert.ok(g.name.length > 1 && !/^\W/.test(g.name) && g.icon && g.title, `${g.id}: ${g.icon} ${g.name}`); assert.equal(g.pic, !g.id.startsWith('m_')); if (g.pic && g.id !== 'cinema') { const f = path.join(ROOT, 'media/games', g.id + '.webp'); assert.ok(fs.existsSync(f) && fs.statSync(f).size > 900 && fs.statSync(f).size < 40000, `picture of ${g.id}`); } }
+    assert.ok(G.isHome() && !runner.cls.has('active'), 'Game mode starts at home, not in Cube Runner'); assert.equal(new Set(shown()).size, list.length, 'All games are on the screen'); assert.equal(shown()[0], 'pvz', 'What you played last comes first');
+    // search: name, part of a name, other words, spelling mistakes, nothing
+    const first = (q) => (G.search(q)[0] || {}).id; assert.equal(first('cubecraft'), 'cubecraft'); assert.equal(first('Minecraft'), 'cubecraft'); assert.equal(first('plants'), 'pvz'); assert.equal(first('plants vs zom'), 'pvz'); assert.equal(first('subway'), 'runner'); assert.equal(first('cube craft'), 'cubecraft'); assert.equal(first('cubecarft'), 'cubecraft'); assert.equal(first('tetriss'), 'tetris'); assert.equal(first('SUDOKU'), 'sudoku'); assert.equal(G.search('qqqzzzxx').length, 0); assert.equal(G.search('').length, list.length);
+    const field = doc.getElementById('game-home-search'); field.value = 'golf'; field.oninput(); assert.equal(shown()[0], 'golf'); assert.ok(shown().length < 15); field.value = 'qqqzzzxx'; field.oninput(); assert.ok(home.textContent.includes('No game found')); field.value = ''; field.oninput(); assert.equal(new Set(shown()).size, list.length);
+    for (const c of home.querySelectorAll('.gh-chip')) { c.onclick(); assert.equal(c.attr['aria-pressed'], 'true'); if (!['new', 'liked'].includes(c.attr['data-group'])) assert.ok(shown().length >= 5, c.textContent); if (c.attr['data-group'] === 'liked') assert.equal(shown().join(), 'golf'); } home.querySelectorAll('.gh-chip')[0].onclick();
+    // a press opens the game; the back button and the home button lead back
+    home.all().find((e) => e.attr['data-home-game'] === 'golf').onclick(); assert.equal(went.at(-1), 'golf'); assert.ok(!G.isHome()); assert.equal(past.at(-1).url, '?game=golf'); win.switchGame('snake'); assert.equal(past.length, 2); assert.equal(past.at(-1).url, '?game=snake');
+    G.show(); assert.ok(G.isHome() && paused.includes('game-home') && past.length === 1); field.value = 'cubecraft'; field.onkeydown({ key: 'Enter', preventDefault() {} }); assert.equal(went.at(-1), 'cubecraft'); win.history.back(); assert.ok(G.isHome(), 'The back button leads home');
+    let stopped = 0; doc.activeElement = null; on.keydown({ target: body, key: 'g', stopImmediatePropagation: () => stopped++ }); assert.equal(stopped, 1, 'Keys do not start a sleeping game'); assert.equal(doc.activeElement, field, 'Typing goes to the search field'); on.keydown({ target: new El('input'), key: 'g', stopImmediatePropagation: () => stopped++ }); assert.equal(stopped, 1, 'Other text fields work');
+    assert.ok(/<body>\s*<script>if \(!\/\[\?&\]game=/.test(page) && page.includes('id="btn-game-home"') && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'./game-home.js'"));
+    pass(`Game mode opens with a home screen: ${list.length} games with pictures, a search field that forgives spelling mistakes, groups, and a way back`);
+} catch (err) {
+    fail('Game mode home screen', err);
 }
 
 try { // Games in 3D (arcade-block3d.js): every scene paints with real numbers, a tap on the floor goes to the right place
