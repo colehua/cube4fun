@@ -715,6 +715,37 @@
 
         <h1 class="main-title">Learn cube 4 fun</h1>
 
+        <!-- A hint for the secret rocket in the footer. The other rockets only take off -->
+        <p class="rocket-hint"><span class="rocket-try" title="🚀">🚀</span> <span id="rocket-hint-text">Try pressing every rocket emoji...</span> <span aria-hidden="true">👀</span></p>
+        <style>
+            .rocket-hint { width: fit-content; max-width: 92%; box-sizing: border-box; margin: 0 auto 22px; padding: 9px 22px; border-radius: 999px; text-align: center; font-family: 'DynaPuff', cursive; font-size: 1.08em; line-height: 1.35; color: #fff; background: linear-gradient(120deg, #1b1f4b, #4c1d95 55%, #be185d); border: 2px solid rgba(255, 255, 255, 0.55); box-shadow: 0 8px 22px rgba(76, 29, 149, 0.35); }
+            .rocket-try { display: inline-block; cursor: pointer; padding: 2px 4px; transition: transform 0.2s ease; -webkit-tap-highlight-color: transparent; }
+            .rocket-try:hover { transform: translateY(-3px) rotate(-8deg) scale(1.2); }
+            .rocket-fly { position: fixed; z-index: 99999; pointer-events: none; font-size: 34px; transform: translate(-50%, -50%); }
+            @media (prefers-reduced-motion: reduce) { .rocket-try, .rocket-try:hover { transition: none; transform: none; } }
+        </style>
+        <script>
+            (function () {
+                const says = ['Not this one... keep looking! 🔍', 'Whoosh! Another rocket is hiding... 🌙', 'So close! Scroll down, down, down... 👇', 'One rocket on this page opens a secret! 🤫'];
+                let tries = 0;
+                document.addEventListener('click', function (e) {
+                    const rocket = e.target && e.target.closest ? e.target.closest('.rocket-try') : null;
+                    if (!rocket) return;
+                    e.preventDefault(); // the rocket inside a link takes off, it does not open the link
+                    e.stopPropagation();
+                    const text = document.getElementById('rocket-hint-text');
+                    if (text) text.textContent = says[tries++ % says.length];
+                    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                    const box = rocket.getBoundingClientRect(), fly = document.createElement('span');
+                    fly.className = 'rocket-fly'; fly.textContent = '🚀'; fly.setAttribute('aria-hidden', 'true');
+                    fly.style.left = box.left + box.width / 2 + 'px'; fly.style.top = box.top + box.height / 2 + 'px';
+                    document.body.appendChild(fly);
+                    const trip = typeof fly.animate === 'function' ? fly.animate([{ transform: 'translate(-50%, -50%) rotate(-45deg) scale(1)' }, { transform: 'translate(-50%, 0) rotate(-45deg) scale(1.25)', offset: 0.2 }, { transform: 'translate(-50%, -120vh) rotate(-45deg) scale(1.7)' }], { duration: 1300, easing: 'cubic-bezier(.5,0,.9,.5)' }) : null;
+                    if (trip) trip.onfinish = function () { fly.remove(); }; else setTimeout(function () { fly.remove(); }, 400);
+                }, true);
+            })();
+        </script>
+
         
         <!-- SOCIAL & PROFILE BANNERS -->
         <div style="text-align: center; margin: 20px auto; max-width: 900px; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; box-sizing: border-box;">
@@ -724,7 +755,7 @@
                         <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.545 12 3.545 12 3.545s-7.518 0-9.388.507a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.87.507 9.388.507 9.388.507s7.518 0 9.388-.507a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                     </svg>
                 </span> 
-                <span>Cole's <strong>YouTube</strong> 🚀</span>
+                <span>Cole's <strong>YouTube</strong> <span class="rocket-try" title="🚀">🚀</span></span>
             </a>
             <a href="https://www.worldcubeassociation.org/persons/2026HUAC01" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; background-color: #0051BA; color: white; padding: 12px 20px; border-radius: 30px; text-decoration: none; font-family: 'DynaPuff', cursive; font-size: 1.25em; border: 4px dashed white; box-shadow: 0px 6px 0px #003399, 0px 6px 12px rgba(0,0,0,0.15); transition: all 0.2s ease; position: relative; top: 0; flex: 1 1 240px; max-width: 280px; box-sizing: border-box;" onmouseover="this.style.top='3px'; this.style.boxShadow='0px 3px 0px #003399, 0px 3px 8px rgba(0,0,0,0.15)';" onmouseout="this.style.top='0px'; this.style.boxShadow='0px 6px 0px #003399, 0px 6px 12px rgba(0,0,0,0.15)';">
                 <span style="display: inline-flex; align-items: center; animation: wiggle 2s infinite;">
@@ -759,7 +790,7 @@
                         <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.545 12 3.545 12 3.545s-7.518 0-9.388.507a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.87.507 9.388.507 9.388.507s7.518 0 9.388-.507a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                     </svg>
                 </span>
-                <span>think this helping you? than subscribe to my youtube channel 🚀🔴</span>
+                <span>think this helping you? than subscribe to my youtube channel <span class="rocket-try" title="🚀">🚀</span>🔴</span>
             </a>
         </div>
 
@@ -831,7 +862,7 @@
                     <span id="duel-h2-p2" style="color: #8b5cf6;">Bot</span>
                 </h2>
                 <p style="font-size: 1.05em; color: #475569; max-width: 760px; margin: 0 auto; line-height: 1.5; font-weight: 500;">
-                    All cubers use the <strong>exact same fair scramble</strong> below! Place your hands on the mat (or keyboard keys) to get ready. When released, the race begins! 🚀
+                    All cubers use the <strong>exact same fair scramble</strong> below! Place your hands on the mat (or keyboard keys) to get ready. When released, the race begins! <span class="rocket-try" title="🚀">🚀</span>
                 </p>
             </div>
 
