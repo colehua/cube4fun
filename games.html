@@ -31,7 +31,7 @@
     <script src="mobile-bridge.js?v=1"></script>
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync20"></script>
+    <script src="arcade-accounts.js?v=sync21"></script>
     <script src="arcade-studio-fx.js?v=2"></script>
     <script src="arcade-props.js?v=4"></script>
     <script src="arcade-3d-fx.js?v=10"></script>
@@ -5838,6 +5838,23 @@
             background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88), rgba(2, 6, 23, 0.94));
             overflow-y: auto;
         }
+        .battle-killall { background: linear-gradient(135deg, #991b1b, #ef4444) !important; color: #ffffff !important; }
+        .battle-btn-shop { background: linear-gradient(135deg, #b45309, #f59e0b); border-color: #fde68a; }
+        .battle-lobby-overlay.battle-shop { z-index: 8; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 8px; background: #060c1f; }
+        .battle-shop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #fde047; font-weight: 900; }
+        .battle-shop-head h3 { margin: 0; font-family: 'DynaPuff', 'Outfit', sans-serif; font-size: 1.3rem; }
+        .battle-shop-head .battle-btn { min-block-size: 40px; min-inline-size: 90px; padding: 6px 14px; }
+        #battle-shop-note { color: #bae6fd; font-size: 0.88rem; text-align: center; }
+        .battle-shop-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 10px; }
+        .battle-gun { display: flex; flex-direction: column; gap: 5px; padding: 10px; border-radius: 14px; border: 2px solid rgba(148, 163, 184, 0.4); background: linear-gradient(180deg, #1e293b, #0f172a); color: #e2e8f0; text-align: center; }
+        .battle-gun.in-use { border-color: #4ade80; }
+        .battle-gun canvas { width: 100%; height: auto; border-radius: 10px; background: radial-gradient(circle at 50% 40%, #52647d, #1b2638); }
+        .battle-gun small { color: #cbd5e1; flex: 1; font-size: 0.8rem; }
+        .battle-gun-power { height: 8px; border-radius: 4px; background: #020617; overflow: hidden; }
+        .battle-gun-power i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #facc15, #ef4444); }
+        .battle-gun-btn { min-block-size: 40px; border-radius: 10px; border: 0; background: #f59e0b; color: #1c1206; font-weight: 900; font-size: 0.95rem; cursor: pointer; }
+        .battle-gun-btn.poor { background: #475569; color: #e2e8f0; }
+        .battle-gun-btn:disabled { background: #16a34a; color: #ffffff; cursor: default; }
         .battle-card {
             width: 100%;
             max-width: 470px;
@@ -9246,7 +9263,7 @@
                     💥 Smash Fest <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('cubecraft')">
-                    ⛏️ CubeCraft 3D <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span>
+                    ⛏️ CubeCraft 3D <span class="badge-best">best!</span> <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('battle')">
                     ⚔️ Battle... <span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P–4P!</span>
@@ -9702,7 +9719,7 @@
                     <h3 class="games-picker-cat-title" style="color: #f97316;">💥 Smash Fest &amp; Physics Chaos</h3>
                     <div class="games-picker-grid">
                         <button type="button" class="games-picker-item" data-game-search="smashfest smash fest cannon smash fest 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('smashfest')"><span>💥 Smash Fest Cannon</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="cubecraft 3d minecraft voxel craft blocks build mine creative survival sandbox" onclick="pickGameFromDialog('cubecraft')"><span>⛏️ CubeCraft 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="cubecraft 3d minecraft voxel craft blocks build mine creative survival sandbox" onclick="pickGameFromDialog('cubecraft')"><span>⛏️ CubeCraft 3D</span><span class="badge-best">best!</span><span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="battle multiplayer 2p 3p 4p host join set code auto start arena fight pvp 3d" onclick="pickGameFromDialog('battle')"><span>⚔️ Battle... (2P–4P Multiplayer!)</span><span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P–4P!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="logbalance log balance minecraft blocks weight seesaw lava 2p bot countdown coop" onclick="pickGameFromDialog('logbalance')"><span>🪵 Log Balance (Minecraft 2P + Bot!)</span><span class="badge-best" style="background: linear-gradient(135deg, #b45309, #ea580c);">2P + BOT!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="coverrun cover run sniper gun npc cars walls block shots finish line easy normal hard 3d dash" onclick="pickGameFromDialog('coverrun')"><span>🎯 Cover Run (Sniper 3D)</span><span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">3D!</span></button>
@@ -13446,7 +13463,7 @@
 
             <div id="panel-cubecraft" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">⛏️ CubeCraft 3D <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">INFINITE 3D!</span></h2>
+                    <h2 class="game-title-text">⛏️ CubeCraft 3D <span class="badge-best">best!</span> <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">INFINITE 3D!</span></h2>
                     <div class="game-score-display">
                         <span>CRAFT SCORE: <span id="cubecraft-score">0</span></span>
                         <span>HELD: <span id="cubecraft-stat2">Bare Hand</span></span>
@@ -13974,6 +13991,8 @@
                             <div class="switch-bezel-center">
                                 <button id="btn-battle-lobby" type="button" class="deck-pause-btn" onclick="BattleActions.openHome()" title="Back to Host / Join Lobby">🏠 Lobby</button>
                                 <button id="btn-battle-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('battle')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-battle-shop" type="button" class="deck-pause-btn" onclick="BattleActions.openShop()" title="Buy and choose guns (G). Q takes the next gun">🔫 Gun Shop</button>
+                                <button id="btn-battle-killall" type="button" class="deck-pause-btn battle-killall" onclick="BattleActions.killAll()" title="Everybody is out, except you. Costs 1000 coins">💥 Kill All 1000💰</button>
                             </div>
                             <div class="switch-bezel-right">
                                 <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
@@ -13986,6 +14005,11 @@
                         <div class="fs-canvas-fit">
                             <div class="battle-stage-wrap">
                                 <canvas id="canvas-battle" width="780" height="480" title="⚔️ Battle..."></canvas>
+                                <div id="battle-shop-overlay" class="battle-lobby-overlay battle-shop" role="dialog" aria-label="Gun shop" hidden>
+                                    <div class="battle-shop-head"><h3>🔫 Gun Shop</h3><span>💰 <b id="battle-shop-coins">0</b></span><button type="button" class="battle-btn" onclick="BattleActions.closeShop()">✖ Close</button></div>
+                                    <div id="battle-shop-note" role="status">Win battles to get more coins.</div>
+                                    <div id="battle-shop-list" class="battle-shop-list"></div>
+                                </div>
                                 <div id="battle-lobby-overlay" class="battle-lobby-overlay">
                                     <div class="battle-card">
                                         <h3>⚔️ Battle...</h3>
@@ -14006,6 +14030,7 @@
                                                     <button id="btn-battle-bot-insane" type="button" class="battle-mode-pill bot-insane" onclick="BattleActions.startSoloBot('insane')">💀 Insane</button>
                                                 </div>
                                             </div>
+                                            <div class="battle-btn-row"><button type="button" class="battle-btn battle-btn-shop" onclick="BattleActions.openShop()">🔫 Gun Shop</button></div>
                                         </div>
                                         <div id="battle-view-host-setup" hidden>
                                             <p>Pick <strong>Players (2P / 3P / 4P)</strong>, Mode &amp; code — match starts automatically when full!</p>
@@ -47186,7 +47211,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
     <script src="arcade-extra-games-k.js?v=85"></script>
     <script src="arcade-extra-games-l.js?v=11"></script>
     <script src="arcade-extra-games-m.js?v=4"></script>
-    <script src="arcade-extra-games-n.js?v=15"></script>
+    <script src="arcade-extra-games-n.js?v=16"></script>
     <script src="arcade-extra-games-o.js?v=9"></script>
     <script src="arcade-extra-games-p.js?v=6"></script>
     <script src="arcade-extra-games-q.js?v=6"></script>

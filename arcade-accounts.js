@@ -244,6 +244,7 @@
         cube_pirateship_best: '0',
         cube_snowboard_best: '0',
         cube_battle_best: '0',
+        cube_battle_guns: '{}',
         cube_logbalance_best: '0',
         cube_mega200_bests: '{}',
         cube_gm2_orbit_best: '0',
@@ -2978,6 +2979,14 @@
         }
     }
 
+    // The guns of Battle...: bought on one computer, there on every computer. The gun in the hand stays as it is here
+    function mergeBattleGuns(aRaw, bRaw) {
+        const read = function (raw) { try { const o = JSON.parse(raw || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
+        const a = read(aRaw), b = read(bRaw), own = [];
+        (Array.isArray(a.own) ? a.own : []).concat(Array.isArray(b.own) ? b.own : []).forEach(function (id) { if (own.indexOf(id) < 0) own.push(id); });
+        return own.length ? JSON.stringify({ own: own, use: a.use || b.use || own[0] }) : '{}';
+    }
+
     function mergeJsonArrayUnion(aRaw, bRaw) {
         const out = [];
         const seen = Object.create(null);
@@ -3143,6 +3152,7 @@
         merged.cube_cinema_quiz_claimed = mergeJsonArrayUnion(l.cube_cinema_quiz_claimed, c.cube_cinema_quiz_claimed);
         merged.cube_cinema_watched = mergeJsonArrayUnion(l.cube_cinema_watched, c.cube_cinema_watched);
         merged.cube_hopper_unlocked_skins = mergeJsonArrayUnion(l.cube_hopper_unlocked_skins, c.cube_hopper_unlocked_skins);
+        merged.cube_battle_guns = mergeBattleGuns(l.cube_battle_guns, c.cube_battle_guns);
         merged.cube_hopper_skin = l.cube_hopper_skin || c.cube_hopper_skin || '3x3';
         merged.cube_arcade_admin_pw_hash = (function (la, ca) {
             const parseRec = function (raw) {
@@ -3159,7 +3169,7 @@
 
         for (let i = 0; i < PROFILE_KEYS.length; i++) {
             const k = PROFILE_KEYS[i];
-            if (k === 'cube_arcade_coins' || k === 'cube_arcade_xp' || k === 'cube_arcade_coin_ledger' || k === 'cube_mega200_bests' ||
+            if (k === 'cube_arcade_coins' || k === 'cube_arcade_xp' || k === 'cube_arcade_coin_ledger' || k === 'cube_mega200_bests' || k === 'cube_battle_guns' ||
                 k === 'cube_arcade_upgrades' || k === 'cube_arcade_admin_pw_hash' || k === 'cube_arcade_liked_games' || k === 'cube_arcade_play_history' ||
                 k === 'cube_cinema_quiz_claimed' || k === 'cube_cinema_watched' ||
                 k === 'cube_hopper_unlocked_skins' || k === 'cube_hopper_skin') {

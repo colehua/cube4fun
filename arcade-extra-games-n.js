@@ -1056,6 +1056,7 @@
                 ammo: startAmmo,
                 fireCd: 0, recoil: 0, muzzleT: 0, hitFlash: 0, walkPhase: 0,
                 emptyFlash: 0,
+                gun: 0, shotsOfAmmo: 0,
                 eliminatedAt: 0
             };
         }
@@ -1777,7 +1778,7 @@
             hostEventSeq++;
             const ev = { id: hostEventSeq, x: Math.round(x), y: Math.round(y), kind, dmg: dmg || 0, slot: slotIdx === undefined ? -1 : slotIdx };
             hostRecentEvents.push(ev);
-            if (hostRecentEvents.length > 12) hostRecentEvents.shift();
+            if (hostRecentEvents.length > 24) hostRecentEvents.shift();
             playHitVisual(ev);
         }
 
@@ -1796,6 +1797,11 @@
                 if (art) { dustAt(ev.x, ev.y, 28, 2); puffAt('fire', ev.x, ev.y + 4, 28, 3, 11, 0.22, {}); }
                 addPopup(ev.x, ev.y, `-${ev.dmg || BULLET_DMG}`, '#fde047');
                 safeSfx('bonk');
+            } else if (ev.kind === 'boom') {
+                const size = Math.max(40, Math.min(140, Number(ev.dmg) || 60));
+                spawnSparks(ev.x, ev.y, '#fb923c', 16, 18); spawnSparks(ev.x, ev.y, '#fde047', 10, 18);
+                if (art) blastAt(ev.x, ev.y, size / 62);
+                safeSfx('crash');
             } else if (ev.kind === 'boss') {
                 spawnSparks(ev.x, ev.y, '#fb923c', 12, 34);
                 spawnSparks(ev.x, ev.y, '#fde047', 6, 34);
@@ -1855,6 +1861,8 @@
                 const safeSp = resolveWallCollision(sp.x, sp.y, PLAYER_RAD + 2);
                 players.push(makeFighter(s, safeSp.x, safeSp.y, sp.ang, entry.name, entry.clientId));
             }
+            if (players[mySlot]) players[mySlot].gun = myGunNumber();
+            killAllBy = -1; killAllAsked = 0;
             boss = isInsaneMode() ? makeBoss(count) : null;
             if (boss) {
                 const safeBoss = resolveWallCollision(boss.x, boss.y, BOSS_RAD + 2);
@@ -1985,6 +1993,7 @@
                     vx: Math.round(pl.vx), vy: Math.round(pl.vy),
                     ang: Number(pl.ang.toFixed(2)),
                     hp: pl.hp,
+                    gun: pl.gun,
                     ammo: isAmmoLimitedMode() ? pl.ammo : -1,
                     pickupsEarned: pl.pickupsEarned,
                     baseAmmo: pl.baseAmmo,
@@ -1992,9 +2001,7 @@
                     muzzleT: Number(pl.muzzleT.toFixed(2)),
                     hitFlash: Number(pl.hitFlash.toFixed(2))
                 })),
-                p1Bullets: myBullets.slice(0, 14).map(b => ({
-                    id: b.id, x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy)
-                })),
+                p1Bullets: packShots(myBullets),
                 pickups: isAmmoLimitedMode() ? pickups.map(pk => ({
                     id: pk.id, x: pk.x, y: pk.y, active: pk.active ? 1 : 0
                 })) : [],
@@ -2010,7 +2017,7 @@
                 bossBullets: isBossAlive() ? bossBullets.slice(0, 18).map(b => ({
                     bid: b.bid, x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy)
                 })) : [],
-                events: hostRecentEvents.slice(-10)
+                events: hostRecentEvents.slice(-24)
             };
         }
 
@@ -2031,10 +2038,9 @@
                 shotsFired: me.shotsFired,
                 recoil: Number(me.recoil.toFixed(2)),
                 muzzleT: Number(me.muzzleT.toFixed(2)),
-                bullets: myBullets.slice(0, 14).map(b => ({
-                    id: b.id, x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy)
-                })),
-                hitClaims: myRecentHits.slice(-10),
+                bullets: packShots(myBullets),
+                gun: me.gun,
+                hitClaims: myRecentHits.slice(-40),
                 pickupClaims: myRecentPickups.slice(-8),
                 bossSelfHits: myBossSelfHits.slice(-8),
                 wantRematchId: myWantRematchId
@@ -2176,6 +2182,7 @@
                                 receivedAt: performance.now(), valid: true
                             };
                         }
+                        if (typeof g.gun === 'number') pl.gun = gunNumber(g.gun);
                         if (typeof g.recoil === 'number') pl.recoil = Math.max(pl.recoil, g.recoil);
                         if (typeof g.muzzleT === 'number') pl.muzzleT = Math.max(pl.muzzleT, g.muzzleT);
 
@@ -2185,9 +2192,7 @@
                         }
 
                         if (Array.isArray(g.bullets)) {
-                            remoteBulletsBySlot[s] = g.bullets.map(b => ({
-                                id: b.id, x: b.x, y: b.y, vx: b.vx, vy: b.vy, ownerSlot: s, life: 1.0
-                            }));
+                            remoteBulletsBySlot[s] = readShots(g.bullets, s);
                         }
 
                         if (Array.isArray(g.pickupClaims) && isAmmoLimitedMode() && pl.hp > 0) {
@@ -2209,10 +2214,12 @@
                             for (const hc of g.hitClaims) {
                                 if (!hc || !hc.id || hc.id <= lastSeenHitSeqBySlot[s]) continue;
                                 lastSeenHitSeqBySlot[s] = hc.id;
+                                const dmg = claimedDamage(hc.dmg);
+                                if (hc.all) { if (knockOutAll(s)) return; continue; }
                                 if (hc.targetSlot === -1 && isBossAlive()) {
-                                    boss.hp = Math.max(0, boss.hp - BULLET_DMG);
+                                    boss.hp = Math.max(0, boss.hp - dmg);
                                     boss.hitFlash = 0.18;
-                                    recordHostEvent(boss.x, boss.y, 'boss', BULLET_DMG, -1);
+                                    recordHostEvent(boss.x, boss.y, 'boss', dmg, -1);
                                     if (boss.hp <= 0) handleBossDefeatedAuthoritative();
                                 } else if (typeof hc.targetSlot === 'number' && hc.targetSlot >= 0 && hc.targetSlot < players.length && hc.targetSlot !== s) {
                                     const victim = players[hc.targetSlot];
@@ -2220,10 +2227,10 @@
                                     if (isBossAlive()) {
                                         recordHostEvent(victim.x, victim.y, 'boss_shield', 0, victim.slot);
                                     } else if (victim.hp > 0) {
-                                        victim.hp = Math.max(0, victim.hp - BULLET_DMG);
+                                        victim.hp = Math.max(0, victim.hp - dmg);
                                         victim.hitFlash = 0.18;
                                         if (victim.hp <= 0) victim.eliminatedAt = hc.ts || Date.now();
-                                        recordHostEvent(victim.x, victim.y, 'hit', BULLET_DMG, victim.slot);
+                                        recordHostEvent(victim.x, victim.y, 'hit', dmg, victim.slot);
                                     }
                                 }
                             }
@@ -2290,6 +2297,7 @@
                                     ang: sp.ang, receivedAt: performance.now(), valid: true
                                 };
                                 if (isAmmoLimitedMode() && typeof sp.ammo === 'number' && sp.ammo >= 0) pl.ammo = sp.ammo;
+                                if (typeof sp.gun === 'number') pl.gun = gunNumber(sp.gun);
                                 if (typeof sp.recoil === 'number') pl.recoil = Math.max(pl.recoil, sp.recoil);
                                 if (typeof sp.muzzleT === 'number') pl.muzzleT = Math.max(pl.muzzleT, sp.muzzleT);
                             }
@@ -2298,13 +2306,13 @@
 
                     // Sync all OTHER players' visual bullets (never overwrites myBullets!)
                     if (Array.isArray(h.p1Bullets)) {
-                        remoteBulletsBySlot[0] = h.p1Bullets.map(b => ({ id: b.id, x: b.x, y: b.y, vx: b.vx, vy: b.vy, ownerSlot: 0, life: 1.0 }));
+                        remoteBulletsBySlot[0] = readShots(h.p1Bullets, 0);
                     }
                     for (let s = 1; s < players.length; s++) {
                         if (s === mySlot) continue;
                         const peerG = room[TEAM_META[s].field];
                         if (peerG && Array.isArray(peerG.bullets)) {
-                            remoteBulletsBySlot[s] = peerG.bullets.map(b => ({ id: b.id, x: b.x, y: b.y, vx: b.vx, vy: b.vy, ownerSlot: s, life: 1.0 }));
+                            remoteBulletsBySlot[s] = readShots(peerG.bullets, s);
                         }
                     }
 
@@ -2377,7 +2385,7 @@
         const BattleActions = {
             openHome() {
                 const prevRole = role, prevCode = roomCode, prevSlot = mySlot, prevView = uiView;
-                active = false; paused = false; fireHeld = false;
+                active = false; paused = false; fireHeld = false; shopPaused = false;
                 if (raf) cancelAnimationFrame(raf);
                 stopPolling();
                 if (prevRole === 'host' && prevCode && (prevView === 'host_waiting' || prevView === 'playing')) {
@@ -2689,14 +2697,163 @@
         };
 
         // ---------------------------------------------------------------------
+        // Gun shop: the stronger a gun is, the more it costs. "KILL ALL" is a button for 1000 coins
+        // dmg = hearts per hit, cd = time between shots, spread = how far the shots scatter, life = how long a shot flies,
+        // blast/splash = explosion size and its hearts, per = shots for one ammo in Hard and Insane, look = the gun in the arena
+        // ---------------------------------------------------------------------
+        const GUNS_KEY = 'cube_battle_guns', KILL_ALL_PRICE = 1000;
+        const GUNS = [
+            { id: 'rifle', name: 'Robot Rifle', icon: '🔫', price: 0, dmg: 1, cd: FIRE_COOLDOWN, speed: BULLET_SPD, life: 1.8, info: 'Your first gun. Good for everything.' },
+            { id: 'smg', name: 'Turbo SMG', icon: '⚡', price: 300, dmg: 1, cd: 0.14, speed: 620, life: 1.1, spread: 0.09, per: 2, info: 'Very fast little shots.', look: { len: 22, r: 2.6, col: '#3b4657', edge: '#38bdf8' } },
+            { id: 'shotgun', name: 'Cube Shotgun', icon: '💥', price: 600, dmg: 1, cd: 0.75, speed: 640, life: 0.42, spread: 0.42, pellets: 6, info: 'Six shots at once. Strong when you are near.', look: { len: 30, r: 3.4, col: '#5b3a22', edge: '#d6a16a', twin: true } },
+            { id: 'sniper', name: 'Long Sniper', icon: '🎯', price: 1000, dmg: 5, cd: 0.55, speed: 1250, life: 1.2, info: 'Hits very hard and very far.', look: { len: 44, r: 2.2, col: '#26323f', edge: '#4ade80', scope: true } },
+            { id: 'laser', name: 'Laser Blaster', icon: '🔴', price: 1500, dmg: 2, cd: 0.2, speed: 1000, life: 1.2, info: 'Fast red light that hits twice as hard.', look: { len: 30, r: 3.2, col: '#e2e8f0', edge: '#ef4444', glow: '#ff3b3b' } },
+            { id: 'minigun', name: 'Mega Minigun', icon: '🌪️', price: 2200, dmg: 1, cd: 0.08, speed: 700, life: 1.2, spread: 0.12, per: 5, info: 'More than twelve shots in one second.', look: { len: 33, r: 5.2, col: '#4b5563', edge: '#fbbf24', barrels: true } },
+            { id: 'grenade', name: 'Grenade Launcher', icon: '🧨', price: 3000, dmg: 4, cd: 0.5, speed: 430, life: 2, arc: true, blast: 60, splash: 3, info: 'The grenade flies over walls and explodes.', look: { len: 27, r: 5.4, col: '#3f5b2e', edge: '#a3e635' } },
+            { id: 'bazooka', name: 'Bazooka', icon: '🚀', price: 4500, dmg: 6, cd: 0.6, speed: 520, life: 2, blast: 85, splash: 4, info: 'A real rocket with a big explosion.', look: { len: 46, r: 6.2, col: '#4d5b34', edge: '#f59e0b', high: true } },
+            { id: 'mega', name: 'MEGA Bazooka', icon: '☄️', price: 8000, dmg: 7, cd: 0.7, speed: 560, life: 2, blast: 130, splash: 5, info: 'The strongest gun. One rocket is enough!', look: { len: 54, r: 8.2, col: '#7f1d1d', edge: '#fde047', high: true, glow: '#ff7a1c' } }
+        ];
+        // one number for how strong a gun is: hearts per second, plus the size of the explosion
+        const gunPower = (g) => g.dmg * (g.pellets || 1) / g.cd + (g.blast || 0) / 10;
+        let gunBag = { own: ['rifle'], use: 'rifle' }, killAllAsked = 0, killAllBy = -1, shopOpen = false, shopPaused = false;
+        function loadGuns() {
+            let raw = null; try { raw = JSON.parse(localStorage.getItem(GUNS_KEY) || '{}'); } catch (_) {}
+            const own = GUNS.map((g) => g.id).filter((id) => id === 'rifle' || (raw && Array.isArray(raw.own) && raw.own.includes(id)));
+            gunBag = { own, use: raw && own.includes(raw.use) ? raw.use : 'rifle' };
+        }
+        function saveGuns() {
+            try { localStorage.setItem(GUNS_KEY, JSON.stringify(gunBag)); } catch (_) {}
+            try { if (global.CubeAccounts && typeof global.CubeAccounts.saveActiveProgress === 'function') global.CubeAccounts.saveActiveProgress(); } catch (_) {}
+        }
+        const gunNumber = (n) => (Number.isInteger(n) && GUNS[n] ? n : 0), myGunNumber = () => gunNumber(GUNS.findIndex((g) => g.id === gunBag.use)), gunOf = (n) => GUNS[gunNumber(n)];
+        function myCoins() {
+            try { if (typeof global.getArcadeCoins === 'function') return Math.max(0, Math.floor(global.getArcadeCoins()) || 0); return Math.max(0, parseInt(localStorage.getItem('cube_arcade_coins') || '100', 10) || 0); } catch (_) { return 0; }
+        }
+        function payCoins(n) {
+            try { if (typeof global.spendArcadeCoins === 'function') return Boolean(global.spendArcadeCoins(n)); const have = myCoins(); if (have < n) return false; localStorage.setItem('cube_arcade_coins', String(have - n)); return true; } catch (_) { return false; }
+        }
+        const sayBattle = (text) => { setElText('battle-status', text); setElText('battle-shop-note', text); };
+        function takeGun(id) {
+            if (!gunBag.own.includes(id)) return false; gunBag.use = id; saveGuns(); const me = getMe(); if (me) { me.gun = myGunNumber(); me.shotsOfAmmo = 0; me.fireCd = Math.max(me.fireCd, 0.2); }
+            const g = gunOf(myGunNumber()); sayBattle(`${g.icon} You hold the ${g.name} now.`); safeSfx('upgrade'); renderShop(); return true;
+        }
+        function buyGun(id) {
+            const g = GUNS.find((x) => x.id === id); if (!g) return false; if (gunBag.own.includes(id)) return takeGun(id);
+            const have = myCoins(); if (have < g.price) { sayBattle(`You need ${g.price} 💰 for the ${g.name}. You have ${have} 💰.`); safeSfx('bonk'); return false; }
+            if (!payCoins(g.price)) return false; gunBag.own.push(id); safeConfetti(20); safeSfx('coin'); return takeGun(id);
+        }
+        function nextGun() { const own = GUNS.filter((g) => gunBag.own.includes(g.id)); if (own.length < 2) { sayBattle('You have one gun. Get more in the 🔫 Gun Shop!'); return; } takeGun(own[(own.findIndex((g) => g.id === gunBag.use) + 1) % own.length].id); }
+
+        function openShop() {
+            const box = document.getElementById('battle-shop-overlay'); if (!box) return; shopOpen = true; box.hidden = false;
+            // against a robot the game waits; in an online room the others can not wait
+            if (active && !paused && role === 'bot') { togglePauseBattle(); shopPaused = true; }
+            const online = active && role !== 'bot'; setElText('battle-shop-note', online ? 'Be quick: the online battle goes on!' : 'Win battles to get more coins.'); renderShop(); safeSfx('tick');
+        }
+        function closeShop() {
+            const box = document.getElementById('battle-shop-overlay'); if (box) box.hidden = true; shopOpen = false;
+            if (shopPaused && active && paused) togglePauseBattle(); shopPaused = false; for (const k in keys) keys[k] = false; fireHeld = false;
+        }
+        function renderShop() {
+            const list = document.getElementById('battle-shop-list'); if (!shopOpen || !list || typeof list.replaceChildren !== 'function') return; const have = myCoins(), top = gunPower(GUNS[GUNS.length - 1]);
+            setElText('battle-shop-coins', have); list.replaceChildren();
+            for (const g of GUNS) {
+                const own = gunBag.own.includes(g.id), use = gunBag.use === g.id, card = document.createElement('div'); card.className = 'battle-gun' + (use ? ' in-use' : '');
+                const pic = document.createElement('canvas'); pic.width = 240; pic.height = 88; pic.setAttribute('role', 'img'); pic.setAttribute('aria-label', g.name); try { paintGun(pic.getContext('2d'), g, 240, 88); } catch (_) {}
+                const name = document.createElement('strong'); name.textContent = `${g.icon} ${g.name}`;
+                const bar = document.createElement('div'); bar.className = 'battle-gun-power'; bar.title = 'How strong it is'; const fill = document.createElement('i'); fill.style.width = Math.round(Math.max(0.08, Math.sqrt(gunPower(g) / top)) * 100) + '%'; bar.appendChild(fill);
+                const info = document.createElement('small'); info.textContent = `${g.pellets ? g.pellets + ' × ' : ''}${g.dmg} ❤️ • ${g.info}`;
+                const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'battle-gun-btn' + (!own && have < g.price ? ' poor' : ''); btn.textContent = use ? '✅ In your hands' : own ? 'Take it' : `Buy ${g.price} 💰`; btn.disabled = use; btn.addEventListener('click', () => buyGun(g.id));
+                card.append(pic, name, bar, info, btn); list.appendChild(card);
+            }
+        }
+
+        // The picture of a gun from the side, with metal light: used in the shop
+        function paintGun(c, g, w, h) {
+            const L = g.look || { len: 30, r: 2.8, col: '#475569', edge: '#cbd5e1' }, C3 = global.Cube3D, shade = (col, k) => (C3 && C3.shade ? C3.shade(col, k) : col), len = 70 + L.len * 2.2, r = 5 + L.r * 1.7, x0 = (w - len) / 2, y = h * 0.42;
+            const metal = (yy, rr, col) => { const m = c.createLinearGradient(0, yy - rr, 0, yy + rr); m.addColorStop(0, shade(col, 0.8)); m.addColorStop(0.28, shade(col, 1.75)); m.addColorStop(0.5, col); m.addColorStop(1, shade(col, 0.4)); return m; };
+            const tube = (a, b, yy, rr, col, round = 3) => { c.fillStyle = metal(yy, rr, col); c.beginPath(); c.roundRect(a, yy - rr, b - a, rr * 2, Math.min(round, rr)); c.fill(); c.strokeStyle = 'rgba(2,6,23,0.75)'; c.lineWidth = 1.4; c.stroke(); };
+            const grip = (x, lean, long, col) => { c.save(); c.translate(x, y + r * 0.6); c.rotate(lean); const m = c.createLinearGradient(-6, 0, 7, 0); m.addColorStop(0, shade(col, 1.5)); m.addColorStop(1, shade(col, 0.5)); c.fillStyle = m; c.beginPath(); c.roundRect(-6, 0, 12, long, 4); c.fill(); c.strokeStyle = 'rgba(2,6,23,0.75)'; c.stroke(); c.restore(); };
+            c.clearRect(0, 0, w, h); c.fillStyle = 'rgba(2,6,23,0.35)'; c.beginPath(); c.ellipse(w / 2, h - 8, len * 0.46, 5, 0, 0, Math.PI * 2); c.fill();
+            if (L.high) { // rocket tubes: wide mouth, rocket tip, shoulder pad
+                grip(x0 + len * 0.42, 0.18, 24, '#1f2937'); grip(x0 + len * 0.62, 0.1, 19, '#1f2937'); tube(x0, x0 + len, y, r, L.col, 5); tube(x0 - 8, x0 + 12, y, r * 1.3, shade(L.col, 0.75), 6); tube(x0 + len - 14, x0 + len + 4, y, r * 1.22, L.edge, 4);
+                c.fillStyle = metal(y, r * 0.8, '#dc2626'); c.beginPath(); c.moveTo(x0 + len + 4, y - r * 0.8); c.quadraticCurveTo(x0 + len + 24, y - 2, x0 + len + 28, y); c.quadraticCurveTo(x0 + len + 24, y + 2, x0 + len + 4, y + r * 0.8); c.closePath(); c.fill(); c.strokeStyle = 'rgba(2,6,23,0.75)'; c.stroke();
+                for (let i = 0; i < 3; i++) { c.fillStyle = L.edge; c.fillRect(x0 + len * 0.2 + i * 11, y - r + 1, 5, r * 2 - 2); } tube(x0 + len * 0.5, x0 + len * 0.66, y - r - 6, 4, '#334155');
+            } else {
+                c.fillStyle = metal(y + 4, r * 1.6, shade(L.col, 0.85)); c.beginPath(); c.moveTo(x0, y - r * 0.6); c.lineTo(x0 + len * 0.26, y - r); c.lineTo(x0 + len * 0.26, y + r); c.lineTo(x0 + 6, y + r * 2.1); c.closePath(); c.fill(); c.strokeStyle = 'rgba(2,6,23,0.75)'; c.lineWidth = 1.4; c.stroke(); // stock
+                grip(x0 + len * 0.34, 0.25, 22, '#1f2937'); if (!L.twin) grip(x0 + len * 0.5, -0.08, 26, L.barrels ? '#92400e' : '#334155');
+                if (L.barrels) for (const k of [-0.72, 0, 0.72]) tube(x0 + len * 0.5, x0 + len, y + k * r, r * 0.34, '#94a3b8'); else if (L.twin) for (const k of [-0.45, 0.45]) tube(x0 + len * 0.5, x0 + len, y + k * r, r * 0.42, '#94a3b8'); else tube(x0 + len * 0.5, x0 + len, y, r * 0.5, '#94a3b8');
+                tube(x0 + len * 0.22, x0 + len * 0.62, y, r, L.col, 4); tube(x0 + len - 10, x0 + len + 2, y, r * (L.barrels ? 1.05 : 0.75), L.edge, 3); c.fillStyle = L.edge; c.fillRect(x0 + len * 0.28, y - 1.5, len * 0.28, 3);
+                if (L.scope) { tube(x0 + len * 0.3, x0 + len * 0.56, y - r - 7, 5, '#1f2937', 4); c.fillStyle = '#7dd3fc'; c.beginPath(); c.ellipse(x0 + len * 0.56, y - r - 7, 2.2, 4.2, 0, 0, Math.PI * 2); c.fill(); }
+            }
+            if (L.glow) { c.globalCompositeOperation = 'lighter'; const q = c.createRadialGradient(x0 + len, y, 1, x0 + len, y, 26); q.addColorStop(0, L.glow); q.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = q; c.globalAlpha = 0.7; c.fillRect(x0 + len - 26, y - 26, 52, 52); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
+        }
+        // The same gun in the arena, over the arm (or on the shoulder) of the machine
+        function drawGunInHand(cam, pl, bob) {
+            const L = gunOf(pl.gun).look; if (!L || pl.hp <= 0) return; const fx0 = Math.cos(pl.ang), fy0 = Math.sin(pl.ang), z = (L.high ? 44 : 23) + bob, side = L.high ? 11 : 7.6, back = pl.recoil * (L.high ? 7 : 5), from = (L.high ? -16 : 0) - back;
+            const at = (f, s = 0, up = 0) => cam.project(pl.x + fx0 * f - fy0 * (side + s), pl.y + fy0 * f + fx0 * (side + s), z + up), line = (a, b, wide, col) => { ctx.strokeStyle = col; ctx.lineWidth = wide; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+            const a = at(from), b = at(from + L.len), k = b.s; ctx.save(); ctx.lineCap = 'butt';
+            const tube = (p, q, r, col) => { line(p, q, r * 2 * k + 1.8, '#05080f'); line(p, q, r * 2 * k, col); ctx.globalAlpha = 0.55; line({ x: p.x, y: p.y - r * 0.45 * k }, { x: q.x, y: q.y - r * 0.45 * k }, r * 0.6 * k, '#ffffff'); ctx.globalAlpha = 1; };
+            if (L.barrels) for (const s of [-3, 0, 3]) tube(at(from + 10, s), at(from + L.len, s), 1.4, '#94a3b8'); else if (L.twin) for (const s of [-1.8, 1.8]) tube(at(from + 8, s), at(from + L.len, s), 1.5, '#94a3b8');
+            tube(a, L.barrels || L.twin ? at(from + L.len * 0.5) : b, L.r, L.col); tube(at(from + L.len - 4), b, L.r * 1.12, L.edge); if (L.scope) tube(at(from + 8, 0, 6), at(from + 20, 0, 6), 1.7, '#1f2937'); if (L.high) tube(at(from - 3), at(from + 3), L.r * 1.25, '#1f2937');
+            if (fy0 > 0.15) { ctx.fillStyle = L.glow || '#05080f'; ctx.beginPath(); ctx.ellipse(b.x, b.y, L.r * 0.8 * k, L.r * 0.8 * k * Math.max(0.25, fy0), 0, 0, Math.PI * 2); ctx.fill(); } ctx.restore();
+        }
+        const shotHeight = (b) => (b.far ? 22 + Math.sin(Math.min(1, (b.gone || 0) / b.far) * Math.PI) * 64 : 22);
+        const packShots = (list) => list.slice(-26).map((b) => { const o = { id: b.id, x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy) }; if (b.gun) o.g = b.gun; if (b.far) { o.f = Math.round(b.far); o.n = Math.round(b.gone || 0); } return o; });
+        const readShots = (list, slot) => list.map((b) => ({ id: b.id, x: b.x, y: b.y, vx: b.vx, vy: b.vy, ownerSlot: slot, life: 1.0, gun: gunNumber(b.g), far: Number(b.f) || 0, gone: Number(b.n) || 0 }));
+
+        // one of my shots hits a player. The host and robot games count it at once, a guest tells the host
+        function hurtByMe(victim, dmg) {
+            if (!victim || victim.hp <= 0) return;
+            if (isBossAlive()) { if (role === 'guest') playHitVisual({ x: victim.x, y: victim.y, kind: 'boss_shield' }); else recordHostEvent(victim.x, victim.y, 'boss_shield', 0, victim.slot); return; }
+            if (role === 'guest') { claimHit({ targetSlot: victim.slot, dmg, x: Math.round(victim.x), y: Math.round(victim.y) }); victim.hitFlash = 0.18; playHitVisual({ x: victim.x, y: victim.y, kind: 'hit', dmg, slot: victim.slot }); return; }
+            victim.hp = Math.max(0, victim.hp - dmg); victim.hitFlash = 0.18; if (victim.hp <= 0) victim.eliminatedAt = Date.now(); recordHostEvent(victim.x, victim.y, 'hit', dmg, victim.slot);
+        }
+        function hurtBoss(dmg) {
+            if (!isBossAlive()) return;
+            if (role === 'guest') { claimHit({ targetSlot: -1, dmg, x: Math.round(boss.x), y: Math.round(boss.y) }); boss.hitFlash = 0.18; playHitVisual({ x: boss.x, y: boss.y, kind: 'boss', dmg }); return; }
+            boss.hp = Math.max(0, boss.hp - dmg); boss.hitFlash = 0.18; recordHostEvent(boss.x, boss.y, 'boss', dmg, -1); if (boss.hp <= 0) handleBossDefeatedAuthoritative();
+        }
+        function claimHit(c) { myHitSeq++; myRecentHits.push(Object.assign({ id: myHitSeq, ts: Date.now() }, c)); if (myRecentHits.length > 40) myRecentHits.shift(); writeCloudField(roomCode, TEAM_META[mySlot].field, packGuestState()); }
+        const claimedDamage = (n) => Math.max(1, Math.min(MAX_HP, Math.floor(Number(n)) || 1));
+        // a rocket or grenade explodes: everybody near it is hurt (walls protect, and never the one who shot)
+        function explodeShot(b, x, y, direct) {
+            const g = gunOf(b.gun), bossFirst = isBossAlive(); if (role === 'guest') playHitVisual({ x, y, kind: 'boom', dmg: g.blast }); else recordHostEvent(x, y, 'boom', g.blast, -1);
+            const px = x - Math.sign(b.vx) * 5, py = y - Math.sign(b.vy) * 5, near = (tx, ty, r) => { const d = Math.hypot(tx - x, ty - y) - r; return d > g.blast || raySegmentWallHit(px, py, tx, ty, 0) ? 0 : Math.max(1, Math.round(g.splash * (1 - Math.max(0, d) / g.blast * 0.7))); };
+            if (bossFirst) { const n = direct === boss ? g.dmg : near(boss.x, boss.y, BOSS_RAD); if (n) hurtBoss(n); if (direct && direct !== boss) hurtByMe(direct, 0); return; }
+            for (const pl of players) { if (pl.slot === mySlot || pl.hp <= 0) continue; const n = pl === direct ? g.dmg : near(pl.x, pl.y, PLAYER_RAD); if (n) hurtByMe(pl, n); }
+        }
+
+        // KILL ALL: everybody is out, except the one who pressed the button (the big robot too)
+        function knockOutAll(bySlot) {
+            if (!active || matchWinnerSlot >= 0 || !players[bySlot] || players[bySlot].hp <= 0) return false; killAllBy = bySlot;
+            if (isBossAlive()) { boss.hp = 0; handleBossDefeatedAuthoritative(); }
+            for (const pl of players) if (pl.slot !== bySlot && pl.hp > 0) { pl.hp = 0; pl.hitFlash = 0.18; pl.eliminatedAt = Date.now(); recordHostEvent(pl.x, pl.y, 'boom', 90, -1); recordHostEvent(pl.x, pl.y, 'hit', MAX_HP, pl.slot); }
+            startBanner = { text: `💥 ${players[bySlot].name} PRESSED KILL ALL!`, life: 3 }; checkMatchElimination(); return true;
+        }
+        function killAllPressed() {
+            const btn = document.getElementById('btn-battle-killall'), label = (t) => { if (btn) btn.textContent = t; }, me = getMe(), have = myCoins();
+            if (uiView !== 'playing' || !active || matchWinnerSlot >= 0) { sayBattle('💥 KILL ALL works only in a battle. Start one first!'); return false; }
+            if (paused) { sayBattle('💥 Press Resume first, then KILL ALL.'); return false; }
+            if (!me || me.hp <= 0) { sayBattle('💥 You are out already. KILL ALL works only while you stand.'); return false; }
+            if (have < KILL_ALL_PRICE) { sayBattle(`💥 KILL ALL costs ${KILL_ALL_PRICE} 💰. You have ${have} 💰.`); safeSfx('bonk'); return false; }
+            if (Date.now() - killAllAsked > 4000) { killAllAsked = Date.now(); label('💥 Sure? Press again!'); sayBattle(`💥 Press again to pay ${KILL_ALL_PRICE} 💰: everybody is out, except you.`); safeSfx('tick'); if (typeof setTimeout === 'function') setTimeout(() => { if (Date.now() - killAllAsked >= 3900) label(`💥 Kill All ${KILL_ALL_PRICE}💰`); }, 4100); return false; }
+            killAllAsked = 0; label(`💥 Kill All ${KILL_ALL_PRICE}💰`); if (!payCoins(KILL_ALL_PRICE)) return false; safeSfx('crash');
+            if (role === 'guest') { claimHit({ targetSlot: -9, all: true, dmg: MAX_HP }); for (const pl of players) if (pl.slot !== mySlot && pl.hp > 0) playHitVisual({ x: pl.x, y: pl.y, kind: 'boom', dmg: 90 }); return true; }
+            return knockOutAll(mySlot);
+        }
+        loadGuns();
+
+        // ---------------------------------------------------------------------
         // Shooting, Wall Blocking & Fair Knockout Victory (+200 Coins!)
         // ---------------------------------------------------------------------
-        function spawnLocalBullet(shooter, ownerSlot, ang, targetArr) {
+        function spawnLocalBullet(shooter, ownerSlot, ang, targetArr, gunNo = 0, far = 0) {
+            const gun = gunOf(gunNo);
             const prevAng = shooter.ang;
             shooter.ang = ang;
             const muz = getGunMuzzle(shooter);
             shooter.ang = prevAng;
-            const muzzleWall = raySegmentWallHit(shooter.x, shooter.y, muz.x, muz.y, 2);
+            const muzzleWall = far ? null : raySegmentWallHit(shooter.x, shooter.y, muz.x, muz.y, 2);
             if (muzzleWall) {
                 if (role === 'host' || role === 'bot') recordHostEvent(muzzleWall.x, muzzleWall.y, 'wall', 0, -1);
                 else playHitVisual({ x: muzzleWall.x, y: muzzleWall.y, kind: 'wall' });
@@ -2705,12 +2862,12 @@
             targetArr.push({
                 id: ++myBulletIdSeq,
                 x: muz.x, y: muz.y,
-                vx: Math.cos(ang) * BULLET_SPD,
-                vy: Math.sin(ang) * BULLET_SPD,
+                vx: Math.cos(ang) * gun.speed,
+                vy: Math.sin(ang) * gun.speed,
                 ownerSlot,
-                life: 1.8
+                life: gun.life, gun: gunNo, far, gone: 0
             });
-            safeSfx('laser');
+            if (!far || targetArr.length < 2) safeSfx(gun.blast ? 'crash' : 'laser');
             return true;
         }
 
@@ -2719,9 +2876,10 @@
             const me = getMe();
             if (!me || me.hp <= 0 || me.fireCd > 0) return;
 
+            const gunNo = gunNumber(me.gun), gun = gunOf(gunNo), per = gun.per || 1;
             if (isAmmoLimitedMode()) {
                 recomputeFighterAmmo(me);
-                if (me.ammo <= 0) {
+                if (me.ammo <= 0 && me.shotsOfAmmo % per === 0) {
                     me.fireCd = 0.28;
                     me.emptyFlash = 0.45;
                     addPopup(me.x, me.y, 'NO AMMO! GET BULLETS!', '#fb923c');
@@ -2730,7 +2888,7 @@
                 }
             }
 
-            me.fireCd = FIRE_COOLDOWN;
+            me.fireCd = gun.cd;
 
             let ang;
             if (typeof forcedAng === 'number') {
@@ -2748,12 +2906,18 @@
             me.muzzleT = 0.085;
             spawnShell(me);
 
-            if (isAmmoLimitedMode()) {
+            if (isAmmoLimitedMode() && me.shotsOfAmmo++ % per === 0) { // fast guns shoot some times with one ammo
                 me.shotsFired++;
                 recomputeFighterAmmo(me);
             }
 
-            spawnLocalBullet(me, mySlot, ang, myBullets);
+            let far = 0;
+            if (gun.arc) { // a grenade lands where you aim
+                const foe = isBossAlive() ? boss : getNearestAliveEnemy(mySlot), goal = mouseWorld.active ? mouseWorld : foe;
+                far = Math.max(50, Math.min(460, (goal ? Math.hypot(goal.x - me.x, goal.y - me.y) : 240) - 27));
+            }
+            const n = gun.pellets || 1;
+            for (let k = 0; k < n; k++) spawnLocalBullet(me, mySlot, ang + (n > 1 ? (k / (n - 1) - 0.5) * gun.spread : (Math.random() - 0.5) * (gun.spread || 0)), myBullets, gunNo, far);
 
             if (role === 'guest') {
                 writeCloudField(roomCode, TEAM_META[mySlot].field, packGuestState());
@@ -3187,12 +3351,12 @@
 
             // 1) LOCAL PLAYER'S OWN BULLETS (Symmetric 60 FPS Hit Detection vs Walls, Boss & ALL Enemies!)
             for (let i = myBullets.length - 1; i >= 0; i--) {
-                const b = myBullets[i];
+                const b = myBullets[i], gun = gunOf(b.gun);
                 const oldX = b.x, oldY = b.y;
                 b.life -= dt;
-                b.x += b.vx * dt; b.y += b.vy * dt;
+                b.x += b.vx * dt; b.y += b.vy * dt; if (b.far) b.gone += Math.hypot(b.vx, b.vy) * dt;
 
-                const wallHit = raySegmentWallHit(oldX, oldY, b.x, b.y, 3);
+                const wallHit = b.far ? null : raySegmentWallHit(oldX, oldY, b.x, b.y, 3); // a grenade flies over the walls
                 const outOfBounds = b.x < ARENA.x0 || b.x > ARENA.x1 || b.y < ARENA.y0 || b.y > ARENA.y1;
                 const bossHit = isBossAlive() ? raySegmentCircleHit(oldX, oldY, b.x, b.y, boss.x, boss.y, BOSS_RAD + 4) : null;
 
@@ -3206,49 +3370,21 @@
                 }
 
                 if (firstKind === 'wall') {
+                    if (gun.blast) { myBullets.splice(i, 1); explodeShot(b, hitPt.x, hitPt.y, null); continue; }
                     if (role === 'host' || role === 'bot') recordHostEvent(hitPt.x, hitPt.y, 'wall', 0, -1);
                     else playHitVisual({ x: hitPt.x, y: hitPt.y, kind: 'wall' });
                     myBullets.splice(i, 1);
                     continue;
                 }
-                if (firstKind === 'boss') {
-                    myBullets.splice(i, 1);
-                    if (role === 'host' || role === 'bot') {
-                        boss.hp = Math.max(0, boss.hp - BULLET_DMG);
-                        boss.hitFlash = 0.18;
-                        recordHostEvent(boss.x, boss.y, 'boss', BULLET_DMG, -1);
-                        if (boss.hp <= 0) handleBossDefeatedAuthoritative();
-                    } else {
-                        myHitSeq++;
-                        myRecentHits.push({ id: myHitSeq, targetSlot: -1, dmg: BULLET_DMG, x: Math.round(boss.x), y: Math.round(boss.y), ts: Date.now() });
-                        if (myRecentHits.length > 10) myRecentHits.shift();
-                        boss.hitFlash = 0.18;
-                        playHitVisual({ x: boss.x, y: boss.y, kind: 'boss', dmg: BULLET_DMG });
-                        writeCloudField(roomCode, TEAM_META[mySlot].field, packGuestState());
-                    }
+                if (firstKind === 'boss' || firstKind === 'player') {
+                    myBullets.splice(i, 1); const target = firstKind === 'boss' ? boss : hitVictim;
+                    if (gun.blast) explodeShot(b, hitPt.x, hitPt.y, target);
+                    else if (firstKind === 'boss') hurtBoss(gun.dmg);
+                    else hurtByMe(hitVictim, gun.dmg);
                     continue;
                 }
-                if (firstKind === 'player' && hitVictim) {
-                    myBullets.splice(i, 1);
-                    if (isBossAlive()) {
-                        if (role === 'host' || role === 'bot') recordHostEvent(hitVictim.x, hitVictim.y, 'boss_shield', 0, hitVictim.slot);
-                        else playHitVisual({ x: hitVictim.x, y: hitVictim.y, kind: 'boss_shield' });
-                        continue;
-                    }
-                    if (role === 'host' || role === 'bot') {
-                        hitVictim.hp = Math.max(0, hitVictim.hp - BULLET_DMG);
-                        hitVictim.hitFlash = 0.18;
-                        if (hitVictim.hp <= 0) hitVictim.eliminatedAt = Date.now();
-                        recordHostEvent(hitVictim.x, hitVictim.y, 'hit', BULLET_DMG, hitVictim.slot);
-                    } else {
-                        myHitSeq++;
-                        myRecentHits.push({ id: myHitSeq, targetSlot: hitVictim.slot, dmg: BULLET_DMG, x: Math.round(hitVictim.x), y: Math.round(hitVictim.y), ts: Date.now() });
-                        if (myRecentHits.length > 10) myRecentHits.shift();
-                        hitVictim.hitFlash = 0.18;
-                        playHitVisual({ x: hitVictim.x, y: hitVictim.y, kind: 'hit', dmg: BULLET_DMG, slot: hitVictim.slot });
-                        writeCloudField(roomCode, TEAM_META[mySlot].field, packGuestState());
-                    }
-                    continue;
+                if (gun.blast && (b.life <= 0 || outOfBounds || (b.far && b.gone >= b.far))) {
+                    myBullets.splice(i, 1); explodeShot(b, Math.max(ARENA.x0, Math.min(ARENA.x1, b.x)), Math.max(ARENA.y0, Math.min(ARENA.y1, b.y)), null); continue;
                 }
                 if (b.life <= 0 || outOfBounds) myBullets.splice(i, 1);
             }
@@ -3260,8 +3396,8 @@
                     const b = arr[i];
                     const oldX = b.x, oldY = b.y;
                     b.life -= dt;
-                    b.x += b.vx * dt; b.y += b.vy * dt;
-                    const wallHit = raySegmentWallHit(oldX, oldY, b.x, b.y, 3);
+                    b.x += b.vx * dt; b.y += b.vy * dt; if (b.far) b.gone += Math.hypot(b.vx, b.vy) * dt;
+                    const wallHit = b.far ? null : raySegmentWallHit(oldX, oldY, b.x, b.y, 3);
                     const outOfBounds = b.x < ARENA.x0 || b.x > ARENA.x1 || b.y < ARENA.y0 || b.y > ARENA.y1;
 
                     if (role === 'bot' && s === 1) {
@@ -3291,7 +3427,7 @@
                     } else if (wallHit) {
                         arr.splice(i, 1); continue;
                     }
-                    if (b.life <= 0 || outOfBounds) arr.splice(i, 1);
+                    if (b.life <= 0 || outOfBounds || (b.far && b.gone >= b.far)) arr.splice(i, 1);
                 }
             }
 
@@ -3542,7 +3678,9 @@
                 labelQueue.push({ kind: 'ko', kp: cam.project(pl.x, pl.y, 26), pl }); return;
             }
             const moving = m.speed > 14, bob = moving ? Math.abs(Math.sin(pl.walkPhase)) * 1.8 : Math.sin(animT * 2.2 + pl.slot) * 0.35;
+            if (Math.sin(pl.ang) < -0.15) drawGunInHand(cam, pl, bob); // it walks away from us: the gun is behind the machine
             art.mech(ctx, paint, { way: m.way, moving, phase: pl.walkPhase * m.back, ang: pl.ang, kick: pl.recoil, hurt: pl.hp > 5 ? 0 : (pl.hp > 2 ? 1 : 2), flash: pl.hitFlash * 4, bob }, p.x, p.y, p.s * 1.07);
+            if (Math.sin(pl.ang) >= -0.15) drawGunInHand(cam, pl, bob);
             const fx0 = Math.cos(pl.ang), fy0 = Math.sin(pl.ang);
             if (fy0 > -0.25) { const c = cam.project(pl.x + fx0 * 8.7, pl.y + fy0 * 8.7, 32.4 + bob); glowAt(light, c.x, c.y, 8 * c.s, 8 * c.s, 0.42 + Math.sin(animT * 5 + pl.slot) * 0.12); }
             if (pl.muzzleT > 0) flashAt(cam, pl.x + fx0 * 29 - fy0 * 7.6, pl.y + fy0 * 29 + fx0 * 7.6, 22.6 + bob, pl.ang, 27);
@@ -3558,8 +3696,18 @@
             if (boss.muzzleT > 0) for (const s of [-1, 1]) flashAt(cam, boss.x + (fx0 * 35 - fy0 * 18.6 * s) * BIG, boss.y + (fy0 * 35 + fx0 * 18.6 * s) * BIG, (39.4 + bob) * BIG, boss.ang, 40);
             labelQueue.push({ kind: 'boss', lp: cam.project(boss.x, boss.y, 122) });
         }
+        function realRocket(cam, b, gun, z) {
+            const l = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / l, uy = b.vy / l, size = gun.id === 'mega' ? 1.6 : gun.id === 'bazooka' ? 1.2 : 0.9, p = cam.project(b.x + ux * 7 * size, b.y + uy * 7 * size, z), q = cam.project(b.x - ux * 7 * size, b.y - uy * 7 * size, z), f = cam.project(b.x, b.y, 0), k = p.s * size;
+            ctx.fillStyle = 'rgba(2, 6, 16, 0.42)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 9 * k, 5 * k, 0, 0, Math.PI * 2); ctx.fill();
+            if (b.far) { const m = cam.project(b.x, b.y, z), g = ctx.createRadialGradient(m.x - 2 * k, m.y - 2.5 * k, 0.5, m.x, m.y, 6.5 * k); g.addColorStop(0, '#c9e08a'); g.addColorStop(0.5, '#5d7a35'); g.addColorStop(1, '#1d2a10'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, m.y, 6 * k, 0, Math.PI * 2); ctx.fill(); glowAt('#ff5a2a', m.x, m.y - 6 * k, 7 * k, 7 * k, 0.5 + Math.sin(animT * 40) * 0.4); return; }
+            glowAt('#ff9a3c', q.x, q.y, 20 * k, 15 * k, 0.9); glowAt('#fff1c2', q.x, q.y, 9 * k, 8 * k, 0.9);
+            const line = (a, c, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke(); }, at = (n) => cam.project(b.x + ux * n * size, b.y + uy * n * size, z);
+            line(q, p, 7 * k, '#10151d'); line(q, p, 5.4 * k, '#8b95a3'); line({ x: q.x, y: q.y - 1.2 * k }, { x: p.x, y: p.y - 1.2 * k }, 1.5 * k, '#e8eef5'); ctx.lineCap = 'round'; line(p, at(11), 4.6 * k, gun.id === 'mega' ? '#fde047' : '#dc2626'); ctx.lineCap = 'butt'; line(at(-7), at(-4), 10 * k, '#3f4a2c');
+            if (quality > 0 && active && fxRnd() < 0.7) puffAt('smoke', b.x - ux * 13, b.y - uy * 13, z, 3 * size, 10 * size, 0.7, { vz: 9, a: 0.6 });
+        }
         function realBullet(cam, b) {
-            const big = b.ownerSlot === -1, z = big ? 42 : 22, col = big ? '#ff7a1c' : (TEAM_META[b.ownerSlot] || TEAM_META[0]).bullet;
+            const big = b.ownerSlot === -1, gun = big ? GUNS[0] : gunOf(b.gun), z = big ? 42 : shotHeight(b), col = big ? '#ff7a1c' : gun.id === 'laser' ? '#ff3b3b' : (TEAM_META[b.ownerSlot] || TEAM_META[0]).bullet;
+            if (gun.blast) { realRocket(cam, b, gun, z); return; }
             const p = cam.project(b.x, b.y, z), q = cam.project(b.x - b.vx * (big ? 0.07 : 0.062), b.y - b.vy * (big ? 0.07 : 0.062), z), k = (big ? 1.9 : 1) * p.s, f = cam.project(b.x, b.y, 0);
             glowAt(col, f.x, f.y, 17 * k, 10 * k, 0.45);
             ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
@@ -3971,7 +4119,7 @@
             ctx.fillText(iWon ? `💰 +${WIN_COINS} COINS ADDED TO YOUR BANK!` : `Winner took +${WIN_COINS} 💰 Coins!`, W * 0.5, cy + 84);
 
             ctx.fillStyle = '#cbd5e1'; ctx.font = '700 14px Outfit, sans-serif';
-            ctx.fillText(`${matchWinner} was the last survivor in ${players.length}P Battle!`, W * 0.5, cy + 114);
+            ctx.fillText(killAllBy >= 0 ? `💥 ${matchWinner} pressed KILL ALL!` : `${matchWinner} was the last survivor in ${players.length}P Battle!`, W * 0.5, cy + 114);
 
             if (guestWantsRematchCount > 0 && role === 'host') {
                 ctx.fillStyle = '#38bdf8'; ctx.font = '800 13px Outfit, sans-serif';
@@ -4091,11 +4239,11 @@
                         const sh = cam.project(b.x, b.y, 0.8);
                         const sr = (isBossBolt ? 5 : 3.2) * sh.s;
                         C3.drawEllipse(ctx, sh.x, sh.y, sr, sr, 'rgba(2, 6, 23, 0.35)', null);
-                        const bZ = isBossBolt ? 32 : 21;
+                        const bZ = isBossBolt ? 32 : shotHeight(b) - 1;
                         const bHead = cam.project(b.x, b.y, bZ);
                         const bTail = cam.project(b.x - b.vx * 0.036, b.y - b.vy * 0.036, bZ);
                         const col = isBossBolt ? '#f97316' : (TEAM_META[b.ownerSlot] || TEAM_META[0]).bullet;
-                        C3.drawLine(ctx, bTail.x, bTail.y, bHead.x, bHead.y, col, (isBossBolt ? 8.5 : 5.5) * bHead.s);
+                        C3.drawLine(ctx, bTail.x, bTail.y, bHead.x, bHead.y, col, (isBossBolt ? 8.5 : gunOf(b.gun).blast ? 10 : 5.5) * bHead.s);
                         C3.drawLine(ctx, bTail.x, bTail.y, bHead.x, bHead.y, isBossBolt ? '#fef08a' : '#ffffff', (isBossBolt ? 3.5 : 2.2) * bHead.s);
                     }
                 }
@@ -4206,7 +4354,7 @@
                 }
                 for (const b of allBullets) {
                     ctx.fillStyle = b.ownerSlot === -1 ? '#f97316' : (TEAM_META[b.ownerSlot] || TEAM_META[0]).bullet;
-                    ctx.beginPath(); ctx.arc(b.x, b.y, b.ownerSlot === -1 ? 6.5 : 4.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(b.x, b.y, b.ownerSlot === -1 ? 6.5 : gunOf(b.gun).blast ? 8 : 4.5, 0, Math.PI * 2); ctx.fill();
                 }
             }
 
@@ -4232,7 +4380,7 @@
                         ctx.fillStyle = outOfAmmo ? '#fb923c' : '#fde047'; ctx.font = '900 13px Outfit, sans-serif';
                         ctx.fillText(`${me.ammo} LEFT`, FIRE_BTN.x, FIRE_BTN.y + 11);
                     } else {
-                        ctx.fillText('🔫 SHOOT', FIRE_BTN.x, FIRE_BTN.y);
+                        ctx.fillText(`${gunOf(me.gun).icon} SHOOT`, FIRE_BTN.x, FIRE_BTN.y);
                     }
                     ctx.restore();
                 } else if (matchWinnerSlot < 0 && me && me.hp <= 0) {
@@ -4402,12 +4550,16 @@
             if (!isPanelActive('battle') || isTypingTarget(e)) return;
             if (uiView !== 'playing') return;
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+            if (shopOpen) { if (e.code === 'Escape') closeShop(); return; }
             if (e.code === 'KeyP') { togglePauseBattle(); return; }
+            if (e.code === 'KeyQ') { nextGun(); return; }
+            if (e.code === 'KeyG') { openShop(); return; }
             if (matchWinnerSlot >= 0 && (e.code === 'Space' || e.code === 'Enter')) { BattleActions.rematch(); return; }
             keys[e.code] = true;
         });
         window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
+        Object.assign(BattleActions, { openShop, closeShop, buyGun, nextGun, killAll: killAllPressed });
         global.BattleActions = BattleActions;
         global.__getBattleState = () => {
             const p1 = players[0], p2 = players[1];
@@ -4431,7 +4583,9 @@
                 pickups: pickups.map(pk => ({ id: pk.id, x: pk.x, y: pk.y, active: pk.active })),
                 activePickupCount: pickups.filter(pk => pk.active).length,
                 myBulletCount: myBullets.length,
-                bossBulletCount: bossBullets.length
+                bossBulletCount: bossBullets.length,
+                guns: GUNS.map((g) => ({ id: g.id, name: g.name, price: g.price, power: gunPower(g) })), ownGuns: gunBag.own.slice(), gun: gunBag.use, playerGuns: players.map((pl) => gunOf(pl.gun).id), killAllBy,
+                shots: myBullets.map((b) => ({ gun: gunOf(b.gun).id, x: b.x, y: b.y, vx: b.vx, vy: b.vy, far: b.far }))
             };
         };
         global.__battleTestFire = (ang) => fireMine(ang);
@@ -4457,7 +4611,7 @@
             isActive: () => active,
             isPaused: () => paused,
             renderIdle: () => BattleActions.openHome(),
-            reloadBest() { wins = readBestScore(BEST_KEY); updateHud(); }
+            reloadBest() { wins = readBestScore(BEST_KEY); loadGuns(); const me = getMe(); if (me) me.gun = myGunNumber(); renderShop(); updateHud(); }
         });
 
         BattleActions.openHome();

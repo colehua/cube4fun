@@ -2735,9 +2735,9 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=85') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=85') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
-        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync20'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
+        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync21'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
     const mpSlotSrc = fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8');
     assert.ok(mpSlotSrc.includes("slotSuffix ? ('__' + slotSuffix) : ''") && mpSlotSrc.includes('liveSlotDoc: true'), 'arcade-multiplayer.js must write Guest live updates to dedicated zero-contention per-slot Firestore docs');
@@ -4438,6 +4438,41 @@ try {
     assert.ok(cHR.roster.some(r => r.name === 'Sam' && r.slot === 1), `Host roster must include cloud guest Sam, got ${JSON.stringify(cHR.roster)}`);
     await cGuest._poll();
     assert.equal(cGuest.__getBattleState().uiView, 'playing', 'Cloud-only Guest must auto-start with the Host');
+
+    // Gun shop and KILL ALL: prices grow with the power, every gun works, one press on a full purse knocks everybody else out
+    {
+        const shop = makeCloudBattleClient(), coins = (c, n) => { if (n !== undefined) c.localStorage.setItem('cube_arcade_coins', n); return Number(c.localStorage.getItem('cube_arcade_coins')); }, state = () => shop.__getBattleState();
+        const guns = state().guns; assert.ok(guns.length >= 8 && guns.some((g) => g.id === 'bazooka'), 'The shop must sell many guns and a bazooka');
+        for (let i = 1; i < guns.length; i++) { assert.ok(guns[i].price > guns[i - 1].price, guns[i].id + ' must cost more'); assert.ok(guns[i].power > guns[i - 1].power, guns[i].id + ' must be stronger'); }
+        coins(shop, 299); assert.equal(shop.BattleActions.buyGun('smg'), false, 'Too few coins buy nothing'); assert.equal(coins(shop), 299);
+        const all = guns.reduce((n, g) => n + g.price, 0); coins(shop, all); for (const g of guns.slice(1)) assert.equal(shop.BattleActions.buyGun(g.id), true); assert.equal(coins(shop), 0, 'Every gun is paid once');
+        shop.BattleActions.buyGun('smg'); assert.equal(coins(shop), 0, 'A gun that you own is free'); assert.equal(JSON.parse(shop.localStorage.getItem('cube_battle_guns')).own.length, guns.length);
+        for (const g of guns) for (const mode of ['easy', 'hard']) {
+            shop.BattleActions.startSoloBot(mode); shop.BattleActions.buyGun(g.id); assert.equal(state().playerGuns[0], g.id); assert.equal(state().playerGuns[1], 'rifle', 'The robot keeps its gun');
+            let spot = null; const walls = state().walls, free = (x, y, m) => walls.every((w) => Math.abs(x - w.x) > w.w / 2 + m || Math.abs(y - w.y) > w.h / 2 + m);
+            for (let y = 110; y < 440 && !spot; y += 10) for (let x = 60; x < 640 && !spot; x += 10) { let ok = true; for (let k = 0; k <= 100 && ok; k += 10) ok = free(x + k, y, 22); if (ok) spot = [x, y]; }
+            assert.ok(spot, 'A free place for the shot'); const full = state().players[1].hp; let shots = 0;
+            for (let t = 0; t < 400 && state().players[1].hp > 0 && (mode === 'easy' || t < 60); t++) { shop.__battleTestSetPos(0, ...spot); shop.__battleTestSetPos(1, spot[0] + 95, spot[1]); if (shop.__battleTestFire(0) !== false) shots++; shop.__battleTestStep(0.016); }
+            const left = state().players[1].hp; assert.ok(left < full, `${g.id} must hurt the robot (${mode})`); if (mode === 'easy') assert.equal(left, 0, `${g.id} must win`);
+            assert.ok(state().players[0].hp > 0, 'My own shots never hurt me');
+        }
+        // KILL ALL alone against a robot: two presses, 1000 coins, no charge without a battle
+        coins(shop, 999); shop.BattleActions.startSoloBot('insane'); assert.equal(shop.BattleActions.killAll(), false); assert.equal(shop.BattleActions.killAll(), false); assert.equal(coins(shop), 999, 'Not enough coins: nothing is paid');
+        coins(shop, 1700); assert.equal(shop.BattleActions.killAll(), false, 'The first press only asks'); assert.equal(coins(shop), 1700); assert.equal(shop.BattleActions.killAll(), true);
+        assert.ok(state().players[0].hp > 0 && state().players[1].hp === 0, 'Everybody is out except me'); assert.ok(coins(shop) >= 700, 'KILL ALL costs 1000 coins'); assert.ok(coins(shop) <= 1100, 'KILL ALL costs 1000 coins');
+        const after = coins(shop); shop.BattleActions.killAll(); shop.BattleActions.killAll(); assert.equal(coins(shop), after, 'No charge when the battle is over');
+        // Three players online, with the big robot: a guest shows the gun to the others and presses KILL ALL
+        const room = [makeCloudBattleClient(), makeCloudBattleClient(), makeCloudBattleClient()], polls = async (n) => { for (let i = 0; i < n; i++) for (const c of room) await c._poll(); };
+        room[0].BattleActions.openHostSetup(); room[0].BattleActions.selectPlayerCount(3); room[0].document.getElementById('battle-host-code-input').value = 'GUNS33'; await room[0].BattleActions.setHostCode();
+        for (const i of [1, 2]) { coins(room[i], 5500); room[i].BattleActions.buyGun('bazooka'); room[i].BattleActions.openJoinSetup(); room[i].document.getElementById('battle-join-name-input').value = 'Kid' + i; room[i].document.getElementById('battle-join-code-input').value = 'GUNS33'; await room[i].BattleActions.sendJoinRequest(); await polls(1); }
+        await polls(2); for (const c of room) { assert.equal(c.__getBattleState().uiView, 'playing', 'Three players must start'); assert.equal(c.__getBattleState().players.length, 3); }
+        for (let i = 0; i < 12; i++) { for (const c of room) c.__battleTestStep(0.05); await polls(1); }
+        const me2 = room[1].__getBattleState().mySlot; assert.equal(room[0].__getBattleState().playerGuns[me2], 'bazooka', 'The host sees the bazooka of the guest');
+        assert.equal(room[1].BattleActions.killAll(), false); assert.equal(room[1].BattleActions.killAll(), true); assert.equal(coins(room[1]), 0, 'The guest pays 1000 coins');
+        await polls(3); for (const c of room) { const st = c.__getBattleState(); assert.deepEqual(Array.from(st.players, (x) => x.hp > 0), [0, 1, 2].map((n) => n === me2), 'Only the one who pressed the button stands'); assert.equal(st.matchWinnerSlot, me2, 'and wins'); }
+        assert.ok(!room[0].__getBattleState().boss || !room[0].__getBattleState().boss.alive, 'The big robot is out too');
+        for (const id of ['btn-battle-shop', 'btn-battle-killall', 'battle-shop-overlay', 'battle-shop-list', 'battle-shop-coins', 'battle-shop-note']) assert.ok(fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8').includes(`id="${id}"`), 'games.html needs ' + id);
+    }
 
     // Regression: Battle host must NOT claim LIVE when the cloud save fails
     // with 429 quota — the exact "dad typed my code, no such code" report.
@@ -6539,7 +6574,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v179"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v180"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
