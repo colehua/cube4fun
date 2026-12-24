@@ -6516,7 +6516,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v169"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v170"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8523,7 +8523,7 @@ try { // the realistic models of the arcade games: one picture with all of them,
 
 try { // the realistic cube of the Virtual Cube Playground
     const html = fs.readFileSync(path.join(ROOT, 'play.html'), 'utf8'), inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((c) => c.includes('function rotateLayerCW'));
-    assert.ok(html.indexOf('home-cube.js?v=2') < html.indexOf('play-cube.js?v=1') && html.indexOf('play-cube.js?v=1') < html.indexOf('function rotateLayerCW'), 'The cube files must load before the page script');
+    assert.ok(html.indexOf('home-cube.js?v=2') < html.indexOf('play-cube.js?v=2') && html.indexOf('play-cube.js?v=2') < html.indexOf('function rotateLayerCW'), 'The cube files must load before the page script');
     const world = (with3d) => {
         const nodes = {}, frames = [], doc = {}; let clock = 0;
         const fakeGl = new Proxy({}, { get: (t, k) => (k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : /^[A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });
@@ -8563,6 +8563,38 @@ try { // the realistic cube of the Virtual Cube Playground
     pass(`Virtual Cube Playground: realistic cube 2x2 to 7x7, ${turnsChecked} turns agree with the colours, taps, drags, hints and the simple cube without 3D`);
 } catch (err) {
     fail('Virtual Cube Playground check', err);
+}
+
+try { // the realistic cube videos: scrambles in the timer, algorithms
+    const timer = fs.readFileSync(path.join(ROOT, 'timer.html'), 'utf8'), algs = fs.readFileSync(path.join(ROOT, 'algorithms.html'), 'utf8');
+    for (const [name, h, id] of [['timer.html', timer, 'scramble-video'], ['algorithms.html', algs, 'alg-video']]) { const at = ['home-cube.js?v=2', 'play-cube.js?v=2', 'cube-video.js?v=1'].map((f) => h.indexOf(f)); assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2] && h.includes(`id="${id}"`), `${name} must load the cube video`); }
+    assert.ok(!/Green on Bottom/i.test(timer), 'White on top means green in front, never on the bottom');
+    const frames = [], waits = []; let clock = 0;
+    const fakeGl = new Proxy({}, { get: (t, k) => (k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : /^[A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });
+    const make = (tag) => ({ tag, style: {}, on: {}, kids: [], clientWidth: 400, clientHeight: 300, set textContent(v) { this.text = v; this.kids = []; }, get textContent() { return this.text || ''; }, setAttribute() {}, addEventListener(k, f) { this.on[k] = f; }, appendChild(k) { this.kids.push(k); return k; }, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }), getContext: () => fakeGl });
+    const box = { console, Math, requestAnimationFrame: (f) => frames.push(f), setTimeout: (f, ms) => waits.push([f, ms]), clearTimeout() { waits.length = 0; }, addEventListener() {}, devicePixelRatio: 1, document: { readyState: 'complete', head: make('head'), getElementById: () => null, createElement: make, addEventListener() {} } }; box.window = box; vm.createContext(box);
+    for (const f of ['home-cube.js', 'play-cube.js', 'cube-video.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), box, { filename: f });
+    const V = box.CubeVideo, video = V.mount(make('div')); assert.ok(video);
+    const cut = (h, a, b) => { const i = h.indexOf(a); return h.slice(i, h.indexOf(b, i)); };
+    // the timer's own scramble picture and the video must show the same cube
+    vm.runInContext(cut(timer, '        function rotateFaceCWState(', '        function initAnimatorDrag'), box);
+    for (const N of [2, 3]) { const base = JSON.parse(JSON.stringify(V.solvedFaces(N, V.WHITE_UP))); let mine = base; const theirs = JSON.parse(JSON.stringify(base)); for (let q = 0; q < 240; q++) { const m = 'UDFBLR'[(q * 7 + (q >> 2)) % 6]; mine = V.turnFaces(mine, V.readMove(m, N), N); box[N === 2 ? 'rotate2x2State' : 'rotate3x3State'](theirs, m); assert.equal(JSON.stringify(mine), JSON.stringify(theirs), `${N}x${N} ${m}`); } }
+    // the simulator behind the algorithm pictures and the video must agree on every kind of move
+    vm.runInContext(cut(algs, '        class CubeEngine {', '        // Color mapping for SVG rendering') + '; globalThis.CubeEngine = CubeEngine;', box);
+    const eng = new box.CubeEngine(); let f = JSON.parse(JSON.stringify(eng.faces));
+    for (let q = 0; q < 3; q++) for (const m of "R U' F2 L D' B M E' S2 r l' u d2 f' b x y' z2 Rw Lw' Uw2 Dw Fw' Bw M' S E2".split(' ')) { eng.applyMove(m); f = V.turnFaces(f, V.readMove(m, 3), 3); assert.equal(JSON.stringify(f), JSON.stringify(eng.faces), 'The picture and the video disagree at ' + m); }
+    // every algorithm of the page can be played, and its video ends with the solved cube (F2L and other parts included, because it starts from the reverse)
+    vm.runInContext('globalThis.ALGORITHMS = ' + cut(algs, 'const ALGORITHMS = ', '        // ====').replace('const ALGORITHMS = ', ''), box);
+    let played = 0; const solvedSides = (x) => Object.values(x).every((side) => side.every((c) => c === side[0]));
+    const all = Object.values(box.ALGORITHMS).flatMap((g) => (Array.isArray(g) ? g : Object.values(g).flat()));
+    for (const item of all) for (const alg of new Set([item.moves, ...(item.algs || [])])) { const bad = V.splitMoves(alg).filter((t) => !V.readMove(t, 3)); assert.equal(bad.length, 0, `${item.name}: "${alg}" has parts that are not moves: ${bad}`); video.load({ moves: alg, look: 'yellow', backwards: true }); const st = video.state(); assert.equal(st.faces.U[4], 'yellow'); assert.equal(st.faces.F[4], 'green'); assert.ok(st.moves.length && solvedSides(st.states[st.moves.length]), `${item.name}: the video must end solved`); played++; }
+    // the buttons
+    video.load({ moves: "R U R' U'", N: 3 }); video.start(); let guard = 0; while (waits.length && guard++ < 50) { const [fn] = waits.shift(); fn(); for (let q = 0; q < 60 && frames.length; q++) frames.shift()(clock += 16); }
+    assert.equal(video.state().step, 4); assert.ok(!video.state().playing); assert.equal(JSON.stringify(video.view.state().shown), JSON.stringify(video.state().faces), 'The cube must show the last move');
+    video.go(3); video.go(0); for (let q = 0; q < 60 && frames.length; q++) frames.shift()(clock += 16); assert.ok(solvedSides(video.view.state().shown)); assert.ok(video.key({ key: 'ArrowRight', preventDefault() {} })); assert.equal(video.state().step, 1); video.start(); video.pause(); assert.equal(waits.length, 0, 'Pause must stop the video');
+    pass(`Cube videos: ${played} algorithms play to the end, pictures and videos agree, play, pause, back and jump work`);
+} catch (err) {
+    fail('Cube video player check', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

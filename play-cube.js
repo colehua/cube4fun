@@ -22,7 +22,8 @@
     const STILL = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 
     // hands: { tap(side), untap(side), turn(axis, layer, quarters) }. Returns null when the device has no 3D.
-    function create(canvas, hands) {
+    // watch: a video, the finger only looks around
+    function create(canvas, hands, { watch = false } = {}) {
         const kit = window.HomeCube;
         if (!kit || !kit.VS || !canvas || typeof canvas.getContext !== 'function') return null;
         const gl = canvas.getContext('webgl', { antialias: true, alpha: true, powerPreference: 'low-power' });
@@ -30,7 +31,7 @@
         const calm = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         let prog, floorProg, at, floorAt, vbo, ibo, floorBuf, count = 0, fine = 0;
         let N = 3, shown = null, pieces = [], queue = [], turn = null, grab = null, handed = null;
-        let yaw = calm ? -0.68 : -1.9, pitch = 0.5, spin = 0, intro = calm ? 0 : 1, frame = 0, last = 0, lens = [1, 1], lost = false;
+        let yaw = calm || watch ? -0.68 : -1.9, pitch = 0.5, spin = 0, intro = calm || watch ? 0 : 1, frame = 0, last = 0, lens = [1, 1], lost = false;
 
         function build() {
             const make = (vs, fs) => {
@@ -127,8 +128,9 @@
         }
         canvas.addEventListener('pointerdown', (ev) => {
             if (grab || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
-            flush(); spin = 0; intro = 0;
-            grab = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, on: hit(ev), angle: 0 };
+            if (!watch) flush();
+            spin = 0; intro = 0;
+            grab = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, on: watch ? null : hit(ev), angle: 0 };
             try { canvas.setPointerCapture(ev.pointerId); } catch (_) { /* old browser */ }
             wake();
         });
@@ -162,7 +164,7 @@
             wake();
         }
         canvas.addEventListener('pointerup', (ev) => drop(ev, false)); canvas.addEventListener('pointercancel', (ev) => drop(ev, true));
-        canvas.addEventListener('contextmenu', (ev) => { ev.preventDefault(); grab = null; const on = hit(ev); if (on) hands.untap(on.side); });
+        canvas.addEventListener('contextmenu', (ev) => { if (watch) return; ev.preventDefault(); grab = null; const on = hit(ev); if (on) hands.untap(on.side); });
         canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); lost = true; });
         canvas.addEventListener('webglcontextrestored', () => { lost = false; if (build()) wake(); });
         window.addEventListener('resize', wake);
@@ -170,11 +172,11 @@
 
         return {
             // faces: the colours now. turns: how we came there [{ side, layers, quarters, before, after }]. fresh: forget what was playing
-            show(faces, order, turns, fresh) {
+            show(faces, order, turns, fresh, pace) { // pace: seconds for one turn
                 if (fresh || order !== N) { queue = []; turn = null; }
                 N = order;
-                if (calm || !turns.length) { queue = []; turn = null; dress(faces); wake(); return; }
-                const long = turns.length > 3 ? Math.max(0.02, Math.min(0.12, 1.8 / turns.length)) : 0.2;
+                if ((calm && !watch) || !turns.length) { queue = []; turn = null; dress(faces); wake(); return; }
+                const long = pace || (turns.length > 3 ? Math.max(0.02, Math.min(0.12, 1.8 / turns.length)) : 0.2);
                 for (const t of turns) {
                     const ways = t.layers.map((k) => wayOf(t.side, k, t.quarters, N));
                     queue.push({ axis: ways[0].axis, layers: ways.map((v) => v.layer), quarters: ways[0].quarters, before: t.before, after: t.after, from: handed || 0, long: long * (Math.abs(t.quarters) === 2 ? 1.4 : 1) });
@@ -182,6 +184,7 @@
                 if (queue.length > 3 && turns.length <= 3) for (const q of queue) q.long = Math.min(q.long, 0.07); // fast fingers: catch up
                 wake();
             },
+            home() { yaw = -0.68; pitch = 0.5; spin = 0; wake(); },
             dance() { if (!calm) { spin = 9; wake(); } },
             state: () => ({ N, shown, pieces, queue, turn, yaw, pitch, grab, lens }), draw
         };

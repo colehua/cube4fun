@@ -539,6 +539,7 @@
         }
 
         /* 3D Animator Modal CSS */
+        .modal-overlay.realistic .modal-body { display: none; }
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -1185,6 +1186,9 @@
             <h3 id="modal-title-text" class="modal-title">Algorithm Player</h3>
             <p id="modal-subtitle-text" class="modal-subtitle">R U R' U' ...</p>
             
+            <!-- The realistic video (cube-video.js). The simple player below stays for devices without 3D -->
+            <div id="alg-video"></div>
+
             <div class="modal-body">
                 <!-- Left: 3D Scene -->
                 <div class="scene-3d" id="modal-scene-3d">
@@ -1215,6 +1219,9 @@
         </div>
     </div>
 
+    <script src="home-cube.js?v=2"></script>
+    <script src="play-cube.js?v=2"></script>
+    <script src="cube-video.js?v=1"></script>
     <script>
         // Database of popular cubing algorithms
                 const ALGORITHMS = {
@@ -4709,7 +4716,7 @@
                 this.moveB(); this.moveB(); this.moveB();
             }
             applyMove(move) {
-                let m = move.replace(/[()[]{}]/g, '').trim();
+                let m = move.replace(/[()[\]{}]/g, '').trim();
                 if (!m) return;
                 let base = m[0];
                 let rest = m.slice(1);
@@ -4758,7 +4765,7 @@
 
         function invertAlgorithm(movesStr) {
             if (!movesStr) return [];
-            const clean = movesStr.replace(/[()[]{}]/g, ' ').trim();
+            const clean = movesStr.replace(/[()[\]{}]/g, ' ').trim();
             const tokens = clean.split(/\s+/).filter(t => t.length > 0);
             const inverted = [];
             for (let i = tokens.length - 1; i >= 0; i--) {
@@ -4776,8 +4783,8 @@
             'W': '#FFFFFF',
             'G': '#2ecc71',
             'B': '#3498db',
-            'O': '#e67e22',
-            'R': '#e74c3c',
+            'O': '#e74c3c', // yellow on top and green in front: red is on the left, orange on the right
+            'R': '#e67e22',
             'GREY': '#4b5563',
             'DARK': '#374151'
         };
@@ -5676,6 +5683,9 @@
             updateModalMovesDisplay();
         }
 
+        let algVideo = null;
+        let algVideoTried = false;
+
         function openAnimatorModal(algName, algMovesStr) {
             document.getElementById('modal-title-text').textContent = algName;
             document.getElementById('modal-subtitle-text').textContent = algMovesStr;
@@ -5690,12 +5700,24 @@
                 }, 10);
             }
 
+            if (!algVideoTried && window.CubeVideo) {
+                algVideoTried = true;
+                algVideo = CubeVideo.mount(document.getElementById('alg-video'));
+                if (algVideo && overlay) overlay.classList.add('realistic');
+            }
+            if (algVideo) {
+                algVideo.load({ moves: algMovesStr, look: 'yellow', backwards: true, ending: '🎉 Done!' });
+                algVideo.start();
+                return;
+            }
+
             initCubeForAlg(algMovesStr);
             renderModal3dCubeDOM();
             updateModal3dCubeVisuals();
         }
 
         function closeAnimatorModal() {
+            if (algVideo) algVideo.pause();
             stopModalPlayback();
             finishModalActiveAnimation();
             
@@ -5717,6 +5739,13 @@
                 startModalPlayback();
             }
         }
+
+        window.addEventListener('keydown', (e) => {
+            const overlay = document.getElementById('animator-modal');
+            if (!overlay || !overlay.classList.contains('show')) return;
+            if (e.key === 'Escape') closeAnimatorModal();
+            else if (algVideo && !['SELECT', 'INPUT', 'BUTTON'].includes(e.target.tagName)) algVideo.key(e);
+        });
 
         // --- DRAG TO ROTATE CUBE ---
         let isModalDragging = false;

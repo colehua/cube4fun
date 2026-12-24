@@ -1157,6 +1157,9 @@
         }
 
         /* Video Player Styling */
+        #scramble-video { display: none; }
+        .cs-modal.realistic #scramble-video { display: block; }
+        .cs-modal.realistic .video-screen, .cs-modal.realistic .video-controls, .cs-modal.realistic .video-status { display: none; }
         .previews-container {
             display: flex;
             flex-direction: row;
@@ -1876,6 +1879,9 @@
                         </div>
                     </div>
                     
+                    <!-- The realistic video (cube-video.js) goes here. The simple player below stays for devices without 3D and for the giant cubes -->
+                    <div id="scramble-video" style="width: 100%;"></div>
+
                     <div class="video-screen">
                         <!-- 3D Cube View -->
                         <div class="scene-3d" id="animator-cube-container" style="cursor: grab;">
@@ -1905,9 +1911,9 @@
                         </select>
                     </div>
 
-                    <!-- Cole's Sign: Hold White on Top, Green on Bottom -->
+                    <!-- Cole's Sign: Hold White on Top, Green in Front -->
                     <div class="video-sign-banner">
-                        ⚠️ Hold White on Top, Green on Bottom when scrambling!
+                        ⚠️ Hold White on Top, Green in Front when scrambling!
                     </div>
                 </div>
             </div>
@@ -1941,6 +1947,9 @@
 
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="home-cube.js?v=2"></script>
+    <script src="play-cube.js?v=2"></script>
+    <script src="cube-video.js?v=1"></script>
     <script>
         // --- SPEEDCUBING TIMER LOGIC ---
         let timerState = 'IDLE'; // IDLE, READYING, READY, RUNNING
@@ -2635,8 +2644,29 @@
             }
         }
 
+        let scrambleVideo = null;
+        let scrambleVideoTried = false;
+        function openScrambleVideo() {
+            if (!scrambleVideoTried && window.CubeVideo) {
+                scrambleVideoTried = true;
+                scrambleVideo = CubeVideo.mount(document.getElementById('scramble-video'));
+            }
+            initScrambleAnimator();
+            if (scrambleVideoShows()) scrambleVideo.start();
+        }
+        const scrambleVideoShows = () => Boolean(scrambleVideo) && !['1000x1000', '100x100'].includes(scrambleTypeSelect.value);
+        function closeScrambleVideo() {
+            if (scrambleVideo) scrambleVideo.pause();
+            stopAnimatorPlayback();
+            const modal = document.getElementById('animator-modal');
+            if (modal) modal.classList.remove('open');
+        }
+
         function initScrambleAnimator() {
             stopAnimatorPlayback();
+            const modal = document.getElementById('animator-modal');
+            if (modal) modal.classList.toggle('realistic', scrambleVideoShows());
+            if (scrambleVideoShows()) scrambleVideo.load({ moves: currentScramble, N: scrambleTypeSelect.value === '2x2' ? 2 : 3, ending: '✅ Scrambled!' });
 
             const type = scrambleTypeSelect.value;
             animatorIs2x2 = type === '2x2';
@@ -4393,6 +4423,12 @@
 
         // --- KEYBOARD TIMING EVENTS ---
         window.addEventListener('keydown', (e) => {
+            const videoModal = document.getElementById('animator-modal');
+            if (videoModal && videoModal.classList.contains('open')) { // the keys belong to the video, not to the timer
+                if (e.key === 'Escape') closeScrambleVideo();
+                else if (scrambleVideoShows() && !['SELECT', 'INPUT', 'BUTTON'].includes(e.target.tagName)) scrambleVideo.key(e);
+                return;
+            }
             if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
             
             if (e.key === ' ') {
@@ -4540,27 +4576,15 @@
             btnOpenAnimator.addEventListener('click', (e) => {
                 e.stopPropagation();
                 animatorModal.classList.add('open');
-                initScrambleAnimator();
+                openScrambleVideo();
             });
         }
         if (btnCloseAnimator && animatorModal) {
-            btnCloseAnimator.addEventListener('click', () => {
-                animatorModal.classList.remove('open');
-                if (animatorPlaybackInterval) {
-                    clearInterval(animatorPlaybackInterval);
-                    animatorPlaybackInterval = null;
-                }
-            });
+            btnCloseAnimator.addEventListener('click', closeScrambleVideo);
         }
         if (animatorModal) {
             animatorModal.addEventListener('click', (e) => {
-                if (e.target === animatorModal) {
-                    animatorModal.classList.remove('open');
-                    if (animatorPlaybackInterval) {
-                        clearInterval(animatorPlaybackInterval);
-                        animatorPlaybackInterval = null;
-                    }
-                }
+                if (e.target === animatorModal) closeScrambleVideo();
             });
         }
 
