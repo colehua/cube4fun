@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=90') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=91') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync21'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v186"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v187"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8107,17 +8107,17 @@ try { // the Cube Portal and the Cube-a-Verse behind it
     for (const name of ['cube_statue', 'cube_shop', 'cube_pet', 'cube_kid', 'cube_adult', 'cube_chef', 'cube_god', 'cube_castle', 'cube_sign', 'ride_wheel']) assert.ok(kit.SPECIES[name], name);
     for (const [cx, cy, cz] of land.CHESTS) { H.getChunk(Math.floor(cx / 16), Math.floor(cz / 16), true); assert.equal(H.get(cx, cy, cz), 29); assert.ok(run(`ensureChestSlots(${cx}, ${cy}, ${cz})`).filter(Boolean).length >= 5, 'The treasure chest must be full'); }
     assert.ok(park.CROWD.length > 130 && park.PETS.length > 20, 'The park is full of visitors');
-    for (const p of park.CROWD.concat(park.PETS)) for (let s = 0; s < p.way.len; s += 2.3) { const [x, z] = p.way.at(s); assert.ok(Math.hypot(x, z + 90) < 149 && !park.wallAt(Math.floor(x + 0.5), 41, Math.floor(z + 0.5)), `Nobody walks through a wall (${x.toFixed(1)}, ${z.toFixed(1)})`); }
+    for (const p of park.CROWD.concat(park.PETS)) for (let s = 0; s < p.way.len; s += 2.3) { const [x, z] = p.way.at(s); assert.ok(Math.hypot(x, z + 90) < park.R - 1 && !park.wallAt(Math.floor(x + 0.5), 41, Math.floor(z + 0.5)), `Nobody walks through a wall (${x.toFixed(1)}, ${z.toFixed(1)})`); }
     // 🎡 every ride: get on, move, stay in the park, get off on free ground
     for (const ride of park.RIDES) {
         const spot = []; for (let x = -13; x <= 13; x++) for (let z = -13; z <= 13; z++) if (ride.zone(ride.at[0] + x, ride.at[1] + z)) spot.push([ride.at[0] + x, ride.at[1] + z]); assert.ok(spot.length > 10, `${ride.name} has an entrance`);
         const [sx, sz] = spot[spot.length >> 1]; Object.assign(P, { x: sx + 0.5, y: 41.001, z: sz + 0.5, vx: 0, vy: 0, vz: 0 }); run('player.ridingHorse = null; hearts = MAX_HEARTS'); go(16); assert.equal(run('parkSpot && parkSpot.ride && parkSpot.ride.id'), ride.id, `X must offer the ride ${ride.name}`);
         assert.ok(run('useParkSpot()')); assert.ok(run('Boolean(parkRide)')); const from = [P.x, P.y, P.z]; let far = 0, top = 0;
-        for (let i = 0; i < 260 && run('Boolean(parkRide)'); i++) { go(1, 0.1); assert.ok([P.x, P.y, P.z, P.yaw, P.pitch].every(Number.isFinite)); assert.ok(Math.hypot(P.x, P.z + 90) < 150 && P.y > 39, `${ride.name} stays in the park`); far = Math.max(far, Math.hypot(P.x - from[0], P.y - from[1], P.z - from[2])); top = Math.max(top, P.y); }
+        for (let i = 0; i < 260 && run('Boolean(parkRide)'); i++) { go(1, 0.1); assert.ok([P.x, P.y, P.z, P.yaw, P.pitch].every(Number.isFinite)); assert.ok(Math.hypot(P.x, P.z + 90) < park.R && P.y > 39, `${ride.name} stays in the park`); far = Math.max(far, Math.hypot(P.x - from[0], P.y - from[1], P.z - from[2])); top = Math.max(top, P.y); }
         assert.ok(far > (ride.id === 'cups' ? 5 : 7), `${ride.name} must move you (${far.toFixed(1)})`); if (ride.id === 'coaster' || ride.id === 'drop' || ride.id === 'wheel') assert.ok(top > 72, `${ride.name} must go high (${top.toFixed(1)})`);
         if (run('Boolean(parkRide)')) run('exitSpiderAction()'); assert.equal(run('parkRide'), null); assert.ok(!solid(Math.floor(P.x), 41, Math.floor(P.z)) && H.get(Math.floor(P.x), 40, Math.floor(P.z)), `${ride.name}: you get off on free ground`); assert.equal(run('hearts'), run('MAX_HEARTS'));
     }
-    assert.equal(run('parkPass().rides.length'), 7, 'Seven stamps for seven rides');
+    assert.equal(run('parkPass().rides.length'), 20, 'Twenty stamps for twenty rides');
     // 🍕 the shops: one free snack, then you wait
     run('king.clock = 0; crooks.forEach((c) => { c.caught = true; })'); // no crook stands in front of a shop now
     for (const shop of park.SHOPS) {
@@ -8130,7 +8130,7 @@ try { // the Cube Portal and the Cube-a-Verse behind it
     // 🧊✨ golden cubes, a talk, and the edge of the island
     const gold = run('inv.gold || 0'); for (const [x, z] of park.GOLD) { Object.assign(P, { x: x + 0.5, y: 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0 }); go(1); } assert.equal(run('parkPass().gold.length'), 12, 'All golden cubes can be found'); assert.equal(run('inv.gold'), gold + 24);
     run('for (const [p, f] of parkFolk) if (p.kind) { player.x = f.x; player.z = f.z; break; }'); P.y = 41.001; go(8); assert.ok(['talk', 'pet'].includes(run('parkSpot && parkSpot.kind')), 'You can talk to the visitors'); run('useParkSpot()');
-    Object.assign(P, { x: 400, y: 41.001, z: -90, vx: 0, vy: 0, vz: 0 }); go(2); assert.ok(Math.hypot(P.x, P.z + 90) < 148.6 && P.y > 40, 'You cannot fall off the island');
+    Object.assign(P, { x: 400, y: 41.001, z: -90, vx: 0, vy: 0, vz: 0 }); go(2); assert.ok(Math.hypot(P.x, P.z + 90) < park.R - 1.4 && P.y > 40, 'You cannot fall off the island');
     // 🪶 light, soft and safe
     for (let i = 0; i < 40; i++) run('update(0.05)'); Object.assign(P, { x: 3.5, y: 41.001, z: -6.5, vy: 0 }); go(4); let high = 0; run('jumpBufferTimer = 0.2; coyoteTimer = 0.2'); for (let i = 0; i < 60; i++) { go(1, 0.03); high = Math.max(high, P.y); }
     assert.ok(high > 43.2 && high < 45, `You must jump high here (${(high - 41).toFixed(1)} blocks)`);
@@ -8153,9 +8153,32 @@ try { // the Cube Portal and the Cube-a-Verse behind it
     run('hearts = MAX_HEARTS'); const back = run('getRespawnPoint()'); assert.ok(back.y > 41 && back.y < 41.1 && back.x === 0.5);
     run(`applyLoadedWorldRecord(${JSON.stringify(saved)})`); assert.equal(run('dimension'), 'overworld'); run('worlds.cube.getChunk(0, 0, true)'); assert.equal(run('worlds.cube.get(5, 45, 5)'), 12, 'Loading must bring your cube buildings back');
     run(`applyLoadedWorldRecord(${JSON.stringify(Object.assign({}, saved, { cubeLand: undefined, cubeEdits: [['12,45,5', 12], ['25,45,-181', 0], ['0,40,-20', 0], ['0,43,-90', 7]] }))})`); assert.equal(run('worlds.cube.edits.size'), 1, 'A save from the old Cube Heaven keeps your blocks, but makes no holes in the park');
-    pass('CubeCraft: the Cube Portal (trophy frame + Flint & Steel), the Cube-a-Verse with 7 rides, 10 shops, visitors, pets, the castle, 10 statues, golden cubes, light jumps, bounce pads, saving and the way home');
+    pass('CubeCraft: the Cube Portal (trophy frame + Flint & Steel), the Cube-a-Verse with 20 rides, twelve lands, 10 shops, visitors, pets, the castle, 10 statues, golden cubes, light jumps, bounce pads, saving and the way home');
 } catch (err) {
     fail('CubeCraft Cube Portal', err);
+}
+try { // the bigger park: twelve lands, twenty rides
+    const { run, CC } = bootCraft(); CC.makeWorld('Big', 'survival', 'peaceful'); run("travelToDimension('cube'); mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false");
+    const P = run('player'), park = run('CubePark'), kit = run('AnimalKit'), H = run('world'); assert.equal(park.ZONES.length, 12); assert.equal(park.RIDES.length, 20); assert.equal(park.R, 250); assert.equal(new Set(park.RIDES.map((r) => r.id)).size, 20);
+    // the lands do not touch each other, the promenade or the edge
+    park.ZONES.forEach((a, i) => { assert.ok(Math.hypot(a.x, a.z + 90) + park.LANDR < park.R, `${a.id} is on the island`); assert.ok(Math.hypot(a.x, a.z + 90) - park.LANDR > park.PROM + 3, `${a.id} is outside the promenade`); park.ZONES.forEach((b, k) => { if (k > i) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > park.LANDR * 2, `${a.id} and ${b.id}`); }); });
+    // every model fits into one body, near and far
+    for (const z of park.ZONES) for (const look of [z.id, z.id + '_far']) { const m = kit.build('park_land', look); assert.ok(m.verts > 300 && m.verts < 65000 && new Float32Array(m.data).length > 0, `${look}: ${m.verts}`); } for (const id of Object.keys(park.TRACKS)) if (id !== 'balloon') { const m = kit.build('park_way', id); assert.ok(m.verts > 300 && m.verts < 65000, `${id}: ${m.verts}`); }
+    // the cars run without a jump: you never move more than the speed allows, and your seat never goes under the ground
+    for (const ride of park.RIDES.slice(7)) { let last = null; for (let t = 0; t < ride.lap && t < 120; t += 0.05) { const s = ride.seat(0, t); assert.ok([s.x, s.y, s.z, s.yaw].every(Number.isFinite) && s.y > 0.3, `${ride.name} at ${t}`); if (last) assert.ok(Math.hypot(s.x - last.x, s.y - last.y, s.z - last.z) < 1.6, `${ride.name} jumps at ${t.toFixed(2)}`); last = s; } }
+    // a whole trip: you get off by itself at the station
+    for (const id of ['star', 'splash', 'race', 'balloon']) { const ride = park.RIDES.find((r) => r.id === id); run(`boardParkRide(CubePark.RIDES.find((r) => r.id === '${id}'))`); assert.equal(run('parkRide.seat') < (ride.track.rows.length), true, 'You sit in the first car'); let t = 0; while (run('Boolean(parkRide)') && t < 200) { run('elapsed += 0.1; stepParkRide(0.1)'); t += 0.1; } assert.ok(t < 130 && t > 15, `${ride.name}: ${t.toFixed(0)} s`); assert.ok(Math.hypot(P.x - ride.off[0], P.z - ride.off[1]) < 2); }
+    // the giant tree: walk up all the stairs to the treasure
+    const tree = park.Z.tree, at = (x, y, z) => { H.getChunk(Math.floor(x / 16), Math.floor(z / 16), true); return H.get(x, y, z); }; const steps = []; for (let k = 0; k < 11; k++) { const a = (k + 0.5) / 2.1, [x, z] = park.toWorld(tree, Math.sin(a) * 5, -4 + Math.cos(a) * 5), X = Math.round(x), Z = Math.round(z); steps.push([k, at(X, 41 + k, Z), at(X, 42 + k, Z), at(X, 43 + k, Z)]); }
+    assert.ok(steps.filter(([, a, b, c]) => a === 6 && !b && !c).length >= 9, `The stairs are free to walk (${JSON.stringify(steps)})`); const chest = run('CubeLand.CHESTS[2]'); assert.equal(at(...chest), 29); assert.equal(at(chest[0], chest[1] - 1, chest[2]), 6);
+    // an old save (cubeLand 2): what you built and dug in the small park stays, blocks inside the new lands do not cut holes
+    const star = park.Z.star, inside = `${Math.round(star.x)},43,${Math.round(star.z)}`; const old = JSON.parse(JSON.stringify(run('snapshotCurrentWorld()'))); const keep = (n) => { run(`worlds.cube.edits.clear()`); run(`applyLoadedWorldRecord(${JSON.stringify({ ...old, cubeLand: n, cubeEdits: [['12,45,5', 12], ['20,40,-20', 0], [inside, 0]] })})`); return run('[...worlds.cube.edits.keys()]'); };
+    assert.equal(keep(2).join('|'), '12,45,5|20,40,-20'); assert.equal(keep(3).length, 3); run("if (dimension !== 'cube') travelToDimension('cube')");
+    // the parade and the pictures
+    Object.assign(P, { x: 0.5, y: 41.001, z: 66 }); run('stepPark(0.01); animalProg = {}; animalQueue.length = 0; drawAnimals = () => {}; frustumPlanes24.fill(0); dynFloatLen = 0; drawCubeAVerse()'); const shown = new Set(run('animalQueue.map((q) => q.species)')); for (const s of ['park_land', 'park_way', 'park_car', 'park_float', 'park_deco', 'park_balloon', 'park_jumbo']) assert.ok(shown.has(s), `${s} is in the picture`); assert.ok(run('animalQueue.every((q) => [q.at.x, q.at.y, q.at.z, q.at.yaw].every(Number.isFinite))'));
+    pass('CubeCraft: the bigger Cube-a-Verse has twelve lands and twenty rides; all cars run smoothly, the tree house can be climbed, and the parade is there');
+} catch (err) {
+    fail('CubeCraft bigger park', err);
 }
 
 try { // the Cube King walks around the park, and the sneaky crooks
