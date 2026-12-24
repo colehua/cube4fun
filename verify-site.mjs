@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v188"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v189"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -6811,7 +6811,7 @@ try {
     }
     const packCSrcNow = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-c.js'), 'utf8');
     assert.ok(!packCSrcNow.includes('initTugwarGame'), 'Pack C must not contain the deleted Tug of War engine');
-    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=21') && upHtml.includes('arcade-extra-games-a.js?v=31'), 'cache-busters must be bumped for Pack A/C changes');
+    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=21') && upHtml.includes('arcade-extra-games-a.js?v=32'), 'cache-busters must be bumped for Pack A/C changes');
 
     // Behavioral: Rush doubles coin rewards; XP Scholar multiplies XP (extracted real functions)
     {

@@ -1795,6 +1795,10 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                 ctx.moveTo(px, GROUND_Y - 12);
                 ctx.quadraticCurveTo(px - 8, GROUND_Y - 68, px + 4, GROUND_Y - 110);
                 ctx.stroke();
+                // the leaves grow out of the top of the trunk
+                ctx.fillStyle = '#0f172a'; const tx = px + 4, ty = GROUND_Y - 110;
+                for (const [dx, dy] of [[-44, 22], [-40, -4], [-22, -25], [6, -31], [30, -20], [44, 2], [40, 26]]) { const l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l, up = dx < 0 ? 1 : -1; ctx.beginPath(); ctx.moveTo(tx - nx * 3, ty - ny * 3 + 2); ctx.quadraticCurveTo(tx + dx * 0.5 + nx * 11 * up, ty + dy * 0.5 + ny * 11 * up - 9, tx + dx, ty + dy + 8); ctx.quadraticCurveTo(tx + dx * 0.5 - nx * 3 * up, ty + dy * 0.5 - ny * 3 * up, tx + nx * 3, ty + ny * 3 + 2); ctx.closePath(); ctx.fill(); }
+                ctx.beginPath(); ctx.arc(tx - 4, ty + 5, 4.5, 0, Math.PI * 2); ctx.arc(tx + 5, ty + 6, 4.5, 0, Math.PI * 2); ctx.fill();
             }
 
             // Concrete skate deck

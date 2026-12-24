@@ -4195,14 +4195,18 @@
                 const dollFoot = cam.project(0, 0, dollZ);
                 const treeFoot = cam.project(0, 0, dollZ + 32);
                 const treeSc = Math.max(0.28, Math.min(2.6, treeFoot.s));
-                C3.drawRect(ctx, treeFoot.x - 18 * treeSc, treeFoot.y - 160 * treeSc, 36 * treeSc, 160 * treeSc, '#78350f', null);
-                C3.drawEllipse(ctx, treeFoot.x, treeFoot.y - 190 * treeSc, 86 * treeSc, 86 * treeSc, '#15803d', null, 0, 24);
-                C3.drawEllipse(ctx, treeFoot.x - 24 * treeSc, treeFoot.y - 205 * treeSc, 52 * treeSc, 52 * treeSc, '#22c55e', null, 0, 20);
+                const realTree = Boolean(global.CubeProps?.ready());
+                if (!realTree) {
+                    C3.drawRect(ctx, treeFoot.x - 18 * treeSc, treeFoot.y - 160 * treeSc, 36 * treeSc, 160 * treeSc, '#78350f', null);
+                    C3.drawEllipse(ctx, treeFoot.x, treeFoot.y - 190 * treeSc, 86 * treeSc, 86 * treeSc, '#15803d', null, 0, 24);
+                    C3.drawEllipse(ctx, treeFoot.x - 24 * treeSc, treeFoot.y - 205 * treeSc, 52 * treeSc, 52 * treeSc, '#22c55e', null, 0, 20);
+                }
                 const dSc = Math.max(0.45, Math.min(2.8, dollFoot.s * 1.45));
                 const dollEyesY = dollFoot.y - 115 * dSc;
                 C3.drawEllipse(ctx, dollFoot.x, dollFoot.y, 44 * dSc, 12 * dSc, 'rgba(120, 53, 15, 0.32)', null, 0, 18);
 
                 if (GPU) GPU.endScene(ctx);
+                if (realTree) { const size = 330 * treeSc; global.CubeProps.draw(ctx, 'tree', treeFoot.x, treeFoot.y - size * 0.43, size, { shadow: 0.4 }); }
 
                 // Crisp 2D distance text + Doll + depth-sorted racers
                 if (distLabels.length) {

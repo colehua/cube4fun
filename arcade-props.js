@@ -132,7 +132,7 @@
         if (sheet || off) return;
         if (typeof global.Image !== 'function') { off = true; return; }
         sheet = new global.Image(); sheet.onload = () => { if (sheet.naturalHeight && sheet.naturalHeight !== Math.ceil(NAMES.length / COLS) * N) off = true; else ready = true; }; // an old picture does not fit: then the simple shapes
-         sheet.onerror = () => { off = true; }; sheet.src = 'arcade-props-4.png';
+         sheet.onerror = () => { off = true; }; sheet.src = 'arcade-props-5.png';
     }
     function pixelsOf(name) {
         const n = NAMES.indexOf(name), c = newCanvas(N);
