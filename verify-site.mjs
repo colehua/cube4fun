@@ -2734,7 +2734,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=77') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=78') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync20'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -6452,7 +6452,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v156"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v157"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -7807,8 +7807,8 @@ try { // the new monsters, the people of Haunted Mode, and the Shears
     assert.ok(Math.abs(front - (mouth.z - 0.5)) < 24, `The webs must start at her mouth (head front ${front.toFixed(0)}, webs from ${(mouth.z - 0.5).toFixed(0)})`);
     // 🎬 Haunted Mode: the people come, scare, never too many, and go when it is over
     ready(); run('toggleHauntedMode(true); mobs.length = 0'); let most = 0; const met = new Set();
-    for (let i = 0; i < 1500; i++) { run('hearts = MAX_HEARTS; hurtCd = 0; update(0.1)'); const here = run('mobs.filter((m) => NIGHTMARE_PEOPLE[m.type] && !m.sight).map((m) => m.type)'); most = Math.max(most, here.length); here.forEach((t) => met.add(t)); if (i % 60 === 0) { P.yaw += 1.1; run('render3D(); renderHUD()'); } }
-    assert.ok(met.size >= 3, `Different people must come in Haunted Mode (met ${[...met]})`); assert.ok(most <= 2, `Never more than two at once (${most})`);
+    for (let i = 0; i < 1500; i++) { run('hearts = MAX_HEARTS; hurtCd = 0; update(0.1)'); const here = run('mobs.filter((m) => NIGHTMARE_PEOPLE[m.type] && !m.sight && m.guard === undefined).map((m) => m.type)'); most = Math.max(most, here.length); here.forEach((t) => met.add(t)); if (i % 60 === 0) { P.yaw += 1.1; run('render3D(); renderHUD()'); } }
+    assert.ok(met.size >= 3, `Different people must come in Haunted Mode (met ${[...met]})`); assert.ok(most <= 3, `Never more than three around you at once (${most})`);
     for (const type of ['pale_lady', 'dark_clown', 'sack_man', 'cracked_doll', 'crawler', 'door_watcher']) {
         run('nightmare.catchCd = 0'); assert.equal(run(`jumpScare('${type}')`), true, `${type} must scare`); run('render3D(); renderHUD()');
         assert.equal(run('animalQueue[0].species'), type, 'The face must fill the screen'); assert.equal(run(`jumpScare('${type}')`), false, 'Two scares must not follow at once');
@@ -7843,6 +7843,36 @@ try { // the new monsters, the people of Haunted Mode, and the Shears
     pass('CubeCraft: 29 new monster bodies, the people of Haunted Mode, Shears (wool, eating grass, leaves)');
 } catch (err) {
     fail('CubeCraft monsters, Haunted Mode and Shears', err);
+}
+
+try { // the horror movie people never end, and most of them guard the castles
+    const { run, reg, CC } = bootCraft();
+    CC.makeWorld('Castle', 'survival', 'normal');
+    const P = run('player'); run("mode = 'survival'; paused = false; active = true; animalProg = {}; drawAnimals = () => {}; toggleHauntedMode(true)");
+    const W = run('world'), hc = run('worlds.overworld.hauntedCastles[0]'), go = (n) => { for (let i = 0; i < n; i++) run('hearts = MAX_HEARTS; hunger = MAX_HUNGER; hurtCd = 9; update(0.1)'); };
+    for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) W.getChunk(Math.floor(hc.x / 16) + x, Math.floor(hc.z / 16) + z, true);
+    const stay = () => { Object.assign(P, { x: hc.x + 0.5, y: hc.y + 1.001, z: hc.z + 56.5, vy: 0, yaw: Math.PI }); run('flyMode = false'); };
+    for (let x = -3; x <= 4; x++) for (let z = 53; z <= 60; z++) { W.set(hc.x + x, hc.y, hc.z + z, 3); for (let y = 1; y < 5; y++) W.set(hc.x + x, hc.y + y, hc.z + z, 0); }
+    stay();
+    const guards = () => run('mobs.filter((m) => m.guard !== undefined)'), roam = () => run('mobs.filter((m) => isNightmare(m.type) && m.guard === undefined && !m.sight)');
+    for (let i = 0; i < 160 && !(i > 60 && guards().length === 7); i++) { go(5); stay(); }
+    assert.equal(guards().length, 7, 'Seven people must guard the castle'); assert.ok(guards().length > roam().length, 'Most of them are at the castle'); assert.ok(new Set(guards().map((m) => m.type)).size >= 4, 'of different kinds'); assert.equal(new Set(guards().map((m) => m.post)).size, 7, 'each at a post of its own');
+    for (const m of guards()) assert.ok(Math.hypot(m.x - hc.x, m.z - hc.z) < 82 && Number.isFinite(m.x + m.y + m.z), 'A guard stays at the castle');
+    // beat them again and again: there is always a next one
+    for (let round = 0; round < 25; round++) {
+        stay(); const before = guards().length, victim = guards()[0], coins = run('nightmare.beaten'); assert.ok(victim, 'There must always be a guard');
+        run('handleMobDeath(mobs.find((m) => m.guard !== undefined), mobs.findIndex((m) => m.guard !== undefined))'); assert.equal(guards().length, before - 1); assert.equal(run('nightmare.beaten'), coins + 1); assert.ok(!run("thingsOf.overworld.some((t) => t.id === 'raw_meat')"), 'People drop no meat');
+        for (let i = 0; i < 60 && guards().length < 7; i++) { go(5); stay(); } assert.ok(guards().length >= 7, `Another guard must come (round ${round}: ${guards().length})`);
+    }
+    // the ones around you come back quickly, too
+    for (let i = 0; i < 200 && !roam().length; i++) { go(5); stay(); } assert.ok(roam().length);
+    run('nightmare.nextT = 30; const q = mobs.find((m) => isNightmare(m.type) && m.guard === undefined && !m.sight); handleMobDeath(q, mobs.indexOf(q))'); assert.ok(run('nightmare.nextT') <= 2.5, 'The next one is already on its way');
+    // a guard hunts you when it sees you, and goes back when you are gone
+    const g = guards().find((m) => m.homeY > hc.y); Object.assign(g, { x: g.homeX, y: g.homeY, z: g.homeZ, alert: 0 }); Object.assign(P, { x: g.x + 3, y: g.y, z: g.z }); run('updateMobs(0.05)'); assert.ok(g.alert > 0, 'It must notice you'); stay(); P.y = 130; run('flyMode = true; mode = "creative"'); go(150); assert.equal(g.alert || 0, 0, 'It must calm down');
+    run('mode = "survival"; toggleHauntedMode(false)'); assert.equal(run('mobs.filter((m) => isNightmare(m.type)).length'), 0, 'Without Haunted Mode everybody is gone'); go(60); assert.equal(run('mobs.filter((m) => isNightmare(m.type)).length'), 0);
+    pass('CubeCraft: endless horror movie people, 7 guards at the Haunted Castle, each one is replaced at once');
+} catch (err) {
+    fail('CubeCraft castle guards', err);
 }
 
 try { // Peaceful, Easy, Normal and Hard are really different

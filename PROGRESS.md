@@ -1,5 +1,6 @@
 # Summary
-- What changed (`arcade-extra-games-k.js?v=77`, `cube4fun-app-v156`):
+- What changed (`arcade-extra-games-k.js?v=78`, `cube4fun-app-v157`):
+  - **Haunted Mode never ends**: beat a horror movie person and the next one comes a moment later. Seven of them guard the Haunted Castle near you (gate, courtyard, hall, basement), three more roam around you. They drop loot and levels.
   - **CubeCraft Cube Portal**: build a frame of Cube Trophies in the shape of a Nether Portal and light it with Flint & Steel.
   - **Cube Heaven** behind it: rainbow roads, soft hills of coloured cloud, 10 giant puzzle statues, the Cube Palace with two treasure chests, giant cubes that turn in the sky, a Ferris wheel, fireworks, confetti and hopping cube friends. You jump high, green pads throw you up, falls do not hurt, no monsters.
   - **Plants vs Cubes**: 52 plants (30 new) and 60 levels (50 new) in 6 worlds, 8 new zombies, 2 new bosses, a level map. Each level is harder than the last.
@@ -24,6 +25,7 @@ Tasks:
 - [x] CubeCraft: realistic monsters, Nether, End and horror mobs
 - [x] CubeCraft: much scarier Haunted Mode with horror movie people
 - [x] CubeCraft: Cube Portal from Cube Trophies to a giant cube heaven
+- [x] CubeCraft: endless horror movie people that guard the castles
 - [x] CubeCraft: ocean water like in real life
 - [x] Plants vs Cubes: 30 more plants, 50 more levels, harder and harder
 - [ ] Cut the Candy Rope: no free falls, 100 more super hard levels
@@ -33,6 +35,7 @@ Tasks:
 - [ ] All games: better looks, more fun
 
 Log (newest first, one line each):
+- 2026-12-23: Endless horror movie people, castle guards (sw v157). BC rankings checked: no changes.
 - 2026-12-23: Cube Portal + Cube Heaven, Plants vs Cubes with 52 plants and 60 levels (sw v156). BC rankings checked: no changes.
 - 2026-12-23: CubeCraft monsters, villagers, Haunted Mode, sea, rainbow ore, Shears, difficulty rules (sw v155). BC rankings checked: no changes.
 - 2026-12-23: Plants vs Cubes repainted (sw v153). BC rankings checked: no changes.

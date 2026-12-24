@@ -11622,7 +11622,7 @@ precision mediump float;
             if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('Haunted Mode');
             const want = typeof forceState === 'boolean' ? forceState : !hauntedMode;
             hauntedMode = want;
-            Object.assign(nightmare, { nextT: 9, catchCd: 6, faceT: 0, eventT: 14, event: '', left: 0, heart: 0, fog: 0, dim: 0, told: {} });
+            Object.assign(nightmare, { nextT: 9, guardT: 2, catchCd: 6, faceT: 0, eventT: 14, event: '', left: 0, heart: 0, fog: 0, dim: 0, told: {} });
             setHorrorAnimals(want);
             if (!hauntedMode) {
                 horrorSpiderCured = false;
@@ -20142,6 +20142,12 @@ precision mediump float;
                 loot('iron', 1);
                 orbs(10);
                 playCraftSfx('diamond');
+            } else if (isNightmare(m.type)) {
+                H_API.safeCoins(25, `${NIGHTMARE_PEOPLE[m.type].name} Defeated!`, 'cubecraft', true);
+                loot(['iron', 'gold', 'bone', 'gunpowder', 'diamond'][(nightmare.beaten || 0) % 5], (nightmare.beaten || 0) % 5 === 4 ? 1 : 2);
+                orbs(20);
+                playCraftSfx('diamond');
+                if (!m.spawnedByEgg) nightmarePersonBeaten(m);
             } else if (m.type === 'creeper') {
                 H_API.safeCoins(15, 'Creeper Defeated!', 'cubecraft', true);
                 loot('gunpowder', 2);
@@ -21715,7 +21721,7 @@ precision mediump float;
             cracked_doll: { icon: '🪆', name: 'Dolly',          cry: 'PLAY WITH ME!', hp: 14, dmg: 1.2, says: '🪆 "Play with me..." A little doll stands there. Was she there before?' },
             crawler:      { icon: '🕷️', name: 'The Crawler',    cry: 'HRRRAAAH!', hp: 20, dmg: 1.8, says: '🦴 Something is crawling. Fast. On its hands.' }
         };
-        const nightmare = { nextT: 9, count: 0, catchCd: 6, faceT: 0, face: '', eventT: 16, event: '', left: 0, stepWait: 0, stopped: 0, heart: 0, beatT: 0, fog: 0, dim: 0, drone: null, told: {} };
+        const nightmare = { nextT: 9, guardT: 2, beaten: 0, count: 0, catchCd: 6, faceT: 0, face: '', eventT: 16, event: '', left: 0, stepWait: 0, stopped: 0, heart: 0, beatT: 0, fog: 0, dim: 0, drone: null, told: {} };
         const nightmareRoom = () => hauntedMode && active && dimension !== 'end' && dimension !== 'cube';
         const isNightmare = (type) => Object.prototype.hasOwnProperty.call(NIGHTMARE_PEOPLE, type);
 
@@ -21820,15 +21826,74 @@ precision mediump float;
             const i = mobs.indexOf(m);
             if (i >= 0) mobs.splice(i, 1);
         }
-        // Two of them are out there, never two of the same kind
+        // They never end: three of them roam around you, and most of them guard the Haunted Castle near you.
+        // Whoever you beat is replaced a moment later by the next one, at a place where you do not look
+        const ROAMERS = 3, CASTLE_GUARDS = 7, GUARD_POSTS = [[-4, 33], [4, 33], [-4, 24], [4, 24], [-19, 8], [19, 8], [-18, -14], [18, -14], [-6, 5], [6, 5], [0, 14], [-7, 4, 1], [7, -5, 1]]; // 1 = in the basement
+        function castleNear(range = 78) {
+            const list = (hauntedMode && dimension === 'overworld' && worlds.overworld && worlds.overworld.hauntedCastles) || [];
+            return list.find((hc) => Math.hypot(player.x - hc.x, player.z - hc.z) < range) || null;
+        }
+        // A free place on a castle floor, close to the wanted spot
+        function guardSpot(hc, rx, rz, below) {
+            const y = (below ? (hc.basementY !== undefined ? hc.basementY : hc.y - 14) : hc.y) + 1;
+            for (let i = 0; i < 14; i++) {
+                const x = Math.floor(hc.x + rx + (i ? (Math.random() - 0.5) * i : 0)) + 0.5, z = Math.floor(hc.z + rz + (i ? (Math.random() - 0.5) * i : 0)) + 0.5;
+                if (!world.isChunkLoadedAt(Math.floor(x), Math.floor(z))) return null;
+                for (const up of [0, 1, -1, 2, -2]) if (isSolidAt(x, y + up - 0.5, z) && !isSolidAt(x, y + up + 0.2, z) && !isSolidAt(x, y + up + 1.2, z)) return { x, y: y + up + 0.001, z };
+            }
+            return null;
+        }
+        function callCastleGuard(hc, type) {
+            const taken = new Set(mobs.map((m) => (m.guard === hc.id ? m.post : -1))), order = GUARD_POSTS.map((_, i) => i).filter((i) => !taken.has(i));
+            for (let n = order.length; n > 0; n--) {
+                const post = order.splice(Math.floor(Math.random() * n), 1)[0], spot = guardSpot(hc, ...GUARD_POSTS[post]);
+                if (!spot || Math.hypot(spot.x - player.x, spot.y - player.y, spot.z - player.z) < 13 || watched(spot)) continue;
+                const p = NIGHTMARE_PEOPLE[type], m = { type, face: 'scary', hauntedMob: true, tamed: false, guard: hc.id, post, homeX: spot.x, homeY: spot.y, homeZ: spot.z, alert: 0, x: spot.x, y: spot.y, z: spot.z, yaw: Math.random() * 6.28, hp: p.hp, maxHp: p.hp, timer: 2, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0, shootCd: 0, tpCd: 0, planT: 3 + Math.random() * 4, plan: 'wait' };
+                mobs.push(m);
+                return m;
+            }
+            return null;
+        }
         function syncNightmarePeople() {
-            const out = mobs.filter((m) => isNightmare(m.type) && !m.spawnedByEgg);
-            for (const m of out) if (Math.hypot(m.x - player.x, m.z - player.z) > 62 || Math.abs(m.y - player.y) > 24) vanish(m);
-            const here = mobs.filter((m) => isNightmare(m.type) && !m.spawnedByEgg && !m.sight);
-            if (nightmare.nextT > 0 || here.length >= 2 || kingCastleId >= 0 || dimension !== 'overworld') return;
-            const free = Object.keys(NIGHTMARE_PEOPLE).filter((k) => !here.some((m) => m.type === k)), type = free[nightmare.count++ % free.length], m = callNightmarePerson(type);
-            nightmare.nextT = m ? 22 + Math.random() * 16 : 4;
+            for (const m of mobs.filter((q) => isNightmare(q.type) && !q.spawnedByEgg)) {
+                const guard = m.guard !== undefined;
+                if (Math.hypot(m.x - player.x, m.z - player.z) > (guard ? 112 : 62) || Math.abs(m.y - player.y) > (guard ? 110 : 24)) vanish(m);
+            }
+            if (kingCastleId >= 0 || dimension !== 'overworld' || isOnlineGuest()) return;
+            const kinds = Object.keys(NIGHTMARE_PEOPLE), here = mobs.filter((m) => isNightmare(m.type) && !m.spawnedByEgg && !m.sight), hc = castleNear();
+            if (hc && nightmare.guardT <= 0) {
+                const guards = here.filter((m) => m.guard === hc.id);
+                if (guards.length < CASTLE_GUARDS) {
+                    const few = kinds.map((k) => [guards.filter((m) => m.type === k).length + Math.random() * 0.5, k]).sort((a, b) => a[0] - b[0])[0][1]; // a good mix of all of them
+                    nightmare.guardT = callCastleGuard(hc, few) ? 0.5 : 1.5;
+                    if (guards.length === 0 && !nightmare.told['castle' + hc.id]) { nightmare.told['castle' + hc.id] = true; addPopup('🏰👁️ The castle is guarded. They never stop coming...', '#fca5a5'); announceStatus('🏰👁️ Nightmare people guard this Haunted Castle! Beat one, and another one takes its place.'); }
+                }
+            }
+            const roam = here.filter((m) => m.guard === undefined);
+            if (nightmare.nextT > 0 || roam.length >= ROAMERS) return;
+            const free = kinds.filter((k) => !roam.some((m) => m.type === k)), type = free[nightmare.count++ % free.length], m = callNightmarePerson(type);
+            nightmare.nextT = m ? 14 + Math.random() * 10 : 3;
             if (m && !nightmare.told[type]) { nightmare.told[type] = true; addPopup(NIGHTMARE_PEOPLE[type].says, '#fca5a5'); announceStatus(NIGHTMARE_PEOPLE[type].says); }
+        }
+        // You beat one: the next one is already on its way
+        function nightmarePersonBeaten(m) {
+            nightmare.beaten = (nightmare.beaten || 0) + 1;
+            if (m.guard !== undefined) nightmare.guardT = 2.5; else nightmare.nextT = Math.min(nightmare.nextT, 2.5);
+            nightmareSound('whisper', sideOfYou(m.x, m.z), 0.8);
+        }
+        // A guard walks up and down at its post until it sees or hears you. Answer: true = it is busy with that
+        function stepCastleGuard(m, d, dt) {
+            const seen = Math.abs(player.y - m.y) < 6 && (d < 7 || (d < 20 && canSeeSpot(m.x, m.y + 1.5, m.z)));
+            if (seen || m.hurt > 0) m.alert = 9; else m.alert = Math.max(0, (m.alert || 0) - dt);
+            const away = Math.hypot(m.x - m.homeX, m.z - m.homeZ);
+            if (away > 44) m.alert = 0; // never far from the castle
+            if (m.alert > 0) { m.walkT = 0; return false; }
+            m.doorFrozen = false; m.walkT = (m.walkT || 0) - dt;
+            if (m.walkT <= 0) { const a = Math.random() * 6.28, r = Math.random() * 4.5; m.goX = m.homeX + Math.sin(a) * r; m.goZ = m.homeZ + Math.cos(a) * r; m.walkT = 4 + Math.random() * 5; m.lost = away > 9 ? (m.lost || 0) + 1 : 0; }
+            if (m.lost > 3 && !watched(m)) { m.x = m.homeX; m.y = m.homeY; m.z = m.homeZ; m.lost = 0; } // it did not find the way back
+            const dx = m.goX - m.x, dz = m.goZ - m.z;
+            if (Math.hypot(dx, dz) > 0.5) { const goal = Math.atan2(dx, dz); m.yaw += Math.atan2(Math.sin(goal - m.yaw), Math.cos(goal - m.yaw)) * Math.min(1, dt * 5); stepNightmarePerson(m, goal, away > 9 ? 2.4 : 0.9, dt); }
+            return true;
         }
         function stepNightmarePerson(m, ang, speed, dt) {
             for (const turn of [0, 0.7, -0.7, 1.4, -1.4]) { // walks around things
@@ -21849,6 +21914,8 @@ precision mediump float;
                 if (d < 13 || m.sightT > 3.2 || m.planT < -24) { if (m.sightT > 0) nightmareSound('breath', side, 0.8); vanish(m); }
                 return;
             }
+            if (kingCastleId >= 0) { m.doorFrozen = true; turnTo(ang, 3); return; } // the King of the Castle: they stand still and bow to nobody else
+            if (m.guard !== undefined && stepCastleGuard(m, d, dt)) return;
             let go = 0;
             if (m.type === 'pale_lady') {
                 const seen = watched(m);
@@ -21873,13 +21940,13 @@ precision mediump float;
                 const p = NIGHTMARE_PEOPLE[m.type], scared = jumpScare(m.type);
                 hurtCd = Math.max(1.4, diff.cd);
                 if (mode === 'survival' && diff.dmg > 0) damagePlayer(Math.max(0.5, diff.dmg * p.dmg), `${p.icon} ${p.name.toUpperCase()} GOT YOU!`);
-                if (scared || mode === 'creative') { vanish(m); nightmare.nextT = Math.max(nightmare.nextT, 14); } // gone again, somewhere in the fog
+                if (scared || mode === 'creative') { vanish(m); if (m.guard === undefined) nightmare.nextT = Math.max(nightmare.nextT, 8); } // gone again, somewhere in the fog
             }
         }
         // Everything around you: fog, heartbeat, footsteps, whispers, figures far away
         function updateNightmare(dt) {
             const n = nightmare;
-            n.catchCd = Math.max(0, n.catchCd - dt); n.faceT = Math.max(0, n.faceT - dt * 1.15); n.nextT -= dt;
+            n.catchCd = Math.max(0, n.catchCd - dt); n.faceT = Math.max(0, n.faceT - dt * 1.15); n.nextT -= dt; n.guardT = (n.guardT || 0) - dt;
             let near = 99, threat = null;
             for (const m of mobs) if (isNightmare(m.type) || m.type === 'door_watcher' || m.type === 'ghost') { const d = Math.hypot(m.x - player.x, m.z - player.z); if (d < near && !m.sight) { near = d; threat = m; } }
             n.heart += (Math.max(0, Math.min(1, 1 - (near - 3) / 15)) - n.heart) * Math.min(1, dt * 2);
