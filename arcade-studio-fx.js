@@ -21,7 +21,7 @@
     const placeOf = Object.create(null);
     for (const p of Object.keys(PLACE)) for (const id of PLACE[p].split(' ')) placeOf[id] = p;
     // Games that already paint everything in detail, and pictures that are read back or drawn by the player
-    const LEAVE = /^(circle|sumo|gladiator|dodgeball|brawler)$|cubecraft|pvz|cinema|preview|face|outfit|skin|avatar|thumb|chart|confetti|overlay/;
+    const LEAVE = /^(circle|sumo|gladiator|dodgeball|brawler|tennis|boxing|skate|bmx|surf|jetski)$|cubecraft|pvz|cinema|preview|face|outfit|skin|avatar|thumb|chart|confetti|overlay/;
     const ONLY_PLACE = /^(draw|bestdrawing)$/;
 
     let level = 2; // 2 = everything, 1 = no materials and no soft shadows, 0 = off

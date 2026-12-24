@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v190"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v191"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -6614,7 +6614,7 @@ try {
     assert.ok(suikaHtml.includes('id="btn-suika-shake"') && suikaHtml.includes('onclick="shakeSuika()"'), 'Suika side Shake button must exist in games.html');
     assert.ok(suikaHtml.includes('id="btn-suika-delete"') && suikaHtml.includes('onclick="toggleDeleteSuika()"'), 'Suika side Delete button must exist in games.html');
     assert.ok(suikaHtml.includes('suika-side-rail') && suikaHtml.includes('12x12x12'), 'Suika side rail + 12x12x12 max copy must be in games.html');
-    assert.ok(suikaHtml.includes('arcade-extra-games-d.js?v=26'), 'games.html must load arcade-extra-games-d.js?v=26');
+    assert.ok(suikaHtml.includes('arcade-extra-games-d.js?v=27'), 'games.html must load arcade-extra-games-d.js?v=27');
 
     const packDSuika = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-d.js'), 'utf8');
     const { sandbox: skSb, getEl: skGet } = makeBaseSandbox('suika');
@@ -8865,6 +8865,26 @@ try { // Stay in the Circle: 29 challenges, 8 maps, every one works and can be s
     pass('Stay in the Circle: 29 different challenges on 8 maps, each one can be survived; hearts, push, jump, winning and the next round work');
 } catch (err) {
     fail('Stay in the Circle', err);
+}
+
+try { // Games in 3D (arcade-block3d.js): every scene paints with real numbers, a tap on the floor goes to the right place
+    const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), html = read('games.html'), GAMES = { d: ['jetski'], e: ['sumo'], f: ['dodgeball', 'tennis', 'boxing', 'skate', 'bmx', 'surf'], g: ['gladiator', 'brawler'] };
+    assert.ok(/arcade-block3d\.js\?v=\d+/.test(html) && html.indexOf('arcade-block3d.js') < html.indexOf('arcade-extra-games-d.js'), 'The 3D part loads before the games'); assert.ok(read('sw.js').includes("'./arcade-block3d.js'"));
+    for (const [file, ids] of Object.entries(GAMES)) for (const id of ids) {
+        const { sandbox: sb, getEl } = makeBaseSandbox(id); let raf = null, now = 1000, depth = 0, count = 0; const on = {}, win = {}, size = new RegExp(`id="canvas-${id}"[^>]*width="(\\d+)" height="(\\d+)"`).exec(html), grad = { addColorStop() {} };
+        const make = () => { const T = { globalAlpha: 1, createLinearGradient: () => grad, createRadialGradient: () => grad, measureText: (t) => ({ width: String(t).length * 7 }), setLineDash() {}, save() { depth++; keep.push(T.globalAlpha); }, restore() { depth--; assert.ok(depth >= 0, 'restore without save'); T.globalAlpha = keep.pop(); } }, keep = []; return new Proxy(T, { get: (t, k) => (k in t ? t[k] : (...a) => { count++; for (const v of a) if (typeof v === 'number') assert.ok(Number.isFinite(v), `${id}: ${String(k)} with a wrong number`); }), set(t, k, v) { if (k === 'fillStyle' || k === 'strokeStyle') assert.ok(v === grad || (typeof v === 'string' && !/undefined|NaN/.test(v)), `${id}: colour ${v}`); if (k === 'globalAlpha' || k === 'lineWidth') assert.ok(Number.isFinite(v), `${id}: ${k}`); t[k] = v; return true; } }); };
+        const cv = getEl('canvas-' + id), main = make(); cv.width = +size[1]; cv.height = +size[2]; cv.getContext = () => main; cv.addEventListener = (t, f) => { (on[t] ||= []).push(f); }; sb.addEventListener = (t, f) => { (win[t] ||= []).push(f); };
+        sb.document.getElementById = (k) => { const e = getEl(k); e.dataset ||= {}; return e; };
+        const old = sb.document.createElement; sb.document.createElement = (t) => { const e = old(t); if (t === 'canvas') { const c = make(); e.getContext = () => c; } return e; }; sb.requestAnimationFrame = (f) => { raf = f; return 1; }; sb.cancelAnimationFrame = () => { raf = null; }; sb.performance = { now: () => now }; sb.setTimeout = () => 0; let seed = 7; const M = {}; for (const k of Object.getOwnPropertyNames(Math)) M[k] = Math[k]; M.random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; }; sb.Math = M;
+        let B = null; vm.runInContext(read('arcade-block3d.js'), sb); const real = sb.Block3D; sb.Block3D = (...a) => (B = real(...a)); vm.runInContext(read(`arcade-extra-games-${file}.js`), sb, { filename: `arcade-extra-games-${file}.js` });
+        const reg = sb.ExtraArcadeGames.registry[id]; assert.ok(reg && B, id); const W = cv.width, H = cv.height; for (const [x, y] of [[W * 0.3, H * 0.4], [W * 0.5, H * 0.6], [W * 0.7, H * 0.7]]) { const p = B.spot(x, y, 0), g = B.ground(p); assert.ok(Math.hypot(g.x - x, g.y - y) < 0.01, `${id}: tap`); if (!['skate', 'bmx', 'surf', 'boxing'].includes(id)) assert.ok(p.x > 0 && p.x < W && p.y > 0 && p.y < H, `${id}: the field is in the picture`); }
+        if (reg.renderIdle) reg.renderIdle(); assert.equal(depth, 0, `${id}: start picture`); const KEYS = [['ArrowLeft', 'KeyA'], ['ArrowRight', 'KeyD'], ['ArrowUp', 'KeyW'], ['ArrowDown', 'KeyS'], [' ', 'Space'], ['Shift', 'ShiftLeft']], fire = (list, e) => (list || []).forEach((f) => f({ preventDefault() {}, pointerId: 1, button: 0, buttons: 1, pointerType: 'mouse', ...e }));
+        reg.start(); let rounds = 0; for (let i = 0; i < 210; i++) { now += 33; if (!raf) { reg.start(); rounds++; } const f = raf; raf = null; if (f) f(now); assert.equal(depth, 0, `${id}: save and restore`); assert.equal(main.globalAlpha, 1, `${id}: clear picture`); if (i % 9 === 0) { const k = KEYS[Math.floor(M.random() * 6)]; fire(win.keydown, { key: k[0], code: k[1] }); } if (i % 9 === 6) for (const k of KEYS) fire(win.keyup, { key: k[0], code: k[1] }); if (i % 50 === 20) fire(on.pointerdown, { x: M.random() * W, y: M.random() * H }); if (i % 50 === 24) fire(on.pointermove, { x: M.random() * W, y: M.random() * H }); if (i % 50 === 30) { fire(on.pointerup, { x: 300, y: 200 }); fire(win.pointerup, { x: 300, y: 200 }); } }
+        assert.ok(count > 30000 && rounds < 20, `${id}: ${count} ${rounds}`); reg.stop();
+    }
+    pass('Games in 3D: ten sport and arena games paint every frame with real numbers, taps go to the right place');
+} catch (err) {
+    fail('Games in 3D', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
