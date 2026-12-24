@@ -1,4 +1,7 @@
 # Summary
+- What changed (`arcade-extra-games-n.js?v=17`, `cube4fun-app-v183`), **Battle...**: every gun shoots realistic bullets now: copper and brass bullets with light on the metal, steel balls, a real grenade, rockets with fins, fire and smoke, a long sniper bullet that pushes rings of air, a laser beam. The big guns are not shown in the hands any more (they looked weird); the shots and the flash are bigger instead. **All guns in the Gun Shop cost 2 times more** (Turbo SMG 600 ... Bazooka 9000, MEGA Bazooka 16000).
+- New (`arcade-extra-games-k.js?v=88`), **Cube-a-Verse: the Cube King walks**: every 5 minutes the robot king leaves the throne, makes himself small for the gate, walks around the whole park and looks if everything is OK. Visitors make way and cheer; he bends down to you. **Six sneaky crooks** hide behind shops and statues in cloaks with the colours of the ground, freeze while you look and run when you come near. X catches them (gold, all six: 3 diamonds). The King catches some, too.
+- Fixed: visitors do not walk through the wheel, the carousel and the cups any more, and clothes have a real knitted pattern (before, a machine pattern).
 - Fixed (`arcade-extra-games-k.js?v=87`, `cube4fun-app-v182`), CubeCraft Cube-a-Verse shops: **only hot food is cooked** (bread, pizza, burger, popcorn, donut: 7 seconds). Toys, hats, drinks, candy and ice cream are ready at once, with their own words and a seller instead of a chef. The hat shop gives a real hat (Gold Helmet) now, not an apple.
 - What changed (`arcade-extra-games-k.js?v=86`, `cube4fun-app-v181`), CubeCraft Cube-a-Verse: **a chef cooks everything in 7 seconds** (before: food at once, then a wait of 60 seconds). Press X to order, watch the countdown, and the food comes to you.
 - New (`arcade-extra-games-n.js?v=16`, `cube4fun-app-v180`), **Battle...: Gun Shop and Kill All**: nine guns with pictures, from the free Robot Rifle to the Bazooka (4500 coins) and the MEGA Bazooka (8000 coins); the stronger the gun, the higher the price. Rockets and grenades explode. Key G opens the shop, key Q takes the next gun. The button "Kill All" costs 1000 coins and knocks out everybody except you (it asks one time first). All works online too, and guns are saved in the account. How verified: a test buys and fires every gun, and three players online use Kill All.
@@ -87,6 +90,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Battle... realistic bullets, no big guns in the hands, prices x2; Cube-a-Verse: the King walks every 5 minutes, six sneaky crooks (sw v183). BC rankings checked: no changes.
 - 2026-12-24: Cube-a-Verse: only hot food is cooked (sw v182). BC rankings checked: no changes.
 - 2026-12-24: Cube-a-Verse chefs cook in 7 seconds (sw v181). BC rankings checked: no changes.
 - 2026-12-24: Battle... Gun Shop and Kill All, best badge for CubeCraft (sw v180). BC rankings checked: no changes.

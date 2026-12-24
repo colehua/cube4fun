@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=87') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=88') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync21'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -4444,7 +4444,7 @@ try {
         const shop = makeCloudBattleClient(), coins = (c, n) => { if (n !== undefined) c.localStorage.setItem('cube_arcade_coins', n); return Number(c.localStorage.getItem('cube_arcade_coins')); }, state = () => shop.__getBattleState();
         const guns = state().guns; assert.ok(guns.length >= 8 && guns.some((g) => g.id === 'bazooka'), 'The shop must sell many guns and a bazooka');
         for (let i = 1; i < guns.length; i++) { assert.ok(guns[i].price > guns[i - 1].price, guns[i].id + ' must cost more'); assert.ok(guns[i].power > guns[i - 1].power, guns[i].id + ' must be stronger'); }
-        coins(shop, 299); assert.equal(shop.BattleActions.buyGun('smg'), false, 'Too few coins buy nothing'); assert.equal(coins(shop), 299);
+        coins(shop, 599); assert.equal(shop.BattleActions.buyGun('smg'), false, 'Too few coins buy nothing'); assert.equal(coins(shop), 599); assert.equal(guns.map((g) => g.price).join(), '0,600,1200,2000,3000,4400,6000,9000,16000', 'The prices of the shop');
         const all = guns.reduce((n, g) => n + g.price, 0); coins(shop, all); for (const g of guns.slice(1)) assert.equal(shop.BattleActions.buyGun(g.id), true); assert.equal(coins(shop), 0, 'Every gun is paid once');
         shop.BattleActions.buyGun('smg'); assert.equal(coins(shop), 0, 'A gun that you own is free'); assert.equal(JSON.parse(shop.localStorage.getItem('cube_battle_guns')).own.length, guns.length);
         for (const g of guns) for (const mode of ['easy', 'hard']) {
@@ -4464,7 +4464,7 @@ try {
         // Three players online, with the big robot: a guest shows the gun to the others and presses KILL ALL
         const room = [makeCloudBattleClient(), makeCloudBattleClient(), makeCloudBattleClient()], polls = async (n) => { for (let i = 0; i < n; i++) for (const c of room) await c._poll(); };
         room[0].BattleActions.openHostSetup(); room[0].BattleActions.selectPlayerCount(3); room[0].document.getElementById('battle-host-code-input').value = 'GUNS33'; await room[0].BattleActions.setHostCode();
-        for (const i of [1, 2]) { coins(room[i], 5500); room[i].BattleActions.buyGun('bazooka'); room[i].BattleActions.openJoinSetup(); room[i].document.getElementById('battle-join-name-input').value = 'Kid' + i; room[i].document.getElementById('battle-join-code-input').value = 'GUNS33'; await room[i].BattleActions.sendJoinRequest(); await polls(1); }
+        for (const i of [1, 2]) { coins(room[i], 10000); room[i].BattleActions.buyGun('bazooka'); room[i].BattleActions.openJoinSetup(); room[i].document.getElementById('battle-join-name-input').value = 'Kid' + i; room[i].document.getElementById('battle-join-code-input').value = 'GUNS33'; await room[i].BattleActions.sendJoinRequest(); await polls(1); }
         await polls(2); for (const c of room) { assert.equal(c.__getBattleState().uiView, 'playing', 'Three players must start'); assert.equal(c.__getBattleState().players.length, 3); }
         for (let i = 0; i < 12; i++) { for (const c of room) c.__battleTestStep(0.05); await polls(1); }
         const me2 = room[1].__getBattleState().mySlot; assert.equal(room[0].__getBattleState().playerGuns[me2], 'bazooka', 'The host sees the bazooka of the guest');
@@ -6574,7 +6574,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v182"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v183"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8142,6 +8142,34 @@ try { // the Cube Portal and the Cube-a-Verse behind it
     pass('CubeCraft: the Cube Portal (trophy frame + Flint & Steel), the Cube-a-Verse with 7 rides, 10 shops, visitors, pets, the castle, 10 statues, golden cubes, light jumps, bounce pads, saving and the way home');
 } catch (err) {
     fail('CubeCraft Cube Portal', err);
+}
+
+try { // the Cube King walks around the park, and the sneaky crooks
+    const { run, reg, CC } = bootCraft(); void reg;
+    CC.makeWorld('King', 'survival', 'peaceful'); run("travelToDimension('cube'); mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false");
+    const P = run('player'), park = run('CubePark'), king = run('king'), kit = run('AnimalKit'), step = (n, dt = 0.05) => { for (let i = 0; i < n; i++) run(`elapsed += ${dt}; stepPark(${dt})`); };
+    assert.ok(park.HIDES.length > 20, `Many hiding places (${park.HIDES.length})`); for (const [x, z] of park.HIDES) assert.ok(run(`crookFree(${x}, ${z})`), 'A hiding place is not inside a wall');
+    for (let s = 40; s < park.KING_WAY.len - 40; s += 2) { const [x, z] = park.KING_WAY.at(s); for (const r of park.RIDES.slice(0, 6)) assert.ok(Math.hypot(x - r.at[0], z - r.at[1]) > (r.id === 'coaster' ? 12 : 23), `The King must not walk through ${r.name}`); if (Math.hypot(x, z + 170) > 14) assert.ok(!park.wallAt(Math.floor(x), 41, Math.floor(z)), 'and not through a wall'); }
+    for (const p of park.CROWD) for (let s = 0; s < p.way.len; s += 2) { const [x, z] = p.way.at(s); for (const r of park.RIDES.slice(0, 3)) assert.ok(Math.hypot(x - r.at[0], z - r.at[1]) > 11, `Nobody walks through ${r.name}`); }
+    // 🤖👑 on the throne, then every five minutes one round
+    Object.assign(P, { x: 60.5, y: 41.001, z: -60, yaw: 0 }); step(200); assert.equal(king.s, -1); assert.ok(king.sit > 0.99 && Math.abs(king.z + 210.3) < 0.1, 'The King sits on the throne'); assert.equal(run('crooks.length'), 6);
+    const outs = []; let was = -1, t = 0, wide = 0, small = 1, gate = 9; for (; t < 760; t += 0.1) { step(1, 0.1); if (was < 0 && king.s >= 0) outs.push([t]); if (was >= 0 && king.s < 0) outs[outs.length - 1].push(t); was = king.s; wide = Math.max(wide, Math.hypot(king.x, king.z + 210)); small = Math.min(small, king.size); if (Math.abs(king.z + 182) < 2) gate = Math.min(gate, 75 * king.size); assert.ok([king.x, king.y, king.z, king.yaw, king.size, king.stride].every(Number.isFinite)); }
+    assert.ok(outs.length === 3, `The King goes out every five minutes (${outs.length})`); assert.ok(Math.abs(outs[1][0] - outs[0][0] - 300) < 1, 'exactly every five minutes'); assert.ok(outs[0][1] - outs[0][0] > 60 && outs[0][1] - outs[0][0] < 240, `and comes back in time (${(outs[0][1] - outs[0][0]).toFixed(0)} s)`); assert.ok(wide > 190, 'The King walks around the whole park'); assert.ok(gate < 9, `The King fits through the gate (${gate.toFixed(1)})`);
+    // he bends down to you, and makes the visitors cheer
+    run('king.clock = KING_EVERY; for (const c of crooks) c.caught = true'); step(20); while (king.size < 0.4) step(5, 0.1); let joy = 0; for (let i = 0; i < 200; i++) { step(1, 0.1); joy = Math.max(joy, ...[...run('parkFolk').values()].map((f) => f.cheer)); } assert.ok(joy > 0.5, `Visitors cheer for the King (${joy})`); Object.assign(P, { x: king.x + Math.sin(king.yaw) * 9, z: king.z + Math.cos(king.yaw) * 9 }); step(20); assert.ok(king.bend > 0.5 && king.go < 0.3, 'The King stops in front of you'); assert.equal(run('parkSpot.kind'), 'mech'); assert.ok(run('parkSpot.text').includes('KING')); run('useParkSpot()'); step(200); assert.ok(king.s > 0 && king.go > 0.5, 'and goes on');
+    // 🤫 the crooks: they freeze while you look, move when you look away, and never walk through walls
+    run('king.s = -1; king.clock = 0'); const c = run('crooks[0]'), look = (away) => { P.yaw = Math.atan2(-(c.x + 0.5 - P.x), -(c.z + 0.5 - P.z)) + (away ? Math.PI : 0); };
+    run('for (const c of crooks) Object.assign(c, { caught: false, state: "hide", stay: 99 })'); Object.assign(P, { x: c.x + 15, z: c.z }); run('crookGoes(crooks[0], false)'); let from = [c.x, c.z]; for (let i = 0; i < 40; i++) { look(false); step(1); } assert.ok(Math.hypot(c.x - from[0], c.z - from[1]) < 0.2, 'A crook freezes while you look at it'); for (let i = 0; i < 60; i++) { look(true); step(1); } assert.ok(Math.hypot(c.x - from[0], c.z - from[1]) > 2, 'and sneaks on when you look away');
+    Object.assign(P, { x: 0.5, z: -90 }); let moved = 0; run('for (const c of crooks) c.stay = 0'); for (let i = 0; i < 3000; i++) { step(1, 0.05); for (const o of run('crooks')) if (o.state === 'sneak') { moved++; assert.ok(!park.wallAt(Math.floor(o.x + 0.5), 41, Math.floor(o.z + 0.5)), 'A crook never walks through a wall'); } } assert.ok(moved > 1000 && run('crooks.some((c) => c.state === "hide")'), 'They sneak from place to place');
+    // catch them all
+    const had = run('inv.diamond || 0'); for (const o of run('crooks')) { Object.assign(P, { x: o.x + 1.5, z: o.z + 0.5 }); run('parkLookCd = 0'); run('stepCrooks(0); parkSpot = findParkSpot()'); assert.equal(run('parkSpot && parkSpot.kind'), 'crook'); run('useParkSpot()'); } assert.ok(run('crooks.every((c) => c.caught)')); assert.equal(run('inv.diamond'), had + 3, 'All six caught: a prize');
+    run('king.clock = KING_EVERY'); step(2); assert.ok(run('crooks.every((c) => !c.caught)'), 'New crooks come with the next round of the King');
+    run('while (king.size < 0.41 || king.sit > 0.1 || king.s < 90) stepKing(0.1); Object.assign(crooks[1], { x: king.x + 6, z: king.z, state: "sneak", caught: false }); stepKing(0.05)'); assert.ok(run('crooks[1].caught && Boolean(king.beam)'), 'The King catches crooks, too');
+    // the pictures
+    Object.assign(P, { x: king.x + 20, z: king.z }); run('Object.assign(crooks[2], { x: player.x + 4, z: player.z, far: 4 }); animalProg = {}; animalQueue.length = 0; drawAnimals = () => {}; frustumPlanes24.fill(0); dynFloatLen = 0; drawCubeAVerse()'); const shown = run('animalQueue.slice()'); for (const name of ['titan_mech', 'cube_sneak']) { const q = shown.find((o) => o.species === name); assert.ok(q, `${name} must be drawn`); assert.ok([...kit.pose(q.species, q.at, q.a)].every(Number.isFinite)); }
+    pass('CubeCraft: the Cube King walks around the Cube-a-Verse every five minutes, six sneaky crooks hide, freeze, run and can be caught');
+} catch (err) {
+    fail('CubeCraft Cube King and crooks', err);
 }
 
 // 🤖🐉 New machines in God Mode, the new Ender Dragon, and Endermen that never disappear

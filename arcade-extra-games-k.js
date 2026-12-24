@@ -3689,14 +3689,22 @@
         const box = (x0, z0, x1, z1) => { const w = x1 - x0, d = z1 - z0, len = 2 * (w + d); return { len, at(s) { s = ((s % len) + len) % len; if (s < d) return [x1, z1 - s, Math.PI]; s -= d; if (s < w) return [x1 - s, z0, -Math.PI / 2]; s -= w; if (s < d) return [x0, z0 + s, 0]; s -= d; return [x0 + s, z1, Math.PI / 2]; } }; };
         const ring = (c, r, way = 1) => ({ len: TAU * r, at(s) { const a = s / r * way; return [c[0] + Math.sin(a) * r, c[1] + Math.cos(a) * r, a + (way > 0 ? Math.PI / 2 : -Math.PI / 2)]; } });
         const lane = (deg, r0, r1, w = 1.7) => { const a = polar(deg, r0), b = polar(deg, r1), L = r1 - r0, ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, len = 2 * (L + 2 * w); return { len, at(s) { s = ((s % len) + len) % len; let u, v, h; if (s < L) { u = s; v = w; h = 0; } else if (s < L + 2 * w) { u = L; v = w - (s - L); h = 1; } else if (s < 2 * L + 2 * w) { u = 2 * L + 2 * w - s; v = -w; h = 2; } else { u = 0; v = -w + (s - 2 * L - 2 * w); h = 3; } const y = Math.atan2(ux, uz); return [a[0] + ux * u + uz * v, a[1] + uz * u - ux * v, y + [0, -Math.PI / 2, Math.PI, Math.PI / 2][h]]; } }; };
-        const WAYS = [[box(-5, -64, 5, 6), 24], [ring(HUB, 17.5), 10], [ring(HUB, 14, -1), 6], [ring(HUB, 81.5), 13], [ring(HUB, 86.5, -1), 13], [lane(135, 25, 60), 6], [lane(225, 25, 60), 6], [lane(45, 25, 60), 6], [lane(315, 25, 60), 6], [box(-5.4, -177, 5.4, -116), 12], [ring(LANDS[0], 16), 7], [ring(LANDS[1], 15, -1), 7], [ring(LANDS[2], 15), 7], [ring(LANDS[3], 14, -1), 6], [box(-2.6, -196, 2.6, -168), 5], [ring([0, 4], 12.5), 7], [lane(90, 89, 100, 1), 3], [lane(270, 89, 102, 1), 3]];
+        // a way through any points, and round ways that swing inwards past the four big rides
+        const trail = (pts, closed = true) => { const n = pts.length, m = closed ? n : n - 1, far = [0]; for (let i = 0; i < m; i++) { const a = pts[i], b = pts[(i + 1) % n]; far.push(far[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); } const len = far[m]; return { len, at(s) { s = closed ? ((s % len) + len) % len : Math.max(0, Math.min(len - 1e-4, s)); let lo = 0, hi = m; while (hi - lo > 1) { const q = (lo + hi) >> 1; if (far[q] <= s) lo = q; else hi = q; } const a = pts[lo], b = pts[(lo + 1) % n], t = (s - far[lo]) / (far[lo + 1] - far[lo] || 1); return [mix(a[0], b[0], t), mix(a[1], b[1], t), Math.atan2(b[0] - a[0], b[1] - a[1])]; } }; };
+        const besideRide = (deg) => 1 - smooth((Math.abs((((deg % 90) + 90) % 90) - 45) - 13) / 15); // 1 = right beside the wheel, the carousel, the cups or the coaster
+        const orbit = (r, near, way = 1) => trail(Array.from({ length: 180 }, (_, i) => { const deg = i * 2 * way; return polar(deg, mix(r, near, besideRide(deg))); }));
+        // The round of the Cube King: from the throne through the gate, around the fountain, past every ride and back home
+        const KING_WAY = trail([[0, -209], [0, -190], [0, -108.5], ...Array.from({ length: 35 }, (_, i) => polar((i + 1) * 10, 18.5)), [0, -108.5], [0, -160], ...Array.from({ length: 87 }, (_, i) => { const deg = 6 + i * 4; return polar(deg, mix(79 - 3 * Math.cos(deg * TAU / 360), 54, besideRide(deg))); }), [0, -166], [0, -190], [0, -209]], false);
+        const WAYS = [[box(-5, -64, 5, 6), 24], [ring(HUB, 17.5), 10], [ring(HUB, 14, -1), 6], [orbit(81.5, 63), 13], [orbit(86.5, 67, -1), 13], [lane(135, 25, 60), 6], [lane(225, 25, 60), 6], [lane(45, 25, 60), 6], [lane(315, 25, 60), 6], [box(-5.4, -177, 5.4, -116), 12], [ring(LANDS[0], 16), 7], [ring(LANDS[1], 15, -1), 7], [ring(LANDS[2], 15), 7], [ring(LANDS[3], 14, -1), 6], [box(-2.6, -196, 2.6, -168), 5], [ring([0, 4], 12.5), 7], [lane(90, 89, 100, 1), 3], [lane(270, 89, 102, 1), 3]];
         const pick = (a, b) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
         const CROWD = [];
         WAYS.forEach(([way, n], w) => { for (let i = 0; i < n; i++) { const id = CROWD.length, kid = pick(id, 3) < 0.5, runs = kid && pick(id, 4) < 0.25; CROWD.push({ way, from: way.len * (i + 0.6 * pick(id, 5)) / n, speed: runs ? 2.7 : 0.95 + 0.4 * pick(w, 6), side: (pick(id, 7) - 0.5) * 1.5, kind: kid ? 'cube_kid' : 'cube_adult', look: Math.floor(pick(id, 8) * (kid ? 6 : 5)), size: 0.93 + 0.16 * pick(id, 9), id }); } });
-        const pets = [[ring([0, 4], 8, -1), 2], [ring(HUB, 20.4), 4], [ring(LANDS[0], 19), 2], [ring(LANDS[1], 18.5), 3], [ring(LANDS[2], 18.5, -1), 3], [ring(LANDS[3], 18, -1), 2], [ring(HUB, 84), 6], [box(-2.5, -195, 2.5, -170), 2]];
+        const pets = [[ring([0, 4], 8, -1), 2], [ring(HUB, 20.4), 4], [ring(LANDS[0], 19), 2], [ring(LANDS[1], 18.5), 3], [ring(LANDS[2], 18.5, -1), 3], [ring(LANDS[3], 18, -1), 2], [orbit(84, 65), 6], [box(-2.5, -195, 2.5, -170), 2]];
         const PETS = []; for (const [way, n] of pets) for (let i = 0; i < n; i++) { const id = PETS.length; PETS.push({ way, from: way.len * i / n + 3 * pick(id, 11), speed: 1.5 + pick(id, 12), look: id % 5, size: 0.9 + 0.35 * pick(id, 13), id: 500 + id }); }
         const GOLD = [[90, 40], [270, 40], [30, 60], [60, 100], [120, 100], [150, 60], [172, 118], [188, 118], [210, 60], [240, 100], [330, 60], [12, 128]].map(([d, r]) => polar(d, r).map(Math.round));
-        return { HUB, R, FLOOR, RAIL, LANDS, CASTLE, GOD, STATUES, SHOPS, RIDES, CROWD, PETS, GOLD, KNOTS, polar, toWorld, floorAt, wallAt, coasterLine, coasterAt, trainAngle, dropHeight, cupAt, flyLift, wheelYaw, wheelR, wheelY, pick };
+        // Where a sneaky crook can hide: behind the statues, the shops, the feet of the sign and the castle
+        const HIDES = [...STATUES.map(([, x, z]) => { const l = Math.hypot(x - HUB[0], z - HUB[1]); return [x + (x - HUB[0]) / l * 7, z + (z - HUB[1]) / l * 7]; }), ...SHOPS.map((s) => [...toWorld(s, 0, -6.4), s.gift]), [-21.5, -19], [21.5, -19], [-37, -196], [37, -196], [-37, -212], [37, -212], polar(45, 109), polar(135, 109), polar(225, 109)].filter(([x, z]) => Math.hypot(x - HUB[0], z - HUB[1]) < RAIL - 5 && !wallAt(Math.floor(x + 0.5), FLOOR, Math.floor(z + 0.5)));
+        return { KING_WAY, HIDES, trail, HUB, R, FLOOR, RAIL, LANDS, CASTLE, GOD, STATUES, SHOPS, RIDES, CROWD, PETS, GOLD, KNOTS, polar, toWorld, floorAt, wallAt, coasterLine, coasterAt, trainAngle, dropHeight, cupAt, flyLift, wheelYaw, wheelR, wheelY, pick };
     })();
 
     // =====================================================================
@@ -3728,7 +3736,7 @@
 
         // ---------------------------------------------------------------- painted skins: 4 x 4 tiles
         const TILE = 128, SKIN = TILE * 4;
-        const T = { fur: 0, long: 1, wool: 2, down: 3, wing: 4, barred: 5, hide: 6, patch: 7, dapple: 8, horn: 9, nose: 10, scale: 11, comb: 12, eyes: 13, eyes2: 14, cloth: 15 };
+        const T = { fur: 0, long: 1, wool: 2, down: 3, wing: 4, barred: 5, hide: 6, patch: 7, dapple: 8, horn: 9, nose: 10, scale: 11, comb: 12, eyes: 13, eyes2: 14, cloth: 61 }; // 61 = the woven quarter tile
         // Quarter tiles (eyes, saddle cloth): tile * 4 + corner
         const EYE = { dark: 52, pig: 53, wolf: 54, sheep: 55, bird: 56, horror: 57 }, MAT = { plain: 58, leather: 60, blanket: 61, metal: 62, armor: 59, tech: 63 };
         function paintSkins() {
@@ -5329,19 +5337,20 @@
         const WEAR = {
             cube_kid: [[[0.92, 0.20, 0.18], [0.14, 0.26, 0.55]], [[0.98, 0.76, 0.10], [0.20, 0.48, 0.30]], [[0.95, 0.44, 0.70], [0.98, 0.95, 0.98]], [[0.16, 0.62, 0.86], [0.44, 0.33, 0.22]], [[0.55, 0.30, 0.82], [0.20, 0.20, 0.26]], [[0.26, 0.74, 0.36], [0.72, 0.62, 0.46]]],
             cube_adult: [[[0.20, 0.36, 0.60], [0.24, 0.23, 0.28]], [[0.86, 0.26, 0.38], [0.86, 0.26, 0.38]], [[0.88, 0.80, 0.62], [0.40, 0.34, 0.26]], [[0.30, 0.62, 0.56], [0.16, 0.24, 0.42]], [[0.46, 0.28, 0.20], [0.20, 0.18, 0.20]], [[0.62, 0.66, 0.74], [0.20, 0.24, 0.42]]],
-            cube_chef: [[[0.97, 0.97, 0.98], [0.20, 0.20, 0.24]], [[0.97, 0.97, 0.98], [0.30, 0.10, 0.12]]]
+            cube_chef: [[[0.97, 0.97, 0.98], [0.20, 0.20, 0.24]], [[0.97, 0.97, 0.98], [0.30, 0.10, 0.12]]],
+            cube_sneak: [[[0.90, 0.92, 0.96], [0.72, 0.74, 0.80]], [[0.50, 0.74, 0.92], [0.36, 0.56, 0.74]], [[0.90, 0.62, 0.77], [0.70, 0.45, 0.60]], [[0.78, 0.77, 0.80], [0.58, 0.57, 0.62]]] // cloaks in the colours of the clouds and the ground
         };
         function cubePerson(D, half, kind) {
             const headY = D.neck + half * 1.06, head = [0, headY, 0.012], w = D.sx * 0.92;
             return person(D, {
-                breeds: kind === 'cube_chef' ? 2 : 6, swing: 0.62, extra: [{ at: [0, D.hip, 0], on: 0 }, { at: [D.sx, D.shoulder - D.upper - D.fore, 0], on: 8 }], arms: cubeArms,
+                breeds: kind === 'cube_chef' ? 2 : kind === 'cube_sneak' ? 4 : 6, swing: 0.62, extra: [{ at: [0, D.hip, 0], on: 0 }, { at: [D.sx, D.shoulder - D.upper - D.fore, 0], on: 8 }], arms: cubeArms,
                 also(rot, a, slide, step) { const t = a.time || 0; if (a.pitch || a.roll) rot(0, a.pitch || 0, 0, a.roll || 0); rot(16, 0.04 * Math.sin(step * 2) * (a.go || 0) - 0.9 * (a.sit || 0)); rot(17, 0.10 * Math.sin(t * 1.7), 0, 0.12 * Math.sin(t * 1.3)); },
                 build(look) {
                     const far = String(look).startsWith(FAR), id = far ? Number(look.slice(3)) : look, [shirt, legsC] = WEAR[kind][id % WEAR[kind].length], cloth = { skin: T.cloth, size: 0.30 }, S = { ...cloth, col: shirt }, flesh = { skin: MAT.plain, col: SKINS[id % 6] };
                     if (far) {
                         const bx = (b, c, h, col) => plate(b, c, h, { col, skin: MAT.plain, shine: 0, worn: false }); bx(CHEST, [0, (D.hip + D.shoulder) / 2 + 0.02, 0], [w, (D.shoulder - D.hip) / 2 + 0.03, w * 0.62], shirt);
                         both((s, i) => { bx(4 + i * 3, [s * D.sx, D.shoulder - D.upper * 0.5, 0], [w * 0.24, D.upper * 0.55, w * 0.26], shirt); bx(5 + i * 3, [s * D.sx, D.shoulder - D.upper - D.fore * 0.55, 0], [w * 0.20, D.fore * 0.6, w * 0.22], SKINS[id % 6]); bx(10 + i * 3, [s * D.hx, (D.hip + D.knee) / 2, 0], [w * 0.36, (D.hip - D.knee) / 2, w * 0.40], legsC); bx(11 + i * 3, [s * D.hx, D.knee / 2, 0.01], [w * 0.32, D.knee / 2, w * 0.42], mix3(legsC, [0, 0, 0], 0.3)); bx(HEAD, [s * half * 0.40, headY + half * 0.18, half + 0.012], [half * 0.16, half * 0.22, 0.012], [0.05, 0.05, 0.10]); });
-                        const col = (n) => CUBE_COLOURS[(id + n) % 6]; plate(HEAD, head, [half, half, half], { col: (p, n) => (n[2] > 0.6 ? SKINS[id % 6] : n[1] > 0.6 ? col(0) : n[0] > 0.6 ? col(1) : n[0] < -0.6 ? col(2) : col(4)), skin: MAT.plain, shine: 0.3, worn: false }); bx(HEAD, [0, headY - half * 0.45, half + 0.012], [half * 0.30, half * 0.09, 0.012], [0.45, 0.08, 0.10]); if (kind === 'cube_chef') bx(HEAD, [0, headY + half * 1.6, 0], [half * 0.9, half * 0.7, half * 0.9], [1, 1, 1]); return;
+                        const col = (n) => CUBE_COLOURS[(id + n) % 6]; plate(HEAD, head, [half, half, half], { col: (p, n) => (kind === 'cube_sneak' ? (n[2] > 0.6 ? [0.10, 0.10, 0.13] : shirt) : n[2] > 0.6 ? SKINS[id % 6] : n[1] > 0.6 ? col(0) : n[0] > 0.6 ? col(1) : n[0] < -0.6 ? col(2) : col(4)), skin: MAT.plain, shine: 0.3, worn: false }); bx(HEAD, [0, headY - half * 0.45, half + 0.012], [half * 0.30, half * 0.09, 0.012], [0.45, 0.08, 0.10]); if (kind === 'cube_chef') bx(HEAD, [0, headY + half * 1.6, 0], [half * 0.9, half * 0.7, half * 0.9], [1, 1, 1]); return;
                     }
                     const dress = (kind === 'cube_kid' && id === 2) || (kind === 'cube_adult' && id === 1), chef = kind === 'cube_chef', guard = kind === 'cube_adult' && id === 5, shorts = kind === 'cube_kid' && (id === 0 || id === 3);
                     trunk(D, w, w * 0.66, { ...S, seg: 16, per: 1, ...(guard ? { skin: MAT.metal, shine: 0.9 } : {}) }, kind === 'cube_adult' && id === 2 ? 0.35 : 0.1); put([1, HEAD], [[0, D.shoulder - 0.02, 0, half * 0.34, half * 0.34, 0], [0, D.neck + half * 0.2, 0.004, half * 0.30, half * 0.30, 1]], { ...flesh, seg: 10 });
@@ -5362,6 +5371,12 @@
                         if (id === 3) { const x = D.sx, y = D.shoulder - D.upper - D.fore; rod(17, [x, y - 0.02, 0.03], [x + 0.05, y + 0.95, 0.03], 0.004, { col: [0.95, 0.95, 0.95], skin: MAT.plain, seg: 5 }); lump(17, [x + 0.05, y + 1.14, 0.03], [0.17, 0.20, 0.17], { col: [0.95, 0.18, 0.22], skin: MAT.plain, shine: 1, seg: 16, steps: 10 }); lump(17, [x + 0.05, y + 0.945, 0.03], [0.02, 0.018, 0.02], { col: [0.70, 0.10, 0.14], skin: MAT.plain, seg: 6, steps: 4 }); }
                         if (id === 4) ears(head, half, [0.09, 0.09, 0.11]);
                         if (id === 5) { put([1, 0, 16], [[0, D.shoulder, -w * 0.62, w * 0.72, 0.012, 0], [0, D.waist, -w * 0.95, w * 0.95, 0.012, 1], [0, D.knee, -w * 1.3, w * 1.15, 0.012, 2]], { ...cloth, col: [0.90, 0.16, 0.18], seg: 12, per: 3, bump: (p) => 0.012 * Math.sin(p[0] * 40) }); lump(1, [0, D.shoulder + 0.005, front * 0.8], [0.02, 0.02, 0.012], { ...RIM_GOLD, seg: 8 }); }
+                    } else if (kind === 'cube_sneak') { // a hood, a black mask, a wide cloak and a sack on the back
+                        const dark = { ...cloth, col: [0.07, 0.07, 0.09] }, h = half, coat = { ...S, size: 0.4 };
+                        plate(HEAD, [0, headY + h * 0.02, 0.012 - h * 0.10], [h * 1.16, h * 1.14, h * 1.04], { col: shirt, skin: T.cloth, size: 0.4, shine: 0, cut: h * 0.16, worn: false, top: [0.94, 0.9] }); put(HEAD, [[0, headY + h * 1.0, -h * 0.3, h * 0.8, h * 0.7], [0, headY + h * 1.45, -h * 0.75, h * 0.42, h * 0.36], [0, headY + h * 1.35, -h * 1.45, h * 0.12, h * 0.12], [0, headY + h * 1.25, -h * 1.6, 0.002, 0.002]], { ...coat, seg: 12, per: 3 });
+                        for (const y of [-0.62, 0.68]) plate(HEAD, [0, headY + h * y, h + 0.016], [h * 0.94, h * (y < 0 ? 0.36 : 0.26), 0.012], { ...dark, shine: 0, cut: 0.004 }); both((s) => plate(HEAD, [s * h * 0.82, headY + h * 0.08, h + 0.014], [h * 0.14, h * 0.5, 0.012], { ...dark, shine: 0 }));
+                        put([0, 16], [[0, D.shoulder + 0.03, 0, w * 0.72, w * 0.62, 0], [0, D.shoulder - 0.03, -0.01, w * 1.42, w * 0.92, 0], [0, D.waist, -0.02, w * 1.55, w * 1.12, 0.1], [0, D.hip * 0.8, -0.03, w * 1.72, w * 1.34, 0.6], [0, D.knee * 0.62, -0.03, w * 1.92, w * 1.55, 1], [0, D.knee * 0.58, -0.03, w * 1.74, w * 1.36, 1]], { ...coat, seg: 26, per: 2, bump: (p) => 0.014 * Math.sin(Math.atan2(p[0], p[2]) * 11) });
+                        lump(1, [w * 0.5, D.waist + 0.02, -w * 1.75], [w * 0.95, w * 1.15, w * 0.85], { ...cloth, col: [0.52, 0.42, 0.30], seg: 14, steps: 9 }); puzzle(1, [w * 0.4, D.waist + w * 1.15, -w * 1.7], w * 0.42, { mixed: id + 3 }); rod(1, [w * 0.2, D.waist + 0.1, -w * 1.2], [-w * 0.6, D.shoulder, w * 0.95], 0.013, { col: [0.40, 0.30, 0.20], skin: MAT.plain, seg: 5 });
                     } else if (chef) {
                         both((s) => { for (let k = 0; k < 4; k++) lump(CHEST, [s * w * 0.26, D.shoulder - 0.06 - k * 0.07, front * (1.0 - k * 0.012)], [0.012, 0.012, 0.008], { ...RIM_GOLD, seg: 8, steps: 4 }); }); put([0, 16], [[0, D.waist + 0.06, front * 0.98, w * 0.66, 0.012, 0], [0, D.hip * 0.9, front * 1.08, w * 0.80, 0.012, 0.6], [0, D.knee * 1.1, front * 1.16, w * 0.84, 0.012, 1]], { ...cloth, col: [[0.86, 0.14, 0.16], [0.16, 0.44, 0.78]][id], seg: 10, per: 2, round: 4 }); put([1, HEAD], [[0, D.shoulder + 0.005, 0, half * 0.62, half * 0.55, 0], [0, D.shoulder - 0.035, front * 0.35, half * 0.70, half * 0.60, 0]], { ...cloth, col: [0.90, 0.16, 0.18], seg: 14 });
                         put(HEAD, [[0, headY + half * 0.98, 0, half * 0.93, half * 0.93], [0, headY + half * 1.62, 0, half * 0.90, half * 0.90]], { ...cloth, col: [1, 1, 1], seg: 20 }); for (let k = 0; k < 7; k++) { const q = k / 6 * TAU, m = k === 6; lump(HEAD, [m ? 0 : Math.sin(q) * half * 0.62, headY + half * (m ? 2.05 : 1.86), m ? 0 : Math.cos(q) * half * 0.62], [half * 0.52, half * 0.40, half * 0.52], { ...cloth, col: [1, 1, 1], seg: 12, steps: 7 }); }
@@ -5381,6 +5396,7 @@
         }
         SPECIES.cube_kid = cubePerson({ hip: 0.43, knee: 0.235, ankle: 0.05, waist: 0.52, shoulder: 0.71, neck: 0.735, jaw: 0.78, sx: 0.150, hx: 0.066, upper: 0.165, fore: 0.150 }, 0.215, 'cube_kid');
         SPECIES.cube_adult = cubePerson({ hip: 0.80, knee: 0.43, ankle: 0.08, waist: 0.93, shoulder: 1.265, neck: 1.31, jaw: 1.36, sx: 0.222, hx: 0.098, upper: 0.285, fore: 0.255 }, 0.245, 'cube_adult');
+        SPECIES.cube_sneak = cubePerson({ hip: 0.43, knee: 0.235, ankle: 0.05, waist: 0.52, shoulder: 0.71, neck: 0.735, jaw: 0.78, sx: 0.150, hx: 0.066, upper: 0.165, fore: 0.150 }, 0.190, 'cube_sneak');
         SPECIES.cube_chef = cubePerson({ hip: 0.80, knee: 0.43, ankle: 0.08, waist: 0.93, shoulder: 1.265, neck: 1.31, jaw: 1.36, sx: 0.232, hx: 0.098, upper: 0.285, fore: 0.255 }, 0.245, 'cube_chef');
 
         // ---- cube animals: a puzzle cube on four furry paws. 0 puppy, 1 cat, 2 bunny, 3 pony with a horn, 4 bear
@@ -12185,7 +12201,7 @@ precision mediump float;
             } else if (dest === 'cube') {
                 spawnBreakParticles('#facc15', 30);
                 addPopup('🧊🌈 WELCOME TO THE CUBE-A-VERSE!', '#38bdf8');
-                announceStatus(`🧊🌈 Welcome to the Cube-a-Verse! Ride 7 rides, eat free snacks, talk to the visitors and walk along the rainbow road to the Cube Castle.${arrivedAnimals.length > 0 ? ` 🐾 ${arrivedAnimals.length} animal${arrivedAnimals.length === 1 ? '' : 's'} came with you!` : ''}`);
+                announceStatus(`🧊🌈 Welcome to the Cube-a-Verse! Ride 7 rides, eat free snacks, talk to the visitors and walk along the rainbow road to the Cube Castle. Watch out for the sneaky crooks!${arrivedAnimals.length > 0 ? ` 🐾 ${arrivedAnimals.length} animal${arrivedAnimals.length === 1 ? '' : 's'} came with you!` : ''}`);
             } else {
                 spawnBreakParticles('#38bdf8', 22);
                 addPopup('🌍 RETURNED TO THE OVERWORLD!', '#4ade80');
@@ -26541,7 +26557,7 @@ precision mediump float;
         const PARK_ICONS = { bread: '🍞', pizza_slice: '🍕', ice_cream: '🍦', cube_burger: '🍔', cotton_candy: '🍭', lemonade: '🍋', b_20: '🏆', gold_helmet: '👑', popcorn: '🍿', donut: '🍩' };
         // Only hot food is cooked. Everything else is ready at once; how the seller hands it to you:
         const PARK_READY = { ice_cream: ['🍦 The seller scoops', 'ENJOY IT COLD!'], cotton_candy: ['🍭 The candy seller picks', 'SO SWEET!'], lemonade: ['🥤 The seller pours', 'FRESH AND COOL!'], b_20: ['🧸 The toy seller takes from the shelf', 'HAVE FUN!'], gold_helmet: ['🎩 The hat seller finds', 'IT FITS YOU!'] };
-        const PARK_WORDS = ['Welcome to the Cube-a-Verse!', 'Did you see the Cube God behind the castle?', 'The middle of each side of a 3x3 never moves. Try it!', 'I solved my first cube today!', 'The roller coaster is SO fast!', 'White is always opposite yellow on a cube.', 'My favourite snack is cotton candy.', 'A 3x3 cube has 43 quintillion mixes!', 'Look for the 12 golden cubes. They fly around the park!', 'Did you meet the mech on the throne?', 'You can ride everything here for free!', 'Step on a green pad and jump to the sky!', 'First the cross, then the corners. That is how I learn.', 'The Cloud Express drives around the whole island.', 'I want to be a speed cuber one day!', 'The Sky Drop Tower tickles in my tummy!'];
+        const PARK_WORDS = ['Welcome to the Cube-a-Verse!', 'Did you see the Cube God behind the castle?', 'The middle of each side of a 3x3 never moves. Try it!', 'I solved my first cube today!', 'The roller coaster is SO fast!', 'White is always opposite yellow on a cube.', 'My favourite snack is cotton candy.', 'A 3x3 cube has 43 quintillion mixes!', 'Look for the 12 golden cubes. They fly around the park!', 'Did you meet the mech on the throne?', 'You can ride everything here for free!', 'Step on a green pad and jump to the sky!', 'First the cross, then the corners. That is how I learn.', 'The Cloud Express drives around the whole island.', 'I want to be a speed cuber one day!', 'The Sky Drop Tower tickles in my tummy!', 'Every five minutes the Cube King walks around the park. He looks if everything is OK.', 'Psst! Six sneaky crooks hide in this park. Look behind the shops and the statues!', 'The crooks wear cloaks in the colours of the ground. You have to look very well!'];
         const parkClock = (id) => elapsed + (parkShift[id] || 0);
         const parkDay = () => new Date().toDateString();
         let parkBook = null; // what you found today: golden cubes and ride stamps
@@ -26553,20 +26569,100 @@ precision mediump float;
         const saveParkPass = () => { try { localStorage.setItem('cube_craft_park', JSON.stringify(parkPass())); } catch (_) {} };
         const nearAngle = (d) => Math.atan2(Math.sin(d), Math.cos(d));
 
+        // ---- 🤖👑 The Cube King: every five minutes the mech leaves the throne and walks around the park to see if everything is OK
+        const KING_EVERY = 300, KING_BIG = 0.42, KING_SMALL = 0.115; // the castle gate is low, so the King makes himself small there
+        const king = { clock: KING_EVERY - 60, s: -1, x: 0.5, y: 1.6, z: -210.3, yaw: 0, size: KING_BIG, sit: 1, go: 0, stride: 0, look: 0, bend: 0, wait: 0, tired: 0, said: -99, caught: 0, beam: null };
+        const crooks = []; let crookTheft = -99, crookHint = -99;
+        const kingNear = (r) => Math.hypot(player.x - king.x, player.z - king.z) < r;
+        const KING_LINES = ['🤖👑 "IS EVERYTHING OK HERE?"', '🤖👑 "HAVE FUN, LITTLE CUBERS!"', '🤖👑 "NO CROOKS HERE? GOOD!"', '🤖👑 "WHAT A LOVELY DAY!"', '🤖👑 "I SEE EVERYTHING..."'];
+        function stepKing(dt) {
+            const K = king, way = CubePark.KING_WAY, ease = (r) => Math.min(1, dt * r);
+            K.clock += dt;
+            if (K.s < 0 && K.clock >= KING_EVERY) {
+                K.clock %= KING_EVERY; K.s = 0; K.caught = 0; playCraftSfx('levelup');
+                const back = crooks.filter((c) => c.caught); for (const c of back) { const far = CubePark.HIDES.filter(([x, z]) => Math.hypot(x - player.x, z - player.z) > 45), [x, z] = far[Math.floor(Math.random() * far.length)]; Object.assign(c, { caught: false, state: 'hide', stay: 6 + Math.random() * 10, x, z }); }
+                addPopup('🤖👑 THE CUBE KING LEAVES THE CASTLE!', '#facc15'); announceStatus('🤖👑 The Cube King walks around the whole park now. He looks if everything is OK, and he looks for sneaky crooks!');
+            }
+            if (K.s < 0) { // on the throne
+                K.sit += (1 - K.sit) * ease(1.6); K.go += (0 - K.go) * ease(6); K.size = KING_BIG; K.y += (1.6 - K.y) * ease(3); K.x += (0.5 - K.x) * ease(3); K.z += (-210.3 - K.z) * ease(3); K.yaw += nearAngle(0 - K.yaw) * ease(2); K.bend += (0 - K.bend) * ease(4);
+                K.look += (Math.max(-0.6, Math.min(0.6, Math.atan2(player.x, player.z + 211))) - K.look) * ease(5); return;
+            }
+            K.sit += (0 - K.sit) * ease(1.4);
+            const dx = player.x - K.x, dz = player.z - K.z, d = Math.hypot(dx, dz), side = nearAngle(Math.atan2(dx, dz) - K.yaw);
+            const stops = K.size > 0.3 && d < 13 && Math.abs(side) < 0.9 && !parkRide && K.tired <= 0; // he bends down to you, and then he goes on
+            K.wait = stops ? K.wait + dt : 0; K.tired = K.wait > 6 ? 9 : Math.max(0, K.tired - dt); K.bend += ((stops ? 1 : 0) - K.bend) * ease(3);
+            const moves = K.sit < 0.08 && !stops; K.go += ((moves ? 1 : 0) - K.go) * ease(4);
+            const u = (K.size - KING_SMALL) / (KING_BIG - KING_SMALL), v = (2.8 + 6.4 * u) * K.go; K.s += v * dt; K.stride += v * dt * 0.18 / K.size;
+            const [x, z, yaw] = way.at(K.s), home = Math.abs(x) < 5 ? z : 0; K.x = x + 0.5; K.z = z + 0.5; K.yaw += nearAngle(yaw - K.yaw) * ease(2.2);
+            const small = home > -168 ? 0 : home > -179 ? (-168 - home) / 11 : home > -198 ? 1 : home > -205 ? (home + 205) / 7 : 0; K.size = KING_BIG + (KING_SMALL - KING_BIG) * small * small * (3 - 2 * small);
+            K.y = home < -202.5 ? Math.min(1.6, (-202.5 - home) * 0.6) : 0;
+            K.look += ((d < 60 && Math.abs(side) < 1.6 ? Math.max(-0.7, Math.min(0.7, side)) : 0.6 * Math.sin(elapsed * 0.45)) - K.look) * ease(2.5);
+            if (elapsed - K.said > 14 && d < 45 && K.size > 0.3) { K.said = elapsed; addPopup(KING_LINES[Math.floor(Math.random() * KING_LINES.length)], '#38bdf8'); }
+            if (K.size > 0.3) for (const c of crooks) { const far = Math.hypot(c.x + 0.5 - K.x, c.z + 0.5 - K.z); if (!c.caught && far < (c.state === 'hide' ? 9 : 22)) { K.beam = { t: elapsed, x: c.x + 0.5, z: c.z + 0.5 }; K.caught++; catchCrook(c, false); } }
+            if (K.s >= way.len - 0.05) { K.s = -1; const left = crooks.filter((c) => !c.caught).length; announceStatus(`🤖👑 The Cube King is back on the throne. ${K.caught ? `He caught ${K.caught} sneaky ${K.caught > 1 ? 'crooks' : 'crook'}! ` : 'Everything looks OK. '}${left ? `Psst: ${left} sneaky ${left > 1 ? 'crooks are' : 'crook is'} still hiding...` : 'No crook is left. Well done!'}`); }
+        }
+
+        // ---- 🤫 Six sneaky crooks. Their cloaks have the colours of the ground, they hide behind things, freeze while you look and run when you come close
+        const crookFree = (x, z) => Math.hypot(x - CubePark.HUB[0], z - CubePark.HUB[1]) < CubePark.R - 4 && !CubePark.wallAt(Math.floor(x + 0.5), 41, Math.floor(z + 0.5));
+        function crookGoes(c, run) { // choose the next hiding place: not far when it sneaks, away from you when it runs
+            const spots = CubePark.HIDES.map((h) => { const way = Math.hypot(h[0] - c.x, h[1] - c.z), you = Math.hypot(h[0] - player.x, h[1] - player.z), taken = crooks.some((o) => o !== c && !o.caught && o.to === h); return { h, score: (taken ? 200 : 0) + (way < 4 ? 300 : 0) + (run ? way * 0.5 - you * 1.3 : Math.abs(way - 35)) + Math.random() * 45 }; }).sort((a, b) => a.score - b.score);
+            c.to = spots[0].h; c.trip = 0; c.state = run ? 'run' : 'sneak'; c.t = run ? 3 : 0;
+        }
+        function catchCrook(c, mine) {
+            if (c.caught) return; c.caught = true; c.to = null; if (mine) spawnBreakParticles('#e2e8f0', 22);
+            const left = crooks.filter((o) => !o.caught).length;
+            if (!mine) { if (kingNear(120)) { addPopup('🤖👑 THE CUBE KING CAUGHT A CROOK!', '#facc15'); announceStatus('🤖👑 "Got you, sneaky crook! You have to clean the park now!" The Cube King caught a crook.'); } return; }
+            awardXP(15); addItem('gold', 2); playCraftSfx('levelup'); if (!left) addItem('diamond', 3); syncHUD();
+            addPopup(left ? `🕵️ YOU CAUGHT A SNEAKY CROOK! ${crooks.length - left}/${crooks.length}` : '🏆 ALL CROOKS CAUGHT! +3 💎', '#facc15'); announceStatus(left ? `🕵️ "Oh no, you found me!" The crook gives everything back. You get 2 gold. ${left} ${left > 1 ? 'crooks are' : 'crook is'} still hiding.` : '🏆 You caught the last sneaky crook! You get 3 diamonds. The Cube King is proud of you!');
+        }
+        function stepCrooks(dt) {
+            const H = CubePark.HIDES;
+            if (!crooks.length) for (let i = 0; i < 6; i++) { const h = H[(i * 5 + 2) % H.length]; crooks.push({ id: i, x: h[0], z: h[1], to: h, yaw: i, stay: 5 + i * 4, state: 'hide', go: 0, walk: 0, low: 1, t: 0, trip: 0, caught: false, far: 999 }); }
+            for (const c of crooks) {
+                if (c.caught) { c.far = 999; continue; }
+                const dx = c.x + 0.5 - player.x, dz = c.z + 0.5 - player.z; c.far = Math.hypot(dx, dz);
+                const seen = c.far < 32 && Math.abs(nearAngle(Math.atan2(-dx, -dz) - player.yaw)) < 0.65; let speed = 0;
+                if (c.state !== 'run' && !parkRide && Math.abs(player.y - 41) < 4 && ((seen && c.far < 5.5) || c.far < 2.2)) { if (Math.random() < dt * 2.5) { crookGoes(c, true); addPopup('🤫 "UH-OH! RUN!"', '#cbd5e1'); playCraftSfx('pop'); } } // you have a moment to catch it
+                if (c.state === 'hide') { c.stay -= dt; if (c.stay <= 0 && !seen) crookGoes(c, false); }
+                else if (c.state === 'sneak') speed = seen ? 0 : 2.1; // it stands as still as a stone while you look
+                else { c.t -= dt; speed = c.t > 0 ? 4.3 : 2.3; if (c.t < -2 && c.far > 16) c.state = 'sneak'; }
+                if (speed) {
+                    const want = Math.atan2(c.to[0] - c.x, c.to[1] - c.z), step = speed * dt; c.trip += dt;
+                    for (const off of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) { const h = want + off * (c.id & 1 ? 1 : -1); if (!crookFree(c.x + Math.sin(h) * 1.1, c.z + Math.cos(h) * 1.1) || !crookFree(c.x + Math.sin(h) * step, c.z + Math.cos(h) * step)) continue; c.x += Math.sin(h) * step; c.z += Math.cos(h) * step; c.yaw += nearAngle(h - c.yaw) * Math.min(1, dt * 8); break; }
+                    c.walk += step / (speed > 3 ? 1.0 : 0.62);
+                    if (Math.hypot(c.to[0] - c.x, c.to[1] - c.z) < 0.7) {
+                        const food = c.to[2]; c.state = 'hide'; c.stay = 8 + Math.random() * 14;
+                        if (food && c.far < 90 && elapsed - crookTheft > 45) { crookTheft = elapsed; addPopup('🤫 WHO TOOK THAT?', '#cbd5e1'); announceStatus(`🤫 A sneaky crook took something from the ${CubePark.SHOPS.find((s) => s.gift === food).name} shop! Look behind the shops...`); }
+                    } else if (c.trip > 60) crookGoes(c, false);
+                }
+                c.go += ((speed ? 1 : 0) - c.go) * Math.min(1, dt * 9); c.low += ((c.state === 'run' ? 0 : speed ? 0.45 : 1) - c.low) * Math.min(1, dt * 7);
+                if (c.far < 13 && !seen && elapsed - crookHint > 20) { crookHint = elapsed; addPopup('🤫 "hihihi..."', '#cbd5e1'); } // so near!
+            }
+        }
+        function drawCrooks() {
+            for (const c of crooks) if (!c.caught && c.far < 120) drawParkPerson('cube_sneak', c.id % 4, c.x + 0.5, 41 - 0.20 * c.low, c.z + 0.5, c.yaw + (c.go < 0.2 ? 0.35 * Math.sin(elapsed * 0.6 + c.id) : 0), 0.86, { time: elapsed + c.id, walk: c.walk % 1000, go: c.go, run: c.state === 'run' ? 1 : 0, sit: 0.55 * c.low * (1 - c.go), pitch: 0.30 * (1 - c.low * 0.5), nod: -0.2, breath: Math.sin(elapsed * 1.4 + c.id) }, c.far);
+            const b = king.beam, age = b ? elapsed - b.t : 9; if (age < 0 || age > 0.9) return; // the King's eyes shine on a crook
+            const y = 41 + king.y + 60 * king.size, x = king.x + Math.sin(king.yaw) * 3, z = king.z + Math.cos(king.yaw) * 3;
+            for (let k = 0; k < 40; k++) { const t = k / 39, w = 0.12 + 0.5 * t * (1 - age); pushBox(null, x + (b.x - x) * t - w / 2, y + (41.3 - y) * t, z + (b.z - z) * t - w / 2, w, w, w, [0.35, 0.95, 1]); }
+            for (let k = 0; k < 20; k++) { const a = k * 2.4, r = age * 3; pushBox(null, b.x + Math.sin(a) * r, 41.2 + (k % 5) * 0.4 + age * 2, b.z + Math.cos(a) * r, 0.16, 0.16, 0.16, [1, 0.85, 0.3]); }
+        }
+
         // Where everybody is now. People walk their ways, stop next to you, look at you and wave
         function stepParkFolk(dt) {
             for (const p of CubePark.CROWD.concat(CubePark.PETS)) {
                 let f = parkFolk.get(p);
                 if (!f) parkFolk.set(p, f = { lag: 0, stay: 0, tired: 0, yaw: null, go: 1, wave: 0, x: 0, z: 0, far: 999, s: 0 });
-                const stops = f.far < 2.3 && Math.abs(player.y - 41) < 2.5 && !parkRide && f.tired <= 0;
+                const kx = f.x - king.x, kz = f.z - king.z, kd = Math.hypot(kx, kz), royal = king.s >= 0 && kd < 15 && king.size > 0.2, room = royal ? Math.max(0, 8 - kd) : 0; // make way for the King, and cheer
+                f.push = (f.push || 0) + ((room ? 1 : 0) - (f.push || 0)) * Math.min(1, dt * 2.5); f.cheer = (f.cheer || 0) + ((royal ? 1 : 0) - (f.cheer || 0)) * Math.min(1, dt * 3); if (room) { f.kx = kx / (kd || 1); f.kz = kz / (kd || 1); f.room = room; }
+                const stops = (f.far < 2.3 && Math.abs(player.y - 41) < 2.5 && !parkRide && f.tired <= 0) || (royal && kd < 11);
                 f.stay = stops ? f.stay + dt : 0; f.tired = f.stay > 9 ? 6 : Math.max(0, f.tired - dt);
                 f.go += ((stops ? 0 : 1) - f.go) * Math.min(1, dt * 7); f.wave += ((stops && f.stay < 4 ? 1 : 0) - f.wave) * Math.min(1, dt * 6);
                 f.lag += dt * (1 - f.go); f.s = p.from + p.speed * (elapsed - f.lag);
                 const [x, z, yaw] = p.way.at(f.s);
                 f.way = f.yaw === null ? yaw : f.way + nearAngle(yaw - f.way) * Math.min(1, dt * 5);
-                f.x = x + 0.5 + Math.cos(f.way) * (p.side || 0); f.z = z + 0.5 - Math.sin(f.way) * (p.side || 0);
+                f.x = x + 0.5 + Math.cos(f.way) * (p.side || 0); f.z = z + 0.5 - Math.sin(f.way) * (p.side || 0); if (f.push > 0.02) { f.x += f.kx * f.push * f.room; f.z += f.kz * f.push * f.room; }
                 f.far = Math.hypot(f.x - player.x, f.z - player.z);
-                const face = stops ? Math.atan2(player.x - f.x, player.z - f.z) : f.way;
+                const face = royal ? Math.atan2(king.x - f.x, king.z - f.z) : stops ? Math.atan2(player.x - f.x, player.z - f.z) : f.way;
                 f.yaw = f.yaw === null ? yaw : f.yaw + nearAngle(face - f.yaw) * Math.min(1, dt * 7);
             }
         }
@@ -26575,7 +26671,7 @@ precision mediump float;
             const inside = (o, room) => { const dx = o.x - CubePark.HUB[0], dz = o.z - CubePark.HUB[1], r = Math.hypot(dx, dz), R = CubePark.R - room; if (r > R) { o.x = CubePark.HUB[0] + dx / r * R; o.z = CubePark.HUB[1] + dz / r * R; } };
             inside(player, 2.5); if (riddenMech) inside(riddenMech, 14); for (const m of mobs) inside(m, 4);
             if (player.y < 37) { Object.assign(player, CubeLand.ARRIVAL, { vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; }
-            stepParkFolk(dt);
+            stepKing(dt); stepCrooks(dt); stepParkFolk(dt);
             const book = parkPass();
             if (Math.abs(player.y - 41.6) < 3) CubePark.GOLD.forEach(([x, z], i) => {
                 if (book.gold.includes(i) || Math.hypot(x + 0.5 - player.x, z + 0.5 - player.z) > 1.7) return;
@@ -26594,6 +26690,7 @@ precision mediump float;
         function findParkSpot() {
             if (parkRide || riddenMech || player.ridingHorse || player.ridingSpider || Math.abs(player.y - 41.4) > 3.2) return null;
             const x = player.x - 0.5, z = player.z - 0.5;
+            for (const c of crooks) if (!c.caught && Math.hypot(c.x - x, c.z - z) < 2.8) return { kind: 'crook', who: c, text: '🕵️ CATCH THE SNEAKY CROOK (X)' };
             for (const ride of CubePark.RIDES) if (ride.zone(x, z)) return { kind: 'ride', ride, text: `${ride.icon} RIDE THE ${ride.name} (X)` };
             for (const shop of CubePark.SHOPS) {
                 const s = Math.sin(shop.yaw), c = Math.cos(shop.yaw), dx = x - shop.x, dz = z - shop.z, lx = dx * c - dz * s, lz = dx * s + dz * c;
@@ -26603,7 +26700,7 @@ precision mediump float;
                 if (ordered && wait <= 0) giveParkFood(shop);
                 return { kind: 'shop', shop, wait, text: wait > 0 ? `${PARK_ICONS[shop.gift]} THE CHEF IS COOKING... ${wait}` : `${PARK_ICONS[shop.gift]} ${shop.name}: ${PARK_READY[shop.gift] ? 'GET' : 'ORDER'} A FREE ${ITEMS[shop.gift].name.replace(/ \(.*/, '').toUpperCase()} (X)` };
             }
-            if (Math.hypot(x, z + 203) < 6) return { kind: 'mech', text: '🤖 BOW TO THE CUBE MECH (X)' };
+            if (king.s < 0 ? Math.hypot(x, z + 203) < 6 : Math.hypot(x + 0.5 - king.x, z + 0.5 - king.z) < 4 + king.size * 14) return { kind: 'mech', text: king.s < 0 ? '🤖 BOW TO THE CUBE KING (X)' : '🤖👑 SAY HELLO TO THE CUBE KING (X)' };
             let best = null, far = 2.4;
             for (const [p, f] of parkFolk) if (f.far < far) { far = f.far; best = p; }
             return best ? (best.kind ? { kind: 'talk', who: best, text: '💬 SAY HELLO (X)' } : { kind: 'pet', who: best, text: `🐾 PET THE CUBE ${['PUPPY', 'CAT', 'BUNNY', 'PONY', 'BEAR'][best.look]} (X)` }) : null;
@@ -26620,7 +26717,8 @@ precision mediump float;
             } else if (spot.kind === 'talk') {
                 const line = PARK_WORDS[Math.floor(Math.random() * PARK_WORDS.length)]; parkTalkAt = elapsed; addPopup(`💬 "${line}"`, '#ffffff'); announceStatus(`💬 A cube friend says: "${line}"`); playCraftSfx('pop');
             } else if (spot.kind === 'pet') { const f = parkFolk.get(spot.who); if (f) f.love = elapsed; addPopup('💗 It likes you!', '#f472b6'); announceStatus('🐾💗 The cube pet hops with joy!'); playCraftSfx('heart'); }
-            else if (spot.kind === 'mech') { parkCheer = elapsed; addPopup('🤖👑 "WELCOME, YOUNG CUBER!"', '#38bdf8'); announceStatus('🤖👑 The Cube Mech nods from its throne: "Welcome to my castle, young cuber! Look into the two chests."'); playCraftSfx('levelup'); }
+            else if (spot.kind === 'crook') catchCrook(spot.who, true);
+            else if (spot.kind === 'mech') { parkCheer = elapsed; const out = king.s >= 0; addPopup(out ? '🤖👑 "IS EVERYTHING OK HERE?"' : '🤖👑 "WELCOME, YOUNG CUBER!"', '#38bdf8'); announceStatus(out ? '🤖👑 The Cube King bends down to you: "Hello, young cuber! I look for sneaky crooks. Have you seen one?"' : '🤖👑 The Cube King nods from the throne: "Welcome to my castle, young cuber! Look into the two chests."'); playCraftSfx('levelup'); }
             parkLookCd = 0; syncHUD();
             return true;
         }
@@ -26683,12 +26781,14 @@ precision mediump float;
                 showBody('park_rails', 0, at(0, G, 0), still, 1);
                 for (let k = 0; k < 6; k++) { const c = P.coasterAt(parkClock('coaster'), k * 2.7); big('coaster_car', k, c.p[0], G + c.p[1], c.p[2], c.yaw, { pitch: c.pitch, roll: c.roll }, 3, 3); }
                 for (let k = 0; k < 4; k++) { const a = P.trainAngle(parkClock('train'), k ? 6.6 + (k - 1) * 5.6 : 0); big('park_train', k, P.HUB[0] + Math.sin(a) * P.RAIL, G, P.HUB[1] + Math.cos(a) * P.RAIL, a + Math.PI / 2, still, 5, 6); }
-                if (me(0, -212) < 60 && parkSees(0.5, G, -211, 16, 40)) showBody('titan_mech', 'cube', at(0, G + 1.6, -210.8, 0, 0.42), { stride: 0, sit: 1, time: t0, look: Math.max(-0.6, Math.min(0.6, Math.atan2(player.x, player.z + 211))), nod: t0 - parkCheer < 3 ? 0.35 * Math.sin((t0 - parkCheer) * Math.PI / 3) : 0.12 }, 1);
+                if ((king.s >= 0 || Math.hypot(player.x, player.z + 211) < 60) && parkSees(king.x, G, king.z, 16, 40)) showBody('titan_mech', 'cube', { x: king.x, y: G + king.y, z: king.z, yaw: king.yaw, scale: king.size }, { stride: king.stride, go: king.go, sit: king.sit, time: t0, look: king.look, nod: t0 - parkCheer < 3 ? 0.35 * Math.sin((t0 - parkCheer) * Math.PI / 3) : 0.12 + 0.25 * king.bend }, 1);
+                if (king.s >= 0) pushGroundShadow(king.x, G + 0.03, king.z, king.yaw, 13 * king.size, 9 * king.size);
             } else for (const [x, z, w, h, c] of [[-30, -182, 9, 30, 5], [30, -182, 9, 30, 5], [-30, -220, 9, 30, 2], [30, -220, 9, 30, 2], [0, -215, 34, 40, 0]]) pushBox(null, x - w / 2, G, z - (w > 20 ? 2 : w / 2), w, h, w > 20 ? 3 : w, STICKER[c]); // a graphics driver without smooth models
+            drawCrooks();
             // visitors, pets, dancers, guards, chefs and customers
             for (const [p, f] of parkFolk) {
                 const pet = !p.kind, hip = pet ? 0.62 : p.kind === 'cube_kid' ? 0.43 : 0.80, love = pet && t0 - (f.love || -9) < 3 ? 1 : 0, stride = hip * 1.55 * p.size * (p.speed > 2 ? 1.55 : 1);
-                drawParkPerson(p.kind || 'cube_pet', p.look, f.x, G + love * 0.4 * Math.abs(Math.sin(t0 * 8)), f.z, f.yaw, p.size, { time: t0 + p.id * 1.7, walk: (f.s / stride) % 1000, go: f.go, run: p.speed > 2 ? 1 : 0, wave: f.wave, hop: p.look === 2 ? 1 : 0, breath: Math.sin(t0 * 1.6 + p.id), nod: f.wave * -0.15 }, f.far);
+                drawParkPerson(p.kind || 'cube_pet', p.look, f.x, G + love * 0.4 * Math.abs(Math.sin(t0 * 8)), f.z, f.yaw, p.size, { time: t0 + p.id * 1.7, walk: (f.s / stride) % 1000, go: f.go, run: p.speed > 2 ? 1 : 0, wave: f.wave, cheer: pet ? 0 : (f.cheer || 0) * (0.6 + 0.4 * Math.sin(t0 * 5 + p.id)), hop: p.look === 2 ? 1 : 0, breath: Math.sin(t0 * 1.6 + p.id), nod: f.wave * -0.15 }, f.far);
                 if (love || (f.wave > 0.5 && f.far < 3)) for (let h = 0; h < 3; h++) { const up = (t0 * 0.6 + h / 3) % 1; pushBox(null, f.x + Math.sin(h * 2.4 + t0) * 0.45, G + 1.5 + up, f.z + Math.cos(h * 2.4 + t0) * 0.45, 0.08 * (1 - up), 0.08 * (1 - up), 0.08 * (1 - up), [1, 0.35, 0.6]); }
             }
             for (let k = 0; k < 8; k++) { const q = k * Math.PI / 4 + t0 * 0.16, x = P.HUB[0] + Math.sin(q) * 10.8, z = P.HUB[1] + Math.cos(q) * 10.8, beat = t0 * 2.2 + k; drawParkPerson(k & 1 ? 'cube_kid' : 'cube_adult', k % 5, x + 0.5, G + 0.22 * Math.abs(Math.sin(beat * 1.6)), z + 0.5, q + 0.5 * Math.sin(beat), 1, { time: t0 + k, cheer: 0.5 + 0.5 * Math.sin(beat * 0.8), walk: beat * 0.35, go: 0.6 }, me(x, z)); }

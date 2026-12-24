@@ -2699,19 +2699,19 @@
         // ---------------------------------------------------------------------
         // Gun shop: the stronger a gun is, the more it costs. "KILL ALL" is a button for 1000 coins
         // dmg = hearts per hit, cd = time between shots, spread = how far the shots scatter, life = how long a shot flies,
-        // blast/splash = explosion size and its hearts, per = shots for one ammo in Hard and Insane, look = the gun in the arena
+        // blast/splash = explosion size and its hearts, per = shots for one ammo in Hard and Insane, look = the picture in the shop
         // ---------------------------------------------------------------------
         const GUNS_KEY = 'cube_battle_guns', KILL_ALL_PRICE = 1000;
         const GUNS = [
             { id: 'rifle', name: 'Robot Rifle', icon: '🔫', price: 0, dmg: 1, cd: FIRE_COOLDOWN, speed: BULLET_SPD, life: 1.8, info: 'Your first gun. Good for everything.' },
-            { id: 'smg', name: 'Turbo SMG', icon: '⚡', price: 300, dmg: 1, cd: 0.14, speed: 620, life: 1.1, spread: 0.09, per: 2, info: 'Very fast little shots.', look: { len: 22, r: 2.6, col: '#3b4657', edge: '#38bdf8' } },
-            { id: 'shotgun', name: 'Cube Shotgun', icon: '💥', price: 600, dmg: 1, cd: 0.75, speed: 640, life: 0.42, spread: 0.42, pellets: 6, info: 'Six shots at once. Strong when you are near.', look: { len: 30, r: 3.4, col: '#5b3a22', edge: '#d6a16a', twin: true } },
-            { id: 'sniper', name: 'Long Sniper', icon: '🎯', price: 1000, dmg: 5, cd: 0.55, speed: 1250, life: 1.2, info: 'Hits very hard and very far.', look: { len: 44, r: 2.2, col: '#26323f', edge: '#4ade80', scope: true } },
-            { id: 'laser', name: 'Laser Blaster', icon: '🔴', price: 1500, dmg: 2, cd: 0.2, speed: 1000, life: 1.2, info: 'Fast red light that hits twice as hard.', look: { len: 30, r: 3.2, col: '#e2e8f0', edge: '#ef4444', glow: '#ff3b3b' } },
-            { id: 'minigun', name: 'Mega Minigun', icon: '🌪️', price: 2200, dmg: 1, cd: 0.08, speed: 700, life: 1.2, spread: 0.12, per: 5, info: 'More than twelve shots in one second.', look: { len: 33, r: 5.2, col: '#4b5563', edge: '#fbbf24', barrels: true } },
-            { id: 'grenade', name: 'Grenade Launcher', icon: '🧨', price: 3000, dmg: 4, cd: 0.5, speed: 430, life: 2, arc: true, blast: 60, splash: 3, info: 'The grenade flies over walls and explodes.', look: { len: 27, r: 5.4, col: '#3f5b2e', edge: '#a3e635' } },
-            { id: 'bazooka', name: 'Bazooka', icon: '🚀', price: 4500, dmg: 6, cd: 0.6, speed: 520, life: 2, blast: 85, splash: 4, info: 'A real rocket with a big explosion.', look: { len: 46, r: 6.2, col: '#4d5b34', edge: '#f59e0b', high: true } },
-            { id: 'mega', name: 'MEGA Bazooka', icon: '☄️', price: 8000, dmg: 7, cd: 0.7, speed: 560, life: 2, blast: 130, splash: 5, info: 'The strongest gun. One rocket is enough!', look: { len: 54, r: 8.2, col: '#7f1d1d', edge: '#fde047', high: true, glow: '#ff7a1c' } }
+            { id: 'smg', name: 'Turbo SMG', icon: '⚡', price: 600, dmg: 1, cd: 0.14, speed: 620, life: 1.1, spread: 0.09, per: 2, info: 'Very fast little shots.', look: { len: 22, r: 2.6, col: '#3b4657', edge: '#38bdf8' } },
+            { id: 'shotgun', name: 'Cube Shotgun', icon: '💥', price: 1200, dmg: 1, cd: 0.75, speed: 640, life: 0.42, spread: 0.42, pellets: 6, info: 'Six shots at once. Strong when you are near.', look: { len: 30, r: 3.4, col: '#5b3a22', edge: '#d6a16a', twin: true } },
+            { id: 'sniper', name: 'Long Sniper', icon: '🎯', price: 2000, dmg: 5, cd: 0.55, speed: 1250, life: 1.2, info: 'Hits very hard and very far.', look: { len: 44, r: 2.2, col: '#26323f', edge: '#4ade80', scope: true } },
+            { id: 'laser', name: 'Laser Blaster', icon: '🔴', price: 3000, dmg: 2, cd: 0.2, speed: 1000, life: 1.2, info: 'Fast red light that hits twice as hard.', look: { len: 30, r: 3.2, col: '#e2e8f0', edge: '#ef4444', glow: '#ff3b3b' } },
+            { id: 'minigun', name: 'Mega Minigun', icon: '🌪️', price: 4400, dmg: 1, cd: 0.08, speed: 700, life: 1.2, spread: 0.12, per: 5, info: 'More than twelve shots in one second.', look: { len: 33, r: 5.2, col: '#4b5563', edge: '#fbbf24', barrels: true } },
+            { id: 'grenade', name: 'Grenade Launcher', icon: '🧨', price: 6000, dmg: 4, cd: 0.5, speed: 430, life: 2, arc: true, blast: 60, splash: 3, info: 'The grenade flies over walls and explodes.', look: { len: 27, r: 5.4, col: '#3f5b2e', edge: '#a3e635' } },
+            { id: 'bazooka', name: 'Bazooka', icon: '🚀', price: 9000, dmg: 6, cd: 0.6, speed: 520, life: 2, blast: 85, splash: 4, info: 'A real rocket with a big explosion.', look: { len: 46, r: 6.2, col: '#4d5b34', edge: '#f59e0b', high: true } },
+            { id: 'mega', name: 'MEGA Bazooka', icon: '☄️', price: 16000, dmg: 7, cd: 0.7, speed: 560, life: 2, blast: 130, splash: 5, info: 'The strongest gun. One rocket is enough!', look: { len: 54, r: 8.2, col: '#7f1d1d', edge: '#fde047', high: true, glow: '#ff7a1c' } }
         ];
         // one number for how strong a gun is: hearts per second, plus the size of the explosion
         const gunPower = (g) => g.dmg * (g.pellets || 1) / g.cd + (g.blast || 0) / 10;
@@ -2787,16 +2787,6 @@
                 if (L.scope) { tube(x0 + len * 0.3, x0 + len * 0.56, y - r - 7, 5, '#1f2937', 4); c.fillStyle = '#7dd3fc'; c.beginPath(); c.ellipse(x0 + len * 0.56, y - r - 7, 2.2, 4.2, 0, 0, Math.PI * 2); c.fill(); }
             }
             if (L.glow) { c.globalCompositeOperation = 'lighter'; const q = c.createRadialGradient(x0 + len, y, 1, x0 + len, y, 26); q.addColorStop(0, L.glow); q.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = q; c.globalAlpha = 0.7; c.fillRect(x0 + len - 26, y - 26, 52, 52); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
-        }
-        // The same gun in the arena, over the arm (or on the shoulder) of the machine
-        function drawGunInHand(cam, pl, bob) {
-            const L = gunOf(pl.gun).look; if (!L || pl.hp <= 0) return; const fx0 = Math.cos(pl.ang), fy0 = Math.sin(pl.ang), z = (L.high ? 44 : 23) + bob, side = L.high ? 11 : 7.6, back = pl.recoil * (L.high ? 7 : 5), from = (L.high ? -16 : 0) - back;
-            const at = (f, s = 0, up = 0) => cam.project(pl.x + fx0 * f - fy0 * (side + s), pl.y + fy0 * f + fx0 * (side + s), z + up), line = (a, b, wide, col) => { ctx.strokeStyle = col; ctx.lineWidth = wide; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
-            const a = at(from), b = at(from + L.len), k = b.s; ctx.save(); ctx.lineCap = 'butt';
-            const tube = (p, q, r, col) => { line(p, q, r * 2 * k + 1.8, '#05080f'); line(p, q, r * 2 * k, col); ctx.globalAlpha = 0.55; line({ x: p.x, y: p.y - r * 0.45 * k }, { x: q.x, y: q.y - r * 0.45 * k }, r * 0.6 * k, '#ffffff'); ctx.globalAlpha = 1; };
-            if (L.barrels) for (const s of [-3, 0, 3]) tube(at(from + 10, s), at(from + L.len, s), 1.4, '#94a3b8'); else if (L.twin) for (const s of [-1.8, 1.8]) tube(at(from + 8, s), at(from + L.len, s), 1.5, '#94a3b8');
-            tube(a, L.barrels || L.twin ? at(from + L.len * 0.5) : b, L.r, L.col); tube(at(from + L.len - 4), b, L.r * 1.12, L.edge); if (L.scope) tube(at(from + 8, 0, 6), at(from + 20, 0, 6), 1.7, '#1f2937'); if (L.high) tube(at(from - 3), at(from + 3), L.r * 1.25, '#1f2937');
-            if (fy0 > 0.15) { ctx.fillStyle = L.glow || '#05080f'; ctx.beginPath(); ctx.ellipse(b.x, b.y, L.r * 0.8 * k, L.r * 0.8 * k * Math.max(0.25, fy0), 0, 0, Math.PI * 2); ctx.fill(); } ctx.restore();
         }
         const shotHeight = (b) => (b.far ? 22 + Math.sin(Math.min(1, (b.gone || 0) / b.far) * Math.PI) * 64 : 22);
         const packShots = (list) => list.slice(-26).map((b) => { const o = { id: b.id, x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy) }; if (b.gun) o.g = b.gun; if (b.far) { o.f = Math.round(b.far); o.n = Math.round(b.gone || 0); } return o; });
@@ -3678,12 +3668,13 @@
                 labelQueue.push({ kind: 'ko', kp: cam.project(pl.x, pl.y, 26), pl }); return;
             }
             const moving = m.speed > 14, bob = moving ? Math.abs(Math.sin(pl.walkPhase)) * 1.8 : Math.sin(animT * 2.2 + pl.slot) * 0.35;
-            if (Math.sin(pl.ang) < -0.15) drawGunInHand(cam, pl, bob); // it walks away from us: the gun is behind the machine
             art.mech(ctx, paint, { way: m.way, moving, phase: pl.walkPhase * m.back, ang: pl.ang, kick: pl.recoil, hurt: pl.hp > 5 ? 0 : (pl.hp > 2 ? 1 : 2), flash: pl.hitFlash * 4, bob }, p.x, p.y, p.s * 1.07);
-            if (Math.sin(pl.ang) >= -0.15) drawGunInHand(cam, pl, bob);
             const fx0 = Math.cos(pl.ang), fy0 = Math.sin(pl.ang);
             if (fy0 > -0.25) { const c = cam.project(pl.x + fx0 * 8.7, pl.y + fy0 * 8.7, 32.4 + bob); glowAt(light, c.x, c.y, 8 * c.s, 8 * c.s, 0.42 + Math.sin(animT * 5 + pl.slot) * 0.12); }
-            if (pl.muzzleT > 0) flashAt(cam, pl.x + fx0 * 29 - fy0 * 7.6, pl.y + fy0 * 29 + fx0 * 7.6, 22.6 + bob, pl.ang, 27);
+            if (pl.muzzleT > 0) { // the gun itself is not shown, but its shot is: the stronger the gun, the bigger the light
+                const g = gunOf(pl.gun), op = OP_SHOTS[g.id], mx = pl.x + fx0 * 29 - fy0 * 7.6, my = pl.y + fy0 * 29 + fx0 * 7.6; flashAt(cam, mx, my, 22.6 + bob, pl.ang, 27 + op.size * 9);
+                if (op.size) { const c = cam.project(mx, my, 22.6 + bob), r = (16 + op.size * 12) * c.s; glowAt(op.col, c.x, c.y, r * 1.5, r * 1.5, 0.75); glowAt('#fff6dc', c.x, c.y, r * 0.7, r * 0.7, 0.95); }
+            }
             labelQueue.push({ kind: 'soldier', lp: cam.project(pl.x, pl.y, 65 + bob), pl, isMe, teamLight: light });
         }
         function realBoss(cam, m, labelQueue) {
@@ -3696,24 +3687,67 @@
             if (boss.muzzleT > 0) for (const s of [-1, 1]) flashAt(cam, boss.x + (fx0 * 35 - fy0 * 18.6 * s) * BIG, boss.y + (fy0 * 35 + fx0 * 18.6 * s) * BIG, (39.4 + bob) * BIG, boss.ang, 40);
             labelQueue.push({ kind: 'boss', lp: cam.project(boss.x, boss.y, 122) });
         }
-        function realRocket(cam, b, gun, z) {
-            const l = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / l, uy = b.vy / l, size = gun.id === 'mega' ? 1.6 : gun.id === 'bazooka' ? 1.2 : 0.9, p = cam.project(b.x + ux * 7 * size, b.y + uy * 7 * size, z), q = cam.project(b.x - ux * 7 * size, b.y - uy * 7 * size, z), f = cam.project(b.x, b.y, 0), k = p.s * size;
-            ctx.fillStyle = 'rgba(2, 6, 16, 0.42)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 9 * k, 5 * k, 0, 0, Math.PI * 2); ctx.fill();
-            if (b.far) { const m = cam.project(b.x, b.y, z), g = ctx.createRadialGradient(m.x - 2 * k, m.y - 2.5 * k, 0.5, m.x, m.y, 6.5 * k); g.addColorStop(0, '#c9e08a'); g.addColorStop(0.5, '#5d7a35'); g.addColorStop(1, '#1d2a10'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, m.y, 6 * k, 0, Math.PI * 2); ctx.fill(); glowAt('#ff5a2a', m.x, m.y - 6 * k, 7 * k, 7 * k, 0.5 + Math.sin(animT * 40) * 0.4); return; }
-            glowAt('#ff9a3c', q.x, q.y, 20 * k, 15 * k, 0.9); glowAt('#fff1c2', q.x, q.y, 9 * k, 8 * k, 0.9);
-            const line = (a, c, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke(); }, at = (n) => cam.project(b.x + ux * n * size, b.y + uy * n * size, z);
-            line(q, p, 7 * k, '#10151d'); line(q, p, 5.4 * k, '#8b95a3'); line({ x: q.x, y: q.y - 1.2 * k }, { x: p.x, y: p.y - 1.2 * k }, 1.5 * k, '#e8eef5'); ctx.lineCap = 'round'; line(p, at(11), 4.6 * k, gun.id === 'mega' ? '#fde047' : '#dc2626'); ctx.lineCap = 'butt'; line(at(-7), at(-4), 10 * k, '#3f4a2c');
-            if (quality > 0 && active && fxRnd() < 0.7) puffAt('smoke', b.x - ux * 13, b.y - uy * 13, z, 3 * size, 10 * size, 0.7, { vz: 9, a: 0.6 });
+        // Real shots: every gun has its own metal bullet, rocket or beam. len and r = how long and thick, metal = dark, colour, bright, tip = colour of the nose,
+        // trail = hot air behind it (colour, seconds), col = light on the floor, size = how big the flash at the gun is
+        const COPPER = ['#4a1f0c', '#c0672e', '#ffd9a8'], BRASS = ['#4d370c', '#c9992f', '#fff0b0'], STEEL = ['#1b2129', '#8c97a5', '#f7fbff'];
+        const OP_SHOTS = {
+            rifle: { len: 14, r: 2.7, metal: COPPER, base: BRASS, col: '#ffb14a', trail: 0.060, size: 0 },
+            smg: { len: 11, r: 2.2, metal: COPPER, base: STEEL, col: '#ffc45c', trail: 0.055, size: 0.5 },
+            shotgun: { ball: 2.7, metal: STEEL, col: '#ff9a3c', trail: 0.036, size: 1.4, sparks: 0.12 },
+            sniper: { len: 25, r: 3.0, metal: COPPER, base: BRASS, tip: '#2f6b3a', col: '#fff0c8', trail: 0.12, size: 1.5, shock: 3 },
+            laser: { beam: true, col: '#ff2038', trail: 0.050, size: 1.1 },
+            minigun: { len: 13, r: 2.4, metal: BRASS, base: STEEL, tip: '#c0392b', col: '#ff8a2a', trail: 0.085, size: 0.9, sparks: 0.05 },
+            grenade: { grenade: 6.2, col: '#ff9a3c', trail: 0, size: 1.6 },
+            bazooka: { rocket: 1, len: 31, r: 4.3, metal: ['#1f2a12', '#6a7a3e', '#dbe6ac'], tip: '#b3261e', fin: '#39461f', col: '#ff8a2a', size: 2.4, jet: 1 },
+            mega: { rocket: 1, len: 46, r: 6.8, metal: ['#39404a', '#d6dce4', '#ffffff'], tip: '#d3202a', fin: '#a81820', band: '#f3c21b', col: '#ff7a1c', size: 3.4, jet: 1.75, shock: 3 }
+        };
+        // a round metal body seen from the side, from tail a to nose b (points on the screen): light falls on its upper side
+        function metalBody(a, b, r, tones, nose, tip, base) {
+            const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, turn = Math.atan2(b.y - a.y, b.x - a.x), up = Math.cos(turn) < 0 ? -1 : 1, L = Math.max(len, r * 2.2), n = L * nose; ctx.save(); ctx.translate((a.x + b.x) / 2, (a.y + b.y) / 2); ctx.rotate(turn); ctx.translate(-L / 2, 0);
+            const paint = (t) => { const g = ctx.createLinearGradient(0, -r * up, 0, r * up); g.addColorStop(0, t[1]); g.addColorStop(0.24, t[2]); g.addColorStop(0.46, t[1]); g.addColorStop(1, t[0]); return g; };
+            const shape = () => { ctx.beginPath(); ctx.moveTo(0, -r * 0.86); ctx.lineTo(r * 0.4, -r); ctx.lineTo(L - n, -r); ctx.quadraticCurveTo(L - n * 0.35, -r * 0.86, L, 0); ctx.quadraticCurveTo(L - n * 0.35, r * 0.86, L - n, r); ctx.lineTo(r * 0.4, r); ctx.lineTo(0, r * 0.86); ctx.closePath(); };
+            shape(); ctx.fillStyle = paint(tones); ctx.fill(); ctx.save(); shape(); ctx.clip();
+            if (base) { ctx.fillStyle = paint(base); ctx.fillRect(0, -r, L * 0.30, r * 2); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(L * 0.30, -r, Math.max(0.5, L * 0.035), r * 2); }
+            if (tip) { ctx.globalAlpha = 0.85; ctx.fillStyle = tip; ctx.fillRect(L - n * 0.62, -r, n, r * 2); ctx.globalAlpha = 0.5; ctx.fillStyle = '#ffffff'; ctx.fillRect(L - n * 0.62, -r * 0.62 * up, n * 0.42, r * 0.26 * up); }
+            ctx.restore(); ctx.globalAlpha = 1; shape(); ctx.strokeStyle = 'rgba(8, 10, 16, 0.75)'; ctx.lineWidth = Math.max(0.6, r * 0.16); ctx.stroke(); ctx.restore();
+        }
+        // a glowing tail that gets thinner to the end
+        function hotTail(a, b, r, col, alpha) {
+            const len = Math.hypot(b.x - a.x, b.y - a.y); if (len < 1) return; const nx = -(b.y - a.y) / len * r, ny = (b.x - a.x) / len * r, clear = art.clear || (art.clear = {}), end = clear[col] || (clear[col] = `rgba(${[1, 3, 5].map((k) => parseInt(col.slice(k, k + 2), 16)).join()}, 0)`);
+            const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y); g.addColorStop(0, end); g.addColorStop(1, col); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alpha; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + nx, b.y + ny); ctx.lineTo(b.x - nx, b.y - ny); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
         }
         function realBullet(cam, b) {
-            const big = b.ownerSlot === -1, gun = big ? GUNS[0] : gunOf(b.gun), z = big ? 42 : shotHeight(b), col = big ? '#ff7a1c' : gun.id === 'laser' ? '#ff3b3b' : (TEAM_META[b.ownerSlot] || TEAM_META[0]).bullet;
-            if (gun.blast) { realRocket(cam, b, gun, z); return; }
-            const p = cam.project(b.x, b.y, z), q = cam.project(b.x - b.vx * (big ? 0.07 : 0.062), b.y - b.vy * (big ? 0.07 : 0.062), z), k = (big ? 1.9 : 1) * p.s, f = cam.project(b.x, b.y, 0);
-            glowAt(col, f.x, f.y, 17 * k, 10 * k, 0.45);
-            ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
-            const line = (x, y, w, c, a) => { ctx.globalAlpha = a; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(p.x, p.y); ctx.stroke(); };
-            line(q.x, q.y, 2.4 * k, col, 0.34); line(mx, my, 4.4 * k, col, 0.55); line((mx + p.x) / 2, (my + p.y) / 2, 2.2 * k, '#fff6dc', 1);
-            ctx.lineCap = 'butt'; ctx.globalCompositeOperation = 'source-over'; glowAt(col, p.x, p.y, 10 * k, 10 * k, 0.95);
+            const big = b.ownerSlot === -1, gun = big ? GUNS[0] : gunOf(b.gun), o = OP_SHOTS[gun.id], z = big ? 42 : shotHeight(b), speed = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / speed, uy = b.vy / speed, grow = big ? 1.9 : 1;
+            const at = (n) => cam.project(b.x + ux * n, b.y + uy * n, z), p = at(0), k = p.s * grow, f = cam.project(b.x, b.y, 0), team = big ? '#ff7a1c' : (TEAM_META[b.ownerSlot] || TEAM_META[0]).bullet, wide = o.rocket ? o.r * 3 : 8;
+            ctx.fillStyle = 'rgba(2, 6, 16, 0.34)'; ctx.beginPath(); ctx.ellipse(f.x, f.y, wide * 0.7 * k, wide * 0.38 * k, 0, 0, Math.PI * 2); ctx.fill(); // its shadow
+            glowAt(team, f.x, f.y, wide * 2.1 * k, wide * 1.2 * k, 0.40); // light in the colour of the team, so that you see whose shot it is
+            const tail = -(o.len || 0) / 2 * grow, nose = -tail;
+            if (o.beam) { // a laser has no bullet: a thin beam that is white in the middle
+                const q = at(-speed * o.trail), h = at(9); hotTail(q, h, 7 * k, o.col, 0.45); hotTail(q, h, 3.4 * k, '#ff5a66', 0.9); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+                const m = at(-speed * o.trail * 0.55); for (const [w, c, a] of [[5.2, '#ff1f3a', 0.55], [2.8, '#ff8a94', 0.9], [1.3, '#ffffff', 1]]) { ctx.globalAlpha = a; ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(h.x, h.y); ctx.stroke(); }
+                ctx.globalAlpha = 1; ctx.lineCap = 'butt'; ctx.globalCompositeOperation = 'source-over'; glowAt(o.col, h.x, h.y, 11 * k, 11 * k, 0.8); return;
+            }
+            if (o.grenade) { // a real grenade: a ribbed iron body, a lever and a burning fuse. It tumbles through the air
+                const r = o.grenade * k, up = cam.project(b.x, b.y, z); ctx.save(); ctx.translate(up.x, up.y); ctx.rotate(animT * 9 + (b.id || 0)); const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r * 1.15); g.addColorStop(0, '#b9c78a'); g.addColorStop(0.45, '#56663a'); g.addColorStop(1, '#141b0c');
+                ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.86, r * 1.08, 0, 0, Math.PI * 2); ctx.fill(); ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(10, 14, 6, 0.65)'; ctx.lineWidth = r * 0.13; ctx.beginPath(); for (const q of [-0.62, -0.2, 0.22, 0.64]) { ctx.moveTo(-r, q * r); ctx.lineTo(r, q * r); } for (const q of [-0.45, 0, 0.45]) { ctx.moveTo(q * r, -r * 1.2); ctx.lineTo(q * r, r * 1.2); } ctx.stroke(); ctx.restore();
+                ctx.fillStyle = '#9aa3ad'; ctx.fillRect(-r * 0.26, -r * 1.42, r * 0.52, r * 0.42); ctx.strokeStyle = '#d5dbe2'; ctx.lineWidth = r * 0.17; ctx.beginPath(); ctx.moveTo(r * 0.1, -r * 1.36); ctx.quadraticCurveTo(r * 1.0, -r * 1.3, r * 0.98, r * 0.1); ctx.stroke(); ctx.beginPath(); ctx.arc(-r * 0.5, -r * 1.25, r * 0.24, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+                glowAt('#ff9a3c', up.x, up.y - r * 1.2, r * 1.1, r * 1.1, 0.5 + Math.sin(animT * 45) * 0.35); if (quality > 0 && active && fxRnd() < 0.55) puffAt('smoke', b.x, b.y, z + 5, 1.6, 6, 0.6, { vz: 9, a: 0.5 }); return;
+            }
+            if (o.rocket) { // a rocket: fins, a warhead, a roaring fire and thick smoke
+                const a = at(tail), n = at(nose), j = o.jet * (0.85 + 0.2 * Math.sin(animT * 71 + (b.id || 0)) + 0.12 * Math.sin(animT * 37)), e1 = at(tail - 34 * j), e2 = at(tail - 21 * j), e3 = at(tail - 11 * j);
+                glowAt(o.col, a.x, a.y, 30 * o.jet * k, 26 * o.jet * k, 0.75); hotTail(e1, a, 6.2 * o.jet * k, '#ff5a14', 0.8); hotTail(e2, a, 4.6 * o.jet * k, '#ffb02e', 0.95); hotTail(e3, a, 2.8 * o.jet * k, '#ffffff', 1);
+                ctx.save(); const turn = Math.atan2(n.y - a.y, n.x - a.x), R = o.r * k, F = o.len * 0.20 * k; ctx.translate(a.x, a.y); ctx.rotate(turn); for (const q of [-1, 1]) { ctx.fillStyle = o.fin; ctx.strokeStyle = 'rgba(8,10,16,0.8)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(F * 1.9, q * R * 0.8); ctx.lineTo(-F * 0.25, q * R * 2.2); ctx.lineTo(-F * 0.55, q * R * 2.2); ctx.lineTo(0, q * R * 0.7); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore();
+                metalBody(a, n, o.r * k, o.metal, 0.34, o.tip); const mid = at(tail * 0.12), m2 = at(nose * 0.10); ctx.strokeStyle = o.band || 'rgba(255,255,255,0.55)'; ctx.lineWidth = o.r * 1.9 * k; ctx.lineCap = 'butt'; if (o.band) { ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.moveTo(mid.x, mid.y); ctx.lineTo(m2.x, m2.y); ctx.stroke(); ctx.globalAlpha = 1; }
+                const l1 = at(tail * 0.8); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(l1.x, l1.y - o.r * 0.3 * k, o.r * 0.22 * k, 0, Math.PI * 2); ctx.fill();
+                if (quality > 0 && active) { const back = tail - 16 * o.jet; if (fxRnd() < 0.85) puffAt('smoke', b.x + ux * back, b.y + uy * back, z, 3.4 * o.jet, 11 * o.jet, 0.9, { vx: (fxRnd() - 0.5) * 16, vy: (fxRnd() - 0.5) * 12, vz: 9, a: 0.62 }); if (fxRnd() < 0.5) puffAt('fire', b.x + ux * (tail - 9), b.y + uy * (tail - 9), z, 2.6 * o.jet, 5 * o.jet, 0.2, { vx: (fxRnd() - 0.5) * 24, vy: (fxRnd() - 0.5) * 18 }); }
+            } else { // a bullet or a steel ball with a streak of hot air
+                const r = (o.r || o.ball) * k, n = at(nose), a = at(tail), far = at(tail - speed * o.trail * (big ? 1.2 : 1)); hotTail(far, a, r * 1.5, o.col, 0.55); hotTail(at(tail - speed * o.trail * 0.4), a, r * 0.75, '#fff4d6', 0.75); glowAt(o.col, a.x, a.y, r * 2.4, r * 2.4, 0.55);
+                if (o.ball) { const g = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.4, r * 0.08, p.x, p.y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, o.metal[1]); g.addColorStop(1, o.metal[0]); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); } else metalBody(a, n, r, o.metal, 0.46, o.tip, o.base);
+                if (o.sparks && quality > 0 && active && fxRnd() < o.sparks) puffAt('fire', b.x - ux * 8, b.y - uy * 8, z, 1.2, 2.4, 0.16, {});
+            }
+            for (let n = 0; n < (o.shock || 0); n++) { // air that is pushed away in rings
+                const q = at(nose - (o.len || 10) * (0.35 + n * 0.62)), w = (o.r * (1.9 + n * 0.75)) * k; ctx.globalAlpha = 0.42 - n * 0.12; ctx.strokeStyle = '#eef6ff'; ctx.lineWidth = 1.1 * k; ctx.beginPath(); ctx.ellipse(q.x, q.y, w * (0.32 + 0.68 * Math.abs(uy)), w * (0.32 + 0.68 * Math.abs(ux)), 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+            }
         }
 
         function drawRealScene(C3, cam, me, shieldWall, allBullets, labelQueue) {
