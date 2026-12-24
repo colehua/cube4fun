@@ -6516,7 +6516,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v168"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v169"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8519,6 +8519,50 @@ try { // the realistic models of the arcade games: one picture with all of them,
     pass(`Realistic models: ${P.names.length} models in one picture, ${asked.size} used by the games, simple shapes until the picture is ready`);
 } catch (err) {
     fail('Realistic models of the arcade games', err);
+}
+
+try { // the realistic cube of the Virtual Cube Playground
+    const html = fs.readFileSync(path.join(ROOT, 'play.html'), 'utf8'), inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((c) => c.includes('function rotateLayerCW'));
+    assert.ok(html.indexOf('home-cube.js?v=2') < html.indexOf('play-cube.js?v=1') && html.indexOf('play-cube.js?v=1') < html.indexOf('function rotateLayerCW'), 'The cube files must load before the page script');
+    const world = (with3d) => {
+        const nodes = {}, frames = [], doc = {}; let clock = 0;
+        const fakeGl = new Proxy({}, { get: (t, k) => (k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : /^[A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });
+        const make = (id) => ({ id, style: {}, on: {}, kids: [], clientWidth: 400, clientHeight: 400, textContent: '', innerHTML: '', classList: { all: new Set(), add(c) { this.all.add(c); }, remove(c) { this.all.delete(c); } }, addEventListener(k, f) { this.on[k] = f; }, setPointerCapture() {}, appendChild(k) { this.kids.push(k); }, replaceChildren() { this.kids = []; }, remove() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 400 }), getContext: () => (with3d ? fakeGl : null) });
+        const node = (id) => (id === 'home-cube' || id === 'home-times' ? null : (nodes[id] ||= make(id)));
+        const box = { console, Math, Date, URLSearchParams, setInterval: () => 0, clearInterval() {}, setTimeout: () => 0, performance: { now: () => clock }, navigator: {}, sessionStorage: { getItem: () => null, removeItem() {}, setItem() {} }, localStorage: { getItem: () => null, setItem() {} }, requestAnimationFrame: (f) => frames.push(f), addEventListener() {}, matchMedia: () => ({ matches: false }), devicePixelRatio: 1, location: { search: '' }, document: { readyState: 'complete', body: make('body'), getElementById: node, querySelector: () => null, querySelectorAll: () => [], createElement: () => make('new'), addEventListener(k, f) { doc[k] = f; } } };
+        box.window = box; vm.createContext(box);
+        for (const f of ['home-cube.js', 'play-cube.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), box, { filename: f });
+        vm.runInContext(inline, box, { filename: 'play.html' });
+        return { nodes, box, run: (c) => vm.runInContext(c, box), go: (n) => { for (let q = 0; q < n && frames.length; q++) frames.shift()(clock += 16); }, frames };
+    };
+    const w = world(true), run = w.run, kit = w.box.PlayCube; assert.ok(run('Boolean(glossyCube)') && w.nodes['cube-3d-container'].classList.all.has('has-gl'), 'With 3D the page must use the realistic cube');
+    // the picture and the colours must agree: every sticker lands where the turning layer carries it
+    const spinV = (v, axis, q) => { let r = v.slice(); for (let k = 0; k < ((q % 4) + 4) % 4; k++) { const a = (axis + 1) % 3, b = (axis + 2) % 3, t = r.slice(); t[a] = -r[b]; t[b] = r[a]; r = t; } return r.map((x) => x || 0); };
+    let turnsChecked = 0;
+    for (let N = 2; N <= 7; N++) {
+        run(`switchCubeType(${N})`); const at = {}; for (const side in kit.SIDES) for (let i = 0; i < N * N; i++) { const [ax, s] = kit.SIDES[side], nor = [0, 0, 0]; nor[ax] = s; at[side + i] = { p: [...kit.placeOf(side, Math.floor(i / N), i % N, N)].map((v) => v * 2 - (N - 1)), nor }; }
+        const where = new Map(Object.entries(at).map(([n, o]) => [o.p + '|' + o.nor, n])); assert.equal(where.size, 6 * N * N);
+        for (const side in kit.SIDES) for (let k = 0; k < N; k++) for (const count of [1, 2, 3]) {
+            run(`cubeFaces = Object.fromEntries(['U','D','F','B','L','R'].map((s) => [s, Array.from({ length: ${N * N} }, (_, i) => s + i)])); pendingTurns = []; turnLayers('${side}', [${k}], ${count})`);
+            const faces = run('cubeFaces'), t = run('pendingTurns[0]'), way = kit.wayOf(side, k, t.quarters, N);
+            for (const name in at) { let { p, nor } = at[name]; if (p[way.axis] === way.layer * 2 - (N - 1)) { p = spinV(p, way.axis, way.quarters); nor = spinV(nor, way.axis, way.quarters); } const goal = where.get(p + '|' + nor); assert.equal(faces[goal[0]][goal.slice(1)], name, `${N}x${N} ${side} layer ${k}: the picture and the colours disagree`); }
+            turnsChecked++;
+        }
+    }
+    // fingers: a tap, a drag that turns, a small drag that springs back, a drag beside the cube
+    run('pendingTurns = []; switchCubeType(3)'); w.go(400); const c = w.nodes['play-cube-canvas'], look = () => run('JSON.stringify(cubeFaces)'), st = () => run('glossyCube.state()');
+    const drag = (x0, y0, x1, y1) => { c.on.pointerdown({ clientX: x0, clientY: y0, pointerId: 1, pointerType: 'touch' }); for (let q = 1; q <= 5; q++) c.on.pointermove({ clientX: x0 + (x1 - x0) * q / 5, clientY: y0 + (y1 - y0) * q / 5, pointerId: 1 }); c.on.pointerup({ clientX: x1, clientY: y1, pointerId: 1 }); };
+    const clean = look(); c.on.pointerdown({ clientX: 170, clientY: 230, pointerId: 1, pointerType: 'touch' }); c.on.pointerup({ clientX: 170, clientY: 230, pointerId: 1 }); assert.notEqual(look(), clean, 'A tap must turn a side'); w.go(60);
+    assert.equal(JSON.stringify(st().shown), look(), 'After the turn the cube must show the real colours'); let was = look(); drag(150, 230, 230, 235); assert.notEqual(look(), was, 'A drag must turn a layer'); w.go(60); assert.equal(JSON.stringify(st().shown), look());
+    was = look(); drag(150, 230, 164, 230); w.go(60); assert.equal(look(), was, 'A small drag must spring back'); assert.equal(st().turn, null); const yaw = st().yaw; drag(8, 8, 60, 20); assert.notEqual(st().yaw, yaw, 'A drag beside the cube must look around'); assert.equal(look(), was);
+    // the hint must still solve the cube after turns by finger
+    run('scramblePlayground()'); w.go(5); for (const [x, y, a, b] of [[150, 230, 230, 235], [170, 170, 172, 260], [150, 280, 60, 275], [190, 230, 190, 140]]) drag(x, y, a, b); run('for (let q = 0; q < 200 && solutionMoves.length; q++) playMove(solutionMoves[0])'); assert.ok(run('isCubeSolved()'), 'The solver hint must stay right after turns by finger'); w.go(3000); assert.equal(JSON.stringify(st().shown), look());
+    for (let N = 2; N <= 7; N++) { run(`switchCubeType(${N}); scramblePlayground()`); w.go(900); assert.equal(JSON.stringify(st().shown), look(), `${N}x${N}: the scramble must end with the real colours`); assert.equal(st().pieces.length, N ** 3 - Math.max(0, N - 2) ** 3); }
+    w.go(2000); assert.equal(w.frames.length, 0, 'A cube at rest must not use the computer');
+    const flat = world(false); assert.ok(!flat.run('glossyCube') && flat.nodes['cube-3d'].kids.length === 6, 'Without 3D the simple cube must stay'); flat.run("playMove('R')");
+    pass(`Virtual Cube Playground: realistic cube 2x2 to 7x7, ${turnsChecked} turns agree with the colours, taps, drags, hints and the simple cube without 3D`);
+} catch (err) {
+    fail('Virtual Cube Playground check', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

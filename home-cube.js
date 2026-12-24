@@ -66,18 +66,18 @@
         }`;
     const VS = `
         attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aFace;
-        uniform mat3 uTurn; uniform mat3 uLook; uniform vec3 uMove; uniform vec2 uLens;
+        uniform mat3 uTurn; uniform mat3 uLook; uniform vec3 uMove; uniform vec2 uLens; uniform float uSize; // uSize: how big one piece is
         varying vec3 vNor; varying vec3 vPos; varying vec3 vFace; varying vec3 vIn;
         void main() {
-            vec3 p = uLook * (uTurn * (aPos + uMove));
-            vNor = uLook * (uTurn * aNor); vPos = p; vFace = aFace; vIn = uTurn * (aPos + uMove);
+            vec3 p = uLook * (uTurn * (aPos * uSize + uMove));
+            vNor = uLook * (uTurn * aNor); vPos = p; vFace = aFace; vIn = uTurn * (aPos * uSize + uMove);
             float z = 10.0 - p.z;
             gl_Position = vec4(p.xy * uLens, (z - 8.0) * 0.2 * z * 0.5, z);
         }`;
     const FS = `
         precision highp float;
         varying vec3 vNor; varying vec3 vPos; varying vec3 vFace; varying vec3 vIn;
-        uniform vec3 uCol[6];
+        uniform vec3 uCol[6]; uniform float uSize;
         ${LIGHT}
         void main() {
             vec3 n = normalize(vNor), eye = normalize(vec3(0.0, 0.0, 10.0) - vPos);
@@ -91,7 +91,7 @@
             base *= 1.0 - 0.45 * rim;
             vec3 key = normalize(vec3(-0.45, 0.85, 0.62));
             float day = max(0.0, dot(n, key)), sky = 0.5 + 0.5 * n.y;
-            float deep = clamp((1.56 - max(max(abs(vIn.x), abs(vIn.y)), abs(vIn.z))) * 2.2, 0.0, 0.85); // dark between the pieces
+            float deep = clamp((1.5 + 0.06 * uSize - max(max(abs(vIn.x), abs(vIn.y)), abs(vIn.z))) * 2.2 / uSize, 0.0, 0.85); // dark between the pieces
             vec3 c = base * (0.30 + 0.42 * sky + 0.95 * day);
             float fres = pow(1.0 - max(0.0, dot(n, eye)), 4.0);
             vec3 mirror = studio(reflect(-eye, n));
@@ -119,7 +119,7 @@
         }
         return { pos: new Float32Array(pos), idx: new Uint16Array(idx) };
     }
-    api.roundBox = roundBox;
+    Object.assign(api, { roundBox, VS, FS, FLOOR_VS, FLOOR_FS }); // play-cube.js uses the same plastic
 
     function start() {
         const canvas = document.getElementById('home-cube');
@@ -139,7 +139,7 @@
             prog = make(VS, FS); floorProg = make(FLOOR_VS, FLOOR_FS);
             if (!prog) { if (stage) stage.classList.add('no-3d'); return false; }
             at = { pos: gl.getAttribLocation(prog, 'aPos'), nor: gl.getAttribLocation(prog, 'aNor'), face: gl.getAttribLocation(prog, 'aFace') };
-            for (const n of ['uTurn', 'uLook', 'uMove', 'uLens', 'uCol']) at[n] = gl.getUniformLocation(prog, n);
+            for (const n of ['uTurn', 'uLook', 'uMove', 'uLens', 'uCol', 'uSize']) at[n] = gl.getUniformLocation(prog, n);
             box = roundBox(0.488, 0.085, 10);
             vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, box.pos, gl.STATIC_DRAW);
             ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, box.idx, gl.STATIC_DRAW);
@@ -206,7 +206,7 @@
             gl.useProgram(prog); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
             gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
             [[at.pos, 0], [at.nor, 12], [at.face, 24]].forEach(([a, off]) => { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 36, off); });
-            const view = look(); gl.uniformMatrix3fv(at.uLook, false, view); gl.uniform2f(at.uLens, lens[0], lens[1]);
+            const view = look(); gl.uniformMatrix3fv(at.uLook, false, view); gl.uniform2f(at.uLens, lens[0], lens[1]); gl.uniform1f(at.uSize, 1);
             const live = turn || (grab && grab.layer !== undefined ? grab : null);
             for (const p of puzzle.pieces) {
                 let m = [].concat(p.m[0], p.m[1], p.m[2]);

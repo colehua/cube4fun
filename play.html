@@ -160,6 +160,22 @@
             transition: transform 0.1s ease-out;
         }
 
+        /* the realistic cube of play-cube.js */
+        #play-cube-canvas { display: none; }
+        .scene-3d.has-gl {
+            width: 100%;
+            max-width: 480px;
+            height: clamp(300px, 88vw, 440px);
+            margin: 10px auto 16px;
+            border-radius: 22px;
+            background: radial-gradient(circle at 50% 38%, #ffffff 0%, #dbe9f7 48%, #a9c1da 100%);
+            box-shadow: inset 0 -18px 40px rgba(20, 40, 80, 0.18);
+            overflow: hidden;
+        }
+        .scene-3d.has-gl .cube-3d { display: none; }
+        .scene-3d.has-gl #play-cube-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+        .scene-3d.has-gl #play-cube-canvas:active { cursor: grabbing; }
+
         .face-3d {
             position: absolute;
             width: 180px;
@@ -543,6 +559,7 @@
                     3D Virtual Cube (Drag/Swipe stickers to operate) 🔄
                 </div>
                 <div class="scene-3d" id="cube-3d-container">
+                    <canvas id="play-cube-canvas" role="img" aria-label="3D cube. Drag a sticker to turn a layer, drag next to the cube to look around."></canvas>
                     <div class="cube-3d" id="cube-3d">
                         <!-- Generated Dynamically -->
                     </div>
@@ -738,6 +755,8 @@
 
     </main>
 
+    <script src="home-cube.js?v=2"></script>
+    <script src="play-cube.js?v=1"></script>
     <script>
         // --- SIMULATED CUBE STATE (NxN Multi-Cube Engine: 2x2 to 7x7) ---
         let currentCubeOrder = 3;
@@ -826,6 +845,8 @@
             };
             moveHistory = [];
             solutionMoves = [];
+            pendingTurns = [];
+            freshCube = true;
             const hintBox = document.getElementById('hint-box');
             if (hintBox) hintBox.style.display = 'none';
         }
@@ -842,6 +863,10 @@
 
         function rotateLayerCW(faces, N, faceName, k) {
             if (k === 0) rotateFaceCW(faces[faceName], N);
+            if (k === N - 1) { // the farthest layer carries the opposite side, which goes the other way round
+                const far = { U: 'D', D: 'U', L: 'R', R: 'L', F: 'B', B: 'F' }[faceName];
+                for (let t = 0; t < 3; t++) rotateFaceCW(faces[far], N);
+            }
             if (faceName === 'U') {
                 for (let c = 0; c < N; c++) {
                     let temp = faces.L[k * N + c];
@@ -918,6 +943,16 @@
             }
         }
 
+        // Turns layers together and remembers how, so the 3D cube can play the turn
+        let pendingTurns = [];
+        let freshCube = true;
+        const copyFaces = () => Object.fromEntries(Object.entries(cubeFaces).map(([side, list]) => [side, list.slice()]));
+        function turnLayers(side, layers, count) {
+            const before = copyFaces();
+            for (const k of layers) rotateNxNLayer(side, k, true, count);
+            pendingTurns.push({ side, layers, quarters: count === 3 ? -1 : count, before, after: copyFaces() });
+        }
+
         function rotateNxN(move) {
             let base = move;
             let isPrime = false;
@@ -936,30 +971,21 @@
             
             // Standard Outer Layer turns
             if (['U', 'D', 'F', 'B', 'L', 'R'].includes(base)) {
-                rotateNxNLayer(base, 0, true, count);
+                turnLayers(base, [0], count);
             }
             // Wide turns (turns layers 0 and 1, or multi-layer on big cubes)
             else if (['Uw', 'Dw', 'Fw', 'Bw', 'Lw', 'Rw'].includes(base)) {
                 let face = base[0];
                 let wideLayers = N >= 6 ? 3 : 2;
-                for (let k = 0; k < wideLayers && k < N; k++) {
-                    rotateNxNLayer(face, k, true, count);
-                }
+                turnLayers(face, [0, 1, 2].slice(0, Math.min(wideLayers, N)), count);
             }
             // Slice turns
             else if (['M', 'E', 'S'].includes(base)) {
                 if (N >= 3) {
                     let midStart = Math.floor((N - 1) / 2);
                     let midEnd = Math.ceil((N - 1) / 2);
-                    for (let k = midStart; k <= midEnd; k++) {
-                        if (base === 'M') {
-                            rotateNxNLayer('L', k, true, count); // M follows L direction
-                        } else if (base === 'E') {
-                            rotateNxNLayer('D', k, true, count); // E follows D direction
-                        } else if (base === 'S') {
-                            rotateNxNLayer('F', k, true, count); // S follows F direction
-                        }
-                    }
+                    // M follows L, E follows D, S follows F
+                    turnLayers({ M: 'L', E: 'D', S: 'F' }[base], midStart === midEnd ? [midStart] : [midStart, midEnd], count);
                 }
             }
         }
@@ -1056,7 +1082,10 @@
         let stickerStartFace = "";
         let stickerStartIndex = -1;
 
+        let glossyCube = null; // the WebGL cube of play-cube.js; without 3D the simple cube below stays
+
         function init3dCube() {
+            if (glossyCube) return;
             const cubeEl = document.getElementById('cube-3d');
             cubeEl.replaceChildren();
             const N = currentCubeOrder;
@@ -1113,6 +1142,10 @@
         }
 
         function update3dCube() {
+            if (glossyCube) glossyCube.show(copyFaces(), currentCubeOrder, pendingTurns, freshCube);
+            pendingTurns = [];
+            freshCube = false;
+            if (glossyCube) return;
             const faces = ['U', 'D', 'F', 'B', 'L', 'R'];
             const N = currentCubeOrder;
             faces.forEach(fName => {
@@ -1128,6 +1161,18 @@
         }
 
         // --- STICKER SWIPE INTERACTION (NxN) ---
+        // One layer by finger. Turns that have a name go through playMove, so the solver hint stays right
+        function turnOneLayer(face, k, isCW) {
+            const N = currentCubeOrder, opposite = { U: 'D', D: 'U', L: 'R', R: 'L', F: 'B', B: 'F' };
+            if (k === 0 || k === N - 1) { playMove((k === 0 ? face : opposite[face]) + ((k === 0) === isCW ? '' : "'")); return; }
+            if (N === 3) { playMove({ L: 'M', R: 'M', U: 'E', D: 'E', F: 'S', B: 'S' }[face] + ('LDF'.includes(face) === isCW ? '' : "'")); return; }
+            turnLayers(face, [k], isCW ? 1 : 3);
+            playClickSound();
+            update3dCube();
+            document.getElementById('playground-status').textContent = `Turned layer ${k + 1} from the ${{ U: 'top', D: 'bottom', L: 'left', R: 'right', F: 'front', B: 'back' }[face]}`;
+            checkIfSolved();
+        }
+
         function executeSwipeMove(face, idx, dx, dy) {
             const isHorizontal = Math.abs(dx) > Math.abs(dy);
             const N = currentCubeOrder;
@@ -1136,44 +1181,41 @@
             
             if (face === 'F') {
                 if (isHorizontal) {
-                    rotateNxNLayer('U', r, dx < 0);
+                    turnOneLayer('U', r, dx < 0);
                 } else {
-                    rotateNxNLayer('R', N - 1 - c, dy < 0);
+                    turnOneLayer('R', N - 1 - c, dy < 0);
                 }
             } else if (face === 'R') {
                 if (isHorizontal) {
-                    rotateNxNLayer('U', r, dx < 0);
+                    turnOneLayer('U', r, dx < 0);
                 } else {
-                    rotateNxNLayer('B', N - 1 - c, dy < 0);
+                    turnOneLayer('B', N - 1 - c, dy < 0);
                 }
             } else if (face === 'U') {
                 if (isHorizontal) {
-                    rotateNxNLayer('B', r, dx < 0);
+                    turnOneLayer('B', r, dx < 0);
                 } else {
-                    rotateNxNLayer('L', c, dy > 0);
+                    turnOneLayer('L', c, dy > 0);
                 }
             } else if (face === 'L') {
                 if (isHorizontal) {
-                    rotateNxNLayer('U', r, dx < 0);
+                    turnOneLayer('U', r, dx < 0);
                 } else {
-                    rotateNxNLayer('F', c, dy < 0);
+                    turnOneLayer('F', c, dy < 0);
                 }
             } else if (face === 'B') {
                 if (isHorizontal) {
-                    rotateNxNLayer('U', r, dx < 0);
+                    turnOneLayer('U', r, dx < 0);
                 } else {
-                    rotateNxNLayer('L', N - 1 - c, dy < 0);
+                    turnOneLayer('L', N - 1 - c, dy < 0);
                 }
             } else if (face === 'D') {
                 if (isHorizontal) {
-                    rotateNxNLayer('F', r, dx > 0);
+                    turnOneLayer('F', r, dx > 0);
                 } else {
-                    rotateNxNLayer('R', c, dy > 0);
+                    turnOneLayer('R', c, dy > 0);
                 }
             }
-            playClickSound();
-            update3dCube();
-            checkIfSolved();
         }
 
         // --- HINT GENERATION (for 3x3) ---
@@ -1240,6 +1282,7 @@
                 solutionMoves = [];
                 updateHintDisplay();
                 triggerSolveCelebration();
+                if (glossyCube) glossyCube.dance();
             }
         }
 
@@ -1486,6 +1529,16 @@
                 isDragging = false;
             }
         });
+
+        // The realistic cube, when the device can show it
+        if (window.PlayCube) {
+            glossyCube = PlayCube.create(document.getElementById('play-cube-canvas'), {
+                tap: (side) => playMove(side),
+                untap: (side) => playMove(side + "'"),
+                turn: (axis, layer, way) => turnOneLayer('RUF'[axis], currentCubeOrder - 1 - layer, way < 0)
+            });
+            if (glossyCube) container3d.classList.add('has-gl');
+        }
 
         // Initialize Cube (defaults to 3x3x3)
         switchCubeType(3);

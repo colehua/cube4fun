@@ -1,4 +1,5 @@
 # Summary
+- What changed (`play-cube.js?v=1`, `home-cube.js?v=2`, `cube4fun-app-v169`), 3D Virtual Cube Playground: **a realistic glossy cube**, 2x2 to 7x7. The layer follows the finger, every turn moves smoothly, scrambles play fast, and a solved cube spins. The simple cube stays for devices without 3D. Two old faults are fixed: a swipe on the farthest layer could make an impossible cube, and the solver hint was wrong after a swipe.
 - What changed (`cube4fun-app-v168`), whole website: a check of all 24 pages found no missing files and no dead links. The database code no longer blocks the first picture on `index.html`, `timer.html`, `blog.html` and `news.html`. Pop-ups in `practice-speed.html` fit the phone screen. `solver.html` and `offline.html` have the page details they missed.
 - What changed (`arcade-extra-games-k.js?v=84`, `cube4fun-app-v167`), CubeCraft: **real fur**. Sheep, wolves, cows, horses, pigs, chickens, hoglins and spiders have thin layers of real hair, wool or feathers. Creepers have moss. Light from one side shows pores, cloth and scales on every other mob. A slow device draws fewer layers or none.
 - Before that (`cube4fun-app-v166`): **real 3D models in the arcade games**. New files `arcade-props.js` and `arcade-props.png` hold 56 models with light, shadow and shine: cube hero, balls, cars, tanks, ships, trees, animals, robots, zombies, dragons and more.
@@ -71,6 +72,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Realistic cube in `play.html`, two old faults fixed (sw v169). BC rankings checked: no changes.
 - 2026-12-24: Website check of all pages, faster first picture on 4 pages, phone fixes (sw v168). BC rankings checked: no changes.
 - 2026-12-24: CubeCraft animals and mobs with real fur and skin relief (k.js?v=84, sw v167). BC rankings checked: no changes.
 - 2026-12-24: Real 3D models in about 60 arcade games (sw v166). BC rankings checked: no changes.
