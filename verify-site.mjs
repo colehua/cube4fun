@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=92') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=93') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync21'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v200"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v201"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8276,7 +8276,7 @@ try {
         if (look === 'door') assert.ok(run(`isMechLocalRideHatch(${(lo[0] + hi[0]) / 2}, ${lo[1]}, ${hi[2]}) && isMechLocalRideHatch(0, ${hi[1]}, ${hi[2]})`), 'The green door must be the boarding place'); else if (!/door|shield/.test(look)) { assert.ok(made.verts > 12000 && gloss > made.verts * 0.6, `${look} must be detailed metal`); assert.ok(hi[1] > 66 && lo[1] > -0.5, 'as tall as before'); }
     }
     run("travelToDimension('overworld'); godMode = true; summonTitanMech(null, false); animalProg = {}; drawAnimals = () => {}; frustumPlanes24.fill(0)"); const tm = run('titanMech');
-    for (const state of ['', 'flying', 'sitting', 'bladeMode']) { Object.assign(tm, { flying: false, sitting: false, bladeMode: false }); if (state) tm[state] = true; run('for (let i = 0; i < 40; i++) { elapsed += 0.05; animalQueue.length = 0; dynFloatLen = 0; queueMech(titanMech); }'); const q = run('animalQueue'); assert.ok(q.some((it) => it.species === 'titan_mech' && it.look === 'follower') && q.some((it) => it.look === 'door'), 'machine and door'); assert.equal(q.some((it) => it.species === 'mech_fire'), state !== 'sitting'); for (const it of q) assert.ok([...kit.pose(it.species, it.at, it.a)].every(Number.isFinite), `Pose ${state}`); }
+    for (const state of ['', 'flying', 'sitting', 'bladeMode']) { Object.assign(tm, { flying: false, sitting: false, bladeMode: false }); if (state) tm[state] = true; run('for (let i = 0; i < 40; i++) { elapsed += 0.05; animalQueue.length = 0; dynFloatLen = 0; queueMech(titanMech); }'); const q = run('animalQueue'); assert.ok(q.some((it) => it.species === 'titan_mech' && it.look === 'follower') && q.some((it) => it.worn === 'door' || it.look === 'door'), 'machine and door'); assert.equal(q.some((it) => it.species === 'mech_fire'), state !== 'sitting'); for (const it of q) assert.ok([...kit.pose(it.species, it.at, it.a)].every(Number.isFinite), `Pose ${state}`); }
     assert.ok(run('isMechLocalRideHatch(0, 5.5, 6, true)') && !run('isMechLocalRideHatch(0, 5.5, 6)'), 'The door of a sitting mech is low');
     // Everything that flies has a real body: pearls, eyes, arrows, fireballs, skulls, rockets, TNT, beams, explosions
     const looks = ['ender_pearl', 'eye_ender', 'arrow', 'bone_arrow', 'blaze', 'ghast', 'dragon', 'wither', 'warden', 'horror_boss', 'missile', 'tnt'];
@@ -8287,11 +8287,38 @@ try {
     assert.ok(Math.abs(up.a.pitch + Math.PI / 4) < 0.01 && Math.abs(up.at.yaw) < 0.01, 'An arrow must point where it flies'); assert.ok(Math.abs(beam.a.long - 50) < 0.01, 'A beam must reach its target');
     for (const q of air) { const m = run(`AnimalKit.build('${q.species}', '${q.look}')`); assert.ok(m && Object.values(m).some((v) => v && v.length > 300), `${q.species} ${q.look} needs a mesh`); }
     assert.ok(run("['sheep', 'wolf', 'cow', 'horse', 'pig', 'chicken'].every((k) => FURRY[k] > 0) && Object.keys(FURRY).every((k) => AnimalKit.SPECIES[k])"), 'Animals must have real fur, and only creatures that exist');
-    const kFur = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8'); assert.ok(kFur.includes('furPace < 0.042') && kFur.includes('if (furProg &&'), 'A slow device, or a graphics card that refuses the hair, must still draw the animals');
+    const kFur = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8'); assert.ok(kFur.includes('furPace < 0.042') && kFur.includes('if (!cubes && furProg &&'), 'A slow device, or a graphics card that refuses the hair, must still draw the animals');
     run('animalProg = null; render3D(); primedTnts = []; arrows = []; enderProjs = []; mechMissiles = []; mechBeams = []; mechExplosions = [];');
     pass('CubeCraft: Endermen stay in every mode, the Ender Dragon fights (fire, dives, rest, fury), realistic metal mechs with a working door, real bodies for everything that flies');
 } catch (err) {
     fail('CubeCraft dragon, Endermen and mechs', err);
+}
+
+try { // 🧱 Blocky Mode: everybody is built from real blocks, keeps its colours, joints and clothes, and the switch is remembered
+    const { sandbox, run, CC } = bootCraft(), kit = run('AnimalKit'), html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    assert.ok(html.includes('id="btn-cc-blocky"') && html.includes('CubeCraftActions.toggleBlocky()')); assert.equal(run('blockyMode'), false, 'Off at the start');
+    const alive = Object.keys(kit.SPECIES).filter((k) => !run('NOT_ALIVE').test(k)); assert.ok(alive.length > 40, `${alive.length} kinds`);
+    for (const must of ['pig', 'sheep', 'cow', 'chicken', 'wolf', 'horse', 'zombie', 'creeper', 'skeleton', 'spider', 'enderman', 'villager', 'dragon', 'godzilla', 'titan_mech', 'kraken', 'ghast', 'wither', 'warden', 'cube_kid', 'cube_police', 'cube_sneak', 'ghost']) assert.ok(alive.includes(must), must);
+    for (const kind of alive) {
+        const look = kind === 'titan_mech' ? 'follower' : 0, real = kit.build(kind, look), m = kit.blocks(kind, look, real), f = new Float32Array(m.data), b = new Uint8Array(m.data), n = new Int8Array(m.data), bones = new Set(), had = new Set(); assert.ok(m.verts > 400 && m.verts < 65536 && m.count === m.index.length && m.left === 0, `${kind}: ${m.verts} corners`);
+        const lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9], lo2 = lo.slice(), hi2 = hi.slice(), rf = new Float32Array(real.data), rb = new Uint8Array(real.data), sum = [0, 0, 0], sum2 = [0, 0, 0];
+        for (let v = 0; v < m.verts; v++) { for (let k = 0; k < 3; k++) { const p = f[v * 8 + k]; if (!Number.isFinite(p)) assert.fail(kind); lo[k] = Math.min(lo[k], p); hi[k] = Math.max(hi[k], p); sum[k] += b[v * 32 + 24 + k] / m.verts; } const flat = [20, 21, 22].filter((q) => n[v * 32 + q]).length; if (flat !== 1) assert.fail(`${kind}: every side is straight`); bones.add(b[v * 32 + 28]); if (b[v * 32 + 28] !== b[v * 32 + 29]) assert.fail('one block, one bone'); }
+        for (let v = 0; v < real.verts; v++) { for (let k = 0; k < 3; k++) { const p = rf[v * 8 + k]; lo2[k] = Math.min(lo2[k], p); hi2[k] = Math.max(hi2[k], p); sum2[k] += rb[v * 32 + 24 + k] / real.verts; } had.add(rb[v * 32 + 28]); }
+        const wide = Math.max(...hi2.map((h2, k) => h2 - lo2[k])); for (let k = 0; k < 3; k++) assert.ok(Math.abs(lo[k] - lo2[k]) < wide * 0.13 && Math.abs(hi[k] - hi2[k]) < wide * 0.13, `${kind}: the same size (${lo[k]} ${lo2[k]} ${hi[k]} ${hi2[k]})`);
+        for (const i of m.index) if (i >= m.verts) assert.fail(kind); assert.ok(bones.size >= Math.max(1, had.size * 0.6), `${kind}: ${bones.size} of ${had.size} joints`);
+        for (let q = 0; q < m.count; q += 3 * 301) { const [x, y, z] = [0, 1, 2].map((j) => m.index[q + j] * 8), A = [0, 1, 2].map((k) => f[y + k] - f[x + k]), B = [0, 1, 2].map((k) => f[z + k] - f[x + k]), C = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]]; assert.ok(C.reduce((s, c, k) => s + c * n[x * 4 + 20 + k], 0) > 0, `${kind}: sides look outside`); }
+    }
+    // The saddle is cut together with the horse
+    const plain = kit.build('horse', 0), saddle = kit.build('horse', 'saddle'), both = kit.together(plain, saddle); assert.equal(both.verts, plain.verts + saddle.verts); assert.notDeepEqual([...new Uint8Array(kit.blocks('horse', 0, both).data)].slice(0, 90000), [...new Uint8Array(kit.blocks('horse', 0).data)].slice(0, 90000));
+    // In the game: the normal body shows first, then the blocks; houses and rides never change
+    CC.makeWorld('Blocks', 'creative', 'peaceful'); let made = 0, drawn = 0, gone = 0; const none = () => {}; sandbox.fakeGl = new Proxy({ createBuffer: () => ({ n: ++made }), deleteBuffer: () => { gone++; }, createTexture: () => ({}), drawElements: () => { drawn++; } }, { get: (t, k) => (k in t ? t[k] : /^[A-Z_0-9]+$/.test(k) ? 1 : none) });
+    run("global.__gl = gl; gl = global.fakeGl; vaoEnabled = false; animalProg = {}; aLoc = {}; furProg = null; animalBodies.clear()"); const frame = () => run("animalQueue.length = 0; for (const [species, look, worn] of [['cow', 1, ''], ['horse', 0, 'saddle'], ['cube_castle', 0, '']]) animalQueue.push({ species, look, worn, a: { time: 1, walk: 0, go: 0 }, at: { x: 0, y: 40, z: 0, yaw: 0, scale: 1 }, light: 1, hurt: 0 }); drawAnimals(new Float32Array(16), new Float32Array(16), 0, 90, 1)");
+    for (let i = 0; i < 6; i++) frame(); assert.ok(!run('[...animalBodies.keys()]').some((k) => k.startsWith('blocky')), 'No blocks while it is off'); drawn = 0; frame(); assert.equal(drawn, 4);
+    assert.equal(run('ExtraArcadeGames.registry.cubecraft._testBlocky(true)'), true); assert.equal(sandbox.localStorage.getItem('cube_craft_blocky'), '1'); drawn = 0; frame(); assert.equal(drawn, 4, 'Everybody stays in sight'); for (let i = 0; i < 6; i++) frame(); const keys = run('[...animalBodies.keys()]').filter((k) => k.startsWith('blocky')); assert.equal([...keys].sort().join(), 'blocky cow 1,blocky horse 0+saddle'); drawn = 0; frame(); assert.equal(drawn, 3, 'Horse and saddle are one body now');
+    CC.toggleBlocky(); assert.equal(run('blockyMode'), false); assert.equal(sandbox.localStorage.getItem('cube_craft_blocky'), '0'); assert.equal(gone, 4, 'The memory is free again'); drawn = 0; frame(); assert.equal(drawn, 4);
+    pass(`CubeCraft Blocky Mode: ${alive.length} kinds of creatures are built from blocks, with their own colours and joints; saddles stay on top; the switch is remembered`);
+} catch (err) {
+    fail('CubeCraft Blocky Mode', err);
 }
 
 // 📰 Cubing news: official stories, newest first, new ones come by themselves

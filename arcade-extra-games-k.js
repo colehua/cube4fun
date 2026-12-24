@@ -5932,7 +5932,97 @@
             if (sp.extras && sp.extras[look]) sp.extras[look](); else if (typeof look === 'string' && look.startsWith('green')) sp.build(Number(look[5]) || 0, false, true); else sp.build(look === 'horror' ? 0 : look, look === 'horror');
             return { data: pack.slice(0, corners * STRIDE), index: packI.slice(0, indices), count: indices, verts: corners };
         }
-        return { build, pose, paintSkins, noise3, SPECIES, STRIDE, BONES };
+        // 🧱 BLOCKY MODE: the same creature built from real blocks. The shape becomes blocks; every side of a block shows small
+        // pixels with the true colours of the fur, the clothes and the eyes. Each bone gets its own blocks, so it moves as before.
+        const roughOf = new Map(); // how coarse the blocks of a big creature must be (found once)
+        function* blockSteps(species, look, ready = null) { // it rests often, so the game can spread the work over many pictures
+            const made = ready || build(species, look), num = new Float32Array(made.data), byte = new Uint8Array(made.data), signed = new Int8Array(made.data), index = made.index, name = species + ' ' + look, rough = roughOf.get(name) || 1;
+            // the bones of every corner: near a joint it belongs to two of them, so that no gap opens there. Eyes become pixels of the head
+            const eyes = SPECIES[species].move ? -1 : EYES, one = new Int16Array(made.verts), two = new Int16Array(made.verts).fill(-1), all = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9], groups = new Map();
+            const same = (b) => (b === eyes ? HEAD : b), group = (b) => { let g = groups.get(b); if (!g) groups.set(b, g = { tris: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] }); return g; };
+            for (let v = 0; v < made.verts; v++) {
+                const w = byte[v * 32 + 30], a = same(byte[v * 32 + 28]), b = same(byte[v * 32 + 29]);
+                one[v] = w > 127 ? b : a; if (a !== b && w > 70 && w < 185) two[v] = w > 127 ? a : b;
+                for (const bone of [one[v], two[v]]) { if (bone < 0) continue; const g = group(bone); for (let k = 0; k < 3; k++) { const p = num[v * 8 + k]; if (p < g.lo[k]) g.lo[k] = p; if (p > g.hi[k]) g.hi[k] = p; if (p < all[k * 2]) all[k * 2] = p; if (p > all[k * 2 + 1]) all[k * 2 + 1] = p; } }
+            }
+            for (let t = 0; t < index.length; t += 3) { const got = []; for (let i = 0; i < 3; i++) for (const b of [one[index[t + i]], two[index[t + i]]]) if (b >= 0 && !got.includes(b)) { got.push(b); group(b).tris.push(t); } }
+            const wide = Math.max(all[1] - all[0], all[3] - all[2], all[5] - all[4]), big = wide / (wide > 12 ? 34 : 17) * rough, out = [];
+            let work = 0, total = 0; // sides that will be seen
+            const grids = [];
+            for (const [bone, g] of groups) {
+                const long = Math.max(g.hi[0] - g.lo[0], g.hi[1] - g.lo[1], g.hi[2] - g.lo[2], 1e-5), S = big / Math.max(1, Math.min(4, 2 ** Math.round(Math.log2(big * 4 / long)))), N = S < big * 0.6 ? 2 : rough > 1.25 ? 3 : 4, P = S / N;
+                // blocks stand in the middle: a body with two equal sides stays equal
+                const size = [0, 1, 2].map((k) => Math.max(1, Math.ceil((g.hi[k] - g.lo[k]) / S - 0.2))), from = size.map((n, k) => (k === 0 && Math.abs(g.lo[0] + g.hi[0]) < S * 0.6 ? 0 : (g.lo[k] + g.hi[k]) / 2) - n * S / 2);
+                const [X, Y, Z] = size, pix = size.map((n) => n * N), cells = X * Y * Z, hits = new Float32Array(cells), any = new Int32Array(cells), part = [], sv = [0], su = [0], sw = [0], sd = [0];
+                let room = 0; for (let k = 0; k < 3; k++) { part.push(room); room += 2 * size[k] * pix[(k + 1) % 3] * pix[(k + 2) % 3]; }
+                const map = new Int32Array(room), spot = (k, s, layer, pe, pf) => part[k] + ((layer * 2 + s) * pix[(k + 1) % 3] + pe) * pix[(k + 2) % 3] + pf;
+                const p3 = [0, 0, 0], c3 = [0, 0, 0], f3 = [0, 0, 0];
+                for (const t of g.tris) {
+                    const a = index[t] * 8, b = index[t + 1] * 8, c = index[t + 2] * 8;
+                    const ax = num[a], ay = num[a + 1], az = num[a + 2], bx = num[b] - ax, by = num[b + 1] - ay, bz = num[b + 2] - az, cx = num[c] - ax, cy = num[c + 1] - ay, cz = num[c + 2] - az, nx = by * cz - bz * cy, ny = bz * cx - bx * cz, nz = bx * cy - by * cx, area = Math.sqrt(nx * nx + ny * ny + nz * nz) / 2;
+                    if (area < 1e-9) continue;
+                    const steps = Math.max(1, Math.min(48, Math.ceil(Math.sqrt(Math.max(bx * bx + by * by + bz * bz, cx * cx + cy * cy + cz * cz)) / (P * 0.85)))), share = area / (steps * steps) / (S * S);
+                    if ((work += steps * steps) > 1500) { work = 0; yield; }
+                    for (let i = 0; i < steps; i++) for (let j = 0; j < steps; j++) {
+                        let u = (i + 0.5) / steps, v = (j + 0.5) / steps; if (u + v > 1) { u = 1 - u; v = 1 - v; }
+                        const w = 1 - u - v, near = w >= u && w >= v ? a : u >= v ? b : c, best = near >> 3;
+                        if (one[best] !== bone && two[best] !== bone) continue;
+                        p3[0] = ax + bx * u + cx * v; p3[1] = ay + by * u + cy * v; p3[2] = az + bz * u + cz * v;
+                        for (let k = 0; k < 3; k++) { const q = (p3[k] - from[k]) / S; c3[k] = q < 0 ? 0 : q >= size[k] ? size[k] - 1 : q | 0; const f = q * N; f3[k] = f < 0 ? 0 : f >= pix[k] ? pix[k] - 1 : f | 0; }
+                        const o = (c3[2] * Y + c3[1]) * X + c3[0]; hits[o] += share; let mine = 0;
+                        for (let k = 0; k < 3; k++) {
+                            const face = signed[best * 32 + 20 + k]; if (face < 15 && face > -15) continue;
+                            const s = face > 0 ? 1 : 0, at = spot(k, s, c3[k], f3[(k + 1) % 3], f3[(k + 2) % 3]), had = map[at], d = s ? p3[k] : -p3[k];
+                            if (had && sd[had * 3 + k] >= d) continue;
+                            if (!mine) { mine = sv.length; sv.push(best); su.push(num[a + 3] * w + num[b + 3] * u + num[c + 3] * v); sw.push(num[a + 4] * w + num[b + 4] * u + num[c + 4] * v); }
+                            sd[mine * 3 + k] = d; map[at] = mine;
+                        }
+                        if (mine && !any[o]) any[o] = mine;
+                    }
+                }
+                // a block stands where enough of the skin is; what the skin closes in is full too
+                let top = 0; for (let o = 0; o < cells; o++) if (hits[o] > top) top = hits[o];
+                const full = new Uint8Array(cells).fill(1), wait = [], enough = Math.min(0.22, top * 0.45), open = (x, y, z) => { if (x < 0 || y < 0 || z < 0 || x >= X || y >= Y || z >= Z) return; const o = (z * Y + y) * X + x; if (full[o] && hits[o] < enough) { full[o] = 0; wait.push(x, y, z); } };
+                for (let z = 0; z < Z; z++) for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) if (!x || !y || !z || x === X - 1 || y === Y - 1 || z === Z - 1) open(x, y, z);
+                while (wait.length) { const z = wait.pop(), y = wait.pop(), x = wait.pop(); open(x + 1, y, z); open(x - 1, y, z); open(x, y + 1, z); open(x, y - 1, z); open(x, y, z + 1); open(x, y, z - 1); }
+                const sides = [], leap = [1, X, X * Y];
+                for (let z = 0; z < Z; z++) for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) { const o = (z * Y + y) * X + x; if (full[o]) { const c = [x, y, z]; for (let k = 0; k < 3; k++) for (let s = 0; s < 2; s++) if (c[k] === (s ? size[k] - 1 : 0) || !full[o + (s ? leap[k] : -leap[k])]) sides.push([c, o, k, s]); } }
+                total += sides.length * N * N; grids.push({ bone, S, N, P, size, pix, from, map, any, sides, spot, sv, su, sw, sd });
+            }
+            if (total > 10500 && rough < 3.5) { roughOf.set(name, rough * Math.max(1.08, Math.min(1.7, Math.sqrt(total / 9600)))); return yield* blockSteps(species, look, made); }
+            for (const { bone, S, N, P, size, pix, from, map, any, sides, spot, sv, su, sw, sd } of grids) for (const [cell, o, k, s] of sides) {
+                if ((work += 40) > 1500) { work = 0; yield; }
+                const e = (k + 1) % 3, f = (k + 2) % 3, tone = 0.95 + 0.09 * hash(cell[0] + bone * 3, cell[1] + cell[2] * 7, 91), edge = from[k] + (cell[k] + s) * S + (s ? 1 : -1) * S * 0.006 * (bone * 7 % 5);
+                for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+                    const pe = cell[e] * N + i, pf = cell[f] * N + j; let hit = 0;
+                    for (let r = 0; r <= N && !hit; r++) for (let layer = 0; layer < 2 && !hit; layer++) { // the nearest painted pixel
+                        const q = cell[k] + (s ? -layer : layer); if (q < 0 || q >= size[k]) continue;
+                        for (let x = Math.max(0, pe - r); x <= Math.min(pix[e] - 1, pe + r); x++) for (let y = Math.max(0, pf - r); y <= Math.min(pix[f] - 1, pf + r); y++) { if (Math.max(Math.abs(x - pe), Math.abs(y - pf)) !== r) continue; const m = map[spot(k, s, q, x, y)]; if (m && (!hit || sd[m * 3 + k] > sd[hit * 3 + k])) hit = m; }
+                    }
+                    hit = hit || any[o] || 1; if (sv.length > hit) out.push(bone, k, s, edge, from[e] + pe * P, from[f] + pf * P, P, sv[hit], su[hit], sw[hit], tone * (i === 0 || j === 0 ? 0.93 : 1));
+                }
+            }
+            const quads = Math.min(out.length / 11, 16380), data = new ArrayBuffer(quads * 4 * STRIDE), F = new Float32Array(data), B = new Uint8Array(data), I8 = new Int8Array(data), idx = new Uint16Array(quads * 6);
+            for (let n = 0; n < quads; n++) {
+                const c = n * 11, k = out[c + 1], s = out[c + 2], e = (k + 1) % 3, f = (k + 2) % 3, P = out[c + 6], src = out[c + 7] * 32, tone = out[c + 10];
+                for (let q = 0; q < 4; q++) {
+                    const v = n * 4 + q, o = v * 32;
+                    F[v * 8 + k] = out[c + 3]; F[v * 8 + e] = out[c + 4] + (q === 1 || q === 2 ? P : 0); F[v * 8 + f] = out[c + 5] + (q > 1 ? P : 0); F[v * 8 + 3] = out[c + 8]; F[v * 8 + 4] = out[c + 9];
+                    I8[o + 20 + k] = s ? 127 : -127;
+                    for (let i = 0; i < 3; i++) B[o + 24 + i] = Math.min(255, byte[src + 24 + i] * tone);
+                    B[o + 27] = byte[src + 27]; B[o + 28] = B[o + 29] = out[c]; B[o + 31] = byte[src + 31];
+                }
+                for (let i = 0; i < 6; i++) idx[n * 6 + i] = n * 4 + (s ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2])[i];
+            }
+            return { data, index: idx, count: idx.length, verts: quads * 4, left: out.length / 11 - quads };
+        }
+        function together(a, b) { // two shapes become one
+            const data = new Uint8Array(a.data.byteLength + b.data.byteLength), index = new Uint32Array(a.count + b.count);
+            data.set(new Uint8Array(a.data)); data.set(new Uint8Array(b.data), a.data.byteLength); index.set(a.index.subarray(0, a.count)); for (let i = 0; i < b.count; i++) index[a.count + i] = b.index[i] + a.verts;
+            return { data: data.buffer, index, count: index.length, verts: a.verts + b.verts };
+        }
+        function blocks(species, look, ready = null) { const steps = blockSteps(species, look, ready); let s = steps.next(); while (!s.done) s = steps.next(); return s.value; }
+        return { build, blocks, blockSteps, together, pose, paintSkins, noise3, SPECIES, STRIDE, BONES };
     })();
 
     // -------------------------------------------------------------------------
@@ -8967,7 +9057,12 @@
             if (body || !mayBuildAnimal) return body || null;
             mayBuildAnimal = false;
             const made = AnimalKit.build(species, look);
-            body = { vbo: gl.createBuffer(), ibo: gl.createBuffer(), vao: null, count: made.count };
+            body = sendBody(key, made);
+            if (isBlocky(species, look)) body.made = made; // its blocks are cut from this
+            return body;
+        }
+        function sendBody(key, made) {
+            const body = { vbo: gl.createBuffer(), ibo: gl.createBuffer(), vao: null, count: made.count };
             const vao = vaoEnabled ? createGpuVao() : null;
             if (vao) bindGpuVao(vao);
             gl.bindBuffer(gl.ARRAY_BUFFER, body.vbo);
@@ -8977,6 +9072,25 @@
             if (vao) { bindAnimalBody(body); bindGpuVao(null); body.vao = vao; }
             animalBodies.set(key, body);
             return body;
+        }
+        // 🧱 Blocky Mode: everybody who lives here is built from blocks (buildings, rides and fire stay as they are)
+        const NOT_ALIVE = /^(ride_|coaster_|park_|mech_fire|ray|blast|flying|cube_(castle|shop|sign|island|fountain|statue))/;
+        const isBlocky = (species, look) => blockyMode && !NOT_ALIVE.test(species) && !String(look).startsWith('far') && look !== 'shield';
+        let blockJob = null; // the body that is cut into blocks now
+        // What it wears (saddle, collar, door) is cut together with the body, so it is never hidden in the blocks
+        function blockyBody(species, look, real, wornLook, worn) {
+            const key = 'blocky ' + species + ' ' + look + (worn ? '+' + wornLook : ''), body = animalBodies.get(key);
+            if (!body && !blockJob) {
+                const a = real.made || AnimalKit.build(species, look), b = worn && (worn.made || AnimalKit.build(species, wornLook));
+                real.made = null; if (worn) worn.made = null;
+                blockJob = { key, steps: AnimalKit.blockSteps(species, look, b ? AnimalKit.together(a, b) : a) };
+            }
+            return body || null; // until the blocks are ready you see the normal body
+        }
+        function cutBlocks(ms) { // a little work in every picture: the game never stops
+            if (!blockJob) return;
+            const until = performance.now() + ms;
+            do { const s = blockJob.steps.next(); if (s.done) { sendBody(blockJob.key, s.value); blockJob = null; } } while (blockJob && performance.now() < until);
         }
         function makeSkinTexture() {
             const skins = AnimalKit.paintSkins();
@@ -9148,8 +9262,8 @@
             const near = worldToMechLocal(tm, player.x, player.y + 1.5, player.z), far = Math.hypot(near.lx, near.lz), sees = near.lz > 0 && far < 130 && a.go < 0.5; // it looks at you while it stands
             a.look += ((sees ? Math.max(-0.7, Math.min(0.7, Math.atan2(near.lx, near.lz))) : 0) - a.look) * ease * 0.5; a.nod += ((sees ? Math.max(-0.2, Math.min(0.5, Math.atan2(56 - near.ly, far))) : 0) - a.nod) * ease * 0.5;
             const look = opMode ? 'op' : tm.role === 'wild' || tm.role === 'mate' ? 'wild' : tm.role === 'baby' ? 'baby' : 'follower', at = { x: tm.x, y: tm.y, z: tm.z, yaw: tm.yaw, scale: sc }, hurt = (tm.hurt || 0) > 0 ? 0.45 : 0, light = Math.max(0.5, dynMul);
-            const show = (species, kind, bright, mood = a) => { if (animalProg) animalQueue.push({ species, look: kind, worn: '', a: mood, at, light: bright, hurt: species === 'titan_mech' ? hurt : 0 }); else drawAnimalBoxes(species, kind, at, mood, hurt > 0); };
-            show('titan_mech', look, light); show('titan_mech', isMechRideable(tm) ? 'door' : 'door_shut', light);
+            const show = (species, kind, bright, mood = a, worn = '') => { if (animalProg) animalQueue.push({ species, look: kind, worn, a: mood, at, light: bright, hurt: species === 'titan_mech' ? hurt : 0 }); else drawAnimalBoxes(species, kind, at, mood, hurt > 0); };
+            const door = isMechRideable(tm) ? 'door' : 'door_shut'; show('titan_mech', look, light, a, animalProg ? door : ''); if (!animalProg) show('titan_mech', door, light);
             if (tm === getActiveMech() && mechShieldActiveTimer > 0) show('titan_mech', 'shield', light);
             a.jets = tm.sitting ? 0 : tm.flying ? 1.9 : tm.bladeMode ? 1.4 : 0.55; a.feet = tm.flying ? 1.3 : tm.bladeMode ? 0.5 : 0;
             if (a.jets) show('mech_fire', tm.bladeMode ? 1 : 0, light);
@@ -9217,6 +9331,7 @@
             gl.activeTexture(gl.TEXTURE1);
             if (skinTex) gl.bindTexture(gl.TEXTURE_2D, skinTex); else makeSkinTexture();
             mayBuildAnimal = true;
+            cutBlocks(5);
             // light comes from the sun, but never from below, so faces stay readable
             const lx = sunDirVec3[0] * 0.7 + 0.2, ly = Math.max(0.55, sunDirVec3[1]), lz = sunDirVec3[2] * 0.6 + 0.3, ll = Math.hypot(lx, ly, lz);
             lampDir[0] = lx / ll; lampDir[1] = ly / ll; lampDir[2] = lz / ll;
@@ -9236,12 +9351,14 @@
             gl.useProgram(animalProg); light(aLoc);
             const furry = [];
             for (const it of animalQueue) {
-                const body = animalBody(it.species, it.look), worn = body && it.worn ? animalBody(it.species, it.worn) : null;
+                let body = animalBody(it.species, it.look), worn = body && it.worn ? animalBody(it.species, it.worn) : null;
                 if (!body) continue; // still being built: it appears a moment later
+                const cubes = isBlocky(it.species, it.look);
+                const cut = cubes && blockyBody(it.species, it.look, body, it.worn, worn); if (cut) { body = cut; worn = null; }
                 gl.uniform4fv(aLoc.uBones, AnimalKit.pose(it.species, it.at, it.a));
                 gl.uniform4f(aLoc.uTint, it.light, it.light, it.light, it.hurt);
                 for (const part of worn ? [body, worn] : [body]) { bindAnimalBody(part); gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_SHORT, 0); }
-                if (furProg && FURRY[it.species] && furPace < 0.042) { const far = Math.hypot(it.at.x - player.x, it.at.y - player.y, it.at.z - player.z) / Math.max(0.5, it.at.scale || 1); if (far < 13) furry.push([far, it, body]); }
+                if (!cubes && furProg && FURRY[it.species] && furPace < 0.042) { const far = Math.hypot(it.at.x - player.x, it.at.y - player.y, it.at.z - player.z) / Math.max(0.5, it.at.scale || 1); if (far < 13) furry.push([far, it, body]); }
             }
             if (furry.length) {
                 gl.useProgram(furProg); light(fLoc);
@@ -9265,6 +9382,10 @@
             if (isWebGL2 && typeof gl.createVertexArray === 'function') return gl.createVertexArray();
             if (vaoExt && typeof vaoExt.createVertexArrayOES === 'function') return vaoExt.createVertexArrayOES();
             return null;
+        }
+        function freeVao(vao) {
+            if (isWebGL2 && typeof gl.deleteVertexArray === 'function') gl.deleteVertexArray(vao);
+            else if (vaoExt && typeof vaoExt.deleteVertexArrayOES === 'function') vaoExt.deleteVertexArrayOES(vao);
         }
         function bindGpuVao(vao) {
             if (!gl || !vaoEnabled) return;
@@ -9838,7 +9959,7 @@ precision mediump float;
                 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, -1, 1, 0, 1, -1, 0, 1].map((v, i) => (i % 3 === 1 ? 5 : v * 88))), gl.STATIC_DRAW);
             }
             // 🐾 Animals: the same colours and fog, plus bones (3 rows of 4 numbers each), painted skins and soft light on round bodies
-            animalBodies.clear(); skinTex = null;
+            animalBodies.clear(); skinTex = null; blockJob = null;
             const bodyCorners = (fur) => `${fur ? '#define FUR\n' : ''}precision highp float;
                  attribute vec3 aPos; attribute vec2 aSkin; attribute vec3 aNor; attribute vec4 aCol; attribute vec4 aBone;
                  uniform mat4 uProj; uniform mat4 uView; uniform vec4 uBones[${AnimalKit.BONES * 3}]; uniform vec4 uTint; uniform vec3 uLampDir;
@@ -10029,6 +10150,8 @@ precision mediump float;
         let rainbowChestOpened = false; // 🌈 One buried Rainbow Sword chest per world — opened only once ever!
         let scaryLevel = 'easy'; // 🎃 how scary Haunted Mode is: 'easy' = funny Halloween for kids, 'hard' = like a horror film
         try { if (localStorage.getItem('cube_craft_scary') === 'hard') scaryLevel = 'hard'; } catch (_) {}
+        let blockyMode = false; // 🧱 all creatures are built from real blocks, with their true fur, faces and clothes
+        try { blockyMode = localStorage.getItem('cube_craft_blocky') === '1'; } catch (_) {}
         let hauntedMode = false; // 👻 Haunted Mode: scary ghosts, dark tricks & disgusting gooey surprises!
         const REALISTIC_COST = 300; // ✨ Realistic Mode costs 300 💰 coins ONCE (synced to your account!)
         const REALISTIC_KEY = 'cube_cc_realistic_mode';
@@ -17737,6 +17860,11 @@ precision mediump float;
                 hauntedBtn.setAttribute('aria-pressed', hauntedMode ? 'true' : 'false');
                 hauntedBtn.textContent = hauntedMode ? '👻 HAUNTED: ON!' : '👻 Haunted Mode';
             }
+            const blockyBtn = document.getElementById('btn-cc-blocky');
+            if (blockyBtn) {
+                blockyBtn.setAttribute('aria-pressed', blockyMode ? 'true' : 'false');
+                blockyBtn.textContent = blockyMode ? '🧱 Blocky: ON' : '🧱 Blocky Mode';
+            }
             const scaryBtn = document.getElementById('btn-cc-scary');
             if (scaryBtn) {
                 scaryBtn.hidden = !hauntedMode;
@@ -23232,6 +23360,16 @@ precision mediump float;
             }
         }
 
+        // 🧱 Blocky Mode is free and stays on after you leave. Every player chooses it alone, also online
+        function setBlockyMode(on) {
+            blockyMode = Boolean(on);
+            try { localStorage.setItem('cube_craft_blocky', blockyMode ? '1' : '0'); } catch (_) {}
+            if (!blockyMode) { blockJob = null; for (const [key, body] of [...animalBodies]) if (key.startsWith('blocky ')) { gl.deleteBuffer(body.vbo); gl.deleteBuffer(body.ibo); if (body.vao) freeVao(body.vao); animalBodies.delete(key); } }
+            addPopup(blockyMode ? '🧱 BLOCKY MODE ON! ALL MOBS ARE BUILT FROM BLOCKS' : '🐾 BLOCKY MODE OFF! ALL MOBS ARE ROUND AGAIN', '#fbbf24');
+            announceStatus(blockyMode ? '🧱 Blocky Mode ON: animals, monsters, villagers and mechs look real, but they are built from blocks.' : '🐾 Blocky Mode OFF.');
+            syncHUD();
+            return blockyMode;
+        }
         // 🎃 Easy = friendly toy monsters, no fog, no screams, no film people. 👁️ Hard = like a horror film
         function setScaryLevel(level) {
             scaryLevel = level === 'hard' ? 'hard' : 'easy';
@@ -29931,6 +30069,7 @@ announceStatus({
             toggleMechFly: (v) => toggleMechFly(v),
             toggleMechSit: (v) => toggleMechSit(v),
             toggleHaunted: (v) => toggleHauntedMode(v),
+            toggleBlocky: () => setBlockyMode(!blockyMode),
             toggleScary: () => setScaryLevel(scaryLevel === 'hard' ? 'easy' : 'hard'),
             toggleRideMech: (v) => toggleRideMech(v),
             switchRideMech: () => switchRideMech(),
@@ -30969,6 +31108,7 @@ announceStatus({
             },
             _testToggleMechSit(on) { return toggleMechSit(typeof on === 'boolean' ? on : undefined); },
             _testSetScary(level) { return setScaryLevel(level); },
+            _testBlocky(on) { return setBlockyMode(on); },
             _testToggleHaunted(on) { return toggleHauntedMode(typeof on === 'boolean' ? on : undefined); },
             _testSyncHauntedGhosts() { return syncHauntedGhosts(); },
             _testSyncInfection() { return syncHorrorInfection(true); },
