@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=94') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=95') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync21'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v202"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v203"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8208,6 +8208,25 @@ try { // the Cube King walks around the park, and the sneaky crooks
     pass('CubeCraft: the Cube King walks around the Cube-a-Verse every five minutes, six sneaky crooks hide, freeze, run and can be caught');
 } catch (err) {
     fail('CubeCraft Cube King and crooks', err);
+}
+
+try { // 🔒 the prison of the Cube-a-Verse
+    const { run, CC } = bootCraft(); CC.makeWorld('Jail', 'survival', 'peaceful'); run("travelToDimension('cube'); mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false; king.clock = 0; stepPark(0.05)");
+    const P = run('player'), park = run('CubePark'), J = park.PRISON, kit = run('AnimalKit'), H = run('world'), at = (lx, h, lz) => { const [x, z] = park.toWorld(J, lx, lz), X = Math.round(x), Z = Math.round(z); H.getChunk(Math.floor(X / 16), Math.floor(Z / 16), true); assert.equal(H.get(X, 41 + h, Z) === 195, park.wallAt(X, 41 + h, Z), 'The world has the walls of the plan'); return park.wallAt(X, 41 + h, Z); };
+    const m = kit.build('cube_prison', 0); assert.ok(m.verts > 20000 && m.verts < 65000, `${m.verts} corners`);
+    for (let lz = 10; lz > -3; lz--) assert.ok(!at(0, 0, lz) && !at(0, 1, lz), `The door is open at ${lz}`); for (let lx = -11; lx < 12; lx++) { assert.ok(at(lx, 0, -3) && at(lx, 5, -3), 'Bars'); assert.ok(at(lx, 1, -7) && at(lx, 6, 0)); if (Math.abs(lx) > 1) assert.ok(at(lx, 1, 6)); assert.ok(!at(lx, 0, 1)); }
+    // nothing stands on or walks through this place
+    const free = (x, z) => { const [lx, lz] = park.toLocal(J, x, z); return Math.abs(lx) > 13.5 || Math.abs(lz) > 9; }; for (const p of park.CROWD) for (let s = 0; s < p.way.len; s += 2) { const [x, z] = p.way.at(s); assert.ok(free(x, z), 'No visitor walks through the prison'); } for (let s = 0; s < park.KING_WAY.len; s += 2) { const [x, z] = park.KING_WAY.at(s); assert.ok(free(x, z), 'nor does the King'); } for (const [x, z] of park.HIDES) assert.ok(free(x, z)); for (const g of park.GOLD) assert.ok(free(g[0], g[1]));
+    // three old rascals are always there; every caught crook gets its own cell
+    assert.equal(run('jailed().length'), 3); assert.equal(new Set([...J.old, ...J.crook]).size, 9); for (let i = 0; i < 6; i++) { run(`catchCrook(crooks[${i}], ${i % 2 === 0}, ${i === 1})`); assert.equal(run('jailed().length'), 4 + i); } assert.equal(new Set(run('jailed().map((j) => j.cell)')).size, 9);
+    for (let i = 0; i < 400; i++) { run('elapsed += 0.13'); for (const j of run('jailed()')) { const p = run('jailPlace')(j); assert.ok(Math.abs(p.lx - J.cells[j.cell][0]) < 0.9 && p.lz > -6.6 && p.lz < -3.3 && [p.go, p.turn].every(Number.isFinite), 'It stays in its cell'); } }
+    // you go in, talk to them, and see them
+    const [x, z] = park.toWorld(J, J.cells[4][0], -1.5); Object.assign(P, { x: x + 0.5, y: 41.001, z: z + 0.5 }); run('parkLookCd = 0; stepPark(0.02)'); assert.equal(run('parkSpot && parkSpot.kind'), 'jail'); run('useParkSpot()'); assert.equal(run('Object.keys(jailTalk).length'), 1); assert.equal(run('jailSeen'), true);
+    run('animalProg = {}; animalQueue.length = 0; drawAnimals = () => {}; frustumPlanes24.fill(0); dynFloatLen = 0; drawCubeAVerse()'); const q = run('animalQueue.slice()'); assert.ok(q.some((o) => o.species === 'cube_prison')); assert.ok(q.filter((o) => o.species === 'cube_sneak').length >= 9, 'All nine are in the picture'); assert.ok(q.filter((o) => o.species === 'cube_police').length >= 3); for (const o of q) if (/sneak|police|prison/.test(o.species)) assert.ok([...kit.pose(o.species, o.at, o.a)].every(Number.isFinite));
+    run('king.clock = KING_EVERY; stepKing(0.05)'); assert.equal(run('jailed().length'), 3, 'With the next round of the King the six sneak out again');
+    pass('CubeCraft: the Cube Prison has nine cells; every crook that you, the police or the King catch sits behind bars, and you can visit and talk to them');
+} catch (err) {
+    fail('CubeCraft prison', err);
 }
 
 try { // the police, and the food of the park

@@ -3580,6 +3580,8 @@
             ['BAKERY', [0.86, 0.45, 0.16], [1.0, 0.95, 0.86], 'cube_bread'], ['PIZZA', [0.80, 0.10, 0.10], [1.0, 0.98, 0.94], 'pizza_slice'], ['ICE CREAM', [0.96, 0.46, 0.68], [0.96, 0.99, 1.0], 'ice_cream'], ['BURGERS', [0.96, 0.66, 0.08], [0.82, 0.14, 0.10], 'cube_burger'],
             ['CANDY', [0.62, 0.24, 0.86], [1.0, 0.86, 0.95], 'cotton_candy'], ['DRINKS', [0.08, 0.60, 0.80], [0.96, 1.0, 1.0], 'lemonade'], ['TOYS', [0.10, 0.62, 0.28], [1.0, 0.90, 0.25], 'b_20'], ['HATS', [0.16, 0.26, 0.70], [0.96, 0.80, 0.24], 'gold_helmet'], ['POPCORN', [0.86, 0.10, 0.14], [1.0, 1.0, 1.0], 'popcorn'], ['DONUTS', [0.95, 0.42, 0.62], [0.52, 0.28, 0.14], 'donut']
         ].map(([name, main, second, gift], i) => { const s = i % 2 ? 1 : -1, x = i > 7 ? s * 22 : s * 13, z = i > 7 ? 4 : -24 - (i >> 1) * 11; return { name, main, second, gift, x, z, yaw: s < 0 ? Math.PI / 2 : -Math.PI / 2 }; });
+        // ---- 🔒 the prison for the sneaky crooks: nine cells behind bars. Its door looks to the west (+z of its own map)
+        const PRISON = { x: 98, z: -28, yaw: -Math.PI / 2, cells: Array.from({ length: 9 }, (_, k) => [(k - 4) * 2.5, -5]), old: [1, 4, 7], crook: [0, 2, 3, 5, 6, 8] };
         const toWorld = (o, lx, lz) => { const s = Math.sin(o.yaw), c = Math.cos(o.yaw); return [o.x + lx * c + lz * s, o.z - lx * s + lz * c]; };
 
         // ---- the floor: 0 = soft cloud
@@ -3718,6 +3720,8 @@
             if (ax <= 4 && z < -190 && r > 134 && r < 158) return ax === 4 ? QUARTZ : chess ? 142 : WHITE;
             if (Math.abs(r - RAIL) <= 4) return Math.abs(r - RAIL) > 3 ? 36 : QUARTZ;
             for (const s of SHOPS) if (Math.abs(x - s.x) <= 6 && Math.abs(z - s.z) <= 7) return chess ? QUARTZ : 39;
+            if (Math.abs(x - PRISON.x + 2) <= 10 && Math.abs(z - PRISON.z) <= 13) return x > 90 ? (chess ? 98 : 97) : chess ? QUARTZ : WHITE; // the prison and the place in front of it
+            if (x >= 86 && x <= 90 && z < -28 && z > -88) return x === 86 || x === 90 ? QUARTZ : chess ? BLUE : WHITE; // the way to the prison
             return 0;
         }
         // ---- invisible walls in the shape of the castle and the shops
@@ -3743,6 +3747,8 @@
                 if (lx > 5 || lz < -4 || lz > 4) continue;
                 if (h === 5 || (h < 5 && (lx === 5 || lz === -4)) || (h === 0 && lz >= 3)) return true;
             }
+            const jx = Math.abs(z - PRISON.z), jz = PRISON.x - x;
+            if (jx <= 12 && Math.abs(jz) <= 7 && jz < 7 && (h === 6 || (h < 6 && (jx === 12 || jz === -7 || jz === -3 || (jz === 6 && (jx > 1 || h > 3)))))) return true;
             const f = Math.hypot(x - HUB[0], z - HUB[1]);
             if (f < 7.6 && f > 6.2 && h === 0) return true; // the edge of the fountain
             if (h < 9 && ((Math.abs(x) === 19 && Math.abs(z + 16) <= 1))) return true; // the feet of the welcome sign
@@ -3838,7 +3844,7 @@
         const GOLD = [[90, 40], [270, 40], [30, 60], [60, 100], [120, 100], [150, 60], [172, 118], [188, 118], [210, 60], [240, 100], [330, 60], [12, 128]].map(([d, r]) => polar(d, r).map(Math.round));
         // Where a sneaky crook can hide: behind the statues, the shops, the feet of the sign and the castle
         const HIDES = [...STATUES.map(([, x, z]) => { const l = Math.hypot(x - HUB[0], z - HUB[1]); return [x + (x - HUB[0]) / l * 7, z + (z - HUB[1]) / l * 7]; }), ...SHOPS.map((s) => [...toWorld(s, 0, -6.4), s.gift]), [-21.5, -19], [21.5, -19], [-37, -196], [37, -196], [-37, -212], [37, -212], polar(45, 109), polar(135, 109), polar(225, 109)].filter(([x, z]) => Math.hypot(x - HUB[0], z - HUB[1]) < RAIL - 5 && !wallAt(Math.floor(x + 0.5), FLOOR, Math.floor(z + 0.5)));
-        return { ZONES, Z, TRACKS, BALLOON, MONOSTOP, HOUSE, HALL, PROM, MONO, OUTER, LANDR, lineOf, lineAt, gapOf, toLocal, bulkAt, treeBlock, jumbo, jumboLift, shipY, shipSwing, paradeAt, KING_WAY, HIDES, trail, HUB, R, FLOOR, RAIL, LANDS, CASTLE, GOD, STATUES, SHOPS, RIDES, CROWD, PETS, GOLD, KNOTS, polar, toWorld, floorAt, wallAt, coasterLine, coasterAt, trainAngle, dropHeight, cupAt, flyLift, wheelYaw, wheelR, wheelY, pick };
+        return { PRISON, ZONES, Z, TRACKS, BALLOON, MONOSTOP, HOUSE, HALL, PROM, MONO, OUTER, LANDR, lineOf, lineAt, gapOf, toLocal, bulkAt, treeBlock, jumbo, jumboLift, shipY, shipSwing, paradeAt, KING_WAY, HIDES, trail, HUB, R, FLOOR, RAIL, LANDS, CASTLE, GOD, STATUES, SHOPS, RIDES, CROWD, PETS, GOLD, KNOTS, polar, toWorld, floorAt, wallAt, coasterLine, coasterAt, trainAngle, dropHeight, cupAt, flyLift, wheelYaw, wheelR, wheelY, pick };
     })();
 
     // =====================================================================
@@ -5605,6 +5611,35 @@
             const goods = [bread, pizza, ice, burger, candy, drink, toy, hat, pop, donut][look], many = look === 6 ? 6 : 6; at(many, (x, k) => goods(x * 0.92, Y, 3.6, 1.0, k)); const u = [3.4, 3.2, 3.4, 3.8, 3.6, 3.6, 4.2, 3.8, 3.8, 3.4][look]; goods(0, look === 1 ? 9.9 : 8.05, look === 1 ? 2.8 : 1.6, u, look === 6 ? 1 : 0, look === 1 || look === 9);
         }, { breeds: 10 });
 
+        // ---- 🔒 the prison: thick walls, two towers with a cube on top, nine cells with steel bars, a bed in every cell
+        SPECIES.cube_prison = still(16, () => {
+            const stone = { col: (p) => mix3([0.62, 0.64, 0.70], [0.48, 0.50, 0.58], noise3(p, 0.9, 241)), skin: MAT.armor, size: 2.6, shine: 0.08 }, dark = { col: [0.26, 0.29, 0.38], skin: MAT.armor, size: 3, shine: 0.15 }, steel = { col: [0.70, 0.74, 0.82], skin: MAT.metal, size: 3, shine: 0.95 }, NAVY = { col: [0.13, 0.24, 0.58], skin: MAT.plain, shine: 0.4, cut: 0.08 }, wood = { col: [0.50, 0.33, 0.19], skin: MAT.blanket, size: 2, shine: 0.1 };
+            const wall = (x0, x1, y0, y1, z0, z1, o = stone) => { const long = x1 - x0 > z1 - z0, n = Math.max(1, Math.round(Math.max(x1 - x0, z1 - z0) / 3.0)), m = Math.max(1, Math.round((y1 - y0) / 1.5)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i / n, b = (i + 1) / n, X = long ? [lerp(x0, x1, a), lerp(x0, x1, b)] : [x0, x1], W = long ? [z0, z1] : [lerp(z0, z1, a), lerp(z0, z1, b)], Y = [lerp(y0, y1, j / m), lerp(y0, y1, (j + 1) / m)]; plate(0, [(X[0] + X[1]) / 2, (Y[0] + Y[1]) / 2, (W[0] + W[1]) / 2], [(X[1] - X[0]) / 2, (Y[1] - Y[0]) / 2, (W[1] - W[0]) / 2], { ...o, cut: 0.05 }); } };
+            wall(-12.4, 12.4, 0, 6, -7.4, -6.8); for (const s of [-1, 1]) { wall(s < 0 ? -12.4 : 11.8, s < 0 ? -11.8 : 12.4, 0, 6, -6.8, 5.8); wall(s < 0 ? -12.4 : 1.6, s < 0 ? -1.6 : 12.4, 0, 6, 5.8, 6.4); } wall(-1.6, 1.6, 4.1, 6, 5.8, 6.4);
+            plate(0, [0, 6.25, -0.5], [12.7, 0.25, 7.1], { ...dark, cut: 0.08 }); for (let k = 0; k < 14; k++) plate(0, [-11.7 + k * 1.8, 6.95, 6.15], [0.5, 0.45, 0.32], { ...stone, cut: 0.05 }); for (const s of [-1, 1]) for (let k = 0; k < 7; k++) plate(0, [s * 12.1, 6.95, -6.4 + k * 1.8], [0.32, 0.45, 0.5], { ...stone, cut: 0.05 });
+            // the cells: side walls, a bed, a small window and steel bars with a door
+            const cream = { col: [0.86, 0.83, 0.74], skin: MAT.plain, shine: 0.05, glow: 0.18 }; for (let k = 0; k <= 9; k++) { const x = -11.25 + k * 2.5; plate(0, [x, 2.95, -4.85], [0.10, 2.95, 1.9], { ...cream, cut: 0.02 }); } plate(0, [0, 2.95, -6.74], [11.7, 2.95, 0.03], cream); plate(0, [0, 5.93, -0.5], [11.7, 0.05, 6.2], { ...cream, col: [0.70, 0.76, 0.88] }); plate(0, [0, 0.02, -0.5], [11.7, 0.02, 6.2], { col: (p) => (Math.floor(p[0] + 50) + Math.floor(p[2] + 50) & 1 ? [0.78, 0.80, 0.86] : [0.62, 0.66, 0.76]), skin: MAT.plain, shine: 0.2 });
+            CubePark.PRISON.cells.forEach(([x], k) => {
+                plate(0, [x - 0.55, 0.52, -6.1], [0.55, 0.07, 0.62], { ...wood, cut: 0.02 }); plate(0, [x - 0.55, 0.66, -6.05], [0.50, 0.08, 0.56], { col: BRIGHT[k % 7], skin: T.cloth, size: 0.6, shine: 0, cut: 0.04 }); lump(0, [x - 0.55, 0.80, -6.42], [0.36, 0.11, 0.18], { col: [0.98, 0.98, 1], skin: T.cloth, size: 0.4, seg: 10, steps: 6 }); for (const s of [-1, 1]) rod(0, [x - 0.55 + s * 0.45, 0, -5.6], [x - 0.55 + s * 0.45, 0.5, -5.6], 0.05, { ...steel, seg: 6 });
+                plate(0, [x, 4.2, -6.70], [0.5, 0.5, 0.05], { col: [0.60, 0.84, 1], glow: 0.9, skin: MAT.plain }); for (let q = -1; q < 2; q++) rod(0, [x + q * 0.25, 3.7, -6.60], [x + q * 0.25, 4.7, -6.60], 0.04, { ...steel, seg: 6 });
+                for (let q = 0; q < 5; q++) rod(0, [x - 1.0 + q * 0.5, 0, -2.95], [x - 1.0 + q * 0.5, 5.9, -2.95], 0.050, { ...steel, seg: 7 }); for (const y of [0.12, 2.35, 4.6]) rod(0, [x - 1.2, y, -2.95], [x + 1.2, y, -2.95], 0.065, { ...steel, seg: 7 });
+                plate(0, [x + 0.75, 2.35, -2.86], [0.17, 0.22, 0.10], { ...RIM_GOLD, cut: 0.04 }); lump(0, [x + 0.75, 2.35, -2.75], [0.05, 0.05, 0.02], { col: [0.05, 0.05, 0.06], skin: MAT.plain, seg: 8, steps: 4 }); // the big lock
+                puzzle(0, [x + 0.75, 0.34, -6.2], 0.19, { mixed: k + 2 }); lump(0, [x, 5.6, -1.6], [0.16, 0.12, 0.16], GLOWLAMP);
+            });
+            // the desk of the police, with a pile of donuts, a board with keys and a bench for visitors
+            plate(0, [8.2, 0.55, 3.0], [2.1, 0.55, 0.55], { ...wood, cut: 0.05 }); plate(0, [8.2, 1.14, 3.0], [2.3, 0.06, 0.72], { ...NAVY }); for (let k = 0; k < 4; k++) ringOf(0, [7.0 + (k % 2) * 0.12, 1.28 + k * 0.13, 3.0], [0, 1, 0], 0.16, 0.075, { col: [[1, 0.52, 0.72], [0.40, 0.20, 0.10], [0.98, 0.96, 0.90], [0.50, 0.82, 0.98]][k], skin: MAT.plain, shine: 0.7, parts: 16, seg: 8 }); puzzle(0, [9.6, 1.46, 3.0], 0.25, { mixed: 0, turn: [0, 0.5, 0] });
+            plate(0, [-8.2, 0.50, 5.2], [2.2, 0.08, 0.36], { ...wood, cut: 0.03 }); for (const s of [-1, 1]) plate(0, [-8.2 + s * 1.8, 0.21, 5.2], [0.10, 0.21, 0.28], steel); plate(0, [5.6, 3.3, 5.72], [1.2, 0.7, 0.05], { ...wood, cut: 0.03 }); for (let k = 0; k < 7; k++) { ringOf(0, [4.7 + k * 0.3, 3.42, 5.60], [0, 0, 1], 0.08, 0.02, { ...RIM_GOLD, parts: 12, seg: 5 }); rod(0, [4.7 + k * 0.3, 3.33, 5.60], [4.7 + k * 0.3, 3.04, 5.60], 0.018, { ...RIM_GOLD, seg: 5 }); }
+            plate(0, [0, 0.045, 1.0], [11.2, 0.02, 1.0], { col: [0.18, 0.34, 0.74], skin: T.cloth, size: 1, shine: 0 }); plate(0, [0, 0.045, 4.0], [1.1, 0.02, 2.2], { col: [0.18, 0.34, 0.74], skin: T.cloth, size: 1, shine: 0 });
+            // outside: the sign, two towers with solved cubes, lamps, windows
+            plate(0, [0, 7.9, 6.3], [8.4, 1.05, 0.26], { ...NAVY, cut: 0.12 }); for (const y of [6.82, 8.98]) plate(0, [0, y, 6.34], [8.6, 0.10, 0.34], RIM_GOLD); for (const s of [-1, 1]) plate(0, [s * 8.5, 7.9, 6.34], [0.10, 1.15, 0.34], RIM_GOLD); textOn(0, 'CUBE PRISON', 0, 7.9, 6.60, 0.235, [[1, 0.93, 0.62]]);
+            for (const s of [-1, 1]) {
+                drum(0, s * 11.6, 6.0, 1.7, 0, 8.6, { ...stone, seg: 20, per: 6 }); drum(0, s * 11.6, 6.0, 2.05, 8.6, 9.2, { ...dark, seg: 20 }); for (let k = 0; k < 8; k++) { const a = k * TAU / 8; plate(0, [s * 11.6 + Math.sin(a) * 1.75, 9.55, 6.0 + Math.cos(a) * 1.75], [0.30, 0.38, 0.22], { ...stone, turn: [0, a, 0], cut: 0.04 }); } puzzle(0, [s * 11.6, 10.6, 6.0], 1.05, { turn: [0, s * 0.45, 0], fine: true });
+                lump(0, [s * 2.3, 3.6, 6.75], [0.24, 0.32, 0.24], glowing([0.45, 0.70, 1], { seg: 12, steps: 8 })); rod(0, [s * 2.3, 3.6, 6.3], [s * 2.3, 3.6, 6.7], 0.06, RIM_GOLD); plate(0, [s * 6.4, 3.1, 6.42], [1.3, 0.85, 0.05], { col: [0.58, 0.82, 1], glow: 0.8, skin: MAT.plain }); for (let q = -3; q <= 3; q++) rod(0, [s * 6.4 + q * 0.36, 2.2, 6.52], [s * 6.4 + q * 0.36, 4.0, 6.52], 0.055, { ...steel, seg: 6 }); for (const y of [2.18, 4.02]) plate(0, [s * 6.4, y, 6.5], [1.45, 0.10, 0.14], stone);
+                plate(0, [s * 1.62, 2.05, 6.15], [0.14, 2.1, 0.42], NAVY); plate(0, [s * 2.55, 2.0, 7.0], [0.06, 1.95, 0.75], { ...NAVY, turn: [0, s * 0.35, 0] }); // the open doors
+            }
+            flag(0, 0, 9.0, 6.2, 4.2, [0.20, 0.42, 0.95]);
+        });
+
         // ---- the Cube Castle: white stone, blue roofs, gold, coloured glass. Origin = its middle, the gate looks to +z
         SPECIES.cube_castle = still(120, (look) => {
             const BLUE = [0.16, 0.30, 0.78], PURPLE = [0.44, 0.20, 0.72], PINK = [0.96, 0.62, 0.78], wall = (x0, x1, y0, y1, z0, z1) => { const w = Math.max(1, Math.round(Math.max(x1 - x0, z1 - z0) / 7)), h = Math.max(1, Math.round((y1 - y0) / 7)), wide = x1 - x0 > z1 - z0; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const a = wide ? [lerp(x0, x1, i / w), lerp(x0, x1, (i + 1) / w), z0, z1] : [x0, x1, lerp(z0, z1, i / w), lerp(z0, z1, (i + 1) / w)], b = [lerp(y0, y1, j / h), lerp(y0, y1, (j + 1) / h)]; plate(0, [(a[0] + a[1]) / 2, (b[0] + b[1]) / 2, (a[2] + a[3]) / 2], [(a[1] - a[0]) / 2, (b[1] - b[0]) / 2, (a[3] - a[2]) / 2], IVORY); } };
@@ -6063,7 +6098,7 @@
                     for (const [cx, cy, cz] of CHESTS) if (x === cx && z === cz) put(x, cy, z, 29);
                     continue;
                 }
-                const near = (Math.abs(x) < 39 && z > -228 && z < -174) || (Math.abs(x) < 30 && z > -66 && z < 12) || Math.hypot(x, z - P.HUB[1]) < 9;
+                const near = (Math.abs(x) < 39 && z > -228 && z < -174) || (Math.abs(x) < 30 && z > -66 && z < 12) || Math.hypot(x, z - P.HUB[1]) < 9 || (Math.abs(x - P.PRISON.x) < 9 && Math.abs(z - P.PRISON.z) < 14);
                 if (near) for (let y = 41; y < 82; y++) if (P.wallAt(x, y, z)) put(x, y, z, WALL);
                 if (z === 13 && x >= -1 && x <= 2) for (let y = 41; y <= 45; y++) put(x, y, z, x === -1 || x === 2 || y === 41 || y === 45 ? 20 : 194); // the way home, right behind you
                 if (z === 13 && (x === -3 || x === 4)) for (let y = 41; y <= 46; y++) put(x, y, z, y === 46 ? LAMP : QUARTZ);
@@ -9085,7 +9120,7 @@
             return body;
         }
         // 🧱 Blocky Mode: everybody who lives here is built from blocks (buildings, rides and fire stay as they are)
-        const NOT_ALIVE = /^(ride_|coaster_|park_|mech_fire|ray|blast|flying|cube_(castle|shop|sign|island|fountain|statue))/;
+        const NOT_ALIVE = /^(ride_|coaster_|park_|mech_fire|ray|blast|flying|cube_(castle|shop|prison|sign|island|fountain|statue))/;
         const isBlocky = (species, look) => blockyMode && !NOT_ALIVE.test(species) && !String(look).startsWith('far') && look !== 'shield';
         let blockJob = null; // the body that is cut into blocks now
         // What it wears (saddle, collar, door) is cut together with the body, so it is never hidden in the blocks
@@ -27061,7 +27096,7 @@ precision mediump float;
         const PARK_ICONS = { cube_bread: '🍞', pizza_slice: '🍕', ice_cream: '🍦', cube_burger: '🍔', cotton_candy: '🍭', lemonade: '🍋', b_20: '🏆', gold_helmet: '👑', popcorn: '🍿', donut: '🍩' };
         // Only hot food is cooked. Everything else is ready at once; how the seller hands it to you:
         const PARK_READY = { ice_cream: ['🍦 The seller scoops', 'ENJOY IT COLD!'], cotton_candy: ['🍭 The candy seller picks', 'SO SWEET!'], lemonade: ['🥤 The seller pours', 'FRESH AND COOL!'], b_20: ['🧸 The toy seller takes from the shelf', 'HAVE FUN!'], gold_helmet: ['🎩 The hat seller finds', 'IT FITS YOU!'] };
-        const PARK_WORDS = ['Welcome to the Cube-a-Verse!', 'Did you see the Cube God behind the castle?', 'The middle of each side of a 3x3 never moves. Try it!', 'I solved my first cube today!', 'The roller coaster is SO fast!', 'White is always opposite yellow on a cube.', 'My favourite snack is cotton candy.', 'A 3x3 cube has 43 quintillion mixes!', 'Look for the 12 golden cubes. They fly around the park!', 'Did you meet the mech on the throne?', 'You can ride everything here for free!', 'Step on a green pad and jump to the sky!', 'First the cross, then the corners. That is how I learn.', 'The Cloud Express drives around the whole island.', 'I want to be a speed cuber one day!', 'The Sky Drop Tower tickles in my tummy!', 'Every five minutes the Cube King walks around the park. He looks if everything is OK.', 'Psst! Six sneaky crooks hide in this park. Look behind the shops and the statues!', 'The crooks wear cloaks in the colours of the ground. You have to look very well!'];
+        const PARK_WORDS = ['Did you see the Cube Prison next to the big wheel? The crooks are inside!', 'Welcome to the Cube-a-Verse!', 'Did you see the Cube God behind the castle?', 'The middle of each side of a 3x3 never moves. Try it!', 'I solved my first cube today!', 'The roller coaster is SO fast!', 'White is always opposite yellow on a cube.', 'My favourite snack is cotton candy.', 'A 3x3 cube has 43 quintillion mixes!', 'Look for the 12 golden cubes. They fly around the park!', 'Did you meet the mech on the throne?', 'You can ride everything here for free!', 'Step on a green pad and jump to the sky!', 'First the cross, then the corners. That is how I learn.', 'The Cloud Express drives around the whole island.', 'I want to be a speed cuber one day!', 'The Sky Drop Tower tickles in my tummy!', 'Every five minutes the Cube King walks around the park. He looks if everything is OK.', 'Psst! Six sneaky crooks hide in this park. Look behind the shops and the statues!', 'The crooks wear cloaks in the colours of the ground. You have to look very well!'];
         const parkClock = (id) => elapsed + (parkShift[id] || 0);
         const parkDay = () => new Date().toDateString();
         let parkBook = null; // what you found today: golden cubes and ride stamps
@@ -27085,7 +27120,7 @@ precision mediump float;
             if (K.s < 0 && K.clock >= KING_EVERY) {
                 K.clock %= KING_EVERY; K.s = 0; K.caught = 0; playCraftSfx('levelup');
                 const back = crooks.filter((c) => c.caught); for (const c of back) { const far = CubePark.HIDES.filter(([x, z]) => Math.hypot(x - player.x, z - player.z) > 45), [x, z] = far[Math.floor(Math.random() * far.length)]; Object.assign(c, { caught: false, state: 'hide', stay: 6 + Math.random() * 10, x, z }); }
-                addPopup('🤖👑 THE CUBE KING LEAVES THE CASTLE!', '#facc15'); announceStatus('🤖👑 The Cube King walks around the whole park now. He looks if everything is OK, and he looks for sneaky crooks!');
+                addPopup('🤖👑 THE CUBE KING LEAVES THE CASTLE!', '#facc15'); announceStatus('🤖👑 The Cube King walks around the whole park now. He looks if everything is OK, and he looks for sneaky crooks!' + (back.length ? ` Oh no: ${back.length} ${back.length > 1 ? 'crooks' : 'crook'} dug a tunnel with a spoon and left the prison!` : ''));
             }
             if (K.s < 0) { // on the throne
                 K.sit += (1 - K.sit) * ease(1.6); K.go += (0 - K.go) * ease(6); K.size = KING_BIG; K.y += (1.6 - K.y) * ease(3); K.x += (0.5 - K.x) * ease(3); K.z += (-210.3 - K.z) * ease(3); K.yaw += nearAngle(0 - K.yaw) * ease(2); K.bend += (0 - K.bend) * ease(4);
@@ -27113,12 +27148,12 @@ precision mediump float;
             c.to = spots[0].h; c.trip = 0; c.state = run ? 'run' : 'sneak'; c.t = run ? 3 : 0;
         }
         function catchCrook(c, mine, law) {
-            if (c.caught) return; c.caught = true; c.held = false; c.lift = 0; c.to = null; if (mine) spawnBreakParticles('#e2e8f0', 22);
+            if (c.caught) return; c.caught = true; c.jail = elapsed; c.held = false; c.lift = 0; c.to = null; if (mine) spawnBreakParticles('#e2e8f0', 22);
             const left = crooks.filter((o) => !o.caught).length;
-            if (law) { awardXP(10); addItem(left ? 'gold' : 'diamond', left ? 1 : 3); syncHUD(); addPopup(left ? `🚓 THE POLICE GOT THE CROOK! ${crooks.length - left}/${crooks.length}` : '🏆 ALL CROOKS CAUGHT! +3 💎', '#60a5fa'); announceStatus(left ? `👮 "Good job! Thank you for your call." You get 1 gold and XP. ${left} ${left > 1 ? 'crooks are' : 'crook is'} still hiding.` : '👮 "That was the last sneaky crook! Thank you, young cuber!" You get 3 diamonds.'); return; }
-            if (!mine) { if (kingNear(120)) { addPopup('🤖👑 THE CUBE KING CAUGHT A CROOK!', '#facc15'); announceStatus('🤖👑 "Got you, sneaky crook! You have to clean the park now!" The Cube King caught a crook.'); } return; }
+            if (law) { awardXP(10); addItem(left ? 'gold' : 'diamond', left ? 1 : 3); syncHUD(); addPopup(left ? `🚓 THE POLICE GOT THE CROOK! ${crooks.length - left}/${crooks.length}` : '🏆 ALL CROOKS CAUGHT! +3 💎', '#60a5fa'); announceStatus(left ? `👮 "Good job! Thank you for your call." It sits in the Cube Prison now. You get 1 gold and XP. ${left} ${left > 1 ? 'crooks are' : 'crook is'} still hiding.` : '👮 "That was the last sneaky crook! Thank you, young cuber!" You get 3 diamonds.'); return; }
+            if (!mine) { if (kingNear(120)) { addPopup('🤖👑 THE CUBE KING CAUGHT A CROOK!', '#facc15'); announceStatus('🤖👑 "Got you, sneaky crook! Off to the Cube Prison!" The Cube King caught a crook.'); } return; }
             awardXP(15); addItem('gold', 2); playCraftSfx('levelup'); if (!left) addItem('diamond', 3); syncHUD();
-            addPopup(left ? `🕵️ YOU CAUGHT A SNEAKY CROOK! ${crooks.length - left}/${crooks.length}` : '🏆 ALL CROOKS CAUGHT! +3 💎', '#facc15'); announceStatus(left ? `🕵️ "Oh no, you found me!" The crook gives everything back. You get 2 gold. ${left} ${left > 1 ? 'crooks are' : 'crook is'} still hiding.` : '🏆 You caught the last sneaky crook! You get 3 diamonds. The Cube King is proud of you!');
+            addPopup(left ? `🕵️ YOU CAUGHT A SNEAKY CROOK! ${crooks.length - left}/${crooks.length}` : '🏆 ALL CROOKS CAUGHT! +3 💎', '#facc15'); announceStatus(left ? `🕵️ "Oh no, you found me!" The crook gives everything back and goes to the Cube Prison. You get 2 gold. ${left} ${left > 1 ? 'crooks are' : 'crook is'} still hiding.` : '🏆 You caught the last sneaky crook! You get 3 diamonds. The Cube King is proud of you!');
         }
         function stepCrooks(dt) {
             const H = CubePark.HIDES;
@@ -27143,6 +27178,24 @@ precision mediump float;
                 c.go += ((speed ? 1 : 0) - c.go) * Math.min(1, dt * 9); c.low += ((c.state === 'run' ? 0 : speed ? 0.45 : 1) - c.low) * Math.min(1, dt * 7);
                 if (c.far < 13 && !seen && elapsed - crookHint > 20) { crookHint = elapsed; addPopup('🤫 "hihihi..."', '#cbd5e1'); } // so near!
             }
+        }
+        // 🔒 The prison. A caught crook sits in its own cell until the next round of the King; three old rascals are always there
+        const JAIL_WORDS = ['I only wanted ONE donut. Or nine.', 'I am not a crook! I am a... tree. Yes. A tree.', 'Psst! Do you have a spoon? I dig a tunnel. Slowly.', 'The bed is nice here. Do not tell the police!', 'They gave me a cube. I solved one side! In four days.', 'I took the pizza. The pizza was worth it.', 'Next time I hide BEHIND the statue, not IN FRONT of it.', 'Can you ask the chef for some cotton candy? For... a friend.', 'I promise to be good! From tomorrow on. Maybe.', 'My cloak was invisible! Everybody saw it, but it was invisible.', 'The Cube King says I must say sorry 100 times. I am at 7.', 'I counted the bars. There are too many.'];
+        const jailed = () => [...crooks.filter((c) => c.caught).map((c) => ({ id: c.id, cell: CubePark.PRISON.crook[c.id], since: c.jail || -99 })), ...CubePark.PRISON.old.map((cell, i) => ({ id: 6 + i, cell, since: -99, old: true }))];
+        const jailPlace = (j) => { const [lx, lz] = CubePark.PRISON.cells[j.cell], t = elapsed + j.id * 5.3, walks = j.id % 3 === 0, side = walks ? Math.sin(t * 0.55) * 0.72 : j.id % 3 === 1 ? 0 : 0.35; return { lx: lx + side, lz: lz + (walks ? 0.8 : j.id % 3 === 1 ? 1.45 : 1.0), go: walks ? Math.min(1, Math.abs(Math.cos(t * 0.55)) * 1.6) : 0, turn: walks ? (Math.cos(t * 0.55) > 0 ? 1 : -1) * Math.PI / 2 * Math.min(1, Math.abs(Math.cos(t * 0.55)) * 2.4) : 0, t }; };
+        function drawPrison(big, me) {
+            const P = CubePark, J = P.PRISON, G = 41, far = me(J.x, J.z); if (far > 170) return;
+            big('cube_prison', 0, J.x, G, J.z, J.yaw, { time: elapsed }, 17, 15);
+            if (far > 60) return;
+            const put = (kind, look, lx, lz, turn, size, a) => { const [x, z] = P.toWorld(J, lx, lz); drawParkPerson(kind, look, x + 0.5, G, z + 0.5, J.yaw + turn, size, a, Math.min(far, me(x, z))); };
+            for (const j of jailed()) { const p = jailPlace(j), said = elapsed - (jailTalk[j.id] || -99) < 3, sad = j.id % 3 === 1; put('cube_sneak', j.id % 4, p.lx, p.lz, said ? 0 : p.turn, 1.25, { time: p.t, walk: (p.t * 0.9) % 1000, go: said ? 0 : p.go, hold: sad ? 1 : 0, wave: said ? 1 : 0, nod: sad ? 0.15 : 0, look: 0.4 * Math.sin(p.t * 0.7), breath: Math.sin(p.t * 1.4) }); }
+            put('cube_police', 0, 8.2, 4.2, Math.PI, 1.05, { time: elapsed, breath: Math.sin(elapsed), wave: far < 14 && Math.sin(elapsed * 0.5) > 0.4 ? 1 : 0 }); // at the desk
+            for (const s of [-1, 1]) put('cube_police', 0, s * 3.6, 7.6, 0, 1.12, { time: elapsed + s, breath: Math.sin(elapsed + s), wave: s > 0 && far < 16 ? 1 : 0 }); // the guards at the door
+        }
+        const jailTalk = {}; let jailSeen = false;
+        function jailSpot(x, z) { // who sits behind the bars in front of you
+            const [lx, lz] = CubePark.toLocal(CubePark.PRISON, x, z); if (lz < -3 || lz > 0.6 || Math.abs(lx) > 11.6) return null;
+            const j = jailed().find((o) => Math.abs(CubePark.PRISON.cells[o.cell][0] - lx) < 1.25); return j ? { kind: 'jail', who: j, text: '🔒 TALK TO THE CROOK (X)' } : null;
         }
         function drawCrooks() {
             for (const c of crooks) if (!c.caught && c.far < 120) drawParkPerson('cube_sneak', c.id % 4, c.x + 0.5, 41 - 0.20 * c.low + (c.lift || 0), c.z + 0.5, c.yaw + (c.go < 0.2 ? 0.35 * Math.sin(elapsed * 0.6 + c.id) : 0), 0.86, { time: elapsed + c.id, walk: c.walk % 1000, go: c.go, run: c.state === 'run' ? 1 : 0, sit: 0.55 * c.low * (1 - c.go), pitch: 0.30 * (1 - c.low * 0.5), nod: -0.2, breath: Math.sin(elapsed * 1.4 + c.id), cheer: c.held ? 1 : 0 }, c.far);
@@ -27251,7 +27304,8 @@ precision mediump float;
                 addPopup(all ? '🏆 ALL 12 GOLDEN CUBES! +3 🌈🍎' : `🧊✨ GOLDEN CUBE ${book.gold.length}/12!`, '#facc15'); announceStatus(all ? '🏆 You found all 12 golden cubes today! You get 3 Rainbow Apples. New golden cubes come tomorrow!' : `🧊✨ Golden cube ${book.gold.length} of 12! You get 2 gold and XP.`);
             });
             parkLookCd -= dt; if (parkLookCd > 0) return;
-            parkLookCd = 0.15; const was = parkSpot ? parkSpot.text : ''; parkSpot = findParkSpot(); if ((parkSpot ? parkSpot.text : '') !== was) syncHUD();
+            parkLookCd = 0.15; const jz = CubePark.toLocal(CubePark.PRISON, player.x - 0.5, player.z - 0.5); if (Math.abs(jz[0]) < 12 && jz[1] > -3 && jz[1] < 6 && player.y < 46) { if (!jailSeen) { jailSeen = true; const n = jailed().length; addPopup('🔒 THE CUBE PRISON', '#60a5fa'); announceStatus(`👮 "Welcome to the Cube Prison! ${n} crooks are behind bars today. Do not feed them donuts!"`); } } else if (Math.abs(jz[0]) > 20 || Math.abs(jz[1]) > 16) jailSeen = false;
+            const was = parkSpot ? parkSpot.text : ''; parkSpot = findParkSpot(); if ((parkSpot ? parkSpot.text : '') !== was) syncHUD();
         }
         // What you get is really there: in a square of the hotbar that you see, and in your hand when the hand is empty
         function showInHand(item) {
@@ -27275,6 +27329,7 @@ precision mediump float;
             if (parkRide || riddenMech || player.ridingHorse || player.ridingSpider || Math.abs(player.y - 41.4) > 3.2) return null;
             const x = player.x - 0.5, z = player.z - 0.5;
             for (const c of crooks) if (!c.caught && !c.held && Math.hypot(c.x - x, c.z - z) < 2.8) return { kind: 'crook', who: c, text: '🕵️ CATCH THE SNEAKY CROOK (X)' };
+            const cell = jailSpot(x, z); if (cell) return cell;
             for (const ride of CubePark.RIDES) if (ride.zone(x, z)) return { kind: 'ride', ride, text: `${ride.icon} RIDE THE ${ride.name} (X)` };
             for (const shop of CubePark.SHOPS) {
                 const s = Math.sin(shop.yaw), c = Math.cos(shop.yaw), dx = x - shop.x, dz = z - shop.z, lx = dx * c - dz * s, lz = dx * s + dz * c;
@@ -27302,6 +27357,7 @@ precision mediump float;
                 const line = PARK_WORDS[Math.floor(Math.random() * PARK_WORDS.length)]; parkTalkAt = elapsed; addPopup(`💬 "${line}"`, '#ffffff'); announceStatus(`💬 A cube friend says: "${line}"`); playCraftSfx('pop');
             } else if (spot.kind === 'pet') { const f = parkFolk.get(spot.who); if (f) f.love = elapsed; addPopup('💗 It likes you!', '#f472b6'); announceStatus('🐾💗 The cube pet hops with joy!'); playCraftSfx('heart'); }
             else if (spot.kind === 'crook') catchCrook(spot.who, true);
+            else if (spot.kind === 'jail') { const line = JAIL_WORDS[Math.floor(Math.random() * JAIL_WORDS.length)]; jailTalk[spot.who.id] = elapsed; addPopup(`🔒 "${line}"`, '#cbd5e1'); announceStatus(`🔒 The crook behind the bars says: "${line}"`); playCraftSfx('pop'); }
             else if (spot.kind === 'mech') { parkCheer = elapsed; const out = king.s >= 0; addPopup(out ? '🤖👑 "IS EVERYTHING OK HERE?"' : '🤖👑 "WELCOME, YOUNG CUBER!"', '#38bdf8'); announceStatus(out ? '🤖👑 The Cube King bends down to you: "Hello, young cuber! I look for sneaky crooks. Have you seen one?"' : '🤖👑 The Cube King nods from the throne: "Welcome to my castle, young cuber! Look into the two chests."'); playCraftSfx('levelup'); }
             parkLookCd = 0; syncHUD();
             return true;
@@ -27392,7 +27448,7 @@ precision mediump float;
                 if (king.s >= 0) pushGroundShadow(king.x, G + 0.03, king.z, king.yaw, 13 * king.size, 9 * king.size);
             } else for (const [x, z, w, h, c] of [[-30, -182, 9, 30, 5], [30, -182, 9, 30, 5], [-30, -220, 9, 30, 2], [30, -220, 9, 30, 2], [0, -215, 34, 40, 0]]) pushBox(null, x - w / 2, G, z - (w > 20 ? 2 : w / 2), w, h, w > 20 ? 3 : w, STICKER[c]); // a graphics driver without smooth models
             drawOuterPark(big, me);
-            drawCrooks();
+            drawPrison(big, me); drawCrooks();
             // visitors, pets, dancers, guards, chefs and customers
             for (const [p, f] of parkFolk) {
                 const pet = !p.kind, hip = pet ? 0.62 : p.kind === 'cube_kid' ? 0.43 : 0.80, love = pet && t0 - (f.love || -9) < 3 ? 1 : 0, stride = hip * 1.55 * p.size * (p.speed > 2 ? 1.55 : 1);
