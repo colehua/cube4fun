@@ -1,6 +1,6 @@
 /* Cube4Fun Props
  * Realistic little 3D models for the arcade games: cube heroes, balls, cars, ships, trees, coins, rocks...
- * The models are painted before (tools/make-arcade-props.mjs) with light, shadow and shine, and wait in arcade-props.png.
+ * The models are painted before (tools/make-arcade-props.mjs) with light, shadow and shine, and wait in arcade-props-N.png (a new number for each new picture, so no old copy is used).
  * Here they only get their colours and are copied. CubeProps.draw() says false until the picture is ready: then the game draws its simple shape.
  */
 (function (global) {
@@ -84,7 +84,45 @@
         glasstower: [[0,1,0.35,0],['#dfe5ee',0.6,0.2,0],['#8b8f98',0.08,0,0],['#ffe39a',0.5,0,0.75],['#565c68',0.1,0,0],['#ff3a3a',0.6,0,0.9]],
         bricktower: [[0,0.08,0,0],['#e9dfcb',0.15,0,0],['#1d2c44',1,0.45,0],['#ffd98a',0.5,0,0.65],['#565c68',0.1,0,0],['#8a5a34',0.15,0,0],['#8b8f98',0.08,0,0],[0,0.05,0,0]],
         toptree: [['#3f9a3a',0.08,0,0],['#7a4e2a',0.05,0,0],['#57b848',0.08,0,0],['#2c7a30',0.05,0,0]],
-        toppine: [['#2c7a3c',0.08,0,0],['#6d4526',0.05,0,0],['#f7fbff',0.3,0,0.05],['#1f5f2e',0.05,0,0]]
+        toppine: [['#2c7a3c',0.08,0,0],['#6d4526',0.05,0,0],['#f7fbff',0.3,0,0.05],['#1f5f2e',0.05,0,0]],
+        melon: [['#2f8f3a',0.7,0,0],['#14502a',0.7,0,0],['#6b4a26',0.1,0,0]],
+        melonhalf: [['#2f8f3a',0.7,0,0],['#14502a',0.6,0,0],['#e8f4d0',0.5,0,0],['#ee2f3c',0.7,0,0.08],['#1b1210',0.9,0,0]],
+        pineapple: [['#e7a325',0.35,0,0],['#a8661a',0.15,0,0],['#3f9a45',0.35,0,0]],
+        pinehalf: [['#c08020',0.2,0,0],['#ffd23c',0.7,0,0.1],['#ffe98c',0.6,0,0.1],['#eab428',0.6,0,0.05]],
+        kiwi: [['#8a6334',0.08,0,0],['#6b4a24',0.05,0,0]],
+        kiwihalf: [['#8a6334',0.08,0,0],['#76c52c',0.8,0,0.1],['#f2f6d2',0.6,0,0.1],['#17150c',0.8,0,0],['#a4dd55',0.8,0,0.1]],
+        grapes: [['#7a35b8',0.95,0,0],['#6b4a26',0.1,0,0],['#4fae3a',0.4,0,0]],
+        banana: [['#ffd93a',0.5,0,0],['#6e5320',0.1,0,0],['#d9a91e',0.3,0,0]],
+        lemon: [['#ffe12e',0.6,0,0],['#4fae3a',0.4,0,0]],
+        reeffish: [[0,0.85,0,0],[1,0.6,0,0],['#f4f6fb',0.4,0,0],['#0b0d14',1,0,0]],
+        octopus: [[0,0.8,0,0],['#f4f6fb',0.4,0,0],['#0b0d14',1,0,0],['#ffd0d8',0.5,0,0]],
+        pufferfish: [[0,0.7,0,0],['#fff4d8',0.5,0,0],['#f4f6fb',0.4,0,0],['#0b0d14',1,0,0],[1,0.5,0,0]],
+        alarmclock: [[0,0.9,0,0],['#aeb6c4',0.9,0.8,0],['#f4f6fb',0.4,0,0],['#15171d',0.4,0,0],['#e02a32',0.6,0,0.2],['#ffc83a',0.9,0.75,0]],
+        pepperoni: [['#c22a1c',0.7,0,0],['#8c1810',0.5,0,0],['#ee7a58',0.7,0,0]],
+        mushroomslice: [['#efe3cd',0.3,0,0],['#a9835c',0.2,0,0],['#6f4e33',0.1,0,0]],
+        pineapplechunk: [['#ffd640',0.9,0,0.1],['#e9ab1f',0.6,0,0]],
+        pepperring: [['#2fa53a',0.95,0,0],['#a6dd86',0.6,0,0]],
+        bunbottom: [['#d98a35',0.5,0,0],['#f7dfae',0.1,0,0],['#b8651f',0.4,0,0]],
+        buntop: [['#d8842c',0.85,0,0],['#fbeecb',0.5,0,0],['#f3d9a4',0.1,0,0],['#bd691e',0.8,0,0]],
+        beefpatty: [['#6d3b1e',0.45,0,0],['#3a1c0d',0.3,0,0],['#8d5430',0.4,0,0]],
+        cheeseslice: [['#ffbe28',0.7,0,0.08]],
+        lettuceleaf: [['#5fbf3a',0.5,0,0.04],['#a6e070',0.4,0,0.05],['#3d9428',0.4,0,0]],
+        tomatoslice: [['#d6231f',0.95,0,0],['#f26a4e',0.9,0,0.04],['#ffd58a',0.6,0,0.05]],
+        baconstrip: [['#a82a1e',0.7,0,0],['#f2b79a',0.6,0,0],['#7a180f',0.6,0,0]],
+        oldboot: [['#6d6a35',0.25,0,0],['#33301c',0.1,0,0],['#d8c79a',0.1,0,0],['#4c4a26',0.1,0,0]],
+        fishbone: [['#f1ead8',0.5,0,0],['#14161c',0.6,0,0]],
+        nigiri: [['#ff8a4c',0.95,0,0.05],['#ffd2b4',0.9,0,0.05],['#fbfaf4',0.35,0,0],['#17261c',0.4,0,0]],
+        maki: [['#16291d',0.5,0,0],['#fbfaf4',0.35,0,0],['#e0304a',0.9,0,0.05],['#5fbf3a',0.6,0,0.05]],
+        tempura: [['#e9a63a',0.35,0,0],['#f7d482',0.3,0,0],['#e8492c',0.8,0,0]],
+        dragonroll: [['#7cbf3f',0.8,0,0.03],['#d9ec9a',0.7,0,0.05],['#fbfaf4',0.35,0,0],['#ff7a18',1,0,0.2],['#17261c',0.4,0,0]],
+        teacup: [['#3f6e58',0.9,0,0],['#7fc24a',0.95,0,0.1],['#e9f0e2',0.8,0,0],['#a8c9b4',0.8,0,0]],
+        plate: [[0,0.95,0,0],['#f8fafc',0.95,0,0],['#dfe5ec',0.8,0,0]],
+        corn: [['#ffd02a',0.8,0,0],['#d79a12',0.4,0,0],['#58ab3c',0.35,0,0],['#8fce5c',0.3,0,0]],
+        strawberry: [['#e8202e',0.95,0,0.03],['#ffe08a',0.5,0,0],['#3f9f36',0.4,0,0]],
+        pumpkin: [['#f07f1c',0.6,0,0],['#c75a0e',0.4,0,0],['#5d7d30',0.2,0,0],['#4a9a3a',0.3,0,0]],
+        sprout: [['#6cc940',0.5,0,0.05],['#a2e36c',0.4,0,0.05],['#5b3719',0.05,0,0]],
+        lemonjug: [['#ffe45a',1,0.1,0.18],['#e8f6ff',1,0.25,0.1],['#fff6b8',0.8,0,0.2],['#ffd21c',0.6,0,0.1]],
+        blender: [['#38a8e8',0.9,0,0],['#dff2ff',1,0.25,0.1],['#ffd83a',0.9,0,0.2],['#2b303b',0.4,0.3,0],['#aeb6c4',0.9,0.8,0]]
     }/*END*/;
     const NAMES = Object.keys(MODELS), sprites = new Map();
     let sheet = null, ready = false, off = false, tick = -99, made = 0;
@@ -93,7 +131,8 @@
     function load() {
         if (sheet || off) return;
         if (typeof global.Image !== 'function') { off = true; return; }
-        sheet = new global.Image(); sheet.onload = () => { ready = true; }; sheet.onerror = () => { off = true; }; sheet.src = 'arcade-props.png?v=3';
+        sheet = new global.Image(); sheet.onload = () => { if (sheet.naturalHeight && sheet.naturalHeight !== Math.ceil(NAMES.length / COLS) * N) off = true; else ready = true; }; // an old picture does not fit: then the simple shapes
+         sheet.onerror = () => { off = true; }; sheet.src = 'arcade-props-4.png';
     }
     function pixelsOf(name) {
         const n = NAMES.indexOf(name), c = newCanvas(N);

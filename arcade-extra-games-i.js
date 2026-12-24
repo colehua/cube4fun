@@ -216,6 +216,7 @@
             boot:       { name: 'Old Boot',   col: '#4d7c0f', h: 26, w: 38, hazard: true },
             fishbone:   { name: 'Fishbone',   col: '#94a3b8', h: 18, w: 46, hazard: true }
         };
+        const PARTS = { bottom_bun: ['bunbottom', 72, 0, 0], top_bun: ['buntop', 74, 0, 1], patty: ['beefpatty', 72], cheese: ['cheeseslice', 70, 0, 0], lettuce: ['lettuceleaf', 76], tomato: ['tomatoslice', 66], bacon: ['baconstrip', 72], boot: ['oldboot', 50], fishbone: ['fishbone', 58] }; // model, size, place
         const MID_POOL = ['patty', 'cheese', 'lettuce', 'tomato', 'bacon'];
         const CUST_PALETTES = [
             ['#ef4444', '#facc15', '#3b82f6', '#22c55e'],
@@ -271,6 +272,8 @@
             ctx.translate(x, y);
             if (rot) ctx.rotate(rot);
             ctx.scale(scale, scale);
+            const real = PARTS[type];
+            if (real && window.CubeProps && window.CubeProps.draw(ctx, real[0], real[2] || 0, real[3] || 0, real[1])) { ctx.restore(); return; }
 
             if (type === 'bottom_bun') {
                 ctx.fillStyle = '#d97706';
@@ -536,10 +539,6 @@
 
         function draw(overlayTitle, overlaySub, accent) {
             ctx.save();
-            if (shakeT > 0) {
-                ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
-            }
-
             // Diner background
             const bg = ctx.createLinearGradient(0, 0, 0, H);
             bg.addColorStop(0, '#1e1b4b');
@@ -547,6 +546,8 @@
             bg.addColorStop(1, '#1e293b');
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, W, H);
+
+            if (shakeT > 0) ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9); // only the things shake, not the wall
 
             // Checkered diner stripe
             const tileY = 340;
@@ -926,6 +927,8 @@
             ctx.translate(x, y);
             ctx.scale(scale, scale);
 
+            const P = window.CubeProps, real = { salmon: ['nigiri', 38], tuna: ['maki', 38], tempura: ['tempura', 38], dragon: ['dragonroll', 40], tea: ['teacup', 30] }[dishId];
+            if (P && real && (!showPlate || P.draw(ctx, 'plate', 0, 4, 52, { colors: [info.plate], shadow: 0.22 }))) { if (P.draw(ctx, real[0], 0, dishId === 'tea' ? -8 : -4, real[1])) { ctx.restore(); return; } }
             if (showPlate) {
                 ctx.fillStyle = info.plate;
                 ctx.beginPath(); ctx.ellipse(0, 4, 24, 15, 0, 0, Math.PI * 2); ctx.fill();
@@ -1711,6 +1714,7 @@
 
             // Background trees
             for (const tx of [42, 372]) {
+                if (window.CubeProps && window.CubeProps.draw(ctx, 'tree', tx, 258, 122, { shadow: 0.42 })) continue;
                 ctx.fillStyle = '#78350f'; ctx.fillRect(tx - 8, 255, 16, 55);
                 ctx.fillStyle = '#15803d';
                 ctx.beginPath(); ctx.arc(tx, 240, 32, 0, Math.PI * 2); ctx.fill();
@@ -1776,10 +1780,14 @@
             ctx.fillText(owned.mega ? 'MEGA EMPIRE' : 'FRESH SQUEEZED', sx, sy + 82);
 
             // Pitcher + Blender on counter
-            ctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
-            ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2;
-            rRect(ctx, sx + 32, sy + 12, 22, 24, 5); ctx.fill(); ctx.stroke();
-            if (owned.blender) {
+            const P = window.CubeProps;
+            if (P) { P.draw(ctx, 'lemon', sx - 24, sy + 29, 19); P.draw(ctx, 'lemon', sx - 38 + (owned.blender ? -26 : 0), sy + 30, 19, { flip: true }); }
+            if (!(P && P.draw(ctx, 'lemonjug', sx + 45, sy + 20, 36))) {
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+                ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2;
+                rRect(ctx, sx + 32, sy + 12, 22, 24, 5); ctx.fill(); ctx.stroke();
+            }
+            if (owned.blender && !(P && P.draw(ctx, 'blender', sx - 46 + Math.sin(clock * 40) * 0.6, sy + 17, 42))) {
                 ctx.fillStyle = '#38bdf8';
                 rRect(ctx, sx - 54, sy + 6, 20, 30, 5); ctx.fill();
                 ctx.fillStyle = '#facc15';
@@ -2105,6 +2113,7 @@
         const W = canvas.width, H = canvas.height;
         const BEST_KEY = 'cube_farm_best';
 
+        const CROP3D = { corn: 'corn', berry: 'strawberry', pumpkin: 'pumpkin' };
         const CROPS = [
             { id: 'corn',    name: 'Corn',    icon: '🌽', grow: 3.0, pts: 20, col: '#facc15', key: '1' },
             { id: 'berry',   name: 'Berry',   icon: '🍓', grow: 4.5, pts: 35, col: '#f43f5e', key: '2' },
@@ -2357,7 +2366,7 @@
                 rRect(ctx, bx, by, bw, bh, 12); ctx.fill(); ctx.stroke();
                 ctx.textAlign = 'center';
                 ctx.font = '24px Outfit, sans-serif';
-                ctx.fillText(c.icon, bx + bw / 2, by + 28);
+                if (!(window.CubeProps && window.CubeProps.draw(ctx, CROP3D[c.id], bx + bw / 2, by + 20, 34))) ctx.fillText(c.icon, bx + bw / 2, by + 28);
                 ctx.font = '900 11px Outfit, sans-serif';
                 ctx.fillStyle = sel ? '#78350f' : '#e2e8f0';
                 ctx.fillText(`[${c.key}] ${c.name}`, bx + bw / 2, by + 48);
@@ -2426,7 +2435,8 @@
                     // Sprout
                     ctx.font = `${Math.round(18 + p.progress * 14)}px Outfit, sans-serif`;
                     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                    ctx.fillText(p.progress < 0.55 ? '🌱' : crop.icon, cx, cy);
+                    const young = p.progress < 0.55, big3 = young ? 26 + p.progress * 26 : 24 + p.progress * 22;
+                    if (!(window.CubeProps && window.CubeProps.draw(ctx, young ? 'sprout' : CROP3D[crop.id], cx, cy, big3, { angle: Math.sin(clock * 2 + p.idx) * 0.05, shadow: 0.42 }))) ctx.fillText(young ? '🌱' : crop.icon, cx, cy);
 
                     if (!p.watered) {
                         ctx.fillStyle = '#38bdf8';
@@ -2440,7 +2450,7 @@
                     ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fill();
                     ctx.font = '38px Outfit, sans-serif';
                     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                    ctx.fillText(crop.icon, cx, cy - 2 + Math.sin(clock * 7 + p.idx) * 3);
+                    if (!(window.CubeProps && window.CubeProps.draw(ctx, CROP3D[crop.id], cx, cy - 4 + Math.sin(clock * 7 + p.idx) * 2, 60, { shadow: 0.44 }))) ctx.fillText(crop.icon, cx, cy - 2 + Math.sin(clock * 7 + p.idx) * 3);
                     ctx.fillStyle = '#fde047';
                     ctx.font = '900 10px Outfit, sans-serif';
                     ctx.fillText('HARVEST!', cx, p.y + CELL - 10);
@@ -2510,7 +2520,7 @@
                     ctx.fillStyle = done ? 'rgba(34,197,94,0.22)' : 'rgba(15,23,42,0.75)';
                     rRect(ctx, bx, oy + 34, 104, 40, 8); ctx.fill();
                     ctx.font = '22px Outfit, sans-serif';
-                    ctx.fillText(crop ? crop.icon : '🌽', bx + 8, oy + 62);
+                    if (!(crop && window.CubeProps && window.CubeProps.draw(ctx, CROP3D[crop.id], bx + 22, oy + 54, 34))) ctx.fillText(crop ? crop.icon : '🌽', bx + 8, oy + 62);
                     ctx.font = '900 15px Outfit, sans-serif';
                     ctx.fillStyle = done ? '#4ade80' : '#f8fafc';
                     ctx.fillText(`${req.have}/${req.need}`, bx + 42, oy + 59);
@@ -2521,6 +2531,8 @@
             const tx = rx + 42 + truckOffset, ty = H - 72;
             ctx.save();
             ctx.fillStyle = '#334155'; ctx.fillRect(rx + 8, H - 24, rw - 16, 16);
+            const realTruck = !!(window.CubeProps && window.CubeProps.draw(ctx, 'truck', tx + 74, ty + 24, 150, { colors: ['#e8b21c', '#d92f2f'] }));
+            if (!realTruck) {
             ctx.fillStyle = '#ef4444';
             rRect(ctx, tx, ty + 14, 108, 36, 8); ctx.fill();
             ctx.fillStyle = '#facc15';
@@ -2537,10 +2549,11 @@
             ctx.arc(tx + 28, ty + 52, 5, 0, Math.PI * 2);
             ctx.arc(tx + 126, ty + 52, 5, 0, Math.PI * 2);
             ctx.fill();
+            }
             ctx.fillStyle = '#ffffff';
             ctx.font = '900 11px Outfit, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('CUBIE FARM', tx + 54, ty + 36);
+            ctx.fillText('CUBIE FARM', tx + 54, ty + (realTruck ? 16 : 36));
             ctx.restore();
 
             // Flying harvested crops
@@ -2549,7 +2562,7 @@
             for (const f of flyingCrops) {
                 const fx = lerp(f.sx, f.tx, f.t);
                 const fy = lerp(f.sy, f.ty, f.t) - Math.sin(f.t * Math.PI) * 70;
-                ctx.fillText(f.icon, fx, fy);
+                const c3 = CROPS.find((c) => c.icon === f.icon); if (!(c3 && window.CubeProps && window.CubeProps.draw(ctx, CROP3D[c3.id], fx, fy, 40, { angle: f.t * 6 }))) ctx.fillText(f.icon, fx, fy);
             }
 
             drawParticles(ctx, particles);

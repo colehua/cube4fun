@@ -4766,6 +4766,7 @@ try {
     const city = reg._testHole(700, 700, 22), offRoad = (v) => Math.abs(((v + 110) % 220) - 110); assert.equal(city.props.length + city.falling.length >= 178, true); for (const pr of city.props) { assert.ok([pr.x, pr.y].every((v) => Number.isFinite(v) && v >= 0 && v <= 1400)); if (pr.kind === 'car') assert.ok(Math.abs(offRoad(pr.lane === 'x' ? pr.y : pr.x) - 12) < 0.01, 'A car must stay in its lane'); if (pr.kind === 'house' || pr.kind === 'tower') assert.ok(offRoad(pr.x) > 24 && offRoad(pr.y) > 24, 'A house must not stand on a street'); }
     const home = city.props.find((pr) => pr.kind === 'house'), before = sandbox.__getHoleioState().score; reg._testHole(home.x, home.y, 30); reg._testStep(0.001); assert.ok(city.props.includes(home), 'Too big: the house stays'); reg._testHole(home.x, home.y, 60); reg._testStep(0.001); assert.ok(!city.props.includes(home) && city.falling.some((f) => f.p === home) && sandbox.__getHoleioState().score >= before + 130, 'Now the house falls in'); reg._testHole(5, 5, 5); for (let s = 0; s < 40; s++) reg._testStep(1 / 60); assert.equal(city.falling.filter((f) => f.p === home).length, 0, 'and it is gone');
     const src = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-d.js'), 'utf8'), models = fs.readFileSync(path.join(ROOT, 'arcade-props.js'), 'utf8'); for (const n of ['trafficcone', 'hydrant', 'bushes', 'parkbench', 'citycar', 'citycarback', 'citycarside', 'taxi', 'toptree', 'toppine', 'townhouse', 'cornershop', 'glasstower', 'bricktower']) assert.ok(src.includes(`'${n}'`) && models.includes(`        ${n}: [`), `Hole.io needs the model ${n}`);
+    { const byId = sandbox.document.getElementById; sandbox.document.getElementById = (id) => { const el = byId(id); if (el && !el.dataset) el.dataset = {}; return el; }; vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-e.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-e.js' }); const f = sandbox.ExtraArcadeGames.registry.fruit; f.start(); let cut = null; for (let n = 0; n < 400 && !(cut && cut.halves.length); n++) { f._testStep(1 / 60); cut = f._testSlice(); } assert.ok(cut.halves.length >= 2 && cut.halves.every((h) => h.model) && cut.juice.length >= 16 && cut.stains.length >= 1, 'A cut fruit falls apart, with juice and a stain'); f.stop(); }
     reg.stop();
     pass('Cube Hole.io (#189b): 🧊 3D tilted city with 3D props + black-hole pit, 2D/3D toggle & 60s timer verified');
 } catch (err) {
@@ -6538,7 +6539,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v176"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v177"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8519,12 +8520,13 @@ try { // the big 3D cube of the home page
 }
 
 try { // the realistic models of the arcade games: one picture with all of them, and the simple shape as long as it is not there
-    const src = fs.readFileSync(path.join(ROOT, 'arcade-props.js'), 'utf8'), png = fs.readFileSync(path.join(ROOT, 'arcade-props.png')), sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'arcade-props.js'), 'utf8'), sheetName = /sheet\.src = '([\w.-]+)'/.exec(src)[1], png = fs.readFileSync(path.join(ROOT, sheetName)), sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
     for (const page of ['games.html', 'game-mode2.html', 'game-mode3.html']) {
         const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
         assert.ok(/arcade-props\.js\?v=\d+/.test(html) && html.indexOf('arcade-props.js') < html.indexOf('arcade-3d-fx.js?'), `${page} must load arcade-props.js before the games`);
     }
-    for (const f of ['arcade-props.js', 'arcade-props.png']) assert.ok(sw.includes(`'./${f}'`), `sw.js must precache ${f}`);
+    assert.ok(/^arcade-props-\d+\.png$/.test(sheetName), 'The picture needs a number in its name'); assert.ok(/caches\.match\(req\)\.then/.test(sw), 'An old picture must never stand in for a new one');
+    for (const f of ['arcade-props.js', sheetName]) assert.ok(sw.includes(`'./${f}'`), `sw.js must precache ${f}`);
     const pictures = []; let bad = 0;
     const context = () => new Proxy({ globalAlpha: 1, drawImage() { pictures.push(1); }, getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4).fill(16) }), createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }), createLinearGradient: () => ({ addColorStop() {} }) }, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { if (typeof v === 'number' && !Number.isFinite(v)) bad++; o[k] = v; return true; } });
     let clock = 0; const box = { console, Math, performance: { now: () => (clock += 20) }, document: { createElement: () => ({ width: 1, height: 1, getContext: context }) }, Image: class {} };
@@ -8537,6 +8539,8 @@ try { // the realistic models of the arcade games: one picture with all of them,
     // every model that a game asks for must exist
     const asked = new Set(), files = fs.readdirSync(ROOT).filter((f) => /^arcade-extra-games-[a-jl-z]\.js$/.test(f)).concat('games.html', 'arcade-3d-fx.js');
     for (const f of files) { const code = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of code.matchAll(/(?:CubeProps\??\.|Prop\??\.)(?:draw|fit)\([\w.]+, '(\w+)'/g)) asked.add(m[1]); for (const m of code.matchAll(/\bmodel: '(\w+)'/g)) asked.add(m[1]); for (const m of code.matchAll(/\bshow\('(\w+)', /g)) asked.add(m[1]); }
+    for (const f of files) for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/\bP\.draw\((?:ctx|c), '(\w+)'/g)) asked.add(m[1]);
+    for (const n of ['melon', 'melonhalf', 'pineapple', 'pinehalf', 'kiwi', 'kiwihalf', 'grapes', 'banana', 'bunbottom', 'buntop', 'beefpatty', 'cheeseslice', 'lettuceleaf', 'tomatoslice', 'baconstrip', 'oldboot', 'fishbone', 'nigiri', 'maki', 'tempura', 'dragonroll', 'teacup', 'corn', 'strawberry', 'pumpkin', 'sprout', 'pepperoni', 'mushroomslice', 'pineapplechunk', 'pepperring']) asked.add(n); // chosen by a table
     assert.ok(asked.size > 30, `The games must use many models (${asked.size})`); for (const n of asked) assert.ok(P.names.includes(n), `There is no model with the name ${n}`);
     const runner = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); for (const n of ['roadblock', 'signgate', 'stripegate', 'cubeblock', 'cubewall', 'coinsack']) assert.ok(P.names.includes(n) && runner.includes(`'${n}'`), `Cube Run must use the model ${n}`);
     assert.ok(!/horizonW \+ (?:t|gt|playerT) \* \(bottomW/.test(runner), 'Obstacles must stand in their lane at every distance');

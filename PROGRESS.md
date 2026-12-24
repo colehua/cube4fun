@@ -1,4 +1,6 @@
 # Summary
+- Fixed (`cube4fun-app-v177`): in **Cube Hole.io** trees and buildings were invisible and only rings were seen. Cause: `sw.js` ignored the `?v=` of pictures, so an old picture sheet stood in for the new one. Now the sheet has a new file name for each version (`arcade-props-4.png`), `sw.js` respects versions, and an old sheet makes simple shapes, not empty places.
+- What changed (`cube4fun-app-v177`), **food and sea games are realistic now** (38 new 3D models): **Fruit Slicer** (real fruits, cut halves that show the inside, juice, stains, a shining blade), **Cube Fishing** (fish, octopuses, pufferfish, corals, rays of light, wooden boat), **Pizza** (baked crust, sauce, melted cheese, 3D toppings, steam), **Burger**, **Sushi**, **Lemonade** and **Farm**. Rules and points are the same.
 - What changed (`arcade-extra-games-d.js?v=26`, `arcade-props.js?v=3`, `cube4fun-app-v176`), **Cube Hole.io is a realistic city now**: streets with zebra crossings, parks and ponds, driving cars and taxis, houses, shops, brick and glass towers, trees, benches, cones and hydrants with shadows. The hole is a deep pit with layers of earth; things shake at its edge, tumble in and make dust. Buildings before the hole become see-through. Points, sizes and time are the same.
 - What changed (`zbls-data.js?v=1`, `cube4fun-app-v175`), Algorithms page: **all 302 ZBLS cases** (before: 8), each with up to three algorithms, a case picture and its own video, in six groups with a menu. The search looks through all ZBLL and ZBLS cases. A test proves that every line fills the slot, turns all top edges the right way and that no case is there twice.
 - What changed (`cube4fun-app-v174`), CubeTube: **ten new realistic cube movies (Ep 31 to 40)** with lively voices, captions, posters and quiz questions: speed solve, cube robot, 336-cube wall, dominoes, giant cube over a city, inside a cube, cube family race, frozen cube, cube in space and the secret museum. Each is about one minute long.
@@ -79,6 +81,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Realistic fruit, fishing, pizza, burger, sushi, lemonade and farm games (sw v177). BC rankings checked: no changes.
 - 2026-12-24: Realistic Cube Hole.io with 14 new city models (sw v176). BC rankings checked: no changes.
 - 2026-12-24: All 302 ZBLS cases with videos (sw v175). BC rankings checked: no changes.
 - 2026-12-24: CubeTube Ep 31 to 40, ten realistic cube movies with voices (sw v174). BC rankings checked: no changes.

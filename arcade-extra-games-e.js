@@ -2811,15 +2811,23 @@
         canvas.style.touchAction = 'none';
         const W = canvas.width, H = canvas.height, BEST_KEY = 'cube_' + ID + '_best';
         const FRUITS = [
-            { ico: '🍉', col: '#ef4444', pts: 20 },
-            { ico: '🍍', col: '#facc15', pts: 25 },
-            { ico: '🥝', col: '#22c55e', pts: 20 },
-            { ico: '🍇', col: '#a855f7', pts: 25 },
-            { ico: '🍌', col: '#fde047', pts: 40, freeze: true }
+            { ico: '🍉', model: 'melon', col: '#ef4444', pts: 20 },
+            { ico: '🍍', model: 'pineapple', col: '#facc15', pts: 25 },
+            { ico: '🥝', model: 'kiwi', col: '#22c55e', pts: 20 },
+            { ico: '🍇', model: 'grapes', col: '#a855f7', pts: 25 },
+            { ico: '🍌', model: 'banana', col: '#fde047', pts: 40, freeze: true }
         ];
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), lives = 3, combo = 0, comboT = 0, freezeT = 0;
-        let items = [], halves = [], trail = [], pops = [], spawnT = 0, slicing = false;
+        let items = [], halves = [], trail = [], pops = [], spawnT = 0, slicing = false, juice = [], stains = [];
+        const HALF = { melon: 'melonhalf', pineapple: 'pinehalf', kiwi: 'kiwihalf', grapes: 'grapes', banana: 'banana' }, JUICE = { melon: '#ff3b4a', pineapple: '#ffd23c', kiwi: '#8fd63a', grapes: '#9a4fd8', banana: '#fff0a8' }, BIG = { melon: 76, pineapple: 82, kiwi: 56, grapes: 68, banana: 74 };
+        const model = (name, x, y, size, o) => !!(window.CubeProps && window.CubeProps.draw(ctx, name, x, y, size, o));
+        function splash(it) { // juice flies away and leaves a stain on the wood
+            const col = JUICE[it.model]; if (!col) return;
+            for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 250; juice.push({ x: it.x, y: it.y, vx: Math.cos(a) * v + it.vx * 0.4, vy: Math.sin(a) * v - 60, r: 2 + Math.random() * 4.5, col, life: 0.5 + Math.random() * 0.4 }); }
+            stains.push({ x: it.x, y: it.y, col, life: 3.2, drops: Array.from({ length: 11 }, (_, i) => { const a = Math.random() * 6.283, d = i < 4 ? Math.random() * 12 : 14 + Math.random() * 30; return [Math.cos(a) * d, Math.sin(a) * d, i < 4 ? 12 + Math.random() * 9 : 2 + Math.random() * 5]; }) });
+            if (stains.length > 9) stains.shift();
+        }
 
         function updateHud() {
             setElText(ID + '-score', score);
@@ -2835,7 +2843,7 @@
                 const x = 90 + Math.random() * (W - 180);
                 items.push({
                     x, y: H + 30, vx: (W / 2 - x) * (0.35 + Math.random() * 0.4), vy: -(540 + Math.random() * 170),
-                    r: 26, bomb: isBomb, ico: isBomb ? '💣' : f.ico, col: isBomb ? '#ef4444' : f.col,
+                    r: 26, bomb: isBomb, model: isBomb ? 'bomb' : f.model, turn: Math.random() * 6.28, spin: (Math.random() - 0.5) * 5, ico: isBomb ? '💣' : f.ico, col: isBomb ? '#ef4444' : f.col,
                     pts: f.pts, freeze: !isBomb && !!f.freeze, sliced: false
                 });
             }
@@ -2856,8 +2864,9 @@
                     const mult = combo >= 3 ? combo : 1;
                     const pts = it.pts * mult; score += pts;
                     if (it.freeze) { freezeT = 4.0; pops.push({ x: it.x, y: it.y - 24, txt: '❄️ FREEZE TIME!', col: '#38bdf8', life: 1.0 }); }
-                    halves.push({ x: it.x - 8, y: it.y, vx: it.vx - 90, vy: it.vy - 40, col: it.col, life: 0.9 });
-                    halves.push({ x: it.x + 8, y: it.y, vx: it.vx + 90, vy: it.vy - 40, col: it.col, life: 0.9 });
+                    splash(it);
+                    halves.push({ x: it.x - 8, y: it.y, vx: it.vx - 90, vy: it.vy - 40, col: it.col, life: 0.9, model: it.model, turn: it.turn, spin: -4 });
+                    halves.push({ x: it.x + 8, y: it.y, vx: it.vx + 90, vy: it.vy - 40, col: it.col, life: 0.9, model: it.model, turn: it.turn + 2.6, spin: 4 });
                     playTone(500 + combo * 55, 0.08, 'triangle', 0.12);
                     pops.push({ x: it.x, y: it.y - 12, txt: combo >= 3 ? `⚔️ ${combo}x COMBO +${pts}!` : `+${pts}`, col: '#fde047', life: 0.75 });
                     if (combo >= 3) safeCoins(combo, `${combo}x Fruit Combo!`, ID);
@@ -2870,7 +2879,7 @@
         function startGame() {
             safeAudio(); if (raf) cancelAnimationFrame(raf); pauseOthers(ID);
             active = true; paused = false; score = 0; lives = 3; combo = 0; comboT = 0; freezeT = 0;
-            items = []; halves = []; trail = []; pops = []; spawnT = 0.25;
+            items = []; halves = []; trail = []; pops = []; juice = []; stains = []; spawnT = 0.25;
             const pBtn = document.getElementById('btn-' + ID + '-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             updateHud(); safeSfx('fanfare'); lastTs = performance.now(); raf = requestAnimationFrame(loop);
@@ -2897,7 +2906,7 @@
             for (let i = items.length - 1; i >= 0; i--) {
                 const it = items[i];
                 if (it.sliced) { items.splice(i, 1); continue; }
-                it.x += it.vx * dt * sm; it.y += it.vy * dt * sm; it.vy += 580 * dt * sm;
+                it.x += it.vx * dt * sm; it.y += it.vy * dt * sm; it.vy += 580 * dt * sm; it.turn += it.spin * dt * sm;
                 if (it.y > H + 55 && it.vy > 0) {
                     items.splice(i, 1);
                     if (!it.bomb) {
@@ -2911,27 +2920,32 @@
                 }
             }
             for (let i = halves.length - 1; i >= 0; i--) {
-                const h = halves[i]; h.x += h.vx * dt; h.y += h.vy * dt; h.vy += 620 * dt; h.life -= dt;
+                const h = halves[i]; h.x += h.vx * dt; h.y += h.vy * dt; h.vy += 620 * dt; h.life -= dt; h.turn += h.spin * dt;
                 if (h.life <= 0) halves.splice(i, 1);
             }
+            for (let i = juice.length - 1; i >= 0; i--) { const j = juice[i]; j.x += j.vx * dt; j.y += j.vy * dt; j.vy += 700 * dt; j.life -= dt; if (j.life <= 0) juice.splice(i, 1); }
+            for (let i = stains.length - 1; i >= 0; i--) { stains[i].life -= dt; if (stains[i].life <= 0) stains.splice(i, 1); }
             for (let i = trail.length - 1; i >= 0; i--) { trail[i].life -= dt; if (trail[i].life <= 0) trail.splice(i, 1); }
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 30 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
         function draw(ot, os, oc) {
             ctx.fillStyle = freezeT > 0 ? '#0c4a6e' : '#1c1917'; ctx.fillRect(0, 0, W, H);
             for (let y = 0; y < H; y += 60) { ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-            for (const h of halves) { ctx.fillStyle = h.col; ctx.beginPath(); ctx.arc(h.x, h.y, 13, 0, Math.PI); ctx.fill(); }
+            for (const st of stains) { ctx.globalAlpha = Math.min(0.42, st.life * 0.3); ctx.fillStyle = st.col; for (const [a, b, q] of st.drops) { ctx.beginPath(); ctx.arc(st.x + a, st.y + b, q, 0, Math.PI * 2); ctx.fill(); } }
+            ctx.globalAlpha = 1;
+            for (const h of halves) { if (h.model && model(HALF[h.model], h.x, h.y, BIG[h.model] * (HALF[h.model] === h.model ? 0.7 : 0.92), { angle: h.turn })) continue; ctx.fillStyle = h.col; ctx.beginPath(); ctx.arc(h.x, h.y, 13, 0, Math.PI); ctx.fill(); }
             ctx.font = '38px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             for (const it of items) {
+                if (it.bomb) { ctx.fillStyle = `rgba(255,60,40,${0.22 + 0.14 * Math.sin(it.turn * 9)})`; ctx.beginPath(); ctx.arc(it.x, it.y, 36, 0, Math.PI * 2); ctx.fill(); }
+                if (it.model && model(it.model, it.x, it.y, it.bomb ? 58 : BIG[it.model], { angle: it.turn })) continue;
                 ctx.fillStyle = it.col; ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
                 ctx.fillText(it.ico, it.x, it.y + 2);
             }
-            ctx.textBaseline = 'alphabetic';
-            if (trail.length > 1) {
-                ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-                ctx.beginPath(); ctx.moveTo(trail[0].x, trail[0].y);
-                for (let i = 1; i < trail.length; i++) ctx.lineTo(trail[i].x, trail[i].y);
-                ctx.stroke();
+            for (const j of juice) { ctx.globalAlpha = Math.min(1, j.life * 3); ctx.fillStyle = j.col; ctx.beginPath(); ctx.arc(j.x, j.y, j.r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(j.x - j.r * 0.3, j.y - j.r * 0.3, j.r * 0.3, 0, Math.PI * 2); ctx.fill(); }
+            ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic';
+            if (trail.length > 1) { // the blade: thin at the end, bright in the middle
+                ctx.lineCap = 'round';
+                for (const [w, c] of [[13, 'rgba(56,189,248,0.35)'], [7, 'rgba(186,230,253,0.85)'], [3, '#ffffff']]) for (let i = 1; i < trail.length; i++) { ctx.strokeStyle = c; ctx.lineWidth = w * (0.15 + 0.85 * i / trail.length); ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke(); }
             }
             ctx.font = '900 17px Outfit, sans-serif';
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
@@ -2959,7 +2973,8 @@
             start: startGame, togglePause,
             stop() { active = false; paused = false; if (raf) { cancelAnimationFrame(raf); raf = null; } },
             isActive: () => active, isPaused: () => paused, renderIdle,
-            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+            _testStep(dt) { if (active) update(dt); },
+            _testSlice() { for (const it of [...items]) if (!it.bomb && !it.sliced) sliceAt({ x: it.x, y: it.y }); return { halves, juice, stains }; }, reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
         renderIdle();
     })();

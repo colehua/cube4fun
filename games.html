@@ -33,7 +33,7 @@
     <script src="db-config.js"></script>
     <script src="arcade-accounts.js?v=sync20"></script>
     <script src="arcade-studio-fx.js?v=2"></script>
-    <script src="arcade-props.js?v=3"></script>
+    <script src="arcade-props.js?v=4"></script>
     <script src="arcade-3d-fx.js?v=10"></script>
     <script src="arcade-realism-fx.js?v=4"></script>
     <script src="arcade-multiplayer.js?v=9"></script>
@@ -45654,6 +45654,18 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             ctx.translate(it.x, it.y);
             const bob = it.vx !== 0 ? Math.sin(it.phase) * 2.5 : 0;
             ctx.translate(0, bob);
+            const P = window.CubeProps, near = { '#f97316': '#ffe14a', '#38bdf8': '#ffd23c', '#22c55e': '#eaff7a', '#facc15': '#2f6fe0', '#ec4899': '#ffe14a', '#a855f7': '#ff9ad2' };
+            const wag = Math.sin(it.phase * 2), look = it.vx < 0;
+            const drawn = !!P && (it.kind === 'tropical' ? P.draw(ctx, 'reeffish', 0, 0, 58, { colors: [it.color, near[it.color] || '#ffe14a'], flip: look, sx: 1 - 0.05 * wag, angle: wag * 0.05 })
+                : it.kind === 'octo' ? P.draw(ctx, 'octopus', 0, 2, 66, { colors: ['#f4567a'], sy: 1 + 0.06 * wag })
+                : it.kind === 'puffer' ? P.draw(ctx, 'pufferfish', 0, 0, 60, { colors: ['#a855f7', '#ffd23c'], scale: 1, angle: wag * 0.06 })
+                : it.kind === 'chest' ? P.draw(ctx, 'chest', 0, 0, 58, { shadow: 0.34 })
+                : it.kind === 'clock' ? P.draw(ctx, 'alarmclock', 0, 0, 50, { colors: ['#2f8fe6'] })
+                : it.kind === 'rock' ? P.draw(ctx, 'rock', 0, 2, 54, { shadow: 0.40 }) : false);
+            if (drawn) {
+                if (it.kind === 'chest' || it.kind === 'clock') { ctx.font = 'bold 12px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fef08a'; ctx.fillText(it.kind === 'chest' ? '💎 +8💰' : '+8s', 0, -28); }
+                ctx.restore(); return;
+            }
 
             if (it.kind === 'tropical') {
                 const facing = it.vx >= 0 ? 1 : -1;
@@ -45798,12 +45810,29 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             ctx.fillStyle = sea;
             ctx.fillRect(0, 92, w, h - 92);
 
+            // Rays of light, far hills under water
+            for (let k = 0; k < 7; k++) {
+                const rx = 40 + k * 104 + Math.sin(fishWaveTick * 0.5 + k) * 18, ray = ctx.createLinearGradient(0, 92, 0, 380);
+                ray.addColorStop(0, `rgba(210,245,255,${0.13 + 0.05 * Math.sin(fishWaveTick + k * 2)})`); ray.addColorStop(1, 'rgba(210,245,255,0)');
+                ctx.fillStyle = ray; ctx.beginPath(); ctx.moveTo(rx, 92); ctx.lineTo(rx + 34, 92); ctx.lineTo(rx - 40, 380); ctx.lineTo(rx - 120, 380); ctx.closePath(); ctx.fill();
+            }
+            for (const [col, base, amp, f, o] of [['rgba(6,60,104,0.55)', 330, 34, 0.012, 1], ['rgba(5,44,80,0.7)', 372, 26, 0.019, 4]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, h); for (let gx = 0; gx <= w; gx += 14) ctx.lineTo(gx, base + Math.sin(gx * f + o) * amp + Math.sin(gx * f * 3.1) * amp * 0.3); ctx.lineTo(w, h); ctx.closePath(); ctx.fill(); }
+
             // Sandy seafloor + seaweed
             ctx.fillStyle = '#ca8a04';
             ctx.fillRect(0, h - 26, w, 26);
             ctx.fillStyle = '#eab308';
             for (let sx = 0; sx < w; sx += 44) {
-                ctx.beginPath(); ctx.arc(sx + 22, h - 24, 24, Math.PI, 0); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(sx + 22, h - 22, 40, 8 + (sx / 44 % 3) * 3, 0, Math.PI, 0); ctx.fill();
+            }
+            const sand = ctx.createLinearGradient(0, h - 34, 0, h); sand.addColorStop(0, '#f2cf7c'); sand.addColorStop(1, '#a5752a'); ctx.fillStyle = sand; ctx.fillRect(0, h - 24, w, 24);
+            // Corals and seaweed that sway in the water
+            for (let k = 0; k < 13; k++) {
+                const px = 16 + k * 57 + (k * 37 % 23), type = k % 3, sw = Math.sin(fishWaveTick * 1.1 + k) * 7;
+                ctx.lineCap = 'round';
+                if (type === 0) for (let b = 0; b < 4; b++) { const hh = 40 + (k * 13 + b * 17) % 34, bx = px + b * 8 - 12, g = ctx.createLinearGradient(0, h - 14, 0, h - 14 - hh); g.addColorStop(0, '#14532d'); g.addColorStop(1, '#4ade80'); ctx.strokeStyle = g; ctx.lineWidth = 6 - b * 0.6; ctx.beginPath(); ctx.moveTo(bx, h - 12); ctx.bezierCurveTo(bx - 8, h - 12 - hh * 0.35, bx + 9 + sw * 0.4, h - 12 - hh * 0.7, bx + sw, h - 12 - hh); ctx.stroke(); }
+                else if (type === 1) { const c = ['#ff6f91', '#ff9a3c', '#c77dff'][k % 9 / 3 | 0] || '#ff6f91', limb = (x0, y0, a, l, d) => { const x1 = x0 + Math.cos(a) * l, y1 = y0 + Math.sin(a) * l; ctx.lineWidth = d * 2.6; ctx.strokeStyle = 'rgba(40,10,50,0.45)'; ctx.beginPath(); ctx.moveTo(x0 + 1.5, y0 + 1.5); ctx.lineTo(x1 + 1.5, y1 + 1.5); ctx.stroke(); ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.lineWidth = d * 0.7; ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.moveTo(x0 - d * 0.5, y0); ctx.lineTo(x1 - d * 0.5, y1); ctx.stroke(); if (d > 1) { limb(x1, y1, a - 0.5, l * 0.72, d - 1); limb(x1, y1, a + 0.45, l * 0.72, d - 1); } }; limb(px, h - 12, -Math.PI / 2, 15, 3); }
+                else { const g = ctx.createRadialGradient(px - 7, h - 27, 2, px, h - 16, 22); g.addColorStop(0, '#ffd0e0'); g.addColorStop(0.5, '#e0559a'); g.addColorStop(1, '#7a1f5a'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, h - 14, 19, Math.PI, 0); ctx.fill(); ctx.strokeStyle = 'rgba(90,10,60,0.4)'; ctx.lineWidth = 1.5; for (let q = 4; q < 19; q += 5) { ctx.beginPath(); ctx.arc(px, h - 14, q, Math.PI, 0); ctx.stroke(); } }
             }
 
             // Bubbles
@@ -45824,7 +45853,10 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             const boatBob = Math.sin(fishWaveTick * 1.4) * 2.5;
             ctx.save();
             ctx.translate(FISH_BOAT.x, FISH_BOAT.y + boatBob);
-            // Boat hull
+            // Wooden boat with planks
+            const hull = ctx.createLinearGradient(0, -6, 0, 22); hull.addColorStop(0, '#e0a05a'); hull.addColorStop(0.35, '#b06a30'); hull.addColorStop(1, '#5d3012');
+            const realBoat = !!window.CubeProps; let captain = false;
+            if (realBoat) { ctx.save(); ctx.translate(0, -17); captain = window.CubeProps.hero(ctx, 30, { body: '#15171d', stickers: ['#facc15', '#ef4444', '#3b82f6', '#22c55e'], lookX: Math.sin(fishHook.angle) * 4 }); ctx.restore(); }
             ctx.fillStyle = '#dc2626';
             ctx.strokeStyle = '#fef2f2';
             ctx.lineWidth = 2.5;
@@ -45833,22 +45865,26 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
+            if (realBoat) {
+                ctx.fillStyle = hull; ctx.fill(); ctx.strokeStyle = '#3d1f0b'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.strokeStyle = 'rgba(50,22,6,0.55)'; ctx.lineWidth = 1.2; for (const q of [3, 10]) { ctx.beginPath(); ctx.moveTo(-46 + (q + 4) * 0.62, q); ctx.lineTo(46 - (q + 4) * 0.62, q); ctx.stroke(); }
+                ctx.fillStyle = '#f6ead2'; ctx.fillRect(-50, -7, 100, 4.5); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-50, -3, 100, 1.6);
+                ctx.fillStyle = 'rgba(224,247,255,0.6)'; ctx.beginPath(); ctx.ellipse(0, 18, 44, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+            }
             // Cubie Captain (uses equipped Cube Skin!)
             const fSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
             if (fSk && window.CubeSkin) {
                 window.CubeSkin.drawCube2D(ctx, 0, -17, 26, { grid: 2, radius: 5, lineWidth: 2 });
-            } else {
+            } else if (!captain) {
                 ctx.fillStyle = '#facc15';
                 ctx.strokeStyle = '#0f172a';
                 ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.roundRect(-13, -30, 26, 26, 5); ctx.fill(); ctx.stroke();
             }
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(-7, -22, 4, 4); ctx.fillRect(3, -22, 4, 4);
+            if (!captain || fSk) { ctx.fillStyle = '#0f172a'; ctx.fillRect(-7, -22, 4, 4); ctx.fillRect(3, -22, 4, 4); }
             // Captain hat
-            ctx.fillStyle = '#1d4ed8';
-            ctx.fillRect(-15, -36, 30, 7);
-            ctx.fillRect(-9, -43, 18, 8);
+            if (realBoat) { ctx.fillStyle = '#f4f6fb'; ctx.beginPath(); ctx.ellipse(0, -38, 15, 9, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#17306b'; ctx.fillRect(-14, -39, 28, 5); ctx.fillStyle = '#0b1226'; ctx.beginPath(); ctx.ellipse(1, -33.5, 15, 3.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffc83a'; ctx.beginPath(); ctx.arc(0, -40, 3, 0, Math.PI * 2); ctx.fill(); }
+            else { ctx.fillStyle = '#1d4ed8'; ctx.fillRect(-15, -36, 30, 7); ctx.fillRect(-9, -43, 18, 8); }
             ctx.restore();
 
             // Fishing line & Claw Hook
@@ -45876,11 +45912,8 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             ctx.save();
             ctx.translate(fishHook.x, fishHook.y);
             ctx.rotate(-fishHook.angle);
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 3.5;
-            ctx.beginPath();
-            ctx.arc(0, 4, 9, 0.15 * Math.PI, 0.85 * Math.PI);
-            ctx.stroke();
+            ctx.lineCap = 'round';
+            for (const [lw, c, o] of [[5, '#3c4656', 0], [3.4, '#aeb9ca', 0], [1.2, '#ffffff', -0.8]]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(o, 0); ctx.lineTo(o, 9); ctx.arc(-6 + o, 9, 6, 0, 0.95 * Math.PI); ctx.lineTo(-9 + o, 4); ctx.stroke(); }
             ctx.fillStyle = '#ef4444';
             ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
@@ -46192,6 +46225,38 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             }
         }
 
+        // A real pizza: baked crust with brown spots, glossy sauce, melted cheese with bubbles, 3D toppings and steam
+        function drawRealPizza(ctx, cx, cy, r) {
+            const P = window.CubeProps, T = Math.PI * 2, rnd = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+            const blob = (rad, wob, seed) => { ctx.beginPath(); for (let k = 0; k <= 60; k++) { const a = k / 60 * T, q = rad + wob * (Math.sin(a * 5 + seed) + 0.6 * Math.sin(a * 9 + seed * 2) + 0.4 * Math.sin(a * 17)); ctx.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } ctx.closePath(); };
+            ctx.save();
+            for (let k = -4; k <= 4; k++) { ctx.strokeStyle = 'rgba(80,40,8,0.28)'; ctx.lineWidth = 1.5; const e = Math.sqrt(Math.max(0, (r + 12) ** 2 - (k * 27) ** 2)); ctx.beginPath(); ctx.moveTo(cx + k * 27, cy - e); ctx.lineTo(cx + k * 27 + 2, cy + e); ctx.stroke(); }
+            ctx.fillStyle = 'rgba(40,16,2,0.4)'; ctx.beginPath(); ctx.ellipse(cx + 5, cy + 8, r + 3, r + 2, 0, 0, T); ctx.fill();
+            const crust = ctx.createRadialGradient(cx - 10, cy - 14, r * 0.76, cx, cy, r + 2); crust.addColorStop(0, '#a9621c'); crust.addColorStop(0.32, '#e2a04a'); crust.addColorStop(0.62, '#f3c777'); crust.addColorStop(0.86, '#d58d3a'); crust.addColorStop(1, '#8f4d14');
+            ctx.fillStyle = crust; blob(r, 1.4, 1); ctx.fill();
+            for (let k = 0; k < 74; k++) { const a = rnd(k) * T, d = r * (0.88 + rnd(k + 90) * 0.10), q = 1.5 + rnd(k + 30) * 5; ctx.fillStyle = k % 4 ? `rgba(120,58,14,${0.14 + rnd(k + 7) * 0.22})` : 'rgba(255,236,190,0.35)'; ctx.beginPath(); ctx.ellipse(cx + Math.cos(a) * d, cy + Math.sin(a) * d, q, q * 0.6, a + 1.57, 0, T); ctx.fill(); }
+            const dough = ctx.createRadialGradient(cx - 30, cy - 34, 6, cx, cy, r * 0.88); dough.addColorStop(0, '#fff3d0'); dough.addColorStop(0.8, '#f3d9a0'); dough.addColorStop(1, '#cf9c50');
+            ctx.fillStyle = dough; blob(r - 14, 1, 3); ctx.fill();
+            for (let k = 0; k < 40; k++) { const a = rnd(k + 200) * T, d = Math.sqrt(rnd(k + 300)) * (r - 22); ctx.fillStyle = k % 2 ? 'rgba(190,130,60,0.18)' : 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 1 + rnd(k + 400) * 4, 0, T); ctx.fill(); }
+            if (pizzaBuild.has('sauce')) {
+                const sc = ctx.createRadialGradient(cx - 28, cy - 32, 8, cx, cy, r - 14); sc.addColorStop(0, '#ea3f26'); sc.addColorStop(0.7, '#c42414'); sc.addColorStop(1, '#8b130b'); ctx.fillStyle = sc; blob(r - 17, 1.8, 5); ctx.fill();
+                ctx.lineCap = 'round'; for (let k = 0; k < 5; k++) { ctx.strokeStyle = k % 2 ? 'rgba(255,150,110,0.25)' : 'rgba(110,10,4,0.28)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, 14 + k * 16, k, k + 4.6); ctx.stroke(); }
+                for (let k = 0; k < 34; k++) { const a = rnd(k + 500) * T, d = Math.sqrt(rnd(k + 540)) * (r - 26); ctx.fillStyle = k % 3 ? 'rgba(40,90,20,0.8)' : 'rgba(255,190,150,0.5)'; ctx.fillRect(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 3, 1.6); }
+            }
+            if (pizzaBuild.has('cheese')) {
+                const ch = ctx.createRadialGradient(cx - 30, cy - 36, 8, cx, cy, r - 18); ch.addColorStop(0, '#fff0a6'); ch.addColorStop(0.55, '#ffd758'); ch.addColorStop(1, '#eda727'); ctx.fillStyle = ch; blob(r - 24, 3.4, 2); ctx.fill();
+                for (let k = 0; k < 26; k++) { const a = rnd(k + 600) * T, d = Math.sqrt(rnd(k + 640)) * (r - 36), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, q = 4 + rnd(k + 680) * 9, g = ctx.createRadialGradient(x, y, 0, x, y, q); g.addColorStop(0, k % 3 ? 'rgba(196,104,22,0.55)' : 'rgba(255,255,235,0.75)'); g.addColorStop(1, 'rgba(255,200,80,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, q, 0, T); ctx.fill(); }
+                if (pizzaBuild.has('sauce')) for (let k = 0; k < 9; k++) { const a = rnd(k + 700) * T, d = (0.3 + 0.65 * rnd(k + 720)) * (r - 34); ctx.fillStyle = 'rgba(196,40,20,0.55)'; ctx.beginPath(); ctx.ellipse(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 5 + rnd(k) * 6, 3.4, a, 0, T); ctx.fill(); }
+            }
+            const lay = (name, size, list, spin) => list.forEach(([ox, oy], i) => { ctx.fillStyle = 'rgba(60,20,0,0.35)'; ctx.beginPath(); ctx.ellipse(cx + ox + 2, cy + oy + 3, size * 0.44, size * 0.40, 0, 0, T); ctx.fill(); if (!P.draw(ctx, name, cx + ox, cy + oy, size, { angle: spin * i * 1.3 })) { ctx.fillStyle = PIZZA_TOPPING_META[name] ? '#b91c1c' : '#ca8a04'; ctx.beginPath(); ctx.arc(cx + ox, cy + oy, size * 0.4, 0, T); ctx.fill(); } });
+            if (pizzaBuild.has('pepperoni')) lay('pepperoni', 33, [[0, 0], [-48, -24], [48, -24], [-44, 32], [44, 32], [0, -56], [0, 56], [-70, 4], [70, 4]], 1);
+            if (pizzaBuild.has('mushroom')) lay('mushroomslice', 27, [[-26, -44], [28, -42], [-56, -6], [56, -4], [-26, 46], [28, 44], [0, -18]], 1);
+            if (pizzaBuild.has('pineapple')) lay('pineapplechunk', 26, [[-36, -22], [36, -22], [-18, 22], [22, 20], [0, -66], [-50, 20], [50, 20]], 1);
+            if (pizzaBuild.has('pepper')) lay('pepperring', 27, [[-16, -52], [38, -44], [-60, 18], [54, 16], [-22, 58], [26, 56], [16, -6]], 1);
+            if (pizzaBuild.size) { const t = performance.now() / 1000; ctx.lineCap = 'round'; for (let k = 0; k < 4; k++) { const u = (t * 0.35 + k / 4) % 1, x = cx - 54 + k * 36; ctx.strokeStyle = `rgba(255,255,255,${0.20 * Math.sin(u * Math.PI)})`; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x, cy - 10 - u * 70); ctx.bezierCurveTo(x + 14, cy - 28 - u * 70, x - 14, cy - 44 - u * 70, x + 4, cy - 62 - u * 70); ctx.stroke(); } }
+            ctx.restore();
+        }
+
         function drawPizzaScene(overlayTitle, overlaySub) {
             if (!pizzaCtx) return;
             const ctx = pizzaCtx;
@@ -46227,6 +46292,12 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 // Customer Cube Character
                 ctx.save();
                 ctx.translate(108, 198 + bounce);
+                ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, 50 - bounce, 48, 9, 0, 0, Math.PI * 2); ctx.fill();
+                const realGuest = !!(window.CubeProps && window.CubeProps.hero(ctx, 98, { body: '#15171d', stickers: [cust.body, cust.hat, '#f4f6fb', cust.body], lookX: 5 }));
+                if (realGuest) { // hat, and a mouth that shows the patience
+                    ctx.fillStyle = cust.hat; ctx.beginPath(); ctx.ellipse(6, -50, 34, 17, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(-4, -57, 14, 5, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(8, -49, 40, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = cust.hat; ctx.beginPath(); ctx.ellipse(8, -51, 40, 6, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7; ctx.lineCap = 'round'; for (const c of ['#ffffff', '#0f172a']) { ctx.strokeStyle = c; ctx.beginPath(); if (ratio > 0.35) ctx.arc(-13, 18, 11, 0.12 * Math.PI, 0.88 * Math.PI); else ctx.arc(-13, 33, 10, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke(); ctx.lineWidth = 3.5; }
+                } else {
                 ctx.fillStyle = cust.body;
                 ctx.strokeStyle = '#0f172a';
                 ctx.lineWidth = 3;
@@ -46255,6 +46326,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 if (ratio > 0.35) ctx.arc(0, 12, 12, 0.1 * Math.PI, 0.9 * Math.PI);
                 else ctx.arc(0, 24, 11, 1.15 * Math.PI, 1.85 * Math.PI);
                 ctx.stroke();
+                }
                 ctx.restore();
 
                 // Customer Nameplate
@@ -46312,6 +46384,8 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             ctx.beginPath(); ctx.roundRect(cx - 22, cy + 90, 44, 80, 12); ctx.fill(); ctx.stroke();
             ctx.beginPath(); ctx.arc(cx, cy, r + 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
+            if (window.CubeProps) drawRealPizza(ctx, cx, cy, r);
+            else {
             // Golden Crust
             ctx.fillStyle = '#f59e0b';
             ctx.strokeStyle = '#b45309';
@@ -46382,6 +46456,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 for (const [ox, oy] of coords) {
                     ctx.beginPath(); ctx.arc(cx + ox, cy + oy, 10, 0, Math.PI * 1.45); ctx.stroke();
                 }
+            }
             }
 
             // Label above pizza
@@ -47102,11 +47177,11 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
     <script src="arcade-extra-games-b.js?v=20"></script>
     <script src="arcade-extra-games-c.js?v=21"></script>
     <script src="arcade-extra-games-d.js?v=26"></script>
-    <script src="arcade-extra-games-e.js?v=19"></script>
+    <script src="arcade-extra-games-e.js?v=20"></script>
     <script src="arcade-extra-games-f.js?v=19"></script>
     <script src="arcade-extra-games-g.js?v=17"></script>
     <script src="arcade-extra-games-h.js?v=19"></script>
-    <script src="arcade-extra-games-i.js?v=23"></script>
+    <script src="arcade-extra-games-i.js?v=24"></script>
     <script src="arcade-extra-games-j.js?v=4"></script>
     <script src="arcade-extra-games-k.js?v=85"></script>
     <script src="arcade-extra-games-l.js?v=11"></script>

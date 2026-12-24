@@ -5,7 +5,7 @@
 // Range streams & cross-origin APIs (Firebase, WCA, YouTube, Fonts).
 // =========================================================================
 
-const CACHE_NAME = 'cube4fun-app-v176';
+const CACHE_NAME = 'cube4fun-app-v177';
 
 const APP_SHELL_URLS = [
     './',
@@ -68,7 +68,7 @@ const APP_SHELL_URLS = [
     './arcade-realism-fx.js',
     './arcade-studio-fx.js',
     './arcade-props.js',
-    './arcade-props.png',
+    './arcade-props-4.png',
     './arcade-mega-200-catalog.js',
     './arcade-mega-200-engines-a.js',
     './arcade-mega-200-engines-b.js',
@@ -160,7 +160,8 @@ self.addEventListener('fetch', (event) => {
 
     // Stale-While-Revalidate for icons and small static images
     event.respondWith(
-        caches.match(req, { ignoreSearch: true }).then((cached) => {
+        // The same address with the same ?v= only: an old picture must never stand in for a new one
+        caches.match(req).then((cached) => {
             const netFetch = fetch(req)
                 .then((res) => {
                     if (res && res.ok && res.type === 'basic') {
@@ -169,7 +170,7 @@ self.addEventListener('fetch', (event) => {
                     }
                     return res;
                 })
-                .catch(() => cached);
+                .catch(async () => cached || (await caches.match(req, { ignoreSearch: true })) || Response.error());
             return cached || netFetch;
         })
     );
