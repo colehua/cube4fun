@@ -112,7 +112,7 @@
         function hat(kind, at, mul, R, F, U, a) {
             if (!kind) return; const col = a.hatCol || a.shirt || '#ef4444', b = (r, f, u, hr, hf, hu, c, d) => block(at(r, f, u), mul(R, hr), mul(F, hf), mul(U, hu), c, d);
             if (kind === 'cap') { b(0, 0, 50.6, 8.8, 8.8, 2.2, col); b(0, 12, 49.4, 7, 4, 0.7, col); }
-            else if (kind === 'band') { b(0, 0, 46, 8.9, 8.9, 1.4, col); b(3, -10, 45, 1.6, 2, 3, col); }
+            else if (kind === 'band') { for (const s of [-1, 1]) { b(s * 8.7, 0, 46, 0.3, 8.9, 1.4, col); b(0, s * 8.7, 46, 8.9, 0.3, 1.4, col); } b(3, -10, 45, 1.6, 2, 3, col); }
             else if (kind === 'crown') { b(0, 0, 51, 7.4, 7.4, 2, '#facc15'); for (const [r, f] of [[-6, -6], [6, -6], [-6, 6], [6, 6], [0, 6], [0, -6]]) b(r, f, 55, 1.4, 1.4, 2.6, '#fbbf24'); }
             else if (kind === 'helmet') { b(0, -0.6, 48.5, 9.4, 9.4, 3, col); b(0, -5, 42, 9.4, 5, 5, col); b(0, -1, 54, 1.4, 9, 3.4, '#dc2626'); }
             else if (kind === 'topknot') { b(0, -2, 50.2, 6, 6, 1.6, '#1b1c24'); b(0, -4, 53, 2.6, 3.4, 2.4, '#1b1c24'); }
