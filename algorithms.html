@@ -961,7 +961,7 @@
                 <!-- ZBLL -->
                 <div id="zb-zbll" class="sub-content">
                     <h3 style="font-family: 'DynaPuff', cursive; color: #333;">ZBLL (ZB Last Layer) - 493 Cases</h3>
-                    <p style="font-weight: bold; font-size: 1.1em; color: #555;">If the last layer cross edges are already oriented, ZBLL solves the entire last layer (OLL and PLL) in one single algorithm!</p>
+                    <p style="font-weight: bold; font-size: 1.1em; color: #555;">If the last layer cross edges are already oriented, ZBLL solves the entire last layer (OLL and PLL) in one single algorithm! Every case has its own video: press <strong>Play 3D 🎥</strong>. A U turn before or after the algorithm can be necessary.</p>
                     
                     <div style="margin-bottom: 20px;">
                         <label for="zbll-subset" style="font-weight: bold; font-size: 1.1em; margin-right: 10px;">Select ZBLL Subset:</label>
@@ -973,6 +973,7 @@
                             <option value="Pi">Pi Cases (72 algs)</option>
                             <option value="Sune">Sune Cases (72 algs)</option>
                             <option value="ASune">Anti-Sune Cases (72 algs)</option>
+                            <option value="PLL">PLL Cases (21 algs)</option>
                         </select>
                     </div>
                     <div class="alg-grid" id="grid-zbll"></div>
@@ -1222,8 +1223,27 @@
     <script src="home-cube.js?v=2"></script>
     <script src="play-cube.js?v=2"></script>
     <script src="cube-video.js?v=1"></script>
+    <script src="zbll-data.js?v=1"></script>
     <script>
         // Database of popular cubing algorithms
+        // zbll-data.js -> cards
+        function buildZbll() {
+            const words = { T: 'T shape on top', U: 'U shape on top', L: 'L shape (bowtie) on top', H: 'H shape on top', Pi: 'Pi shape on top', Sune: 'Sune shape on top', ASune: 'Anti-Sune shape on top' };
+            const all = {};
+            for (const [subset, list] of Object.entries(window.ZBLL_DATA || {})) {
+                all[subset] = list.map(([group, ...algs], index) => {
+                    const turns = [...new Set(algs[0].replace(/[^A-Za-z]/g, ''))].join(' '), count = algs[0].trim().split(/\s+/).length;
+                    return {
+                        name: subset === 'PLL' ? `ZBLL: ${group}` : `ZBLL-${subset} ${index + 1}`,
+                        moves: algs[0], algs,
+                        desc: `${subset === 'PLL' ? 'The top is already yellow' : `${words[subset]}, corner group ${group}`}. ${count} moves with ${turns}.`,
+                        cat: 'ZBLL', tags: `zbll, ${subset.toLowerCase()}`
+                    };
+                });
+            }
+            return all;
+        }
+
                 const ALGORITHMS = {
     "pll": [
         {
@@ -3335,352 +3355,7 @@
             "vis": "010111011 100 001 100 000"
         }
     ],
-    "zbll": {
-        "T": [
-            {
-                "name": "ZBLL-T 1",
-                "moves": "R U2 R' U' R U' R2 F R F' R U R'",
-                "algs": [
-                    "R U2 R' U' R U' R2 F R F' R U R'"
-                ],
-                "desc": "T-case with opposite corners and matching headlights.",
-                "cat": "ZBLL",
-                "tags": "zbll, t"
-            },
-            {
-                "name": "ZBLL-T 2",
-                "moves": "R U2 R2 F R F' R U2 R'",
-                "algs": [
-                    "R U2 R2 F R F' R U2 R'"
-                ],
-                "desc": "T-case with 2x1 block on back.",
-                "cat": "ZBLL",
-                "tags": "zbll, t"
-            },
-            {
-                "name": "ZBLL-T 3",
-                "moves": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
-                "algs": [
-                    "F R U' R' U' R U R' F' R U R' U' R' F R F'"
-                ],
-                "desc": "T-case with diagonal corner swap.",
-                "cat": "ZBLL",
-                "tags": "zbll, t"
-            },
-            {
-                "name": "ZBLL-T 4",
-                "moves": "R' U' R U' R' U2 R2 U R' U R U2 R'",
-                "algs": [
-                    "R' U' R U' R' U2 R2 U R' U R U2 R'"
-                ],
-                "desc": "T-case pure corner 3-cycle.",
-                "cat": "ZBLL",
-                "tags": "zbll, t"
-            },
-            {
-                "name": "ZBLL-T 5",
-                "moves": "r U' r' U' r U r' F' R U R'",
-                "algs": [
-                    "r U' r' U' r U r' F' R U R'"
-                ],
-                "desc": "T-case with 2x2 block on front-right.",
-                "cat": "ZBLL",
-                "tags": "zbll, t"
-            },
-            {
-                "name": "ZBLL-T 6",
-                "moves": "R U R' U R U2' R' U R' U' R U' R' U2 R",
-                "algs": [
-                    "R U R' U R U2' R' U R' U' R U' R' U2 R"
-                ],
-                "desc": "T-case double Sune combination.",
-                "cat": "ZBLL",
-                "tags": "zbll, t"
-            }
-        ],
-        "U": [
-            {
-                "name": "ZBLL-U 1",
-                "moves": "R' U2 R F U' R' U' R U F' R'",
-                "algs": [
-                    "R' U2 R F U' R' U' R U F' R'"
-                ],
-                "desc": "U-case with headlights on front and opposite edges.",
-                "cat": "ZBLL",
-                "tags": "zbll, u"
-            },
-            {
-                "name": "ZBLL-U 2",
-                "moves": "R U2 R' U' F' L' U' L U F",
-                "algs": [
-                    "R U2 R' U' F' L' U' L U F"
-                ],
-                "desc": "U-case with solved block on left.",
-                "cat": "ZBLL",
-                "tags": "zbll, u"
-            },
-            {
-                "name": "ZBLL-U 3",
-                "moves": "r U r' U2 r U' r' F R' F' R",
-                "algs": [
-                    "r U r' U2 r U' r' F R' F' R"
-                ],
-                "desc": "U-case with solved 1x3 bar on back.",
-                "cat": "ZBLL",
-                "tags": "zbll, u"
-            },
-            {
-                "name": "ZBLL-U 4",
-                "moves": "R' U' R U' R2' F' R U R U' R' F U2 R",
-                "algs": [
-                    "R' U' R U' R2' F' R U R U' R' F U2 R"
-                ],
-                "desc": "U-case with headlights on back.",
-                "cat": "ZBLL",
-                "tags": "zbll, u"
-            },
-            {
-                "name": "ZBLL-U 5",
-                "moves": "R U R' U R U' R' U R U2' R2' U' R U' R' U2 R",
-                "algs": [
-                    "R U R' U R U' R' U R U2' R2' U' R U' R' U2 R"
-                ],
-                "desc": "U-case pure edge 3-cycle.",
-                "cat": "ZBLL",
-                "tags": "zbll, u"
-            }
-        ],
-        "L": [
-            {
-                "name": "ZBLL-L 1",
-                "moves": "R' U2 R U R' U' R U R' U' R U R' U R",
-                "algs": [
-                    "R' U2 R U R' U' R U R' U' R U R' U R"
-                ],
-                "desc": "L-case with headlights on right.",
-                "cat": "ZBLL",
-                "tags": "zbll, l"
-            },
-            {
-                "name": "ZBLL-L 2",
-                "moves": "R' U2 R' D' R U2 R' D R2",
-                "algs": [
-                    "R' U2 R' D' R U2 R' D R2"
-                ],
-                "desc": "L-case A9 commutator (pure corners).",
-                "cat": "ZBLL",
-                "tags": "zbll, l"
-            },
-            {
-                "name": "ZBLL-L 3",
-                "moves": "R U2 R D R' U2 R D' R2",
-                "algs": [
-                    "R U2 R D R' U2 R D' R2"
-                ],
-                "desc": "L-case inverse A9 commutator.",
-                "cat": "ZBLL",
-                "tags": "zbll, l"
-            },
-            {
-                "name": "ZBLL-L 4",
-                "moves": "F R' F' r U R U' r'",
-                "algs": [
-                    "F R' F' r U R U' r'"
-                ],
-                "desc": "L-case with matching block on front.",
-                "cat": "ZBLL",
-                "tags": "zbll, l"
-            },
-            {
-                "name": "ZBLL-L 5",
-                "moves": "F' r U R' U' r' F R",
-                "algs": [
-                    "F' r U R' U' r' F R"
-                ],
-                "desc": "L-case with bow-tie corner swap.",
-                "cat": "ZBLL",
-                "tags": "zbll, l"
-            },
-            {
-                "name": "ZBLL-L 6",
-                "moves": "R' U' R U R' F' R U R' U' R' F R2",
-                "algs": [
-                    "R' U' R U R' F' R U R' U' R' F R2"
-                ],
-                "desc": "L-case with solved 1x3 bar on left.",
-                "cat": "ZBLL",
-                "tags": "zbll, l"
-            }
-        ],
-        "H": [
-            {
-                "name": "ZBLL-H 1",
-                "moves": "R U2 R' U' R U R' U' R U' R'",
-                "algs": [
-                    "R U2 R' U' R U R' U' R U' R'"
-                ],
-                "desc": "H-case pure corner orientation (COLL H1).",
-                "cat": "ZBLL",
-                "tags": "zbll, h"
-            },
-            {
-                "name": "ZBLL-H 2",
-                "moves": "F R U R' U' R U R' U' R U R' U' F'",
-                "algs": [
-                    "F R U R' U' R U R' U' R U R' U' F'"
-                ],
-                "desc": "H-case with opposite corners swap.",
-                "cat": "ZBLL",
-                "tags": "zbll, h"
-            },
-            {
-                "name": "ZBLL-H 3",
-                "moves": "R U R' U R U' R' U R U2' R'",
-                "algs": [
-                    "R U R' U R U2' R'"
-                ],
-                "desc": "H-case Sune-based trigger.",
-                "cat": "ZBLL",
-                "tags": "zbll, h"
-            },
-            {
-                "name": "ZBLL-H 4",
-                "moves": "R U2' R2' U' R2 U' R2' U2' R",
-                "algs": [
-                    "R U2' R2' U' R2 U' R2' U2' R"
-                ],
-                "desc": "H-case with matching side blocks.",
-                "cat": "ZBLL",
-                "tags": "zbll, h"
-            }
-        ],
-        "Pi": [
-            {
-                "name": "ZBLL-Pi 1",
-                "moves": "R U2 R2 U' R2 U' R2 U2 R",
-                "algs": [
-                    "R U2 R2 U' R2 U' R2 U2 R"
-                ],
-                "desc": "Pi-case with headlights on front and back (COLL Pi1).",
-                "cat": "ZBLL",
-                "tags": "zbll, pi"
-            },
-            {
-                "name": "ZBLL-Pi 2",
-                "moves": "R U' R' U2 R U2 R' U' F' U F",
-                "algs": [
-                    "R U' R' U2 R U2 R' U' F' U F"
-                ],
-                "desc": "Pi-case with opposite corners swap.",
-                "cat": "ZBLL",
-                "tags": "zbll, pi"
-            },
-            {
-                "name": "ZBLL-Pi 3",
-                "moves": "r U' r2' U r2 U r2' U' r",
-                "algs": [
-                    "r U' r2' U r2 U r2' U' r"
-                ],
-                "desc": "Pi-case wide move trigger.",
-                "cat": "ZBLL",
-                "tags": "zbll, pi"
-            },
-            {
-                "name": "ZBLL-Pi 4",
-                "moves": "R' U2 R2 U R2' U R2 U2 R'",
-                "algs": [
-                    "R' U2 R2 U R2' U R2 U2 R'"
-                ],
-                "desc": "Pi-case mirror symmetrical.",
-                "cat": "ZBLL",
-                "tags": "zbll, pi"
-            }
-        ],
-        "Sune": [
-            {
-                "name": "ZBLL-Sune 1",
-                "moves": "R U R' U R U2 R'",
-                "algs": [
-                    "R U R' U R U2 R'"
-                ],
-                "desc": "Standard Sune with solved edges.",
-                "cat": "ZBLL",
-                "tags": "zbll, sune"
-            },
-            {
-                "name": "ZBLL-Sune 2",
-                "moves": "R U2 R' U' R U' R' U' F' U F",
-                "algs": [
-                    "R U2 R' U' R U' R' U' F' U F"
-                ],
-                "desc": "Sune with diagonal corner swap.",
-                "cat": "ZBLL",
-                "tags": "zbll, sune"
-            },
-            {
-                "name": "ZBLL-Sune 3",
-                "moves": "R U R' U R U2' R' U' R' U' R U' R' U2 R",
-                "algs": [
-                    "R U R' U R U2' R' U' R' U' R U' R' U2 R"
-                ],
-                "desc": "Sune combined with Anti-Sune (pure edges).",
-                "cat": "ZBLL",
-                "tags": "zbll, sune"
-            },
-            {
-                "name": "ZBLL-Sune 4",
-                "moves": "R' U2 R U R' U R F R' F' R",
-                "algs": [
-                    "R' U2 R U R' U R F R' F' R"
-                ],
-                "desc": "Sune with adjacent corners swap.",
-                "cat": "ZBLL",
-                "tags": "zbll, sune"
-            }
-        ],
-        "ASune": [
-            {
-                "name": "ZBLL-ASune 1",
-                "moves": "R U2 R' U' R U' R'",
-                "algs": [
-                    "R U2 R' U' R U' R'"
-                ],
-                "desc": "Standard Anti-Sune with solved edges.",
-                "cat": "ZBLL",
-                "tags": "zbll, asune"
-            },
-            {
-                "name": "ZBLL-ASune 2",
-                "moves": "R' U' R U' R' U2 R U F U' F'",
-                "algs": [
-                    "R' U' R U' R' U2 R U F U' F'"
-                ],
-                "desc": "Anti-Sune with diagonal corner swap.",
-                "cat": "ZBLL",
-                "tags": "zbll, asune"
-            },
-            {
-                "name": "ZBLL-ASune 3",
-                "moves": "L' U' L U' L' U2 L",
-                "algs": [
-                    "L' U' L U' L' U2 L"
-                ],
-                "desc": "Left-handed Anti-Sune mirror.",
-                "cat": "ZBLL",
-                "tags": "zbll, asune"
-            },
-            {
-                "name": "ZBLL-ASune 4",
-                "moves": "R U2' R' U' R U' R' F' U' F R U R'",
-                "algs": [
-                    "R U2' R' U' R U' R' F' U' F R U R'"
-                ],
-                "desc": "Anti-Sune with adjacent corners swap.",
-                "cat": "ZBLL",
-                "tags": "zbll, asune"
-            }
-        ]
-    },
+    "zbll": buildZbll(), // all 493 cases, from zbll-data.js
     "zbls": [
         {
             "name": "ZBLS Case 1 (Basic Insertion)",
@@ -5424,6 +5099,12 @@
         if (searchInput) {
             searchInput.addEventListener('input', function() {
                 const query = searchInput.value.toLowerCase().trim();
+                // on the ZB page, search in all 493 ZBLL cases, not only in the subset that is open
+                const zbPage = document.getElementById('content-zb');
+                if (zbPage && zbPage.style.display !== 'none') {
+                    if (query === '') loadZbllSubset();
+                    else populateGrid('grid-zbll', Object.values(ALGORITHMS.zbll).flat().filter(a => (a.name + ' ' + a.tags + ' ' + a.moves).toLowerCase().includes(query)).slice(0, 72));
+                }
                 const cards = document.querySelectorAll('.alg-card');
                 
                 if (query === "") {

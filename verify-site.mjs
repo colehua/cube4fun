@@ -6516,7 +6516,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v170"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v171"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8584,15 +8584,24 @@ try { // the realistic cube videos: scrambles in the timer, algorithms
     const eng = new box.CubeEngine(); let f = JSON.parse(JSON.stringify(eng.faces));
     for (let q = 0; q < 3; q++) for (const m of "R U' F2 L D' B M E' S2 r l' u d2 f' b x y' z2 Rw Lw' Uw2 Dw Fw' Bw M' S E2".split(' ')) { eng.applyMove(m); f = V.turnFaces(f, V.readMove(m, 3), 3); assert.equal(JSON.stringify(f), JSON.stringify(eng.faces), 'The picture and the video disagree at ' + m); }
     // every algorithm of the page can be played, and its video ends with the solved cube (F2L and other parts included, because it starts from the reverse)
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'zbll-data.js'), 'utf8') + cut(algs, '        function buildZbll() {', 'const ALGORITHMS = '), box);
     vm.runInContext('globalThis.ALGORITHMS = ' + cut(algs, 'const ALGORITHMS = ', '        // ====').replace('const ALGORITHMS = ', ''), box);
     let played = 0; const solvedSides = (x) => Object.values(x).every((side) => side.every((c) => c === side[0]));
     const all = Object.values(box.ALGORITHMS).flatMap((g) => (Array.isArray(g) ? g : Object.values(g).flat()));
     for (const item of all) for (const alg of new Set([item.moves, ...(item.algs || [])])) { const bad = V.splitMoves(alg).filter((t) => !V.readMove(t, 3)); assert.equal(bad.length, 0, `${item.name}: "${alg}" has parts that are not moves: ${bad}`); video.load({ moves: alg, look: 'yellow', backwards: true }); const st = video.state(); assert.equal(st.faces.U[4], 'yellow'); assert.equal(st.faces.F[4], 'green'); assert.ok(st.moves.length && solvedSides(st.states[st.moves.length]), `${item.name}: the video must end solved`); played++; }
+    // ZBLL is complete: every last layer with good edges, each case one time, held any way, with any U turn before or after
+    const Z = box.ALGORITHMS.zbll, sizes = { T: 72, U: 72, L: 72, H: 40, Pi: 72, Sune: 72, ASune: 72, PLL: 21 }, cases = new Set(); for (const k in sizes) assert.equal(Z[k].length, sizes[k], `ZBLL ${k} must be complete`);
+    const spinU = V.readMove('U', 3), whole = V.readMove('y', 3), caseOf = (x) => { let best = ''; for (let u = 0; u < 4; u++) { let g = x; for (let y = 0; y < 4; y++) { const m = {}; for (const c of 'UFRBLD') m[g[c][4]] = c; for (let shift = 0; shift < 4; shift++) { const side = 'FRBL', name = (c) => (side.includes(m[c]) ? side[(side.indexOf(m[c]) + shift) % 4] : m[c]), t = ['U', 'F', 'R', 'B', 'L'].map((c) => [...g[c]].slice(0, c === 'U' ? 9 : 3).map(name).join('')).join(''); if (!best || t < best) best = t; } g = V.turnFaces(g, whole, 3); } x = V.turnFaces(x, spinU, 3); } return best; };
+    for (const item of Object.values(Z).flat()) for (const [n, alg] of item.algs.entries()) {
+        video.load({ moves: alg, look: 'yellow', backwards: true }); const x = video.state().faces; assert.ok(x.D.every((c) => c === 'white') && [1, 3, 5, 7].every((q) => x.U[q] === 'yellow') && 'FRBL'.split('').every((c) => x[c].slice(3).every((q) => q === x[c][4])), `${item.name}: only the last layer may be open, with good edges`);
+        const id = caseOf(x); if (n) assert.ok(item.id === id, `${item.name}: the other way solves a different case`); else { assert.ok(!cases.has(id), `${item.name} is there twice`); cases.add(id); item.id = id; }
+    }
+    assert.equal(cases.size, 493, 'ZBLL has 493 cases'); assert.ok(!cases.has(caseOf(V.solvedFaces(3, V.YELLOW_UP))), 'A solved cube is not a case');
     // the buttons
     video.load({ moves: "R U R' U'", N: 3 }); video.start(); let guard = 0; while (waits.length && guard++ < 50) { const [fn] = waits.shift(); fn(); for (let q = 0; q < 60 && frames.length; q++) frames.shift()(clock += 16); }
     assert.equal(video.state().step, 4); assert.ok(!video.state().playing); assert.equal(JSON.stringify(video.view.state().shown), JSON.stringify(video.state().faces), 'The cube must show the last move');
     video.go(3); video.go(0); for (let q = 0; q < 60 && frames.length; q++) frames.shift()(clock += 16); assert.ok(solvedSides(video.view.state().shown)); assert.ok(video.key({ key: 'ArrowRight', preventDefault() {} })); assert.equal(video.state().step, 1); video.start(); video.pause(); assert.equal(waits.length, 0, 'Pause must stop the video');
-    pass(`Cube videos: ${played} algorithms play to the end, pictures and videos agree, play, pause, back and jump work`);
+    pass(`Cube videos: ${played} algorithms play to the end, all 493 ZBLL cases are there and proven, pictures and videos agree, play, pause, back and jump work`);
 } catch (err) {
     fail('Cube video player check', err);
 }
