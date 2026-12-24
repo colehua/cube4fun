@@ -1837,139 +1837,46 @@
             }
         }
 
+        // Straight from above: a point of the sea is at the same place in the picture, tall things lean a little to the outside
+        const S = global.Block3D ? global.Block3D(ctx, W, H, { pitch: Math.PI / 2, x: W / 2, y: H / 2, z: 0, dist: 620, F: 620, cy: H / 2 }) : null;
+        function sea() {
+            const g = S.ctx.createLinearGradient(0, 0, 0, H); if (g && g.addColorStop) { g.addColorStop(0, '#07335a'); g.addColorStop(1, '#0a5377'); } S.ctx.fillStyle = g; S.ctx.fillRect(0, 0, W, H); const r = S.dice(6), a = [], b = []; for (let i = 0; i < 520; i++) { const x = r() * W, y = r() * H, w = 5 + r() * 16; (i % 2 ? a : b).push([[x - w, y, 0], [x, y - 1.8, 0], [x + w, y, 0], [x, y + 1, 0]]); } S.many(a, 'rgba(160,225,255,0.13)'); S.many(b, 'rgba(0,16,40,0.20)');
+            for (const [ox, oy, c] of [[L_OX, L_OY, '#1376a6'], [R_OX, R_OY, '#0d5a70']]) { const z = N * CELL; S.ctx.fillStyle = 'rgba(0,10,26,0.45)'; rRect(S.ctx, ox - 8, oy - 6, z + 18, z + 18, 12); S.ctx.fill(); S.ctx.fillStyle = '#c3ccd8'; rRect(S.ctx, ox - 9, oy - 9, z + 18, z + 18, 11); S.ctx.fill(); S.ctx.fillStyle = '#64748b'; rRect(S.ctx, ox - 5, oy - 5, z + 10, z + 10, 7); S.ctx.fill(); S.ctx.fillStyle = c; S.ctx.fillRect(ox, oy, z, z); const u = [], v = []; for (let i = 0; i < 170; i++) { const w = 5 + r() * 13, x = ox + w + r() * (z - w * 2), y = oy + 3 + r() * (z - 6); (i % 2 ? u : v).push([[x - w, y, 0], [x - w * 0.3, y - 2.4, 0], [x + w, y, 0], [x + w * 0.2, y + 1.4, 0]]); } S.many(u, 'rgba(200,240,255,0.22)'); S.many(v, 'rgba(0,24,56,0.24)'); }
+        }
+        // A real ship: a pointed hull with a deck, and towers, guns, planes or a submarine's fin on top
+        function ship(cx, cy, len, yaw, sp, k) {
+            const l = len * CELL / 2 - 3, w = len >= 5 ? 13 : len === 4 ? 11.5 : 9.5, c = Math.cos(yaw), s = Math.sin(yaw), sub = sp.name === 'Submarine', low = sp.sunk ? 0.55 : 1, grey = S.lit(sub ? '#4a5568' : '#8e9bad', low), q = (f, r, z) => [cx + f * c - r * s, cy + f * s + r * c, z], line = (m, z) => (sub ? [[-1, 0], [-0.8, -0.7], [-0.3, -1], [0.6, -1], [0.92, -0.6], [1, 0], [0.92, 0.6], [0.6, 1], [-0.3, 1], [-0.8, 0.7]] : [[-1, -0.7], [-0.9, -1], [0.45, -1], [0.78, -0.62], [1, 0], [0.78, 0.62], [0.45, 1], [-0.9, 1], [-1, 0.7]]).map(([a, b]) => q(a * l * m, b * w * m, z));
+            S.face(line(1.10, 0.2).map((p) => [p[0] + 3, p[1] + 5, 0.2]), 'rgba(0,14,34,0.42)'); S.face(line(1.10, 0.3), 'rgba(235,250,255,0.45)'); S.face(line(0.96, 0.4), S.lit(sp.col, 0.62 * low)); S.face(line(1, 7), S.lit(sp.col, 0.95 * low)); S.face(line(0.91, 7.4), grey, S.lit(sub ? '#2b3444' : '#5d6878', low), 1);
+            const f = S.frame(cx, cy, 7, yaw), g = (n) => S.lit(n, low), gun = (x, d) => f.put(x, 0, 3, 5, 5.5, 3, g('#5c677a')).put(x + d * 10, -2.2, 4, 7, 1, 1, g('#2e3645')).put(x + d * 10, 2.2, 4, 7, 1, 1, g('#2e3645'));
+            if (sub) f.put(4, 0, 4, 9, 3.6, 5, g('#36404f')).put(6, 0, 12, 1, 1, 5, g('#cbd5e1')).put(-l + 8, 0, 1, 4, 9, 1, g('#36404f')).put(-l + 6, 0, 2, 4, 1.4, 3, g('#36404f'));
+            else if (len === 5) { const m = []; for (let a = -l + 12; a < l * 0.7; a += 15) m.push([q(a, -1, 7.8), q(a + 8, -1, 7.8), q(a + 8, 1, 7.8), q(a, 1, 7.8)]); S.many(m, '#ffffff'); S.many([[q(-l + 6, -7.4, 7.8), q(l * 0.5, -7.4, 7.8), q(l * 0.5, -6.6, 7.8), q(-l + 6, -6.6, 7.8)]], '#facc15'); f.put(4, 9, 7, 10, 3.4, 7, g('#d5dce6')).put(6, 9, 17, 4, 2.4, 4, g('#5c677a')).put(6, 9, 24, 1, 1, 5, g('#facc15')); for (const a of [-46, -22, 34]) f.put(a, -4, 2, 6, 1.2, 1.2, g('#e8eef6')).put(a - 1, -4, 2, 1.8, 5, 0.6, g('#94a3b8')).put(a - 5, -4, 2.6, 1, 2.2, 1, g('#dc2626')); }
+            else { gun(l * 0.42, 1); if (len === 4) { gun(l * 0.62, 1); gun(-l * 0.62, -1); } else if (len === 3) gun(-l * 0.6, -1); f.put(2, 0, 6, 9, 6.4, 6, g('#dfe5ee')).put(5, 0, 15, 5, 5, 3.4, g('#f4f7fb'), (n, br, p) => { if (n < 4) S.face(S.patch(p, 0.1, 0.35, 0.9, 0.8), '#24405f'); }).put(-9, 0, 9, 4, 3.6, 8, g('#5c677a')).put(-9, 0, 18, 4.2, 3.8, 1.4, g(sp.col)).put(3, 0, 23, 0.8, 0.8, 6, g('#2e3645')); }
+            f.draw(); void k;
+        }
         function drawRadar(ox, oy, grid, ships, isEnemy) {
-            const sz = N * CELL;
-            // Radar housing
-            ctx.fillStyle = isEnemy ? 'rgba(6, 26, 36, 0.92)' : 'rgba(10, 22, 40, 0.92)';
-            ctx.strokeStyle = isEnemy ? (sonarArmed ? '#4ade80' : '#38bdf8') : '#60a5fa';
-            ctx.lineWidth = 2.5;
-            rRect(ctx, ox - 6, oy - 6, sz + 12, sz + 12, 12);
-            ctx.fill();
-            ctx.stroke();
-
-            // Subtle rotating radar sweep beam on enemy grid
+            const sz = N * CELL, t = radarAngle, mid = (r, c) => [ox + c * CELL + CELL / 2, oy + r * CELL + CELL / 2], hr = hoverR >= 0 ? hoverR : curR, hc = hoverC >= 0 ? hoverC : curC;
+            ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, sz, sz); ctx.clip(); const w = []; for (let i = 0; i < 22; i++) { const x = ox + ((i * 67 + t * 9) % (sz + 40)) - 20, y = oy + (i * 41) % sz + Math.sin(t + i) * 3, l = 9 + (i * 7) % 12; w.push([[x - l, y, 0], [x, y - 2.4, 0], [x + l, y, 0], [x, y + 1.2, 0]]); } S.many(w, 'rgba(220,246,255,0.30)');
+            if (isEnemy) { ctx.fillStyle = 'rgba(74,222,128,0.10)'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(ox + sz / 2, oy + sz / 2); ctx.arc(ox + sz / 2, oy + sz / 2, sz * 0.75, t + k * 0.12, t + 0.55); ctx.closePath(); ctx.fill(); } ctx.strokeStyle = 'rgba(134,239,172,0.18)'; ctx.lineWidth = 1; for (const r of [45, 90, 135]) { ctx.beginPath(); ctx.arc(ox + sz / 2, oy + sz / 2, r, 0, Math.PI * 2); ctx.stroke(); } } ctx.restore();
+            ctx.strokeStyle = isEnemy ? 'rgba(134,239,172,0.34)' : 'rgba(214,240,255,0.34)'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 0; i <= N; i++) { ctx.moveTo(ox + i * CELL, oy); ctx.lineTo(ox + i * CELL, oy + sz); ctx.moveTo(ox, oy + i * CELL); ctx.lineTo(ox + sz, oy + i * CELL); } ctx.stroke();
+            ships.forEach((sp, i) => { if (isEnemy && !sp.sunk && battlePhase !== 'lose') return; const cells = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c].ship === i) cells.push([r, c]); if (!cells.length) return; const a = cells[0], b = cells[cells.length - 1], p = mid(...a), q = mid(...b), across = a[0] === b[0]; ship((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, cells.length, (across ? 0 : Math.PI / 2) + (sp.sunk ? 0.05 : Math.sin(t * 0.7 + i) * 0.012), sp, i); });
+            for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+                const cell = grid[r][c], [x, y] = mid(r, c), n = r * 8 + c; if (isEnemy && cell.pingSafe && !cell.shot) S.ball(x, y, 1, 4, '#7dd3fc'); if (!cell.shot) continue;
+                if (cell.ship >= 0) { S.face(S.disc(x, y, 9, 11, 9), 'rgba(24,12,10,0.7)'); for (let k = 0; k < 3; k++) { const q = (t * 0.7 + k / 3 + n * 0.13) % 1; ctx.globalAlpha = 0.5 * (1 - q); S.ball(x + q * 9, y - q * 6, 14 + q * 44, 5 + q * 9, '#4b4f58'); } ctx.globalAlpha = 1; for (const [d, e, q, col] of [[-3, 2, 7, '#ef4444'], [3, 1, 6, '#f97316'], [0, -1, 5, '#fde047']]) S.ball(x + d, y + e, 12, q + Math.sin(t * 9 + n + d) * 1.1, col); }
+                else { S.band(x, y, 0.4, 9.5, 12, 'rgba(235,250,255,0.55)', 1, 20); S.band(x, y, 0.4, 4.5, 6.5, 'rgba(235,250,255,0.85)', 1, 16); S.ball(x, y, 1, 3, '#f8fafc'); }
+            }
             if (isEnemy) {
-                ctx.save();
-                ctx.beginPath();
-                ctx.rect(ox, oy, sz, sz);
-                ctx.clip();
-                const cx = ox + sz / 2, cy = oy + sz / 2;
-                ctx.fillStyle = 'rgba(34, 197, 94, 0.06)';
-                ctx.beginPath();
-                ctx.moveTo(cx, cy);
-                ctx.arc(cx, cy, sz * 0.75, radarAngle, radarAngle + 0.55);
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
+                for (const b of sonarBlips) { const [x, y] = mid(b.r, b.c), a = clamp(b.life / b.maxLife, 0, 1); ctx.globalAlpha = a; S.band(x, y, 0.5, 8 + (1 - a) * 6, 10 + (1 - a) * 6, '#4ade80', 1, 20); S.ball(x, y, 2, 7, '#4ade80'); ctx.globalAlpha = 1; }
+                if (active && battlePhase === 'play' && turn === 'player') { if (sonarArmed) { const r0 = Math.max(0, hr - 1), c0 = Math.max(0, hc - 1), a = (Math.min(N - 1, hc + 1) - c0 + 1) * CELL, b = (Math.min(N - 1, hr + 1) - r0 + 1) * CELL; ctx.fillStyle = 'rgba(74,222,128,0.22)'; ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.5; ctx.fillRect(ox + c0 * CELL, oy + r0 * CELL, a, b); ctx.strokeRect(ox + c0 * CELL, oy + r0 * CELL, a, b); } else if (!grid[hr][hc].shot) { const [x, y] = mid(hr, hc), z = 12 + Math.sin(t * 5); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, z, 0, Math.PI * 2); for (const [d, e] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ctx.moveTo(x + d * 6, y + e * 6); ctx.lineTo(x + d * 16, y + e * 16); } ctx.stroke(); } }
             }
-
-            // Cells
-            for (let r = 0; r < N; r++) {
-                for (let c = 0; c < N; c++) {
-                    const x = ox + c * CELL, y = oy + r * CELL;
-                    const cell = grid[r][c];
-                    ctx.strokeStyle = isEnemy ? 'rgba(45, 212, 191, 0.22)' : 'rgba(96, 165, 250, 0.2)';
-                    ctx.lineWidth = 1;
-                    ctx.strokeRect(x, y, CELL, CELL);
-
-                    const showHull = (!isEnemy && cell.ship >= 0) || (isEnemy && cell.ship >= 0 && (ships[cell.ship].sunk || battlePhase === 'lose'));
-                    if (showHull) {
-                        const sp = ships[cell.ship];
-                        ctx.fillStyle = sp.sunk ? 'rgba(239, 68, 68, 0.45)' : sp.col;
-                        ctx.globalAlpha = sp.sunk ? 0.85 : 0.72;
-                        rRect(ctx, x + 3, y + 3, CELL - 6, CELL - 6, 6);
-                        ctx.fill();
-                        ctx.globalAlpha = 1;
-                    }
-
-                    if (isEnemy && cell.pingSafe && !cell.shot) {
-                        ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
-                        ctx.beginPath();
-                        ctx.arc(x + CELL / 2, y + CELL / 2, 4, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-
-                    if (cell.shot) {
-                        if (cell.ship >= 0) {
-                            ctx.fillStyle = '#ef4444';
-                            ctx.beginPath();
-                            ctx.arc(x + CELL / 2, y + CELL / 2, 9, 0, Math.PI * 2);
-                            ctx.fill();
-                            ctx.strokeStyle = '#fde047';
-                            ctx.lineWidth = 2;
-                            ctx.stroke();
-                        } else {
-                            ctx.strokeStyle = '#38bdf8';
-                            ctx.lineWidth = 2;
-                            ctx.beginPath();
-                            ctx.arc(x + CELL / 2, y + CELL / 2, 6, 0, Math.PI * 2);
-                            ctx.stroke();
-                        }
-                    }
-                }
-            }
-
-            // Sonar blips
-            if (isEnemy) {
-                for (const b of sonarBlips) {
-                    const bx = ox + b.c * CELL + CELL / 2;
-                    const by = oy + b.r * CELL + CELL / 2;
-                    ctx.save();
-                    ctx.globalAlpha = clamp(b.life / b.maxLife, 0, 1);
-                    ctx.fillStyle = '#4ade80';
-                    ctx.shadowColor = '#4ade80';
-                    ctx.shadowBlur = 12;
-                    ctx.beginPath();
-                    ctx.arc(bx, by, 7, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
-                }
-
-                // Hover crosshair or 3x3 sonar box
-                const hr = hoverR >= 0 ? hoverR : curR;
-                const hc = hoverC >= 0 ? hoverC : curC;
-                if (active && battlePhase === 'play' && turn === 'player') {
-                    if (sonarArmed) {
-                        const r0 = Math.max(0, hr - 1), c0 = Math.max(0, hc - 1);
-                        const r1 = Math.min(N - 1, hr + 1), c1 = Math.min(N - 1, hc + 1);
-                        ctx.fillStyle = 'rgba(74, 222, 128, 0.18)';
-                        ctx.strokeStyle = '#4ade80';
-                        ctx.lineWidth = 2.5;
-                        ctx.fillRect(ox + c0 * CELL, oy + r0 * CELL, (c1 - c0 + 1) * CELL, (r1 - r0 + 1) * CELL);
-                        ctx.strokeRect(ox + c0 * CELL, oy + r0 * CELL, (c1 - c0 + 1) * CELL, (r1 - r0 + 1) * CELL);
-                    } else if (!grid[hr][hc].shot) {
-                        const x = ox + hc * CELL, y = oy + hr * CELL;
-                        ctx.strokeStyle = '#fde047';
-                        ctx.lineWidth = 2.5;
-                        ctx.strokeRect(x + 2, y + 2, CELL - 4, CELL - 4);
-                    }
-                }
-            }
-
-            // Fleet ship status bars underneath
-            const barY = oy + sz + 18;
-            let bx = ox;
-            for (const sp of ships) {
-                const bw = sp.len * 11 + 8;
-                ctx.fillStyle = sp.sunk ? 'rgba(239,68,68,0.22)' : 'rgba(30,41,59,0.9)';
-                ctx.strokeStyle = sp.sunk ? '#ef4444' : sp.col;
-                ctx.lineWidth = 1.5;
-                rRect(ctx, bx, barY, bw, 22, 6);
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = sp.sunk ? '#f87171' : '#e2e8f0';
-                ctx.font = '800 10px Outfit, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(sp.sunk ? '✖' : String(sp.len), bx + bw / 2, barY + 11);
-                bx += bw + 6;
-            }
+            let bx = ox; for (const sp of ships) { const bw = sp.len * 11 + 8, y = oy + sz + 18; ctx.fillStyle = sp.sunk ? 'rgba(127,29,29,0.85)' : 'rgba(10,25,47,0.9)'; ctx.strokeStyle = sp.sunk ? '#ef4444' : sp.col; ctx.lineWidth = 1.5; rRect(ctx, bx, y, bw, 22, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = sp.sunk ? '#fca5a5' : '#f1f5f9'; ctx.font = '800 10px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sp.sunk ? '✖' : String(sp.len), bx + bw / 2, y + 11); bx += bw + 6; }
         }
 
         function draw(overlayTitle, overlaySub, accent) {
+            if (!S) { if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent || '#38bdf8'); return; }
             ctx.save();
-            drawDarkBg(ctx, W, H, '#041222', '#0a192f', 'rgba(45,212,191,0.05)');
+            S.begin();
             fx.applyShake(ctx);
+            S.still('sea', sea);
 
             // Top Banner
             ctx.textAlign = 'center';
@@ -2043,17 +1950,15 @@
             if (missile) {
                 const t = clamp(missile.t, 0, 1);
                 const mx = missile.sx + (missile.tx - missile.sx) * t;
-                const my = missile.sy + (missile.ty - missile.sy) * t - Math.sin(t * Math.PI) * 90;
-                ctx.save();
-                ctx.fillStyle = missile.fromPlayer ? '#fde047' : '#f43f5e';
-                ctx.shadowColor = ctx.fillStyle;
-                ctx.shadowBlur = 14;
-                ctx.beginPath();
-                ctx.arc(mx, my, 6, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
+                const my = missile.sy + (missile.ty - missile.sy) * t, mz = Math.sin(t * Math.PI) * 150;
+                S.shadow(mx, my, 0.4, 6, 0.4);
+                const f = S.frame(mx, my, mz + 6, Math.atan2(missile.ty - missile.sy, missile.tx - missile.sx), -Math.cos(t * Math.PI) * 0.8);
+                f.put(0, 0, 0, 10, 3, 3, '#f8fafc').put(12, 0, 0, 3, 2.2, 2.2, missile.fromPlayer ? '#facc15' : '#ef4444').put(-8, 0, 0, 2.4, 7, 1, '#ef4444').put(-8, 0, 0, 2.4, 1, 7, '#ef4444');
+                f.draw();
+                for (let i = 1; i < 6; i++) S.ball(...f.at(-10 - i * 7, 0, 0), 6.5 - i, i < 3 ? '#fde047' : '#fb923c');
             }
 
+            S.end();
             fx.draw(ctx);
             ctx.restore();
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent || '#38bdf8');

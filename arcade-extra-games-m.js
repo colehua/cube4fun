@@ -166,99 +166,29 @@
                 updateHud();
             }
 
+            const S = global.Block3D ? global.Block3D(ctx, W, H, { pitch: 0.40, x: 0, y: -40, z: 30, dist: 330, F: 600, cy: 300 }) : null;
+            // Evening in the canyon: a warm sky and red table mountains
+            function canyon() { S.sky('#33579e', '#ffcf8a', 150); const g = S.ctx.createRadialGradient(250, 92, 6, 250, 92, 150); if (g && g.addColorStop) { g.addColorStop(0, '#fffbe0'); g.addColorStop(0.2, '#ffeaa0'); g.addColorStop(0.24, 'rgba(255,214,130,0.5)'); g.addColorStop(1, 'rgba(255,190,120,0)'); } S.ctx.fillStyle = g; S.ctx.fillRect(0, 0, W, 260); for (let [x, w, h, c] of [[-60, 190, 74, '#a3512f'], [170, 120, 52, '#b4613a'], [430, 150, 66, '#a8552f'], [560, 230, 92, '#96472a'], [330, 90, 40, '#bd6c44']]) { const y = 96; h *= 0.72; S.ctx.fillStyle = c; S.ctx.beginPath(); S.ctx.moveTo(x - 26, y); S.ctx.lineTo(x + 6, y - h); S.ctx.lineTo(x + w - 6, y - h); S.ctx.lineTo(x + w + 26, y); S.ctx.closePath(); S.ctx.fill(); S.ctx.fillStyle = 'rgba(255,205,150,0.28)'; S.ctx.fillRect(x + 4, y - h, w - 8, 5); S.ctx.fillStyle = 'rgba(70,24,12,0.22)'; for (let i = 1; i < 4; i++) S.ctx.fillRect(x - 6 * i + 4, y - h + i * h * 0.24, w + 12 * i - 8, 3); } }
             function draw(overlayTitle = '', overlaySub = '', accent = '#f59e0b') {
                 const C3 = global.Cube3D;
                 const use3D = Boolean(C3 && C3.isEnabled('trainescape'));
-                if (use3D) {
-                    const horY = 148;
-                    const cam = C3.makeForwardCam(W, H, { focal: 420, horizonY: horY, camH: 132, camX: px * 0.35, centerX: W * 0.5 });
-                    const GPU = global.CubeGPU;
-                    if (GPU) GPU.beginScene(ctx, W, H, { clear: '#1e3a8a' });
-                    // Sunset canyon sky + mesa cliffs
-                    C3.drawGradientRect(ctx, 0, 0, W, horY * 0.65, '#1e3a8a', '#f97316');
-                    C3.drawGradientRect(ctx, 0, horY * 0.65, W, horY * 0.35 + 1, '#f97316', '#fde047');
-                    // Canyon ground
-                    C3.drawRect(ctx, 0, horY, W, H - horY, '#92400e', null);
-                    // 3 parallel 3D train tracks & speeding boxcar roofs!
-                    const trainCols = ['#ef4444', '#2563eb', '#10b981'];
-                    for (let l = 0; l < 3; l++) {
-                        const lx = LANES[l];
-                        // Gravel track bed
-                        const tlF = cam.project(lx - 58, -52, 1800), trF = cam.project(lx + 58, -52, 1800);
-                        const tlN = cam.project(lx - 58, -52, 26), trN = cam.project(lx + 58, -52, 26);
-                        C3.drawQuad(ctx, [tlF, trF, trN, tlN], '#334155', '#1e293b', 1);
-                        // Continuous 3D boxcar roof deck (gaps drawn over it!)
-                        const rlF = cam.project(lx - 50, 0, 1800), rrF = cam.project(lx + 50, 0, 1800);
-                        const rlN = cam.project(lx - 50, 0, 26), rrN = cam.project(lx + 50, 0, 26);
-                        C3.drawQuad(ctx, [rlF, rrF, rrN, rlN], trainCols[l], '#0f172a', 1.5);
-                        // Moving roof rib seams
-                        const off = (animT * speed) % 90;
-                        for (let z = 90 - off; z < 1600; z += 90) {
-                            if (z < 28) continue;
-                            const a = cam.project(lx - 50, 0.5, z), b = cam.project(lx + 50, 0.5, z);
-                            C3.drawLine(ctx, a.x, a.y, b.x, b.y, 'rgba(255,255,255,0.22)', 1.5);
-                        }
+                if (use3D && S) {
+                    // The train is seen from behind the runner: y goes away from you, 155 is where the runner is
+                    const way = dist / 0.06, Y = (z) => 155 - z, FAR = -1650, loopY = (i, gap, n) => ((i * gap + way) % (gap * n) + gap * n) % (gap * n) + FAR; S.cam.x = px * 0.62; S.begin(); S.still('canyon', canyon);
+                    S.face(S.flat(-2600, FAR - 500, 2600, 320, -86), '#d08a4c'); const stones = []; for (let i = 0; i < 90; i++) { const y = loopY(i, 21, 90), x = (i % 2 ? 1 : -1) * (240 + (i * 97) % 900), r = 5 + (i * 7) % 11; stones.push(S.flat(x, y, x + r * 2, y + r, -85)); } S.many(stones, 'rgba(110,56,24,0.35)');
+                    for (const lx of LANES) { S.face(S.flat(lx - 62, FAR, lx + 62, 320, -84), '#6f6a68'); const ties = []; for (let i = 0; i < 34; i++) { const y = loopY(i, 54, 34); ties.push(S.flat(lx - 50, y, lx + 50, y + 15, -83)); } S.many(ties, '#4a2f1c'); }
+                    for (let i = 0; i < 12; i++) { const y = loopY(i, 160, 12); for (const s of [-1, 1]) S.add(s * 262, y, 0, () => { const x = s * 262; S.box(x, y, -86, 4, 4, 100, '#6b4526'); S.box(x, y, 92, 30, 3, 3, '#6b4526'); for (const d of [-24, 0, 24]) S.box(x + d, y, 98, 2, 2, 4, '#7dd3fc'); }); if (i % 2) { const x = (i % 4 === 1 ? -1 : 1) * (350 + (i * 61) % 180); S.add(x, y, -20, () => { const g = '#3f8f4b'; S.pipe(x, y, -86, 13, 12, 92, g, 10); S.ball(x, y, 6, 12.5, g); for (const d of [-1, 1]) { S.box(x + d * 20, y, -52 + d * 8, 12, 6, 6, g); S.pipe(x + d * 28, y, -52 + d * 8, 7, 6, 36, g, 8); S.ball(x + d * 28, y, -16 + d * 8, 6.5, g); } }); } }
+                    // the cars: a lane is a long train that is cut where a gap is
+                    const cols = ['#c8352f', '#2458c5', '#1c9a62']; for (const l of [0, 2, 1].sort((a, b) => Math.abs(LANES[b] - S.cam.x) - Math.abs(LANES[a] - S.cam.x))) {
+                        const lx = LANES[l], cuts = hazards.filter((h) => h.kind === 'gap' && h.lane === l).map((h) => [Y(h.z + h.len * 0.5), Y(h.z - h.len * 0.5)]).sort((a, b) => a[0] - b[0]); let y0 = FAR; const cars = []; for (const c of cuts) { if (c[0] > y0) cars.push([y0, c[0]]); y0 = Math.max(y0, c[1]); } if (y0 < 330) cars.push([y0, 330]);
+                        cars.forEach(([a, b], k) => { const m = (a + b) / 2, c = cols[l]; S.box(lx, m, -66, 50, (b - a) / 2, 33, [c, c, c, c, '#c9ced8', c]); const rib = [], seam = [], win = []; for (let i = 0; i < 60; i++) { const y = loopY(i, 30, 60); if (y < a + 2 || y > b - 5) continue; (i % 9 ? rib : seam).push(S.flat(lx - 50, y, lx + 50, y + (i % 9 ? 3 : 7), 0.3)); if (i % 3 === 0) for (const s of [-1, 1]) win.push([[lx + s * 50.3, y, -44], [lx + s * 50.3, y + 26, -44], [lx + s * 50.3, y + 26, -18], [lx + s * 50.3, y, -18]]); } S.many(rib, 'rgba(60,70,90,0.30)'); S.many(seam, 'rgba(20,26,40,0.60)'); S.many([S.flat(lx - 50, a, lx - 45, b, 0.4), S.flat(lx + 45, a, lx + 50, b, 0.4)], S.lit(c, 1.15)); const side = lx > S.cam.x ? -1 : 1; S.many(win.filter((_, i) => (i % 2 ? 1 : -1) === side), '#ffe9a8');
+                            if (k < cars.length - 1) { S.face([[lx - 34, b + 0.4, -60], [lx + 34, b + 0.4, -60], [lx + 34, b + 0.4, -10], [lx - 34, b + 0.4, -10]], S.lit(c, 0.55)); S.box(lx, b + 46, -62, 7, 46, 4, '#3b4252'); S.face(S.flat(lx - 50, b - 12, lx + 50, b, 0.6), '#facc15'); } });
                     }
-                    // Painter-sort hazards, briefcases & player far -> near!
-                    const list = [], real = global.CubeProps?.ready(); if (real && GPU) GPU.endScene(ctx);
-                    for (const h of hazards) if (h.z > 24 && h.z < 1750) list.push({ kind: 'h', z: h.z, h });
-                    for (const b of briefcases) if (b.z > 24 && b.z < 1750) list.push({ kind: 'b', z: b.z, b });
-                    list.push({ kind: 'p', z: 155 });
-                    list.sort((a, b) => b.z - a.z);
-
-                    for (const it of list) {
-                        if (it.kind === 'h') {
-                            const h = it.h, lx = LANES[h.lane];
-                            const zN = Math.max(25, h.z - h.len * 0.5), zF = Math.max(zN + 4, h.z + h.len * 0.5);
-                            if (h.kind === 'gap') {
-                                const a = cam.project(lx - 51, 0.5, zF), b = cam.project(lx + 51, 0.5, zF);
-                                const c = cam.project(lx + 51, 0.5, zN), d = cam.project(lx - 51, 0.5, zN);
-                                C3.drawQuad(ctx, [a, b, c, d], '#0f172a', '#facc15', 2);
-                            } else if (h.kind === 'bridge') {
-                                // Elevated yellow/black warning beam — DUCK UNDER IT!
-                                const fTL = cam.project(lx - 56, 78, zN), fTR = cam.project(lx + 56, 78, zN);
-                                const fBL = cam.project(lx - 56, 36, zN), fBR = cam.project(lx + 56, 36, zN);
-                                const pL = cam.project(lx - 56, 0, zN), pR = cam.project(lx + 56, 0, zN);
-                                const pw = Math.max(2, 6 * fBL.s);
-                                C3.drawLine(ctx, pL.x, pL.y, fTL.x, fTL.y, '#64748b', pw);
-                                C3.drawLine(ctx, pR.x, pR.y, fTR.x, fTR.y, '#64748b', pw);
-                                C3.drawQuad(ctx, [fTL, fTR, fBR, fBL], '#facc15', '#0f172a', 2);
-                                const mid = cam.project(lx, 56, zN);
-                                if (mid.s > 0.25) {
-                                    if (GPU) GPU.flush(ctx);
-                                    ctx.fillStyle = '#0f172a'; ctx.font = `900 ${Math.round(18 * mid.s)}px Outfit, sans-serif`; ctx.textAlign = 'center';
-                                    ctx.fillText('DUCK!', mid.x, mid.y + 4);
-                                }
-                            } else {
-                                // Rolling brown wooden cargo barrel!
-                                const bp = cam.project(lx, 18, h.z);
-                                const br = Math.max(6, 22 * bp.s);
-                                if (!(real && global.CubeProps.draw(ctx, 'barrel', bp.x, bp.y, br * 2.7, { colors: ['#a8622a'], angle: Math.PI / 2 }))) {
-                                C3.drawRect(ctx, bp.x - br * 1.15, bp.y - br, br * 2.3, br * 2, '#b45309', '#fef08a', 2);
-                                }
-                            }
-                        } else if (it.kind === 'b') {
-                            const bp = cam.project(LANES[it.b.lane], 24 + Math.sin(animT * 6) * 5, it.b.z);
-                            const r = Math.max(5, 16 * bp.s);
-                            if (!(real && global.CubeProps.draw(ctx, 'chest', bp.x, bp.y, r * 3))) {
-                            C3.drawRect(ctx, bp.x - r, bp.y - r * 0.75, r * 2, r * 1.5, '#facc15', '#78350f', 2);
-                            }
-                        } else {
-                            if (invuln <= 0 || Math.floor(invuln * 14) % 2 === 0) {
-                                const sh = cam.project(px, 0.5, 155);
-                                C3.drawEllipse(ctx, sh.x, sh.y, 24 * sh.s, 9 * sh.s, 'rgba(2, 6, 23, 0.42)', null, 0, 14);
-                                const hC = duckT > 0 ? 22 : 42;
-                                const pp = cam.project(px, py + hC * 0.55, 155);
-                                const sz = Math.max(20, 44 * pp.s);
-                                const shH = duckT > 0 ? sz * 0.55 : sz;
-                                const trSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
-                                if (!real) C3.drawObbyBox3D(ctx, pp.x - sz * 0.5, pp.y - shH * 0.5, sz, shH, 10, 8, trSk ? trSk.body : '#0f172a', { top: trSk ? trSk.primary : '#facc15', side: trSk ? trSk.side : '#22c55e', front: trSk ? trSk.body : '#0f172a' });
-                                if (GPU) GPU.flush(ctx);
-                                drawMiniCubie(ctx, pp.x, pp.y, Math.min(sz, shH) * (real ? 1.15 : 1), { stroke: duckT > 0 ? '#38bdf8' : '#fde047', face: false });
-                            }
-                        }
-                    }
-                    if (GPU) GPU.endScene(ctx);
+                    for (const h of hazards) { const lx = LANES[h.lane], y = Y(h.z); if (y < FAR || y > 260 || h.kind === 'gap') continue; if (h.kind === 'bridge') S.add(lx, y, 40, () => { for (const s of [-1, 1]) S.box(lx + s * 60, y, -84, 5, 7, 84, '#64748b'); S.box(lx, y, 40, 66, 9, 21, '#facc15', (f, br, p) => { if (f !== 2) return; S.many([0, 1, 2, 3, 4, 5].map((k) => { const q = (u, v) => S.patch(p, u, v, u, v)[0], a = k / 6; return [q(a, 0), q(a + 0.07, 0), q(a + 0.14, 0.24), q(a + 0.07, 0.24)]; }), '#111827'); }); S.words('DUCK!', lx, y + 10, 58, 20, '#ffffff'); S.words('⬇', lx, y + 10, 24, 16, '#fde047'); });
+                        else S.add(lx, y, 20, () => { S.shadow(lx, y, 1, 26, 0.4); S.barrel(lx, y, 22, 22, 32, -h.z * 0.05, '#a8622a'); }); }
+                    for (const b of briefcases) { const x = LANES[b.lane], y = Y(b.z), z = 24 + Math.sin(animT * 6) * 5; if (y < FAR || y > 240) continue; S.add(x, y, z, () => { S.shadow(x, y, 1, 14, 0.3); S.box(x, y, z - 10, 17, 6, 11, '#facc15', (f, br, p) => { if (f < 4) { S.face(S.patch(p, 0, 0.44, 1, 0.52), S.lit('#a16207', br)); S.face(S.patch(p, 0.42, 0.36, 0.58, 0.6), S.lit('#fff7c2', br)); } }, animT * 2.4); S.box(x, y, z + 12, 6, 2, 2, '#92600a', null, animT * 2.4); }); }
+                    if (invuln <= 0 || Math.floor(invuln * 14) % 2 === 0) { S.add(px, 0, 0, () => S.shadow(px, 0, 0.6, 17, 0.42)); S.person({ x: px, y: 0, z: py, me: true, size: 1.12, shirt: '#f97316', pants: '#1e3a8a', hat: 'cap', hatCol: '#ef4444', run: py > 1 ? 1.2 : 5.4, pose: duckT > 0 || py > 1 ? 'balance' : '', flip: duckT > 0 ? -1.18 : 0.14, pivot: duckT > 0 ? 6 : 0, noShadow: true, face: -Math.PI / 2 + Math.max(-0.5, Math.min(0.5, (LANES[lane] - px) * 0.012)) }, canvas); }
+                    S.end(); ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.22)'; for (let i = 0; i < 14; i++) { const t = (animT * 1.7 + i * 0.37) % 1, a = i * 2.4, r = 150 + t * 420; ctx.fillRect(W / 2 + Math.cos(a) * r, H * 0.4 + Math.sin(a) * r * 0.7, 2 + t * 3, 2); } ctx.restore();
                 } else {
                     ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, W, H);
                     const laneX = (l) => W * 0.5 + LANES[l];
@@ -470,58 +400,40 @@
                 updateHud();
             }
 
+            const S = global.Block3D ? global.Block3D(ctx, W, H, { pitch: 0.82, fit: [14, 30, W - 14, H - 10, 2, 92] }) : null;
+            // The living room: wallpaper, windows, pictures, lamps and a floor of lava with a dark crust
+            function livingRoom() {
+                S.sky('#1b120c', '#2a1a10'); S.face([[-20, 30, 0], [W + 20, 30, 0], [W + 20, 30, 170], [-20, 30, 170]], '#5c7fa8'); const st = []; for (let x = 0; x < W; x += 34) st.push([[x, 31, 26], [x + 12, 31, 26], [x + 12, 31, 170], [x, 31, 170]]); S.many(st, 'rgba(255,255,255,0.10)'); S.face([[-20, 32, 0], [W + 20, 32, 0], [W + 20, 32, 26], [-20, 32, 26]], '#f1ead9');
+                for (const x of [210, 560]) { S.face([[x - 46, 33, 60], [x + 46, 33, 60], [x + 46, 33, 134], [x - 46, 33, 134]], '#f8fafc'); S.face([[x - 40, 34, 66], [x + 40, 34, 66], [x + 40, 34, 128], [x - 40, 34, 128]], '#2a3f78'); S.many([[[x - 2, 35, 66], [x + 2, 35, 66], [x + 2, 35, 128], [x - 2, 35, 128]], [[x - 40, 35, 95], [x + 40, 35, 95], [x + 40, 35, 99], [x - 40, 35, 99]]], '#f8fafc'); for (const s of [-1, 1]) S.face([[x + s * 62, 36, 50], [x + s * 36, 36, 50], [x + s * 44, 36, 140], [x + s * 62, 36, 140]], '#c2410c'); }
+                S.face([[352, 33, 64], [430, 33, 64], [430, 33, 124], [352, 33, 124]], '#8a5a30'); for (let i = 0; i < 9; i++) S.face([[362 + (i % 3) * 20, 34, 70 + Math.floor(i / 3) * 17], [380 + (i % 3) * 20, 34, 70 + Math.floor(i / 3) * 17], [380 + (i % 3) * 20, 34, 85 + Math.floor(i / 3) * 17], [362 + (i % 3) * 20, 34, 85 + Math.floor(i / 3) * 17]], S.CUBE[(i * 5) % 6]);
+                for (const s of [0, 1]) { const x = s ? W - 14 : 14; S.face([[x, 30, 0], [x, H + 30, 0], [x, H + 30, 150], [x, 30, 170]], s ? '#4a688c' : '#50709a'); S.face([[x + (s ? -1 : 1), 30, 0], [x + (s ? -1 : 1), H + 30, 0], [x + (s ? -1 : 1), H + 30, 22], [x + (s ? -1 : 1), 30, 26]], '#d9d0bc'); }
+                S.face(S.flat(14, 30, W - 14, H + 30, 0), '#f0560f'); const r = S.dice(9), c = [], d = []; for (let i = 0; i < 150; i++) { const x = 24 + r() * (W - 60), y = 44 + r() * (H - 50), a = 10 + r() * 24, p = []; for (let k = 0; k < 7; k++) { const t = k / 7 * Math.PI * 2, q = a * (0.6 + r() * 0.5); p.push([Math.max(16, Math.min(W - 16, x + Math.cos(t) * q)), Math.max(32, y + Math.sin(t) * q * 0.7), 0.2]); } (i % 3 ? c : d).push(p); } S.many(c, 'rgba(96,22,8,0.62)'); S.many(d, 'rgba(255,180,40,0.42)');
+            }
+            function piece(f) {
+                const { x, y, w, d, h, col } = f, hw = w / 2, hd = d / 2, wood = '#a4662f'; S.band(x, y, 0.6, Math.max(hw, hd) * 0.9, Math.max(hw, hd) * 1.12, 'rgba(255,220,90,0.35)', d / w, 24);
+                const legs = (t) => { for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S.box(x + a * (hw - 6), y + b * (hd - 6), 0, 4.5, 4.5, t / 2, wood); };
+                if (f.name === 'Sofa') { S.box(x, y, 0, hw, hd, h / 2 - 3, S.lit(col, 0.8)); for (const s of [-1, 1]) S.box(x + s * hw * 0.44, y + 5, h - 6, hw * 0.42, hd - 9, 3, col); S.box(x, y - hd + 7, h, hw, 7, 13, col, (n, br, p) => { if (n === 2) S.many([S.patch(p, 0.49, 0.05, 0.51, 1)], 'rgba(0,0,0,0.3)'); }); for (const s of [-1, 1]) S.box(x + s * (hw - 6), y, h, 6, hd, 6, S.lit(col, 0.9)); S.box(x + hw * 0.5, y - hd + 17, h, 10, 4, 9, '#facc15', null, 0.2); }
+                else if (f.name === 'Bed') { S.box(x, y, 0, hw, hd, 6, wood); S.box(x, y, 12, hw - 2, hd - 2, (h - 12) / 2, '#f8fafc'); S.box(x + 12, y, h - 7, hw - 12, hd, 3.6, col, (n, br, p) => { if (n === 4) S.many([0.2, 0.45, 0.7].map((u) => S.patch(p, u, 0, u + 0.08, 1)), 'rgba(255,255,255,0.35)'); }); S.box(x - hw + 15, y, h - 1, 10, hd * 0.6, 3, '#ffffff'); S.box(x - hw - 2, y, 0, 3, hd, 27, wood); }
+                else if (f.name === 'Table') { legs(h - 5); S.box(x, y, h - 5, hw, hd, 2.5, '#c07a3a', (n, br, p) => { if (n === 4) { S.many([0.2, 0.4, 0.6, 0.8].map((v) => S.patch(p, 0, v, 1, v + 0.015)), 'rgba(60,30,8,0.45)'); S.face(S.patch(p, 0.3, 0.2, 0.7, 0.8), '#e8edf5'); S.many([0, 1, 2].map((k) => S.patch(p, 0.32 + k * 0.13, 0.24, 0.42 + k * 0.13, 0.76)), '#ef4444'); } }); }
+                else if (f.name === 'Ottoman') { S.box(x, y, 0, hw - 4, hd - 4, 3, wood); S.box(x, y, 6, hw, hd, (h - 6) / 2, col, (n, br, p) => { if (n === 4) { S.many([S.patch(p, 0.49, 0, 0.51, 1), S.patch(p, 0, 0.49, 1, 0.51)], 'rgba(120,10,70,0.4)'); S.face(S.patch(p, 0.46, 0.45, 0.54, 0.55), '#fde047'); } }); }
+                else if (f.name === 'Counter') { S.box(x, y, 0, hw - 3, hd - 3, h / 2 - 2, col, (n, br, p) => { if (n === 2) for (const u of [0.05, 0.36, 0.67]) { S.face(S.patch(p, u, 0.12, u + 0.27, 0.88), S.lit(col, 1.2)); S.face(S.patch(p, u + 0.11, 0.7, u + 0.17, 0.78), '#f8fafc'); } }); S.box(x, y, h - 4, hw, hd, 2, '#f4f1ea', (n, br, p) => { if (n === 4) S.face(S.patch(p, 0.62, 0.55, 0.9, 0.9), '#94a3b8'); }); S.box(x - hw + 13, y - hd + 10, h, 7, 6, 9, '#dc2626'); }
+                else if (f.name === 'Desk') { legs(h - 4); S.box(x, y, h - 4, hw, hd, 2, '#d9a441'); S.box(x - hw + 16, y, 4, 13, hd - 5, (h - 8) / 2, '#b07f28', (n, br, p) => { if (n === 2) S.many([0.3, 0.64].map((v) => S.patch(p, 0.1, v, 0.9, v + 0.05)), '#5b3a10'); }); S.box(x + 14, y - hd + 9, h + 4, 17, 2, 10, '#1f2937', (n, br, p) => { if (n === 2) S.face(S.patch(p, 0.06, 0.08, 0.94, 0.92), '#38bdf8'); }); S.box(x + 14, y - hd + 9, h, 5, 4, 2, '#374151'); }
+                else { const open = keysGot >= keysNeed; S.box(x, y, 0, hw, hd, h / 2, '#8a5a30'); S.box(x, y, h - 1, hw, hd, 1, col, (n, br, p) => { if (n === 4) { S.face(S.patch(p, 0.08, 0.08, 0.92, 0.92), '#86efac'); S.face(S.patch(p, 0.16, 0.16, 0.84, 0.84), col); } }); const z = h; S.box(x, y - 26, z, 26, 4, 36, '#6b4526'); S.face([[x - 19, y - 21.6, z], [x + 19, y - 21.6, z], [x + 19, y - 21.6, z + 64], [x - 19, y - 21.6, z + 64]], open ? '#fff7c2' : '#9a6233', '#fde047', 1.4); if (open) { S.face([[x - 19, y - 21, z], [x - 19, y - 1, z + 1], [x - 19, y - 1, z + 62], [x - 19, y - 21, z + 64]], '#22c55e'); } else { S.many([[[x - 14, y - 21, z + 8], [x + 14, y - 21, z + 8], [x + 14, y - 21, z + 30], [x - 14, y - 21, z + 30]], [[x - 14, y - 21, z + 36], [x + 14, y - 21, z + 36], [x + 14, y - 21, z + 58], [x - 14, y - 21, z + 58]]], '#84522a'); S.ball(x + 13, y - 20, z + 32, 3, '#facc15'); } }
+            }
             function draw(overlayTitle = '', overlaySub = '', accent = '#f97316') {
                 const C3 = global.Cube3D;
                 const use3D = Boolean(C3 && C3.isEnabled('floorislava'));
                 ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, W, H);
-                if (use3D) {
-                    const cam = getCam();
-                    const GPU = global.CubeGPU;
-                    if (GPU) GPU.beginScene(ctx, W, H, { clear: '#09090b' });
-                    // Glowing bubbling 3D molten lava floor!
-                    C3.drawBox(ctx, cam, 24, 34, W - 24, H - 24, -18, 0, '#ea580c', { top: '#f97316', front: '#9a3412', side: '#7c2d12', stroke: '#fde047' });
-                    // Shimmering lava pools
-                    for (let i = 0; i < 8; i++) {
-                        const lx = 90 + i * 86, ly = 110 + ((i * 97 + Math.sin(animT * 2 + i) * 30) % 240);
-                        const lp = cam.project(lx, ly, 0.5);
-                        C3.drawEllipse(ctx, lp.x, lp.y, 20 * lp.sx, 10 * lp.sy, 'rgba(254, 240, 138, 0.38)', null, 0, 14);
-                    }
-                    // Painter-sort 3D furniture + keys + escape door + player!
-                    const ents = furniture.map(f => ({ kind: 'f', y: f.y, f }));
-                    ents.push({ kind: 'p', y: p.y + 4 });
-                    ents.sort((a, b) => a.y - b.y);
-                    const iconQueue = [];
-                    for (const e of ents) {
-                        if (e.kind === 'f') {
-                            const f = e.f;
-                            C3.drawBox(ctx, cam, f.x - f.w * 0.5, f.y - f.d * 0.5, f.x + f.w * 0.5, f.y + f.d * 0.5, 0, f.h, f.col, { stroke: '#0f172a', lw: 1.5 });
-                            if (f.name === 'Rug Pad') {
-                                const unlocked = keysGot >= keysNeed;
-                                C3.drawBox(ctx, cam, f.x - 16, f.y - 12, f.x + 16, f.y + 12, f.h, f.h + 44, unlocked ? '#22c55e' : '#64748b', { stroke: '#fde047' });
-                                const dp = cam.project(f.x, f.y, f.h + 52);
-                                iconQueue.push({ kind: 'door', x: dp.x, y: dp.y, unlocked });
-                            }
-                            for (const k of keyItems) {
-                                if (!k.got && k.f === f) {
-                                    const kp = cam.project(f.x, f.y, f.h + 18 + Math.sin(animT * 6) * 5);
-                                    iconQueue.push({ kind: 'key', x: kp.x, y: kp.y });
-                                }
-                            }
-                        } else {
-                            C3.drawRubikCube3D(ctx, cam, p.x, p.y, p.z, 26);
-                        }
-                    }
-                    if (GPU) GPU.endScene(ctx);
-                    for (const ic of iconQueue) {
-                        ctx.textAlign = 'center';
-                        if (ic.kind === 'door') {
-                            ctx.fillStyle = ic.unlocked ? '#4ade80' : '#fde047'; ctx.font = '900 12px Outfit, sans-serif';
-                            ctx.fillText(ic.unlocked ? '🚪 ESCAPE!' : `🔒 ${keysGot}/${keysNeed}`, ic.x, ic.y);
-                        } else {
-                            ctx.font = '22px sans-serif';
-                            ctx.fillText('🔑', ic.x, ic.y);
-                        }
-                    }
+                if (use3D && S) {
+                    S.begin(); S.still('room', livingRoom); const t = animT, glow = [], hot = [];
+                    // the lava moves: bright veins, bubbles that grow and pop
+                    for (let i = 0; i < 44; i++) { const x = 40 + (i * 157) % (W - 90), y = 56 + (i * 89) % (H - 100), w = 16 + (i * 13) % 26, h = 4 + Math.sin(t * 1.6 + i) * 3; (i % 2 ? glow : hot).push([[x - w, y + Math.sin(t + i) * 5, 0.5], [x, y - h, 0.5], [x + w, y + Math.cos(t + i) * 5, 0.5], [x, y + h, 0.5]]); } S.many(glow, 'rgba(255,214,70,0.55)'); S.many(hot, 'rgba(255,120,20,0.6)');
+                    for (let i = 0; i < 16; i++) { const k = (t * 0.5 + i * 0.37) % 1, x = 50 + (i * 211) % (W - 100), y = 70 + (i * 131) % (H - 130); S.add(x, y, 0, () => { if (k < 0.8) S.ball(x, y, 2, 3 + k * 12, '#ffb02e', 0.7); else S.band(x, y, 1, 10 + (k - 0.8) * 60, 13 + (k - 0.8) * 70, 'rgba(255,226,120,0.8)', 1, 16); }); }
+                    for (const f of furniture) S.add(f.x, f.y - f.d * 0.32, -6, () => piece(f));
+                    for (const k of keyItems) if (!k.got) { const x = k.f.x, y = k.f.y, z = k.f.h + 20 + Math.sin(t * 5) * 4; S.add(x, y, z, () => { S.shadow(x, y, k.f.h, 9, 0.3); const f = S.frame(x, y, z, t * 2.2), g = '#facc15'; f.put(0, 0, 9, 7, 2, 2, g).put(0, 0, 1, 7, 2, 2, g).put(-6, 0, 5, 2, 2, 4, g).put(6, 0, 5, 2, 2, 4, g).put(0, 0, -8, 1.8, 1.8, 8, '#eab308').put(4, 0, -13, 3, 1.6, 1.4, g).put(4, 0, -8, 3, 1.6, 1.4, g); f.draw(); }); }
+                    const sup = getSupportHeight(p.x, p.y); S.person({ x: p.x, y: p.y, z: p.z, floor: sup, me: true, size: 0.95, shirt: '#22c55e', pants: '#1e3a8a', pose: p.z > sup + 3 ? 'cheer' : '' }, canvas);
+                    S.end(); const open = keysGot >= keysNeed; S.words(open ? '🚪 ESCAPE!' : `🔒 ${keysGot}/${keysNeed}`, door.x, door.y - 26, 104, 15, open ? '#4ade80' : '#fde047');
+                    ctx.save(); ctx.fillStyle = 'rgba(255,170,60,0.9)'; for (let i = 0; i < 26; i++) { const k = (t * 0.35 + i * 0.137) % 1, x = (i * 97 + Math.sin(t * 2 + i) * 14) % W; ctx.globalAlpha = 1 - k; ctx.fillRect(x, H - k * H * 0.8, 3, 3); } ctx.restore();
                 } else {
                     ctx.fillStyle = '#ea580c'; ctx.fillRect(0, 0, W, H);
                     for (const f of furniture) {

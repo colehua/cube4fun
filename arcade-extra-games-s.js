@@ -1263,54 +1263,34 @@
             }
             for (let i = popups.length - 1; i >= 0; i--) { popups[i].life -= dt; popups[i].y -= 24 * dt; if (popups[i].life <= 0) popups.splice(i, 1); }
         }
-        function drawEdge(k1, k2, activeBranch) {
-            const a = NODES[k1], b = NODES[k2];
-            ctx.strokeStyle = activeBranch ? '#fde047' : '#475569';
-            ctx.lineWidth = activeBranch ? 8 : 5;
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-            ctx.setLineDash([6, 6]);
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-            ctx.setLineDash([]);
+        const B = global.Block3D ? global.Block3D(ctx, W, H, { pitch: 0.92, fit: [24, 56, W - 4, H - 6, 2, 64] }) : null;
+        const smoke = [];
+        // The land around the railway: meadows, a lake, a village, trees and hills
+        function land() {
+            B.sky('#6fb7ec', '#d7efff', 90); B.face(B.flat(-700, -900, W + 700, H + 300, -1), '#63ad54'); B.specks(-300, -300, W + 300, H + 160, 900, ['rgba(30,90,30,0.16)', 'rgba(200,240,140,0.20)', 'rgba(255,255,255,0.10)'], 6, 4);
+            for (let i = 0; i < 9; i++) B.ball(-260 + i * 170, -420 - (i * 53) % 110, -60, 130 + (i * 37) % 60, i % 2 ? '#4f9a48' : '#5aa750', 0.8);
+            B.face(B.disc(330, 420, 0.2, 92, 40, 46), '#e6d09a'); B.face(B.disc(330, 420, 0.4, 80, 40, 37), '#3b9bd6'); B.many([B.flat(290, 410, 330, 413, 0.6), B.flat(330, 428, 380, 431, 0.6), B.flat(300, 436, 326, 438, 0.6)], 'rgba(255,255,255,0.55)');
+            for (const [x, y, c, r] of [[90, 90, '#f4e3c2', '#c2410c'], [150, 120, '#e8eef5', '#1d4ed8'], [70, 150, '#ffd9b0', '#7c2d12'], [300, 78, '#f4e3c2', '#15803d'], [366, 96, '#e8eef5', '#b91c1c']]) { B.shadow(x, y, 0.3, 30, 0.28); B.box(x, y, 0, 20, 16, 13, c, (f, br, p) => { if (f === 2) { B.face(B.patch(p, 0.42, 0, 0.6, 0.6), '#6b4526'); B.many([B.patch(p, 0.1, 0.35, 0.3, 0.7), B.patch(p, 0.72, 0.35, 0.92, 0.7)], '#8fd0f5'); } }); const a = [[x - 23, y + 19, 25], [x + 23, y + 19, 25], [x + 23, y, 44], [x - 23, y, 44]], q = [[x + 23, y + 19, 25], [x + 23, y - 19, 25], [x + 23, y, 44]]; B.face(q.map(([u, v, w]) => [2 * x - u, v, w]), B.lit(c, 0.9)); B.face(q, B.lit(c, 0.9)); B.face(a, B.lit(r, 1.02)); B.box(x + 10, y - 6, 34, 3, 3, 8, '#8a5a3c'); }
+            const T = [[40, 340], [110, 390], [170, 350], [60, 430], [210, 420], [190, 70], [250, 130], [230, 60], [440, 60], [520, 60], [600, 60], [430, 250], [560, 255], [610, 250], [480, 440], [560, 450], [430, 440], [130, 200], [60, 200], [330, 330], [620, 440]]; T.sort((a, b) => a[1] - b[1]).forEach(([x, y], i) => B.sprite(i % 3 === 1 ? 'pine' : 'tree', x, y, 0, 54 + (i * 17) % 22, { shadow: 0.3 }));
+        }
+        function rails(k1, k2, on) {
+            const a = NODES[k1], b = NODES[k2], l = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / l, uy = (b.y - a.y) / l, q = (d, s, z) => [a.x + ux * d - uy * s, a.y + uy * d + ux * s, z], strip = (s0, s1, z) => [q(0, s0, z), q(l, s0, z), q(l, s1, z), q(0, s1, z)];
+            B.face(strip(-14, 14, 0.8), on ? '#a99f92' : '#8d867d'); const tie = []; for (let d = 6; d < l - 2; d += 13) tie.push([q(d, -11, 1.2), q(d + 5, -11, 1.2), q(d + 5, 11, 1.2), q(d, 11, 1.2)]); B.many(tie, '#5b3a20'); B.many([strip(-7.4, -5, 3), strip(5, 7.4, 3)], on ? '#eef2f8' : '#6b7484');
+            if (on) { const ar = [], sh = (B.clock * 46) % 46; for (let d = sh; d < l - 14; d += 46) ar.push([q(d, -3.6, 3.4), q(d + 11, 0, 3.4), q(d, 3.6, 3.4), q(d + 3.4, 0, 3.4)]); B.many(ar, '#fde047'); }
+        }
+        function engine(x, y, ang, col, loco) {
+            const f = B.frame(x, y, 3, ang), d = '#252a36'; for (const u of loco ? [-12, 0, 12] : [-9, 9]) for (const s of [-1, 1]) f.wheel(u, s * 7.4, 4, 4, 1, '#8c97ab', B.clock * 9); if (loco) f.put(0, 0, 7, 19, 8, 2, d).put(6, 0, 15, 13, 6.4, 6.4, col).put(6, 0, 21.8, 12, 4, 0.8, B.lit(col, 1.2)).put(-11, 0, 18, 8, 8.4, 10, col, (n, br, p) => { if (n < 4) B.face(B.patch(p, 0.2, 0.5, 0.8, 0.85), '#bfe6ff'); }).put(-11, 0, 29, 9.6, 9.6, 1.4, d).put(13, 0, 26, 3, 3, 5, d).put(13, 0, 32, 4, 4, 1.4, '#facc15').put(3, 0, 23.5, 2.6, 2.6, 2.6, '#facc15').put(19.6, 0, 15, 1, 5, 5, '#facc15').put(21, 0, 6, 3, 9, 3, '#dc2626'); else f.put(0, 0, 7, 15, 8, 2, d).put(0, 0, 13, 14, 8, 5, col).put(0, 0, 19, 12, 6.4, 2, '#1c1f28').put(5, 2, 22, 4, 3, 2.6, '#f8fafc').put(-4, -2, 22, 4, 3, 2.6, '#fde047'); f.draw();
         }
         function draw(overlayTitle, overlaySub) {
-            ctx.fillStyle = '#0f2419'; ctx.fillRect(0, 0, W, H);
-            // Draw rail links
-            drawEdge('spawn', 'j0', true);
-            for (const jk of JUNCTIONS) {
-                const j = NODES[jk];
-                drawEdge(jk, j.opts[0], j.sw === 0);
-                drawEdge(jk, j.opts[1], j.sw === 1);
+            if (B) {
+                B.begin(); B.still('land' + (global.CubeProps?.ready() ? 1 : 0), land); const E = [['spawn', 'j0', true]]; for (const jk of JUNCTIONS) NODES[jk].opts.forEach((o, i) => E.push([jk, o, NODES[jk].sw === i])); E.sort((a, b) => a[2] - b[2]).forEach((e) => rails(...e));
+                { const { x, y } = NODES.spawn; B.add(x - 6, y - 10, 10, () => { B.box(x - 20, y - 14, 0, 22, 8, 32, '#8a7f74'); B.box(x - 20, y + 16, 0, 22, 4, 32, '#7a7067'); B.box(x - 20, y, 46, 24, 20, 14, '#9b9085'); B.words('DEPOT', x - 2, y + 20, 56, 11, '#fde047'); }); }
+                JUNCTIONS.forEach((jk, i) => { const j = NODES[jk]; B.add(j.x, j.y, -30, () => { B.face(B.disc(j.x, j.y, 3.2, 26, 26), '#1e293b'); B.band(j.x, j.y, 3.6, 21, 26, '#facc15', 1, 28); const n = NODES[j.opts[j.sw]], a = Math.atan2(n.y - j.y, n.x - j.x), q = (d, s) => [j.x + Math.cos(a) * d - Math.sin(a) * s, j.y + Math.sin(a) * d + Math.cos(a) * s, 4]; B.face([q(-13, -3.5), q(4, -3.5), q(4, -9), q(18, 0), q(4, 9), q(4, 3.5), q(-13, 3.5)], '#fde047'); }, true); B.add(j.x, j.y - 34, 20, () => { const x = j.x, y = j.y - 34; B.pipe(x, y, 0, 2.6, 2.2, 34, '#e2e8f0', 8); B.box(x, y, 30, 12, 3, 11, '#facc15'); B.words(String(i + 1), x, y + 4, 34, 17, '#ffffff'); }); });
+                for (const sk of ['s0', 's1', 's2', 's3']) { const st = NODES[sk], x = st.x + 22, y = st.y; B.add(x, y - 22, 14, () => { B.shadow(x, y - 24, 0.4, 44, 0.25); B.box(x, y - 26, 0, 40, 13, 3, '#c9ced8'); B.box(x, y - 32, 6, 30, 9, 14, '#fbf3df', (f, br, p) => { if (f === 2) { B.many([0.06, 0.30, 0.76].map((u) => B.patch(p, u, 0.3, u + 0.17, 0.75)), '#7cc4ee'); B.face(B.patch(p, 0.52, 0, 0.7, 0.7), B.lit(st.col, 0.8)); } }); B.box(x, y - 30, 34, 36, 14, 3, st.col); B.box(x, y - 30, 40, 26, 9, 2, B.lit(st.col, 0.85)); for (const d of [-34, 34]) B.pipe(x + d, y - 16, 6, 1.6, 1.6, 28, '#475569', 6); B.words(st.label, x, y - 14, 33, 13, '#ffffff'); }); B.add(x + 8, y, 8, () => B.box(x + 30, y, 0, 3, 11, 7, '#dc2626')); }
+                for (const tr of trains) { const a = NODES[tr.from], b = NODES[tr.to], l = Math.hypot(b.x - a.x, b.y - a.y) || 1, at = (d) => { const t = tr.t + d / l; return [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t]; }, ang = Math.atan2(b.y - a.y, b.x - a.x), [x, y] = at(0), [u, v] = at(-36); B.add(x, y, 14, () => { B.shadow(x, y, 1.4, 18, 0.3); engine(x, y, ang, tr.col, true); }); B.add(u, v, 14, () => engine(u, v, ang, tr.col, false)); if (active && !paused && Math.random() < 0.3 && smoke.length < 60) smoke.push({ x: x + Math.cos(ang) * 13, y: y + Math.sin(ang) * 13, z: 38, r: 4, t: 1 }); }
+                for (let i = smoke.length - 1; i >= 0; i--) { const s = smoke[i]; s.t -= 0.016; s.z += 0.8; s.r += 0.13; s.x -= 0.2; if (s.t <= 0) { smoke.splice(i, 1); continue; } B.add(s.x, s.y, s.z, () => { ctx.globalAlpha = s.t * 0.55; B.ball(s.x, s.y, s.z, s.r, '#f1f5f9'); ctx.globalAlpha = 1; }); }
+                B.end(); for (const p of popups) B.words(p.text, p.x, p.y, 40, 17, p.col);
             }
-            // Junction switches (clickable!)
-            JUNCTIONS.forEach((jk, idx) => {
-                const j = NODES[jk];
-                ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(j.x, j.y, 24, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.stroke();
-                ctx.fillStyle = '#fde047'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText(j.sw === 0 ? `↗ ${idx + 1}` : `↘ ${idx + 1}`, j.x, j.y);
-            });
-            // Stations
-            for (const sk of ['s0', 's1', 's2', 's3']) {
-                const st = NODES[sk];
-                ctx.fillStyle = st.col; rRect(st.x - 16, st.y - 24, 72, 48, 10); ctx.fill();
-                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
-                ctx.fillStyle = '#ffffff'; ctx.font = '900 12px Outfit, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(st.label, st.x + 20, st.y);
-            }
-            // Trains
-            for (const tr of trains) {
-                const a = NODES[tr.from], b = NODES[tr.to];
-                const x = a.x + (b.x - a.x) * tr.t, y = a.y + (b.y - a.y) * tr.t;
-                if (global.CubeProps?.draw(ctx, 'truck', x, y - 3, 58, { colors: [tr.col], flip: b.x < a.x, angle: Math.atan2(b.y - a.y, Math.abs(b.x - a.x)) })) continue;
-                ctx.fillStyle = tr.col; rRect(x - 18, y - 12, 36, 24, 7); ctx.fill();
-                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
-                ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('🚂', x, y + 1);
-            }
-            // Popups
-            ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
-            for (const p of popups) { ctx.fillStyle = p.col; ctx.fillText(p.text, p.x, p.y); }
             // Top bar
             ctx.fillStyle = 'rgba(12,18,38,0.92)'; ctx.fillRect(0, 0, W, 46);
             ctx.fillStyle = '#fde047'; ctx.font = '900 14px Outfit, sans-serif'; ctx.textAlign = 'left';
@@ -1348,7 +1328,7 @@
             e.preventDefault();
             if (!active || gameOver) { start(); return; }
             if (paused) { togglePause(); return; }
-            const pt = H_API.getCanvasPoint(canvas, e);
+            const at = H_API.getCanvasPoint(canvas, e), pt = B ? B.ground(at) : at;
             for (const jk of JUNCTIONS) {
                 const j = NODES[jk];
                 if (Math.hypot(pt.x - j.x, pt.y - j.y) <= 42) { flipJunction(jk); return; }

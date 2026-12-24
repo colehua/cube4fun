@@ -692,251 +692,51 @@
             };
         }
 
+        const S = global.Block3D ? global.Block3D(ctx, W, H, { pitch: 0, x: 0, y: -160, z: 124, dist: 160, F: 440, cy: 148 }) : null;
+        const clamp3 = (v, a, b) => Math.round(Math.max(a, Math.min(b, v)));
+        // Evening over the city, far away
+        function skyline() {
+            S.sky('#16275c', '#ffb067', 150); const r = S.dice(4), g = S.ctx.createRadialGradient(560, 138, 6, 560, 138, 120); if (g && g.addColorStop) { g.addColorStop(0, '#fff3c4'); g.addColorStop(0.18, '#ffd98a'); g.addColorStop(0.24, 'rgba(255,190,110,0.5)'); g.addColorStop(1, 'rgba(255,170,100,0)'); } S.ctx.fillStyle = g; S.ctx.fillRect(0, 0, W, 150);
+            for (const [n, h, c] of [[30, 44, '#7d5a80'], [22, 74, '#46406e']]) for (let i = 0; i < n; i++) { const w = W / n, a = h * (0.5 + r() * 0.6), x = i * w; S.ctx.fillStyle = c; S.ctx.fillRect(x, 150 - a, w * 0.94, a); if (h > 60) { S.ctx.fillStyle = 'rgba(255,224,140,0.85)'; for (let k = 0; k < 9; k++) if (r() < 0.5) S.ctx.fillRect(x + 4 + (k % 3) * w * 0.28, 156 - a + Math.floor(k / 3) * 13, w * 0.14, 6); } }
+        }
+        function street(toZ) {
+            const RH = ROAD_HALF, near = 90, far = -2300, first = Math.floor((player.z - 260) / 230);
+            S.face(S.flat(-4000, far, 4000, near, -1), '#6d7a55'); S.face(S.flat(-RH - 150, far, RH + 150, near, 0), '#8c919d'); S.face(S.flat(-RH, far, RH, near, 0.2), '#3a3f4b'); S.many([S.flat(-RH - 9, far, -RH, near, 0.4), S.flat(RH, far, RH + 9, near, 0.4)], '#d7dbe3');
+            const slab = [], dash = [], patch = []; for (let k = Math.floor((player.z - 240) / 60); k < (player.z + 1500) / 60; k++) { const y = -toZ(k * 60); slab.push(S.flat(-RH - 150, y - 1.4, -RH - 9, y + 1.4, 0.5), S.flat(RH + 9, y - 1.4, RH + 150, y + 1.4, 0.5)); if (k % 2) for (const x of [-84, 84]) dash.push(S.flat(x - 3, y - 42, x + 3, y, 0.5)); if (k % 3 === 0) patch.push(S.flat(((k * 73) % 260) - 130, y - 16, ((k * 73) % 260) - 96, y, 0.3)); } S.many(slab, 'rgba(40,46,60,0.4)'); S.many(patch, 'rgba(12,14,20,0.28)'); S.many(dash, '#f5cf45');
+            for (let k = first + 9; k >= first; k--) for (const s of [-1, 1]) {
+                const z = k * 230, y = -toZ(z + 115), i = Math.abs(k * 7 + (s > 0 ? 3 : 0)), x = s * (RH + 262), h = 105 + (i * 41) % 95, c = ['#b5533c', '#c9a27a', '#6f8fae', '#a8a29a', '#87604a'][i % 5];
+                S.add(x, y - 60, 60, () => { S.box(x, y, 0, 108, 100, h, c, (f, br, p) => { if (f > 3) return; const on = [], off = []; for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) ((a * 5 + b * 3 + i) % 4 < 2 ? on : off).push(S.patch(p, 0.07 + a * 0.19, 0.22 + b * 0.155, 0.19 + a * 0.19, 0.32 + b * 0.155)); S.many(on, S.lit('#ffd98a', br)); S.many(off, '#31425f'); S.face(S.patch(p, 0.05, 0.02, 0.95, 0.15), S.lit('#27303f', br)); S.face(S.patch(p, 0.03, 0.15, 0.97, 0.18), S.lit(['#dc2626', '#16a34a', '#2563eb', '#f59e0b'][i % 4], br)); }); S.box(x, y, h * 2, 112, 104, 4, S.lit('#d6d3cd', 1)); });
+                const lx = s * (RH + 26); S.add(lx, y, 60, () => { S.pipe(lx, y, 0, 3, 2.2, 128, '#4b5563', 8); S.box(lx - s * 16, y, 128, 18, 2.4, 2, '#4b5563'); S.ball(lx - s * 32, y, 125, 6, '#ffeeb0'); }); const tx = s * (RH + 92); S.add(tx, y + 70, 40, () => { S.box(tx, y + 70, 0, 17, 17, 6, '#7c5a43'); S.sprite('tree', tx, y + 70, 10, 100, { shadow: 0 }); });
+            }
+        }
+        function cover(c, y) {
+            const hit = c.hitFlash > 0, col = hit ? '#fff3a8' : c.style.body; S.shadow(c.x, y, 0.4, c.w * 0.56, 0.42);
+            if (c.kind === 'car') { const f = S.frame(c.x, y, 0, c.x * 7 % 2 > 0 ? 0 : Math.PI), l = c.w / 2, d = c.d / 2, glass = (n, br, p) => { if (n < 4) { S.face(S.patch(p, 0.06, 0.1, 0.46, 0.88), S.lit('#9fd8f5', br)); S.face(S.patch(p, 0.54, 0.1, 0.94, 0.88), S.lit('#9fd8f5', br)); } }; for (const u of [-0.62, 0.62]) for (const s of [-1, 1]) f.wheel(u * l, s * (d - 2), 9, 9.5, 3, '#cbd5e1', 0); f.put(0, 0, 17, l, d, 9, col, (n, br, p) => { if (n === 2 || n === 3) { S.many([S.patch(p, 0.33, 0.06, 0.338, 0.94), S.patch(p, 0.60, 0.06, 0.608, 0.94)], 'rgba(0,0,0,0.4)'); S.face(S.patch(p, 0, 0.04, 1, 0.16), S.lit('#3a3f4b', br)); S.many([S.patch(p, 0.50, 0.62, 0.56, 0.7), S.patch(p, 0.24, 0.62, 0.30, 0.7)], '#e2e8f0'); } if (n < 2) { S.face(S.patch(p, 0.06, 0.45, 0.24, 0.8), n ? '#ff4040' : '#fff6cf'); S.face(S.patch(p, 0.76, 0.45, 0.94, 0.8), n ? '#ff4040' : '#fff6cf'); } }).put(-5, 0, 35, l * 0.54, d * 0.86, 9.5, col, glass).put(-5, 0, 45, l * 0.50, d * 0.82, 1, S.lit(c.style.roof || '#ffffff', 1)); f.draw(); return; }
+            S.box(c.x, y, 0, c.w / 2, c.d / 2, c.h / 2, col, (n, br, p) => { if (n > 3) return; if (c.style.brick) { const l = []; for (let b = 0; b < 6; b++) { l.push(S.patch(p, 0, b / 6, 1, b / 6 + 0.02)); for (let a = 0; a < 6; a++) l.push(S.patch(p, (a + (b % 2) * 0.5) / 6, b / 6, (a + (b % 2) * 0.5) / 6 + 0.008, (b + 1) / 6)); } S.many(l, 'rgba(255,226,206,0.5)'); } else { S.many([0, 1, 2, 3, 4, 5, 6].map((k) => { const a = k / 7, q = (u, v) => S.patch(p, u, v, u, v)[0]; return [q(a, 0.68), q(a + 0.07, 0.68), q(a + 0.14, 0.92), q(a + 0.07, 0.92)]; }), S.lit(c.style.stripe, br)); S.many([S.patch(p, 0.33, 0, 0.337, 0.64), S.patch(p, 0.66, 0, 0.667, 0.64)], 'rgba(0,0,0,0.35)'); } }); S.box(c.x, y, c.h, c.w / 2 + 3, c.d / 2 + 3, 2.5, c.style.roof);
+        }
         function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
             const C3 = global.Cube3D;
             const use3D = Boolean(C3 && C3.isEnabled('coverrun'));
 
-            if (use3D) {
-                // =============================================================
-                // 🧊 3D MODE: GPU-BATCHED OVER-THE-SHOULDER URBAN SNIPER HIGHWAY!
-                // =============================================================
-                const GPU = global.CubeGPU;
-                const horY = 148;
-                const cam = C3.makeForwardCam(W, H, {
-                    focal: 440,
-                    horizonY: horY,
-                    camH: 124,
-                    camX: player.x * 0.65,
-                    centerX: W * 0.5
-                });
-                const toZ = (wz) => (wz - player.z) * 0.95 + 160;
-
-                if (GPU && GPU.beginScene) GPU.beginScene(ctx, W, H, { clear: '#0f172a' });
-
-                // Crisp Dusk-Blue Tactical City Sky (GPU gradient!)
-                C3.drawGradientRect(ctx, 0, 0, W, horY * 0.6, '#0f172a', '#1e3a8a');
-                C3.drawGradientRect(ctx, 0, horY * 0.6, W, horY * 0.4, '#1e3a8a', '#fb923c');
-
-                // Distant city skyline silhouettes (GPU-batched!)
-                const bldgs = [[-360, 72, 65], [-265, 58, 92], [-185, 84, 58], [-85, 64, 108], [15, 76, 86], [115, 62, 114], [205, 86, 68], [305, 70, 95]];
-                for (const [bx, bw, bh] of bldgs) {
-                    const sx = W * 0.5 + bx - player.x * 0.12;
-                    C3.drawRect(ctx, sx, horY - bh, bw, bh, '#0f172a', null);
-                }
-
-                // Sidewalks & Asphalt Highway in true 3D perspective!
-                const farZ = Math.max(260, toZ(sniperZ + 180));
-                const swFarL = cam.project(-ROAD_HALF - 180, 0, farZ), swFarR = cam.project(ROAD_HALF + 180, 0, farZ);
-                const swNearL = cam.project(-ROAD_HALF - 180, 0, 22), swNearR = cam.project(ROAD_HALF + 180, 0, 22);
-                C3.drawQuad(ctx, [swFarL, swFarR, swNearR, swNearL], '#475569', null);
-
-                const rFarL = cam.project(-ROAD_HALF, 0, farZ), rFarR = cam.project(ROAD_HALF, 0, farZ);
-                const rNearL = cam.project(-ROAD_HALF, 0, 22), rNearR = cam.project(ROAD_HALF, 0, 22);
-                C3.drawQuad(ctx, [rFarL, rFarR, rNearR, rNearL], '#1e293b', '#94a3b8', 2);
-
-                // Dashed yellow highway lane lines (GPU-batched!)
-                for (let dz = Math.floor(player.z / 90) * 90; dz < finishZ; dz += 90) {
-                    const z0 = toZ(dz), z1 = toZ(dz + 44);
-                    if (z1 < 26 || z0 > 1800) continue;
-                    const za = Math.max(26, z0), zb = Math.max(za + 2, z1);
-                    for (const lx of [-84, 84]) {
-                        const a = cam.project(lx, 0.5, za), b = cam.project(lx, 0.5, zb);
-                        C3.drawLine(ctx, a.x, a.y, b.x, b.y, 'rgba(250, 204, 21, 0.55)', Math.max(1, 3.5 * a.s));
-                    }
-                }
-
-                // Checkered FAR FINISH LINE across the entire road!
-                const fz0 = toZ(finishZ), fz1 = toZ(finishZ + 28);
-                let midBanToDraw = null;
-                if (fz1 > 24) {
-                    const fza = Math.max(24, fz0), fzb = Math.max(fza + 2, fz1);
-                    const fL0 = cam.project(-ROAD_HALF, 0.5, fza), fR0 = cam.project(ROAD_HALF, 0.5, fza);
-                    const fL1 = cam.project(-ROAD_HALF, 0.5, fzb), fR1 = cam.project(ROAD_HALF, 0.5, fzb);
-                    const segs = 12;
-                    const lerp = (a, b, u) => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
-                    for (let s = 0; s < segs; s++) {
-                        const u0 = s / segs, u1 = (s + 1) / segs;
-                        C3.drawQuad(ctx, [lerp(fL1, fR1, u0), lerp(fL1, fR1, u1), lerp(fL0, fR0, u1), lerp(fL0, fR0, u0)], s % 2 === 0 ? '#ef4444' : '#ffffff', null);
-                    }
-                    // Glowing Finish Arch poles + overhead banner!
-                    const pLBot = cam.project(-ROAD_HALF + 8, 0, fza), pLTop = cam.project(-ROAD_HALF + 8, 122, fza);
-                    const pRBot = cam.project(ROAD_HALF - 8, 0, fza), pRTop = cam.project(ROAD_HALF - 8, 122, fza);
-                    const poleLw = Math.max(2, 6 * pLBot.s);
-                    C3.drawLine(ctx, pLBot.x, pLBot.y, pLTop.x, pLTop.y, '#fde047', poleLw);
-                    C3.drawLine(ctx, pRBot.x, pRBot.y, pRTop.x, pRTop.y, '#fde047', poleLw);
-                    const bTopL = cam.project(-ROAD_HALF + 8, 146, fza), bTopR = cam.project(ROAD_HALF - 8, 146, fza);
-                    C3.drawQuad(ctx, [bTopL, bTopR, pRTop, pLTop], '#16a34a', '#fde047', 1.8);
-                    const midBan = cam.project(0, 134, fza);
-                    if (midBan.s > 0.16) midBanToDraw = midBan;
-                }
-
-                // Helper to draw a true 3D prism in forward perspective
-                const drawPrism = (x0, x1, y0, y1, zNearRaw, zFarRaw, col, opts) => {
-                    if (zFarRaw <= 24) return null;
-                    const zN = Math.max(24, zNearRaw), zF = Math.max(zN + 2, zFarRaw);
-                    const o = opts || {};
-                    const topCol = o.top || C3.shade(col, 1.18);
-                    const frontCol = o.front || C3.shade(col, 0.92);
-                    const sideCol = o.side || C3.shade(col, 0.65);
-                    const stroke = o.stroke !== undefined ? o.stroke : 'rgba(2, 6, 23, 0.55)';
-
-                    const fBL = cam.project(x0, y0, zF), fBR = cam.project(x1, y0, zF);
-                    const fTL = cam.project(x0, y1, zF), fTR = cam.project(x1, y1, zF);
-                    const nBL = cam.project(x0, y0, zN), nBR = cam.project(x1, y0, zN);
-                    const nTL = cam.project(x0, y1, zN), nTR = cam.project(x1, y1, zN);
-
-                    if (cam.camX > x1) C3.drawQuad(ctx, [nBR, fBR, fTR, nTR], sideCol, stroke, 1.2);
-                    else if (cam.camX < x0) C3.drawQuad(ctx, [fBL, nBL, nTL, fTL], sideCol, stroke, 1.2);
-                    C3.drawQuad(ctx, [fTL, fTR, nTR, nTL], topCol, stroke, 1.2);
-                    C3.drawQuad(ctx, [nTL, nTR, nBR, nBL], frontCol, stroke, 1.2);
-                    return { fTL, fTR, nTL, nTR, nBL, nBR };
-                };
-
-                // Sniper NPC & Fortified Bunker in the VERY BACK!
-                const szBack = Math.max(40, toZ(sniperZ));
-                drawPrism(sniper.x - 58, sniper.x + 58, 0, 34, szBack - 12, szBack + 18, '#475569', { top: '#64748b', front: '#334155', stroke: '#f59e0b' });
-                const snBody = drawPrism(sniper.x - 16, sniper.x + 16, 34, 72, szBack - 4, szBack + 14, '#7f1d1d', { top: '#dc2626', front: '#991b1b', stroke: '#fef08a' });
-                const snHead = cam.project(sniper.x, 86, szBack);
-                const snRad = Math.max(5, 18 * snHead.s);
-                C3.drawEllipse(ctx, snHead.x, snHead.y, snRad, snRad, '#0f172a', '#ef4444', Math.max(1.5, 2.5 * snHead.s));
-                C3.drawRect(ctx, snHead.x - snRad * 0.6, snHead.y - snRad * 0.25, snRad * 1.2, snRad * 0.42, sniper.state === 'RELOAD' ? '#4ade80' : '#ef4444', null);
-                const gunStart = cam.project(sniper.x + 14, 58, szBack - 4);
-                const gunTip = cam.project(sniper.x + 14, 54, Math.max(26, szBack - 42));
-                C3.drawLine(ctx, gunStart.x, gunStart.y, gunTip.x, gunTip.y, '#1e293b', Math.max(2, 7 * gunStart.s));
-                if (sniper.muzzleFlash > 0) {
-                    const mr = Math.max(6, 26 * gunTip.s);
-                    C3.drawEllipse(ctx, gunTip.x, gunTip.y, mr, mr, '#fef08a', null);
-                }
-
-                // Flush backdrop + highway + finish arch + sniper onto GPU before far text & dashed laser
-                if (GPU && GPU.flush) GPU.flush(ctx);
-
-                if (midBanToDraw) {
-                    ctx.fillStyle = '#ffffff';
-                    ctx.font = `900 ${Math.max(9, Math.round(28 * midBanToDraw.s))}px DynaPuff, sans-serif`;
-                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                    ctx.fillText('🏁 CROSS LINE TO WIN! 🏁', midBanToDraw.x, midBanToDraw.y);
-                }
-                if (snHead.s > 0.14) {
-                    ctx.font = `900 ${Math.max(10, Math.round(22 * snHead.s))}px DynaPuff, sans-serif`;
-                    ctx.textAlign = 'center';
-                    ctx.fillStyle = sniper.state === 'RELOAD' ? '#4ade80' : '#fca5a5';
-                    const snLabel = sniper.state === 'RELOAD' ? '🔄 RELOADING!' : (sniper.state === 'AIM' ? '🎯 AIMING!' : '💥 FIRING!');
-                    ctx.fillText(snLabel, snHead.x, snHead.y - snRad - 8);
-                }
-
-                // Glowing Red Sniper Laser Sight (PHYSICALLY CLIPPED BY CARS & WALLS!)
+            if (use3D && S) {
+                // The street seen over the runner's shoulder. The numbers of the camera are the same as in screenToWorldAim.
+                const toZ = (wz) => (wz - player.z) * 0.95 + 160, RH = ROAD_HALF; S.cam.x = player.x * 0.65; S.begin(); S.still('skyline', skyline); street(toZ);
+                const fy = -toZ(finishZ); if (fy < 60) { const a = [], b = []; for (let i = 0; i < 16; i++) for (let k = 0; k < 2; k++) ((i + k) % 2 ? a : b).push(S.flat(-RH + i * RH / 8, fy - 13 * (k + 1), -RH + (i + 1) * RH / 8, fy - 13 * k, 0.8)); S.many(a, '#111827'); S.many(b, '#f8fafc');
+                    S.add(0, fy, 60, () => { for (const s of [-1, 1]) S.box(s * (RH - 6), fy, 0, 7, 7, 62, '#facc15'); S.box(0, fy, 124, RH, 6, 13, '#16a34a', (f, br, p) => { if (f === 2) S.many([S.patch(p, 0, 0, 1, 0.1), S.patch(p, 0, 0.9, 1, 1)], '#fde047'); }); const q = S.spot(0, fy + 7, 137); if (q && q.s > 0.16) S.words('🏁 CROSS LINE TO WIN! 🏁', 0, fy + 8, 137, clamp3(26 * q.s, 9, 30), '#ffffff'); }); }
+                const by = -toZ(sniperZ), sx = sniper.x; S.add(sx, by, 30, () => { S.box(sx, by - 6, 0, 60, 20, 17, '#57606f', (f, br, p) => { if (f === 2) S.many([S.patch(p, 0, 0.8, 1, 1)], '#f59e0b'); }); for (let i = 0; i < 7; i++) S.ball(sx - 54 + i * 18, by + 14, 38, 10, '#c2a878', 0.6); });
+                const aimAng = Math.atan2(160 - (-by), player.x - sx); S.person({ x: sx, y: by - 4, z: 34, floor: 34, face: Math.PI / 2, size: 0.95, shirt: '#991b1b', pants: '#1f2937', hat: 'helmet', hatCol: '#7f1d1d', stance: true }, sniper);
+                const gun = S.frame(sx + 13, by + 10, 62, Math.PI / 2 - 0.02, 0.03); S.add(sx + 13, by + 16, 62, () => { gun.put(0, 0, 0, 20, 2.4, 3, '#1f2937').put(-10, 0, -6, 3, 2, 5, '#5b3a20').put(2, 0, 6, 7, 1.8, 1.8, '#111827').put(25, 0, 1, 8, 1.2, 1.2, '#4b5563'); gun.draw(); if (sniper.muzzleFlash > 0) { const p = gun.at(36, 0, 1); S.ball(...p, 15, '#fb923c'); S.ball(...p, 8, '#fff7c2'); } }); void aimAng;
+                const q = S.spot(sx, by, 116); if (q && q.s > 0.14) S.words(sniper.state === 'RELOAD' ? '🔄 RELOADING!' : sniper.state === 'AIM' ? '🎯 AIMING!' : '💥 FIRING!', sx, by, 116, clamp3(22 * q.s, 10, 22), sniper.state === 'RELOAD' ? '#4ade80' : '#fca5a5');
+                for (const c of covers) { const y = -toZ(c.z); if (y > 40 || y < -1950) continue; S.add(c.x, y, 20, () => cover(c, y)); }
+                for (const b of bullets) { const y = -toZ(b.z); if (y > -20 || y < -1950) continue; S.add(b.x, y, 26, () => { const a = S.spot(b.x, y, 26), t = S.spot(b.x - b.vx * 0.05, -toZ(b.z - b.vz * 0.05), 26); if (a && t) { ctx.strokeStyle = 'rgba(253,186,116,0.8)'; ctx.lineWidth = Math.max(2, 5 * a.s); ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(a.x, a.y); ctx.stroke(); } S.ball(b.x, y, 26, 5, '#facc15'); }); }
+                if (player.invuln <= 0 || Math.floor(player.invuln * 14) % 2 === 0) { const sp = Math.hypot(player.vx, player.vz); S.person({ x: player.x, y: -160, z: 0, me: true, size: 0.86, shirt: '#f97316', pants: '#1e3a8a', face: sp > 20 ? Math.atan2(-player.vz, player.vx) : -Math.PI / 2, run: sp > 20 ? Math.min(6, sp / 40) : 0 }, canvas); if (inCoverNow) S.band(player.x, -160, 0.7, 20, 25, 'rgba(74,222,128,0.85)', 1, 28); }
+                S.end();
                 if (sniper.state === 'AIM' || sniper.state === 'FIRE') {
-                    const aimClip = raycastCovers(sniper.x, sniperZ, online.active ? sniper.aimX : player.x, online.active ? sniper.aimZ : player.z);
-                    const endZ = Math.max(26, toZ(aimClip.z));
-                    const lp = cam.project(aimClip.x, aimClip.blocked ? 28 : 26, endZ);
-                    ctx.save();
-                    ctx.strokeStyle = sniper.state === 'FIRE' ? 'rgba(239, 68, 68, 0.85)' : 'rgba(239, 68, 68, 0.55)';
-                    ctx.lineWidth = sniper.state === 'FIRE' ? 3 : 2;
-                    ctx.setLineDash(sniper.state === 'AIM' ? [8, 6] : []);
-                    ctx.beginPath(); ctx.moveTo(gunTip.x, gunTip.y); ctx.lineTo(lp.x, lp.y); ctx.stroke();
-                    ctx.fillStyle = '#ff0040';
-                    ctx.beginPath(); ctx.arc(lp.x, lp.y, Math.max(3, 7 * lp.s), 0, Math.PI * 2); ctx.fill();
-                    ctx.restore();
+                    const clip = raycastCovers(sx, sniperZ, online.active ? sniper.aimX : player.x, online.active ? sniper.aimZ : player.z), g = S.spot(...gun.at(33, 0, 1)), l = S.spot(clip.x, -Math.max(26, toZ(clip.z)), 27); if (g && l) { ctx.save(); ctx.strokeStyle = sniper.state === 'FIRE' ? 'rgba(255,60,60,0.9)' : 'rgba(255,60,60,0.6)'; ctx.lineWidth = sniper.state === 'FIRE' ? 3 : 2; ctx.setLineDash(sniper.state === 'AIM' ? [8, 6] : []); ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(l.x, l.y); ctx.stroke(); ctx.fillStyle = '#ff2040'; ctx.beginPath(); ctx.arc(l.x, l.y, Math.max(3, 6 * l.s), 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
                 }
-
-                // Painter-sort ALL 3D Cars, Walls, Bullets, Sparks, and Player far -> near (GPU-batched!)
-                const drawList = [], real = global.CubeProps?.ready();
-                if (real && GPU && GPU.endScene) GPU.endScene(ctx); // the pictures of the cars go between the walls, far things first
-                for (const c of covers) {
-                    const cz = toZ(c.z);
-                    if (cz > 12 && cz < 1950) drawList.push({ kind: 'cover', z: cz, c });
-                }
-                for (const b of bullets) {
-                    const bz = toZ(b.z);
-                    if (bz > 20 && bz < 1950) drawList.push({ kind: 'bullet', z: bz, b });
-                }
-                drawList.push({ kind: 'player', z: 160 });
-                drawList.sort((a, b) => b.z - a.z);
-
-                for (const it of drawList) {
-                    if (it.kind === 'cover') {
-                        const c = it.c;
-                        const zN = toZ(c.z - c.d * 0.5), zF = toZ(c.z + c.d * 0.5);
-                        if (zF <= 24) continue;
-                        const flash = c.hitFlash > 0;
-                        const cp = cam.project(c.x, 0, Math.max(30, zN)), cw = c.w * cp.s * 1.12, ch = c.h * cp.s * 1.12;
-                        if (c.kind === 'car' && real) {
-                            ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.ellipse(cp.x, cp.y, cw * 0.56, cw * 0.12, 0, 0, Math.PI * 2); ctx.fill();
-                            global.CubeProps.fit(ctx, 'car', cp.x, cp.y - ch * 0.5, cw, ch, { colors: [flash ? '#fff3a8' : c.style.body] });
-                        } else if (c.kind === 'car') {
-                            const bodyCol = flash ? '#fef08a' : c.style.body;
-                            const roofCol = flash ? '#ffffff' : c.style.roof;
-                            drawPrism(c.x - c.w * 0.5, c.x + c.w * 0.5, 6, 26, zN, zF, bodyCol);
-                            drawPrism(c.x - c.w * 0.34, c.x + c.w * 0.34, 26, c.h, zN + 6, zF - 6, roofCol, { top: roofCol, front: '#38bdf8', side: '#0284c7' });
-                            const zNearClamped = Math.max(25, zN);
-                            for (const wx of [c.x - c.w * 0.34, c.x + c.w * 0.34]) {
-                                const wp = cam.project(wx, 6, zNearClamped);
-                                C3.drawEllipse(ctx, wp.x, wp.y, Math.max(3, 12 * wp.s), Math.max(2, 7 * wp.s), '#0f172a', null);
-                                const tl = cam.project(wx, 18, zNearClamped);
-                                C3.drawRect(ctx, tl.x - Math.max(2, 6 * tl.s), tl.y - Math.max(1.5, 3 * tl.s), Math.max(4, 12 * tl.s), Math.max(3, 6 * tl.s), '#ff2a55', null);
-                            }
-                        } else {
-                            const wallCol = flash ? '#fde047' : c.style.body;
-                            const pts = drawPrism(c.x - c.w * 0.5, c.x + c.w * 0.5, 0, c.h, zN, zF, wallCol, { top: c.style.roof });
-                            if (pts) {
-                                const sL = cam.project(c.x - c.w * 0.48, c.h - 10, Math.max(25, zN));
-                                const sR = cam.project(c.x + c.w * 0.48, c.h - 10, Math.max(25, zN));
-                                C3.drawLine(ctx, sL.x, sL.y, sR.x, sR.y, c.style.stripe, Math.max(1.5, 5 * sL.s));
-                            }
-                        }
-                    } else if (it.kind === 'bullet') {
-                        const b = it.b;
-                        const bp = cam.project(b.x, 26, Math.max(24, it.z));
-                        const tailP = cam.project(b.x - b.vx * 0.035, 26, Math.max(24, toZ(b.z - b.vz * 0.035)));
-                        C3.drawLine(ctx, tailP.x, tailP.y, bp.x, bp.y, '#f97316', Math.max(2, 7 * bp.s));
-                        const br = Math.max(3, 7 * bp.s);
-                        C3.drawEllipse(ctx, bp.x, bp.y, br, br, '#fef9c3', null);
-                    } else {
-                        // Player 3D Rubik's Cube Runner!
-                        if (player.invuln <= 0 || Math.floor(player.invuln * 14) % 2 === 0) {
-                            const runBob = Math.hypot(player.vx, player.vz) > 20 ? Math.abs(Math.sin(animT * 18)) * 7 : 0;
-                            const fp = cam.project(player.x, 0, 160);
-                            C3.drawEllipse(ctx, fp.x, fp.y, 24 * fp.s, 9 * fp.s, inCoverNow ? 'rgba(34, 197, 94, 0.36)' : 'rgba(15, 23, 42, 0.40)', null);
-                            const bp = cam.project(player.x, 22 + runBob, 160);
-                            const sz = Math.max(26, 44 * bp.s);
-                            const crSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
-                            if (!real) C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.22, sz * 0.18, crSk ? crSk.body : '#0f172a', {
-                                top: crSk ? crSk.primary : '#facc15', side: crSk ? crSk.side : '#22c55e', front: crSk ? crSk.body : '#0f172a'
-                            });
-                            if (GPU && GPU.flush) GPU.flush(ctx);
-                            drawMiniCubie(ctx, bp.x, bp.y, real ? sz * 1.12 : sz, {
-                                stroke: inCoverNow ? '#22c55e' : (player.dashTimer > 0 ? '#38bdf8' : '#ef4444'),
-                                face: false
-                            });
-                            ctx.fillStyle = inCoverNow ? '#16a34a' : '#dc2626';
-                            ctx.beginPath(); ctx.roundRect(bp.x - 42, bp.y + sz * 0.54, 84, 18, 9); ctx.fill();
-                            ctx.fillStyle = '#ffffff'; ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center';
-                            ctx.fillText(inCoverNow ? '🛡️ IN COVER' : '⚠️ EXPOSED!', bp.x, bp.y + sz * 0.54 + 12.5);
-                        }
-                    }
-                }
-
-                // 3D Sparks (GPU-batched!)
-                for (const s of sparks) {
-                    const sz = toZ(s.z);
-                    if (sz < 24 || sz > 1600) continue;
-                    const sp = cam.project(s.x, s.y3, sz);
-                    const rad = Math.max(2, s.s * sp.s);
-                    C3.drawRect(ctx, sp.x - rad / 2, sp.y - rad / 2, rad, rad, s.col, null);
-                }
-                if (GPU && GPU.endScene) GPU.endScene(ctx);
-
-                // 3D Popups
-                ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
-                for (const pp of popups) {
-                    const pz = Math.max(40, toZ(pp.z));
-                    const pr = cam.project(pp.x, 62, pz);
-                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
-                    ctx.strokeText(pp.text, pr.x, Math.max(76, Math.min(H - 20, pr.y)));
-                    ctx.fillStyle = pp.col;
-                    ctx.fillText(pp.text, pr.x, Math.max(76, Math.min(H - 20, pr.y)));
-                }
+                for (const s of sparks) { const p = S.spot(s.x, -toZ(s.z), s.y3); if (!p) continue; const r = Math.max(2, s.s * p.s); ctx.fillStyle = s.col; ctx.fillRect(p.x - r / 2, p.y - r / 2, r, r); }
+                { const p = S.spot(player.x, -160, 0); if (p) { ctx.fillStyle = inCoverNow ? '#16a34a' : '#dc2626'; ctx.beginPath(); ctx.roundRect(p.x - 42, Math.min(H - 26, p.y + 12), 84, 18, 9); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(inCoverNow ? '🛡️ IN COVER' : '⚠️ EXPOSED!', p.x, Math.min(H - 26, p.y + 12) + 12.5); } }
+                ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center'; for (const pp of popups) { const p = S.spot(pp.x, -Math.max(40, toZ(pp.z)), 62); if (!p) continue; const y = Math.max(76, Math.min(H - 20, p.y)); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeText(pp.text, p.x, y); ctx.fillStyle = pp.col; ctx.fillText(pp.text, p.x, y); }
             } else {
                 // =============================================================
                 // 🖼️ 2D MODE: CRISP TOP-DOWN TACTICAL COVER STREET!

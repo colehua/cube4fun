@@ -584,269 +584,63 @@
             updateHud();
         }
 
+        const S = global.Block3D ? global.Block3D(ctx, W, H, { pitch: 0.17, x: W / 2, y: 0, z: 150, dist: 760, F: 760, cy: 268 }) : null;
+        const up = (y) => GROUND_Y - y;
+        // The city at night: lit houses in rows, a street with lamps, cars and crossings
+        function city() {
+            S.sky('#0a1030', '#6a3b8f', 330); const r = S.dice(5); for (let i = 0; i < 90; i++) { S.ctx.fillStyle = `rgba(255,255,255,${0.25 + r() * 0.6})`; S.ctx.fillRect(r() * W, r() * 190, 1.6, 1.6); } S.ctx.fillStyle = '#fff6d8'; S.ctx.beginPath(); S.ctx.arc(330, 96, 30, 0, Math.PI * 2); S.ctx.fill(); S.ctx.fillStyle = 'rgba(214,196,150,0.6)'; for (const [x, y, q] of [[320, 88, 6], [340, 102, 8], [334, 82, 4]]) { S.ctx.beginPath(); S.ctx.arc(x, y, q, 0, Math.PI * 2); S.ctx.fill(); }
+            S.face(S.flat(-1400, -1200, W + 1400, 300, -1), '#2b3042');
+            for (const [y, n, w, base, tone] of [[-820, 18, 62, 190, 0.55], [-480, 15, 56, 130, 0.75], [-190, 11, 46, 74, 1]]) for (let i = 0; i < n; i++) { const h = base + (i * 71 + base) % (base * 0.9), x = W / 2 + (i - (n - 1) / 2) * w * 2.25, c = S.lit(['#46557f', '#5b4a78', '#3f6680', '#74506a', '#55607c'][i % 5], tone); S.box(x, y, 0, w * (0.78 + (i % 3) * 0.1), 40, h / 2, ['#46557f', '#5b4a78', '#3f6680', '#74506a', '#55607c'][i % 5], (f, br, p) => { if (f > 3) return; const on = [], off = [], rows = Math.max(3, Math.round(h / 20)); for (let a = 0; a < 5; a++) for (let b = 0; b < rows; b++) (((a * 7 + b * 5 + i * 3) % 4) < 2 ? on : off).push(S.patch(p, 0.08 + a * 0.18, (b + 0.25) / rows, 0.20 + a * 0.18, (b + 0.78) / rows)); S.many(on, '#ffdf87'); S.many(off, 'rgba(12,16,36,0.55)'); }); void c; if (i % 3 === 0) { S.box(x, y, h, 2, 2, 16, '#94a3b8'); S.ball(x, y, h + 34, 4, '#ef4444'); } else if (i % 3 === 1) S.box(x, y, h, 14, 12, 8, '#39415a'); }
+            S.face(S.flat(-1400, -120, W + 1400, 46, 0), '#3a4157'); S.face(S.flat(-1400, -128, W + 1400, -112, 3), '#9aa3b8'); const d = []; for (let i = -4; i < 20; i++) d.push(S.flat(i * 60, -2, i * 60 + 32, 3, 0.4)); S.many(d, '#f5d565'); const z = []; for (let i = 0; i < 6; i++) z.push(S.flat(330, -100 + i * 24, 390, -88 + i * 24, 0.4)); S.many(z, '#e8ecf5');
+            for (const [x, c] of [[40, '#dc2626'], [250, '#facc15'], [470, '#38bdf8']]) { S.shadow(x, -92, 0.4, 26, 0.4); S.box(x, -92, 5, 26, 11, 6, c); S.box(x - 2, -92, 17, 15, 10, 5, '#bfe3ff', (f, br, p) => { if (f === 4) S.face(p, S.lit(c, br)); }); for (const w of [-15, 15]) S.barrel(x + w, -81, 6, 6, 2, 0, '#30343f'); } for (let i = 0; i < 5; i++) { const x = 60 + i * 170; S.pipe(x, -116, 0, 2.4, 1.8, 84, '#8c97ab', 8); S.box(x + 9, -116, 84, 11, 2, 1.6, '#8c97ab'); S.ball(x + 18, -116, 82, 5, '#fff2b0'); }
+        }
+        const kc = (c) => (kaiju.hitFlash > 0 ? '#ffffff' : c);
+        // The monsters: a dinosaur, one with three heads, one of hot stone and one with wings
+        function monster() {
+            const kind = (wave - 1) % 4, x = kaiju.x, z0 = up(kaiju.y), st = kaiju.stunT > 0 ? Math.sin(time * 9) * 0.10 : 0, walk = Math.sin(kaiju.phase * 1.5), b = kc(kaiju.body), dark = kc(S.lit(kaiju.body, 0.75)), belly = kc(['#d9e7a8', '#d8c7ef', '#ffb347', '#f7b7cf'][kind]), sp = kaiju.spine, open = beamState ? 0.5 : 0.16 + Math.sin(time * 2) * 0.06;
+            S.shadow(x + 6, 0, 0.5, 78, 0.45); const legs = S.frame(x, 0, 0, Math.PI, 0); for (const s of [-1, 1]) { const k = walk * s * 9; legs.put(k, s * 27, 28, 17, 14, 30, dark).put(k + 9, s * 27, 7, 24, 15, 7, b); for (const q of [-8, 0, 8]) legs.put(k + 35, s * 27 + q, 5, 5, 2.6, 4, '#f5efdc'); } 
+            const f = S.frame(x, 0, z0, Math.PI, st), eye = (n, br, p) => { if (n === 2 || n === 3) { S.face(S.patch(p, 0.36, 0.52, 0.78, 0.82), kaiju.eye); S.face(S.patch(p, 0.56, 0.52, 0.68, 0.82), '#0b0f1a'); S.face(S.patch(p, 0.26, 0.84, 0.88, 0.95), S.lit(kaiju.body, 0.55)); } else if (n === 0) for (const u of [0.12, 0.66]) { S.face(S.patch(p, u, 0.5, u + 0.22, 0.8), kaiju.eye); S.face(S.patch(p, u + 0.07, 0.5, u + 0.15, 0.8), '#0b0f1a'); } };
+            const core = (n, br, p) => { if (n === 0) for (let i = 0; i < 9; i++) S.face(S.patch(p, 0.14 + (i % 3) * 0.25, 0.14 + Math.floor(i / 3) * 0.25, 0.36 + (i % 3) * 0.25, 0.36 + Math.floor(i / 3) * 0.25), S.CUBE[(i * 5) % 6]); }, plates = (n, br, p) => { if (n === 2 || n === 3) S.many([0.2, 0.4, 0.6, 0.8].map((v) => S.patch(p, 0.62, v, 1, v + 0.03)), 'rgba(0,0,0,0.28)'); };
+            f.put(0, 0, -8, 44, 38, 50, b, plates).put(8, 0, 34, 36, 40, 22, b).put(42, 0, -12, 6, 27, 40, belly, (n, br, p) => { if (n < 4) S.many([0.2, 0.4, 0.6, 0.8].map((v) => S.patch(p, 0, v, 1, v + 0.03)), 'rgba(0,0,0,0.22)'); }).put(47, 0, 14, 4, 17, 17, '#111827', core);
+            const head = (hx, hy, hz, k) => { f.put(hx - 20 * k, hy, hz - 14 * k, 18 * k, 15 * k, 20 * k, b).put(hx, hy, hz + 8 * k, 32 * k, 25 * k, 17 * k, b, eye).put(hx + 34 * k, hy, hz + 2 * k, 17 * k, 21 * k, 10 * k, b).put(hx + 20 * k, hy, hz - 15 * k, 26 * k, 20 * k, 5 * k, dark, null, open); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) f.put(hx + (12 + i * 11) * k, hy + s * 18 * k, hz - 9 * k, 2.6 * k, 1.8 * k, 4 * k, '#fffdf2'); for (const s of [-1, 1]) f.put(hx + 48 * k, hy + s * 9 * k, hz + 9 * k, 2, 2.6 * k, 2 * k, '#0b0f1a').put(hx - 16 * k, hy + s * 20 * k, hz + 32 * k, 5 * k, 4 * k, 10 * k, '#f5efdc', null, -0.4); };
+            if (kind === 1) { head(28, 0, 98, 0.86); head(12, -46, 74, 0.66); head(12, 46, 74, 0.66); } else head(22, 0, 82, 1);
+            const punch = Math.sin(time * 3) * 0.3; for (const s of [-1, 1]) { const big = kind === 2 ? 1.6 : 1; f.put(26, s * 47, 24, 11 * big, 10 * big, 22 * big, dark, null, -0.6 + punch * s).put(48, s * 47, 6 + punch * 16 * s, 14 * big, 9 * big, 9 * big, b); for (const q of [-5, 0, 5]) f.put(64 * (kind === 2 ? 1.08 : 1), s * 47 + q, 4 + punch * 16 * s, 5, 2, 2, '#f5efdc'); }
+            if (kind !== 2) for (let i = 0; i < 6; i++) f.put(-46 - i * 21, Math.sin(time * 3 - i * 0.6) * i * 3.4, -40 - i * 5 + (i > 3 ? (i - 3) * 9 : 0), 14, 19 - i * 2.6, 17 - i * 2.3, i % 2 ? dark : b).put(-46 - i * 21, Math.sin(time * 3 - i * 0.6) * i * 3.4, -18 - i * 7 + (i > 3 ? (i - 3) * 9 : 0), 5, 2, 8 - i * 0.6, sp, null, 0.5); else for (const [a, q, c] of [[45, -30, 20], [30, 39, -20], [-10, 40, 20], [45, 24, -40], [0, -40, 0]]) f.put(a, q, c, 4, 4, 14, '#ffd34d', null, 0.6);
+            for (let i = 0; i < 5; i++) f.put(-44 - (i === 2 ? 4 : 0), 0, 58 - i * 24, 12, 3, 15 - Math.abs(i - 2) * 2.6, sp, null, 0.7); if (kind === 3) for (const s of [-1, 1]) { const w = Math.sin(time * 4) * 14; f.put(-30, s * 60, 60 + w * 0.5, 24, 26, 3, '#4c0b2b').put(-42, s * 104, 74 + w, 30, 24, 2.4, '#7c1240').put(-30, s * 84, 66 + w * 0.8, 3, 46, 4, sp); }
+            legs.draw(); f.draw(); if (kaiju.stunT > 0) for (let i = 0; i < 5; i++) { const a = time * 5 + i * 1.257; S.star(x - 26 + Math.cos(a) * 44, Math.sin(a) * 44, z0 + 132, 9, a, '#fde047'); }
+        }
+        // Your robot: white armour, blue chest, a gold horn, rocket pods, wings with jets and a sword
+        function robot() {
+            const x = mech.x, z = up(mech.y), run = mech.grounded ? Math.sin(time * 11) * clamp(Math.abs(mech.vx) / 200, 0, 1) : 0.25, tilt = clamp(mech.vx / 900, -0.25, 0.3), f = S.frame(x, 0, z, 0, tilt), w = '#f1f5fb', b = '#2456d6', r = '#dc2626', y = '#facc15', g = '#4b5568';
+            S.shadow(x, 0, 0.5, Math.max(14, 30 - z * 0.05), 0.42); for (const s of [-1, 1]) f.put(run * s * 7, s * 9, -14, 5.6, 5, 9, w).put(run * s * 11 + 1, s * 9, -24, 6.6, 6, 8, w).put(run * s * 11 + 6, s * 9, -31.4, 10, 6.4, 3, r).put(run * s * 9 + 6, s * 9, -18, 2, 5.4, 3, y).put(-10, s * 13, 14, 4, 2, 15, w, null, -0.45).put(-14, s * 19, 24, 3, 1.6, 15, b, null, -0.55).put(-9, s * 6, 4, 4, 4, 6, g).put(1, s * 18, 13, 8, 6, 6, w).put(1, s * 18, 21, 7, 5, 3, r).put(12, s * 18, 21, 5, 4, 2.6, g);
+            f.put(0, 0, -5, 7, 10, 5, w).put(0, 0, 9, 9, 12, 10, b).put(8, 0, 6, 3, 6, 5, r).put(9, 0, 14, 2.6, 11, 3.6, y).put(0, 0, 19, 6, 8, 2, w);
+            f.put(1, 0, 28, 8.4, 8.4, 8.4, '#14161d', S.stickers(S.CUBE, 2)).put(9.4, 0, 29, 1, 7, 2.4, '#4ade80').put(6, 0, 38, 3, 9.4, 2, w); for (const s of [-1, 1]) f.put(10, s * 6, 41, 1.4, 6, 1.4, y); const swing = slashFx > 0 ? 1.2 - slashFx * 3 : 0;
+            f.put(12, -18, 5, 9, 4, 4, w).put(20, -18, 5, 4, 4.4, 4.4, r).put(24, -18, 8, 14, 3, 3, g).put(39, -18, 8, 3, 2, 2, '#111827').put(8, 18, 4, 7, 4, 4, w).put(16, 18, 4, 4, 4.4, 4.4, b); if (mech.charge >= 100 || slashFx > 0) f.put(20, 18, 26 - swing * 14, slashFx > 0 ? 70 : 2.4, 1.6, slashFx > 0 ? 4 : 30, '#fff3a0', null, swing); else f.put(20, 24, 6, 3, 2, 15, r, (n, br, p) => { if (n === 0 || n === 2) S.face(S.patch(p, 0.15, 0.12, 0.85, 0.88), S.lit(y, br)); }); f.draw();
+            if (!mech.grounded) for (const s of [-1, 1]) for (let i = 0; i < 4; i++) S.ball(x - 11 - i, s * 7, z - 10 - i * 9 - Math.random() * 4, 7 - i * 1.4, i < 2 ? '#e0f7ff' : '#38bdf8');
+            if (mech.shieldOn) { const p = S.spot(x + 20, 0, z + 4), q = p && ctx.createRadialGradient(p.x - 14, p.y, 4, p.x, p.y, 46); if (p) { if (q && q.addColorStop) { q.addColorStop(0, 'rgba(125,211,252,0.05)'); q.addColorStop(0.75, 'rgba(56,189,248,0.32)'); q.addColorStop(1, 'rgba(186,240,255,0.85)'); } ctx.fillStyle = q; ctx.beginPath(); ctx.arc(p.x, p.y, 44, -1.35, 1.35); ctx.fill(); ctx.strokeStyle = '#e0f7ff'; ctx.lineWidth = 3; ctx.stroke(); } }
+        }
         function draw(overlayTitle, overlaySub, accent) {
-            const sh = fx.getShake();
-            ctx.save();
-            ctx.translate(sh.x, sh.y);
-
-            // Neon twilight skyline
-            const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-            sky.addColorStop(0, '#090d26');
-            sky.addColorStop(0.6, '#1e1b4b');
-            sky.addColorStop(1, '#4c1d95');
-            ctx.fillStyle = sky;
-            ctx.fillRect(-20, -20, W + 40, H + 40);
-
-            // Searchlights
-            ctx.save();
-            ctx.globalAlpha = 0.08;
-            ctx.fillStyle = '#38bdf8';
-            for (let i = 0; i < 3; i++) {
-                const sx = 120 + i * 240;
-                const sway = Math.sin(time * 0.9 + i * 2) * 110;
-                ctx.beginPath();
-                ctx.moveTo(sx, GROUND_Y);
-                ctx.lineTo(sx + sway - 45, 0);
-                ctx.lineTo(sx + sway + 45, 0);
-                ctx.closePath();
-                ctx.fill();
-            }
-            ctx.restore();
-
-            // City Skyline Buildings
-            for (const b of buildings) {
-                ctx.fillStyle = `hsl(${b.hue}, 38%, 14%)`;
-                ctx.fillRect(b.x, GROUND_Y - b.h, b.w, b.h);
-                ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
-                for (let wy = GROUND_Y - b.h + 10; wy < GROUND_Y - 14; wy += 16) {
-                    for (let wx = b.x + 6; wx < b.x + b.w - 8; wx += 11) {
-                        if (((wx * 7 + wy * 3) % 5) !== 0) ctx.fillRect(wx, wy, 5, 7);
-                    }
-                }
-            }
-
-            // Road / Ground
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(W, GROUND_Y); ctx.stroke();
-
-            // Kaiju Monster
-            if (kaiju) {
-                const kx = kaiju.x, ky = kaiju.y;
-                ctx.save();
-                ctx.translate(kx, ky);
-                // Tail
-                ctx.fillStyle = kaiju.body;
-                ctx.beginPath();
-                ctx.moveTo(35, 35); ctx.quadraticCurveTo(90, 50 + Math.sin(time * 4) * 14, 108, 12);
-                ctx.lineTo(86, 62); ctx.lineTo(28, 72); ctx.closePath(); ctx.fill();
-                // Dorsal glowing spines
-                ctx.fillStyle = kaiju.spine;
-                for (let i = 0; i < 4; i++) {
-                    ctx.beginPath();
-                    ctx.moveTo(36, -65 + i * 32);
-                    ctx.lineTo(66, -52 + i * 32);
-                    ctx.lineTo(36, -38 + i * 32);
-                    ctx.closePath(); ctx.fill();
-                }
-                // Legs
-                ctx.fillStyle = kaiju.hitFlash > 0 ? '#ffffff' : kaiju.body;
-                rr(ctx, -38, 48, 30, 74, 8); ctx.fill();
-                rr(ctx, 8, 48, 30, 74, 8); ctx.fill();
-                // Massive Blocky Torso
-                rr(ctx, -50, -52, 96, 114, 14);
-                ctx.fill();
-                ctx.strokeStyle = kaiju.spine; ctx.lineWidth = 3; ctx.stroke();
-                // Rubik Core Chest Grid
-                const cols = ['#ef4444', kaiju.spine, '#facc15', '#38bdf8'];
-                for (let i = 0; i < 4; i++) {
-                    ctx.fillStyle = cols[i];
-                    ctx.fillRect(-30 + (i % 2) * 24, -18 + Math.floor(i / 2) * 24, 20, 20);
-                }
-                // Kaiju Head & Glowing Jaw
-                ctx.fillStyle = kaiju.hitFlash > 0 ? '#ffffff' : kaiju.body;
-                rr(ctx, -64, -104, 88, 60, 12); ctx.fill(); ctx.stroke();
-                // Eyes
-                ctx.fillStyle = kaiju.eye;
-                ctx.fillRect(-52, -88, 18, 10);
-                ctx.fillStyle = '#020617';
-                ctx.fillRect(-48, -86, 7, 6);
-                // Teeth
-                ctx.fillStyle = '#f8fafc';
-                for (let t = 0; t < 4; t++) {
-                    ctx.beginPath();
-                    ctx.moveTo(-58 + t * 14, -52);
-                    ctx.lineTo(-52 + t * 14, -42);
-                    ctx.lineTo(-46 + t * 14, -52);
-                    ctx.fill();
-                }
-                if (kaiju.stunT > 0) {
-                    ctx.fillStyle = '#fde047';
-                    ctx.font = '900 16px Outfit, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('💫 STAGGERED!', -10, -118);
-                }
-                ctx.restore();
-
-                // Kaiju Boss HP Bar at top
-                const bw = 340, bx = W - bw - 18, by = 14;
-                ctx.fillStyle = 'rgba(15,23,42,0.88)';
-                rr(ctx, bx, by, bw, 24, 8); ctx.fill();
-                ctx.fillStyle = kaiju.beam;
-                rr(ctx, bx + 3, by + 3, (bw - 6) * clamp(kaiju.hp / kaiju.maxHp, 0, 1), 18, 6); ctx.fill();
-                ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; rr(ctx, bx, by, bw, 24, 8); ctx.stroke();
-                ctx.fillStyle = '#ffffff'; ctx.font = '800 12px Outfit, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(`🦖 ${kaiju.name}  ${Math.max(0, Math.ceil(kaiju.hp))}/${kaiju.maxHp}`, bx + bw / 2, by + 16);
-            }
-
-            // Atomic Beam
-            if (beamState && kaiju) {
-                const bx0 = kaiju.x - 56;
-                if (beamState.stage === 'charge') {
-                    ctx.save();
-                    ctx.strokeStyle = kaiju.beam;
-                    ctx.setLineDash([10, 8]);
-                    ctx.lineWidth = 3;
-                    ctx.beginPath(); ctx.moveTo(bx0, beamState.y); ctx.lineTo(0, beamState.y); ctx.stroke();
-                    ctx.setLineDash([]);
-                    ctx.fillStyle = kaiju.beam;
-                    ctx.beginPath(); ctx.arc(bx0, beamState.y, 12 + (1 - beamState.t) * 20, 0, Math.PI * 2); ctx.fill();
-                    ctx.restore();
-                } else {
-                    const col = beamState.reflected ? '#38bdf8' : kaiju.beam;
-                    const leftX = beamState.reflected ? mech.x + 32 : 0;
-                    ctx.save();
-                    ctx.fillStyle = col;
-                    ctx.globalAlpha = 0.38;
-                    ctx.fillRect(leftX, beamState.y - 24, bx0 - leftX, 48);
-                    ctx.globalAlpha = 0.95;
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(leftX, beamState.y - 9, bx0 - leftX, 18);
-                    ctx.restore();
-                }
-            }
-
-            // Ground Shockwaves
-            for (const sw of shockwaves) {
-                ctx.fillStyle = sw.col;
-                ctx.beginPath();
-                ctx.moveTo(sw.x - 16, GROUND_Y);
-                ctx.lineTo(sw.x, GROUND_Y - sw.h);
-                ctx.lineTo(sw.x + 16, GROUND_Y);
-                ctx.closePath(); ctx.fill();
-            }
-
-            // Rockets & Enemy Shots
-            for (const r of rockets) {
-                ctx.save();
-                ctx.translate(r.x, r.y);
-                ctx.rotate(Math.atan2(r.vy, r.vx));
-                ctx.fillStyle = '#f8fafc';
-                rr(ctx, -10, -4, 18, 8, 3); ctx.fill();
-                ctx.fillStyle = '#ef4444';
-                ctx.fillRect(4, -4, 6, 8);
-                ctx.fillStyle = '#facc15';
-                ctx.beginPath(); ctx.arc(-12, 0, 5, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
-            }
-            for (const s of eShots) {
-                ctx.fillStyle = s.col;
-                ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.45, 0, Math.PI * 2); ctx.fill();
-            }
-
-            // Cube-Mech Hero
-            if (mech && (mech.invuln <= 0 || Math.floor(mech.invuln * 16) % 2 === 0)) {
-                const mx = mech.x, my = mech.y;
-                ctx.save();
-                ctx.translate(mx, my);
-                // Jetpack flame
-                if (!mech.grounded) {
-                    ctx.fillStyle = '#38bdf8';
-                    ctx.beginPath(); ctx.moveTo(-18, 22); ctx.lineTo(-8, 44 + Math.random() * 10); ctx.lineTo(2, 22); ctx.fill();
-                }
-                // Legs
-                ctx.fillStyle = '#334155';
-                rr(ctx, -18, 12, 14, 22, 4); ctx.fill();
-                rr(ctx, 4, 12, 14, 22, 4); ctx.fill();
-                // Shoulder Rocket Pods
-                ctx.fillStyle = '#ef4444';
-                rr(ctx, -26, -34, 18, 16, 4); ctx.fill();
-                rr(ctx, 10, -34, 18, 16, 4); ctx.fill();
-                // Mech Rubik Torso
-                drawMiniCubie(ctx, 0, -6, 38, {
-                    useSkin: true,
-                    body: '#0f172a',
-                    stickers: ['#3b82f6', '#facc15', '#ef4444', '#22c55e'],
-                    stroke: '#38bdf8', lookX: 2.5
-                });
-                // Plasma Shield Dome
-                if (mech.shieldOn) {
-                    ctx.strokeStyle = '#38bdf8';
-                    ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
-                    ctx.lineWidth = 4;
-                    ctx.beginPath();
-                    ctx.arc(10, -4, 42, -Math.PI * 0.45, Math.PI * 0.45);
-                    ctx.stroke();
-                    ctx.fill();
-                }
-                ctx.restore();
-            }
-
-            // Giga-Sword Anime Slash Effect!
-            if (slashFx > 0) {
-                ctx.save();
-                ctx.globalAlpha = clamp(slashFx / 0.65, 0, 1);
-                ctx.strokeStyle = '#fde047';
-                ctx.lineWidth = 22 * (slashFx / 0.65);
-                ctx.beginPath();
-                ctx.moveTo(mech.x + 20, mech.y + 40);
-                ctx.quadraticCurveTo(W * 0.55, 40, W - 30, GROUND_Y - 20);
-                ctx.stroke();
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 7;
-                ctx.stroke();
-                ctx.restore();
-            }
-
-            // Top-Left Mech Bars (HP, Shield, Giga-Charge)
-            if (mech) {
-                ctx.fillStyle = 'rgba(15,23,42,0.85)';
-                rr(ctx, 14, 12, 210, 56, 10); ctx.fill();
-                // HP
-                ctx.fillStyle = '#1e293b'; ctx.fillRect(24, 20, 190, 10);
-                ctx.fillStyle = '#22c55e'; ctx.fillRect(24, 20, 190 * clamp(mech.hp / mech.maxHp, 0, 1), 10);
-                // Shield
-                ctx.fillStyle = '#1e293b'; ctx.fillRect(24, 35, 190, 9);
-                ctx.fillStyle = '#38bdf8'; ctx.fillRect(24, 35, 190 * clamp(mech.shieldEn / 100, 0, 1), 9);
-                // Giga Charge
-                ctx.fillStyle = '#1e293b'; ctx.fillRect(24, 49, 190, 10);
-                ctx.fillStyle = mech.charge >= 100 ? '#fde047' : '#f59e0b';
-                ctx.fillRect(24, 49, 190 * clamp(mech.charge / 100, 0, 1), 10);
-            }
-
-            // On-screen Touch / Click Controls along bottom strip
-            ctx.fillStyle = (mech && mech.shieldOn) ? '#0284c7' : 'rgba(15,23,42,0.92)';
-            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-            rr(ctx, SHIELD_BTN.x, SHIELD_BTN.y, SHIELD_BTN.w, SHIELD_BTN.h, 10); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#e0f2fe'; ctx.font = '800 13px Outfit, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('🛡️ SHIELD (Shift)', SHIELD_BTN.x + SHIELD_BTN.w / 2, SHIELD_BTN.y + 25);
-
-            const ready = mech && mech.charge >= 100;
-            ctx.fillStyle = ready ? '#ca8a04' : 'rgba(15,23,42,0.85)';
-            ctx.strokeStyle = ready ? '#fde047' : '#475569'; ctx.lineWidth = 2.5;
-            rr(ctx, SWORD_BTN.x, SWORD_BTN.y, SWORD_BTN.w, SWORD_BTN.h, 10); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = ready ? '#fef08a' : '#94a3b8';
-            ctx.fillText(ready ? '⚔️ GIGA-SWORD! (E)' : `⚔️ SWORD ${Math.floor(mech ? mech.charge : 0)}%`, SWORD_BTN.x + SWORD_BTN.w / 2, SWORD_BTN.y + 25);
-
-            ctx.fillStyle = '#94a3b8'; ctx.font = '700 12px Outfit, sans-serif'; ctx.textAlign = 'right';
-            ctx.fillText('WASD/Drag: Move+Jump • Click/Space: Rockets • Shift/RClick: Reflect!', W - 16, 449);
-
-            fx.draw(ctx);
-            ctx.restore();
+            if (!S) { if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent); return; }
+            const sh = fx.getShake(); S.begin(); ctx.translate(sh.x, sh.y); S.still('city', city);
+            for (let i = 0; i < 3; i++) { const x = 120 + i * 240, q = Math.sin(time * 0.9 + i * 2) * 110; ctx.fillStyle = 'rgba(150,210,255,0.07)'; ctx.beginPath(); ctx.moveTo(x, 330); ctx.lineTo(x + q - 45, 0); ctx.lineTo(x + q + 45, 0); ctx.closePath(); ctx.fill(); }
+            if (kaiju) S.add(kaiju.x, 0, 100, monster);
+            for (const q of shockwaves) S.add(q.x, 4, 10, () => { for (let k = 0; k < 7; k++) { const a = k - 3; S.box(q.x + a * 6, 4 + (k % 2) * 14 - 7, 0, 5, 6, (q.h * (1 - Math.abs(a) / 4.5)) / 2, k % 2 ? '#7a6a5c' : q.col, null, k); } });
+            for (const r of rockets) { const z = up(r.y); S.add(r.x, -14, z, () => { const f = S.frame(r.x, -14, z, 0, Math.atan2(r.vy, r.vx)); f.put(0, 0, 0, 9, 3, 3, '#f1f5fb').put(11, 0, 0, 3.4, 2.4, 2.4, '#ef4444').put(-8, 0, 0, 2, 6, 1, '#ef4444').put(-8, 0, 0, 2, 1, 6, '#ef4444'); f.draw(); for (let i = 1; i < 5; i++) { const p = f.at(-10 - i * 6, 0, 0); S.ball(p[0], p[1], p[2], 5.4 - i, i < 2 ? '#fff3b0' : '#fb923c'); } }); }
+            for (const s of eShots) { const z = up(s.y); S.add(s.x, 0, z, () => { ctx.globalAlpha = 0.4; S.ball(s.x, 0, z, s.r * 1.9, s.col); ctx.globalAlpha = 1; S.ball(s.x, 0, z, s.r, s.col); S.ball(s.x, 1, z, s.r * 0.5, '#ffffff'); }); }
+            if (mech && (mech.invuln <= 0 || Math.floor(mech.invuln * 16) % 2 === 0)) S.add(mech.x, 2, up(mech.y), robot);
+            if (beamState && kaiju) S.add(kaiju.x - 90, 30, up(beamState.y), () => {
+                const x0 = kaiju.x - 74, y = beamState.y; if (beamState.stage === 'charge') { ctx.strokeStyle = kaiju.beam; ctx.setLineDash([10, 8]); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(0, y); ctx.stroke(); ctx.setLineDash([]); const r = 12 + (1 - beamState.t) * 20; ctx.globalAlpha = 0.45; S.ball(x0, 0, up(y), r * 1.7, kaiju.beam); ctx.globalAlpha = 1; S.ball(x0, 0, up(y), r, '#ffffff'); }
+                else { const c = beamState.reflected ? '#38bdf8' : kaiju.beam, l = beamState.reflected ? mech.x + 40 : 0; for (const [h, a, q] of [[30, 0.25, c], [21, 0.5, c], [13, 0.9, c], [6, 1, '#ffffff']]) { ctx.globalAlpha = a; ctx.fillStyle = q; const k = h + Math.sin(time * 50 + h) * 2; ctx.fillRect(l, y - k, x0 - l, k * 2); } ctx.globalAlpha = 1; for (let i = 0; i < 12; i++) S.ball(l + ((i * 71 + time * 900) % Math.max(1, x0 - l)), 0, up(y) + Math.sin(i * 7 + time * 30) * 24, 3, '#ffffff'); }
+            });
+            S.end(); ctx.save(); ctx.translate(sh.x, sh.y);
+            if (kaiju && kaiju.stunT > 0) S.words('💫 STAGGERED!', kaiju.x - 20, 0, up(kaiju.y) + 158, 16, '#fde047');
+            if (slashFx > 0 && kaiju) { const t = slashFx / 0.65; ctx.globalAlpha = clamp(t, 0, 1); for (const [w, c] of [[30, 'rgba(253,224,71,0.5)'], [16, '#fde047'], [6, '#ffffff']]) { ctx.strokeStyle = c; ctx.lineWidth = w * t; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mech.x + 20, mech.y + 40); ctx.quadraticCurveTo(W * 0.55, 40, W - 30, GROUND_Y - 20); ctx.stroke(); } ctx.globalAlpha = 1; }
+            if (kaiju) { const bw = 340, bx = W - bw - 18, by = 14; ctx.fillStyle = 'rgba(8,12,28,0.9)'; rr(ctx, bx, by, bw, 24, 8); ctx.fill(); ctx.fillStyle = kaiju.beam; rr(ctx, bx + 3, by + 3, (bw - 6) * clamp(kaiju.hp / kaiju.maxHp, 0, 1), 18, 6); ctx.fill(); ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; rr(ctx, bx, by, bw, 24, 8); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.font = '800 12px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`🦖 ${kaiju.name}  ${Math.max(0, Math.ceil(kaiju.hp))}/${kaiju.maxHp}`, bx + bw / 2, by + 16); }
+            if (mech) { ctx.fillStyle = 'rgba(8,12,28,0.88)'; rr(ctx, 14, 12, 226, 58, 10); ctx.fill(); ctx.font = '800 10px Outfit, sans-serif'; ctx.textAlign = 'left'; for (const [y, v, c, n] of [[19, mech.hp / mech.maxHp, '#22c55e', '❤️'], [35, mech.shieldEn / 100, '#38bdf8', '🛡️'], [51, mech.charge / 100, mech.charge >= 100 ? '#fde047' : '#f59e0b', '⚔️']]) { ctx.fillStyle = '#ffffff'; ctx.fillText(n, 20, y + 10); ctx.fillStyle = '#1e293b'; ctx.fillRect(40, y, 190, 11); ctx.fillStyle = c; ctx.fillRect(40, y, 190 * clamp(v, 0, 1), 11); ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(40, y, 190 * clamp(v, 0, 1), 4); } }
+            ctx.fillStyle = 'rgba(8,12,28,0.72)'; ctx.fillRect(0, H - 62, W, 62); ctx.lineWidth = 2; ctx.fillStyle = mech && mech.shieldOn ? '#0284c7' : 'rgba(15,23,42,0.95)'; ctx.strokeStyle = '#38bdf8'; rr(ctx, SHIELD_BTN.x, SHIELD_BTN.y, SHIELD_BTN.w, SHIELD_BTN.h, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e0f2fe'; ctx.font = '800 13px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🛡️ SHIELD (Shift)', SHIELD_BTN.x + SHIELD_BTN.w / 2, SHIELD_BTN.y + 25);
+            const ready = mech && mech.charge >= 100; ctx.fillStyle = ready ? '#ca8a04' : 'rgba(15,23,42,0.95)'; ctx.strokeStyle = ready ? '#fde047' : '#64748b'; rr(ctx, SWORD_BTN.x, SWORD_BTN.y, SWORD_BTN.w, SWORD_BTN.h, 10); ctx.fill(); ctx.stroke(); ctx.fillStyle = ready ? '#fef08a' : '#cbd5e1'; ctx.fillText(ready ? '⚔️ GIGA-SWORD! (E)' : `⚔️ SWORD ${Math.floor(mech ? mech.charge : 0)}%`, SWORD_BTN.x + SWORD_BTN.w / 2, SWORD_BTN.y + 25);
+            ctx.fillStyle = '#dbe4f3'; ctx.font = '700 11px Outfit, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('WASD / Drag: move + jump', 360, 441); ctx.fillText('Click / Space: rockets  •  Shift: reflect', 360, 458);
+            fx.draw(ctx); ctx.restore();
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }
 

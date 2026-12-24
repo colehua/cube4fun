@@ -1157,390 +1157,42 @@
             updateHud();
         }
 
+        const S = global.Block3D ? global.Block3D(ctx, W, H, { pitch: 0.3, x: 0, y: 0, z: 90, dist: 250, F: 420, cy: H * 0.555 }) : null;
+        // One floating platform of the course: bricks with studs on a stone pillar, a lift, a jump mat, thin ice or a checkpoint
+        function platform(pl, toZ, toY) {
+            const a = -toZ(pl.x), b = -toZ(pl.x + pl.w), y = (a + b) / 2, hd = (a - b) / 2, top = toY(pl.y), hw = pl.isCheckpoint ? 86 : pl.kind === 'bounce' ? 72 : 62, col = pl.kind === 'bounce' ? '#0891b2' : pl.kind === 'fade' ? '#a5e8ff' : pl.color, old = ctx.globalAlpha; if (pl.fadeTimer >= 0) ctx.globalAlpha = 0.32 + (pl.fadeTimer / 0.72) * 0.68;
+            if (pl.kind === 'moving') { for (const s of [-1, 1]) S.box(s * (hw + 7), y, toY(pl.baseY + 60) - 20, 3, 3, 74, '#94a3b8'); S.box(0, y, top - 30, hw + 8, 4, 4, '#475569'); }
+            else if (pl.kind !== 'fade') { S.box(0, y, -128, hw * 0.42, Math.min(hd * 0.5, 34), (top + 106) / 2, '#6b5a52', (f, br, p) => { if (f < 4) S.many([0.2, 0.4, 0.6, 0.8].map((v) => S.patch(p, 0, v, 1, v + 0.014)).concat([S.patch(p, 0.5, 0, 0.52, 1)]), 'rgba(20,10,6,0.35)'); }); S.box(0, y, top - 30, hw * 0.6, Math.min(hd * 0.7, 46), 4, '#8a766b'); }
+            S.box(0, y, top - 22, hw, hd, 11, col, (f, br, p) => {
+                if (f === 4) { const n = Math.max(2, Math.round(hw / 20)), m = Math.max(2, Math.round(hd / 16)), l = [], d = []; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x = -hw + (i + 0.5) * 2 * hw / n, q = y - hd + (j + 0.5) * 2 * hd / m; d.push(S.disc(x + 1.5, q + 2, top + 0.3, 8, 9)); l.push(S.disc(x, q, top + 2.4, 7, 9)); } S.many(d, 'rgba(0,0,0,0.22)'); S.many(l, S.lit(col, 1.22)); if (pl.kind === 'fade') S.many([[[-40, y - 8, top + 3], [6, y + 5, top + 3], [44, y - 14, top + 3], [6, y + 2, top + 3]], [[-10, y + hd * 0.8, top + 3], [6, y + 4, top + 3], [-2, y - hd * 0.8, top + 3], [3, y + 4, top + 3]]], '#ffffff'); }
+                else if (f < 4) S.face(S.patch(p, 0, 0, 1, 0.24), S.lit(col, br * 0.72));
+            });
+            if (pl.isCheckpoint) { const g = pl.reached ? '#22c55e' : '#facc15'; S.band(0, y, top + 3, 30, 38, '#ffffff', 1, 30); S.band(0, y, top + 3, 12, 18, g, 1, 24); S.pipe(-hw + 14, y, top, 3, 2.4, 88, '#f1f5f9', 8); S.ball(-hw + 14, y, top + 91, 5, '#facc15'); const w = Math.sin(B_T() * 5) * 5; S.face([[-hw + 16, y, top + 86], [-hw + 38, y + w, top + 84], [-hw + 62, y - w, top + 80], [-hw + 62, y - w, top + 54], [-hw + 38, y + w, top + 58], [-hw + 16, y, top + 58]], g, S.lit(g, 0.6), 1.2); }
+            if (pl.kind === 'bounce') { for (const x of [-1, 1]) for (const q of [-1, 1]) S.pipe(x * (hw - 18), y + q * (hd - 14), top, 4, 4, 9, '#cbd5e1', 8); S.box(0, y, top + 9, hw - 12, hd - 8, 2, '#1f2937', (f) => { if (f === 4) { S.band(0, y, top + 13.4, 12, 18, '#facc15', 1, 24); S.band(0, y, top + 13.4, 24, 30, '#ef4444', 1, 24); } }); }
+            if (pl.killX >= 0) { const k = -toZ(pl.x + pl.killX + pl.killW / 2), d = pl.killW * 0.74; S.box(0, k, top, hw - 2, d, 3, '#7f1d1d'); const l = []; for (let i = 0; i < 7; i++) l.push(-hw + 12 + i * (hw * 2 - 24) / 6); for (const x of l) S.cone(x, k, top + 6, 8, 15, '#ff5a4d', 7); }
+            ctx.globalAlpha = old;
+        }
+        const B_T = () => performance.now() / 1000;
         function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
             const C3 = global.Cube3D;
             const use3D = Boolean(C3 && C3.isEnabled('obby'));
 
-            if (use3D) {
-                // =============================================================
-                // 🧊 AUTHENTIC ROBLOX 3D ORBIT CAMERA OBBY!
-                // - Player Cube sits centered slightly below middle (~57% Y)
-                // - Drag anywhere (or Right-Drag / Q-E / Wheel) to orbit 360°
-                //   & tilt up/down around your Cube just like Roblox!
-                // =============================================================
-                const toZ = (wx) => (wx - player.x) * 1.48;
-                const toY = (wy) => (350 - wy) * 1.15;
-                const pFootY = toY(player.y + 15);
-                const pivotY = active ? smoothPivotY : (pFootY + 24);
-                const focal = 420;
-                const screenCx = W * 0.50;
-                const screenCy = H * 0.555; // Places Player Cube right near middle, down a tiny bit (~57-58%)!
-
-                const cosP = Math.cos(camPitch), sinP = Math.sin(camPitch);
-                const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
-                // Camera eye orbiting around Target (0, pivotY, 0)
-                const ex = sinY * cosP * camDist;
-                const ey = pivotY + sinP * camDist;
-                const ez = -cosY * cosP * camDist;
-
-                // Orthonormal Camera Basis: Forward F, Right R, Up U
-                const Fx = -sinY * cosP, Fy = -sinP, Fz = cosY * cosP;
-                const Rx = cosY, Ry = 0, Rz = sinY;
-                const Ux = -sinP * sinY, Uy = cosP, Uz = sinP * cosY;
-
-                const toCamSpace = (wx, wy, wz) => {
-                    const dx = wx - ex, dy = wy - ey, dz = wz - ez;
-                    return {
-                        cx: dx * Rx + dy * Ry + dz * Rz,
-                        cy: dx * Ux + dy * Uy + dz * Uz,
-                        cz: dx * Fx + dy * Fy + dz * Fz
-                    };
-                };
-
-                const projPt = (wx, wy, wz) => {
-                    const p = toCamSpace(wx, wy, wz);
-                    const cz = Math.max(14, p.cz);
-                    const s = focal / cz;
-                    return { x: screenCx + p.cx * s, y: screenCy - p.cy * s, s, cz: p.cz };
-                };
-
-                // Near-plane clipped 3D quad renderer (zero explosion when platforms pass behind camera!)
-                const NEAR_Z = 14;
-                const drawQuad3D = (worldPts, fill, stroke, lw = 1.2) => {
-                    const camPts = worldPts.map(pt => toCamSpace(pt.x, pt.y, pt.z));
-                    let allBehind = true;
-                    for (const p of camPts) if (p.cz > NEAR_Z) { allBehind = false; break; }
-                    if (allBehind) return null;
-
-                    const clipped = [];
-                    for (let i = 0; i < camPts.length; i++) {
-                        const a = camPts[i], b = camPts[(i + 1) % camPts.length];
-                        const aIn = a.cz >= NEAR_Z, bIn = b.cz >= NEAR_Z;
-                        if (aIn) clipped.push(a);
-                        if (aIn !== bIn) {
-                            const t = (NEAR_Z - a.cz) / (b.cz - a.cz);
-                            clipped.push({
-                                cx: a.cx + (b.cx - a.cx) * t,
-                                cy: a.cy + (b.cy - a.cy) * t,
-                                cz: NEAR_Z
-                            });
-                        }
-                    }
-                    if (clipped.length < 3) return null;
-                    const scr = clipped.map(p => {
-                        const s = focal / p.cz;
-                        return { x: screenCx + p.cx * s, y: screenCy - p.cy * s };
-                    });
-                    C3.drawQuad(ctx, scr, fill, stroke, lw);
-                    return scr;
-                };
-
-                // Dynamic Roblox Sky + Rotating Sun & Fluffy Clouds + Glowing Lava Sea (GPU-batched!)
-                const GPU = global.CubeGPU;
-                if (GPU && GPU.beginScene) GPU.beginScene(ctx, W, H, { clear: '#0284c7' });
-                const horizonY = Math.max(-180, Math.min(H + 180, screenCy + Math.tan(camPitch) * focal));
-                const skyBot = Math.max(80, Math.min(H, horizonY + 26));
-                C3.drawGradientRect(ctx, 0, 0, W, skyBot * 0.55, '#0284c7', '#38bdf8');
-                C3.drawGradientRect(ctx, 0, skyBot * 0.55, W, H - skyBot * 0.55, '#38bdf8', '#e0f2fe');
-
-                // Sun & fluffy clouds pan naturally with 360° camYaw!
-                const yawShift = ((camYaw / (Math.PI * 2)) % 1 + 1) % 1;
-                const sunX = ((W * 0.82 - yawShift * W * 2.2) % (W * 2.2) + W * 2.2) % (W * 2.2) - W * 0.25;
-                const sunY = Math.min(horizonY - 36, Math.max(38, horizonY - 125));
-                if (sunX > -90 && sunX < W + 90 && sunY > -80 && sunY < H) {
-                    C3.drawRadialDisc(ctx, sunX, sunY, 72, 72, 'rgba(254, 249, 195, 0.96)', 'rgba(253, 224, 71, 0)');
-                }
-
-                for (let i = 0; i < 8; i++) {
-                    const span = W + 240;
-                    const cx = ((i * 165 - player.x * 0.06 - yawShift * span * 1.4) % span + span) % span - 120;
-                    const cy = horizonY - 58 - (i % 3) * 34;
-                    if (cy < -30 || cy > horizonY + 12) continue;
-                    C3.drawEllipse(ctx, cx, cy, 46, 15, 'rgba(255, 255, 255, 0.74)', null);
-                    C3.drawEllipse(ctx, cx - 22, cy + 5, 26, 11, 'rgba(255, 255, 255, 0.74)', null);
-                    C3.drawEllipse(ctx, cx + 24, cy + 4, 28, 12, 'rgba(255, 255, 255, 0.74)', null);
-                }
-
-                // Distant pastel Roblox Obby towers around the horizon
-                const towerCols = ['#a855f7', '#ec4899', '#f59e0b', '#10b981', '#3b82f6'];
-                for (let i = 0; i < 6; i++) {
-                    const ang = (i / 6) * Math.PI * 2;
-                    const tx = Math.sin(ang) * 1450;
-                    const tz = Math.cos(ang) * 1450;
-                    const tp = projPt(tx, -25, tz);
-                    if (tp.cz <= 80) continue;
-                    const tw = 34 + (i % 3) * 14, th = 68 + (i % 3) * 26;
-                    C3.drawRect(ctx, tp.x - tw / 2, tp.y - th, tw, th, 'rgba(15, 23, 42, 0.14)', null);
-                    ctx.globalAlpha = 0.28;
-                    C3.drawRect(ctx, tp.x - tw / 2, tp.y - th, tw, 11, towerCols[i % towerCols.length], null);
-                    ctx.globalAlpha = 1;
-                }
-
-                // Glowing Molten Lava Sea far below the floating Obby course (rotates in true 3D!)
-                const lavaY = -128;
-                const lavaTopY = Math.max(0, Math.min(H, horizonY + 8));
-                if (lavaTopY < H) {
-                    const lh = H - lavaTopY;
-                    C3.drawGradientRect(ctx, 0, lavaTopY, W, lh * 0.28, '#fb923c', '#ea580c');
-                    C3.drawGradientRect(ctx, 0, lavaTopY + lh * 0.28, W, lh * 0.72, '#ea580c', '#7c2d12');
-
-                    const zOff = ((player.x * 1.48) % 140 + 140) % 140;
-                    for (let gz = -700; gz <= 1400; gz += 140) {
-                        const zz = gz - zOff;
-                        const a = toCamSpace(-1100, lavaY, zz), b = toCamSpace(1100, lavaY, zz);
-                        if (a.cz <= NEAR_Z && b.cz <= NEAR_Z) continue;
-                        let p0 = a, p1 = b;
-                        if (p0.cz < NEAR_Z) { const t = (NEAR_Z - p0.cz) / (p1.cz - p0.cz); p0 = { cx: p0.cx + (p1.cx - p0.cx) * t, cy: p0.cy + (p1.cy - p0.cy) * t, cz: NEAR_Z }; }
-                        if (p1.cz < NEAR_Z) { const t = (NEAR_Z - p1.cz) / (p0.cz - p1.cz); p1 = { cx: p1.cx + (p0.cx - p1.cx) * t, cy: p1.cy + (p0.cy - p1.cy) * t, cz: NEAR_Z }; }
-                        const sx0 = screenCx + p0.cx * (focal / p0.cz), sy0 = screenCy - p0.cy * (focal / p0.cz);
-                        const sx1 = screenCx + p1.cx * (focal / p1.cz), sy1 = screenCy - p1.cy * (focal / p1.cz);
-                        if (sy0 >= lavaTopY || sy1 >= lavaTopY) C3.drawLine(ctx, sx0, Math.max(lavaTopY, sy0), sx1, Math.max(lavaTopY, sy1), 'rgba(254, 240, 138, 0.26)', 1.4);
-                    }
-                    for (let gx = -980; gx <= 980; gx += 140) {
-                        const a = toCamSpace(gx, lavaY, -700), b = toCamSpace(gx, lavaY, 1400);
-                        if (a.cz <= NEAR_Z && b.cz <= NEAR_Z) continue;
-                        let p0 = a, p1 = b;
-                        if (p0.cz < NEAR_Z) { const t = (NEAR_Z - p0.cz) / (p1.cz - p0.cz); p0 = { cx: p0.cx + (p1.cx - p0.cx) * t, cy: p0.cy + (p1.cy - p0.cy) * t, cz: NEAR_Z }; }
-                        if (p1.cz < NEAR_Z) { const t = (NEAR_Z - p1.cz) / (p0.cz - p1.cz); p1 = { cx: p1.cx + (p0.cx - p1.cx) * t, cy: p1.cy + (p0.cy - p1.cy) * t, cz: NEAR_Z }; }
-                        const sx0 = screenCx + p0.cx * (focal / p0.cz), sy0 = screenCy - p0.cy * (focal / p0.cz);
-                        const sx1 = screenCx + p1.cx * (focal / p1.cz), sy1 = screenCy - p1.cy * (focal / p1.cz);
-                        if (sy0 >= lavaTopY || sy1 >= lavaTopY) C3.drawLine(ctx, sx0, Math.max(lavaTopY, sy0), sx1, Math.max(lavaTopY, sy1), 'rgba(254, 240, 138, 0.26)', 1.4);
-                    }
-                }
-
-                // True 6-face backface-culled 3D box renderer (works seamlessly from EVERY 360° orbit angle!)
-                const drawBox3D = (x0, x1, y0, y1, z0, z1, col, opts) => {
-                    const o = opts || {};
-                    const topCol = o.top || C3.shade(col, 1.18);
-                    const botCol = o.bottom || C3.shade(col, 0.50);
-                    const sideCol = o.side || C3.shade(col, 0.72);
-                    const frontCol = o.front || C3.shade(col, 0.90);
-                    const stroke = o.stroke !== undefined ? o.stroke : 'rgba(15, 23, 42, 0.48)';
-                    const lw = o.lw || 1.2;
-
-                    const faces = [];
-                    if (ey < y0) faces.push({ key: 'bot', col: botCol, pts: [{ x: x0, y: y0, z: z0 }, { x: x1, y: y0, z: z0 }, { x: x1, y: y0, z: z1 }, { x: x0, y: y0, z: z1 }] });
-                    if (ex < x0) faces.push({ key: 'left', col: sideCol, pts: [{ x: x0, y: y1, z: z1 }, { x: x0, y: y1, z: z0 }, { x: x0, y: y0, z: z0 }, { x: x0, y: y0, z: z1 }] });
-                    if (ex > x1) faces.push({ key: 'right', col: sideCol, pts: [{ x: x1, y: y1, z: z0 }, { x: x1, y: y1, z: z1 }, { x: x1, y: y0, z: z1 }, { x: x1, y: y0, z: z0 }] });
-                    if (ez < z0) faces.push({ key: 'near', col: frontCol, pts: [{ x: x0, y: y1, z: z0 }, { x: x1, y: y1, z: z0 }, { x: x1, y: y0, z: z0 }, { x: x0, y: y0, z: z0 }] });
-                    if (ez > z1) faces.push({ key: 'far', col: frontCol, pts: [{ x: x1, y: y1, z: z1 }, { x: x0, y: y1, z: z1 }, { x: x0, y: y0, z: z1 }, { x: x1, y: y0, z: z1 }] });
-                    if (ey > y1) faces.push({ key: 'top', col: topCol, pts: [{ x: x0, y: y1, z: z1 }, { x: x1, y: y1, z: z1 }, { x: x1, y: y1, z: z0 }, { x: x0, y: y1, z: z0 }] });
-
-                    for (const f of faces) drawQuad3D(f.pts, f.col, stroke, lw);
-
-                    // Iconic Roblox Circular Plastic Studs on visible top face (GPU-batched!)
-                    if (o.studs && ey > y1) {
-                        const midCam = toCamSpace((x0 + x1) * 0.5, y1, (z0 + z1) * 0.5);
-                        if (midCam.cz > 30 && midCam.cz < 950) {
-                            const rows = Math.max(2, Math.min(5, Math.round((z1 - z0) / 38)));
-                            const cols = Math.max(2, Math.min(4, Math.round((x1 - x0) / 38)));
-                            for (let r = 0; r < rows; r++) {
-                                const sz = z0 + ((r + 0.5) / rows) * (z1 - z0);
-                                for (let c = 0; c < cols; c++) {
-                                    const sx = x0 + ((c + 0.5) / cols) * (x1 - x0);
-                                    const sp = projPt(sx, y1 + 0.5, sz);
-                                    if (sp.cz < NEAR_Z) continue;
-                                    const rx = Math.max(1.8, 7.2 * sp.s);
-                                    const ry = Math.max(1.1, Math.max(0.32, Math.abs(sinP)) * 7.2 * sp.s);
-                                    C3.drawEllipse(ctx, sp.x, sp.y, rx, ry, 'rgba(255, 255, 255, 0.28)', 'rgba(15, 23, 42, 0.18)', 0.8);
-                                }
-                            }
-                        }
-                    }
-                };
-
-                // Draw 3x3 Rubik's Cube stickers on a visible face of the player's Cube!
-                const drawRubikFace = (p00, p10, p11, p01, palette, drawEyes) => {
-                    drawQuad3D([p00, p10, p11, p01], '#0f172a', '#020617', 1.6);
-                    const bilerp3 = (u, v) => ({
-                        x: (1 - u) * (1 - v) * p00.x + u * (1 - v) * p10.x + u * v * p11.x + (1 - u) * v * p01.x,
-                        y: (1 - u) * (1 - v) * p00.y + u * (1 - v) * p10.y + u * v * p11.y + (1 - u) * v * p01.y,
-                        z: (1 - u) * (1 - v) * p00.z + u * (1 - v) * p10.z + u * v * p11.z + (1 - u) * v * p01.z
-                    });
-                    for (let r = 0; r < 3; r++) {
-                        for (let c = 0; c < 3; c++) {
-                            const u0 = c / 3 + 0.045, u1 = (c + 1) / 3 - 0.045;
-                            const v0 = r / 3 + 0.045, v1 = (r + 1) / 3 - 0.045;
-                            drawQuad3D([bilerp3(u0, v0), bilerp3(u1, v0), bilerp3(u1, v1), bilerp3(u0, v1)], palette[r * 3 + c], null, 0);
-                        }
-                    }
-                    if (drawEyes) {
-                        const eL = projPt(bilerp3(0.32, 0.38).x, bilerp3(0.32, 0.38).y, bilerp3(0.32, 0.38).z);
-                        const eR = projPt(bilerp3(0.68, 0.38).x, bilerp3(0.68, 0.38).y, bilerp3(0.68, 0.38).z);
-                        if (eL.cz > NEAR_Z && eR.cz > NEAR_Z) {
-                            const er = Math.max(2.2, 3.6 * eL.s);
-                            C3.drawEllipse(ctx, eL.x, eL.y, er, er, '#0f172a', null);
-                            C3.drawEllipse(ctx, eR.x, eR.y, er, er, '#0f172a', null);
-                            C3.drawEllipse(ctx, eL.x - er * 0.25, eL.y - er * 0.25, er * 0.38, er * 0.38, '#ffffff', null);
-                            C3.drawEllipse(ctx, eR.x - er * 0.25, eR.y - er * 0.25, er * 0.38, er * 0.38, '#ffffff', null);
-                        }
-                    }
-                };
-
-                const renderPlatform3D = (pl) => {
-                    if (pl.goneTimer > 0) return;
-                    const z0 = toZ(pl.x), z1 = toZ(pl.x + pl.w);
-                    if (z1 < -650 || z0 > 1750) return;
-                    const yTop = toY(pl.y), yBot = yTop - 22;
-                    const halfW = pl.isCheckpoint ? 86 : (pl.kind === 'bounce' ? 72 : 62);
-                    const pCol = pl.kind === 'bounce' ? '#06b6d4' : (pl.kind === 'fade' ? '#ec4899' : pl.color);
-
-                    const prevAlpha = ctx.globalAlpha;
-                    if (pl.fadeTimer >= 0) ctx.globalAlpha = 0.32 + (pl.fadeTimer / 0.72) * 0.68;
-
-                    if (pl.kind === 'moving') {
-                        const midZ = (z0 + z1) * 0.5;
-                        const railBot = projPt(-halfW - 6, toY(pl.baseY + 52), midZ);
-                        const railTop = projPt(-halfW - 6, toY(pl.baseY - 52), midZ);
-                        if (railBot.cz > NEAR_Z && railTop.cz > NEAR_Z) {
-                            C3.drawLine(ctx, railBot.x, railBot.y, railTop.x, railTop.y, 'rgba(226, 232, 240, 0.52)', Math.max(1.5, 4 * railTop.s));
-                        }
-                    }
-
-                    drawBox3D(-halfW, halfW, yBot, yTop, z0, z1, pCol, { studs: true });
-
-                    if (pl.isCheckpoint) {
-                        const midZ = (z0 + z1) * 0.5;
-                        const padC = projPt(0, yTop + 1, midZ);
-                        if (padC.cz > NEAR_Z && padC.s > 0.14 && ey > yTop) {
-                            C3.drawEllipse(ctx, padC.x, padC.y, 40 * padC.s, Math.max(6, Math.abs(sinP) * 40 * padC.s), null, '#ffffff', Math.max(1.5, 4 * padC.s));
-                        }
-                        const poleBase = projPt(-halfW + 14, yTop, midZ);
-                        const poleTop = projPt(-halfW + 14, yTop + 84, midZ);
-                        if (poleBase.cz > NEAR_Z && poleTop.cz > NEAR_Z) {
-                            C3.drawLine(ctx, poleBase.x, poleBase.y, poleTop.x, poleTop.y, '#f8fafc', Math.max(2, 4.5 * poleBase.s));
-                            drawQuad3D([
-                                { x: -halfW + 14, y: yTop + 84, z: midZ },
-                                { x: -halfW + 58, y: yTop + 70, z: midZ },
-                                { x: -halfW + 14, y: yTop + 56, z: midZ }
-                            ], pl.reached ? '#22c55e' : '#facc15', '#0f172a', 1.2);
-                        }
-                    }
-
-                    if (pl.kind === 'bounce') {
-                        drawBox3D(-halfW + 14, halfW - 14, yTop, yTop + 10, z0 + 12, z1 - 12, '#facc15', {
-                            top: '#fef08a', front: '#eab308', side: '#ca8a04', stroke: '#713f12'
-                        });
-                    }
-
-                    if (pl.killX >= 0) {
-                        const kz0 = toZ(pl.x + pl.killX), kz1 = toZ(pl.x + pl.killX + pl.killW);
-                        drawBox3D(-halfW + 2, halfW - 2, yTop, yTop + 16, kz0, kz1, '#ef4444', {
-                            top: '#fca5a5', front: '#ef4444', side: '#991b1b', stroke: '#fef08a', lw: 1.5
-                        });
-                    }
-                    ctx.globalAlpha = prevAlpha;
-                };
-
-                const coinLabels = [];
-                const renderCoin3D = (c) => {
-                    if (c.got) return;
-                    const cz = toZ(c.x);
-                    const cp = projPt(0, toY(c.y), cz);
-                    if (cp.cz < 24 || cp.cz > 1550) return;
-                    const spin = 0.52 + Math.abs(Math.sin(performance.now() * 0.005 + c.x * 0.05)) * 0.48;
-                    const rad = Math.max(4, 20 * cp.s);
-                    C3.drawEllipse(ctx, cp.x + rad * 0.22, cp.y - rad * 0.1, rad * spin, rad, '#b45309', null);
-                    C3.drawEllipse(ctx, cp.x, cp.y, rad * spin, rad, '#facc15', '#92400e', Math.max(1.2, 2.5 * cp.s));
-                    if (rad > 8) coinLabels.push({ x: cp.x, y: cp.y + rad * 0.36, rad });
-                };
-
-                const renderPlayer3D = () => {
-                    const pScr = projPt(0, pFootY + 18, 0);
-                    lastPlayerScreenPos = { x: pScr.x, y: pScr.y };
-                    if (player.invuln > 0 && Math.floor(player.invuln * 14) % 2 !== 0) return;
-
-                    let shadowPlatY = null;
-                    for (const pl of platforms) {
-                        if (pl.goneTimer > 0) continue;
-                        if (player.x >= pl.x - 14 && player.x <= pl.x + pl.w + 14 && pl.y >= player.y + 10) {
-                            if (shadowPlatY === null || pl.y < shadowPlatY) shadowPlatY = pl.y;
-                        }
-                    }
-                    if (shadowPlatY !== null) {
-                        const shY = toY(shadowPlatY) + 1;
-                        const shP = projPt(0, shY, 0);
-                        if (shP.cz > NEAR_Z) {
-                            const airGap = Math.max(0, shadowPlatY - (player.y + 15));
-                            const shScale = Math.max(0.38, 1 - airGap / 220);
-                            C3.drawEllipse(ctx, shP.x, shP.y, 24 * shP.s * shScale, Math.max(5, Math.abs(sinP) * 24 * shP.s * shScale), 'rgba(2, 6, 23, 0.42)', 'rgba(56, 189, 248, 0.72)', 2);
-                        }
-                    }
-
-                    const hC = 18, y0 = pFootY, y1 = pFootY + 36;
-                    const obbySk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
-                    const topPal = obbySk ? obbySk.stickers9 : ['#facc15', '#facc15', '#ffffff', '#facc15', '#fde047', '#facc15', '#ffffff', '#facc15', '#facc15'];
-                    const botPal = obbySk ? obbySk.stickers9 : ['#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff'];
-                    const backPal = obbySk ? obbySk.stickers9 : ['#ef4444', '#ffffff', '#22c55e', '#38bdf8', '#facc15', '#f97316', '#22c55e', '#ef4444', '#38bdf8'];
-                    const frontPal = obbySk ? obbySk.stickers9 : ['#f97316', '#facc15', '#f97316', '#fde047', '#ffffff', '#fde047', '#f97316', '#facc15', '#f97316'];
-                    const rightPal = obbySk ? obbySk.stickers9 : ['#38bdf8', '#2563eb', '#38bdf8', '#ffffff', '#38bdf8', '#facc15', '#2563eb', '#38bdf8', '#2563eb'];
-                    const leftPal = obbySk ? obbySk.stickers9 : ['#22c55e', '#16a34a', '#22c55e', '#facc15', '#22c55e', '#ffffff', '#16a34a', '#22c55e', '#16a34a'];
-
-                    if (ey < y0) drawRubikFace({ x: -hC, y: y0, z: -hC }, { x: hC, y: y0, z: -hC }, { x: hC, y: y0, z: hC }, { x: -hC, y: y0, z: hC }, botPal, false);
-                    if (ex < -hC) drawRubikFace({ x: -hC, y: y1, z: hC }, { x: -hC, y: y1, z: -hC }, { x: -hC, y: y0, z: -hC }, { x: -hC, y: y0, z: hC }, leftPal, false);
-                    if (ex > hC) drawRubikFace({ x: hC, y: y1, z: -hC }, { x: hC, y: y1, z: hC }, { x: hC, y: y0, z: hC }, { x: hC, y: y0, z: -hC }, rightPal, false);
-                    if (ez < -hC) drawRubikFace({ x: -hC, y: y1, z: -hC }, { x: hC, y: y1, z: -hC }, { x: hC, y: y0, z: -hC }, { x: -hC, y: y0, z: -hC }, backPal, false);
-                    if (ez > hC) drawRubikFace({ x: hC, y: y1, z: hC }, { x: -hC, y: y1, z: hC }, { x: -hC, y: y0, z: hC }, { x: hC, y: y0, z: hC }, frontPal, true);
-                    if (ey > y1) drawRubikFace({ x: -hC, y: y1, z: hC }, { x: hC, y: y1, z: hC }, { x: hC, y: y1, z: -hC }, { x: -hC, y: y1, z: -hC }, topPal, false);
-                };
-
-                // Exact camera-space depth sorting across EVERY 360° orbit angle!
-                const pCamDepth = toCamSpace(0, pFootY + 18, 0).cz;
-                const behindItems = [];
-                const underPlats = [];
-                const frontItems = [];
-
-                for (const pl of platforms) {
-                    if (pl.goneTimer > 0) continue;
-                    const z0 = toZ(pl.x), z1 = toZ(pl.x + pl.w);
-                    if (z1 < -650 || z0 > 1750) continue;
-                    const yTop = toY(pl.y), yBot = yTop - 22;
-                    const midZ = (z0 + z1) * 0.5;
-                    const plDepth = toCamSpace(0, (yTop + yBot) * 0.5, midZ).cz;
-                    const playerOverlapsZ = (0 >= z0 - 20 && 0 <= z1 + 20);
-                    if (playerOverlapsZ && pFootY >= yTop - 3 && ey >= yTop) {
-                        underPlats.push({ pl, depth: plDepth });
-                    } else if (playerOverlapsZ && pFootY + 36 <= yBot + 3 && ey < yBot) {
-                        frontItems.push({ kind: 'pl', pl, depth: plDepth });
-                    } else if (plDepth >= pCamDepth) {
-                        behindItems.push({ kind: 'pl', pl, depth: plDepth });
-                    } else {
-                        frontItems.push({ kind: 'pl', pl, depth: plDepth });
-                    }
-                }
-                for (const c of coins) {
-                    if (c.got) continue;
-                    const cz = toZ(c.x);
-                    if (cz < -600 || cz > 1550) continue;
-                    const cDepth = toCamSpace(0, toY(c.y), cz).cz;
-                    if (cDepth >= pCamDepth) behindItems.push({ kind: 'coin', c, depth: cDepth });
-                    else frontItems.push({ kind: 'coin', c, depth: cDepth });
-                }
-
-                behindItems.sort((a, b) => b.depth - a.depth);
-                underPlats.sort((a, b) => b.depth - a.depth);
-                frontItems.sort((a, b) => b.depth - a.depth);
-
-                for (const it of behindItems) {
-                    if (it.kind === 'pl') renderPlatform3D(it.pl);
-                    else renderCoin3D(it.c);
-                }
-                for (const u of underPlats) renderPlatform3D(u.pl);
-                renderPlayer3D();
-                for (const it of frontItems) {
-                    if (it.kind === 'pl') renderPlatform3D(it.pl);
-                    else renderCoin3D(it.c);
-                }
-                // ⚡ Flush entire 3D Roblox Obby scene (sky, lava, platforms, studs, coins, Rubik's hero) in 1 GPU draw call!
-                if (GPU && GPU.endScene) GPU.endScene(ctx);
-
-                if (coinLabels.length > 0) {
-                    ctx.fillStyle = '#fef9c3'; ctx.textAlign = 'center';
-                    for (const cl of coinLabels) {
-                        ctx.font = `900 ${Math.round(cl.rad * 1.1)}px sans-serif`;
-                        ctx.fillText('$', cl.x, cl.y);
-                    }
-                }
+            if (use3D && S) {
+                // The same camera as before: it turns around the player, 420 is the lens and 57% is the height in the picture
+                const toZ = (wx) => (wx - player.x) * 1.48, toY = (wy) => (350 - wy) * 1.15, foot = toY(player.y + 15), NEAR_Z = 14, t = B_T(), cam = S.cam, projPt = (x, y, z) => { const p = S.spot(x, -z, y); return p ? { x: p.x, y: p.y, s: p.s, cz: p.d } : { x: 0, y: 0, s: 0, cz: 0 }; };
+                cam.yaw = -camYaw; cam.pitch = camPitch; cam.dist = camDist; cam.z = active ? smoothPivotY : foot + 24; S.begin(); const hz = Math.max(-60, Math.min(H + 60, cam.cy - Math.tan(camPitch) * cam.F)); S.sky('#2f86dc', '#ffe3b8', Math.max(30, hz));
+                { const w = W * 2.6, x = ((W * 0.8 + camYaw * 420) % w + w) % w - W * 0.3, g = ctx.createRadialGradient(x, hz - 96, 4, x, hz - 96, 74); if (g && g.addColorStop) { g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, '#fff3b8'); g.addColorStop(0.36, 'rgba(255,240,180,0.5)'); g.addColorStop(1, 'rgba(255,240,180,0)'); } ctx.fillStyle = g; ctx.fillRect(x - 76, hz - 172, 152, 152); }
+                // far away: clouds, volcanoes and cube towers in the lava
+                for (let i = 0; i < 14; i++) { const a = i * 0.449, x = Math.sin(a) * 1500, y = Math.cos(a) * 1500, h = 330 + (i * 97) % 240; S.add(x, y * 1.02, 0, () => { ctx.globalAlpha = 0.9; for (const [d, q, r] of [[-80, 0, 52], [0, 20, 74], [84, 2, 56], [30, -14, 60]]) S.ball(x + d * Math.cos(a), y - d * Math.sin(a), h + q, r, '#f4f9ff', 0.62); ctx.globalAlpha = 1; }); }
+                S.face(S.flat(-9000, -9000, 9000, 9000, -128), '#e4500e'); const sh = (player.x * 1.48) % 300, dark = [], glow = []; for (let i = 0; i < 90; i++) { const x = ((i * 197) % 1900) - 950, y = -1350 + (i % 15) * 150 + ((i * 53) % 60) + (sh % 150), r = 26 + (i * 31) % 46, q = Math.sin(t * 0.9 + i) * 8; (i % 3 ? dark : glow).push([[x - r - q, y, -127], [x - r * 0.4, y - r * 0.5, -127], [x + r * 0.7, y - r * 0.4 + q, -127], [x + r, y + r * 0.2, -127], [x + r * 0.1, y + r * 0.6, -127]]); } S.many(dark, 'rgba(92,20,6,0.50)'); S.many(glow, 'rgba(255,196,60,0.60)');
+                if (hz < H) { const g = ctx.createLinearGradient(0, hz - 4, 0, hz + 70); if (g && g.addColorStop) { g.addColorStop(0, 'rgba(255,214,150,0.95)'); g.addColorStop(1, 'rgba(255,170,90,0)'); } ctx.fillStyle = g; ctx.fillRect(0, hz - 4, W, 74); }
+                for (let i = 0; i < 10; i++) { const a = i * 0.628 + 0.2, x = Math.sin(a) * 1250, y = Math.cos(a) * 1250; S.add(x, y, -100, () => { if (i % 2) { S.cone(x, y, -128, 210, 250, '#6b4238', 9); S.ball(x, y, 118, 20, '#ff8a2a'); for (let k = 0; k < 3; k++) { ctx.globalAlpha = 0.35; S.ball(x + k * 14, y, 150 + k * 34 + Math.sin(t + k) * 5, 22 + k * 8, '#8a7d7a'); } ctx.globalAlpha = 1; } else for (let k = 0; k < 4; k++) S.box(x, y, -128 + k * 84, 42, 42, 41, '#1b2030', S.stickers(S.CUBE, i + k), a + k * 0.2); }); }
+                for (let i = 0; i < 12; i++) { const k = (t * 0.45 + i * 0.29) % 1, x = ((i * 173) % 700) - 350, y = -((i * 271) % 900) + 100; S.add(x, y, -126, () => { ctx.globalAlpha = k < 0.85 ? 0.95 : 0.4; S.ball(x, y, -124, 5 + k * 17, '#ffb13b', 0.7); ctx.globalAlpha = 1; }); }
+                const D = cam.D, pd = S.see(0, 0, foot + 18)[2]; let under = null;
+                for (const pl of platforms) { if (pl.goneTimer > 0) continue; const z0 = toZ(pl.x), z1 = toZ(pl.x + pl.w); if (z1 < -650 || z0 > 1750) continue; const top = toY(pl.y), over = 0 >= z0 - 20 && 0 <= z1 + 20; if (over && top <= foot + 6 && (under === null || top > under)) under = top; let p = [0, -(z0 + z1) / 2, top - 11]; if (over && foot >= top - 3 && cam.ez >= top) p = [D[0] * 26, D[1] * 26, foot + 18 + D[2] * 26]; else if (over && foot + 36 <= top - 19 && cam.ez < top - 22) p = [-D[0] * 26, -D[1] * 26, foot + 18 - D[2] * 26]; S.add(...p, () => platform(pl, toZ, toY)); }
+                for (const c of coins) { const y = -toZ(c.x), z = toY(c.y); if (c.got || y > 600 || y < -1550) continue; S.add(0, y, z, () => S.coin(0, y, z + Math.sin(t * 3 + c.x) * 3, 15, t * 3 + c.x * 0.05)); }
+                { const p = S.spot(0, 0, foot + 18); if (p) lastPlayerScreenPos = { x: p.x, y: p.y }; if (under !== null) S.add(D[0] * 12, D[1] * 12, foot + 18 + D[2] * 12, () => S.shadow(0, 0, under + 2.6, Math.max(8, 20 - (foot - under) * 0.08), 0.42)); if (player.invuln <= 0 || Math.floor(player.invuln * 14) % 2 === 0) S.person({ x: 0, y: 0, z: foot, me: true, size: 0.92, shirt: '#22c55e', pants: '#1e3a8a', noShadow: true, face: player.vx < -0.4 ? Math.PI / 2 : -Math.PI / 2, run: player.grounded && Math.abs(player.vx) > 0.4 ? Math.min(5, Math.abs(player.vx) * 1.2) : 0, pose: player.grounded ? '' : 'balance' }, canvas); void pd; }
+                S.end();
 
                 // 3D Stage & Camera Hint Pills at top
                 ctx.save();

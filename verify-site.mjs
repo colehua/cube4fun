@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v191"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v192"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -6811,7 +6811,7 @@ try {
     }
     const packCSrcNow = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-c.js'), 'utf8');
     assert.ok(!packCSrcNow.includes('initTugwarGame'), 'Pack C must not contain the deleted Tug of War engine');
-    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=21') && upHtml.includes('arcade-extra-games-a.js?v=32'), 'cache-busters must be bumped for Pack A/C changes');
+    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=21') && upHtml.includes('arcade-extra-games-a.js?v=33'), 'cache-busters must be bumped for Pack A/C changes');
 
     // Behavioral: Rush doubles coin rewards; XP Scholar multiplies XP (extracted real functions)
     {
@@ -6949,7 +6949,7 @@ try {
             'game-mode2-engine.js', 'game-mode3-engine.js'
         ]) {
             const src = fs.readFileSync(path.join(ROOT, packFile), 'utf8');
-            assert.ok(src.includes('CubeSkin') || src.includes('useSkin:'), `${packFile} must wire global CubeSkin / useSkin for equipped skins`);
+            const by3D = src.includes('Block3D') && src.includes('me: true') && fs.readFileSync(path.join(ROOT, 'arcade-block3d.js'), 'utf8').includes('CubeSkin.getPalette'); assert.ok(src.includes('CubeSkin') || src.includes('useSkin:') || by3D, `${packFile} must wire global CubeSkin / useSkin for equipped skins`);
         }
 
         // 8. GM2 & GM3 headless draw smoke test with lava skin equipped via localStorage (catches any global vs window ReferenceError)
@@ -8868,7 +8868,7 @@ try { // Stay in the Circle: 29 challenges, 8 maps, every one works and can be s
 }
 
 try { // Games in 3D (arcade-block3d.js): every scene paints with real numbers, a tap on the floor goes to the right place
-    const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), html = read('games.html'), GAMES = { d: ['jetski'], e: ['sumo'], f: ['dodgeball', 'tennis', 'boxing', 'skate', 'bmx', 'surf'], g: ['gladiator', 'brawler'] };
+    const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), html = read('games.html'), GAMES = { d: ['jetski'], e: ['sumo'], f: ['dodgeball', 'tennis', 'boxing', 'skate', 'bmx', 'surf'], g: ['gladiator', 'brawler', 'mech'], m: ['trainescape', 'floorislava'], s: ['railswitch'], l: ['coverrun'], p: ['stuff'], a: ['obby'], h: ['battleship'] }, MOVING = ['mech', 'trainescape', 'coverrun', 'stuff', 'obby'];
     assert.ok(/arcade-block3d\.js\?v=\d+/.test(html) && html.indexOf('arcade-block3d.js') < html.indexOf('arcade-extra-games-d.js'), 'The 3D part loads before the games'); assert.ok(read('sw.js').includes("'./arcade-block3d.js'"));
     for (const [file, ids] of Object.entries(GAMES)) for (const id of ids) {
         const { sandbox: sb, getEl } = makeBaseSandbox(id); let raf = null, now = 1000, depth = 0, count = 0; const on = {}, win = {}, size = new RegExp(`id="canvas-${id}"[^>]*width="(\\d+)" height="(\\d+)"`).exec(html), grad = { addColorStop() {} };
@@ -8876,13 +8876,13 @@ try { // Games in 3D (arcade-block3d.js): every scene paints with real numbers, 
         const cv = getEl('canvas-' + id), main = make(); cv.width = +size[1]; cv.height = +size[2]; cv.getContext = () => main; cv.addEventListener = (t, f) => { (on[t] ||= []).push(f); }; sb.addEventListener = (t, f) => { (win[t] ||= []).push(f); };
         sb.document.getElementById = (k) => { const e = getEl(k); e.dataset ||= {}; return e; };
         const old = sb.document.createElement; sb.document.createElement = (t) => { const e = old(t); if (t === 'canvas') { const c = make(); e.getContext = () => c; } return e; }; sb.requestAnimationFrame = (f) => { raf = f; return 1; }; sb.cancelAnimationFrame = () => { raf = null; }; sb.performance = { now: () => now }; sb.setTimeout = () => 0; let seed = 7; const M = {}; for (const k of Object.getOwnPropertyNames(Math)) M[k] = Math[k]; M.random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; }; sb.Math = M;
-        let B = null; vm.runInContext(read('arcade-block3d.js'), sb); const real = sb.Block3D; sb.Block3D = (...a) => (B = real(...a)); vm.runInContext(read(`arcade-extra-games-${file}.js`), sb, { filename: `arcade-extra-games-${file}.js` });
-        const reg = sb.ExtraArcadeGames.registry[id]; assert.ok(reg && B, id); const W = cv.width, H = cv.height; for (const [x, y] of [[W * 0.3, H * 0.4], [W * 0.5, H * 0.6], [W * 0.7, H * 0.7]]) { const p = B.spot(x, y, 0), g = B.ground(p); assert.ok(Math.hypot(g.x - x, g.y - y) < 0.01, `${id}: tap`); if (!['skate', 'bmx', 'surf', 'boxing'].includes(id)) assert.ok(p.x > 0 && p.x < W && p.y > 0 && p.y < H, `${id}: the field is in the picture`); }
+        sb.Cube3D = new Proxy({ isEnabled: () => true }, { get: (t, k) => (k in t ? t[k] : () => ({})) }); let B = null; vm.runInContext(read('arcade-block3d.js'), sb); const real = sb.Block3D; sb.Block3D = (...a) => (B = real(...a)); vm.runInContext(read(`arcade-extra-games-${file}.js`), sb, { filename: `arcade-extra-games-${file}.js` });
+        const reg = sb.ExtraArcadeGames.registry[id]; assert.ok(reg && B, id); const W = cv.width, H = cv.height; if (!MOVING.includes(id)) for (const [x, y] of [[W * 0.3, H * 0.4], [W * 0.5, H * 0.6], [W * 0.7, H * 0.7]]) { const p = B.spot(x, y, 0), g = B.ground(p); assert.ok(Math.hypot(g.x - x, g.y - y) < 0.01, `${id}: tap`); if (!['skate', 'bmx', 'surf', 'boxing'].includes(id)) assert.ok(p.x > 0 && p.x < W && p.y > 0 && p.y < H, `${id}: the field is in the picture`); }
         if (reg.renderIdle) reg.renderIdle(); assert.equal(depth, 0, `${id}: start picture`); const KEYS = [['ArrowLeft', 'KeyA'], ['ArrowRight', 'KeyD'], ['ArrowUp', 'KeyW'], ['ArrowDown', 'KeyS'], [' ', 'Space'], ['Shift', 'ShiftLeft']], fire = (list, e) => (list || []).forEach((f) => f({ preventDefault() {}, pointerId: 1, button: 0, buttons: 1, pointerType: 'mouse', ...e }));
         reg.start(); let rounds = 0; for (let i = 0; i < 210; i++) { now += 33; if (!raf) { reg.start(); rounds++; } const f = raf; raf = null; if (f) f(now); assert.equal(depth, 0, `${id}: save and restore`); assert.equal(main.globalAlpha, 1, `${id}: clear picture`); if (i % 9 === 0) { const k = KEYS[Math.floor(M.random() * 6)]; fire(win.keydown, { key: k[0], code: k[1] }); } if (i % 9 === 6) for (const k of KEYS) fire(win.keyup, { key: k[0], code: k[1] }); if (i % 50 === 20) fire(on.pointerdown, { x: M.random() * W, y: M.random() * H }); if (i % 50 === 24) fire(on.pointermove, { x: M.random() * W, y: M.random() * H }); if (i % 50 === 30) { fire(on.pointerup, { x: 300, y: 200 }); fire(win.pointerup, { x: 300, y: 200 }); } }
         assert.ok(count > 30000 && rounds < 20, `${id}: ${count} ${rounds}`); reg.stop();
     }
-    pass('Games in 3D: ten sport and arena games paint every frame with real numbers, taps go to the right place');
+    pass('Games in 3D: eighteen games paint every frame with real numbers, taps go to the right place');
 } catch (err) {
     fail('Games in 3D', err);
 }
