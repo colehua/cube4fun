@@ -1,12 +1,12 @@
 # Summary
-- What changed (`arcade-extra-games-k.js?v=80`, `cube4fun-app-v159`):
-  - **CubeCraft mechs**: every Titan Mech has a new realistic body: armour plates, steel joints, pistons, cables, glowing reactor, jets, moving legs, arms and head.
-  - **Ender Dragon**: armour, glowing cracks and veins, 80 health. It circles, breathes purple clouds, dives and rests. It gets furious at low health.
-  - **Endermen in The End**: they stay on Creative and Peaceful, and The End always fills up to 10 again. Other monsters that Peaceful sends away come back.
+- What changed (`games.html`, `cube4fun-app-v160`), Plants vs Cubes:
+  - **Ice**: a frozen plant stands still in a block of ice for 7 seconds. A fire plant (Fire Pea, Jalapeno, Campfire Stump, Dragon Snap) in its row or next to it melts the ice in 1 second. Fire plants never freeze, and iceballs melt on them.
+  - **Stronger zombies**: up to 70% more health in the first levels, 40% stronger bites, faster steps. Every level is still harder than the one before.
+  - **Night**: sunflowers give one sun in 30 seconds. New plant: Sun-Shroom (level 4, 25 Sun). It grows and then gives +50 Sun.
 - How verified:
-  - `verify-site.mjs` in parts, with a new test for the dragon, the Endermen and the mechs. Pictures of the mechs and the dragon.
-- What to review: the fight with the dragon (it has 80 health now, before 40).
-- Assumptions: the chicken walking test now measures the farthest place, because a chicken may walk back.
+  - New tests for the ice, the night and the Sun-Shroom. A robot player won every one of the 60 levels.
+- What to review: levels 54 and 56 are very hard now (the robot lost there once in 4 tries).
+- Assumptions: frozen plants cannot freeze again for 4 seconds. The Twin Sun counts as a sunflower.
 - Blockers: None
 
 Status: IN PROGRESS
@@ -36,10 +36,12 @@ Tasks:
 - [x] CubeCraft: realistic high-tech mechs in God Mode
 - [x] CubeCraft: cooler Ender Dragon, Endermen stay in The End
 - [ ] CubeCraft: realistic ender pearl, eye of ender, arrows and other things that fly
-- [ ] Plants vs Cubes: ice melts after 7 seconds, 1 second with a fire plant, fire plants never freeze
-- [ ] Plants vs Cubes: stronger zombies
+- [x] Plants vs Cubes: ice melts after 7 seconds, 1 second with a fire plant, fire plants never freeze
+- [x] Plants vs Cubes: stronger zombies
+- [x] Plants vs Cubes: sleepy sunflowers at night, new Sun-Shroom
 
 Log (newest first, one line each):
+- 2026-12-23: Plants vs Cubes: ice melts in 7 seconds (1 with fire), stronger zombies, Sun-Shroom (sw v160). BC rankings checked: no changes.
 - 2026-12-23: Realistic mechs, stronger Ender Dragon, Endermen that stay (sw v159). BC rankings checked: no changes.
 - 2026-12-23: New look for every arcade game, realistic sun, moon and mining cracks (sw v158). BC rankings checked: no changes.
 - 2026-12-23: Endless horror movie people, castle guards (sw v157). BC rankings checked: no changes.
