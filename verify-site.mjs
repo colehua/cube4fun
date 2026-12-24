@@ -1101,7 +1101,7 @@ try {
     reg._testSetWeatherIntensity(1);
     reg._testMove(0.5, 88, 0.5, 0, 0); // restore a sane test position for the flight tests below
 
-    // 🤢 FOOD POISONING: Rotten Flesh always fills HALF + damages; Raw Meat same ONLY on Normal/Hard (Easy/Peaceful = safe & full)!
+    // 🤢 Rotten Flesh always fills HALF + damages; raw meat is fine on Peaceful/Easy and must be cooked on Normal/Hard
     CC.setMode('survival');
     if (typeof CC.setDifficulty === 'function') CC.setDifficulty('easy');
     reg._testSetHealthHunger(10, 0);
@@ -1113,10 +1113,9 @@ try {
     if (typeof CC.setDifficulty === 'function') CC.setDifficulty('normal');
     reg._testSetHealthHunger(10, 0);
     reg._testGiveAndSelect('raw_meat', 1);
-    assert.equal(reg._testEatSelected(), true, 'Eating Raw Beef on Normal must work');
+    assert.equal(reg._testEatSelected(), false, 'Raw Beef on Normal must be cooked first');
     dbgFood = reg.getDebugState();
-    assert.equal(dbgFood.hunger, 1.5, `Raw Beef on Normal must fill only HALF hunger (+1.5, got ${dbgFood.hunger})`);
-    assert.ok(dbgFood.hearts < 10, `Raw Beef on Normal must poison/damage the player (hearts ${dbgFood.hearts})`);
+    assert.ok(dbgFood.hunger === 0 && dbgFood.hearts === 10 && dbgFood.inv.raw_meat === 1, 'Raw meat that you cannot eat must stay in the bag and not hurt');
     if (typeof CC.setDifficulty === 'function') CC.setDifficulty('easy');
     reg._testSetHealthHunger(10, 0);
     reg._testGiveAndSelect('rotten_flesh', 1);
@@ -1230,31 +1229,31 @@ try {
     for (let y = 41; y <= 46; y++) reg._testSetBlock(3, y, 3, 0);
     reg._testSetBlock(3, 40, 3, 2); // Dirt block
     reg._testSetHealthHunger(6, 5);
-    reg._testGiveAndSelect('raw_porkchop', 3);
+    reg._testGiveAndSelect('cooked_porkchop', 3);
     reg._testMove(3.5, 41.2, 3.5, 0, -Math.PI / 2);
-    const porkBefore = reg.getDebugState().inv.raw_porkchop;
+    const porkBefore = reg.getDebugState().inv.cooked_porkchop;
     CC.mine();
     assert.equal(reg._testGetBlock(3, 40, 3), 2, 'Tapping Mine while holding food must NOT break the block');
     assert.equal(reg.getDebugState().hunger, 5, 'Single quick tap must NOT accidentally eat food');
-    assert.equal(reg.getDebugState().inv.raw_porkchop, porkBefore, 'Single quick tap must NOT consume food');
+    assert.equal(reg.getDebugState().inv.cooked_porkchop, porkBefore, 'Single quick tap must NOT consume food');
     CC.place();
-    assert.equal(reg.getDebugState().inv.raw_porkchop, porkBefore, 'Single quick place tap must NOT accidentally consume food');
+    assert.equal(reg.getDebugState().inv.cooked_porkchop, porkBefore, 'Single quick place tap must NOT accidentally consume food');
     // Partial hold (< 1.5s) then releasing early MUST cancel safely with ZERO food consumed!
     assert.equal(CC.setEatHold(true), true, 'Starting Hold-to-Eat while holding food must succeed');
     for (let s = 0; s < 6; s++) reg._testStep(0.1); // 0.6s partial hold
     assert.ok(reg.getDebugState().isEating && reg.getDebugState().eatHoldProgress > 0.25 && reg.getDebugState().eatHoldProgress < 0.85, `Mid-hold must show live eating progress (got ${reg.getDebugState().eatHoldProgress})`);
     CC.setEatHold(false);
     assert.equal(reg.getDebugState().isEating, false, 'Releasing early must cancel eating');
-    assert.equal(reg.getDebugState().inv.raw_porkchop, porkBefore, 'Releasing before 1.5s must NOT accidentally consume food');
+    assert.equal(reg.getDebugState().inv.cooked_porkchop, porkBefore, 'Releasing before 1.5s must NOT accidentally consume food');
     assert.equal(reg.getDebugState().hunger, 5, 'Releasing before 1.5s must NOT change hunger');
     // Continuous hold for 1.5s (same mechanic as holding to mine!) finishes eating cleanly!
     CC.setMineHold(true);
     for (let s = 0; s < 16; s++) reg._testStep(0.1); // 1.6s continuous hold -> eats!
     CC.setMineHold(false);
     assert.equal(reg._testGetBlock(3, 40, 3), 2, 'Holding Mine while holding food must eat, NEVER break blocks');
-    assert.equal(reg.getDebugState().inv.raw_porkchop, porkBefore - 1, 'Continuous 1.5s hold must consume exact 1 food item');
+    assert.equal(reg.getDebugState().inv.cooked_porkchop, porkBefore - 1, 'Continuous 1.5s hold must consume exact 1 food item');
     assert.ok(reg.getDebugState().hunger > 5, 'Continuous 1.5s hold must eat food and restore hunger');
-    assert.equal(reg.getDebugState().hearts, 5.5, 'Eating RAW porkchop on Normal must poison for ½❤️ and NOT insta-heal — healing stays slow/queued!');
+    assert.equal(reg.getDebugState().hearts, 6, 'Eating must NOT insta-heal — healing stays slow/queued!');
     assert.ok(reg.getDebugState().foodHealPool > 0, 'Eating food while hurt must queue slow food healing');
     // Exact 5-minute (300s) Survival hunger drain (-0.5 half hunger nugget every 5 mins) + ONLY eating food heals (slowly!) when hurt!
     {
@@ -2331,13 +2330,7 @@ try {
         for (let s = 0; s < 30; s++) reg._testStep(0.1);
         const spSt2 = reg.getDebugState().horrorSpiders[0];
         assert.ok(Math.hypot(spSt2.x - spX0, spSt2.z - spZ0) > 3, 'Horror Spider must wander around the map');
-        // 🕷️ Face placement: all 8 eyes ON the head front rect, symmetric, protruding past the front face (the old centre-style boxes buried them)
-        const spFace = spSt2.face;
-        assert.ok(spFace && spFace.head && Array.isArray(spFace.eyes) && spFace.eyes.length === 8, `Horror Spider must expose 8 face eyes in debug state (got ${spFace && spFace.eyes && spFace.eyes.length})`);
-        assert.ok(spFace.eyes.every(e => e.x0 >= spFace.head.x0 && e.x1 <= spFace.head.x1 && e.y0 >= spFace.head.y0 && e.y1 <= spFace.head.y1), `All 8 Horror Spider eyes must lie ON the head front rect (head x[${spFace.head.x0},${spFace.head.x1}] y[${spFace.head.y0},${spFace.head.y1}], eyes ${JSON.stringify(spFace.eyes)})`);
-        assert.ok(spFace.eyeFrontZ > spFace.head.frontZ, `Horror Spider eyes must protrude past the head front (eyeFrontZ ${spFace.eyeFrontZ} > frontZ ${spFace.head.frontZ})`);
-        assert.ok(spFace.fangFrontZ > spFace.head.frontZ, `Horror Spider fangs must protrude past the head front (fangFrontZ ${spFace.fangFrontZ})`);
-        assert.ok(spFace.eyes.every(e => spFace.eyes.some(o => Math.abs(o.x0 + e.x1) < 0.01 && Math.abs(o.x1 + e.x0) < 0.01 && Math.abs(o.y0 - e.y0) < 0.01 && Math.abs(o.y1 - e.y1) < 0.01)), 'Horror Spider eyes must be mirror-symmetric about x=0');
+        assert.ok(spSt2.mouth && Number.isFinite(spSt2.mouth.y), 'The Horror Spider must know where her mouth is');
         // 🕸️ Web shot: spider snares the player, reels them to her mouth, and EATS them
         {
             CC.setMode('survival');
@@ -2741,7 +2734,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=74') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=76') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync20'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -3950,7 +3943,7 @@ try {
 
         // Verify upgraded CubeCraft 3D visuals (living animated mob limbs/wagging wolf tails, 40-star night sky, fire embers & N/E/S/W radar compass)
         const ccSrcCheck = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8');
-        assert.ok(ccSrcCheck.includes('const AnimalKit') && ccSrcCheck.includes('function queueAnimal') && ccSrcCheck.includes('legSwing') && ccSrcCheck.includes('wingFlap'), 'CubeCraft must ship the skinned AnimalKit bodies plus animated legs and wings for the other mobs');
+        assert.ok(ccSrcCheck.includes('const AnimalKit') && ccSrcCheck.includes('function queueAnimal') && ccSrcCheck.includes('function monsterMood') && ccSrcCheck.includes('function animalMood'), 'CubeCraft must ship the skinned AnimalKit bodies plus animated legs and wings for the other mobs');
         assert.ok(ccSrcCheck.includes("hctx.fillText('N'") && ccSrcCheck.includes("hctx.fillText('E'") && ccSrcCheck.includes("hctx.fillText('S'") && ccSrcCheck.includes("hctx.fillText('W'") && ccSrcCheck.includes('1.5-Block Animal Pen Barrier!'), 'CubeCraft HUD must render N/E/S/W radar compass & Oak Fence crosshair callout');
 
         // 👆⛏️ DIRECT PRESS-ON-BLOCK-ONLY MINING: pressing sky/empty air NEVER breaks the block behind the center '+' sign!
@@ -3971,7 +3964,7 @@ try {
         assert.equal(reg._testGetBlock(40, 102, 37), 0, 'Holding directly on the Dirt block for >1s must mine and break it cleanly');
 
         // 🧑‍🌾🐾 UPGRADED VILLAGERS & ANIMALS: clean normal faces, Villager professions/hats/emerald eyes/continuous robe!
-        assert.ok(ccSrcCheck.includes("const FACE_STYLES = ['normal']") && ccSrcCheck.includes('VILLAGER_PROFS') && ccSrcCheck.includes('wide woven straw hat brim'), 'CubeCraft must ship upgraded Villagers and clean animal faces');
+        assert.ok(ccSrcCheck.includes("const FACE_STYLES = ['normal']") && ccSrcCheck.includes('VILLAGER_PROFS') && ccSrcCheck.includes('SPECIES.villager = person('), 'CubeCraft must ship upgraded Villagers and clean animal faces');
 
         // 🐴⛓️🪑 HORSES IN CAGES + BREAK CAGE + RESCUE CHEST SADDLE + RIDE HORSE!
         const cages = reg._testGetHorseCages();
@@ -4043,11 +4036,11 @@ try {
         // Static GLSL ES 1.00 link-safety audit: verify shared VS/FS uniforms declare identical explicit precision so ANGLE/Chrome NEVER drops worldProg!
         assert.equal((ccSrcCheck.match(/uniform mediump float uRealistic; uniform mediump float uTime; uniform mediump float uIsWater;/g) || []).length, 2, 'worldProg VS and FS must BOTH declare identical mediump precision on shared uniforms (uRealistic, uTime, uIsWater) so WebGL linking always succeeds');
         assert.ok(ccSrcCheck.includes('gl.LINK_STATUS') && ccSrcCheck.includes('gl.COMPILE_STATUS'), 'CubeCraft WebGL shader compiler must verify COMPILE_STATUS & LINK_STATUS with automatic failsafe fallback');
-        assert.ok((ccSrcCheck.match(/varying UVP vec2 vUv; varying mediump float vLight; varying mediump float vDist; varying mediump vec3 vWorldPos;/g) || []).length === 2 && (ccSrcCheck.match(/`\$\{UV_PRECISION\}/g) || []).length === 2, 'World terrain VS+FS must declare identical varyings (strict drivers reject differing varying precision at link time, which hides ALL terrain while mobs stay visible)');
+        assert.ok((ccSrcCheck.match(/varying UVP vec2 vUv; varying mediump float vLight; varying mediump float vDist; varying mediump vec3 vWorldPos;/g) || []).length === 2 && (ccSrcCheck.match(/`\$\{UV_PRECISION\}/g) || []).length === 4 && (ccSrcCheck.match(/varying UVP vec3 vRel; varying UVP vec3 vRay; varying mediump vec3 vGlow; varying mediump float vDeep; varying mediump float vSide;/g) || []).length === 2, 'World terrain VS+FS must declare identical varyings (strict drivers reject differing varying precision at link time, which hides ALL terrain while mobs stay visible)');
         assert.ok(ccSrcCheck.includes('culledChunks') && ccSrcCheck.includes('SELF-HEAL') && ccSrcCheck.includes('Number.isFinite(fogFarVal)'), 'Terrain must self-heal: zero-drawn-chunks redraws unculled, and fog/sky uniforms are NaN-sanitized before upload');
         assert.ok(ccSrcCheck.includes('function pushGroundShadow') && ccSrcCheck.includes('function flushGroundShadows'), 'Animals must stand on soft round shadows');
         assert.ok(Number(ccSrcCheck.match(/SHADOW_LAYER_ALPHA = ([\d.]+)/)[1]) <= 0.08, 'Animal ground shadows must be WAY lighter (no more near-black shadow blobs!)');
-        assert.ok(ccSrcCheck.includes('REALISTIC MODE CREEPER') && ccSrcCheck.includes('REALISTIC MODE SKELETON') && ccSrcCheck.includes('REALISTIC MODE ZOMBIE') && ccSrcCheck.includes('function ensureMobVariant'), 'Realistic Mode must upgrade Zombies, Skeletons, Creepers & other mobs and lock every animal color permanently via ensureMobVariant');
+        assert.ok(ccSrcCheck.includes('SPECIES.creeper = ') && ccSrcCheck.includes('SPECIES.skeleton = ') && ccSrcCheck.includes('SPECIES.zombie = ') && ccSrcCheck.includes('function ensureMobVariant'), 'Realistic Mode must upgrade Zombies, Skeletons, Creepers & other mobs and lock every animal color permanently via ensureMobVariant');
         assert.ok(ccSrcCheck.includes('function precipColumnInfo') && ccSrcCheck.includes('function updatePrecipDrops') && ccSrcCheck.includes('precipSheltered') && ccSrcCheck.includes('Dry (sheltered)') && ccSrcCheck.includes("kind === 'thunder'") && ccSrcCheck.includes('function updateRainAudio'), 'CubeCraft rain must be Minecraft-style 3D precipitation: per-column shelter ceilings (no rain under roofs/canopies), splash ripples, thunder, and shelter-muffled rain audio');
         assert.ok((ccSrcCheck.match(/updateRainAudio\(dt\);/g) || []).length >= 2 && ccSrcCheck.includes('function fadeRainAudioNow') && ccSrcCheck.includes('visibilitychange') && ccSrcCheck.includes("H_API.isPanelActive('cubecraft')"), 'Rain audio must be driven from the RAF loop (not only update()) and silenced on pause/stop/panel-close/dialog/tab-hidden');
         assert.ok(ccSrcCheck.includes("const animalTypes = ['pig', 'cow', 'sheep', 'chicken', 'wolf', 'pig', 'cow', 'chicken'];"), 'CubeCraft initial herd must be a little smaller (8 animals, down from 10) while keeping every species present');
@@ -6242,14 +6235,9 @@ try {
     assert.ok(kSrc.includes('si < 11'), 'Exactly 11 Haunted Castles must be spec\'d');
     // 🕷️ Monster face audit: spider rebuilt in corner coords from SPIDER_HEAD; farm faces on their head fronts; no buried Godzilla/dragon eyes
     assert.ok(!kSrc.includes('SB(0, 25, -7'), 'Horror Spider must not use the old centre-style body/face boxes that buried its face');
-    assert.ok(kSrc.includes('SPIDER_HEAD') && kSrc.includes('SPIDER_EYES') && kSrc.includes('SPIDER_EYE_FRONT_Z'), 'Horror Spider face must be built from the shared SPIDER_HEAD/SPIDER_EYES geometry');
+    assert.ok(kSrc.includes('SPIDER_HEAD') && kSrc.includes('SPECIES.horror_spider'), 'The Horror Spider must have its own body and a known mouth position');
     assert.ok(kSrc.includes('const AnimalKit = ') && !kSrc.includes('0.74 * mScale, 0.52 * mScale, 0.44 * mScale'), 'Pig/Cow/Chicken faces must be painted on their AnimalKit skins (no loose face boxes that can sink into the head)');
-    assert.ok(kSrc.includes('64.2,  7.8,  2.2') && !kSrc.includes('61.2,  6.8,  2.2, 1.8,  2.4'), 'Godzilla eyes must sit on the cranium front above the snout (were buried inside it)');
-    assert.ok(kSrc.includes('1.42,  2.82, 0.24, 0.16, 0.22, dEye'), 'Ender Dragon eyes must protrude from the head front (were buried 0.03 inside it)');
-    // 🕷️ Spider legs must be continuous chains (femur+tibia+tarsus), not the old 3 floating dots per segment
-    assert.ok(kSrc.includes('legPart(hip, knee') && kSrc.includes('legPart(knee, foot') && kSrc.includes('legPart(foot, toe'), 'Horror Spider legs must be continuous femur/tibia/tarsus chains');
     assert.ok(!kSrc.includes('for (let seg = 0; seg < 3; seg++)'), 'Horror Spider legs must not use the old 3-dots-per-segment rendering');
-    assert.ok(kSrc.includes('* 0.55') && kSrc.includes('knee joint knob'), 'Spider leg boxes must step at <=55% of box size so neighbours always overlap');
     assert.ok(kSrc.includes('stepDy6') && kSrc.includes('stepDy7') && kSrc.includes('PERIM'), 'Haunted Castle must have stairs 2nd->3rd, 3rd->roof/bell, and turret spirals');
     assert.ok(kSrc.includes('Math.hypot(cx0 - hc.x, cz0 - hc.z) < 420'), 'Haunted Castles must be spaced 420+ blocks apart');
     assert.ok(kSrc.includes('syncHorrorInfection') && kSrc.includes('tryCureWithRainbowApple') && kSrc.includes('rainbow_apple'), 'Horror infection must spread by touch and be curable with a Rainbow Apple');
@@ -6464,7 +6452,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v153"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v155"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -7698,10 +7686,12 @@ try { // Ghasts, walking animals and their bodies
     assert.equal(notes.reduce((a, n) => a + n.jerk, 0), 0, 'Animals must turn smoothly');
     // 🐄 Bodies: every species and breed is one closed, finite, detailed model whose legs move
     const Kit = run('AnimalKit');
-    for (const species of Object.keys(Kit.SPECIES)) for (const look of [...Array(Kit.SPECIES[species].breeds).keys(), 'horror']) {
+    for (const species of Object.keys(Kit.SPECIES)) for (const look of [...Array(Kit.SPECIES[species].breeds).keys(), 'horror', ...Object.keys(Kit.SPECIES[species].extras || {}).filter((k) => k.startsWith('shorn'))]) {
         const body = Kit.build(species, look), num = new Float32Array(body.data);
         assert.ok(body.verts > 900 && body.verts < 65536, `${species} ${look} must be detailed (${body.verts} corners)`);
-        for (let v = 0; v < body.verts; v++) for (let k = 0; k < 3; k++) assert.ok(Math.abs(num[v * 8 + k]) < 4, `${species} ${look}: a corner flies away`);
+        const kind = Kit.SPECIES[species], limit = Math.max(4, kind.reach || 0, 2 * Math.max(...kind.pivots.flat().map(Math.abs))); let far = 0;
+        for (let v = 0; v < body.verts; v++) for (let k = 0; k < 3; k++) { const d = Math.abs(num[v * 8 + k]); if (!(d <= far)) far = d; }
+        assert.ok(far < limit, `${species} ${look}: a corner flies away (${far} of ${limit})`);
     }
     pass('CubeCraft: Ghast fireballs (press to bounce back, arrows one-shot), animals that walk to places, detailed animal bodies');
 } catch (err) {
@@ -7794,6 +7784,105 @@ try { // things on the ground: drops, tossing, dying, level orbs, saving, playin
     pass('CubeCraft: mined blocks drop, items can be tossed, everything waits where you died (saved, in every dimension, online)');
 } catch (err) {
     fail('CubeCraft things on the ground', err);
+}
+
+try { // the new monsters, the people of Haunted Mode, and the Shears
+    const { run, reg, CC } = bootCraft();
+    CC.makeWorld('Night', 'survival', 'normal');
+    const W = run('world'), P = run('player'), inv = (k) => run(`inv['${k}'] || 0`);
+    for (let x = -34; x <= 34; x++) for (let z = -34; z <= 34; z++) { W.set(x, 119, z, 1); for (let y = 120; y < 126; y++) W.set(x, y, z, 0); }
+    const ready = (more = '') => { run(`mode = 'survival'; difficulty = 'normal'; godMode = opMode = flyMode = false; paused = false; active = true; mobs.length = 0; arrows.length = 0; hearts = MAX_HEARTS; hurtCd = 0; ${more}`); Object.assign(P, { x: 0.5, y: 120, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, grounded: true }); };
+    const put = (type, x, z, more = '{}') => run(`(() => { const m = Object.assign({ type: '${type}', face: 'normal', x: ${x}, y: 120, z: ${z}, yaw: 0, hp: 10, maxHp: 10, timer: 9, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0, shootCd: 9, tpCd: 9 }, ${more}); mobs.push(m); return m; })()`);
+    // 🧟 every monster is drawn with a body of its own, awake, hurt and near
+    const kinds = ['zombie', 'skeleton', 'wither_skeleton', 'piglin', 'zombified_piglin', 'piglin_brute', 'enderman', 'creeper', 'villager', 'door_watcher', 'ghost', 'horror_boss', 'spider', 'horror_spider', 'dragon', 'ghast', 'wither', 'blaze', 'magma_cube', 'hoglin', 'strider', 'warden', 'godzilla', 'kraken', 'pale_lady', 'dark_clown', 'sack_man', 'cracked_doll', 'crawler'];
+    run('animalProg = {}; drawAnimals = () => {}'); // this test computer has no graphics card: look at the list of bodies
+    for (const type of kinds) {
+        ready(); const m = put(type, 0.5, -9); run('render3D()'); m.hurt = 0.3; m.x += 0.4; run('render3D()');
+        assert.ok(run('animalQueue').some((q) => q.species === type), `${type} must be drawn with its own body`);
+        assert.ok(run('animalQueue').every((q) => [q.at.x, q.at.y, q.at.z, q.at.yaw, ...Object.values(q.a).filter((n) => typeof n === 'number')].every(Number.isFinite)), `${type} must move with real numbers`);
+    }
+    // 🕷️ the webs of the Horror Spider must start at the front of her drawn head
+    ready(); put('horror_spider', 0.5, 0.5, '{ height: 132 }'); const mouth = run('spiderMouthPos(mobs[0])'), size = run('bodyLook(mobs[0], 0).scale'), spider = run("AnimalKit.build('horror_spider', 0)"), corner = new Float32Array(spider.data);
+    let front = 0; for (let v = 0; v < spider.verts; v++) if (Math.abs(corner[v * 8]) * size < 12 && Math.abs(corner[v * 8 + 1] * size - (mouth.y - 120)) < 20) front = Math.max(front, corner[v * 8 + 2] * size);
+    assert.ok(Math.abs(front - (mouth.z - 0.5)) < 24, `The webs must start at her mouth (head front ${front.toFixed(0)}, webs from ${(mouth.z - 0.5).toFixed(0)})`);
+    // 🎬 Haunted Mode: the people come, scare, never too many, and go when it is over
+    ready(); run('toggleHauntedMode(true); mobs.length = 0'); let most = 0; const met = new Set();
+    for (let i = 0; i < 1500; i++) { run('hearts = MAX_HEARTS; hurtCd = 0; update(0.1)'); const here = run('mobs.filter((m) => NIGHTMARE_PEOPLE[m.type] && !m.sight).map((m) => m.type)'); most = Math.max(most, here.length); here.forEach((t) => met.add(t)); if (i % 60 === 0) { P.yaw += 1.1; run('render3D(); renderHUD()'); } }
+    assert.ok(met.size >= 3, `Different people must come in Haunted Mode (met ${[...met]})`); assert.ok(most <= 2, `Never more than two at once (${most})`);
+    for (const type of ['pale_lady', 'dark_clown', 'sack_man', 'cracked_doll', 'crawler', 'door_watcher']) {
+        run('nightmare.catchCd = 0'); assert.equal(run(`jumpScare('${type}')`), true, `${type} must scare`); run('render3D(); renderHUD()');
+        assert.equal(run('animalQueue[0].species'), type, 'The face must fill the screen'); assert.equal(run(`jumpScare('${type}')`), false, 'Two scares must not follow at once');
+    }
+    run('toggleHauntedMode(false)'); run('update(0.1)');
+    assert.equal(run('mobs.filter((m) => NIGHTMARE_PEOPLE[m.type]).length'), 0, 'They must be gone without Haunted Mode'); assert.equal(run('nightmare.faceT'), 0);
+    ready("difficulty = 'peaceful'"); for (let i = 0; i < 400; i++) run('update(0.1)');
+    assert.equal(run('mobs.filter((m) => NIGHTMARE_PEOPLE[m.type]).length'), 0, 'They must never come in a normal world');
+    // ✂️ Shears
+    ready("difficulty = 'peaceful'"); run('resetSurvivalInventory(); clearThings()');
+    assert.ok(run("RECIPES.some((r) => r.out === 'shears' && r.cost.iron === 2)"), 'Shears are made from 2 iron');
+    let sheep = put('sheep', 0.5, -2.5, '{ colorVariant: 1 }'); reg._testGiveAndSelect('shears', 1); const hp = sheep.hp;
+    assert.equal(run('shearSheep(mobs[0])'), true); const wool = () => run("thingsOf[dimension].filter((t) => t.id === 'wool').reduce((a, t) => a + t.qty, 0)");
+    const first = wool(); assert.ok(first >= 1 && first <= 3, `Shearing gives 1 to 3 wool (${first})`); assert.equal(sheep.hp, hp, 'and never hurts'); assert.equal(sheep.sheared, true);
+    assert.equal(run("bodyLook(mobs[0], 1).look"), 'shorn1', 'The sheep must have no wool on its body');
+    run('shearSheep(mobs[0])'); assert.equal(wool(), first, 'A sheep without wool gives nothing');
+    const saved = run('JSON.parse(JSON.stringify(snapshotCurrentWorld()))'); assert.ok(saved);
+    Object.assign(P, { x: 20.5, z: 20.5 }); let ate = 0, eating = 0;
+    for (let i = 0; i < 1600 && !ate; i++) { run('update(0.05)'); if (sheep.eating > 0) eating++; if (!sheep.sheared) ate = i; }
+    assert.ok(ate > 0 && eating > 20, 'The sheep must put its head down and eat grass by itself');
+    assert.ok([-1, 0, 1].some((a) => [-1, 0, 1].some((b) => W.get(Math.floor(sheep.x) + a, Math.floor(sheep.y + 0.01) - 1, Math.floor(sheep.z) + b) === 2)), 'The eaten grass is dirt now'); assert.equal(run('bodyLook(mobs.find((m) => m.type === "sheep"), 1).look'), 1, 'and the wool is back at once');
+    ready("difficulty = 'peaceful'"); sheep = put('sheep', 0.5, -2.5, '{ sheared: true, eatWait: 0 }'); for (let x = -34; x <= 34; x++) for (let z = -34; z <= 34; z++) W.set(x, 119, z, 3);
+    for (let i = 0; i < 200; i++) run('update(0.05)'); assert.equal(sheep.sheared, true, 'Without grass the wool must not grow');
+    const lamb = put('sheep', 3.5, -2.5, '{ isBaby: true }'); run('shearSheep(mobs[mobs.length - 1])'); assert.ok(!lamb.sheared, 'Lambs keep their wool');
+    // 🍃 leaves fall at once with Shears, not with a hand
+    ready("difficulty = 'peaceful'"); run('mobs.length = 0'); const leafTime = (item) => { run('resetSurvivalInventory(); miningProgress = 0'); if (item) reg._testGiveAndSelect(item, 1); W.set(0, 121, -2, 5); let t = 0; while (W.get(0, 121, -2) === 5 && t < 100) { run("mineBtnHeld = true; update(0.05)"); t++; } run('mineBtnHeld = false'); return t; };
+    const slow = leafTime(''), quick = leafTime('shears'); assert.ok(quick <= 2 && slow > quick + 2, `Shears must cut leaves at once (${quick} steps, by hand ${slow})`);
+    // 🌊 the picture of the waves has no seam, and the water knows how deep it is
+    const sea = run('paintWaves()'), N = run('WAVE_SIZE'), jump = (i, j) => Math.abs(sea[i * 4 + 2] - sea[j * 4 + 2]); let inside = 0, seam = 0;
+    assert.equal(sea.length, N * N * 4); for (let q = 0; q < N; q++) { for (let x = 0; x < N - 1; x++) inside = Math.max(inside, jump(q * N + x, q * N + x + 1), jump(x * N + q, (x + 1) * N + q)); seam = Math.max(seam, jump(q * N, q * N + N - 1), jump(q, (N - 1) * N + q)); }
+    assert.ok(inside > 3 && seam <= inside * 1.2, `The waves must repeat without a seam (${seam} at the edge, ${inside} inside)`);
+    pass('CubeCraft: 29 new monster bodies, the people of Haunted Mode, Shears (wool, eating grass, leaves)');
+} catch (err) {
+    fail('CubeCraft monsters, Haunted Mode and Shears', err);
+}
+
+try { // Peaceful, Easy, Normal and Hard are really different
+    const { run, reg, CC } = bootCraft();
+    CC.makeWorld('Rules', 'survival', 'normal');
+    const W = run('world'), P = run('player');
+    for (let x = -20; x <= 20; x++) for (let z = -20; z <= 20; z++) { W.set(x, 119, z, 3); for (let y = 120; y < 124; y++) W.set(x, y, z, 0); }
+    const evil = ['zombie', 'skeleton', 'spider', 'creeper', 'enderman', 'warden', 'wither', 'blaze', 'ghast'];
+    const ready = (d) => { run(`mode = 'survival'; godMode = opMode = flyMode = false; paused = false; active = true; mobs.length = 0; hearts = MAX_HEARTS; hurtCd = 0; hauntedMode = false`); CC.setDifficulty(d); Object.assign(P, { x: 0.5, y: 120, z: 0.5, vx: 0, vy: 0, vz: 0, grounded: true }); };
+    const put = (type, more = '') => run(`mobs[mobs.push({ type: '${type}', x: 12.5, y: 120, z: 12.5, yaw: 0, hp: 10, maxHp: 10, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, shootCd: 9, tpCd: 9, biteCd: 9, timer: 9 ${more} }) - 1]`);
+    // 🍖 raw food
+    for (const [d, may] of [['peaceful', true], ['easy', true], ['normal', false], ['hard', false]]) for (const meat of ['raw_meat', 'raw_porkchop', 'raw_mutton', 'raw_chicken']) {
+        ready(d); run('resetSurvivalInventory(); hunger = 2'); reg._testGiveAndSelect(meat, 2);
+        assert.equal(run('startEatingHold(null)'), may, `${meat} on ${d}`); run('cancelEatingHold()');
+        assert.equal(run('eatHeldFood()') !== false, may, `Eating ${meat} on ${d}`); assert.equal(run(`inv.${meat}`), may ? 1 : 2);
+        if (may) assert.equal(run('hearts'), run('MAX_HEARTS'), 'Raw food must not hurt on ' + d);
+        reg._testGiveAndSelect('steak', 1); run('hunger = 2'); assert.notEqual(run('eatHeldFood()'), false, 'Cooked meat is always fine');
+    }
+    for (const m of ['steak', 'cooked_porkchop', 'cooked_mutton', 'cooked_chicken']) assert.ok(run(`RECIPES.some((r) => r.out === '${m}')`), `${m} must be cookable`);
+    // 🕊️ Peaceful: evil mobs go away, animals, villagers and your own spider stay
+    ready('peaceful'); evil.forEach((t) => put(t)); for (const t of ['pig', 'villager', 'wolf']) put(t); put('spider', ', tamed: true');
+    run('updateMobs(0.05)'); assert.equal(run('mobs.map((m) => m.type + (m.tamed ? "!" : "")).filter((t) => !/^(sheep|horse|cow|chicken)$/.test(t)).sort().join()'), 'pig,spider!,villager,wolf', 'Only friendly mobs may stay on Peaceful');
+    run('isNight = true; dayPhase = 0.7; syncNightZombies(false)'); for (let i = 0; i < 100; i++) run('update(0.05)'); assert.equal(run('mobs.filter((m) => isHostileMob(m) && !m.tamed).length'), 0, 'and none may come at night');
+    for (const d of ['easy', 'normal']) { ready(d); const z = put('zombie'); run('updateMobs(0.05)'); assert.equal(z.hp, 10, `Mobs keep their health on ${d}`); }
+    // 💀 Hard: far stronger mobs, once each
+    ready('hard'); const zombie = put('zombie'), ghast = put('ghast'), pig = put('pig'); run('updateMobs(0.05); updateMobs(0.05)');
+    assert.equal(zombie.hp, 25, 'A Zombie on Hard has 2.5 times the health, and only once'); assert.equal(ghast.hp, 10); assert.equal(pig.hp, 10);
+    const D = run('DIFFICULTIES'); assert.ok(D.hard.dmg >= 3 * D.normal.dmg && D.hard.speed > D.normal.speed && D.hard.maxZombies > 2 * D.normal.maxZombies);
+    // one life
+    ready('normal'); reg._testDamage(99, 'TEST'); assert.equal(run('gameOver'), false, 'On Normal you wake up again');
+    ready('hard'); run('damagePlayer(99, "🧟 ZOMBIE!", true)'); assert.equal(run('gameOver'), true, 'On Hard the world is over'); const spot = run('player.x');
+    CC.pause ? CC.pause() : run('togglePause()'); for (let i = 0; i < 20; i++) run('keys.KeyW = true; update(0.05)'); run('keys.KeyW = false');
+    assert.equal(run('paused'), true, 'and cannot be played on'); assert.equal(run('player.x'), spot);
+    const saved = JSON.parse(JSON.stringify(run('snapshotCurrentWorld()'))); assert.equal(saved.gameOver, true, 'It is saved'); 
+    CC.makeWorld('Again', 'survival', 'hard'); assert.equal(run('gameOver'), false, 'A new world is a new life'); run('update(0.05)'); assert.equal(run('paused'), false);
+    run(`applyLoadedWorldRecord(${JSON.stringify(saved)}); syncHUD()`); assert.equal(run('gameOver && paused'), true, 'Loading the old world does not give a second life');
+    CC.makeWorld('Build', 'creative', 'hard'); run('damagePlayer(99, "TEST")'); assert.equal(run('gameOver'), false, 'Creative has no Game Over');
+    pass('CubeCraft: Peaceful without evil mobs, raw food on Peaceful and Easy, cooking on Normal, strong mobs and one life on Hard');
+} catch (err) {
+    fail('CubeCraft difficulty rules', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

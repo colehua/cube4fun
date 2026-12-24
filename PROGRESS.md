@@ -1,12 +1,17 @@
 # Summary
-- What changed (Plants vs Cubes, in `games.html`; `sw.js` `cube4fun-app-v153`):
-  - **All 22 plants are painted again** with leaf veins, bark, fur, frost, flames and soil.
-  - **All zombies, bosses, shots, mowers and lawns are painted again**: day, pool with moving light, night, mist, sunset roof and storm roof.
-  - The seed cards show the painted plants. The mist stays solid. Rules and prices are the same.
+- What changed (CubeCraft, `arcade-extra-games-k.js?v=76`, `cube4fun-app-v155`):
+  - **29 new monster bodies**: zombies, skeletons, spiders, Creeper, Enderman, Ender Dragon, all Nether mobs, Warden, Wither, Kraken, Godzilla and the horror mobs. They have real shapes, skin, bones and joints.
+  - **Villagers** have hair, beards, faces, pockets, buttons and tools.
+  - **Haunted Mode is much more scary**: five new people as in horror movies (Pale Lady, Dark Clown, Sack Man, Cracked Doll, Crawler), fog, whispers, steps behind you, a heartbeat, film grain and sudden faces. No gore.
+  - **Sea water like in real life**: waves, sky and sun in the water, deep and shallow colours, light on the sand, foam, falling water. It works in both graphics modes.
+  - **Rainbow ore** looks like real opal. Its colours move when you walk around it.
+  - **Shears** (2 iron): a sheep gives 1 to 3 wool and has no wool on its body until it eats grass. Leaves break at once.
+  - **Difficulty**: Peaceful has no evil mobs. Peaceful and Easy: raw meat is fine. Normal: cook it first. Hard: much stronger mobs and one life.
 - How verified:
-  - `verify-site.mjs` in parts: 0 failed (one random test of another game failed once and passed 6 of 6 repeats).
-  - Old and new version gave the same game in 10 test runs. About half the drawing work per frame.
-- What to review: open Plants vs Cubes and look at the pool level.
+  - `verify-site.mjs` in parts, with new tests for monsters, Haunted Mode, Shears, water and difficulty.
+  - Pictures of the real game by day, sunset and night. All shaders pass a real shader compiler.
+- What to review: play Haunted Mode at night, look at the sea, shear a sheep, try Hard.
+- Assumptions: on Hard a finished world stays in the list, but it cannot be played on. The Ender Dragon stays in the End on Peaceful and does no damage.
 - Blockers: None
 
 Status: IN PROGRESS
@@ -20,17 +25,18 @@ Tasks:
 - [x] CubeCraft: all requests of 2026-12-22 finished and tested
 - [x] BC rankings checked: no changes
 - [x] CubeCraft: mined blocks drop on the ground, items and level orbs wait where you die, toss a block
-- [ ] CubeCraft: realistic monsters, Nether, End and horror mobs
-- [ ] CubeCraft: much scarier Haunted Mode with horror movie people
+- [x] CubeCraft: realistic monsters, Nether, End and horror mobs
+- [x] CubeCraft: much scarier Haunted Mode with horror movie people
 - [ ] CubeCraft: Cube Portal from Cube Trophies to a giant cube heaven
-- [ ] CubeCraft: ocean water like in real life
+- [x] CubeCraft: ocean water like in real life
 - [ ] Cut the Candy Rope: no free falls, 100 more super hard levels
 - [x] Plants vs Cubes: much more realistic plants, zombies and garden
-- [ ] CubeCraft: Shears (sheep lose their wool, it grows back when they eat grass, leaves break at once)
-- [ ] CubeCraft: realistic rainbow ore
+- [x] CubeCraft: Shears (sheep lose their wool, it grows back when they eat grass, leaves break at once)
+- [x] CubeCraft: realistic rainbow ore
 - [ ] All games: better looks, more fun
 
 Log (newest first, one line each):
+- 2026-12-23: CubeCraft monsters, villagers, Haunted Mode, sea, rainbow ore, Shears, difficulty rules (sw v155). BC rankings checked: no changes.
 - 2026-12-23: Plants vs Cubes repainted (sw v153). BC rankings checked: no changes.
 - 2026-12-23: CubeCraft drops (`k.js?v=74`, sw v152): mined blocks and loot lie on the ground, `Q`/`🫳 Toss`, all items and level orbs wait where you die (saved, every dimension, online), autosave, bed/Nether save/online world fixes. BC rankings checked: no changes.
 - 2026-12-23: Cleaned the project docs and the Chromebook setup script.
