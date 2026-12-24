@@ -982,7 +982,19 @@
                 <!-- ZBLS -->
                 <div id="zb-zbls" class="sub-content" style="display: none;">
                     <h3 style="font-family: 'DynaPuff', cursive; color: #333;">ZBLS (ZB Last Slot) - 302 Cases</h3>
-                    <p style="font-weight: bold; font-size: 1.1em; color: #555;">Solves the final F2L slot AND orients all 4 top-layer edges at the same time, preparing the cube perfectly for ZBLL!</p>
+                    <p style="font-weight: bold; font-size: 1.1em; color: #555;">Solves the final F2L slot AND orients all 4 top-layer edges at the same time, preparing the cube perfectly for ZBLL! Every case has its own video: press <strong>Play 3D 🎥</strong>. A U turn before the algorithm can be necessary.</p>
+
+                    <div style="margin-bottom: 20px;">
+                        <label for="zbls-subset" style="font-weight: bold; font-size: 1.1em; margin-right: 10px;">Select ZBLS Group:</label>
+                        <select id="zbls-subset" class="nav-button" style="background-color: #fff; padding: 5px 15px; font-size: 1em; font-family: 'Comic Neue', sans-serif; max-width: 100%;" onchange="loadZblsSubset()">
+                            <option value="WhiteUp">White looks up (64 algs)</option>
+                            <option value="WhiteRight">White looks right (64 algs)</option>
+                            <option value="WhiteFront">White looks to the front (64 algs)</option>
+                            <option value="EdgeIn">Edge in the slot (48 algs)</option>
+                            <option value="CornerIn">Corner in the slot (48 algs)</option>
+                            <option value="BothIn">Both in the slot (14 algs)</option>
+                        </select>
+                    </div>
                     <div class="alg-grid" id="grid-zbls"></div>
                 </div>
             </div>
@@ -1224,6 +1236,7 @@
     <script src="play-cube.js?v=2"></script>
     <script src="cube-video.js?v=1"></script>
     <script src="zbll-data.js?v=1"></script>
+    <script src="zbls-data.js?v=1"></script>
     <script>
         // Database of popular cubing algorithms
         // zbll-data.js -> cards
@@ -1239,6 +1252,20 @@
                         desc: `${subset === 'PLL' ? 'The top is already yellow' : `${words[subset]}, corner group ${group}`}. ${count} moves with ${turns}.`,
                         cat: 'ZBLL', tags: `zbll, ${subset.toLowerCase()}`
                     };
+                });
+            }
+            return all;
+        }
+
+        // zbls-data.js -> cards
+        function buildZbls() {
+            const words = { WhiteUp: 'Corner on top, white looks up', WhiteRight: 'Corner on top, white looks right', WhiteFront: 'Corner on top, white looks to the front', EdgeIn: 'The edge is already in the slot, the corner is on top', CornerIn: 'The corner is already in the slot, the edge is on top', BothIn: 'Both pieces are in the slot' };
+            const all = {};
+            let number = 0;
+            for (const [subset, list] of Object.entries(window.ZBLS_DATA || {})) {
+                all[subset] = list.map((algs) => {
+                    const turns = [...new Set(algs[0].replace(/[^A-Za-z]/g, ''))].join(' '), count = algs[0].trim().split(/\s+/).length;
+                    return { name: `ZBLS ${++number}`, moves: algs[0], algs, desc: `${words[subset]}. ${count} moves with ${turns}.`, cat: 'ZBLS', tags: `zbls, ${subset.toLowerCase()}` };
                 });
             }
             return all;
@@ -3356,88 +3383,7 @@
         }
     ],
     "zbll": buildZbll(), // all 493 cases, from zbll-data.js
-    "zbls": [
-        {
-            "name": "ZBLS Case 1 (Basic Insertion)",
-            "moves": "U' R U2' R' U R U R'",
-            "algs": [
-                "U' R U2' R' U R U R'"
-            ],
-            "desc": "Corner in U, edge in U. Solves slot and orients all last layer edges.",
-            "cat": "ZBLS",
-            "tags": "zbls, basic"
-        },
-        {
-            "name": "ZBLS Case 2 (Corner White Right)",
-            "moves": "R U' R' U R U2' R'",
-            "algs": [
-                "R U' R' U R U2' R'"
-            ],
-            "desc": "Corner facing right, edge in U. Edge orientation preserved.",
-            "cat": "ZBLS",
-            "tags": "zbls, corner-right"
-        },
-        {
-            "name": "ZBLS Case 3 (Two Edges Flip)",
-            "moves": "y' U R' U' R U2' R' U' R y",
-            "algs": [
-                "y' U R' U' R U2' R' U' R y"
-            ],
-            "desc": "Orients 2 flipped top edges while completing F2L slot.",
-            "cat": "ZBLS",
-            "tags": "zbls, 2-edge"
-        },
-        {
-            "name": "ZBLS Case 4 (All Edges Flip)",
-            "moves": "R U R' U' R U' R' U2 R U' R'",
-            "algs": [
-                "R U R' U' R U' R' U2 R U' R'"
-            ],
-            "desc": "Orients all 4 edges on last layer simultaneously during slotting.",
-            "cat": "ZBLS",
-            "tags": "zbls, 4-edge"
-        },
-        {
-            "name": "ZBLS Case 5 (Connected Pair in U)",
-            "moves": "U' R' F R F' R U' R'",
-            "algs": [
-                "U' R' F R F' R U' R'"
-            ],
-            "desc": "Connected pair in U layer. Sledgehammer-based edge orientation.",
-            "cat": "ZBLS",
-            "tags": "zbls, connected"
-        },
-        {
-            "name": "ZBLS Case 6 (Edge in Slot Inverted)",
-            "moves": "R U' R' U' R U R' U2 R U' R'",
-            "algs": [
-                "R U' R' U' R U R' U2 R U' R'"
-            ],
-            "desc": "Edge trapped in slot, orienting top edges upon extraction and re-insertion.",
-            "cat": "ZBLS",
-            "tags": "zbls, edge-in-slot"
-        },
-        {
-            "name": "ZBLS Case 7 (White Top Sledge)",
-            "moves": "R U2' R' U' R U R' F' U' F",
-            "algs": [
-                "R U2' R' U' R U R' F' U' F"
-            ],
-            "desc": "White facing up, orienting edges into a full cross.",
-            "cat": "ZBLS",
-            "tags": "zbls, white-top"
-        },
-        {
-            "name": "ZBLS Case 8 (Corner in Slot)",
-            "moves": "R U R' U' R U' R' U2 y' R' U' R y",
-            "algs": [
-                "R U R' U' R U' R' U2 y' R' U' R y"
-            ],
-            "desc": "Corner in slot, orienting remaining edges.",
-            "cat": "ZBLS",
-            "tags": "zbls, corner-in-slot"
-        }
-    ],
+    "zbls": buildZbls(), // all 302 cases, from zbls-data.js
     "lse": [
         {
             "name": "LSE 4a: Arrow Case",
@@ -4784,6 +4730,8 @@
                 isTarget = (face, index) => {
                     if (targetCorner && targetCorner.p.some(([f, i]) => f === face && i === index)) return true;
                     if (targetEdge && targetEdge.p.some(([f, i]) => f === face && i === index)) return true;
+                    // ZBLS also turns the top edges: show where their yellow side is
+                    if (cat === "ZBLS" && sim.faces[face][index] === 'Y' && EDGES.some(ed => ed.p.some(([f, i]) => f === face && i === index))) return true;
                     return false;
                 };
             }
@@ -5094,16 +5042,22 @@
             populateGrid('grid-zbll', data);
         }
 
+        function loadZblsSubset() {
+            const selectEl = document.getElementById('zbls-subset');
+            if (selectEl) populateGrid('grid-zbls', ALGORITHMS.zbls[selectEl.value] || []);
+        }
+
         // Search logic
         const searchInput = document.getElementById('alg-search');
         if (searchInput) {
             searchInput.addEventListener('input', function() {
                 const query = searchInput.value.toLowerCase().trim();
-                // on the ZB page, search in all 493 ZBLL cases, not only in the subset that is open
+                // on the ZB page, search in all ZBLL and ZBLS cases, not only in the subset that is open
                 const zbPage = document.getElementById('content-zb');
                 if (zbPage && zbPage.style.display !== 'none') {
-                    if (query === '') loadZbllSubset();
-                    else populateGrid('grid-zbll', Object.values(ALGORITHMS.zbll).flat().filter(a => (a.name + ' ' + a.tags + ' ' + a.moves).toLowerCase().includes(query)).slice(0, 72));
+                    const found = (sets) => Object.values(sets).flat().filter(a => (a.name + ' ' + a.tags + ' ' + a.moves).toLowerCase().includes(query)).slice(0, 72);
+                    if (query === '') { loadZbllSubset(); loadZblsSubset(); }
+                    else { populateGrid('grid-zbll', found(ALGORITHMS.zbll)); populateGrid('grid-zbls', found(ALGORITHMS.zbls)); }
                 }
                 const cards = document.querySelectorAll('.alg-card');
                 
@@ -5488,7 +5442,7 @@
             populateGrid('grid-oll', ALGORITHMS.oll);
             populateGrid('grid-f2l', ALGORITHMS.f2l);
             
-            populateGrid('grid-zbls', ALGORITHMS.zbls);
+            loadZblsSubset();
             loadZbllSubset();
             
             populateGrid('grid-cmll', ALGORITHMS.cmll);

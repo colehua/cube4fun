@@ -1,4 +1,5 @@
 # Summary
+- What changed (`zbls-data.js?v=1`, `cube4fun-app-v175`), Algorithms page: **all 302 ZBLS cases** (before: 8), each with up to three algorithms, a case picture and its own video, in six groups with a menu. The search looks through all ZBLL and ZBLS cases. A test proves that every line fills the slot, turns all top edges the right way and that no case is there twice.
 - What changed (`cube4fun-app-v174`), CubeTube: **ten new realistic cube movies (Ep 31 to 40)** with lively voices, captions, posters and quiz questions: speed solve, cube robot, 336-cube wall, dominoes, giant cube over a city, inside a cube, cube family race, frozen cube, cube in space and the secret museum. Each is about one minute long.
 - What changed (`arcade-extra-games-k.js?v=85`, `cube4fun-app-v173`), CubeCraft: **the Titan Mechs are hero robots now**: golden V crest, face mask with sharp eyes, chest vents, red belly and boots, skirt armour, square shoulders, four-blade wings, two shoulder cannons, a long shield with cube stickers and a sword of light. The own mech is white, blue, red and gold; the wild one is a black and violet rival; the baby is sky blue and pink; OP Mode is ivory, black and gold; the Cube-A-Verse robot keeps its cube head. Size, door, health and strength are the same.
 - What changed (`arcade-props.js?v=2`, `cube4fun-app-v172`), Cube Run: **real 3D obstacles**: concrete road blocks with lamps, steel sign gates, striped hurdles, cube blocks, tall cube walls and coin sacks, each with a shadow. Far obstacles stand exactly in their lane now; before, they stood beside the road.
@@ -33,7 +34,7 @@
 - Blockers: None
 
 Status: IN PROGRESS
-Goal / Definition of done: every request live. Next pushes: 20 funny videos.
+Goal / Definition of done: every request live. Next pushes: realistic Cube Hole.io, every game that still looks old, 20 funny videos.
 Tasks:
 - [x] CubeCraft: Ghast fireballs, bounce back, arrows one-shot, sword 2-3 hits
 - [x] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
@@ -77,6 +78,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: All 302 ZBLS cases with videos (sw v175). BC rankings checked: no changes.
 - 2026-12-24: CubeTube Ep 31 to 40, ten realistic cube movies with voices (sw v174). BC rankings checked: no changes.
 - 2026-12-24: CubeCraft mechs rebuilt as hero robots (k.js?v=85, sw v173). BC rankings checked: no changes.
 - 2026-12-24: Cube Run with real 3D obstacles in the correct lanes (sw v172). BC rankings checked: no changes.

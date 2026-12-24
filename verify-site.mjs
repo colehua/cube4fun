@@ -6534,7 +6534,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v174"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v175"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8604,7 +8604,7 @@ try { // the realistic cube videos: scrambles in the timer, algorithms
     const eng = new box.CubeEngine(); let f = JSON.parse(JSON.stringify(eng.faces));
     for (let q = 0; q < 3; q++) for (const m of "R U' F2 L D' B M E' S2 r l' u d2 f' b x y' z2 Rw Lw' Uw2 Dw Fw' Bw M' S E2".split(' ')) { eng.applyMove(m); f = V.turnFaces(f, V.readMove(m, 3), 3); assert.equal(JSON.stringify(f), JSON.stringify(eng.faces), 'The picture and the video disagree at ' + m); }
     // every algorithm of the page can be played, and its video ends with the solved cube (F2L and other parts included, because it starts from the reverse)
-    vm.runInContext(fs.readFileSync(path.join(ROOT, 'zbll-data.js'), 'utf8') + cut(algs, '        function buildZbll() {', 'const ALGORITHMS = '), box);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'zbll-data.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'zbls-data.js'), 'utf8') + cut(algs, '        function buildZbll() {', 'const ALGORITHMS = '), box);
     vm.runInContext('globalThis.ALGORITHMS = ' + cut(algs, 'const ALGORITHMS = ', '        // ====').replace('const ALGORITHMS = ', ''), box);
     let played = 0; const solvedSides = (x) => Object.values(x).every((side) => side.every((c) => c === side[0]));
     const all = Object.values(box.ALGORITHMS).flatMap((g) => (Array.isArray(g) ? g : Object.values(g).flat()));
@@ -8617,11 +8617,23 @@ try { // the realistic cube videos: scrambles in the timer, algorithms
         const id = caseOf(x); if (n) assert.ok(item.id === id, `${item.name}: the other way solves a different case`); else { assert.ok(!cases.has(id), `${item.name} is there twice`); cases.add(id); item.id = id; }
     }
     assert.equal(cases.size, 493, 'ZBLL has 493 cases'); assert.ok(!cases.has(caseOf(V.solvedFaces(3, V.YELLOW_UP))), 'A solved cube is not a case');
+    // ZBLS is complete: only the front right slot is open; the slot pieces and the flips of the other top edges name the case
+    const S = box.ALGORITHMS.zbls, sizeS = { WhiteUp: 64, WhiteRight: 64, WhiteFront: 64, EdgeIn: 48, CornerIn: 48, BothIn: 14 }, seen = new Set(); for (const k in sizeS) { assert.equal(S[k].length, sizeS[k], `ZBLS ${k} must be complete`); assert.ok(algs.includes(`<option value="${k}">`)); }
+    const E5 = [['U', 7, 'F', 1], ['U', 5, 'R', 1], ['U', 1, 'B', 1], ['U', 3, 'L', 1], ['F', 5, 'R', 3]], C5 = [['U', 8, 'F', 2, 'R', 0], ['U', 6, 'L', 2, 'F', 0], ['U', 0, 'B', 2, 'L', 0], ['U', 2, 'R', 2, 'B', 0], ['D', 2, 'R', 6, 'F', 8]];
+    const lookS = (x) => [...E5, ...C5].map((p) => { const c = []; for (let q = 0; q < p.length; q += 2) c.push(x[p[q]][p[q + 1]]); return c.includes('yellow') ? (p.length === 4 ? 'y' + c.indexOf('yellow') : 'top') : c.join(); }).join('|');
+    const caseS = (x) => { let best = ''; for (let q = 0; q < 4; q++) { const t = lookS(x); if (!best || t < best) best = t; x = V.turnFaces(x, spinU, 3); } return best; };
+    const rest = { D: [0, 1, 3, 4, 5, 6, 7, 8], F: [3, 4, 6, 7], R: [4, 5, 7, 8], B: [3, 4, 5, 6, 7, 8], L: [3, 4, 5, 6, 7, 8] };
+    for (const k in S) for (const item of S[k]) for (const [n, alg] of item.algs.entries()) {
+        video.load({ moves: alg, look: 'yellow', backwards: true }); const x = video.state().faces; for (const side in rest) assert.ok(rest[side].every((q) => x[side][q] === x[side][4]), `${item.name}: only the front right slot and the top may be open`);
+        const id = caseS(x); if (n) assert.equal(id, item.id, `${item.name}: the other way solves a different case`); else { assert.ok(!seen.has(id), `${item.name} is there twice`); seen.add(id); item.id = id; }
+        if (/^White/.test(k) && !n) { let y = x, at = -1; for (let q = 0; q < 4 && at < 0; q++) { const c = [y.U[8], y.F[2], y.R[0]]; if (c.includes('white')) at = c.indexOf('white'); y = V.turnFaces(y, spinU, 3); } assert.equal(at, { WhiteUp: 0, WhiteFront: 1, WhiteRight: 2 }[k], `${item.name} must be in the right group`); }
+    }
+    assert.equal(seen.size, 302, 'ZBLS has 302 cases'); assert.ok(!seen.has(caseS(V.solvedFaces(3, V.YELLOW_UP))));
     // the buttons
     video.load({ moves: "R U R' U'", N: 3 }); video.start(); let guard = 0; while (waits.length && guard++ < 50) { const [fn] = waits.shift(); fn(); for (let q = 0; q < 60 && frames.length; q++) frames.shift()(clock += 16); }
     assert.equal(video.state().step, 4); assert.ok(!video.state().playing); assert.equal(JSON.stringify(video.view.state().shown), JSON.stringify(video.state().faces), 'The cube must show the last move');
     video.go(3); video.go(0); for (let q = 0; q < 60 && frames.length; q++) frames.shift()(clock += 16); assert.ok(solvedSides(video.view.state().shown)); assert.ok(video.key({ key: 'ArrowRight', preventDefault() {} })); assert.equal(video.state().step, 1); video.start(); video.pause(); assert.equal(waits.length, 0, 'Pause must stop the video');
-    pass(`Cube videos: ${played} algorithms play to the end, all 493 ZBLL cases are there and proven, pictures and videos agree, play, pause, back and jump work`);
+    pass(`Cube videos: ${played} algorithms play to the end, all 493 ZBLL and all 302 ZBLS cases are there and proven, pictures and videos agree, play, pause, back and jump work`);
 } catch (err) {
     fail('Cube video player check', err);
 }
