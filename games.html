@@ -9046,6 +9046,36 @@
         }
         .pvz-rock-btn:hover { filter: brightness(1.08); }
         .pvz-rock-btn:active { transform: translateY(2px); }
+        /* Info card of a plant or a zombie */
+        .pvz-info { position: relative; display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; border: 2.5px solid #15803d; background: linear-gradient(180deg, #fffbea 0%, #e2f7d5 100%); color: #1f3a17; font-family: 'Outfit', system-ui, sans-serif; line-height: 1.35; }
+        .pvz-info[hidden] { display: none; }
+        #pvz-plant-info { position: sticky; bottom: 0; z-index: 3; padding-inline-end: 54px; box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.45); }
+        #pvz-plant-info .pvz-picker-close { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; }
+        .pvz-info-pic { flex: 0 0 auto; display: grid; place-items: center; inline-size: 92px; block-size: 92px; border-radius: 14px; font-size: 2.9rem; background: radial-gradient(circle at 40% 30%, #cdeea4, #6fa844 75%); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), inset 0 -10px 18px rgba(20, 60, 10, 0.35); }
+        .pvz-info-zombie { background: radial-gradient(circle at 40% 30%, #d3dcef, #6b7a9c 75%); }
+        .pvz-info-pic .pvz-pic { inline-size: 88px; block-size: 88px; line-height: 88px; text-align: center; }
+        .pvz-info-text { min-inline-size: 0; font-size: 0.86rem; }
+        .pvz-info-text h2 { margin: 0; font-family: 'DynaPuff', cursive; font-size: 1.12rem; color: #14532d; }
+        .pvz-info-text h2 small { font-size: 0.7em; color: #9a3412; }
+        .pvz-info-text p { margin: 3px 0 0; }
+        .pvz-info-type { font-weight: 800; color: #9a3412; }
+        .pvz-facts { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 5px 0 2px; }
+        .pvz-facts > div { display: flex; gap: 5px; padding: 2px 8px; border-radius: 999px; background: rgba(21, 128, 61, 0.14); font-size: 0.78rem; }
+        .pvz-facts dt { font-weight: 800; }
+        .pvz-facts dd { margin: 0; }
+        .pvz-book-top { flex-shrink: 0; display: grid; gap: 8px; padding: 10px 12px; background: rgba(0, 0, 0, 0.22); }
+        .pvz-zombie-ico { font-size: 2.1rem; }
+        .pvz-zombie-ico .pvz-pic { inline-size: 64px; block-size: 64px; line-height: 64px; }
+        .pvz-boss-card { border-color: #b91c1c; background: linear-gradient(180deg, #fee2e2 0%, #fdba74 100%); color: #7f1d1d; }
+        .pvz-tool-btn#btn-pvz-food.food-ready { border-color: #86efac; background: linear-gradient(180deg, #22c55e 0%, #15803d 100%); box-shadow: 0 0 12px rgba(74, 222, 128, 0.85); }
+        .pvz-tool-btn#btn-pvz-food[aria-pressed="true"] { border-color: #fde047; box-shadow: 0 0 0 2px #fde047, 0 0 14px rgba(74, 222, 128, 0.9); }
+        @media (max-width: 560px) {
+            .pvz-info { gap: 8px; padding: 8px; }
+            .pvz-info-pic { inline-size: 64px; block-size: 64px; font-size: 2rem; }
+            .pvz-info-pic .pvz-pic { inline-size: 60px; block-size: 60px; line-height: 60px; }
+            .pvz-info-text { font-size: 0.78rem; }
+        }
+        @media (max-height: 500px) { .pvz-info-pic { inline-size: 56px; block-size: 56px; } .pvz-info-pic .pvz-pic { inline-size: 52px; block-size: 52px; line-height: 52px; } .pvz-info-text { font-size: 0.74rem; } }
         /* Rows of tabs that can be swiped sideways on a phone */
         .pvz-scroll-row { flex-shrink: 0; }
         #pvz-almanac-tabs { margin-bottom: 8px; }
@@ -11445,7 +11475,7 @@
                     </div>
                 </div>
                 <div id="pvz-status" role="status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #86efac; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🌻 100 levels, 73 plants, 10 worlds! Pick your 7 Plants, win levels and unlock more — press 🫛 Plant/Zombie mode for plant-headed zombies!
+                    🌻 100 levels, 74 plants, 76 zombies, 10 worlds! Pick your 7 Plants, win levels and unlock more — press 🫛 Plant/Zombie mode for plant-headed zombies!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -11483,6 +11513,8 @@
                                 <div class="pvz-tools-strip" role="toolbar" aria-label="Plant chooser, lawn tools and mode">
                                     <button id="btn-pvz-plants" type="button" class="pvz-tool-btn" onclick="openPvzPlantPicker({ forStart: !pvzActive })" title="Open All Plants &amp; Pick Your 7 Seed Slots (B)">🌱 Plants</button>
                                     <button id="btn-pvz-shovel" type="button" class="pvz-tool-btn" onclick="togglePvzShovel()" aria-pressed="false" title="Dig up a plant (S)">🪓 Shovel</button>
+                                    <button id="btn-pvz-food" type="button" class="pvz-tool-btn" onclick="togglePvzFood()" aria-pressed="false" aria-label="Plant Food" title="Plant Food (F): tap a plant for its super power">🍃 0/3</button>
+                                    <button id="btn-pvz-book" type="button" class="pvz-tool-btn" onclick="openPvzBook()" title="Garden Book: all plants and all zombies">📖 Book</button>
                                     <button id="btn-pvz-fast" type="button" class="pvz-tool-btn" onclick="togglePvzFast()" aria-pressed="false" title="Toggle 2× Fast-Forward">⚡ 2×</button>
                                     <button id="btn-pvz-level" type="button" class="pvz-tool-btn" onclick="cyclePvzLevel()" title="Level map: choose one of the 100 levels">🗺️ Lv 1/100</button>
                                     <button id="btn-pvz-plantzombie" type="button" class="pvz-tool-btn" onclick="togglePlantZombieMode()" aria-pressed="false" title="Play Plant/Zombie Mode (Zombies with Plant Heads &amp; Attacks!)">🫛 Plant/Zombie</button>
@@ -11496,7 +11528,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 860px; line-height: 1.45;">
-                    🌱 Picked plants stay on the <strong>left side</strong> • 🗺️ <strong>100 levels in 10 worlds</strong>, each a bit harder than the last (1 Boss every 10 levels!) • 🎁 Unlock all <strong>73 plants</strong> • 🫛 Press <strong>Plant/Zombie</strong> mode to face zombies with plant heads &amp; attacks!
+                    🌱 Picked plants stay on the <strong>left side</strong> • 🗺️ <strong>100 levels in 10 worlds</strong>, each a bit harder than the last (1 Boss every 10 levels!) • 🎁 Unlock all <strong>74 plants</strong> • 🍃 Glowing green zombies drop <strong>Plant Food</strong> • 📖 <strong>76 zombies</strong> in the Garden Book • 🫛 Press <strong>Plant/Zombie</strong> mode to face zombies with plant heads &amp; attacks!
                 </div>
             </div>
 
@@ -11518,7 +11550,7 @@
                     </div>
                     <div id="pvz-picker-steps" class="pvz-picker-modes">
                         <button type="button" class="pvz-mode-chip" onclick="stepPvzLevel(-1)" aria-label="Level before">◀</button>
-                        <button type="button" class="pvz-mode-chip" onclick="openPvzLevelMap()">🗺️ All 60 Levels</button>
+                        <button type="button" class="pvz-mode-chip" onclick="openPvzLevelMap()">🗺️ All 100 Levels</button>
                         <button type="button" class="pvz-mode-chip" onclick="stepPvzLevel(1)" aria-label="Next level">▶</button>
                     </div>
                     <div id="pvz-picker-brief" class="pvz-picker-brief"></div>
@@ -11534,12 +11566,14 @@
                     </div>
                     <div>
                         <div class="pvz-slots-top" style="margin-bottom: 6px;">
-                            <span id="pvz-almanac-count" class="pvz-slots-label">🌿 All Plants (2 / 73 Unlocked)</span>
-                            <span style="font-size: 0.78rem; color: #fde68a;">Tap a plant to add or remove it</span>
+                            <span id="pvz-almanac-count" class="pvz-slots-label">🌿 All Plants (2 / 74 Unlocked)</span>
+                            <span style="font-size: 0.78rem; color: #fde68a;">Tap a plant: it goes in or out, and you see its info</span>
+                            <button type="button" class="pvz-mini-btn" onclick="openPvzBook('zombies')">📖 Zombie info</button>
                         </div>
                         <div id="pvz-almanac-tabs" class="pvz-picker-modes pvz-scroll-row" role="group" aria-label="Kinds of plants"></div>
                         <div id="pvz-almanac-grid" class="pvz-almanac-grid"></div>
                     </div>
+                    <div id="pvz-plant-info" class="pvz-info" role="status" hidden></div>
                 </div>
                 <div class="pvz-picker-foot">
                     <button type="button" class="pvz-mini-btn" onclick="closePvzPlantPicker('cancel')" style="min-block-size: 44px; padding: 8px 14px;">Back</button>
@@ -11557,6 +11591,19 @@
                     <div id="pvz-map-worlds" class="pvz-picker-modes pvz-scroll-row" role="group" aria-label="Worlds"></div>
                     <div id="pvz-map-levels" class="pvz-map-levels"></div>
                 </div>
+            </dialog>
+
+            <!-- NATIVE <DIALOG>: THE GARDEN BOOK (ALL PLANTS AND ZOMBIES) -->
+            <dialog id="pvz-book-dialog" class="pvz-picker-dialog" closedby="any" aria-labelledby="pvz-book-title">
+                <div class="pvz-picker-head">
+                    <h1 id="pvz-book-title">📖 Garden Book</h1>
+                    <button type="button" class="pvz-picker-close" onclick="closePvzBook()" aria-label="Close the book">✕</button>
+                </div>
+                <div class="pvz-book-top">
+                    <div id="pvz-book-tabs" class="pvz-picker-modes" role="group" aria-label="Plants or zombies"></div>
+                    <div id="pvz-book-info" class="pvz-info" role="status"></div>
+                </div>
+                <div id="pvz-book-body" class="pvz-picker-body"><div id="pvz-book-grid" class="pvz-almanac-grid"></div></div>
             </dialog>
 
             <!-- ============================================== -->
@@ -36841,7 +36888,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             cherry:        { id: 'cherry',        name: 'Cherry Bomb', cost: 150, cd: 12.5, hp: 999,  icon: '🍒', unlockLevel: 2,  desc: '3×3 KABOOM blast!', instant: true },
             potatomine:    { id: 'potatomine',    name: 'Spud Mine',   cost: 25,  cd: 8.5,  hp: 95,   icon: '🥔', unlockLevel: 3,  desc: 'Cheap buried bomb' },
             snowpea:       { id: 'snowpea',       name: 'Snow Pea',    cost: 175, cd: 4.5,  hp: 125,  icon: '❄️', unlockLevel: 3,  desc: 'Chills & cools fire' },
-            puffshroom:    { id: 'puffshroom',    name: 'Puff-Shroom', cost: 0,   cd: 3.6,  hp: 90,   icon: '🍄', unlockLevel: 4,  desc: '0 Sun Night hero!' },
+            puffshroom:    { id: 'puffshroom',    name: 'Puff-Shroom', cost: 0,   cd: 3.6,  hp: 90,   icon: '🍄', unlockLevel: 4,  desc: 'Free! Fades after 30 s' },
             repeater:      { id: 'repeater',      name: 'Repeater',    cost: 200, cd: 5.0,  hp: 125,  icon: '🔫', unlockLevel: 4,  desc: 'Double pea shots' },
             jalapeno:      { id: 'jalapeno',      name: 'Jalapeño',    cost: 125, cd: 14.0, hp: 999,  icon: '🌶️', unlockLevel: 5,  desc: 'Burns a row, melts its ice', instant: true },
             chomper:       { id: 'chomper',       name: 'Chomper',     cost: 150, cd: 6.5,  hp: 185,  icon: '🪻', unlockLevel: 5,  desc: 'Devours zombie whole!' },
@@ -36856,12 +36903,13 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             melonpult:     { id: 'melonpult',     name: 'Melon-Pult',  cost: 325, cd: 7.5,  hp: 140,  icon: '🍉', unlockLevel: 10, desc: 'Heavy lobbed splash' },
             wintermelon:   { id: 'wintermelon',   name: 'Winter Melon',cost: 425, cd: 8.5,  hp: 155,  icon: '🧊', unlockLevel: 10, desc: 'Chilling splash lob!' },
             gatling:       { id: 'gatling',       name: 'Gatling Pea', cost: 350, cd: 7.5,  hp: 155,  icon: '⭐', unlockLevel: 11, desc: '4-pea mega burst!' },
-            iceshroom:     { id: 'iceshroom',     name: 'Ice-Shroom',  cost: 75,  cd: 15.0, hp: 999,  icon: '❄️', unlockLevel: 11, desc: 'Freezes EVERY zombie!', instant: true }
+            iceshroom:     { id: 'iceshroom',     name: 'Ice-Shroom',  cost: 75,  cd: 15.0, hp: 999,  icon: '❄️', unlockLevel: 8,  desc: 'Freezes ALL, stops fire balls', instant: true }
         };
         // ---------- New plants ----------
         // low = zombies walk over it and never bite it. armed = seconds until a trap is ready. tab = page of the plant chooser.
         Object.assign(PVZ_PLANTS, {
-            sunshroom:   { id: 'sunshroom',   name: 'Sun-Shroom',     cost: 25,  cd: 3.5,  hp: 100,  icon: '🍄', unlockLevel: 4,  desc: 'NIGHT Sun: grows to +50 Sun' },
+            sunshroom:   { id: 'sunshroom',   name: 'Sun-Shroom',     cost: 25,  cd: 3.5,  hp: 100,  icon: '🍄', unlockLevel: 4,  desc: 'Grows: +25, +50, +75 Sun' },
+            flowerpot:   { id: 'flowerpot',   name: 'Flower Pot',     cost: 25,  cd: 1.6,  hp: 100,  icon: '🪴', unlockLevel: 9,  desc: 'Every roof plant needs one!', isPot: true },
             prickle:     { id: 'prickle',     name: 'Prickle Patch',  cost: 100, cd: 5.0,  hp: 300,  icon: '🌿', unlockLevel: 5,  desc: 'Pokes all who walk on it', low: true },
             cornlob:     { id: 'cornlob',     name: 'Corn Flinger',   cost: 125, cd: 4.8,  hp: 130,  icon: '🌽', unlockLevel: 7,  desc: 'Lobs corn, butter stuns' },
             lantern:     { id: 'lantern',     name: 'Lantern Lily',   cost: 75,  cd: 5.5,  hp: 120,  icon: '🏮', unlockLevel: 8,  desc: 'Lights 3 misty rows +25 Sun' },
@@ -36923,7 +36971,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             sun:   { label: '☀️ Sun', ids: ['sunflower', 'sunshroom', 'twinsunflower', 'lantern', 'moonbell', 'goldrose'] },
             shoot: { label: '🟢 Shooters', ids: ['peashooter', 'snowpea', 'puffshroom', 'repeater', 'firepea', 'starfruit', 'threepeater', 'gatling', 'cattail', 'bamboo', 'boomer', 'venom', 'zap', 'splash', 'dragon', 'gourd', 'laser', 'clam', 'bee', 'berry', 'cactus', 'storm', 'cubeflower'] },
             lob:   { label: '🍉 Lobbers', ids: ['cornlob', 'melonpult', 'wintermelon', 'honey', 'pine', 'oak', 'banana', 'lavalily', 'popcorn'] },
-            wall:  { label: '🛡️ Walls & Helpers', ids: ['wallnut', 'tallnut', 'thistle', 'aloe', 'bubble', 'drum', 'stump', 'magnet', 'blower', 'lilypad', 'phoenix', 'mirror', 'umbrella', 'prism', 'evergreen', 'egg', 'frostfir', 'copycat'] },
+            wall:  { label: '🛡️ Walls & Helpers', ids: ['wallnut', 'tallnut', 'thistle', 'aloe', 'bubble', 'drum', 'stump', 'magnet', 'blower', 'lilypad', 'flowerpot', 'phoenix', 'mirror', 'umbrella', 'prism', 'evergreen', 'egg', 'frostfir', 'copycat'] },
             boom:  { label: '💥 Bombs & Traps', ids: ['cherry', 'jalapeno', 'iceshroom', 'potatomine', 'squash', 'chomper', 'prickle', 'frostmine', 'kelp', 'clover', 'ghostpepper', 'plum', 'starfall', 'thyme', 'bouncer', 'hypno', 'twister'] }
         };
         const PVZ_SUN_PLANTS = ['sunflower', 'sunshroom', 'twinsunflower', 'moonbell', 'goldrose', 'lantern'];
@@ -36933,8 +36981,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             night:   { id: 'night',   label: '🌙 Night Lawn',     pillCls: 'stage-night',   tip: 'Midnight lawn! No sky Sun (PvZ 2 Dark Ages) — bring 🌻 Sunflowers & FREE 0-Sun 🍄 Puff-Shrooms!' },
             water:   { id: 'water',   label: '🌊 Water Pool',     pillCls: 'stage-water',   tip: 'Middle lanes 3 & 4 are POOL WATER! Bring 🪷 Lily Pad or 🐱 Cattail to defend the water!' },
             fog:     { id: 'fog',     label: '🌫️ Foggy Twilight', pillCls: 'stage-fog',     tip: 'Thick mist! You can NOT see through it — zombies walk out of nowhere! 🔥 Fire Pea & 🌶️ Jalapeño blow a row free!' },
-            roof:    { id: 'roof',    label: '🧱 Sunset Roof',    pillCls: 'stage-roof',    tip: 'Rooftop battle! Lobbed & blast plants (🍉 Melon, 🍒 Cherry, 🌶️ Jalapeño, 🎃 Squash) deal +20% DMG!' },
-            zomboss: { id: 'zomboss', label: '⛈️ Zomboss Roof',   pillCls: 'stage-zomboss', tip: 'BOSS! Bring ❄️ Snow Pea (cools Fireballs) & 🔥 Fire Pea / 🌶️ Jalapeño (melts Iceballs)!' },
+            roof:    { id: 'roof',    label: '🧱 Sunset Roof',    pillCls: 'stage-roof',    tip: 'Rooftop battle! Plants need a 🪴 Flower Pot (the first 3 columns have one)! Lobbed & blast plants (🍉 Melon, 🍒 Cherry, 🌶️ Jalapeño, 🎃 Squash) deal +20% DMG!' },
+            zomboss: { id: 'zomboss', label: '⛈️ Zomboss Roof',   pillCls: 'stage-zomboss', tip: 'BOSS! ❄️ Ice-Shroom puts out Fireballs, 🌶️ Jalapeño melts Iceballs, and plants need a 🪴 Flower Pot after column 3!' },
             snow:    { id: 'snow',    label: '❄️ Frost Valley',   pillCls: 'stage-water',   tip: 'Cold wind slows one row of plants now and then. A warm plant (🔥 Fire Pea, 🏮 Lantern, 🪵 Campfire, 🐲 Dragon) protects its row!' },
             desert:  { id: 'desert',  label: '🏜️ Sunny Desert',   pillCls: 'stage-roof',    tip: 'Hot sun: sky Suns fall faster! But every sandstorm makes the zombies run!' },
             haunted: { id: 'haunted', label: '🎃 Haunted Garden', pillCls: 'stage-night',   tip: 'Dark! No sky Sun, and some zombies climb out of the ground in the middle of the garden!' },
@@ -37001,6 +37049,35 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             boss_magma:   { hp: 2800,  speed: 8.2,  dmg: 28, reward: 80,  label: 'Magma King', isBoss: true, bossTitle: '🌋 BOSS: MAGMA KING' },
             boss_trex:    { hp: 3000,  speed: 8.6,  dmg: 0,  reward: 90,  label: 'Rex the Robber', isBoss: true, bossTitle: '🦖 BOSS: REX THE ROBBER' },
             boss_king:    { hp: 3800,  speed: 8.0,  dmg: 30, reward: 300, label: 'The Cube King', isBoss: true, bossTitle: '👑 FINAL BOSS: THE CUBE KING' },
+            // 28 more kinds: every one has its own trick (see pvzHabit, PVZ_TRICK and PVZ_BOOK_Z)
+            news:         { hp: 125,   speed: 10.5, dmg: 14, reward: 5,   label: 'Newspaper Cube', shieldHp: 90 },
+            skeleton:     { hp: 105,   speed: 11.4, dmg: 13, reward: 6,   label: 'Skeleton Cube', extraHp: 75 },
+            skater:       { hp: 150,   speed: 22.0, dmg: 13, reward: 6,   label: 'Skater Cube' },
+            parasol:      { hp: 195,   speed: 11.0, dmg: 13, reward: 8,   label: 'Umbrella Cube' },
+            lumber:       { hp: 250,   speed: 11.0, dmg: 14, reward: 9,   label: 'Lumberjack Cube' },
+            scarecrow:    { hp: 205,   speed: 10.6, dmg: 13, reward: 8,   label: 'Scarecrow Cube' },
+            chef:         { hp: 175,   speed: 11.0, dmg: 13, reward: 8,   label: 'Chef Cube' },
+            pogo:         { hp: 150,   speed: 13.0, dmg: 13, reward: 8,   label: 'Pogo Cube' },
+            snowman:      { hp: 235,   speed: 10.6, dmg: 14, reward: 8,   label: 'Snowman Cube' },
+            iceblock:     { hp: 135,   speed: 11.0, dmg: 14, reward: 8,   label: 'Ice Block Cube', shieldHp: 165 },
+            rocket:       { hp: 180,   speed: 11.4, dmg: 14, reward: 9,   label: 'Jetpack Cube' },
+            thief:        { hp: 165,   speed: 13.5, dmg: 12, reward: 8,   label: 'Sun Thief' },
+            cowboy:       { hp: 210,   speed: 12.0, dmg: 14, reward: 9,   label: 'Cowboy Cube' },
+            statue:       { hp: 215,   speed: 8.8,  dmg: 17, reward: 10,  label: 'Statue Cube' },
+            granny:       { hp: 295,   speed: 8.0,  dmg: 12, reward: 9,   label: 'Granny Cube' },
+            golden:       { hp: 170,   speed: 14.5, dmg: 12, reward: 40,  label: 'Golden Cube' },
+            pumpkin:      { hp: 165,   speed: 10.8, dmg: 15, reward: 9,   label: 'Pumpkin Cube', shieldHp: 215 },
+            witch:        { hp: 180,   speed: 11.4, dmg: 13, reward: 10,  label: 'Witch Cube' },
+            vampire:      { hp: 230,   speed: 11.2, dmg: 15, reward: 10,  label: 'Vampire Cube' },
+            clown:        { hp: 215,   speed: 11.6, dmg: 13, reward: 8,   label: 'Clown Cube' },
+            disco:        { hp: 255,   speed: 10.8, dmg: 13, reward: 12,  label: 'Disco Cube' },
+            dancer:       { hp: 75,    speed: 12.0, dmg: 10, reward: 2,   label: 'Backup Dancer' },
+            drummer:      { hp: 230,   speed: 10.4, dmg: 13, reward: 10,  label: 'Drummer Cube' },
+            robot:        { hp: 305,   speed: 10.6, dmg: 15, reward: 11,  label: 'Robo Cube' },
+            chief:        { hp: 265,   speed: 11.0, dmg: 14, reward: 10,  label: 'Fire Chief Cube' },
+            viking:       { hp: 290,   speed: 11.2, dmg: 24, reward: 12,  label: 'Viking Cube' },
+            samurai:      { hp: 265,   speed: 11.6, dmg: 18, reward: 12,  label: 'Samurai Cube' },
+            ninja:        { hp: 185,   speed: 13.0, dmg: 14, reward: 12,  label: 'Ninja Cube' },
             // Boss Zombies & Level 10 Final Boss!
             garg:         { hp: 1350,  speed: 8.5,  dmg: 0,  reward: 25,  label: 'Gigantaur', isBoss: true, bossTitle: '🦍 BOSS: GIGANTAUR TITAN' },
             boss_warlord: { hp: 1150,  speed: 9.8,  dmg: 24, reward: 30,  label: 'General Bucket Titan', shieldHp: 320, isBoss: true, bossTitle: '🪖 BOSS: GENERAL BUCKET TITAN' },
@@ -37027,6 +37104,19 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             cloudy:  { label: '☁️ Cloudy: no Sun falls from the sky!', weight: 1.05 },
             double:  { label: '🌞 Double Sun: every Sun is worth twice as much, but the zombies are tougher!', weight: 1.2 },
             bubbly:  { label: '🫧 Bubble bath: every zombie wears a soap bubble shield!', weight: 1 }
+        };
+        // The new kinds visit these levels (kind + shares); the difficulty curve counts them like all the others
+        const PVZ_GUESTS = {
+            3: 'news1', 4: 'skeleton1', 5: 'skater1', 6: 'parasol1', 7: 'lumber1', 8: 'scarecrow1', 9: 'chef1 pogo1',
+            11: 'snowman2', 12: 'iceblock2', 13: 'skeleton2', 14: 'skater2', 15: 'rocket1', 16: 'iceblock2', 17: 'news2', 18: 'thief1', 19: 'iceblock2 snowman1', 20: 'snowman2',
+            21: 'cowboy2', 22: 'statue1', 23: 'parasol2', 24: 'news2', 25: 'granny2', 26: 'thief2', 27: 'golden1 cowboy2', 28: 'statue2', 29: 'cowboy2 skater1', 30: 'statue2',
+            31: 'pumpkin2', 32: 'witch2', 33: 'vampire2', 34: 'skeleton2 witch1', 35: 'pumpkin2', 36: 'scarecrow2', 37: 'witch2', 38: 'vampire2', 39: 'pumpkin2 skeleton2', 40: 'vampire2 scarecrow1',
+            41: 'clown2', 42: 'chef2', 43: 'disco1', 44: 'clown2', 45: 'skater2 pogo1', 46: 'chef2', 47: 'disco1 drummer1', 48: 'golden1 clown1', 49: 'chef2 drummer1', 50: 'disco1 clown2',
+            51: 'robot2', 52: 'rocket2', 53: 'witch1 robot1', 54: 'robot2', 55: 'rocket2', 56: 'robot1 thief1', 57: 'rocket2', 58: 'robot2', 59: 'rocket2 robot1',
+            61: 'thief1', 62: 'parasol1', 63: 'chef1', 64: 'clown1', 65: 'golden1', 66: 'skeleton2', 67: 'statue1', 68: 'vampire1', 69: 'skater1', 70: 'drummer1',
+            71: 'chief2', 72: 'lumber2', 73: 'chief2', 74: 'robot1', 75: 'chief2', 76: 'skater1', 77: 'golden1', 78: 'chief1 pogo1', 79: 'chief2 rocket1', 80: 'chief2',
+            81: 'lumber2', 82: 'pogo2', 83: 'drummer2', 84: 'lumber1', 85: 'viking2', 86: 'scarecrow2', 87: 'granny1', 88: 'cowboy2', 89: 'viking2', 90: 'drummer1 lumber1',
+            91: 'samurai2', 92: 'ninja2', 93: 'viking2', 94: 'samurai1 ninja1', 95: 'samurai2', 96: 'vampire2 statue1', 97: 'ninja1', 98: 'pumpkin1 golden1', 99: 'samurai2 ninja1 disco1', 100: 'samurai1 ninja1 viking1'
         };
         // [name, place, waves, zombie mix (kind + how many shares), rule, boss of the last wave]
         const PVZ_LEVELS = [
@@ -37136,12 +37226,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             ['Knights in Suds', 'castle', 4, 'knight4 jester3 football3 bucket2', 'bubbly'],
             ['Dungeon', 'haunted', 5, 'ghost3 knight3 miner3 shaman2 bucket3'],
             ['Empty Garage', 'castle', 5, 'knight4 jester2 cannon2 dino3', 'nomower'],
-            ['Castle Roof', 'roof', 5, 'cannon3 knight3 ptero3 lava2 football2'],
+            ['Castle Roof', 'roof', 5, 'cannon2 knight3 ptero2 lava2 football2 bucket2', 'rich'],
             ['The Last Gate', 'castle', 5, 'knight4 jester3 cannon2 dino3 octo1 bomber2', 'seeds'],
             ['THE CUBE KING', 'castle', 5, 'knight4 jester3 cannon1 dino2 bucket4', '', 'boss_king']
         ].map(([name, stage, waves, mix, rule = '', boss = ''], i) => ({
             level: i + 1, name, stage, waves, rule, boss,
-            mix: mix.split(' ').map((m) => { const [, kind, n] = m.match(/^([a-z_]+?)(\d+)$/); return [kind, Number(n)]; })
+            mix: (mix + (PVZ_GUESTS[i + 1] ? ' ' + PVZ_GUESTS[i + 1] : '')).split(' ').map((m) => { const [, kind, n] = m.match(/^([a-z_]+?)(\d+)$/); return [kind, Number(n)]; })
         }));
         const PVZ_MAX_LEVEL = PVZ_LEVELS.length;
         const PVZ_TOP_RANK = PVZ_MAX_LEVEL + 1; // unlock rank after the last level
@@ -37206,14 +37296,16 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         const PVZ_SUN_VALUE = 50;
         const PVZ_MAX_SUN = 9900;
         const PVZ_START_SUN = 50;
-        const PVZ_ZOMBOSS_START_SUN = 150;
+        const PVZ_ZOMBOSS_START_SUN = 300;
         const PVZ_SKY_SUN_BASE = 6.0;
         const PVZ_SKY_SUN_STEP = 0.5;
         const PVZ_SKY_SUN_MAX = 12.0;
         const PVZ_SUNFLOWER_FIRST = 5.5;
         const PVZ_SUNFLOWER_EVERY = 24.0;
         const PVZ_SUNFLOWER_NIGHT = 30.0; // at night a sunflower gives only one sun in 30 seconds: take the Sun-Shroom
-        const PVZ_SHROOM_GROWS = 25;      // seconds until a Sun-Shroom is big (it grows only in the dark)
+        const PVZ_SHROOM_GROWS = 15;      // a Sun-Shroom grows after 15 and after 30 seconds: 25, 50, 75 Sun
+        const PVZ_PUFF_LIFE = 30, PVZ_PUFF_FADE = 4; // a Puff-Shroom stays 30 seconds, then it slowly fades away
+        const PVZ_ZOMBOSS_LIFE = 5;       // Dr. Cube Zomboss: five times the health
         const PVZ_SUN_LIFE = 8.0;
         const PVZ_WAVE_CLEAR_SUN = 0;
 
@@ -37281,6 +37373,13 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         let pvzFriends = []; // fighters on your side: { kind: 'dino' | 'herd' | a zombie, row, x, hp, ... }
         let pvzFallen = null; // the zombie that was beaten last (the Shaman Cube calls it back)
         let pvzPlaceTimer = 16;
+        // Flower Pots: on the roof nothing grows without one. The first three columns have pots from the start, the others you plant yourself.
+        let pvzPots = [];
+        const PVZ_POT_COLS = 3;
+        const pvzRoofStage = (stage = pvzStage) => stage === 'roof' || stage === 'zomboss';
+        const pvzNeedsPot = (row, col) => pvzRoofStage() && !(pvzPots[row] && pvzPots[row][col]);
+        const pvzSetPots = () => { pvzPots = Array.from({ length: PVZ_ROWS }, (_, r) => Array.from({ length: PVZ_COLS }, (_, c) => c < PVZ_POT_COLS || Boolean(pvzGrid[r] && pvzGrid[r][c]))); };
+        const pvzBreakPot = (r, c) => { if (c >= PVZ_POT_COLS && pvzPots[r]) pvzPots[r][c] = false; };
         const pvzFlash = (kind, life, more) => { if (pvzFx.length < 40) pvzFx.push({ kind, life, max: life, ...more }); };
         const pvzSay = (x, y, text, color, life = 0.9) => pvzPopups.push({ x, y, text, color, life });
         const pvzTileX = (c) => PVZ_LAWN_X + c * PVZ_CELL_W + PVZ_CELL_W * 0.52;
@@ -37294,9 +37393,14 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         const pvzRoofed = (row, col) => [-1, 0, 1].some((r) => [-1, 0, 1].some((c) => { const q = pvzGrid[row + r] && pvzGrid[row + r][col + c]; return q && q.type === 'umbrella' && !(q.chillTimer > 0); }));
         // Zombies made of lava: fire hardly hurts them, cold hurts them a lot
         const pvzHot = (z) => z.kind === 'lava' || z.kind === 'boss_magma';
-        const pvzHeat = (z, fire, ice) => (pvzHot(z) ? (fire ? 0.25 : ice ? 2 : 1) : 1);
+        const pvzHeat = (z, fire, ice) => (pvzHot(z) ? (fire ? 0.25 : ice ? 2 : 1) : fire && PVZ_FIRE_PROOF.includes(z.kind) ? 0.2 : fire && PVZ_MELTS.includes(z.kind) ? 2 : 1);
         // A Jester Cube that juggles catches straight shots and throws some of them back
         function pvzJuggled(z, y) {
+            if (z.kind === 'samurai' && !(z.holdTimer > 0)) { // cuts every third shot
+                if ((z.cuts = (z.cuts || 0) + 1) % 3) return false;
+                pvzFlash('glint', 0.3, { x: z.x - 26, y }); pvzSay(z.x, z.y - 44, '⚔️ SLASH!', '#fecaca', 0.5);
+                return true;
+            }
             if (!(z.juggle > 0) || z.holdTimer > 0) return false;
             z.caught = (z.caught || 0) + 1;
             if (z.caught % 3 === 0 && pvzZombieShots.length < 12) pvzZombieShots.push({ row: z.row, x: z.x - 26, y, vx: 260, dmg: 12, spin: 0, style: 'ball' });
@@ -37372,6 +37476,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         // Puts a plant on an empty tile without the player
         function pvzSprout(id, row, col, health = 1) {
             const old = pvzGrid[row][col], pad = Boolean(old && old.type === 'lilypad');
+            if (pvzGraveAt(row, col) || pvzNeedsPot(row, col) || PVZ_PLANTS[id].isPot) return null;
             if ((old && !pad) || (pvzIsWaterRow(row) && !pad && !PVZ_PLANTS[id].aquatic)) return null;
             const p = pvzSeedling(id, row, col, PVZ_SUN_PLANTS.includes(id) ? PVZ_SUNFLOWER_FIRST : 0.8, pad || pvzIsWaterRow(row), pad ? old.hp : 130);
             p.hp = Math.round(p.maxHp * health);
@@ -37534,10 +37639,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 pvzFlash('ring', 0.7, { x, y, c: 'bfeaff', r: 2.6 });
             },
             drum(p, x, y, dt) { for (const q of pvzNeighbours(p)) q.beat = 0.3; p.timer -= dt; if (p.timer <= 0) { p.timer = 0.75; p.recoil = 1; } },
-            sunshroom(p, x, y, dt) { // small: +25 Sun. It grows up in the dark: +50 Sun. By day it sleeps and stays small.
-                const dark = pvzDark(pvzStage);
-                if (dark && (p.age = (p.age || 0) + dt) >= PVZ_SHROOM_GROWS && !p.grown) { p.grown = true; pvzSay(x, y - 30, '🍄 BIG NOW! +50 Sun', '#fde047', 1.1); spawnPvzBurst(x, y - 10, '#fde047', 14, 120); playSfx('upgrade'); }
-                pvzSunMaker(p, dt, dark ? 20 : 30, [p.grown && dark ? 50 : 25], x, y);
+            sunshroom(p, x, y, dt) { // three sizes: +25 Sun, after 15 seconds +50, after 15 more seconds +75. By day it is slow.
+                p.age = (p.age || 0) + dt;
+                const size = Math.min(3, 1 + Math.floor(p.age / PVZ_SHROOM_GROWS));
+                if (size > (p.size || 1)) { pvzSay(x, y - 30, size === 3 ? '🍄 FULLY GROWN! +75 Sun' : '🍄 BIGGER! +50 Sun', '#fde047', 1.2); spawnPvzBurst(x, y - 10, '#fde047', 14, 120); playSfx('upgrade'); }
+                p.size = size;
+                pvzSunMaker(p, dt, pvzDark(pvzStage) ? 24 : 40, [25 * size], x, y);
             },
             moonbell(p, x, y, dt) { pvzSunMaker(p, dt, 16, [pvzDark(pvzStage) ? 50 : 25], x, y); },
             ghostpepper(p, x, y, dt, step) {
@@ -37744,6 +37851,204 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             PVZ_ACT[p.type](p, x, y, dt, step);
         }
 
+        // ---------- Plant Food: the green leaves ----------
+        // Zombies with a green electric glow and glowing gravestones drop a leaf. Tap the leaf, press the 🍃 button, then a plant: it shows its super power.
+        const PVZ_FOOD_MAX = 3, PVZ_LEAF_WAIT = 5, PVZ_LEAF_LIFE = 25, PVZ_BOOST_TIME = 3.2, PVZ_BOOST = 7;
+        const PVZ_NUTS = ['wallnut', 'tallnut', 'thistle', 'phoenix'], PVZ_ARMOR = [...PVZ_NUTS, 'mirror', 'umbrella', 'prism', 'stump', 'evergreen', 'bubble'];
+        const PVZ_FOOD_SUN = { sunflower: 150, sunshroom: 225, twinsunflower: 250, lantern: 150, moonbell: 150, goldrose: 375 };
+        let pvzFood = 0, pvzFoodMode = false, pvzLeaves = [], pvzGraves = [], pvzPods = 0;
+        const pvzGraveAt = (row, col) => pvzGraves.find((g) => g.row === row && g.col === col);
+        function pvzDropLeaf(x, y) {
+            pvzLeaves.push({ x: Math.max(PVZ_LAWN_X + 20, Math.min(860, x)), y: Math.max(60, Math.min(470, y)), age: 0, taken: false });
+            pvzSay(x, y - 44, '🍃 PLANT FOOD!', '#86efac', 1.2); spawnPvzBurst(x, y, '#4ade80', 14, 140); playSfx('upgrade');
+        }
+        function pvzTakeLeaf(leaf) {
+            if (leaf.taken || pvzFood >= PVZ_FOOD_MAX) return false;
+            leaf.taken = true; pvzFood++; playSfx('coin');
+            pvzPopups.push({ x: leaf.x, y: leaf.y - 16, text: `🍃 +1 (${pvzFood}/${PVZ_FOOD_MAX})`, color: '#86efac', life: 0.9, fromTap: true });
+            updatePvzHud();
+            return true;
+        }
+        function pvzTakeLeafAt(px, py) {
+            const leaf = pvzLeaves.find((l) => !l.taken && Math.hypot(px - l.x, py - l.y) <= 44);
+            if (!leaf) return false;
+            if (!pvzTakeLeaf(leaf)) { pvzPopups.push({ x: leaf.x, y: leaf.y - 16, text: '🍃 FULL! Feed a plant first.', color: '#fde047', life: 1, fromTap: true }); playSfx('bonk'); }
+            return true;
+        }
+        function updatePvzLeaves(step) {
+            for (let i = pvzLeaves.length - 1; i >= 0; i--) {
+                const l = pvzLeaves[i];
+                if (l.taken) {
+                    l.x += (44 - l.x) * Math.min(1, step * 10); l.y += (12 - l.y) * Math.min(1, step * 10);
+                    if (Math.hypot(l.x - 44, l.y - 12) < 18) pvzLeaves.splice(i, 1);
+                    continue;
+                }
+                l.age += step;
+                if (l.age > PVZ_LEAF_WAIT) pvzTakeLeaf(l); // it flies to you by itself when there is room
+                if (!l.taken && l.age > PVZ_LEAF_LIFE) pvzLeaves.splice(i, 1);
+            }
+        }
+        function togglePvzFood() {
+            if (!pvzActive || pvzPaused) { playSfx('bonk'); return; }
+            if (!pvzFood) { pvzFoodMode = false; playSfx('bonk'); pvzSay(450, 80, '🍃 Beat a glowing green zombie to get Plant Food!', '#86efac', 2); updatePvzHud(); return; }
+            pvzFoodMode = !pvzFoodMode; pvzShovelMode = false;
+            if (pvzFoodMode) pvzSay(450, 80, '🍃 Now tap a plant!', '#86efac', 1.6);
+            playSfx('score'); updatePvzHud();
+        }
+        const pvzCanFeed = (p) => { const c = p && PVZ_PLANTS[p.type]; return Boolean(c && !c.instant && !c.fuse && !c.isPot); };
+        const pvzStrongest = (n, more = () => true) => pvzZombies.filter((z) => pvzSeen(z) && more(z)).sort((a, b) => b.hp - a.hp).slice(0, n);
+        // The super power of a plant. False = this plant cannot eat now
+        function pvzFeed(p) {
+            if (!pvzCanFeed(p)) return false;
+            const id = p.type, x = pvzTileX(p.col), y = pvzTileY(p.row), list = pvzZombies.filter(pvzSeen);
+            p.hp = p.maxHp; p.chillTimer = 0; p.numb = 0; p.recoil = 1; p.fed = 1.2;
+            pvzFlash('ring', 0.7, { x, y, c: '86efac', r: 1.6 }); spawnPvzBurst(x, y, '#4ade80', 22, 190); playSfx('fanfare');
+            const shout = (t) => pvzSay(x, y - 40, `🍃 ${t}`, '#bbf7d0', 1.4);
+            if (PVZ_FOOD_SUN[id] && pvzRule() !== 'bank') {
+                if (id === 'sunshroom') p.age = 30;
+                for (let left = PVZ_FOOD_SUN[id], i = 0; left > 0; i++) { const v = Math.min(left, 75); left -= v; spawnPvzSun(x - 24 + i * 14, y - 14, y + 18, false, v); }
+                if (id === 'lantern') pvzFogClearTimers.fill(9);
+                shout('SUN SHOWER!');
+            } else if (PVZ_ARMOR.includes(id) || PVZ_FOOD_SUN[id]) {
+                p.shield = Math.max(600, p.maxHp * 1.5); p.plate = true;
+                if (!PVZ_NUTS.includes(id)) for (const q of pvzNeighbours(p, false)) { q.hp = q.maxHp; pvzFlash('heal', 0.8, { x: pvzTileX(q.col), y: pvzTileY(q.row) }); }
+                shout('SUPER ARMOR!');
+            } else if (id === 'potatomine') {
+                p.armed = true; let n = 2;
+                const free = [];
+                for (let r = 0; r < PVZ_ROWS; r++) for (let c = 3; c < 8; c++) if (!pvzGrid[r][c] && !pvzIsWaterRow(r)) free.push([r, c, list.some((z) => z.row === r) ? 0 : 1, Math.random()]);
+                for (const [r, c] of free.sort((a, b) => a[2] - b[2] || a[3] - b[3])) { if (!n) break; const q = pvzSprout('potatomine', r, c); if (q) { q.armed = true; n--; spawnPvzBurst(pvzTileX(c), pvzTileY(r), '#a16207', 8, 100); } }
+                shout('THREE MINES!');
+            } else if (id === 'squash') {
+                for (const z of pvzStrongest(2)) { pvzApplyExplosiveDamage(z, false); PvzArt.burst('slam', z.x, z.y); }
+                pvzShakeTimer = 0.4; shout('DOUBLE SQUASH!');
+            } else if (id === 'chomper' || id === 'kelp') {
+                for (const z of [...list].filter((q) => id === 'chomper' || pvzIsWaterRow(q.row)).sort((a, b) => a.x - b.x).slice(0, 3)) { if (z.isBoss) pvzHit(z, 700, true); else { z.revived = true; z.hp = 0; } spawnPvzBurst(z.x, z.y, '#a855f7', 14, 150); }
+                p.timer = 0; shout(id === 'kelp' ? 'BIG GRAB!' : 'THREE BITES!');
+            } else if (id === 'frostmine') {
+                p.armed = true; for (const z of list) { pvzHit(z, 120, true); pvzHold(z, 5, true); }
+                PvzArt.burst('frost', x, y); shout('DEEP FREEZE!');
+            } else if (id === 'ghostpepper') {
+                for (const z of pvzAround(p.row, x, 4, 1)) pvzHit(z, 420, true);
+                PvzArt.burst('frost', x, y); shout('BOO-BOOM!');
+            } else if (id === 'prickle' || id === 'bouncer') {
+                for (const z of pvzInRow(p.row, 0, 895)) { pvzHit(z, 220, true); pvzHold(z, 2, false); if (id === 'bouncer') { pvzPush(z, 260); z.hop = 0.7; } }
+                if (id === 'bouncer') p.uses = 12;
+                shout(id === 'bouncer' ? 'MEGA BOING!' : 'SPIKE STORM!');
+            } else if (id === 'hypno') {
+                const z = pvzStrongest(1, (q) => !q.isBoss && !q.flying)[0];
+                if (z) { pvzJoin(z.kind, z.row, z.x, Math.max(300, z.hp + z.shieldHp) * 1.5, { charmed: true, look: z, dmg: 120, speed: 26, life: 40 }); pvzDefeated++; pvzZombies.splice(pvzZombies.indexOf(z), 1); if (z.food) pvzDropLeaf(z.x, z.y); }
+                shout('NEW BEST FRIEND!');
+            } else if (id === 'lilypad') {
+                let n = 4;
+                for (const c of [p.col + 1, p.col - 1, p.col, p.col + 2, p.col - 2, p.col + 3]) for (const r of [2, 3]) if (n && c >= 0 && c < PVZ_COLS && pvzIsWaterRow(r) && !pvzGrid[r][c]) { pvzGrid[r][c] = pvzSeedling('lilypad', r, c, 0, true); n--; }
+                shout('LILY PARTY!');
+            } else if (id === 'magnet') {
+                for (const z of list) if (z.shieldHp > 0) { z.shieldHp = z.isBoss ? Math.max(0, z.shieldHp - 400) : 0; z.hitFlash = 0.2; } else if ((z.kind === 'bucket' || z.kind === 'football') && !z.armorLost) { z.armorLost = true; z.hp = Math.min(z.hp, Math.max(40, z.maxHp * 0.42)); }
+                shout('MEGA MAGNET!');
+            } else if (id === 'blower') { for (const z of list) { pvzPush(z, 220); pvzHit(z, 40, true); } pvzFogClearTimers.fill(6); shout('HURRICANE!'); }
+            else if (id === 'drum') { for (const q of pvzGrid.flat()) if (q) q.beat = 12; shout('DRUM PARTY!'); }
+            else if (id === 'egg') { for (let i = 0; i < 4; i++) pvzJoin('dino', (p.row + i) % PVZ_ROWS, x + 26, 320, { from: p, dmg: 70 }); shout('DINO TEAM!'); }
+            else if (id === 'puffshroom') { for (const q of pvzGrid.flat()) if (q && q.type === 'puffshroom') { q.age = 0; q.fade = 1; q.boost = PVZ_BOOST_TIME; q.fed = 1; } shout('ALL PUFF-SHROOMS!'); }
+            else { p.boost = PVZ_BOOST_TIME; p.timer = 0; shout('TURBO!'); }
+            updatePvzHud();
+            return true;
+        }
+        // ---------- Gravestones (night and haunted gardens) ----------
+        // They stop straight shots and nobody can plant there until they break. The glowing one holds Plant Food.
+        function pvzPlaceGraves() {
+            pvzGraves = [];
+            if (!pvzDark(pvzStage)) return;
+            const n = pvzMode === 'levels' ? (pvzLevel < 10 ? 2 : 3) : 3;
+            for (let tries = 0; pvzGraves.length < n && tries < 60; tries++) {
+                const row = Math.floor(Math.random() * PVZ_ROWS), col = 6 + Math.floor(Math.random() * 3);
+                if (pvzGrid[row][col] || pvzGraves.some((g) => g.row === row)) continue;
+                pvzGraves.push({ row, col, x: pvzTileX(col), hp: 170, maxHp: 170, food: pvzGraves.length === 0, flash: 0 });
+            }
+        }
+        function pvzHitGrave(g, dmg) {
+            g.hp -= dmg; g.flash = 0.12;
+            if (g.hp > 0) return;
+            const y = pvzTileY(g.row);
+            pvzGraves.splice(pvzGraves.indexOf(g), 1);
+            PvzArt.burst('dirt', g.x, y + 10); spawnPvzBurst(g.x, y, '#94a3b8', 18, 170); playSfx('bonk');
+            if (g.food) pvzDropLeaf(g.x, y); else pvzSay(g.x, y - 30, '🪦 CRASH!', '#e2e8f0', 0.8);
+        }
+        const pvzShotAtGrave = (row, x, w = 24) => pvzGraves.find((g) => g.row === row && Math.abs(g.x - x) < w);
+
+        // ---------- What the 28 new kinds can do ----------
+        const PVZ_COLD_PROOF = ['robot', 'iceblock', 'snowman'], PVZ_FIRE_PROOF = ['chief'], PVZ_MELTS = ['iceblock', 'snowman'];
+        // Straight shots and lobbed shots are not the same for everybody
+        const pvzStraight = (z) => (z.kind === 'statue' ? 0.5 : 1);
+        const pvzLobbed = (z) => (z.kind === 'statue' ? 2 : z.kind === 'parasol' ? 0.25 : 1);
+        // Every step
+        function pvzHabit(z, step) {
+            if (PVZ_COLD_PROOF.includes(z.kind)) { z.chillTimer = 0; z.slowTimer = 0; if (z.holdIce) z.holdTimer = 0; }
+            if (z.kind === 'robot') { z.poison = 0; z.poisonTimer = 0; }
+            if (z.kind === 'news' && !z.angry && !(z.shieldHp > 0)) { z.angry = true; z.speed *= 1.9; pvzHold(z, 0.7, false); pvzSay(z.x, z.y - 44, '📰 MY NEWSPAPER!!', '#fca5a5', 1); playSfx('bonk'); }
+            if (z.kind === 'rocket') {
+                if (!z.launched && z.x < 760) { z.launched = true; z.air = 2.8; z.flying = true; pvzSay(z.x, z.y - 46, '🚀 LIFT-OFF!', '#fdba74', 0.9); playSfx('jump'); }
+                if (z.air > 0) { z.air -= step; z.x -= 62 * step; if (z.air <= 0 || !z.flying) { z.air = 0; z.flying = false; spawnPvzBurst(z.x, z.y + 10, '#e5e7eb', 10, 120); } }
+            }
+        }
+        const pvzRowMates = (z, reach) => pvzZombies.filter((q) => q !== z && q.hp > 0 && !q.isBoss && Math.abs(q.row - z.row) <= 1 && Math.abs(q.x - z.x) < reach);
+        const pvzPlantsBefore = (z, reach, rows = 1) => pvzGrid.flat().filter((p) => p && !pvzSafe(p) && p.type !== 'lilypad' && Math.abs(p.row - z.row) <= rows && pvzTileX(p.col) < z.x - 10 && pvzTileX(p.col) > z.x - reach);
+        // Now and then
+        const PVZ_TRICK = {
+            chef(z) { if (!pvzPlantsBefore(z, 700, 0).length) { z.actTimer = 1; return; } z.actTimer = 5.5; pvzZombieShots.push({ row: z.row, x: z.x - 24, y: z.y - 14, vx: 220, dmg: 14, spin: 0, style: 'pie' }); pvzSay(z.x, z.y - 44, '🥧 PIE!', '#fde68a', 0.7); playSfx('jump'); },
+            cowboy(z) { if (!pvzPlantsBefore(z, 700, 0).length) { z.actTimer = 1; return; } z.actTimer = 4.4; for (const d of [0, 34]) pvzZombieShots.push({ row: z.row, x: z.x - 24 + d, y: z.y - 12, vx: 280, dmg: 14, spin: 0, style: 'cork' }); pvzSay(z.x, z.y - 44, '🤠 POP POP!', '#fde68a', 0.7); playSfx('jump'); },
+            disco(z) {
+                if (pvzZombies.length > 10) { z.actTimer = 2; return; }
+                z.actTimer = 12;
+                for (const r of [z.row - 1, z.row + 1]) if (r >= 0 && r < PVZ_ROWS) { const m = spawnPvzZombie('dancer', r, Math.min(880, z.x + 8)); m.riseTimer = 0.8; }
+                pvzSay(z.x, z.y - 46, '🕺 EVERYBODY DANCE!', '#f0abfc', 1); playSfx('fanfare');
+            },
+            thief(z) {
+                z.actTimer = 0.5;
+                const s = (z.loot || 0) < 150 && pvzSuns.find((q) => !q.collecting && Math.hypot(q.x - z.x, q.y - z.y) < 120);
+                if (!s) return;
+                z.loot = (z.loot || 0) + (s.value || PVZ_SUN_VALUE); z.actTimer = 3; pvzSuns.splice(pvzSuns.indexOf(s), 1);
+                pvzSay(z.x, z.y - 44, '💰 MY SUN NOW!', '#fde047', 0.9); playSfx('bonk');
+            },
+            scarecrow(z) { const p = pvzPlantsBefore(z, 300).sort((a, b) => b.col - a.col)[0]; z.actTimer = p ? 7 : 1; if (p) { pvzNumb(p, 2, 'fear'); pvzSay(z.x, z.y - 44, '🌾 BOO!', '#fde68a', 0.8); } },
+            granny(z) { z.actTimer = 6; if (z.hp >= z.maxHp) return; z.hp = Math.min(z.maxHp, z.hp + z.maxHp * 0.12); pvzFlash('heal', 0.7, { x: z.x, y: z.y - 10 }); pvzSay(z.x, z.y - 44, '🍪 COOKIE TIME!', '#fecdd3', 0.8); },
+            drummer(z) { const list = pvzRowMates(z, 190); z.actTimer = list.length ? 6 : 1; for (const q of list) q.hasteTimer = Math.max(q.hasteTimer, 2.6); if (list.length) { pvzSay(z.x, z.y - 44, '🥁 FASTER!', '#fdba74', 0.8); playSfx('bonk'); } },
+            ninja(z) {
+                z.actTimer = 5;
+                if ((z.dashes = (z.dashes || 0) + 1) > 2 || z.x < PVZ_LAWN_X + 260) return;
+                const c = Math.floor((z.x - 100 - PVZ_LAWN_X) / PVZ_CELL_W);
+                if ([c, c + 1].some((k) => pvzGrid[z.row][k])) { z.actTimer = 1; z.dashes--; return; } // it does not run through plants
+                spawnPvzBurst(z.x, z.y, '#475569', 14, 120); z.x -= 74; spawnPvzBurst(z.x, z.y, '#475569', 10, 100); pvzSay(z.x, z.y - 44, '🥷 ZIP!', '#cbd5e1', 0.6); playSfx('jump');
+            }
+        };
+        const PVZ_TRICK_START = { chef: 2, cowboy: 2, disco: 3, thief: 1, scarecrow: 3, granny: 5, drummer: 2.5, ninja: 3 };
+        // Bites: how hard, and what else happens
+        const pvzBite = (z, p) => (z.kind === 'lumber' && (PVZ_NUTS.includes(p.type) || p.type === 'oak' || p.type === 'stump') ? 3 : 1);
+        function pvzAfterBite(z, p, step) {
+            if (z.kind === 'vampire') z.hp = Math.min(z.maxHp, z.hp + z.maxHp * 0.07 * step);
+            if (z.kind === 'snowman' && !(z.nip > pvzClock)) { z.nip = pvzClock + 9; pvzFreeze(p); }
+        }
+        // What a beaten zombie leaves behind
+        function pvzLeave(z) {
+            if (z.food) pvzDropLeaf(z.x, z.y);
+            if (z.loot > 0 && pvzRule() !== 'bank') { pvzSuns.push({ x: z.x, y: z.y - 14, targetY: z.y + 8, vx: 0, vy: -95, life: PVZ_SUN_LIFE, value: z.loot, collecting: false, fromSky: false }); pvzSay(z.x, z.y - 40, '☀️ SUN IS BACK!', '#fde047', 0.9); }
+            if (z.kind === 'golden' && pvzRule() !== 'bank') for (const d of [-14, 14]) spawnPvzSun(z.x + d, z.y - 14, z.y + 8, false);
+            if (z.kind === 'clown') {
+                const near = pvzPlantsBefore({ ...z, x: z.x + 60 }, 170);
+                for (const p of near) pvzNumb(p, 1.6, 'fear');
+                spawnPvzBurst(z.x, z.y, '#f472b6', 14, 180); spawnPvzBurst(z.x, z.y, '#38bdf8', 14, 180);
+                if (near.length) pvzSay(z.x, z.y - 40, '🤡 HA HA HA!', '#f9a8d4', 0.9);
+            }
+        }
+
+        // A ball that was put out rolls back and hits the boss
+        function pvzBallBack() {
+            const z = pvzZombies.find((q) => q.kind === 'zomboss');
+            if (!z) return;
+            const dmg = Math.round(z.maxHp * 0.03);
+            z.hp -= dmg; z.hitFlash = 0.3;
+            pvzSay(z.x - 30, z.y - 60, `💥 RIGHT BACK! -${dmg}`, '#fde047', 1.4); spawnPvzBurst(z.x - 30, z.y, '#fde047', 26, 220); pvzShakeTimer = Math.max(pvzShakeTimer, 0.35);
+        }
         // Moves one shot of a new plant; false = it is gone
         function updatePvzNewShot(s, step) {
             if (s.dur) { // thrown high or falling from the sky
@@ -37756,7 +38061,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 for (const z of pvzZombies) {
                     if (!pvzSeen(z)) continue;
                     const near = Math.abs(z.x - s.x) < wide + (z.kind === 'zomboss' ? 50 : 0), same = pvzZombieOccupiesRow(z, s.row);
-                    if (near && same) { pvzHit(z, s.dmg * pvzHeat(z, s.mod === 'lavadrop'), true); if (s.mod === 'butter') { pvzHold(z, 2.4, false); pvzSay(z.x, z.y - 40, '🧈 BUTTER!', '#fde047', 0.7); } } else if (near && every && Math.abs(z.row - s.row) <= 1) pvzHit(z, s.dmg * 0.4, true);
+                    if (near && same) { pvzHit(z, s.dmg * pvzHeat(z, s.mod === 'lavadrop') * (s.mod === 'comet' ? 1 : pvzLobbed(z)), true); if (s.mod === 'butter') { pvzHold(z, 2.4, false); pvzSay(z.x, z.y - 40, '🧈 BUTTER!', '#fde047', 0.7); } } else if (near && every && Math.abs(z.row - s.row) <= 1) pvzHit(z, s.dmg * 0.4, true);
                 }
                 if (s.mod === 'honey') pvzPuddles.push({ row: s.row, x: s.x, life: 7 });
                 if (s.mod === 'lavadrop') { pvzPuddles.push({ row: s.row, x: s.x, life: 5, kind: 'lava' }); spawnPvzBurst(s.x, s.targetY, '#f97316', 8, 120); }
@@ -37772,11 +38077,13 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             } else { s.x += s.vx * step; s.spin += step * 7; }
             if (s.goalY !== undefined) s.y += (s.goalY - s.y) * Math.min(1, step * 9);
             if (s.x > 912) return false;
+            const stone = s.mod !== 'boomer' && pvzShotAtGrave(s.row, s.x);
+            if (stone && !s.hit.includes(stone)) { s.hit.push(stone); pvzHitGrave(stone, s.dmg); if (s.mod !== 'gourd' && s.mod !== 'spear') return false; }
             for (const z of pvzZombies) {
                 if (z.hp <= 0 || !pvzZombieOccupiesRow(z, s.row) || z.flyTimer > 0 || z.under || s.hit.includes(z) || Math.abs(z.x - s.x) >= (z.kind === 'zomboss' ? 66 : z.isBoss ? 40 : 27)) continue;
                 s.hit.push(z);
                 if (s.mod !== 'gourd' && s.mod !== 'boomer' && pvzJuggled(z, s.y)) return false;
-                pvzHit(z, s.dmg * (s.mod === 'needle' && z.flying ? 3 : 1), s.mod === 'venom' || s.mod === 'gourd');
+                pvzHit(z, s.dmg * pvzStraight(z) * (s.mod === 'needle' && z.flying ? 3 : 1), s.mod === 'venom' || s.mod === 'gourd');
                 spawnPvzBurst(s.x, s.y, { spear: '#a3b85c', boomer: '#4ade80', gourd: '#f97316', venom: '#a3e635', water: '#7dd3fc', pearl: '#fce7f3', berry: '#818cf8', needle: '#86efac' }[s.mod], s.mod === 'pearl' ? 12 : 5, 95);
                 if (s.mod === 'pearl') { pvzPush(z, 10); playSfx('bonk'); return false; }
                 if (s.mod === 'berry' || (s.mod === 'needle' && s.hit.length > 1)) return false;
@@ -37844,6 +38151,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
 
         // Everything special about the new zombies (and what the new plants do to any zombie). True = this zombie does not walk or bite now
         function updatePvzNewZombie(z, step) {
+            pvzHabit(z, step);
             if (z.sticky > 0) z.sticky -= step;
             if (z.slowTimer > 0) { z.slowTimer -= step; z.chillTimer = Math.max(z.chillTimer, 0.12); }
             if (z.kind === 'parka' || z.kind === 'boss_yeti') { z.chillTimer = 0; z.slowTimer = 0; }
@@ -37888,11 +38196,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 return true;
             }
             if (z.flying && z.kind === 'ptero' && z.hp < z.maxHp * 0.4) { z.flying = false; spawnPvzBurst(z.x, z.y - 50, '#fde68a', 10, 130); pvzSay(z.x, z.y - 60, '🪽 TOO TIRED TO FLY!', '#fde68a', 0.9); playSfx('bonk'); }
-            if (z.flying && z.hp < z.maxHp * 0.45 && z.kind !== 'ptero') { z.flying = false; spawnPvzBurst(z.x, z.y - 60, '#ef4444', 12, 150); pvzSay(z.x, z.y - 60, '🎈 POP!', '#fca5a5', 0.8); playSfx('bonk'); }
+            if (z.flying && z.hp < z.maxHp * 0.45 && z.kind !== 'ptero') { z.flying = false; spawnPvzBurst(z.x, z.y - 60, '#ef4444', 12, 150); pvzSay(z.x, z.y - 60, z.kind === 'witch' ? '🧹 OOPS!' : z.kind === 'rocket' ? '🚀 NO FUEL!' : '🎈 POP!', '#fca5a5', 0.8); playSfx('bonk'); }
             if (z.x > 875 || z.x < PVZ_LAWN_X + 90) return false;
             if (z.actTimer > 0) z.actTimer -= step * (z.chillTimer > 0 ? 0.6 : 1);
             if (z.actTimer > 0 || z.actTimer === undefined) return false;
-            if (z.kind === 'astro') {
+            if (PVZ_TRICK[z.kind]) PVZ_TRICK[z.kind](z);
+            else if (z.kind === 'astro') {
                 z.actTimer = 6.5;
                 const free = [z.row - 1, z.row + 1].filter((r) => r >= 0 && r < PVZ_ROWS && pvzIsWaterRow(r) === pvzIsWaterRow(z.row));
                 if (free.length && z.x > 330) { z.row = free[Math.floor(Math.random() * free.length)]; pvzSay(z.x, z.y - 40, '🚀 HOP!', '#bfdbfe', 0.7); }
@@ -37968,9 +38277,9 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         }
         // A zombie has no health left. True = it is not over yet
         function pvzNotOver(z) {
-            if (z.kind !== 'mummy' || z.revived || z.hp <= -z.maxHp) return false;
-            z.revived = true; z.hp = Math.max(1, Math.round(z.maxHp * 0.45)); z.poison = 0; z.poisonTimer = 0; pvzHold(z, 0.8, false);
-            pvzSay(z.x, z.y - 40, '🧻 STILL WRAPPED!', '#fef3c7', 0.9); spawnPvzBurst(z.x, z.y, '#f5e9c8', 10, 120);
+            if ((z.kind !== 'mummy' && z.kind !== 'skeleton') || z.revived || z.hp <= -z.maxHp) return false;
+            z.revived = true; z.hp = Math.max(1, Math.round(z.maxHp * (z.kind === 'skeleton' ? 0.7 : 0.45))); z.poison = 0; z.poisonTimer = 0; pvzHold(z, 0.8, false);
+            pvzSay(z.x, z.y - 40, z.kind === 'skeleton' ? '🦴 CLICK-CLACK, BACK!' : '🧻 STILL WRAPPED!', '#fef3c7', 0.9); spawnPvzBurst(z.x, z.y, '#f5e9c8', 10, 120);
             return true;
         }
         function pvzAfterKill(z) {
@@ -38028,6 +38337,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             // Zero soft-lock guarantee: Lily Pad is always usable on Water Pool stages!
             if (plantId === 'lilypad' && stg === 'water') return true;
             if (plantId === 'sunshroom' && pvzDark(stg)) return true; // the same for the Sun-Shroom at night
+            if (plantId === 'flowerpot' && pvzRoofStage(stg)) return true; // and for the Flower Pot on the roof
             return pvzUnlockRank() >= (cfg.unlockLevel || 1);
         }
 
@@ -38057,8 +38367,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             add(1, pvzDark(L.stage) ? 'sunshroom' : 'sunflower');
             if (L.stage === 'water') add(1, 'lilypad');
             if (L.stage === 'fog') add(1, 'lantern', 'firepea');
-            if (L.stage === 'zomboss') { add(1, 'snowpea'); add(1, 'jalapeno'); }
-            add(1, 'puffshroom', 'peashooter');
+            if (pvzRoofStage(L.stage)) add(1, 'flowerpot');
+            if (L.boss === 'zomboss') { add(1, 'iceshroom'); add(1, 'jalapeno'); add(2, ...(level < 20 ? ['repeater', 'melonpult'] : ['laser', 'gatling', 'wintermelon'])); } else add(1, 'puffshroom', 'peashooter');
             const hot = L.mix.some(([kind, n]) => kind === 'lava' && n > 2); // fire is no good against lava
             if (hot) add(1, 'boomer'); else add(1, 'dragon', 'boomer', 'bamboo', 'threepeater', 'repeater', 'peashooter');
             add(1, 'phoenix', 'thistle', 'tallnut', 'wallnut');
@@ -38089,10 +38399,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             if (stage === 'night') {
                 tryAdd('puffshroom');
             }
+            if (pvzRoofStage(stage)) tryAdd('flowerpot');
             if (stage === 'zomboss') {
+                tryAdd('iceshroom');
+                tryAdd('jalapeno');
                 tryAdd('snowpea');
                 tryAdd('firepea');
-                tryAdd('jalapeno');
                 tryAdd('cherry');
                 tryAdd('melonpult');
                 tryAdd('gatling');
@@ -38163,6 +38475,18 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     pvzLoadout.push('lilypad');
                 }
             }
+            // The roof needs Flower Pots; Dr. Cube Zomboss needs Ice-Shroom and Jalapeño. They take the place of the last plant that is not so important.
+            const boss = stage === 'zomboss' || (pvzMode === 'levels' && pvzLevelInfo(pvzPickerPendingLevel !== null ? pvzPickerPendingLevel : pvzLevel).boss === 'zomboss');
+            const must = [...(pvzRoofStage(stage) ? ['flowerpot'] : []), ...(boss ? ['iceshroom', 'jalapeno'] : [])].filter((id) => isPvzPlantUnlocked(id, stage));
+            for (const id of must) {
+                if (pvzLoadout.includes(id)) continue;
+                if (pvzLoadout.length >= PVZ_MAX_SLOTS) {
+                    let k = pvzLoadout.length - 1;
+                    while (k > 0 && (must.includes(pvzLoadout[k]) || PVZ_SUN_PLANTS.includes(pvzLoadout[k]))) k--;
+                    pvzLoadout.splice(k, 1);
+                }
+                pvzLoadout.push(id);
+            }
         }
 
         // Icon of a plant card: the emoji, covered by the painted plant as soon as its picture is there
@@ -38176,7 +38500,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         }
         // One picture at a time, so that the game keeps running smoothly
         function pvzPaintNextPic() {
-            const id = pvzPicWanted[0], url = PvzArt.portrait(id);
+            const id = pvzPicWanted[0], url = id.startsWith('z-') ? PvzArt.mugshot(id.slice(2)) : PvzArt.portrait(id);
             if (url && document.head) {
                 const style = document.createElement('style'); // one per plant, so that the browser never reads the others again
                 style.textContent = `.pvz-pic-${id}{background-image:url(${url});text-indent:-9em}`;
@@ -38325,6 +38649,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 shBtn.classList.toggle('active', pvzShovelMode);
                 shBtn.setAttribute('aria-pressed', pvzShovelMode ? 'true' : 'false');
             }
+            const foodBtn = document.getElementById('btn-pvz-food');
+            if (foodBtn) {
+                foodBtn.textContent = `🍃 ${pvzFood}/${PVZ_FOOD_MAX}`;
+                foodBtn.setAttribute('aria-pressed', pvzFoodMode ? 'true' : 'false');
+                foodBtn.classList.toggle('food-ready', pvzFood > 0);
+            }
             const fBtn = document.getElementById('btn-pvz-fast');
             if (fBtn) {
                 fBtn.classList.toggle('fast-on', pvzFastMode);
@@ -38347,6 +38677,173 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 mBtn.setAttribute('aria-pressed', pvzMode !== 'levels' ? 'true' : 'false');
             }
         }
+
+        // ==========================================
+        // THE GARDEN BOOK: what every plant and every zombie does
+        // ==========================================
+        // plant: [attack type, damage, where it hits, tip]
+        const PVZ_BOOK = {
+            sunflower: ['☀️ Makes Sun', '—', '—', 'Plant these first! One Sun of 50 every 24 seconds. It sleeps at night.'],
+            peashooter: ['🟢 Shooter: peas', '32 per pea', 'Its own row', 'A cheap and steady fighter.'],
+            wallnut: ['🛡️ Wall', '—', 'Its own tile', 'Put it in front of your shooters. Plant a new one on top to heal it.'],
+            cherry: ['💥 Bomb, works at once', '1400', '3×3 tiles', 'Wait until many zombies stand together.'],
+            potatomine: ['💥 Buried mine', '1400', 'Its own tile', 'It needs 4 seconds to get ready, so plant it early.'],
+            snowpea: ['❄️ Shooter: ice peas', '34 per pea', 'Its own row', 'Makes zombies slow and cools the fire balls of the boss.'],
+            puffshroom: ['🟣 Shooter: spores', '26 per spore', '5 tiles in its row', 'Costs nothing! But it slowly fades away after 30 seconds.'],
+            repeater: ['🟢 Shooter: 2 peas', '32 + 30', 'Its own row', 'Twice as strong as a Peashooter.'],
+            jalapeno: ['🌶️ Fire bomb, works at once', '1400', 'A whole row', 'Burns a full row. It melts the ice balls of the boss!'],
+            chomper: ['🪻 Bites', 'Eats one whole zombie', 'The tile in front of it', 'It chews for 8 seconds. Protect it while it eats!'],
+            lilypad: ['🪷 Floating leaf', '—', 'Water rows', 'Other plants can stand on it.'],
+            cattail: ['🎯 Shooter: spikes that follow', '26 + 26', 'All rows', 'Finds zombies anywhere. Only in the water.'],
+            firepea: ['🔥 Shooter: fire peas', '48 + 20 around', 'Its own row', 'Melts ice balls and blows the mist away.'],
+            tallnut: ['🛡️ Big wall', '—', 'Its own tile', 'Nobody jumps over it. More than twice a Wall-Nut.'],
+            squash: ['💥 Jumps on a zombie', '1400', 'The next tile', 'It waits until a zombie comes close.'],
+            starfruit: ['🌟 Shooter: 5 stars', '28 per star', '5 directions', 'Best in the middle of the garden.'],
+            threepeater: ['🟢 Shooter: 3 rows', '28 per pea', '3 rows', 'Plant it in a middle row.'],
+            twinsunflower: ['☀️ Makes Sun', '—', '—', 'Two Suns every 24 seconds.'],
+            melonpult: ['🍉 Lobber', '85 + 36 around', 'Its own row', 'Lobbed fruit flies over shields and gravestones.'],
+            wintermelon: ['🧊 Lobber: ice', '98 + 44 around', 'Its own row', 'Hits hard and makes a crowd slow.'],
+            gatling: ['🟢 Shooter: 4 peas', '32 + 3 × 30', 'Its own row', 'Four peas in one go!'],
+            iceshroom: ['❄️ Ice bomb, works at once', '45', 'The whole garden', 'Freezes all zombies and puts out the fire balls of the boss!'],
+            sunshroom: ['☀️ Makes Sun', '—', '—', 'It grows two times: 25 Sun, after 15 seconds 50 Sun, after 15 more seconds 75 Sun!'],
+            prickle: ['🌿 Spikes in the ground', '22 per second', 'Its own tile', 'Zombies walk over it and never bite it.'],
+            cornlob: ['🌽 Lobber', '36 (butter 45)', 'Its own row', 'Every fourth shot is butter: the zombie stands still.'],
+            lantern: ['🏮 Light + Sun', '—', '3 rows', 'Shows the zombies in the mist and keeps its row warm.'],
+            aloe: ['💚 Helper: heals', '—', '3×3 tiles', 'Heals hurt plants next to it every 3 seconds.'],
+            bamboo: ['🎍 Shooter: spear', '42', 'Its own row', 'The spear goes through all zombies.'],
+            honey: ['🍯 Lobber: honey', '30', 'Its own row', 'Leaves a sticky puddle that slows everybody.'],
+            frostmine: ['❄️ Buried ice trap', '120', '3×3 tiles', 'Freezes for 5 seconds. It needs 2 seconds to get ready.'],
+            blower: ['🌬️ Wind', '10', '4 tiles in its row', 'Pushes zombies back and blows the mist away.'],
+            stump: ['🔥 Helper: fire', '+60% for peas', 'Its own row', 'Peas that fly through it catch fire. Put it in front of pea plants.'],
+            boomer: ['🪃 Shooter: boomerang', '34 there + 34 back', '6 tiles in its row', 'Hits every zombie two times.'],
+            clover: ['🍀 Surprise', '—', 'The whole garden', 'Freeze, wind, heal or 200 Sun. You never know!'],
+            magnet: ['🧲 Helper: steals metal', '—', '3 rows, 5 tiles', 'Pulls buckets, helmets and shields away.'],
+            venom: ['🧪 Shooter: poison', '12 + 10 per second', 'Its own row', 'Poison goes through shields. Three drops work together.'],
+            kelp: ['🐙 Water trap', 'Pulls one down', 'Its own tile', 'Hides in the water. Not even a big zombie can swim away.'],
+            zap: ['⚡ Lightning', '38, then less', 'Jumps to 5 zombies', 'Great against a crowd.'],
+            thistle: ['🛡️ Wall with thorns', '24 per second', 'Its own tile', 'Who bites it gets hurt.'],
+            splash: ['💦 Shooter: water', '30', '3 rows', 'Pushes zombies back a little. Only in the water.'],
+            bubble: ['🫧 Helper: shields', '—', '3×3 tiles', 'Puts a bubble around its neighbours.'],
+            drum: ['🥁 Helper: speed', '+40% speed', '3×3 tiles', 'Put it in the middle of your best shooters.'],
+            moonbell: ['☀️ Makes Sun', '—', '—', '25 Sun by day, 50 Sun in the dark, every 16 seconds.'],
+            ghostpepper: ['👻 Haunts, then booms', '26 per second, then 280', '3×3 tiles', 'Zombies cannot bite it.'],
+            dragon: ['🔥 Fire breath', '42 per second', '3 rows, 3 tiles', 'Melts ice. Stands best near the front.'],
+            gourd: ['🎳 Bowls', '150', 'Its own row', 'The ball rolls through a full row and pushes.'],
+            plum: ['🟣 Gravity bomb', '60', '3 rows, 3 tiles', 'Pulls zombies together. Throw a Cherry Bomb after it!'],
+            goldrose: ['☀️ Makes Sun', '—', '—', 'Three Suns every 24 seconds.'],
+            laser: ['🔆 Laser', '64', 'Its own row', 'The beam hits everybody in the row, also behind shields.'],
+            starfall: ['🌠 Star bomb, works at once', '9 × 210', 'The whole garden', 'The stars look for zombies by themselves.'],
+            pine: ['🍍 Lobber', '135', 'The whole garden', 'Always aims at the strongest zombie.'],
+            oak: ['🌳 Giant lobber', '48 per acorn', '3 rows', 'Very strong and it heals itself.'],
+            thyme: ['⏰ Stops time', '—', 'The whole garden', 'Zombies stand still and all seeds are ready again.'],
+            clam: ['🦪 Shooter: pearls', '62 up to 496', 'Its own row', 'The longer it waits, the bigger the pearl.'],
+            bee: ['🐝 Bees that follow', '34', 'All rows', 'Bees also bring you the Suns.'],
+            banana: ['🍌 Traps', '130', 'Its own row', 'Zombies slip on the peels.'],
+            mirror: ['🪞 Sends shots back', '40', '3 rows', 'Throws balls, pies and corks back at the zombies.'],
+            berry: ['🫐 Shooter that heals', '46', 'Its own row', 'Each shot heals your weakest plant.'],
+            bouncer: ['🟠 Throws zombies back', '50', 'Its own tile', 'Works 6 times.'],
+            umbrella: ['☂️ Roof', '30', '3×3 tiles', 'Nothing that falls from the sky hurts the plants under it.'],
+            lavalily: ['🌋 Lobber: lava', '60 + 42 per second', 'Its own row', 'Leaves hot puddles. Melts ice.'],
+            phoenix: ['🔥 Wall that comes back', '170', '3×3 tiles', 'Burns up and stands up again, two times.'],
+            popcorn: ['🍿 Lobber: 7 pops', '36 per pop', 'All rows', 'Pops land on zombies everywhere.'],
+            prism: ['💎 Helper: splits peas', '75% per pea', '3 rows', 'Put it in front of pea plants.'],
+            cactus: ['🎯 Shooter: needles', '38 (flyers ×3)', '3 rows for flyers', 'The best plant against everything that flies.'],
+            egg: ['🥚 Calls helpers', '62 per second', 'Its own row', 'Little dinos hatch and fight for you.'],
+            evergreen: ['🌲 Helper: regrows', '—', '3×3 tiles', 'Eaten neighbours grow back after 5 seconds.'],
+            hypno: ['🌀 Trap', '—', 'Its own tile', 'The zombie that bites it fights for you.'],
+            twister: ['🌪️ Wind bomb, works at once', '60', 'A whole row', 'Carries a row of zombies back to the start.'],
+            frostfir: ['❄️ Cold air', '10 per second', '3 rows', 'Slows everybody in front of it.'],
+            storm: ['🌩️ Lightning', '125', 'A column', 'Looks for the biggest crowd.'],
+            copycat: ['🐈 Copies', '—', 'Its own tile', 'Turns into the most expensive neighbour.'],
+            cubeflower: ['🧩 6 powers in turn', '50 to 130', 'The whole garden', 'Fire, ice, sun, heal, lightning, wind.'],
+            flowerpot: ['🪴 Pot for the roof', '—', 'Roof tiles', 'On the roof every plant needs a pot. The first 3 columns have pots already.']
+        };
+        const pvzFoodText = (id) => {
+            const c = PVZ_PLANTS[id];
+            if (c.instant || c.fuse || c.isPot) return 'Does not eat Plant Food: its power works at once.';
+            if (id === 'sunshroom') return 'Gives 225 Sun and is fully grown at once.';
+            if (PVZ_FOOD_SUN[id]) return `Gives ${PVZ_FOOD_SUN[id]} Sun at once.`;
+            return ({ potatomine: 'Is ready at once and plants 2 more mines.', squash: 'Squashes the 2 strongest zombies and stays.', chomper: 'Eats the 3 nearest zombies.', kelp: 'Pulls 3 swimming zombies down.', frostmine: 'Freezes the whole garden for 5 seconds.', ghostpepper: 'A huge BOO hits 3 rows.', prickle: 'Spikes hit the whole row and hold it.', bouncer: 'Throws the whole row back and works 12 more times.',
+                hypno: 'The strongest normal zombie becomes your friend.', lilypad: 'Makes 4 more Lily Pads.', magnet: 'Steals all metal in the garden.', blower: 'Blows all zombies back.', drum: 'All plants are faster for 12 seconds.', egg: '4 dinos hatch at once.', puffshroom: 'All Puff-Shrooms are new again and shoot very fast.' })[id]
+                || (PVZ_ARMOR.includes(id) ? (PVZ_NUTS.includes(id) ? 'Full health and super armor.' : 'Super armor, and it heals its neighbours.') : 'Works 7 times faster for 3 seconds.');
+        };
+        // zombie: [what it does, how to beat it]
+        const PVZ_BOOK_Z = {
+            basic: ['Walks slowly and bites.', 'Every plant can beat it.'], cone: ['A cone protects its head.', 'Two shooters in one row.'], bucket: ['A metal bucket makes it very tough.', 'Magnet Moss steals the bucket.'], flag: ['Brings the big wave.', 'Have your bombs ready when you see it.'],
+            sprinter: ['Jumps over the first plant with a pole.', 'A cheap plant in front makes it jump early.'], imp: ['Small and fast.', 'One Peashooter is enough.'], baseball: ['Throws baseballs at your plants.', 'Mirror Mint throws them back.'], shield: ['Hides behind a riot shield.', 'Lobbers and poison go past the shield.'],
+            football: ['Fast and very strong.', 'Snow Pea and a Tall-Nut.'], wizard: ['Makes others faster and calls Imps.', 'Beat it first!'],
+            z_peashooter: ['Has a pea head and shoots back.', 'A Wall-Nut catches the peas.'], z_wallnut: ['Its nut head is a thick wall.', 'Lobbers and fire.'], z_snowpea: ['Its ice peas freeze your plants.', 'A fire plant melts the ice.'], z_gatling: ['Shoots four peas at once.', 'Use a bomb.'], z_tallnut: ['The thickest head of all.', 'Chomper or Cherry Bomb.'], z_squash: ['Jumps on a plant and squashes it.', 'Give it a cheap plant.'], z_jalapeno: ['Burns a whole row after some time.', 'Beat it quickly!'],
+            parka: ['A warm coat: cold does nothing.', 'Use fire, not ice.'], balloon: ['Flies over your plants.', 'Cactus Archer or many peas pop it.'], mummy: ['Stands up one more time.', 'A bomb beats it for good.'], nurse: ['Heals the others.', 'Beat it first.'], ghost: ['Floats through the first plant.', 'Keep two rows of plants.'], jelly: ['Splits into two little ones.', 'Splash damage.'], minijelly: ['Comes out of a Jelly Cube.', 'Any shooter.'], astro: ['Hops into another row.', 'Guard all rows.'],
+            boss_yeti: ['BOSS. Throws three big snowballs. Cold does nothing.', 'Fire plants never freeze.'], boss_pharaoh: ['BOSS. Calls mummies and makes all faster.', 'Splash and bombs.'],
+            diver: ['Dives, and nothing can hit it down there.', 'Kelp, or shoot when it comes up.'], crab: ['Its shell grows back.', 'Hit it without a break.'], octo: ['Spits ink on your plants.', 'An Umbrella Leaf keeps them dry.'], lava: ['Fire hardly hurts it. Its last splash is hot.', 'Ice, ice, ice!'], miner: ['Digs under your garden.', 'A mine or trap brings it up.'], bomber: ['Runs with a powder keg.', 'Shoot it far away: its keg hits its friends.'], dino: ['Rides a dino and rams a plant.', 'A strong wall takes the hit.'], ptero: ['Flies and drops eggs.', 'Umbrella Leaf and Cactus Archer.'],
+            shaman: ['Calls beaten zombies back.', 'Beat it first.'], knight: ['Gives golden shields to others.', 'Magnet Moss.'], jester: ['Catches your shots and throws some back.', 'Lobbers, or shoot when it rests.'], cannon: ['Shoots Imps far into your garden.', 'Pine Mortar or Jalapeño.'],
+            boss_kraken: ['BOSS. Tentacles and black ink.', 'Umbrella Leaf.'], boss_magma: ['BOSS. Lava balls and rows of lava.', 'Ice hurts it twice as much.'], boss_trex: ['BOSS. Its roar scares your plants.', 'Walls do not help: it eats them. Shoot fast!'], boss_king: ['BOSS. Turns your garden like a puzzle cube and calls knights.', 'Strong plants in every row.'],
+            garg: ['BOSS. Smashes plants and throws an Imp.', 'Two Cherry Bombs.'], boss_warlord: ['BOSS. Blows a horn: everybody runs.', 'Break its golden shield first.'], boss_necro: ['BOSS. Shoots magic and calls zombies from the ground.', 'Keep the front free.'], boss_mecha: ['BOSS. A saw and rockets.', 'Umbrella Leaf against the rockets.'], zomboss: ['THE BIG BOSS. Rolls fire balls and ice balls, drops cubes and zombies. His balls also crush his own zombies!', 'Ice-Shroom puts out fire balls. Jalapeño melts ice balls. Save your Plant Food!'],
+            news: ['Reads behind its newspaper. Without it, it gets angry and runs!', 'Snow Pea keeps it slow.'], skeleton: ['Falls apart and stands up one more time.', 'Bombs beat it at once.'], skater: ['Very fast on its skateboard.', 'The first plant makes it fall off.'], parasol: ['Lobbed shots bounce off its umbrella.', 'Use straight shooters.'], lumber: ['Chops walls three times faster.', 'Do not use nuts, shoot it early.'], scarecrow: ['BOO! Scares one plant for a moment.', 'Keep more than one shooter.'], chef: ['Throws cream pies: the plant cannot see.', 'Mirror Mint sends pies back.'],
+            pogo: ['Hops over plants, up to three times.', 'It cannot hop over a Tall-Nut.'], snowman: ['Its bite is ice cold.', 'It melts: fire hurts it twice as much.'], iceblock: ['Comes inside a block of ice. Cold does nothing.', 'Fire breaks the ice very fast.'], rocket: ['Flies over your first plants with a jetpack.', 'Cactus Archer, or guards at the back.'], thief: ['Steals Suns from the lawn.', 'Collect fast! You get all Sun back when you beat it.'], cowboy: ['Shoots corks, two at once.', 'A wall in front.'], statue: ['Made of stone: straight shots do only half.', 'Lobbers hit it twice as hard.'],
+            granny: ['Slow, but cookies heal her.', 'Hit her hard and fast.'], golden: ['Runs away with gold.', 'Beat it: 40 coins and 2 Suns!'], pumpkin: ['Wears a thick pumpkin.', 'Lobbers and poison.'], witch: ['Flies over your plants on a broom.', 'Hit her and she lands.'], vampire: ['Gets healthy when it bites.', 'Do not let it reach a plant.'], clown: ['One last joke: plants near it laugh and stop.', 'Beat it far away.'], disco: ['Calls two dancers.', 'Beat it first.'], dancer: ['Dances with the Disco Cube.', 'Any shooter.'],
+            drummer: ['Its drum makes the others faster.', 'Beat it first.'], robot: ['Made of metal: no cold, no poison.', 'Lightning, bombs and peas.'], chief: ['Fire hardly hurts it.', 'Use ice and peas.'], viking: ['Bites twice as hard.', 'Snow Pea and many shooters.'], samurai: ['Cuts every third shot in the air.', 'Lobbers and bombs.'], ninja: ['ZIP! Dashes forward on free grass.', 'It stops in front of plants.']
+        };
+        const PVZ_MEET = { minijelly: 'inside the Jelly Cube', dancer: 'with the Disco Cube', boss_warlord: 'Level 10, with Dr. Cube Zomboss', boss_mecha: 'Level 10, with Dr. Cube Zomboss', flag: 'Level 1' };
+        function pvzFirstMeet(kind) {
+            const L = PVZ_LEVELS.find((l) => l.boss === kind || (l.boss !== 'zomboss' && l.mix.some((m) => m[0] === kind)));
+            return PVZ_MEET[kind] || (L ? `Level ${L.level}: ${L.name}` : PVZ_ZOMBIES[kind].isPlantHead ? '🫛 Plant/Zombie mode' : 'Boss battles');
+        }
+        const pvzPace = (z) => (z.speed === 0 ? 'Stands still' : z.speed < 10 ? 'Slow' : z.speed < 12.5 ? 'Normal' : z.speed < 16 ? 'Fast' : 'Very fast');
+        const pvzBiteWord = (z) => (z.dmg === 0 ? 'Smashes plants' : z.dmg < 13 ? 'Light' : z.dmg < 17 ? 'Normal' : z.dmg < 22 ? 'Strong' : 'Very strong');
+        const pvzFacts = (list) => `<dl class="pvz-facts">${list.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+        function pvzPlantInfoHtml(id) {
+            const c = PVZ_PLANTS[id], [type, dmg, reach, tip] = PVZ_BOOK[id], open = isPvzPlantUnlocked(id);
+            return `<span class="pvz-info-pic" aria-hidden="true">${pvzPlantPic(c)}</span><div class="pvz-info-text"><h2>${c.name}${open ? '' : ` <small>🔒 Beat Level ${c.unlockLevel - 1}</small>`}</h2><p class="pvz-info-type">${type}</p>` +
+                pvzFacts([['💥 Damage', dmg], ['🎯 Reach', reach], ['❤️ Health', c.instant ? 'Cannot be bitten' : c.isPot ? '—' : c.hp], ['☀️ Price', c.cost ? `${c.cost} Sun` : 'Free!'], ['⏳ New seed', `${pvzEffectiveCd(id)} s`]]) + `<p>${tip}</p><p>🍃 <strong>Plant Food:</strong> ${pvzFoodText(id)}</p></div>`;
+        }
+        const pvzZombiePic = (kind) => {
+            if (!pvzPicKnown.has('z-' + kind) && pvzPanelOpen()) { pvzPicKnown.add('z-' + kind); if (pvzPicWanted.push('z-' + kind) === 1) setTimeout(pvzPaintNextPic, 60); }
+            return `<span class="pvz-pic pvz-pic-z-${kind}">🧟</span>`;
+        };
+        function pvzZombieInfoHtml(kind) {
+            const z = PVZ_ZOMBIES[kind], [does, beat] = PVZ_BOOK_Z[kind];
+            return `<span class="pvz-info-pic pvz-info-zombie" aria-hidden="true">${pvzZombiePic(kind)}</span><div class="pvz-info-text"><h2>${z.label}</h2><p class="pvz-info-type">${does}</p>` +
+                pvzFacts([['❤️ Health', kind === 'zomboss' ? z.hp * PVZ_ZOMBOSS_LIFE : z.hp + (z.shieldHp ? ` + ${z.shieldHp} 🛡️` : '')], ['👟 Speed', pvzPace(z)], ['🦷 Bite', pvzBiteWord(z)], ['💰 Coins', z.reward], ['📍 First seen', pvzFirstMeet(kind)]]) + `<p>💡 <strong>Tip:</strong> ${beat}</p></div>`;
+        }
+        // In the plant chooser: the card of the plant that was pressed last
+        let pvzInfoPlant = null;
+        function renderPvzPlantInfo() {
+            const el = document.getElementById('pvz-plant-info');
+            if (!el) return;
+            el.hidden = !pvzInfoPlant;
+            el.innerHTML = pvzInfoPlant ? pvzPlantInfoHtml(pvzInfoPlant) + '<button type="button" class="pvz-picker-close" onclick="closePvzPlantInfo()" aria-label="Close plant info">✕</button>' : '';
+        }
+        function closePvzPlantInfo() { pvzInfoPlant = null; renderPvzPlantInfo(); }
+        // The book itself
+        let pvzBookTab = 'zombies', pvzBookPlant = 'sunflower', pvzBookZombie = 'basic', pvzBookPausedBattle = false;
+        function renderPvzBook() {
+            const plants = pvzBookTab === 'plants', tabs = document.getElementById('pvz-book-tabs'), info = document.getElementById('pvz-book-info'), grid = document.getElementById('pvz-book-grid'), kinds = Object.keys(PVZ_ZOMBIES);
+            if (tabs) tabs.innerHTML = [['plants', `🌱 Plants (${PVZ_PLANT_ORDER.length})`], ['zombies', `🧟 Zombies (${kinds.length})`]].map(([t, label]) => `<button type="button" class="pvz-mode-chip" aria-pressed="${t === pvzBookTab}" onclick="setPvzBookTab('${t}')">${label}</button>`).join('');
+            if (info) info.innerHTML = plants ? pvzPlantInfoHtml(pvzBookPlant) : pvzZombieInfoHtml(pvzBookZombie);
+            const card = (id, name, pic, on, boss) => `<button type="button" class="pvz-almanac-card${on ? ' in-loadout' : ''}${boss ? ' pvz-boss-card' : ''}" aria-pressed="${on}" onclick="showPvzBookPage('${id}')"><span class="pvz-almanac-ico${plants ? '' : ' pvz-zombie-ico'}" aria-hidden="true">${pic}</span><span class="pvz-almanac-name">${name}</span></button>`;
+            if (grid) grid.innerHTML = plants ? PVZ_PLANT_ORDER.map((id) => card(id, PVZ_PLANTS[id].name, pvzPlantPic(PVZ_PLANTS[id]), id === pvzBookPlant)).join('') : kinds.map((k) => card(k, PVZ_ZOMBIES[k].label, pvzZombiePic(k), k === pvzBookZombie, PVZ_ZOMBIES[k].isBoss)).join('');
+        }
+        function setPvzBookTab(tab) { pvzBookTab = tab === 'plants' ? 'plants' : 'zombies'; playSfx('score'); renderPvzBook(); const b = document.getElementById('pvz-book-body'); if (b) b.scrollTop = 0; }
+        function showPvzBookPage(id) { if (pvzBookTab === 'plants') { if (PVZ_PLANTS[id]) pvzBookPlant = id; } else if (PVZ_ZOMBIES[id]) pvzBookZombie = id; playSfx('score'); renderPvzBook(); }
+        function openPvzBook(tab = pvzBookTab) {
+            const dlg = document.getElementById('pvz-book-dialog');
+            if (!dlg) return;
+            pvzBookTab = tab === 'plants' ? 'plants' : 'zombies';
+            pvzBookPausedBattle = pvzActive && !pvzPaused;
+            if (pvzBookPausedBattle) pvzPaused = true;
+            renderPvzBook();
+            if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
+        }
+        function closePvzBook() { const dlg = document.getElementById('pvz-book-dialog'); if (dlg && dlg.open) dlg.close(); }
+        (function initPvzBook() {
+            const dlg = document.getElementById('pvz-book-dialog');
+            if (!dlg) return;
+            dlg.addEventListener('close', () => {
+                if (pvzBookPausedBattle && pvzActive) { pvzPaused = false; pvzLastTs = performance.now(); pvzRaf = requestAnimationFrame(pvzLoop); }
+                pvzBookPausedBattle = false;
+            });
+        })();
 
         // ==========================================
         // SEED PICKER MODAL ("CHOOSE YOUR PLANTS!" — 7 SLOTS + ALL PLANTS + START!)
@@ -38395,8 +38892,10 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 let warnHtml = '';
                 if (targetStage === 'water' && !pvzLoadout.includes('lilypad') && !pvzLoadout.includes('cattail')) {
                     warnHtml = '<div class="pvz-picker-warn">🌊 Water Pool lanes ahead! Add 🪷 Lily Pad or 🐱 Cattail to plant in the pool!</div>';
-                } else if (targetStage === 'zomboss' && (!pvzLoadout.includes('snowpea') || (!pvzLoadout.includes('firepea') && !pvzLoadout.includes('jalapeno')))) {
-                    warnHtml = '<div class="pvz-picker-warn">☠️ Boss Tip: Bring ❄️ Snow Pea (cools Fireballs) and 🔥 Fire Pea or 🌶️ Jalapeño (melts Iceballs)!</div>';
+                } else if (pvzRoofStage(targetStage) && !pvzLoadout.includes('flowerpot')) {
+                    warnHtml = '<div class="pvz-picker-warn">🪴 Roof! Without Flower Pots you can plant only in the first 3 columns!</div>';
+                } else if (targetStage === 'zomboss' && (!pvzLoadout.includes('iceshroom') || !pvzLoadout.includes('jalapeno'))) {
+                    warnHtml = '<div class="pvz-picker-warn">☠️ Boss Tip: Bring ❄️ Ice-Shroom (puts out Fireballs) and 🌶️ Jalapeño (melts Iceballs)!</div>';
                 }
                 if (!warnHtml && targetStage === 'fog' && !['lantern', 'firepea', 'jalapeno', 'dragon', 'blower'].some(id => pvzLoadout.includes(id))) {
                     warnHtml = '<div class="pvz-picker-warn">🌫️ Mist! 🏮 Lantern Lily or 🔥 Fire Pea shows you who is coming!</div>';
@@ -38466,6 +38965,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 }).join('');
             }
 
+            renderPvzPlantInfo();
             const rockBtn = document.getElementById('btn-pvz-lets-rock');
             if (rockBtn) {
                 if (pvzPickerForStart) {
@@ -38482,8 +38982,10 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const targetStage = pvzStageFor(pvzMode, targetLv, pvzPickerForStart ? 1 : pvzWave);
             const cfg = PVZ_PLANTS[plantId];
             if (!cfg) return;
+            pvzInfoPlant = plantId;
             if (!isPvzPlantUnlocked(plantId, targetStage)) {
                 playSfx('bonk');
+                renderPvzPlantInfo();
                 return;
             }
             const idx = pvzLoadout.indexOf(plantId);
@@ -38495,6 +38997,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     playSfx('bonk');
                     const countEl = document.getElementById('pvz-slots-count');
                     if (countEl) countEl.textContent = `⚠️ All 7 slots full! Tap a slot above to swap!`;
+                    renderPvzPlantInfo();
                     return;
                 }
                 pvzLoadout.push(plantId);
@@ -38570,6 +39073,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 pvzStage = targetStage;
                 pvzEnsureWaterLoadoutHint(targetStage);
             }
+            pvzInfoPlant = null;
             if (pvzLoadout.length === 0) {
                 pvzLoadout = pvzDefaultLoadoutForStage(targetStage, pvzMode);
             }
@@ -38657,14 +39161,14 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 if (st) st.textContent = `🔒 Beat Level ${cfg.unlockLevel - 1} to get ${cfg.icon} ${cfg.name}!`;
                 return;
             }
-            pvzShovelMode = false;
+            pvzShovelMode = pvzFoodMode = false;
             pvzSelectedPlant = plantId;
             playSfx('score');
             updatePvzHud();
         }
 
         function togglePvzShovel() {
-            pvzShovelMode = !pvzShovelMode;
+            pvzShovelMode = !pvzShovelMode; pvzFoodMode = false;
             playSfx('jump');
             updatePvzHud();
         }
@@ -38827,6 +39331,10 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
 
         function pickPvzZombieKind(diff, isHuge) {
             const r = Math.random();
+            if (pvzMode === 'infinite' && diff >= 1.3 && Math.random() < 0.36) { // the newer kinds come one after the other
+                const kinds = Object.keys(PVZ_BOOK_Z).slice(Object.keys(PVZ_BOOK_Z).indexOf('news')).filter((k) => k !== 'dancer');
+                return kinds[Math.floor(Math.random() * Math.min(kinds.length, 4 + (diff - 1.3) * 5))];
+            }
             if (pvzMode === 'zombotany1') {
                 if (r < 0.45) return 'z_peashooter';
                 if (r < 0.75) return 'z_wallnut';
@@ -38864,7 +39372,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 pvzWaveQueue = q;
                 pvzWaveTotal = q.length;
                 pvzWaveSpawned = 0;
-                pvzSpawnTimer = 14.0;
+                pvzSpawnTimer = 30.0; // time to build a garden
                 return;
             }
             const shape = pvzMode === 'levels' ? pvzWaveShape(pvzLevel, waveNum) : null, bag = shape ? pvzBag(pvzLevel, shape.regular + shape.huge) : null;
@@ -38904,6 +39412,10 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     announceBoss: b === 0,
                     announceGarg: b === 0 && bKind === 'garg'
                 });
+            }
+            if (pvzMode !== 'levels' || pvzLevel >= 3) { // one zombie of every wave glows green: it carries Plant Food
+                const list = q.filter((n) => n.kind !== 'flag' && !PVZ_ZOMBIES[n.kind].isBoss);
+                if (list.length) list[Math.floor(Math.random() * list.length)].food = true;
             }
             pvzWaveQueue = q;
             pvzWaveTotal = q.length;
@@ -38984,9 +39496,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const prevStage = pvzStage;
             pvzStage = newStage;
             if (prevStage === newStage) return;
+            pvzGraves = [];
+            if (pvzRoofStage(newStage)) pvzSetPots();
             if (pvzDark(newStage)) {
                 pvzSkySunTimer = Infinity;
                 if (!pvzLoadout.includes('sunshroom')) pvzSay(450, 60, '🌙 Sunflowers sleep at night. Take the 🍄 Sun-Shroom!', '#fde047', 3);
+                pvzPlaceGraves();
             } else if (pvzDark(prevStage)) {
                 pvzSkySunTimer = Math.min(PVZ_SKY_SUN_MAX, PVZ_SKY_SUN_BASE + pvzSkySunCount * PVZ_SKY_SUN_STEP);
             }
@@ -39037,7 +39552,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             } else {
                 hpScale = Math.min(PVZ_HP_SCALE_CAP, 1 + (diff - 1) * 0.09);
             }
-            const maxHp = Math.round(cfg.hp * hpScale * pvzMightHp(kind));
+            const maxHp = Math.round(cfg.hp * hpScale * pvzMightHp(kind) * (kind === 'zomboss' ? PVZ_ZOMBOSS_LIFE : 1));
             const suds = rule === 'bubbly' && !cfg.isBoss;
             const shieldMax = (cfg.shieldHp ? Math.round(cfg.shieldHp * (plan ? plan.scale : Math.min(1.6, 1 + (diff - 1) * 0.08)) * pvzMightHp(kind)) : 0) + (suds ? Math.round(maxHp * PVZ_SUDS) : 0);
             const z = {
@@ -39057,9 +39572,9 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 hasteTimer: 0,
                 hitFlash: 0,
                 chompTick: 0,
-                hasVaulted: kind !== 'sprinter' && kind !== 'ghost',
-                flying: kind === 'balloon' || kind === 'ptero',
-                actTimer: ({ astro: 4, nurse: 3, boss_yeti: 4, boss_pharaoh: 5, octo: 3, ptero: 1, shaman: 3, knight: 1.5, jester: 2, cannon: 1.5, boss_kraken: 4, boss_magma: 4, boss_trex: 5, boss_king: 4 })[kind],
+                hasVaulted: !['sprinter', 'ghost', 'pogo'].includes(kind),
+                flying: ['balloon', 'ptero', 'witch'].includes(kind),
+                actTimer: ({ astro: 4, nurse: 3, boss_yeti: 4, boss_pharaoh: 5, octo: 3, ptero: 1, shaman: 3, knight: 1.5, jester: 2, cannon: 1.5, boss_kraken: 4, boss_magma: 4, boss_trex: 5, boss_king: 4, ...PVZ_TRICK_START })[kind],
                 suds, dig: kind === 'miner', ammo: kind === 'cannon' ? 5 : 0,
                 big: cfg.isBoss ? 1 : rule === 'giant' ? 1.24 : rule === 'tiny' ? 0.74 : 1,
                 vaultAnim: 0,
@@ -39089,7 +39604,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 zbPhase: 1,
                 zbTargetRow: 2,
                 zbMoveTimer: 4.5,
-                zbAttackTimer: 3.4,
+                zbAttackTimer: 12,
                 zbSummonTimer: 4.2,
                 zbPodCount: 0,
                 zbLeanTimer: 0,
@@ -39180,6 +39695,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             pvzSelectedPlant = pvzDark(pvzStage) && pvzLoadout.includes('sunshroom') ? 'sunshroom' : pvzLoadout.includes('sunflower') ? 'sunflower' : (pvzLoadout[0] || 'peashooter');
             pvzGrid = Array.from({ length: PVZ_ROWS }, () => Array(PVZ_COLS).fill(null));
             pvzZombies = [];
+            pvzFood = pvzMode === 'levels' && pvzLevelInfo(pvzLevel).boss ? 1 : 0; // a boss battle starts with one leaf
+            pvzFoodMode = false;
+            pvzLeaves = [];
+            pvzPods = 0;
+            pvzSetPots();
+            pvzPlaceGraves();
             pvzPeas = [];
             pvzZombieShots = [];
             pvzBossHazards = [];
@@ -39264,6 +39785,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             }
             if (pvzPaused) return;
             if (collectPvzSunAt(px, py)) return;
+            if (pvzTakeLeafAt(px, py)) return;
 
             const col = Math.floor((px - PVZ_LAWN_X) / PVZ_CELL_W);
             const row = Math.floor((py - PVZ_LAWN_Y) / PVZ_CELL_H);
@@ -39272,6 +39794,15 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const existing = pvzGrid[row][col];
             const cx = PVZ_LAWN_X + col * PVZ_CELL_W + PVZ_CELL_W / 2;
             const cy = PVZ_LAWN_Y + row * PVZ_CELL_H + PVZ_CELL_H / 2;
+
+            const refuse = (text, color = '#fde047') => { pvzPopups.push({ x: cx, y: cy - 12, text, color, life: 1.1, fromTap: true }); playSfx('bonk'); };
+            if (pvzFoodMode) {
+                if (!existing) { refuse('🍃 Tap a plant!', '#86efac'); return; }
+                if (!pvzFeed(existing)) { refuse('🍃 It is not hungry!', '#86efac'); return; }
+                pvzFood--; pvzFoodMode = false;
+                updatePvzHud();
+                return;
+            }
 
             if (pvzShovelMode) {
                 if (existing) {
@@ -39299,6 +39830,10 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const isNutType = cfg.id === 'wallnut' || cfg.id === 'tallnut' || cfg.id === 'thistle' || cfg.id === 'phoenix';
             const canHealNut = !!(existing && isNutType && existing.type === cfg.id && existing.hp < existing.maxHp);
             const canPlantOnPad = existing && existing.type === 'lilypad' && !cfg.isPad && !cfg.sunk;
+            if (pvzGraveAt(row, col)) { refuse('🪦 Break the gravestone first!', '#e2e8f0'); return; }
+            if (cfg.isPot && !pvzRoofStage()) { refuse('🪴 Pots are for the roof!'); return; }
+            if (cfg.isPot && !pvzNeedsPot(row, col)) { refuse('🪴 There is a pot already!'); return; }
+            if (!cfg.isPot && pvzNeedsPot(row, col)) { refuse('🪴 Flower Pot first!', '#fdba74'); return; }
             if (existing && !canPlantOnPad && !canHealNut) {
                 if (isNutType && existing.type === cfg.id && existing.hp >= existing.maxHp) {
                     pvzPopups.push({ x: cx, y: cy - 16, text: `${cfg.icon} Full HP!`, color: '#86efac', life: 0.75, fromTap: true });
@@ -39329,6 +39864,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
 
             pvzSun -= cfg.cost;
             pvzCooldowns[cfg.id] = pvzEffectiveCd(cfg.id);
+            if (cfg.isPot) {
+                pvzPots[row][col] = true;
+                spawnPvzBurst(cx, cy + 14, '#d98a5a', 12, 90); playSfx('score');
+                updatePvzHud();
+                return;
+            }
             if (canHealNut) {
                 existing.hp = existing.maxHp;
                 existing.chillTimer = 0;
@@ -39416,6 +39957,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 openPvzPlantPicker({ forStart: !pvzActive });
             } else if (e.key === 's' || e.key === 'S') {
                 togglePvzShovel();
+            } else if (e.key === 'f' || e.key === 'F') {
+                togglePvzFood();
             } else if (e.key === 'p' || e.key === 'P') {
                 togglePausePvz();
             }
@@ -39431,6 +39974,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             spawnPvzBurst(cx, cy, '#fde047', 24, 210);
             pvzPopups.push({ x: cx, y: cy - 20, text: '💥 KABOOM!!', color: '#fde047', life: 1.1 });
             playSfx('explosion');
+            for (const g of [...pvzGraves]) if (Math.abs(g.row - plant.row) <= 1 && Math.abs(g.col - plant.col) <= 1) pvzHitGrave(g, 999);
             for (const z of pvzZombies) {
                 const zCol = (z.x - PVZ_LAWN_X) / PVZ_CELL_W;
                 const rowDist = z.kind === 'zomboss' ? Math.max(0, Math.abs(z.row - plant.row) - 1) : Math.abs(z.row - plant.row);
@@ -39456,15 +40000,17 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             playSfx('explosion');
             for (const z of pvzZombies) {
                 if (pvzZombieOccupiesRow(z, plant.row) && z.hp > 0) {
-                    if (pvzHot(z)) { pvzHit(z, 200, true); pvzSay(z.x, z.y - 44, '🌋 I LIKE IT HOT!', '#fdba74', 0.9); } else pvzApplyExplosiveDamage(z);
+                    if (pvzHot(z) || PVZ_FIRE_PROOF.includes(z.kind)) { pvzHit(z, 200, true); pvzSay(z.x, z.y - 44, pvzHot(z) ? '🌋 I LIKE IT HOT!' : '🚒 FIRE? NO PROBLEM!', '#fdba74', 0.9); } else pvzApplyExplosiveDamage(z);
                 }
             }
+            for (const g of [...pvzGraves]) if (g.row === plant.row) pvzHitGrave(g, 999);
             for (let hi = pvzBossHazards.length - 1; hi >= 0; hi--) {
                 const hz = pvzBossHazards[hi];
                 if (hz.type === 'boulder' && hz.sub === 'ice' && hz.row === plant.row) {
                     spawnPvzBurst(hz.x, cy, '#38bdf8', 22, 180);
                     pvzPopups.push({ x: hz.x, y: cy - 26, text: '🔥 ICEBALL MELTED! +15 💰', color: '#fde047', life: 1.15 });
                     addArcadeCoins(15, 'Melted Zomboss Iceball!', { source: 'pvz', silentToast: true });
+                    pvzBallBack();
                     pvzBossHazards.splice(hi, 1);
                 }
             }
@@ -39529,6 +40075,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 playSfx('explosion');
                 return;
             }
+            pvzLeave(z);
             PvzArt.burst(z.isBoss ? 'boom' : 'poof', z.x, z.y);
             const burstCol = z.isBoss ? '#f97316' : (z.kind === 'wizard' ? '#c084fc' : '#22c55e');
             spawnPvzBurst(z.x, z.y, burstCol, z.isBoss ? 34 : 14, z.isBoss ? 225 : 145);
@@ -39656,7 +40203,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         pvzBannerTimer = 3.0;
                         playSfx('bonk');
                     }
-                    const firstZ = spawnPvzZombie(next.kind);
+                    const firstZ = spawnPvzZombie(next.kind, null, null, next.food ? { food: true } : null);
                     if (pvzStage === 'haunted' && !isBossEntry && pvzWaveSpawned % 4 === 0) { // climbs out of its grave
                         firstZ.x = 640 + Math.random() * 130; firstZ.riseTimer = 1.4;
                         spawnPvzBurst(firstZ.x, firstZ.y + 16, '#7a5a3a', 14, 120);
@@ -39813,7 +40360,9 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     const p = pvzGrid[r][c];
                     if (!p) continue;
                     if (p.beat > 0) p.beat -= step;
-                    const isSunPlant = PVZ_SUN_PLANTS.includes(p.type), pStep = step * (p.beat > 0 && !isSunPlant ? 1.4 : 1);
+                    const isSunPlant = PVZ_SUN_PLANTS.includes(p.type), pStep = step * (p.beat > 0 && !isSunPlant ? 1.4 : 1) * (p.boost > 0 && !isSunPlant ? PVZ_BOOST : 1);
+                    if (p.boost > 0) p.boost -= step;
+                    if (p.fed > 0) p.fed -= step;
                     p.bobPhase += pStep * 4.2;
                     if (p.recoil > 0) p.recoil = Math.max(0, p.recoil - step * 6);
                     const px = PVZ_LAWN_X + c * PVZ_CELL_W + PVZ_CELL_W * 0.52;
@@ -39852,7 +40401,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                                 z.hitFlash = 0.25;
                             }
                             for (let hi = pvzBossHazards.length - 1; hi >= 0; hi--) {
-                                if (pvzBossHazards[hi].type === 'boulder' && pvzBossHazards[hi].sub === 'fire') pvzBossHazards.splice(hi, 1);
+                                const ball = pvzBossHazards[hi];
+                                if (ball.type !== 'boulder' || ball.sub !== 'fire') continue;
+                                pvzSay(ball.x, pvzTileY(ball.row) - 26, '❄️ FIREBALL IS OUT! +15 💰', '#7dd3fc', 1.2); spawnPvzBurst(ball.x, pvzTileY(ball.row), '#bae6fd', 20, 170);
+                                addArcadeCoins(15, 'Extinguished Zomboss Fireball!', { source: 'pvz', silentToast: true });
+                                pvzBallBack();
+                                pvzBossHazards.splice(hi, 1);
                             }
                         }
                     } else if (p.type === 'chomper') {
@@ -39928,11 +40482,14 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                             if (stepped) triggerPvzPotatoMine(p);
                         }
                     } else if (p.type === 'puffshroom') {
+                        p.age = (p.age || 0) + step;
+                        p.fade = Math.min(1, 1 - (p.age - PVZ_PUFF_LIFE) / PVZ_PUFF_FADE); // 30 seconds, then it slowly disappears
+                        if (p.fade <= 0) { pvzDestroyPlant(r, c, true); spawnPvzBurst(px, py + 8, '#d8b4fe', 8, 70); continue; }
                         p.timer -= pStep;
                         const maxRange = px + PVZ_CELL_W * 4.8;
                         if (p.timer <= 0 && rowHasZombieAhead(r, px - 10, maxRange)) {
                             pvzPeas.push({
-                                row: r, x: px + 18, y: py + 4, vx: 360,
+                                row: r, x: px + 17, y: py + 23, vx: 360, // out of its round mouth
                                 dmg: 26, spore: true, maxX: maxRange + 20,
                                 ice: false, fire: false, lob: false
                             });
@@ -40077,7 +40634,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     pea.y += (dy / dist) * spd * step;
                     if (dist < (tgt.kind === 'zomboss' ? 64 : 26)) {
                         const critMult = (tgt.kind === 'zomboss' && tgt.zbLeanTimer > 0) ? 1.35 : 1.0;
-                        const dealt = Math.round(pea.dmg * critMult);
+                        const dealt = Math.round(pea.dmg * critMult * pvzStraight(tgt));
                         if (tgt.shieldHp > 0) {
                             tgt.shieldHp = Math.max(0, tgt.shieldHp - dealt);
                         } else {
@@ -40103,11 +40660,11 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                             const distX = Math.abs(z.x - pea.x);
                             const critMult = (z.kind === 'zomboss' && z.zbLeanTimer > 0) ? 1.35 : 1.0;
                             if (pvzZombieOccupiesRow(z, pea.row) && distX < (z.kind === 'zomboss' ? 88 : 46)) {
-                                z.hp -= Math.round(pea.dmg * critMult);
+                                z.hp -= Math.round(pea.dmg * critMult * pvzLobbed(z));
                                 if (pea.ice) z.slowTimer = Math.max(z.slowTimer || 0, 4.5);
                                 z.hitFlash = 0.16;
                             } else if (Math.abs(z.row - pea.row) <= (z.kind === 'zomboss' ? 2 : 1) && distX < (z.kind === 'zomboss' ? 110 : 75)) {
-                                z.hp -= Math.round(pea.splash * critMult);
+                                z.hp -= Math.round(pea.splash * critMult * pvzLobbed(z));
                                 if (pea.ice) z.slowTimer = Math.max(z.slowTimer || 0, 3.6);
                                 z.hitFlash = 0.12;
                             }
@@ -40119,12 +40676,14 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 if (pea.star) {
                     pea.x += pea.vx * step; pea.y += (pea.vy || 0) * step;
                     if (pea.x < 60 || pea.x > 915 || pea.y < 10 || pea.y > 515) { pvzPeas.splice(i, 1); continue; }
+                    const stone = pvzShotAtGrave(Math.floor((pea.y + 4 - PVZ_LAWN_Y) / PVZ_CELL_H), pea.x);
+                    if (stone) { pvzHitGrave(stone, pea.dmg); spawnPvzBurst(pea.x, pea.y, '#cbd5e1', 5, 90); pvzPeas.splice(i, 1); continue; }
                     let hitStar = false;
                     for (const z of pvzZombies) {
                         if (z.hp <= 0) continue;
                         if (!z.under && !z.dig && Math.hypot(z.x - pea.x, (z.y - 8) - pea.y) < (z.kind === 'zomboss' ? 68 : 28)) {
                             if (pvzJuggled(z, pea.y)) { hitStar = true; break; }
-                            if (z.shieldHp > 0) z.shieldHp = Math.max(0, z.shieldHp - pea.dmg); else z.hp -= pea.dmg;
+                            const dealt = pea.dmg * pvzStraight(z); if (z.shieldHp > 0) z.shieldHp = Math.max(0, z.shieldHp - dealt); else z.hp -= dealt;
                             z.hitFlash = 0.12; spawnPvzBurst(pea.x, pea.y, '#fde047', 5, 90); hitStar = true; break;
                         }
                     }
@@ -40136,6 +40695,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     pvzPeas.splice(i, 1);
                     continue;
                 }
+                const stone = pvzShotAtGrave(pea.row, pea.x);
+                if (stone) { pvzHitGrave(stone, pea.dmg); spawnPvzBurst(pea.x, pea.y, '#cbd5e1', 6, 100); pvzPeas.splice(i, 1); continue; }
                 let hit = false;
                 for (let hi = pvzBossHazards.length - 1; hi >= 0; hi--) {
                     const hz = pvzBossHazards[hi];
@@ -40178,7 +40739,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         if (pvzJuggled(z, pea.y)) { hit = true; break; }
                         const prevHp = z.hp;
                         const critMult = (z.kind === 'zomboss' && z.zbLeanTimer > 0) ? 1.35 : 1.0;
-                        const dealt = Math.round(pea.dmg * critMult * pvzHeat(z, pea.fire, pea.ice));
+                        const dealt = Math.round(pea.dmg * critMult * pvzStraight(z) * pvzHeat(z, pea.fire, pea.ice));
                         if (z.shieldHp > 0) {
                             z.shieldHp -= dealt;
                             z.hitFlash = 0.12;
@@ -40233,6 +40794,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         const plantCx = PVZ_LAWN_X + col * PVZ_CELL_W + PVZ_CELL_W * 0.5;
                         if (Math.abs(shot.x - plantCx) < 24) {
                             if (shot.style === 'icepea') pvzFreeze(p);
+                            if (shot.style === 'pie') { pvzNumb(p, 2.5, 'fear'); spawnPvzBurst(shot.x, shot.y, '#fff8ea', 12, 110); }
                             const died = pvzDamagePlant(p, shot.dmg);
                             const pCol = shot.style === 'hex' ? '#c084fc' : (shot.style === 'icepea' ? '#7dd3fc' : (shot.style === 'pea' ? '#4ade80' : '#f8fafc'));
                             spawnPvzBurst(shot.x, shot.y, pCol, 9, 120);
@@ -40277,6 +40839,13 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     hz.x -= hz.speed * step;
                     hz.rot -= step * 6.5;
                     const by = PVZ_LAWN_Y + hz.row * PVZ_CELL_H + PVZ_CELL_H * 0.52;
+                    for (const z of pvzZombies) { // it rolls over everybody: zombies too
+                        if (z.kind === 'zomboss' || z.hp <= 0 || z.dig || z.row !== hz.row || z.flying || z.vaultAnim > 0 || z.flyTimer > 0 || Math.abs(z.x - hz.x) > 40 || (hz.crushed || (hz.crushed = [])).includes(z)) continue;
+                        hz.crushed.push(z);
+                        if (z.isBoss) pvzHit(z, Math.max(400, z.maxHp * 0.35), true); else { z.revived = true; z.shieldHp = 0; z.hp = 0; }
+                        spawnPvzBurst(z.x, by, hz.sub === 'fire' ? '#f97316' : '#38bdf8', 14, 160);
+                        pvzSay(z.x, by - 30, hz.sub === 'fire' ? '🔥 OOPS! WRONG ONE!' : '🧊 FLAT ZOMBIE!', hz.sub === 'fire' ? '#fdba74' : '#bae6fd', 1); playSfx('bonk');
+                    }
                     const col = Math.floor((hz.x - PVZ_LAWN_X) / PVZ_CELL_W);
                     if (col >= 0 && col < PVZ_COLS) {
                         const pl = pvzGrid[hz.row][col];
@@ -40305,6 +40874,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         for (let rr = hz.row; rr <= Math.min(PVZ_ROWS - 1, hz.row + 1); rr++) {
                             for (let cc = hz.col; cc <= Math.min(PVZ_COLS - 1, hz.col + 1); cc++) {
                                 if (pvzGrid[rr][cc]) { pvzGrid[rr][cc] = null; crushed++; }
+                                pvzBreakPot(rr, cc);
                             }
                         }
                         pvzShakeTimer = Math.max(pvzShakeTimer, 0.55);
@@ -40326,7 +40896,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         const cy = PVZ_LAWN_Y + (hz.row + 0.5) * PVZ_CELL_H + PVZ_CELL_H * 0.5;
                         for (let rr = hz.row; rr <= Math.min(PVZ_ROWS - 1, hz.row + 1); rr++) {
                             if (pvzGrid[rr][hz.col]) pvzGrid[rr][hz.col] = null;
-                            if (pvzZombies.length < 20) spawnPvzZombie('imp', rr, Math.min(860, cx + 26));
+                            pvzBreakPot(rr, hz.col);
+                            if (pvzZombies.length < 6) spawnPvzZombie('imp', rr, Math.min(860, cx + 26));
                         }
                         pvzShakeTimer = Math.max(pvzShakeTimer, 0.48);
                         spawnPvzBurst(cx, cy, '#facc15', 22, 185);
@@ -40400,6 +40971,11 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 if (z.kind === 'zomboss') {
                     z.stepPhase += step * 3.8;
                     const hpFrac = z.hp / z.maxHp;
+                    if (hpFrac < (z.zbGift || 0.92)) { // every bit of lost health shakes Suns out of him
+                        z.zbGift = (z.zbGift || 0.92) - 0.08;
+                        if (pvzRule() !== 'bank') for (let i = 0; i < 3; i++) spawnPvzSun(560 + i * 40, z.y - 40, z.y + 10, false);
+                        pvzSay(z.x - 90, z.y - 90, '☀️ SUN DROP!', '#fde047', 1);
+                    }
                     if (z.zbPhase === 1 && hpFrac <= 0.66) {
                         z.zbPhase = 2;
                         pvzBannerText = '⚡ CUBE ZOMBOSS PHASE 2: CYBER OVERDRIVE!!';
@@ -40445,17 +41021,17 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
 
                     z.zbSummonTimer -= step;
                     if (z.zbSummonTimer <= 0) {
-                        z.zbSummonTimer = z.zbPhase === 3 ? 6.4 : (z.zbPhase === 2 ? 7.8 : 9.5);
+                        z.zbSummonTimer = z.zbPhase === 3 ? 5.4 : (z.zbPhase === 2 ? 6.2 : 7.2); // one zombie at a time, like in a normal level
                         z.zbPodCount++;
-                        if (pvzZombies.length < 12) {
-                            const dropCount = z.zbPhase === 3 ? 3 : 2;
+                        if (pvzZombies.length < 7) {
+                            const dropCount = 1;
                             const minionPool = z.zbPhase === 1
                                 ? ['basic', 'cone', 'bucket', 'baseball', 'imp']
-                                : pvzMode === 'levels' && pvzLevel > 10 ? ['bucket', 'mummy', 'astro', 'jelly', 'football', 'shield', 'parka'] : ['cone', 'bucket', 'baseball', 'shield', 'football', 'sprinter', 'imp'];
+                                : pvzMode === 'levels' && pvzLevel > 10 ? ['bucket', 'mummy', 'astro', 'jelly', 'football', 'shield', 'parka', 'robot', 'rocket'] : ['cone', 'bucket', 'baseball', 'shield', 'football', 'sprinter', 'imp'];
                             for (let d = 0; d < dropCount; d++) {
                                 const rLane = Math.floor(Math.random() * PVZ_ROWS);
                                 const mk = minionPool[Math.floor(Math.random() * minionPool.length)];
-                                spawnPvzZombie(mk, rLane, 775 + Math.random() * 55);
+                                spawnPvzZombie(mk, rLane, 775 + Math.random() * 55, ++pvzPods % 5 === 0 ? { food: true } : null); // every fifth one carries Plant Food
                             }
                             pvzPopups.push({ x: z.x - 24, y: z.y - 95, text: '🧟 DROP PODS!!', color: '#86efac', life: 0.9 });
                         }
@@ -40463,7 +41039,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
 
                     z.zbAttackTimer -= step;
                     if (z.zbAttackTimer <= 0) {
-                        z.zbAttackTimer = z.zbPhase === 3 ? 7.2 : (z.zbPhase === 2 ? 8.6 : 10.2);
+                        z.zbAttackTimer = z.zbPhase === 3 ? 10 : (z.zbPhase === 2 ? 11.5 : 13);
                         const roll = Math.random();
                         const launchBoulder = (sub, bRow) => {
                             z.zbLeanTimer = 2.5;
@@ -40747,6 +41323,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     z.chewing = 0.3;
                     if (blockingPlant.type === 'hypno') {
                         if (!pvzCharm(z, blockingPlant)) continue;
+                        if (z.food) pvzDropLeaf(z.x, z.y);
                         pvzDefeated++; addArcadeCoins(z.reward, `${PVZ_ZOMBIES[z.kind].label} is your friend now!`, { source: 'pvz', silentToast: true });
                         pvzZombies.splice(i, 1); hudDirty = true;
                         continue;
@@ -40756,6 +41333,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         if (z.fuse > 1.3) { pvzKeg(z, true); z.hp = 0; z.again = true; }
                         continue;
                     }
+                    if (z.kind === 'skater' && !z.fell) { z.fell = true; z.speed *= 0.5; pvzHold(z, 1.4, false); pvzSay(z.x, z.y - 44, '🛹 OOPS!', '#fdba74', 0.8); playSfx('bonk'); continue; }
                     if (z.kind === 'dino' && !z.rammed) {
                         z.rammed = true; pvzPush(z, 34); z.speed *= 0.72; pvzShakeTimer = Math.max(pvzShakeTimer, 0.2);
                         pvzDamagePlant(blockingPlant, 260); spawnPvzBurst(z.x - 24, z.y, '#d6b27a', 12, 150); pvzSay(z.x, z.y - 50, '🦖 RAM!', '#fca5a5', 0.8); playSfx('explosion');
@@ -40778,7 +41356,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                             playSfx('explosion');
                         }
                     } else if (!z.hasVaulted) {
-                        z.hasVaulted = true;
+                        z.hasVaulted = z.kind !== 'pogo' || (z.hops = (z.hops || 0) + 1) >= 3;
+                        if (z.kind === 'pogo' && blockingPlant.type === 'tallnut') { z.hasVaulted = true; pvzHold(z, 1, false); pvzSay(z.x, z.y - 40, '🌰 BONK! TOO TALL!', '#fde68a', 0.8); playSfx('bonk'); continue; }
                         if (z.kind === 'ghost') { // floats right through the first plant
                             z.x = PVZ_LAWN_X + blockingPlant.col * PVZ_CELL_W + PVZ_CELL_W * 0.5 - 20;
                             pvzSay(z.x, z.y - 34, '👻 WHOOSH!', '#e9d5ff', 0.7);
@@ -40786,12 +41365,13 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                             continue;
                         }
                         z.vaultAnim = 1.0;
-                        z.speed = Math.max(24, z.speed * 0.85);
-                        pvzPopups.push({ x: z.x, y: z.y - 34, text: '🦘 VAULT!', color: '#38bdf8', life: 0.7 });
+                        if (z.kind !== 'pogo') z.speed = Math.max(24, z.speed * 0.85);
+                        pvzPopups.push({ x: z.x, y: z.y - 34, text: z.kind === 'pogo' ? '🦘 BOING!' : '🦘 VAULT!', color: '#38bdf8', life: 0.7 });
                         playSfx('jump');
                     } else {
                         z.chompTick += step * chillMult;
-                        const died = pvzDamagePlant(blockingPlant, z.dmg * step * chillMult);
+                        const died = pvzDamagePlant(blockingPlant, z.dmg * step * chillMult * pvzBite(z, blockingPlant));
+                        pvzAfterBite(z, blockingPlant, step);
                         if (blockingPlant.type === 'thistle') { z.hp -= 24 * step; blockingPlant.recoil = 0.6; }
                         if (died) {
                             spawnPvzBurst(PVZ_LAWN_X + blockingPlant.col * PVZ_CELL_W + 42, z.y, '#ef4444', 10, 95);
@@ -40840,6 +41420,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             }
 
             updatePvzFriends(step);
+            updatePvzLeaves(step);
+            for (const g of pvzGraves) if (g.flash > 0) g.flash -= step;
 
             // 8. Update Suns
             for (let i = pvzSuns.length - 1; i >= 0; i--) {
@@ -41452,11 +42034,14 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 puff: [-24, -42, 24, 8, (g) => {
                     soft(g, 4, 3, 18, 5, '#0a160a', 0.45);
                     form(g, [-9, 1, -11, -8, -8.4, -18, 8.4, -18, 11, -8, 9, 1, 0, 3], rad(g, -5, -12, 0, 0, -8, 17, ['#fffaf0', '#e8dbd0', '#b9a3b8', '#7d6488']), '#4b3558', (q) => { hairs(q, 30, 0, -8, 10, 9, 5, PI / 2, 0.12, '#8d7596', 0.4, 0.6); soft(q, 0, -17, 12, 5, '#3a2247', 0.6); specks(q, 14, 0, -1, 10, 3, '#6b4a2d', 0.6, 0.4, 0.9); });
-                    ball(g, 9.6, -6.6, 5, 5.6, '#9565b8'); form(g, oval(11.6, -6.4, 2.6, 3.7), rad(g, 11, -5, 0, 11.6, -6.4, 4, ['#6b3f8a', '#2a1238']), '#2a1238', null, 0.7);
+                    // Its mouth is the barrel: a round snout with a dark hole in front
+                    tube(g, [2, -6.4, 7, -6.6, 13, -6.4], 10.4, 11.4, '#b48fc8', 0.9);
+                    form(g, oval(13.6, -6.4, 4, 6.4), rad(g, 12, -9, 0, 13.6, -6.4, 7, ['#f3dcff', '#c79fdd', '#8b57b4']), '#3a1c52', null, 1);
+                    form(g, oval(14.4, -6.3, 2.7, 4.7), rad(g, 15.6, -5, 0, 14.4, -6.3, 5, ['#4a1f5e', '#1c0a28', '#0c0412']), '#2a1238', null, 0.8); stroke(g, (q) => q.ellipse(13.4, -6.4, 3.4, 5.7, 0, PI * 0.75, PI * 1.3), 'rgba(255,255,255,0.7)', 1);
                     cap(g, -17, 21.4, 21, '#8b57b4', '#c79fdd');
-                    eye(g, -5.2, -8.6, 3.5, 0.6, 0.1, '#d5c4d2', 0.03, '#3d2350'); eye(g, 2.8, -8.6, 3.5, 0.6, 0.1, '#d5c4d2', 0.03, '#3d2350'); soft(g, -8, -4, 2.2, 1.5, '#e88aa8', 0.6); smile(g, -1.2, -3.6, 1.8, 1.1, '#4b2a55', 0.9);
+                    eye(g, -5, -11.6, 3.7, 0.7, 0.15, '#d5c4d2', 0.03, '#3d2350'); eye(g, 3.4, -12.8, 3.7, 0.7, 0.15, '#d5c4d2', 0.03, '#3d2350'); soft(g, -7, -5.6, 2.6, 1.8, '#e88aa8', 0.7);
                 }],
-                'puff.shut': [-10, -14, 8, -4, (g) => { shut(g, -5.2, -8.6, 3.5, '#d5c4d2'); shut(g, 2.8, -8.6, 3.5, '#d5c4d2'); }],
+                'puff.shut': [-11, -18, 9, -6, (g) => { shut(g, -5, -11.6, 3.7, '#d5c4d2'); shut(g, 3.4, -12.8, 3.7, '#d5c4d2'); }],
                 iceshroom: [-30, -56, 30, 10, (g) => {
                     soft(g, 0, 2, 27, 7, '#d8f3ff', 0.7); soft(g, 5, 3, 20, 5, '#0c2436', 0.4);
                     form(g, [-11, 1, -13, -9, -10, -21, 10, -21, 13, -9, 11, 1, 0, 3.4], rad(g, -5, -14, 0, 0, -9, 20, ['#ffffff', '#dff1f9', '#a3c9de', '#5f8fae']), '#2c5876', (q) => { hairs(q, 30, 0, -9, 12, 10, 5, PI / 2, 0.12, '#7ba6bf', 0.45, 0.6); soft(q, 0, -20, 14, 5, '#1f4a69', 0.6); specks(q, 40, 0, 0, 12, 4, '#ffffff', 0.9, 0.4, 0.9); });
@@ -41592,6 +42177,24 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     return g ? { c, g } : null;
                 } catch (e) { return null; }
             }
+            // Last coat for plants, zombies and pots: a bright rim on the side of the light, a deep shade on the other side, warm and cold light over all
+            const COATED = new Set(('sun.stem sun.ring sun.face twin.stem pea.stem pea.head tri.stem nut spud.body cherry pepper puff iceshroom chomp.stem chomp.maw chomp.top chomp.low cat.tail cat.body squash star.stem star melon.leaves melon.arm melon.fruit melon.body sunshroom prickle corn.body lantern.stem lantern.bell aloe bamboo honey.body frostmine ' +
+                'blower.stem blower.head stump.body boomer.head clover magnet.moss magnet.horse venom.body kelp.arm kelp.head zap.stem zap.head thistle splash bubble.body drum.body moon.stem moon.bell dragon.stem dragon.top dragon.jaw gourd.body plum rose.stem rose.head laser.head starfall pine.body pine.crown oak.trunk oak.crown thyme clam.low clam.top bee.stem bee.head banana mirror.stem mirror.head ' +
+                'berry.stem berry.head bouncer umbrella lavalily phoenix.wings phoenix popcorn.tub popcorn.top prism.head cactus egg evergreen hypno.body twister.head frostfir storm.trunk storm.crown copycat.tail copycat cube.petals cube.head pot pad gravestone zed.head zed.hat zed.body zed.leg zed.arm').split(' '));
+            function coat(m, w, h) {
+                const rim = (dx, dy, color) => { // the part of the picture that a moved copy does not cover
+                    const t = sheet(w, h);
+                    if (!t) return null;
+                    t.g.drawImage(m.c, 0, 0); t.g.globalCompositeOperation = 'destination-out'; t.g.drawImage(m.c, dx, dy);
+                    t.g.globalCompositeOperation = 'source-atop'; t.g.fillStyle = color; t.g.fillRect(0, 0, w, h);
+                    return t.c;
+                };
+                const light = rim(2.4, 3, '#fffbe4'), shade = rim(-3.6, -4, '#081428'), g = m.g;
+                g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop';
+                if (shade) { g.globalAlpha = 0.42; g.drawImage(shade, 0, 0); }
+                if (light) { g.globalAlpha = 0.5; g.drawImage(light, 0, 0); }
+                g.globalAlpha = 1; g.fillStyle = lin(g, w * 0.1, 0, w * 0.8, h, ['rgba(255,244,200,0.2)', 'rgba(255,244,200,0.03)', 'rgba(10,24,56,0.05)', 'rgba(10,24,56,0.26)']); g.fillRect(0, 0, w, h);
+            }
             // The picture of one part; it is painted when it is asked for the first time. 'name:kind~tint'
             function part(key) {
                 let s = sprites.get(key);
@@ -41605,7 +42208,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         m.g.drawImage(part(id).c, 0, 0);
                         m.g.globalCompositeOperation = 'source-atop'; m.g.globalAlpha = TINT[tint][1]; m.g.fillStyle = TINT[tint][0];
                         m.g.fillRect(0, 0, s.w * SCALE, s.h * SCALE);
-                    } else { m.g.scale(SCALE, SCALE); m.g.translate(-x, -y); s.paint(m.g); }
+                    } else { m.g.scale(SCALE, SCALE); m.g.translate(-x, -y); s.paint(m.g); if (COATED.has(name)) coat(m, m.c.width, m.c.height); }
                     s.c = m.c;
                 }
                 sprites.set(key, s);
@@ -41691,7 +42294,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     if (up > 0.9) put(ctx, 'spud.lamp' + on, 0, -43);
                     put(ctx, 'spud.mound:1', 0, -3);
                 },
-                puffshroom(ctx, p, m) { const x = 1 + m.b * 0.02 - m.rec * 0.1 + m.pre * 0.05, y = 1 - m.b * 0.02 + m.rec * 0.1 + m.pre * 0.05; put(ctx, 'puff' + m.ice, -m.rec * 2, 0, x, y, m.lean * 0.6); if (m.shut) put(ctx, 'puff.shut', -m.rec * 2, 0, x, y, m.lean * 0.6); },
+                puffshroom(ctx, p, m) { faint(ctx, m.real && p.fade !== undefined ? p.fade : 1, () => { const x = 1 + m.b * 0.02 - m.rec * 0.1 + m.pre * 0.05, y = 1 - m.b * 0.02 + m.rec * 0.1 + m.pre * 0.05; put(ctx, 'puff' + m.ice, -m.rec * 2, 0, x, y, m.lean * 0.6); if (m.shut) put(ctx, 'puff.shut', -m.rec * 2, 0, x, y, m.lean * 0.6); }); },
                 chomper(ctx, p, m) {
                     const chew = p.timer > 0, bite = m.rec, a = bite > 0 ? 0.5 * bite : chew ? 0.05 + Math.max(0, Math.sin(m.t * 1.7)) * 0.13 : 0.3 + m.b * 0.05;
                     const hx = -11 + m.lean * 34 + Math.sin(bite * PI) * 13, hy = -34 + (chew ? Math.sin(m.t * 1.7) * 1.2 : m.b * 0.8), k = chew ? 1.05 : 1;
@@ -41729,6 +42332,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     if (p.timer > 0 && p.timer < 0.3) m.pre = 1 - p.timer / 0.3;
                     if (p.timer > 0 && p.timer < 1.4) m.glow = 1 - p.timer / 1.4;
                     if (p.hasLilypad) lilypad(ctx, x, y, p, false);
+                    else if (type === 'puffshroom' && p.fade < 1) faint(ctx, p.fade, () => put(ctx, pvzRoofStage() ? 'pot' : 'soil:0', x, y + 26));
                     else if (pvzStage === 'roof' || pvzStage === 'zomboss' || pvzStage === 'space' || pvzStage === 'castle') put(ctx, 'pot', x, y + 26);
                     else put(ctx, type === 'potatomine' ? 'shade' : 'soil:' + (p.row * 2 + p.col) % 3, x, y + 26);
                     if (p.chillTimer > 0) put(ctx, 'frost', x, y + 26);
@@ -41747,7 +42351,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     if (q.numbKind === 'ink') faint(ctx, Math.min(1, q.numb), () => put(ctx, 'inkspot', 1, -22, 1 + m.b * 0.02, undefined, (p.col + p.row) * 0.9));
                     else for (const s of [-1, 1]) { const u = (now * 1.8 + (s > 0 ? 0.5 : 0)) % 1; faint(ctx, 1 - u, () => put(ctx, 'sweat', s * (16 + u * 9), -38 - Math.sin(u * PI) * 8, 1)); }
                 }
-                if (q.shield > 0) faint(ctx, Math.min(1, 0.35 + q.shield / 120), () => put(ctx, 'suds', 0, -24, 1.12 + m.b * 0.02));
+                if (q.boost > 0 || q.fed > 0) { faint(ctx, 0.75, () => put(ctx, 'glow:4dff6a', 0, -24, 1.3 + Math.sin(now * 14) * 0.1)); volts(ctx, 0, -24, 26, 30, now); }
+                if (q.shield > 0) { if (q.plate) faint(ctx, 0.7, () => put(ctx, 'glow:7dffa0', 0, -22, 1.2)); faint(ctx, Math.min(1, 0.35 + q.shield / 120), () => put(ctx, 'suds', 0, -24, 1.12 + m.b * 0.02)); }
                 if (q.chillTimer > 0) { const u = Math.min(1, q.chillTimer), big = 0.55 + 0.45 * u; faint(ctx, 0.35 + 0.6 * u, () => put(ctx, 'iceblock', 0, 0, big * 1.02, big)); if (q.melting) for (let k = 0; k < 3; k++) { const v = (now * 1.6 + k / 3) % 1; faint(ctx, (1 - v) * 0.7, () => put(ctx, 'smoke:dff3fc', -14 + k * 14, -40 - v * 26, 0.25 + v * 0.4)); } }
                 ctx.restore();
             }
@@ -42062,7 +42667,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     put(ctx, 'grave', 0, 26);
                     ctx.beginPath(); ctx.rect(-60, -110, 120, 136); ctx.clip(); ctx.translate(Math.sin(now * 30), deep * 78);
                 }
-                if (z.flying && k !== 'ptero') put(ctx, 'balloon', 9, -66, 1.1, 1.1, Math.sin(now * 2) * 0.08);
+                if (z.food) { const a = 0.5 + Math.sin(now * 6) * 0.2; faint(ctx, a, () => put(ctx, 'glow:4dff6a', 0, -8, 1.45, 1.7)); put(ctx, 'aura:5dff7a', 0, 25, 0.95 + Math.sin(now * 7) * 0.05); }
+                if (z.flying && k === 'balloon') put(ctx, 'balloon', 9, -66, 1.1, 1.1, Math.sin(now * 2) * 0.08);
                 if (z.isBoss && AURA[k]) put(ctx, 'aura:' + AURA[k], 0, 25 + hover * 0.5, 1 + Math.sin(now * 7) * 0.08);
                 if (z.hasteTimer > 0) put(ctx, 'aura:e58af0', 0, 24, 0.86);
                 if (z.chillTimer > 0 && !swim) put(ctx, 'frost', 0, 25, 0.86);
@@ -42101,7 +42707,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     }
                 } else {
                     put(ctx, 'zed.head:' + look + (look === 'basic' ? seen.face : '') + '.' + (f < 0.5 ? 1 : 0) + '.' + ((eat ? bite > 0.45 : Math.sin(step * 0.5) > 0.72) ? 'o' : 'c') + tint, 0, 0);
-                    if (hat !== 'none' && !z.armorLost && !(k === 'crab' && !(z.shieldHp > 0))) put(ctx, 'zed.hat:' + hat + '.' + (f < 0.72 && z.maxHp > 0 ? 1 : 0) + tint, 0, 0);
+                    if (hat !== 'none' && !z.armorLost && !((k === 'crab' || k === 'pumpkin') && !(z.shieldHp > 0))) put(ctx, 'zed.hat:' + hat + '.' + (f < 0.72 && z.maxHp > 0 ? 1 : 0) + tint, 0, 0);
                 }
                 ctx.restore();
 
@@ -42120,6 +42726,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 if (z.suds && z.shieldHp > 0) faint(ctx, 0.45 + 0.4 * z.shieldHp / (z.shieldMax || 1), () => put(ctx, 'suds', 0, -12, 1.5 + Math.sin(now * 3 + step) * 0.04));
                 if ((k === 'shield' || k === 'boss_warlord' || k === 'knight' || z.gold) && z.shieldHp > 0) { const s = z.shieldHp / (z.shieldMax || z.shieldHp); put(ctx, 'zed.shield:' + (k === 'shield' ? 'riot.' : 'gold.') + (s < 0.34 ? 2 : s < 0.67 ? 1 : 0) + (z.hitFlash > 0 ? '~hit' : ''), -24, 0, 1, 1, reach * 0.2); }
 
+                if (z.food) volts(ctx, 0, -10, 25, 38, now + z.row);
                 if (z.holdTimer > 0 && !z.holdIce) put(ctx, 'dizzy', 0, -48, Math.cos(now * 4) * 0.25 + 0.9);
                 if (z.poisonTimer > 0) put(ctx, 'venomdrop', Math.sin(now * 5) * 8, -30 - (now * 26) % 16, 0.9);
                 if (z.hp < z.maxHp || z.isBoss) {
@@ -42299,7 +42906,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 else if (s.mod) modShot(ctx, s);
                 else put(ctx, s.fire ? 'shot.fire' : s.ice ? 'shot.snow' : 'shot.pea', s.x, s.y, 1, s.fire ? 1 + Math.sin(spin * 3) * 0.12 : 1);
             }
-            const zombieShot = (ctx, s) => put(ctx, 'shot.' + (s.style === 'hex' ? 'hex' : s.style === 'icepea' ? 'icepea' : s.style === 'pea' ? 'zpea' : s.style === 'ball' ? 'ball' : s.style === 'gem' ? 'gem' : 'baseball'), s.x, s.y, 1, 1, s.spin);
+            const zombieShot = (ctx, s) => put(ctx, 'shot.' + (s.style === 'pie' ? 'pie' : s.style === 'cork' ? 'cork' : s.style === 'hex' ? 'hex' : s.style === 'icepea' ? 'icepea' : s.style === 'pea' ? 'zpea' : s.style === 'ball' ? 'ball' : s.style === 'gem' ? 'gem' : 'baseball'), s.x, s.y, 1, 1, s.spin);
             function sun(ctx, s) {
                 const k = 1 + Math.sin(pvzClock * 7 + s.x) * 0.06;
                 ctx.save();
@@ -42948,7 +43555,11 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 splash: simple('splash', 'splash', 0.12),
                 bubble(ctx, p, m) { simple('bubble', 'bubble.body')(ctx, p, m); for (let i = 0; i < 3; i++) { const u = (m.t * 0.09 + i / 3) % 1; faint(ctx, (1 - u) * 0.9, () => put(ctx, 'suds', Math.sin(m.t * 0.5 + i * 2) * 11, -30 - u * 28, 0.1 + u * 0.12)); } },
                 drum(ctx, p, m) { simple('drum', 'drum.body', 0.05)(ctx, p, m); const beat = m.real ? Math.sin(m.now * 8.4) : 0.4; for (const s of [-1, 1]) put(ctx, 'drum.stick', s * 23, -22, 1, 1, s * (-0.75 - Math.max(0, beat * s) * 0.7)); if (m.real) { const u = (m.now * 0.6) % 1; faint(ctx, 1 - u, () => put(ctx, 'note', 12 + Math.sin(m.now * 3) * 4, -44 - u * 16, 0.8)); } },
-                sunshroom(ctx, p, m) { const k = !m.real || p.grown ? 1.12 : 0.74 + 0.12 * Math.min(1, (p.age || 0) / PVZ_SHROOM_GROWS), sleep = m.real && !pvzDark(pvzStage); faint(ctx, (sleep ? 0.12 : 0.40) + m.glow * 0.55, () => put(ctx, 'glow:ffdf5a', 0, -22 * k, 1.05 * k)); const x = k * (1 + m.b * 0.02 - m.rec * 0.08), y = k * (1 - m.b * 0.02 + m.rec * 0.12); put(ctx, 'sunshroom' + m.ice, 0, 0, x, y, m.lean * 0.6); if (m.shut || sleep) put(ctx, 'new.shut:sunshroom', 0, 0, x, y, m.lean * 0.6); },
+                sunshroom(ctx, p, m) { // three sizes, it grows softly from one to the next
+                    const goal = !m.real ? 1.12 : [0.72, 0.95, 1.2][(p.size || 1) - 1], k = m.seen ? (m.seen.k = (m.seen.k || goal) + (goal - (m.seen.k || goal)) * 0.08) : goal;
+                    faint(ctx, 0.2 + 0.1 * (p.size || 1) + m.glow * 0.5, () => put(ctx, 'glow:ffdf5a', 0, -22 * k, 1.05 * k));
+                    const x = k * (1 + m.b * 0.02 - m.rec * 0.08), y = k * (1 - m.b * 0.02 + m.rec * 0.12); put(ctx, 'sunshroom' + m.ice, 0, 0, x, y, m.lean * 0.6); if (m.shut) put(ctx, 'new.shut:sunshroom', 0, 0, x, y, m.lean * 0.6);
+                },
                 moonbell(ctx, p, m) { const x = -11 + m.lean * 42, a = m.lean * 3 + Math.sin(m.now * 1.2) * 0.08; put(ctx, 'moon.stem' + m.ice, 0, 0, 1, 1, m.lean); faint(ctx, 0.45 + m.glow * 0.5, () => put(ctx, 'glow:c8d0ff', x, -28, 1.1)); ctx.save(); ctx.translate(x, -42); ctx.rotate(a); put(ctx, 'moon.bell' + m.ice, 0, 14, 1 + m.rec * 0.1); if (m.shut) put(ctx, 'new.shut:moonbell', 0, 14); ctx.restore(); put(ctx, 'crescent', 13, -52 + m.b * 1.5, 0.95, 0.95, m.lean * 3); },
                 ghostpepper(ctx, p, m) { const u = m.real ? clamp(1 - p.timer / 1.2) : 0, y = -4 + Math.sin(m.t * 0.7) * 3; faint(ctx, m.real ? 0.82 + Math.sin(m.now * 2) * 0.12 : 1, () => { put(ctx, 'ghostpepper' + (u > 0 && Math.sin(m.now * 40) > 0.2 ? '~hit' : ''), 0, y, 1 + u * 0.3 - m.b * 0.02, 1 + u * 0.3 + m.b * 0.02, Math.sin(m.t * 0.5) * 0.07); if (m.shut) put(ctx, 'new.shut:ghostpepper', 0, y); }); if (m.real) for (let i = 0; i < 3; i++) { const a = m.now * 1.6 + i / 3 * TAU; faint(ctx, 0.35, () => put(ctx, 'glow:d6c4ff', Math.cos(a) * 60, -14 + Math.sin(a) * 44, 0.45)); } },
                 dragon(ctx, p, m) { const hx = -8 + m.lean * 30 + m.rec * 3, hy = -29 + m.b * 0.8, open = 0.08 + m.rec * 0.35 + Math.max(0, m.b) * 0.05; put(ctx, 'dragon.stem' + m.ice, 0, 0, 1, 1, m.lean); put(ctx, 'dragon.jaw' + m.ice, hx, hy, 1, 1, open); if (m.rec > 0) put(ctx, 'glow:ff9a2a', hx + 20, hy + 2, 0.5); put(ctx, 'dragon.top' + m.ice, hx, hy, 1, 1, -open * 0.8); if (m.shut) put(ctx, 'new.shut:dragon', hx, hy, 1, 1, -open * 0.8); },
@@ -43599,7 +44210,182 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 egg: [0.94, 0, 5], evergreen: [0.86, 0, 11], hypno: [0.92, 0, 8], twister: [0.86, 0, 10], frostfir: [0.82, 0, 13], storm: [0.84, 0, 11], copycat: [1, 0, 1], cubeflower: [0.8, 0, 12]
             });
 
-            return { friend, omen, air, puddle, effect, plant, lilypad, zombie, zomboss, backdrop, footer, water, fireflies, rehearse, shot, zombieShot, sun, mower, particle, burst, drawBlasts, fireLane, hazardShape, put, portrait };
+            // ==================== The 28 newest zombies, plant food and gravestones ====================
+            Object.assign(CUBE, {
+                bones: { s: ['#efe9d8', '#d8d0b8', '#f7f3e6', '#c8bfa4'], p: '#33302a', iris: '#4a7a8a' }, sack: { s: ['#c9a468', '#b8935a', '#d8b67c', '#a88450'], p: '#4a3418' }, snowy: { s: ['#f4f9fd', '#dcebf5', '#ffffff', '#c8deec'], p: '#7f9db4', iris: '#2f5a78' },
+                stone: { s: ['#a8aeb4', '#8f969d', '#b9bfc4', '#7d848b'], p: '#4a5057', iris: '#4a5057', white: '#dfe3e6' }, gold: { s: ['#f7cf4a', '#e8b52e', '#ffe07a', '#d99a1e'], p: '#7a5410', iris: '#8a4a10' }, pale: { s: ['#c8cfd8', '#aab4c4', '#dbe0e6', '#98a4b8'], p: '#2a2a38', iris: '#a8322c', brow: '#17191f' },
+                robo: { s: ['#7fb4cc', '#5a8ea8', '#a8d4e4', '#e8a83a'], p: '#22323c', n: 3 }
+            });
+            const hood = (g, c, extra) => form(g, [-20, -9, -20, -18, -12, -27, 2, -30, 16, -27, 21, -17, 20, -9, 0, -13], rad(g, -8, -26, 0, 0, -16, 27, [lit(c, 0.55), lit(c, 0.15), c, dim(c, 0.45)]), dim(c, 0.85), (q) => { weave(q, 0, -19, 20, 11, c); if (extra) extra(q); }, 1.1);
+            const brim = (g, c, w, y = -13) => form(g, [-w, y + 1, -w * 0.6, y - 3.4, 0, y - 1.6, w * 0.62, y - 4, w, y, w * 0.6, y + 3.4, 0, y + 4.4, -w * 0.6, y + 4], lin(g, 0, y - 4, 0, y + 4, [lit(c, 0.35), c, dim(c, 0.4)]), dim(c, 0.85), (q) => weave(q, 0, y, w, 4, c), 1);
+            const lens = (g, c = '#2b2f38') => { for (const [x, y, r] of [[-9.8, -2.4, 6], [2.4, -3.4, 7]]) { form(g, oval(x, y, r, r), 'rgba(214,240,252,0.28)', c, (q) => stroke(q, flat([x - r * 0.6, y + r * 0.4, x + r * 0.3, y - r * 0.7]), 'rgba(255,255,255,0.8)', 1.2), 1.7); } stroke(g, [-4, -3.4, -4.2, -4.4, -4.4, -3.4], c, 1.6); stroke(g, flat([9.4, -4.4, 16, -7]), c, 1.6); };
+            Object.assign(HAT, {
+                specs(g) { lens(g, '#6a4a2a'); hairs(g, 26, 2, -21, 15, 2, 6, -PI / 2, 0.7, '#8a8f96', 0.95, 1.1); },
+                skatehelm(g, bad) { const c = '#2f9ab8'; hood(g, c, (q) => { for (const x of [-9, 0, 9]) form(q, oval(x, -22, 1.8, 4.4, x * 0.03), '#0d2a34', null); stroke(q, [-20, -12, 0, -16, 20, -12], '#f7cf3a', 2.6); }); stroke(g, [17, -9, 15, 4, 8, 13], '#2b2f38', 1.6); if (bad) dent(g, c); },
+                beanie(g) { const c = '#a83a2c'; hood(g, c, (q) => { for (let x = -18; x < 20; x += 4) stroke(q, flat([x, -30, x, -10]), fade(dim(c, 0.6), 0.4), 1.2); }); form(g, blunt([-21, -13, 0, -17, 21, -14, 21, -8, 0, -11, -21, -7], 2), lin(g, 0, -16, 0, -7, [lit(c, 0.3), dim(c, 0.3)]), dim(c, 0.85), null, 1); ball(g, 2, -31, 4.6, 4.4, '#f2e6cf', (q) => hairs(q, 30, 2, -31, 4, 4, 3, -1.5, 1.4, '#ffffff', 0.7, 0.6)); hairs(g, 90, -4, 11, 10, 2, 7, 1.6, 0.4, '#8a4a22', 0.95, 1.2); },
+                straw(g, bad) { const c = '#d9ae4a'; brim(g, c, 30); form(g, [-14, -14, -13, -27, -4, -34, 8, -33, 15, -25, 15, -15, 0, -12], lin(g, -14, 0, 15, 0, [lit(c, 0.4), c, dim(c, 0.4)]), dim(c, 0.85), (q) => { hairs(q, 70, 0, -23, 15, 12, 6, 0.2, 1.4, '#8a6420', 0.45, 0.6); stroke(q, [-15, -17, 0, -14.6, 16, -18], '#8a3a2a', 3.4); }, 1.1); hairs(g, 24, 0, -12, 28, 1.5, 5, 1.3, 0.5, '#f0d27a', 0.95, 0.9); if (bad) patch(g, 5, -25, 3.2, '#5f7a9a', 0.3); },
+                toque(g, bad) { const c = '#f4f2ec'; for (const [x, y, r] of [[-11, -31, 9], [11, -32, 9.4], [0, -37, 11]]) ball(g, x, y, r, r * 0.9, c, (q) => soft(q, x + 3, y + 5, 7, 4, '#8f98a8', 0.4)); form(g, blunt([-15, -28, 15, -29, 17, -13, 0, -10, -17, -12], 3), lin(g, -16, 0, 17, 0, ['#ffffff', '#ece9e0', '#b8b4a8']), '#6a665c', (q) => { for (let x = -13; x < 16; x += 4.6) stroke(q, flat([x, -28, x * 1.05, -10]), 'rgba(110,110,130,0.35)', 1); }, 1.1); stroke(g, [-14, 4.8, -9, 2.6, -4, 4.4, 1, 2.2, 6, 4], '#2b2018', 2.6); if (bad) soft(g, 6, -34, 6, 5, '#b8693a', 0.6); },
+                propeller(g) { hood(g, '#3f78d8', (q) => { form(q, flat([-3, -32, -12, -8, 4, -8]), '#f0c23a', null); form(q, flat([9, -30, 12, -8, 22, -8]), '#d8443a', null); }); form(g, [-20, -9, -30, -8, -33, -4, -22, -4], '#d8443a', '#5a120c', null, 1); tube(g, [0, -29, 0, -36], 2, 2, '#7d8894'); for (const s of [-1, 1]) form(g, oval(s * 9, -37, 8.6, 2.6, s * 0.16), lin(g, 0, -40, 0, -34, ['#ffe07a', '#d8901e']), '#6a3e08', null, 0.9); ball(g, 0, -37, 2.2, 2.2, '#d8443a'); },
+                tophat(g, bad) { const c = '#2a2d38'; brim(g, c, 23, -15); form(g, blunt([-14, -42, 14, -43, 13, -16, 0, -13, -13, -15], 2), lin(g, -14, 0, 14, 0, [lit(c, 0.45), c, dim(c, 0.5)]), '#08090d', (q) => { stroke(q, [-15, -19, 0, -16.6, 15, -20], '#b8342c', 4); soft(q, -8, -30, 2, 11, '#ffffff', 0.4); }, 1.1); form(g, flat([-6, 0, -25, 4.6, -6, 6]), lin(g, 0, 0, 0, 6, ['#ffb35a', '#e8742a', '#b84a12']), '#6a2806', (q) => { for (const x of [-20, -15, -10]) stroke(q, flat([x, 0, x + 1, 4]), '#b84a12', 0.8); }, 0.9); if (bad) dent(g, c); },
+                earmuffs(g) { stroke(g, [-15, -8, -12, -23, 2, -29, 16, -23, 19, -8], '#d8443a', 3.4); for (const x of [-17, 18]) ball(g, x, -4, 6, 7, '#7fc4e8', (q) => hairs(q, 40, x, -4, 6, 7, 4, 0.5, 2, '#e8f8ff', 0.7, 0.7)); hairs(g, 20, 2, -21, 14, 2, 6, -1.5, 0.7, '#5a3a1c', 0.95, 1.4); },
+                goggles(g) { hood(g, '#8a5a34'); stroke(g, [-20, -13, 0, -15, 20, -14], '#2b2018', 3.6); for (const x of [-9, 5]) { form(g, oval(x, -16, 7.4, 6), lin(g, x - 6, -20, x + 6, -10, ['#eafcff', '#5fc4e0', '#1f6a8a']), '#c79a3a', (q) => form(q, flat([x - 8, -14, x + 1, -24, x + 4, -24, x - 5, -11]), 'rgba(255,255,255,0.6)', null), 2.2); } for (const x of [17, -18]) form(g, [x - 3, -10, x + 4, -10, x + 4, 5, x, 9, x - 3, 4], '#8a5a34', '#3a2210', null, 0.9); },
+                burglar(g) { hood(g, '#2b2f3a'); form(g, [-18, -8, -10, -10.6, -4, -8, 3, -11, 12, -10, 17, -12, 17, -3, 11, 2, 3, 3.4, -4, 0.6, -10, 4, -17, 2], '#17191f', '#05060a', null, 0.9); for (const [x, y, r] of [[-9.8, -2.8, 4], [2.6, -3.8, 4.8]]) eye(g, x, y, r, -0.8, 0.1, '#17191f', 0.2, '#5a2e1c', '#f4efcd'); },
+                stetson(g, bad) { const c = '#a8713a'; brim(g, c, 33); form(g, [-15, -14, -14, -28, -9, -35, 0, -31, 9, -36, 15, -28, 16, -15, 0, -12], lin(g, -15, 0, 16, 0, [lit(c, 0.4), c, dim(c, 0.45)]), dim(c, 0.85), (q) => { weave(q, 0, -22, 15, 12, c); stroke(q, [-16, -17, 0, -14.6, 17, -18], '#3a2210', 3); form(q, flat(star5(-2, -19, 4, 1.7)), '#f0c95a', '#6a4a10', null, 0.7); }, 1.1); if (bad) dent(g, c); },
+                laurel(g) { for (const s of [-1, 1]) for (let i = 0; i < 6; i++) leaf(g, s * (17 - i * 2.6), -10 - i * 2.6, 9, 2.8, -PI / 2 - s * (0.2 + i * 0.16), '#9aa6a0', { n: 8 }); crack(g, [6, -22, 2, -14, 8, -9, 4, 2], 1.2); specks(g, 24, 8, 8, 9, 6, '#6f8a5a', 0.6, 0.6, 1.6); },
+                bun(g) { const c = '#d6dbe2'; for (const [x, y, rx, ry] of [[2, -33, 8.6, 7.4], [0, -21, 19.6, 8.4]]) ball(g, x, y, rx, ry, c, (q) => hairs(q, 60, x, y, rx, ry, 8, 0.1, 0.5, '#8f9aa8', 0.6, 0.7)); stroke(g, flat([-8, -37, 12, -29]), '#d87a9a', 1.6); ball(g, -8, -37, 2, 2, '#f0a8c0'); lens(g, '#b8863a'); soft(g, -14, 5, 4, 2.6, '#f08aa0', 0.6); },
+                crownlet(g) { form(g, [-15, -13, -17, -29, -17, -29, -8, -21, -1, -33, -1, -33, 7, -22, 17, -31, 17, -31, 16, -15, 16, -15, 0, -11], lin(g, -16, 0, 17, 0, GOLD), '#4a2f08', (q) => scratches(q, 10, 0, -20, 15, 8, 0.6), 1.2); gem(g, 0, -17, 3, '#e8453c'); gem(g, -9.6, -17.6, 2.2, '#3f78d8'); gem(g, 9.6, -18.6, 2.2, '#4aa84a'); },
+                pumpkin(g, bad) {
+                    const c = '#e8822a'; for (const [x, rx] of [[-14, 10], [15, 10], [-7, 11], [9, 11], [0.6, 11]]) ball(g, x, -3, rx, 21, c, (q) => { hairs(q, 20, x, -3, rx, 20, 7, PI / 2, 0.1, '#8a3e08', 0.3, 0.7); soft(q, x + rx * 0.5, 4, rx * 0.5, 18, '#7a3006', 0.45); });
+                    tube(g, [1, -21, 2, -29, 8, -33], 6, 4, '#6f8a3a'); soft(g, -4, 0, 18, 14, '#ffb02e', 0.55);
+                    for (const p of [[-17, -2, -9, -10, -5, -1], [0, -3, 7, -12, 11, -2]]) form(g, flat(p), rad(g, p[2], -4, 0, p[2], -4, 8, ['#fff6b8', '#ffc43a', '#d8701a']), '#5a2606', null, 1.2); form(g, flat([-16, 5, -11, 7, -8, 5, -4, 8, 0, 5, 4, 8, 10, 4, 6, 12, 0, 11, -3, 14, -7, 11, -12, 12]), rad(g, -3, 8, 0, -3, 8, 14, ['#fff6b8', '#ffc43a', '#d8701a']), '#5a2606', null, 1.2); if (bad) crack(g, [12, -20, 8, -13, 14, -7, 11, 2, 16, 8], 1.6);
+                },
+                witch(g, bad) { const c = '#4a2f72'; brim(g, c, 31); form(g, [-14, -14, -8, -28, -1, -40, 9, -50, 20, -47, 20, -47, 12, -41, 13, -28, 16, -15, 0, -12], lin(g, -14, 0, 16, 0, [lit(c, 0.45), c, dim(c, 0.5)]), dim(c, 0.88), (q) => { weave(q, 0, -28, 16, 18, c); stroke(q, [-16, -17, 0, -14.4, 17, -18], '#e8822a', 4); form(q, box(-5, -19, 7, 6, 1), '#f0c95a', '#5a3a08', null, 1); }, 1.1); hairs(g, 40, 16, -2, 2, 8, 9, 1.4, 0.3, '#7a5ab0', 0.9, 1.4); if (bad) patch(g, 4, -30, 3, '#6f8a3a', 0.4); },
+                slick(g) { const c = '#1b1c26'; form(g, [-19, -9, -19, -19, -9, -26, 4, -27, 17, -23, 20, -12, 19, 0, 15, -9, 6, -15, -4, -9, -10, -15], rad(g, -8, -24, 0, 0, -14, 26, [lit(c, 0.5), lit(c, 0.2), c, '#05060a']), '#05060a', (q) => hairs(q, 50, 0, -18, 18, 8, 12, 0.3, 0.2, '#5a6080', 0.5, 0.7), 1); for (const x of [-9, 0.6]) form(g, flat([x, 7.4, x + 3, 7.2, x + 1.6, 12.6]), '#ffffff', '#4a4a5a', null, 0.6); },
+                curls(g) { [['#e8453c', -20, -10], ['#f0a03a', -17, -20], ['#f7cf3a', -8, -28], ['#4ab85a', 3, -30], ['#3f8ae0', 14, -26], ['#9a5ad8', 21, -16], ['#e85aa8', 22, -5]].forEach(([c, x, y]) => ball(g, x, y, 8, 7.6, c, (q) => hairs(q, 26, x, y, 7, 7, 5, 0, 3, lit(c, 0.6), 0.6, 0.8))); ball(g, -7, 3, 4.4, 4.2, '#e8302a'); shine(g, -8.4, 1.6, 1.4, 1, 0.9); stroke(g, [-13, 9, -6, 12.4, 5, 8], '#d8302a', 2.6); },
+                afro(g) { const c = '#3a2416'; ball(g, 1, -20, 27, 21, c, (q) => { for (let i = 0; i < 90; i++) { const a = rnd(0, TAU), d = Math.sqrt(rnd(0, 1)); stroke(q, oval(1 + Math.cos(a) * d * 26, -20 + Math.sin(a) * d * 20, 1.9, 1.7), i % 3 ? '#1f110a' : '#8a5a36', 0.7); } }); form(g, (q) => { q.rect(-21, -12, 39, 40); }, 'rgba(0,0,0,0)', null); g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); blunt([-17, -13, 12, -14, 17, -8, 17, 12, -17, 14], 3)(g); g.fill(); g.restore(); stroke(g, [-19, -13, 0, -16, 18, -13], '#f05ab0', 3.2); lens(g, '#e8b83a'); },
+                sweatband(g) { hairs(g, 90, 1, -20, 16, 3, 9, -1.5, 0.9, '#6a3a1c', 0.95, 1.5); form(g, blunt([-19, -14, 0, -18, 18, -15, 18, -9, 0, -12, -19, -8], 1.6), lin(g, -18, 0, 18, 0, ['#ffd0f0', '#f05ab0', '#a82a78']), '#5a1040', (q) => specks(q, 40, 0, -12, 18, 4, '#ffffff', 0.9, 0.4, 0.9), 1); },
+                shako(g) { const c = '#b8302a'; form(g, blunt([-15, -40, 15, -41, 17, -14, 0, -10, -17, -13], 2), lin(g, -16, 0, 17, 0, [lit(c, 0.4), c, dim(c, 0.45)]), dim(c, 0.88), (q) => { weave(q, 0, -26, 16, 14, c); for (const y of [-37, -16]) stroke(q, [-18, y, 0, y + 3, 18, y], '#e6bc4c', 2.4); stroke(q, [-15, -34, 0, -20, 16, -35], '#f7dc8a', 1.4); }, 1.1); form(g, [-17, -12, -28, -8, -27, -4, -14, -7, 0, -7, 16, -10], '#17191f', '#05060a', null, 0.9); form(g, flat(star5(0, -27, 6, 2.6)), lin(g, 0, -33, 0, -21, GOLD.slice(0, 4)), '#4a2f08', null, 0.8); feather(g, 2, -40, 16, -1.5, '#ffffff'); },
+                antenna(g) { form(g, blunt([-8, -26, 8, -26.6, 9, -20, -9, -19.4], 2), lin(g, 0, -26, 0, -19, METAL), '#14181c', null, 1); tube(g, [0, -26, 1, -34, -2, -42], 2.4, 1.8, '#8a96a2'); soft(g, -2, -44, 9, 9, '#ff5a3a', 0.6); ball(g, -2, -44, 3.6, 3.6, '#ff5a3a'); for (const x of [-19, 19]) { form(g, box(x - 3, -7, 6, 12, 2), lin(g, 0, -7, 0, 5, METAL), '#14181c', null, 0.9); bolt(g, x, -1, 1.5); } },
+                firehat(g, bad) { const c = '#d8302a'; form(g, [-20, -12, -34, -7, -33, -3, -18, -6, 0, -7, 20, -8, 31, -1, 33, -6, 22, -14], lin(g, 0, -14, 0, -3, [lit(c, 0.3), dim(c, 0.35)]), dim(c, 0.88), null, 1.1); hood(g, c, (q) => { for (const x of [-10, 0, 10]) stroke(q, [x * 0.4, -32, x, -20, x * 1.3, -9], dim(c, 0.5), 1.6); }); form(g, [-13, -10, -13, -22, -7, -26, -1, -22, -1, -10, -7, -7], lin(g, -13, -26, 0, -8, GOLD.slice(0, 5)), '#4a2f08', null, 1); number(g, '1', -7, -15.6, '#d8302a', '#fff3c0'); if (bad) dent(g, c); },
+                horns(g, bad) { for (const s of [-1, 1]) form(g, [s * 15, -19, s * 24, -20, s * 31, -28, s * 31, -40, s * 31, -40, s * 25, -31, s * 16, -28], lin(g, s * 14, 0, s * 32, 0, ['#8a7a5a', '#e8dcb8', '#fffbea']), '#4a3c1c', (q) => { for (const k of [18, 22, 26]) stroke(q, flat([s * k, -34, s * (k + 1), -16]), 'rgba(110,86,44,0.5)', 0.9); }, 1); form(g, [-19, -10, -19, -20, -10, -30, 0, -33, 11, -30, 19, -21, 20, -11, 0, -14], lin(g, -19, 0, 20, 0, METAL), '#14181c', (q) => { scratches(q, 18, 0, -21, 18, 10, 0.5); stroke(q, [0, -34, 0, -12], '#c79a3a', 4); stroke(q, [-20, -12, 0, -15.6, 21, -13], '#c79a3a', 3.4); }, 1.2); for (const x of [-12, 0, 12]) bolt(g, x, -13.6 - (x ? 0 : 1.4), 1.1); hairs(g, 120, -4, 11, 13, 2, 10, 1.6, 0.3, '#d8802a', 0.95, 1.4); if (bad) dent(g, '#8a96a2'); },
+                kabuto(g, bad) { const c = '#8a2a2a'; for (const s of [-1, 1]) form(g, [s * 3, -29, s * 8, -38, s * 19, -47, s * 19, -47, s * 14, -36, s * 6, -25], lin(g, 0, -47, 0, -25, GOLD.slice(0, 5)), '#4a2f08', null, 1); form(g, [-20, -10, -20, -20, -10, -29, 0, -31, 11, -29, 20, -20, 21, -11, 0, -14], rad(g, -8, -27, 0, 0, -16, 26, [lit(c, 0.5), c, dim(c, 0.5)]), '#1c0808', (q) => { for (const x of [-14, -7, 0, 7, 14]) stroke(q, [x * 0.3, -32, x * 0.8, -22, x * 1.1, -10], '#e6bc4c', 0.9); }, 1.2); for (const s of [1, -1]) for (let i = 0; i < 3; i++) form(g, blunt([s * 16, -12 + i * 5, s * (24 + i), -10 + i * 5, s * (25 + i), -5 + i * 5, s * 16, -7 + i * 5], 1), lin(g, 0, -12, 0, 6, [lit(c, 0.3), dim(c, 0.4)]), '#1c0808', null, 0.8); ball(g, 0, -23, 4, 4, '#f2cf5a'); if (bad) dent(g, c); },
+                wrap(g) { const c = '#2a3142'; form(g, blunt([-19, -16, -11, -24, 19, -25, 20, 8, 11, 16, -19, 17], 5), rad(g, -8, -20, 0, 0, -4, 32, [lit(c, 0.35), c, dim(c, 0.5)]), '#080a10', (q) => { weave(q, 0, -4, 19, 20, c); for (const y of [-18, 5, 10]) stroke(q, [-20, y, 0, y + 2.4, 20, y - 1], fade('#05070c', 0.6), 1.2); }, 1.2); form(g, blunt([-18, -8.4, 11, -10.4, 11.4, 2, -17.6, 3], 4), '#9fb06a', '#080a10', null, 1); eye(g, -9.8, -2.6, 4.4, -0.75, 0.1, '#7f9f4a', 0.3); eye(g, 2.4, -3.4, 5, -0.75, 0.1, '#7f9f4a', 0.3); brow(g, -15, -8, -6, -5.4, '#17191f', 2.2); brow(g, -2, -6.6, 8, -9.4, '#17191f', 2.2); form(g, blunt([-20, -15, 19, -17, 19, -11, -20, -9.4], 1), lin(g, 0, -17, 0, -9, ['#e0605a', '#a8282a']), '#3a0a0a', null, 1); form(g, blunt([-9, -16, 1, -16.6, 1, -10.6, -9, -10], 1), lin(g, 0, -16, 0, -10, METAL.slice(0, 4)), '#14181c', null, 0.8); for (const p of [[18, -14, 28, -18, 34, -13, 26, -11], [18, -12, 27, -8, 31, 0, 23, -4]]) form(g, p, '#c8403c', '#3a0a0a', null, 0.8); }
+            });
+            const buttons = (q, n, c = '#e6bc4c', x = 0) => { for (let i = 0; i < n; i++) ball(q, x, -3 + i * 5.4, 1.4, 1.4, c, null, 0.5); };
+            Object.assign(BODY, {
+                news(g) { const c = '#8a8a6a'; dress(g, c, (q) => { form(q, flat([-6, -9, 5, -9, 0, 7]), '#f0ece0', null); form(q, flat([-2, -7, 2, -7, 3, 4, 0, 8, -3, 4]), '#3f6a8a', '#1c3446', null, 0.7); for (const x of [-12, 12]) stroke(q, flat([x, -8, x * 0.8, 18]), fade(dim(c, 0.6), 0.5), 1.4); buttons(q, 2, '#4a3a22', 4); }); patch(g, -9, 9, 2.6, '#a86a4a', 0.2); },
+                skeleton(g) { dress(g, '#23242c', (q) => { stroke(q, flat([0, -8, 0, 13]), '#efe9d8', 3.2); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) stroke(q, [0, -5 + i * 4.6, s * 7, -7 + i * 4.6, s * 11 - s * i, -2 + i * 4.6], '#efe9d8', 2.4); form(q, [-9, 13, 0, 11, 9, 13, 6, 18, -6, 18], '#efe9d8', '#4a4436', null, 0.7); }); },
+                skater(g) { const c = '#e86a3a'; dress(g, c, (q) => { form(q, blunt([-9, 5, 9, 5, 11, 13, -11, 13], 2), dim(c, 0.18), dim(c, 0.7), null, 0.8); stroke(q, flat([-4, -8, -4.6, 1]), '#f4efe2', 1.3); stroke(q, flat([4, -8, 4.6, 1]), '#f4efe2', 1.3); }, 1.04); form(g, [-13, -9, 0, -5, 13, -9, 9, -3, 0, 0, -9, -3], dim(c, 0.2), dim(c, 0.8), null, 0.9); number(g, 'SK8', 0, 9, '#fff3c0', '#5a1c08'); },
+                parasol(g) { const c = '#d87aa0'; dress(g, c, (q) => { for (const y of [4, 10, 16]) stroke(q, [-16, y, -8, y + 2.6, 0, y, 8, y + 2.6, 16, y], '#fbe4ee', 2); buttons(q, 2, '#ffffff'); }, 1.1, 5); form(g, [-13, -9, -6, -5, 0, -8, 6, -5, 13, -9, 9, -1, 0, 1, -9, -1], '#fdf2f6', '#a86a84', null, 0.8); },
+                lumber(g) { const c = '#b8382c'; dress(g, c, (q) => { for (let x = -14; x < 16; x += 5.6) stroke(q, flat([x, -9, x, 20]), 'rgba(24,16,16,0.55)', 2); for (let y = -7; y < 20; y += 5.6) stroke(q, flat([-17, y, 17, y]), 'rgba(24,16,16,0.55)', 2); buttons(q, 3, '#2a2018'); }, 1.08); for (const x of [-7.4, 7.4]) stroke(g, flat([x, -9, x * 0.9, 16]), '#5a3a1c', 2.8); },
+                scarecrow(g) { const c = '#6a7a4a'; dress(g, c, (q) => { stroke(q, [-16, 9, 0, 11, 16, 9], '#8a6420', 2.6); }); patch(g, -7, 2, 3.4, '#b8603a', 0.2); patch(g, 7, 6, 3, '#4a6a9a', -0.3); hairs(g, 40, 0, 18, 13, 1, 8, 1.6, 0.4, '#e0bc58', 0.95, 1.3); hairs(g, 24, 0, -8, 12, 1, 6, -1.4, 1.2, '#e0bc58', 0.95, 1.2); },
+                chef(g) { dress(g, '#f2f0ea', (q) => { for (const x of [-4.4, 4.4]) buttons(q, 4, '#2f3440', x); specks(q, 14, 6, 9, 8, 6, '#b84a2a', 0.7, 0.7, 1.8); }, 1.06); form(g, [-12, -9, 0, -4, 12, -9, 6, 0, 0, 3, -5, 0], '#d8403a', '#5a120c', null, 0.9); },
+                pogo(g) { dress(g, '#f0c23a', (q) => { for (const y of [-6, 0, 6, 12]) stroke(q, [-16, y, 0, y + 1.4, 16, y], '#3f78d8', 2.8); }); number(g, 'P', 0, 4, '#d8443a', '#ffffff'); },
+                snowman(g) { ball(g, 0, 5, 15.6, 14, '#eef6fb', (q) => { specks(q, 90, 0, 5, 15, 13, '#ffffff', 0.9, 0.4, 1.1); soft(q, 7, 12, 11, 8, '#7fa4c0', 0.5); }, 1); for (const y of [1, 7, 13]) ball(g, -2, y, 1.8, 1.8, '#20242c', null, 0.5); form(g, [-14, -9, 0, -5, 14, -10, 14, -4, 0, 0, -13, -4], '#c8382e', '#4a100c', (q) => { for (let x = -12; x < 14; x += 5) stroke(q, flat([x, -10, x + 1, 0]), '#fbf0e4', 1.6); }, 0.9); form(g, flat([5, -4, 11, -5, 12, 9, 7, 10]), '#c8382e', '#4a100c', null, 0.9); },
+                iceman(g) { const c = '#5a8ab0'; dress(g, c, (q) => { form(q, box(-13, 3, 26, 3, 1), '#e8f6ff', null); buttons(q, 3, '#ffffff'); }); hairs(g, 60, 0, -8, 13, 2, 4, 0, 3, '#ffffff', 0.9, 1.1); for (const [x, l] of [[-9, 6], [-2, 9], [6, 7]]) crystal(g, x, 16, l, 2, PI / 2); },
+                rocket(g) { const c = '#e07a2a'; dress(g, c, (q) => { form(q, blunt([-8, -4, 8, -4, 8, 7, -8, 7], 2), '#f0ece2', '#6a5a44', null, 0.9); stroke(q, flat([-15, 13, 15, 13]), '#2b2f38', 3); }, 1.05); form(g, oval(0, 1.4, 4, 4), '#23478a', '#f0c95a', null, 1.4); form(g, flat([-1.4, 3.6, 0, -3, 1.4, 3.6]), '#ffffff', null); },
+                burglar(g) { dress(g, '#f0ece0', (q) => { for (const y of [-6, 0, 6, 12]) stroke(q, [-16, y, 0, y + 1.6, 16, y], '#23262f', 3); }); },
+                cowboy(g) { dress(g, '#c86a4a', (q) => { for (let x = -12; x < 14; x += 4) stroke(q, flat([x, -9, x, 20]), 'rgba(255,230,200,0.35)', 1); for (const s of [-1, 1]) form(q, flat([s * 15, -9, s * 6, -9, s * 4, 14, s * 15, 16]), '#7a4a24', '#2f1808', (k) => hairs(k, 16, s * 10, 14, 4, 1, 5, 1.57, 0.1, '#d8a868', 0.9, 1), 0.9); }); form(g, [-11, -9, 0, -4, 11, -9, 3, 1, 0, 4, -4, 0], '#3f6ac0', '#15264a', null, 0.9); form(g, flat(star5(8.6, 1, 3.6, 1.5)), '#f2cf5a', '#5a3a08', null, 0.6); },
+                statue(g) { const c = '#a8aeb4'; dress(g, c, (q) => { for (const p of [[-14, -6, -4, 4, 8, 18], [-10, -8, 2, 2, 14, 12], [-14, 2, -6, 10, -2, 19]]) stroke(q, p, 'rgba(60,66,74,0.5)', 1.6); specks(q, 60, 0, 5, 15, 13, '#5a626a', 0.45, 0.4, 1.1); specks(q, 18, -8, 14, 7, 5, '#6f8a5a', 0.7, 0.6, 1.6); }, 1.08, 3); crack(g, [9, -6, 5, 1, 10, 6, 6, 14], 1.1); },
+                granny(g) { const c = '#8a6aa8'; dress(g, c, (q) => { for (const [x, y] of [[-9, 6], [-2, 11], [6, 6], [11, 13], [-7, 16], [2, 17]]) { for (let i = 0; i < 5; i++) ball(q, x + Math.cos(i * 1.256) * 1.8, y + Math.sin(i * 1.256) * 1.8, 1.2, 1.2, '#f7c0d4', null, 0); ball(q, x, y, 1, 1, '#f7cf3a', null, 0); } }, 1.1, 4); form(g, [-14, -9, 0, -3, 14, -9, 16, 2, 0, 7, -16, 2], '#e8dcc8', '#7a6a50', (q) => { hairs(q, 70, 0, 0, 15, 7, 4, 1.5, 0.5, '#b8a88a', 0.8, 0.8); }, 0.9); },
+                golden(g) { const c = '#e8b52e'; dress(g, c, (q) => { form(q, flat([-6, -9, 6, -9, 0, 8]), '#fffbe6', null); form(q, flat([-5, -8, 0, -5, 5, -8, 5, -2, 0, -4.4, -5, -2]), '#b8342c', '#4a100c', null, 0.7); buttons(q, 2, '#e8453c'); scratches(q, 14, 0, 6, 14, 12, 0.7); }, 1.02); },
+                pumpkin(g) { const c = '#4f7a3a'; dress(g, c, (q) => { hairs(q, 30, 0, 5, 14, 12, 7, 1.4, 0.4, '#2a4a1c', 0.5, 0.8); }); for (const [x, y, a] of [[-10, -6, 2.7], [-3, -7, 2], [5, -7, 1.1], [11, -6, 0.4]]) leaf(g, x, y, 11, 4, a, '#6f9a42', { n: 10, bend: 0.3, teeth: 0.3 }); },
+                witch(g) { const c = '#3a2a58'; dress(g, c, (q) => { for (const x of [-8, 0, 8]) stroke(q, [x, 0, x + 0.6, 12, x - 0.4, 26], fade('#120a20', 0.6), 1.5); stroke(q, [-16, 7, 0, 9.4, 16, 7], '#e8822a', 2.6); form(q, oval(8, 2, 3, 3), '#f0d870', null); form(q, oval(9.6, 1.2, 2.6, 2.6), dim(c, 0.1), null); }, 1.06, 7); },
+                vampire(g) { const c = '#23242e'; dress(g, c, (q) => { form(q, flat([-6, -9, 6, -9, 0, 12]), '#f4f2ea', null); form(q, flat([-9, -9, -4, -9, 0, 12, -4, 14]), '#8a2230', '#2a080e', null, 0.7); form(q, flat([9, -9, 4, -9, 0, 12, 5, 14]), '#6a1822', '#2a080e', null, 0.7); buttons(q, 2, '#e6bc4c'); }); form(g, flat([-6, -9, 0, -6, 6, -9, 6, -3, 0, -5.4, -6, -3]), '#c8303a', '#3a0a10', null, 0.8); },
+                clown(g) { dress(g, '#f7e06a', (q) => { for (const [x, y, k] of [[-9, -2, '#e8453c'], [0, 3, '#3f8ae0'], [9, -1, '#4ab85a'], [-7, 9, '#9a5ad8'], [5, 11, '#e85aa8'], [12, 8, '#e8453c']]) form(q, oval(x, y, 3, 3), k, null); }, 1.12); for (let i = 0; i < 9; i++) ball(g, -13 + i * 3.3, -8 + Math.sin(i * PI / 8) * 3.4, 3, 2.8, i % 2 ? '#e8453c' : '#ffffff', null, 0.6); },
+                disco(g) { const c = '#c04ad0'; dress(g, c, (q) => { form(q, flat([-7, -9, 7, -9, 0, 9]), '#e8c0a0', null); form(q, flat([-13, -10, -4, -9, 0, 9, -5, 3]), '#f7dcff', '#6a1a7a', null, 0.8); form(q, flat([13, -10, 4, -9, 0, 9, 5, 3]), '#e8b8f4', '#6a1a7a', null, 0.8); specks(q, 60, 0, 8, 15, 11, '#ffffff', 0.85, 0.4, 0.9); }, 1.04); ball(g, 0, 1, 3, 3, '#f2cf5a'); },
+                dancer(g) { dress(g, '#3ab8c8', (q) => { specks(q, 90, 0, 5, 15, 13, '#ffffff', 0.85, 0.4, 0.9); stroke(q, [-15, 9, 0, 11, 15, 9], '#f05ab0', 3); }); },
+                drummer(g) { const c = '#b8302a'; dress(g, c, (q) => { form(q, flat([-6, -9, 6, -9, 5, 18, -5, 18]), '#f4efe2', null); for (const y of [-5, 0, 5, 10]) { stroke(q, flat([-10, y, 10, y]), '#e6bc4c', 1.6); for (const x of [-9, 9]) ball(q, x, y, 1.4, 1.4, '#f2d06a', null, 0.4); } }); for (const s of [-1, 1]) { ball(g, s * 13, -6, 4.6, 3, '#e6bc4c'); hairs(g, 14, s * 14, -4, 3, 1, 4, 1.57, 0.2, '#f0cf6c', 1, 1); } },
+                robot(g) { form(g, blunt([-14, -9, 14, -9, 15, 5, 12, 17, -12, 17, -15, 5], 4), lin(g, -15, -8, 15, 17, ['#cfe4ee', '#8ab4c8', '#4f7a90', '#2a4656']), '#12222c', (q) => { scratches(q, 14, 0, 4, 14, 12, 0.4); stroke(q, flat([-15, 9, 15, 9]), '#1c3440', 1.2); }, 1.2); form(g, box(-8, -5, 16, 11, 2), '#10202a', '#8a959f', (q) => stroke(q, [-8, 1, -4, 1, -2, -3, 1, 4, 3, 1, 8, 1], '#7fe08a', 1.3), 1); for (const [x, k] of [[-7, '#e8453c'], [0, '#f7cf3a'], [7, '#4ab85a']]) ball(g, x, 12.6, 1.8, 1.8, k, null, 0.6); for (const p of [[-12, -6], [12, -6], [-10, 14], [10, 14]]) bolt(g, p[0], p[1], 1.1); },
+                chief(g) { const c = '#33363e'; dress(g, c, (q) => { for (const y of [-1, 11]) { stroke(q, [-17, y, 0, y + 1.6, 17, y], '#f0d83a', 4.4); stroke(q, [-17, y, 0, y + 1.6, 17, y], '#e8eef2', 1.6); } stroke(q, flat([0, -9, 0, 19]), '#0c0e12', 1.2); for (const y of [3, 7]) form(q, box(-3, y, 6, 2, 0.6), '#c9a040', null); }, 1.1, 2); },
+                viking(g) { const c = '#6a4a2c'; dress(g, c, (q) => { stroke(q, [-17, 9, 0, 11.4, 17, 9], '#2a180a', 4); form(q, box(-4, 7, 8, 7, 1.4), lin(q, 0, 7, 0, 14, GOLD.slice(0, 4)), '#4a2f08', null, 0.9); for (const x of [-8, 0, 8]) bolt(q, x, 2, 1.3); }, 1.14); hairs(g, 200, 0, -7, 15, 4, 7, 1.5, 0.7, '#b89a6a', 0.95, 1.3); hairs(g, 90, 0, -7, 15, 4, 6, 1.5, 0.7, '#f0dcb0', 0.7, 0.9); },
+                samurai(g) { const c = '#8a2a2a'; dress(g, '#2b2f3a', () => {}, 1.06); for (let r = 0; r < 4; r++) form(g, blunt([-13, -8 + r * 5.6, 13, -8 + r * 5.6, 14, -3 + r * 5.6, -14, -3 + r * 5.6], 1), lin(g, -13, 0, 13, 0, [lit(c, 0.35), c, dim(c, 0.45)]), '#1c0808', (q) => { for (let x = -12; x < 14; x += 3) stroke(q, flat([x, -9 + r * 5.6, x, -2 + r * 5.6]), '#e6bc4c', 0.8); }, 0.9); stroke(g, [-14, 11, 0, 13, 14, 11], '#e8e0cc', 3); },
+                ninja(g) { const c = '#2a3142'; dress(g, c, (q) => { stroke(q, flat([-9, -10, 6, 14]), dim(c, 0.6), 1.8); stroke(q, flat([9, -10, -6, 14]), lit(c, 0.25), 1.8); stroke(q, [-16, 10, 0, 12, 16, 10], '#c8403c', 3.4); }); form(g, flat([4, 11, 9, 10, 12, 21, 7, 20]), '#c8403c', '#3a0a0a', null, 0.8); }
+            });
+            Object.assign(LOOK, {
+                news: ['#8a8a6a', '#5a5648', '#3a2a1c'], skeleton: ['#23242c', '#23242c', '#e8e2d0'], skater: ['#e86a3a', '#3f5a8a', '#f0f0ea'], parasol: ['#d87aa0', '#fbe4ee', '#a83a6a'], lumber: ['#b8382c', '#3f5a8a', '#5a3a1c'], scarecrow: ['#6a7a4a', '#7a5a3a', '#4a3418'], chef: ['#f2f0ea', '#4a5262', '#1f2228'], pogo: ['#f0c23a', '#3f78d8', '#d8443a'],
+                snowman: ['#eef6fb', '#dcebf5', '#7f9db4'], iceman: ['#5a8ab0', '#3f6a8a', '#23405a'], rocket: ['#e07a2a', '#c8641e', '#3a3f48'], burglar: ['#e0dccf', '#33363e', '#17191f'], cowboy: ['#c86a4a', '#4a6a9a', '#6a3a18'], statue: ['#a8aeb4', '#8f969d', '#7d848b'], granny: ['#8a6aa8', '#b8a88a', '#6a4a7a'], golden: ['#e8b52e', '#d99a1e', '#8a5a10'], pumpkin: ['#4f7a3a', '#3f5a2a', '#4a3018'],
+                witch: ['#3a2a58', '#3a2a58', '#17121f'], vampire: ['#23242e', '#1b1c26', '#0c0d12'], clown: ['#f7e06a', '#3f8ae0', '#e8453c'], disco: ['#c04ad0', '#a83ab8', '#f7dcff'], dancer: ['#3ab8c8', '#2a8a9a', '#f05ab0'], drummer: ['#b8302a', '#f0ece2', '#17191f'], robot: ['#8ab4c8', '#5a8ea8', '#2a4656'], chief: ['#33363e', '#33363e', '#17191f'],
+                viking: ['#6a4a2c', '#8a6a44', '#3a2412'], samurai: ['#2b2f3a', '#2b2f3a', '#8a2a2a'], ninja: ['#2a3142', '#232a3a', '#0c0f18']
+            });
+            Object.assign(CAST, {
+                news: [1, 'basic', 'specs', 'news'], skeleton: [0.98, 'bones', 'none', 'skeleton'], skater: [0.94, 'basic', 'skatehelm', 'skater'], parasol: [1, 'basic', 'none', 'parasol'], lumber: [1.08, 'basic', 'beanie', 'lumber'], scarecrow: [1.02, 'sack', 'straw', 'scarecrow'], chef: [1.02, 'basic', 'toque', 'chef'],
+                pogo: [0.92, 'basic', 'propeller', 'pogo'], snowman: [1.04, 'snowy', 'tophat', 'snowman'], iceblock: [1, 'basic', 'earmuffs', 'iceman'], rocket: [0.98, 'basic', 'goggles', 'rocket'], thief: [0.96, 'basic', 'burglar', 'burglar'], cowboy: [1, 'basic', 'stetson', 'cowboy'], statue: [1.04, 'stone', 'laurel', 'statue'],
+                granny: [0.94, 'basic', 'bun', 'granny'], golden: [0.98, 'gold', 'crownlet', 'golden'], pumpkin: [1, 'basic', 'pumpkin', 'pumpkin'], witch: [1, 'basic', 'witch', 'witch'], vampire: [1.02, 'pale', 'slick', 'vampire'], clown: [1.02, 'basic', 'curls', 'clown'], disco: [1.04, 'basic', 'afro', 'disco'], dancer: [0.88, 'basic', 'sweatband', 'dancer'],
+                drummer: [1.02, 'basic', 'shako', 'drummer'], robot: [1.06, 'robo', 'antenna', 'robot'], chief: [1.05, 'basic', 'firehat', 'chief'], viking: [1.12, 'basic', 'horns', 'viking'], samurai: [1.06, 'basic', 'kabuto', 'samurai'], ninja: [0.95, 'basic', 'wrap', 'ninja']
+            });
+            const blob = (list) => (g) => { for (const [x, y, r, c] of list) ball(g, x, y, r, r, c, null, 0.6); };
+            Object.assign(PAINT, {
+                newspaper: [-22, -24, 14, 22, (g) => { form(g, blunt([-18, -19, 9, -21, 10, 16, -17, 18], 1.4), lin(g, -18, -20, 10, 18, ['#fbf8ec', '#e8e2cc', '#c4bca0']), '#5a5442', (q) => { number(q, 'NEWS', -4, -14.6, '#23262e', '#fbf8ec'); for (let y = -7; y < 16; y += 2.8) for (const x of [-15, -2]) stroke(q, flat([x, y, x + 10, y - 0.6]), 'rgba(50,50,60,0.55)', 1); form(q, box(-15, -8, 11, 9, 0.6), '#8f978a', '#3a3f48', (k) => ball(k, -9, -3, 3.4, 3.4, '#cb7d41', null, 0.5), 0.6); stroke(q, flat([-4, -21, -3.6, 18]), 'rgba(70,64,46,0.4)', 1.4); }, 1.1); }],
+                skateboard: [-32, -8, 32, 12, (g) => { for (const x of [-15, 15]) { form(g, box(x - 5, 1, 10, 3, 1), '#8a959f', '#20262c', null, 0.8); ball(g, x - 4, 5.6, 3.6, 3.6, '#f0ece0'); ball(g, x + 5, 5.6, 3.6, 3.6, '#f0ece0'); } form(g, [-28, -5, -20, -1.6, 20, -1.6, 28, -5, 27, -1, 19, 2.4, -19, 2.4, -27, -1], lin(g, -26, 0, 26, 0, ['#f0a03a', '#d8443a', '#8a3ab8']), '#2a1014', null, 1.1); }],
+                brolly: [-36, -36, 36, 36, (g) => { tube(g, [0, -24, 0, 10, 0, 27, 4, 32, 8, 28], 2.6, 2.4, '#7a4a24'); const p = [-33, -6]; for (let i = 0; i < 6; i++) { p.push(-27.5 + i * 11, -10.5, -22 + i * 11, -6, -22 + i * 11, -6); } form(g, [-33, -6, -33, -6, -24, -24, 0, -33, 24, -24, 33, -6, 33, -6, 27, -10, 22, -6, 22, -6, 16, -10, 11, -6, 11, -6, 5, -10, 0, -6, 0, -6, -6, -10, -11, -6, -11, -6, -16, -10, -22, -6, -22, -6, -27, -10], rad(g, -10, -28, 0, 0, -10, 36, ['#ffd0e2', '#e8608f', '#a82a5a']), '#4a0f26', (q) => { for (const x of [-22, -11, 0, 11, 22]) stroke(q, [0, -33, x * 0.7, -20, x, -5], fade('#ffe8f2', 0.55), 1.2); }, 1.2); ball(g, 0, -33.6, 2, 2, '#f2cf5a'); }],
+                axe: [-18, -44, 12, 10, (g) => { tube(g, [0, 8, 1, -14, -1, -36], 4, 3.4, '#a8713a'); form(g, [2, -38, -6, -40, -15, -42, -16, -32, -13, -22, -6, -27, 2, -28], lin(g, -16, 0, 3, 0, ['#f4f8fa', '#aab6c0', '#5d6974']), '#14181c', (q) => { stroke(q, [-14, -42, -14.6, -32, -11.6, -22], '#ffffff', 1.6); scratches(q, 8, -6, -33, 8, 7, 0.5); }, 1.1); }],
+                broom: [-46, -9, 46, 9, (g) => { tube(g, [-42, 0, 0, 1, 22, 0], 3.6, 3.6, '#8a5a2c'); hairs(g, 160, 28, 0, 5, 3.6, 17, 0, 0.26, '#d8a84a', 0.95, 1.2); hairs(g, 60, 28, 0, 5, 3.6, 16, 0, 0.26, '#8a5a1c', 0.8, 1); form(g, box(20, -4, 6, 8, 1.4), '#8a3a2a', '#2a0c06', null, 0.9); }],
+                pogostick: [-14, -14, 14, 38, (g) => { stroke(g, flat([0, -10, 0, 30]), '#20262c', 5.4); stroke(g, flat([0, -10, 0, 30]), '#aab6c0', 3); stroke(g, flat([-10, -10, 10, -10]), '#d8443a', 4.4); stroke(g, flat([-9, 18, 9, 18]), '#2b2f38', 4); for (let y = 21; y < 32; y += 2.6) stroke(g, flat([-4, y, 4, y + 1.4]), '#e6bc4c', 1.6); ball(g, 0, 33, 4, 3.6, '#2b2f38'); }],
+                jetpack: [-12, -20, 16, 20, (g) => { for (const x of [-2, 8]) { form(g, blunt([x - 5, -12, x, -18, x + 5, -12, x + 5, 11, x - 5, 11], 2), lin(g, x - 5, 0, x + 5, 0, ['#f4f7f9', '#aab6c0', '#5d6974']), '#14181c', (q) => { stroke(q, flat([x - 6, -8, x + 6, -8]), '#d8443a', 3); scratches(q, 6, x, 0, 4, 9, 0.5); }, 1); form(g, flat([x - 3, 11, x + 3, 11, x + 4.6, 17, x - 4.6, 17]), '#3a434c', '#0c1014', null, 0.9); } }],
+                swag: [-16, -18, 16, 17, (g) => { form(g, [-4, -9, -12, -2, -13, 9, -5, 15, 7, 14, 13, 7, 11, -3, 4, -9], rad(g, -4, -2, 0, 0, 3, 17, ['#d8b67c', '#a8844a', '#6a4c22']), '#2f1e08', (q) => { weave(q, 0, 4, 13, 12, '#a8844a'); }, 1.1); form(g, flat([-6, -10, -9, -16, 0, -13, 8, -16, 5, -9]), '#c9a468', '#2f1e08', null, 1); stroke(g, flat([-5, -9.6, 5, -9.4]), '#7a3a1c', 2.4); ball(g, 0, 4, 6, 6, '#f7bb2c'); for (let i = 0; i < 8; i++) stroke(g, flat([Math.cos(i * 0.785) * 7, 4 + Math.sin(i * 0.785) * 7, Math.cos(i * 0.785) * 9, 4 + Math.sin(i * 0.785) * 9]), '#f7bb2c', 1.6); }],
+                popper: [-20, -9, 12, 11, (g) => { form(g, [2, -1, 9, 0, 10, 9, 4, 9], '#8a5a2c', '#2f1808', null, 1); form(g, blunt([-16, -6, 6, -6, 8, 2, -16, 1], 2), lin(g, 0, -6, 0, 2, ['#ff9a8a', '#d8443a', '#8a1c18']), '#3a0808', (q) => stroke(q, flat([-11, -7, -11, 3]), '#f7cf3a', 2.4), 1.1); form(g, box(-19, -5, 4.4, 5, 1), lin(g, 0, -5, 0, 0, ['#e8c89a', '#a87a4a']), '#4a2f10', null, 0.8); }],
+                'shot.cork': [-8, -7, 8, 7, (g) => { form(g, blunt([-6, -3.4, 6, -4.4, 6, 4.4, -6, 3.4], 1.4), lin(g, 0, -4, 0, 4, ['#f0d8b0', '#c89a62', '#8a5f30']), '#4a2f10', (q) => specks(q, 16, 0, 0, 6, 4, '#6a441c', 0.7, 0.4, 0.8), 0.9); }],
+                'shot.pie': [-14, -12, 14, 12, (g) => { form(g, [-12, 1, 12, 1, 8, 9, -8, 9], lin(g, -12, 0, 12, 0, ['#f0c070', '#c88a3a', '#8a5418']), '#4a2a08', (q) => { for (let x = -10; x < 12; x += 3.6) stroke(q, flat([x, 1, x * 0.7, 9]), 'rgba(80,44,8,0.5)', 1); }, 1); for (const [x, y, r] of [[-7, -1, 5], [6, -1.6, 5], [0, -4, 6.4]]) ball(g, x, y, r, r * 0.84, '#fff8ea', null, 0.6); ball(g, 0, -9, 2.4, 2.4, '#d8302a'); }],
+                cane: [-9, -20, 9, 32, (g) => { stroke(g, [0, 28, 0, 4, 0, -10, -3, -16, -7, -12], '#3a2210', 4.4); stroke(g, [-0.5, 28, -0.5, 4, -0.5, -10, -3.4, -16, -7, -12], '#b8804a', 2.4); }],
+                batcape: [-8, -14, 34, 32, (g) => { form(g, [-4, -10, 8, -13, 16, -4, 24, 14, 31, 26, 31, 26, 25, 23, 21, 29, 21, 29, 16, 24, 11, 29, 11, 29, 7, 24, 0, 27], lin(g, 0, -8, 28, 26, ['#3a3c4c', '#1b1c26', '#0a0b10']), '#05060a', (q) => { for (const p of [[4, -8, 10, 8, 11, 28], [7, -8, 18, 8, 22, 28]]) stroke(q, p, 'rgba(180,40,54,0.7)', 2); }, 1.1); form(g, [-6, -8, -3, -20 + 7, 8, -13, 12, -6, 4, -4], '#a82a38', '#2a080e', null, 1); }],
+                mirrorball: [-14, -30, 14, 14, (g) => { stroke(g, flat([0, -30, 0, -10]), '#8a959f', 1); ball(g, 0, 0, 11.4, 11.4, '#b8c4d8', (q) => { for (let y = -10; y < 12; y += 3.6) stroke(q, [-12, y, 0, y + 1.6, 12, y], '#4a566a', 0.7); for (let x = -10; x < 12; x += 3.6) stroke(q, [x * 0.5, -12, x, 0, x * 0.5, 12], '#4a566a', 0.7); for (const [x, y, c] of [[-5, -5, '#ff9ae0'], [3, -7, '#ffffff'], [6, 1, '#7fe0ff'], [-3, 3, '#ffe97a'], [2, 6, '#b8a0ff'], [-8, 1, '#9affb8']]) form(q, box(x - 1.5, y - 1.5, 3, 3), c, null); }, 1); shine(g, -4, -5, 3, 2.4, 0.9); }],
+                bassdrum: [-19, -17, 15, 17, (g) => { form(g, blunt([-8, -14, 12, -14, 12, 14, -8, 14], 3), lin(g, 0, -14, 0, 14, ['#f08a7a', '#c8302a', '#6a100e']), '#2a0606', (q) => { for (let y = -14; y < 16; y += 7) stroke(q, flat([-8, y, 12, y + 7]), '#f2d06a', 1.2); }, 1.1); form(g, oval(-8, 0, 7, 15), lin(g, -14, -10, 0, 12, ['#ffffff', '#efe6d0', '#b8a888']), '#e6bc4c', (q) => { form(q, flat(star5(-8, 0, 5, 2.2)), '#c8302a', null); }, 2.4); }],
+                hose: [-22, -9, 12, 12, (g) => { form(g, box(-2, -7, 10, 16, 3), lin(g, -2, 0, 8, 0, ['#ff8a7a', '#d8302a', '#7a1210']), '#2a0606', null, 1); form(g, box(0, -2, 6, 5, 0.6), '#f4efe2', null); tube(g, [2, -7, -6, -9 + 2, -12, -4], 3, 3, '#23262f'); form(g, flat([-12, -7, -21, -8, -21, 1, -12, -1]), '#3a434c', '#0c1014', null, 1); }],
+                woodsword: [-6, -48, 7, 10, (g) => { form(g, [-1.6, 8, -2, -14, -1, -34, 4, -46, 4, -46, 3.4, -30, 2, -12, 1.8, 8], lin(g, -2, 0, 4, 0, ['#f0d0a0', '#c8955a', '#8a5a28']), '#3a2210', (q) => wood(q, 0, -20, 3, 24), 0.9); form(g, box(-5, -5, 10, 3, 1), '#2b2018', null); for (let y = -1; y < 8; y += 2.2) stroke(g, flat([-1.8, y, 1.8, y - 1]), '#b8302a', 1.2); }],
+                gravestone: [-34, -48, 34, 18, (g, food) => {
+                    soft(g, 5, 10, 28, 6, '#05080c', 0.7); const c = food ? '#8aa494' : '#9aa4b2';
+                    form(g, (q) => { q.moveTo(-21, 11); q.lineTo(-20, -22); q.quadraticCurveTo(-18, -44, 0, -44); q.quadraticCurveTo(18, -44, 20, -22); q.lineTo(21, 11); q.closePath(); }, rad(g, -9, -32, 0, 0, -12, 46, [lit(c, 0.45), c, dim(c, 0.35), dim(c, 0.6)]), '#1a2030', (q) => { specks(q, 130, 0, -16, 21, 28, '#2a3040', 0.35, 0.4, 1.3); scratches(q, 20, 0, -16, 19, 26, 0.3); specks(q, 46, -10, 2, 13, 9, '#6f9a4a', 0.75, 0.6, 2); crack(q, [17, -30, 9, -22, 13, -14, 6, -6], 1.4); stroke(q, (k) => { k.moveTo(-16, 8); k.lineTo(-15, -21); k.quadraticCurveTo(-14, -38, 0, -38); }, 'rgba(255,255,255,0.35)', 1.6); }, 1.4);
+                    form(g, blunt([-10, -32, 9, -32.6, 9.6, -14, -10, -13.4], 3), dim(c, 0.35), dim(c, 0.7), (q) => { form(q, blunt([-6.6, -28.6, -0.8, -28.8, -0.8, -23.4, -6.6, -23], 1), lit(c, 0.2), null); form(q, blunt([0.8, -28.8, 6.4, -29, 6.4, -23.4, 0.8, -23.2], 1), lit(c, 0.2), null); form(q, blunt([-6.6, -21.4, -0.8, -21.8, -0.8, -16.6, -6.6, -16.4], 1), lit(c, 0.2), null); form(q, blunt([0.8, -21.8, 6.4, -22, 6.4, -16.8, 0.8, -16.6], 1), lit(c, 0.2), null); }, 1);
+                    for (const x of [-18, -8, 6, 17]) tuft(g, x, 13, 8, 7, '#5a7f42');
+                }],
+                foodleaf: [-22, -24, 22, 22, (g) => { soft(g, 0, 0, 21, 21, '#6bff7a', 0.65); leaf(g, -9, 11, 27, 9.6, -0.95, '#3fc24a', { bend: 0.35, sheen: 0.7, n: 18, vein: '#e8ffd0' }); tube(g, [-9, 11, -12, 15, -13, 18], 3, 2.2, '#2f8a34'); shine(g, 1, -5, 3, 2, 0.9); }]
+            });
+            // Green electricity around things that hold Plant Food
+            function volts(ctx, x, y, w, h, now) {
+                if (Math.sin(now * 23) < -0.35) return;
+                ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                for (let i = 0; i < 4; i++) {
+                    const t = Math.floor(now * 14) + i * 17, n = (k) => { const v = Math.sin(t * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }, a = n(1) * TAU;
+                    ctx.beginPath(); for (let k = 0; k <= 4; k++) { const d = a + (k - 2) * 0.28, r = 0.86 + n(k + 2) * 0.34, px = x + Math.cos(d) * w * r, py = y + Math.sin(d) * h * r; if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+                    ctx.strokeStyle = 'rgba(60, 220, 90, 0.55)'; ctx.lineWidth = 4.5; ctx.stroke(); ctx.strokeStyle = '#eaffdc'; ctx.lineWidth = 1.5; ctx.stroke();
+                }
+                ctx.restore();
+            }
+            Object.assign(BEHIND, {
+                parasol(ctx, z, m) { put(ctx, 'brolly', 13, -34, 1, 1, 0.12 + m.stride * 0.04); },
+                rocket(ctx, z, m) { put(ctx, 'jetpack', 15, 0, 1, 1, m.stride * 0.02); if (z.flying) for (const x of [13, 23]) put(ctx, 'flame', x, 18, 0.62, -0.8 - Math.sin(m.now * 31 + x) * 0.2); },
+                vampire(ctx, z, m) { put(ctx, 'batcape', 5, 0, 1 + m.stride * 0.05, 1, -0.03 + m.stride * 0.04); },
+                golden(ctx) { put(ctx, 'glow:ffd84a', 0, -6, 1.15 + Math.sin(pvzClock * 5) * 0.06); },
+                disco(ctx, z, m) { put(ctx, 'mirrorball', 22, -52, 1, 1, Math.sin(m.now * 2) * 0.1); for (let i = 0; i < 5; i++) { const a = m.now * 1.3 + i * 1.256; faint(ctx, 0.55, () => put(ctx, 'glow:' + ['ff7ad8', '7ae0ff', 'ffe97a', 'a8ff9a', 'c8a0ff'][i], Math.cos(a) * 34, 24 + Math.sin(a) * 6, 0.24, 0.12)); } },
+                skater(ctx, z) { if (!z.fell && !z.flying) put(ctx, 'skateboard', 0, 23); }
+            });
+            const held = (key, x, y, rot = -0.2, swing = 0.5, k = 1) => (ctx, z, m) => put(ctx, key, x, y + m.reach * 18, k, k, rot + m.stride * 0.05 - m.bite * swing);
+            const sparkle = (ctx, now, list) => list.forEach(([x, y], i) => { const u = Math.sin(now * 4 + i * 2.1); if (u > 0.1) put(ctx, 'glow:fffbe0', x, y, u * 0.2); });
+            Object.assign(INFRONT, {
+                news(ctx, z, m) { if (z.shieldHp > 0) put(ctx, 'newspaper' + m.tint, -25, 0, 1, 1, m.reach * 0.4); },
+                lumber: held('axe', -28, 6, -0.3, 0.9), scarecrow() {}, viking: held('axe', -29, 6, -0.35, 1, 1.16), samurai: held('woodsword', -28, 5, -0.4, 0.9), granny: held('cane', -28, 0, 0.02, 0.4), chief: held('hose', -27, 2, 0, 0.2),
+                chef(ctx, z, m) { if (!(z.actTimer > 4.6)) put(ctx, 'shot.pie', -29, -3 + m.reach * 16, 0.95); }, cowboy: held('popper', -29, 1, 0, 0.3), thief(ctx, z, m) { put(ctx, 'swag', 17, -4, z.loot > 0 ? 1.12 : 0.9, undefined, 0.2 + m.stride * 0.06); },
+                pogo(ctx, z, m) { put(ctx, 'pogostick', -10, 0, 1, 1 - Math.abs(m.stride) * 0.06, 0.04); }, drummer(ctx, z, m) { put(ctx, 'bassdrum', -21, 8, 1, 1); for (const s of [-1, 1]) put(ctx, 'bone.stick', -30, 0, 1, 1, -0.5 + Math.sin(m.now * 9 + s) * 0.3 * s); },
+                witch(ctx, z, m) { if (z.flying) put(ctx, 'broom', -4, 21, 1, 1, -0.06 + m.stride * 0.03); else held('broom', -26, 2, 1.5, 0.3, 0.7)(ctx, z, m); },
+                iceblock(ctx, z, m) { if (z.shieldHp > 0) faint(ctx, 0.86, () => put(ctx, 'iceblock', 0, 27, 1.18, 1.42)); },
+                golden(ctx, z, m) { sparkle(ctx, m.now, [[-14, -26], [10, -10], [-6, 8], [15, -34], [2, 18]]); }, disco(ctx, z, m) { sparkle(ctx, m.now, [[-8, 4], [6, 10], [2, -4]]); }
+            });
+            PAINT['bone.stick'] = [-4, -20, 4, 5, (g) => { stroke(g, flat([0, 3, 0, -15]), '#3a2210', 3); stroke(g, flat([-0.4, 3, -0.4, -15]), '#d8a868', 1.6); ball(g, 0, -16, 2.8, 2.8, '#f4efe2'); }];
+            // Gravestone and leaf on the lawn
+            function gravestone(ctx, s, y) {
+                const now = pvzClock;
+                if (s.food) faint(ctx, 0.55 + Math.sin(now * 4) * 0.2, () => put(ctx, 'glow:4dff6a', s.x, y - 14, 1.25));
+                put(ctx, 'gravestone:' + (s.food ? 'food' : '') + (s.flash > 0 ? '~hit' : ''), s.x + (s.flash > 0 ? Math.sin(now * 80) * 1.6 : 0), y, 1);
+                if (s.food) { put(ctx, 'foodleaf', s.x, y - 24, 0.62 + Math.sin(now * 3) * 0.03); volts(ctx, s.x, y - 16, 23, 31, now); }
+                if (s.hp < s.maxHp) { ctx.fillStyle = 'rgba(12,16,22,0.8)'; ctx.fillRect(s.x - 18, y - 56, 36, 5); ctx.fillStyle = '#c8d2dc'; ctx.fillRect(s.x - 17, y - 55, 34 * Math.max(0, s.hp / s.maxHp), 3); }
+            }
+            function foodLeaf(ctx, l) {
+                const now = pvzClock, up = l.taken ? 0 : Math.max(0, 1 - l.age * 2.5), end = l.age > PVZ_LEAF_LIFE - 3 && !l.taken ? 0.4 + 0.6 * Math.abs(Math.sin(now * 6)) : 1;
+                faint(ctx, end, () => { put(ctx, 'glow:4dff6a', l.x, l.y - up * 26, 0.85 + Math.sin(now * 5) * 0.08); put(ctx, 'foodleaf', l.x, l.y - up * 26 + Math.sin(now * 3.4) * 3, 1.15, undefined, Math.sin(now * 2.2) * 0.16); });
+            }
+            const emptyPot = (ctx, x, y) => put(ctx, 'pot', x, y);
+            Object.assign(POSE, { flowerpot(ctx) { put(ctx, 'pot', 0, -2, 1.25, 1.5); } });
+            FRAME.flowerpot = [1.2, 0, -14];
+            // Picture of a zombie for the book: CSS address, or '' when it cannot be made
+            const mugs = {};
+            function mugshot(kind) {
+                if (mugs[kind] !== undefined) return mugs[kind];
+                const m = sheet(132, 132); mugs[kind] = '';
+                try {
+                    if (m && m.c.toDataURL) {
+                        const z = { kind, row: 0, x: 0, y: 0, hp: 1, maxHp: 1, shieldHp: 1, shieldMax: 1, stepPhase: 0.7, chompTick: 0, vaultAnim: 0, hitFlash: 0, chillTimer: 0, hasteTimer: 0, smashTimer: 0, zbLeanTimer: 0, zbPhase: 1, actTimer: 1, ammo: 1, jalaFuse: 0 };
+                        const size = (CAST[kind] || [1])[0], k = kind === 'zomboss' ? 0.5 : kind === 'boss_trex' ? 0.72 : kind === 'boss_king' ? 0.72 : 1.3 / Math.max(1, size);
+                        m.g.translate(66 + (kind === 'cannon' ? 16 : 0), kind === 'zomboss' ? 74 : 132 - 34 * Math.max(1, size) * k); m.g.scale(k, k);
+                        const mode = pvzMode; if (PVZ_ZOMBIES[kind].isPlantHead) pvzMode = 'zombotany1';
+                        try { (kind === 'zomboss' ? zomboss : zombie)(m.g, z); } finally { pvzMode = mode; }
+                        const url = m.c.toDataURL('image/png'); if (typeof url === 'string' && url.startsWith('data:image')) mugs[kind] = url;
+                    }
+                } catch (e) { /* the emoji stays on the card */ }
+                return mugs[kind];
+            }
+
+            return { friend, omen, air, puddle, effect, plant, lilypad, zombie, zomboss, backdrop, footer, water, fireflies, rehearse, shot, zombieShot, sun, mower, particle, burst, drawBlasts, fireLane, hazardShape, put, portrait, mugshot, gravestone, foodLeaf, emptyPot };
         })();
 
         function drawPvzLilyPadBase(ctx, cx, cy) { PvzArt.lilypad(ctx, cx, cy, null, false); }
@@ -43674,7 +44460,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                     const gy = PVZ_LAWN_Y + hz.row * PVZ_CELL_H;
                     ctx.fillStyle = hz.sub === 'fire' ? `rgba(226, 98, 30, ${(0.28 + pulse * 0.28).toFixed(2)})` : `rgba(96, 178, 224, ${(0.28 + pulse * 0.28).toFixed(2)})`;
                     ctx.fillRect(PVZ_LAWN_X, gy + 4, PVZ_COLS * PVZ_CELL_W, PVZ_CELL_H - 8);
-                    warn(hz.sub === 'fire' ? '🔥 INCOMING FIREBALL! (COOL WITH ❄️ SNOW PEA!)' : '🧊 INCOMING ICEBALL! (MELT WITH 🔥 FIRE PEA / 🌶️!)', 16, '#ffffff', PVZ_LAWN_X + PVZ_COLS * PVZ_CELL_W * 0.48, gy + PVZ_CELL_H * 0.56);
+                    warn(hz.sub === 'fire' ? '🔥 FIREBALL! (❄️ ICE-SHROOM PUTS IT OUT!)' : '🧊 ICEBALL! (🌶️ JALAPEÑO MELTS IT!)', 16, '#ffffff', PVZ_LAWN_X + PVZ_COLS * PVZ_CELL_W * 0.48, gy + PVZ_CELL_H * 0.56);
                 } else if (hz.type === 'van_drop' || hz.type === 'stomp') {
                     const van = hz.type === 'van_drop', gx = PVZ_LAWN_X + hz.col * PVZ_CELL_W, gy = PVZ_LAWN_Y + hz.row * PVZ_CELL_H;
                     const w2 = PVZ_CELL_W * (van ? 2 : 1), h2 = PVZ_CELL_H * 2, near = 1 - Math.max(0, hz.timer) / (hz.maxTimer || 2);
@@ -43697,7 +44483,14 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 const canHeal = !pvzShovelMode && selCfg && isPvzPlantUnlocked(selCfg.id) &&
                     existing && (selCfg.id === 'wallnut' || selCfg.id === 'tallnut' || selCfg.id === 'thistle' || selCfg.id === 'phoenix') &&
                     existing.type === selCfg.id && existing.hp < existing.maxHp;
-                const canPlace = canHeal || (!pvzShovelMode && selCfg && isPvzPlantUnlocked(selCfg.id) &&
+                if (pvzFoodMode) { // the leaf looks for a hungry plant
+                    const ok = pvzCanFeed(existing);
+                    ctx.fillStyle = ok ? 'rgba(90, 255, 120, 0.3)' : 'rgba(214, 62, 44, 0.2)'; ctx.fillRect(gx, gy, PVZ_CELL_W, PVZ_CELL_H);
+                    ctx.strokeStyle = ok ? '#8bff9a' : '#e8705a'; ctx.lineWidth = 3; ctx.strokeRect(gx + 2, gy + 2, PVZ_CELL_W - 4, PVZ_CELL_H - 4);
+                    PvzArt.put(ctx, 'foodleaf', gx + PVZ_CELL_W * 0.5, gy + 14 + Math.sin(pvzClock * 5) * 3, 0.9);
+                    return;
+                }
+                const canPlace = canHeal || (!pvzShovelMode && !pvzGraveAt(row, col) && (selCfg && selCfg.isPot ? pvzNeedsPot(row, col) : !pvzNeedsPot(row, col)) && selCfg && isPvzPlantUnlocked(selCfg.id) &&
                     ((!existing && (!pvzIsWaterRow(row) ? !selCfg.aquatic : (selCfg.aquatic || selCfg.instant))) ||
                      (existing && existing.type === 'lilypad' && !selCfg.isPad && !selCfg.sunk)));
                 ctx.fillStyle = pvzShovelMode ? 'rgba(214, 62, 44, 0.32)' : (canHeal ? 'rgba(126, 214, 110, 0.34)' : (canPlace ? 'rgba(255, 244, 178, 0.32)' : 'rgba(214, 62, 44, 0.22)'));
@@ -43729,9 +44522,10 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             // 5. Draw Plants & Zombies Row by Row
             let zombossRef = null;
             for (let r = 0; r < PVZ_ROWS; r++) {
+                for (const g of pvzGraves) if (g.row === r) PvzArt.gravestone(ctx, g, PVZ_LAWN_Y + (r + 0.54) * PVZ_CELL_H + 20);
                 for (let c = 0; c < PVZ_COLS; c++) {
                     const p = pvzGrid[r] ? pvzGrid[r][c] : null;
-                    if (!p) continue;
+                    if (!p) { if (pvzRoofStage() && pvzPots[r] && pvzPots[r][c]) PvzArt.emptyPot(ctx, PVZ_LAWN_X + (c + 0.5) * PVZ_CELL_W, PVZ_LAWN_Y + (r + 0.54) * PVZ_CELL_H + 26); continue; }
                     const cx = PVZ_LAWN_X + c * PVZ_CELL_W + PVZ_CELL_W * 0.5;
                     const cy = PVZ_LAWN_Y + r * PVZ_CELL_H + PVZ_CELL_H * 0.54;
                     drawPvzPlantSprite(ctx, p.type, cx, cy + (p.glide || 0), p);
@@ -43788,6 +44582,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
 
             // 7. Glowing Golden Suns (PvZ 2: +50 Sun, blinks in final 2.2s before vanishing)
             for (const s of pvzSuns) PvzArt.sun(ctx, s);
+            for (const l of pvzLeaves) PvzArt.foodLeaf(ctx, l);
 
             // 8. Messages about your own taps (sun collected, not enough sun …)
             drawPopups(true);
