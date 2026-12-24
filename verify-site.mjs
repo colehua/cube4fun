@@ -2734,7 +2734,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=80') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=81') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync20'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -6452,7 +6452,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v160"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v161"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8006,7 +8006,16 @@ try {
     run("travelToDimension('overworld'); godMode = true; summonTitanMech(null, false); animalProg = {}; drawAnimals = () => {}; frustumPlanes24.fill(0)"); const tm = run('titanMech');
     for (const state of ['', 'flying', 'sitting', 'bladeMode']) { Object.assign(tm, { flying: false, sitting: false, bladeMode: false }); if (state) tm[state] = true; run('for (let i = 0; i < 40; i++) { elapsed += 0.05; animalQueue.length = 0; dynFloatLen = 0; queueMech(titanMech); }'); const q = run('animalQueue'); assert.ok(q.some((it) => it.species === 'titan_mech' && it.look === 'follower') && q.some((it) => it.look === 'door'), 'machine and door'); assert.equal(q.some((it) => it.species === 'mech_fire'), state !== 'sitting'); for (const it of q) assert.ok([...kit.pose(it.species, it.at, it.a)].every(Number.isFinite), `Pose ${state}`); }
     assert.ok(run('isMechLocalRideHatch(0, 5.5, 6, true)') && !run('isMechLocalRideHatch(0, 5.5, 6)'), 'The door of a sitting mech is low');
-    pass('CubeCraft: Endermen stay in every mode, the Ender Dragon fights (fire, dives, rest, fury), realistic metal mechs with a working door');
+    // Everything that flies has a real body: pearls, eyes, arrows, fireballs, skulls, rockets, TNT, beams, explosions
+    const looks = ['ender_pearl', 'eye_ender', 'arrow', 'bone_arrow', 'blaze', 'ghast', 'dragon', 'wither', 'warden', 'horror_boss', 'missile', 'tnt'];
+    run("travelToDimension('overworld'); player.y += 30; mobs.length = 0; primedTnts = [{ x: player.x, y: player.y, z: player.z, fuse: 2, vx: 0, vy: 0, vz: 0 }]; arrows = ['player', 'skeleton', 'blaze', 'ghast', 'dragon', 'wither', 'warden', 'horror_boss'].map((owner) => ({ owner, x: player.x + 1, y: player.y, z: player.z, vx: 0, vy: 9, vz: 9, dmg: 0, life: 5 })); enderProjs = ['ender_pearl', 'eye_ender'].map((kind) => ({ kind, x: player.x, y: player.y, z: player.z + 1, vx: 5, vy: 0, vz: 0, life: 4 })); mechMissiles = [{ x: player.x, y: player.y, z: player.z + 9, vx: 0, vy: 0, vz: 20, life: 5 }]; mechBeams = [{ x0: 0, y0: 90, z0: 0, x1: 30, y1: 90, z1: 40, life: 0.5, maxLife: 1, col: [0.1, 0.9, 1] }]; mechExplosions = [{ x: 0, y: 90, z: 0, maxRad: 9, colCore: [1, 0.5, 0.1], colRing: [0, 1, 1], life: 0.5, maxLife: 1 }]; render3D()");
+    const air = run("animalQueue.filter((q) => ['flying', 'ray', 'blast'].includes(q.species))");
+    for (const look of looks) assert.ok(air.some((q) => q.look === look), `${look} must fly with a real body`);
+    const up = air.find((q) => q.look === 'arrow'), beam = air.find((q) => q.species === 'ray');
+    assert.ok(Math.abs(up.a.pitch + Math.PI / 4) < 0.01 && Math.abs(up.at.yaw) < 0.01, 'An arrow must point where it flies'); assert.ok(Math.abs(beam.a.long - 50) < 0.01, 'A beam must reach its target');
+    for (const q of air) { const m = run(`AnimalKit.build('${q.species}', '${q.look}')`); assert.ok(m && Object.values(m).some((v) => v && v.length > 300), `${q.species} ${q.look} needs a mesh`); }
+    run('animalProg = null; render3D(); primedTnts = []; arrows = []; enderProjs = []; mechMissiles = []; mechBeams = []; mechExplosions = [];');
+    pass('CubeCraft: Endermen stay in every mode, the Ender Dragon fights (fire, dives, rest, fury), realistic metal mechs with a working door, real bodies for everything that flies');
 } catch (err) {
     fail('CubeCraft dragon, Endermen and mechs', err);
 }

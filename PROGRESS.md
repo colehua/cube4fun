@@ -1,12 +1,11 @@
 # Summary
-- What changed (`games.html`, `cube4fun-app-v160`), Plants vs Cubes:
-  - **Ice**: a frozen plant stands still in a block of ice for 7 seconds. A fire plant (Fire Pea, Jalapeno, Campfire Stump, Dragon Snap) in its row or next to it melts the ice in 1 second. Fire plants never freeze, and iceballs melt on them.
-  - **Stronger zombies**: up to 70% more health in the first levels, 40% stronger bites, faster steps. Every level is still harder than the one before.
-  - **Night**: sunflowers give one sun in 30 seconds. New plant: Sun-Shroom (level 4, 25 Sun). It grows and then gives +50 Sun.
+- What changed (`arcade-extra-games-k.js?v=81`, `cube4fun-app-v161`), CubeCraft:
+  - **Everything that flies has a real 3D body**: Ender Pearl (polished pearl with violet wisps), Eye of Ender (glass eye that looks at you), arrows with steel head and feathers, Blaze, Ghast and dragon fireballs, Wither skulls, Warden sound waves, the nightmare eye, mech rockets, laser beams, explosions and lit TNT with a fuse.
+  - They point and turn in the direction of their flight and leave sparks or smoke.
 - How verified:
-  - New tests for the ice, the night and the Sun-Shroom. A robot player won every one of the 60 levels.
-- What to review: levels 54 and 56 are very hard now (the robot lost there once in 4 tries).
-- Assumptions: frozen plants cannot freeze again for 4 seconds. The Twin Sun counts as a sunflower.
+  - `verify-site.mjs` in parts, with a new test for all flying things. Pictures of each one.
+- What to review: throw an Ender Pearl and an Eye of Ender.
+- Assumptions: speed, damage and hits did not change.
 - Blockers: None
 
 Status: IN PROGRESS
@@ -35,12 +34,16 @@ Tasks:
 - [ ] CubeCraft: the Cube-a-Verse: giant Cube Land with a welcome sign, rides, shops, cube people, cube mobs, the Cube God statue, a castle with a mech on the throne
 - [x] CubeCraft: realistic high-tech mechs in God Mode
 - [x] CubeCraft: cooler Ender Dragon, Endermen stay in The End
-- [ ] CubeCraft: realistic ender pearl, eye of ender, arrows and other things that fly
+- [x] CubeCraft: realistic ender pearl, eye of ender, arrows and other things that fly
 - [x] Plants vs Cubes: ice melts after 7 seconds, 1 second with a fire plant, fire plants never freeze
 - [x] Plants vs Cubes: stronger zombies
 - [x] Plants vs Cubes: sleepy sunflowers at night, new Sun-Shroom
+- [ ] Plants vs Cubes: more levels, plants and zombie types
+- [ ] Battle...: realistic little mechs, big realistic boss mech, realistic arena
+- [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-23: CubeCraft: real bodies for everything that flies (sw v161). BC rankings checked: no changes.
 - 2026-12-23: Plants vs Cubes: ice melts in 7 seconds (1 with fire), stronger zombies, Sun-Shroom (sw v160). BC rankings checked: no changes.
 - 2026-12-23: Realistic mechs, stronger Ender Dragon, Endermen that stay (sw v159). BC rankings checked: no changes.
 - 2026-12-23: New look for every arcade game, realistic sun, moon and mining cracks (sw v158). BC rankings checked: no changes.

@@ -4812,6 +4812,64 @@
                 });
             }
         });
+        // ---------------------------------------------------------------- things that fly: pearls, eyes, arrows, fire, skulls, rockets
+        // One unit = one block, forward = +z (the way it flies). a = { pitch, spin, time }
+        SPECIES.flying = rig([[-1, [0, 0, 0]], [0, [0, 0, -0.2]], [1, [0, 0, -0.55]], [2, [0, 0, -0.95]], [0, [0, 0, 0]]], {
+            reach: 2.2, breeds: 12,
+            move(rot, a) { const t = a.time || 0; rot(0, a.pitch || 0, 0, a.spin || 0); for (let k = 0; k < 3; k++) { rot(1 + k, 0.16 * Math.sin(t * 13 - k * 1.3), 0.16 * Math.cos(t * 11 - k * 1.1)); } rot(4, t * 1.1, t * 2.3); turn[9] = turn[10] = 1 + 0.10 * Math.sin(t * 31); turn[11] = 1 + 0.18 * Math.sin(t * 23); },
+            build(look) {
+                if (typeof look === 'number') look = ['ender_pearl', 'eye_ender', 'arrow', 'bone_arrow', 'blaze', 'ghast', 'dragon', 'wither', 'warden', 'horror_boss', 'missile', 'tnt'][look];
+                const ball = (b, r, o, seg = 22) => lump(b, [0, 0, 0], [r, r, r], { seg, steps: Math.round(seg * 0.6), ...o });
+                // a tail of fire or light behind it: long tongues that wave
+                const tail = (r, long, cols, n = 6) => { for (let k = 0; k <= n; k++) { const a = k / n * TAU, m = k === n, R = m ? 0 : r * 0.55, L = long * (m ? 1.15 : 0.7 + 0.3 * hash(k, 4, 17)), w = m ? r * 0.75 : r * 0.42; put([0, 1, 2, 3], [[Math.sin(a) * R, Math.cos(a) * R, 0.05, w * 0.7, w * 0.7, 0], [Math.sin(a) * R * 1.2, Math.cos(a) * R * 1.2, -L * 0.25, w, w, 1], [Math.sin(a + 0.4) * R, Math.cos(a + 0.4) * R, -L * 0.6, w * 0.6, w * 0.6, 2], [Math.sin(a + 0.8) * R * 0.6, Math.cos(a + 0.8) * R * 0.6, -L, 0.001, 0.001, 3]], glowing((p, nn, t) => (t < 0.5 ? mix3(cols[0], cols[1], t * 2) : mix3(cols[1], cols[2], t * 2 - 1)), { seg: 7, per: 3 })); } };
+                const wisps = (r, col, n = 5) => { for (let k = 0; k < n; k++) { const a = k / n * TAU; put([0, 1, 2, 3], [0, 1, 2, 3, 4].map((i) => { const q = a + i * 0.9, R = r * (0.95 - i * 0.13); return [Math.sin(q) * R, Math.cos(q) * R, -0.02 - i * 0.17, i === 4 ? 0.001 : 0.022 - i * 0.004, i === 4 ? 0.001 : 0.022 - i * 0.004, i * 0.75]; }), glowing(col, { seg: 6, per: 3 })); lump(k % 4, [Math.sin(a * 2) * r * 1.35, Math.cos(a * 2) * r * 1.35, -0.12 - k * 0.09], [0.016, 0.016, 0.016], glowing(col, { seg: 5, steps: 4 })); } };
+                const fur = (f, seed, lo = 0.42, hi = 0.6) => (p) => ramp(lo, hi, noise3(p, f, seed));
+                if (look === 'ender_pearl') { // polished blue-green pearl with clouds inside and a violet breath
+                    const cloud = fur(9, 201), deep = fur(17, 202); ball(0, 0.17, { skin: MAT.plain, shine: 1, col: (p) => mix3(mix3([0.015, 0.14, 0.15], [0.07, 0.52, 0.47], cloud(p)), [0.55, 0.95, 0.86], 0.55 * deep(p) * cloud(p)) }, 26);
+                    lump(0, [-0.062, 0.105, 0.095], [0.036, 0.026, 0.020], glowing([0.92, 1, 1], { seg: 8, steps: 5, dir: [-0.5, 0.8, 0.7] })); wisps(0.17, [0.72, 0.30, 0.98]);
+                } else if (look === 'eye_ender') { // a glass eye: green iris with fine lines, a tall dark pupil and a green glow
+                    ball(0, 0.18, { skin: MAT.plain, shine: 1, col: (p) => { const d = Math.hypot(p[0], p[1]) / 0.18, a = Math.atan2(p[1], p[0]); if (p[2] < 0.03) return mix3([0.03, 0.22, 0.16], [0.10, 0.44, 0.32], noise3(p, 14, 203)); const line = 0.5 + 0.5 * Math.sin(a * 22 + 5 * noise3(p, 12, 204)); return d > 0.74 ? [0.03, 0.17, 0.12] : mix3([0.10, 0.62, 0.30], [0.80, 1.0, 0.42], ramp(0.70, 0.18, d) * 0.75 + 0.25 * line); } }, 30);
+                    lump(0, [0, 0, 0.158], [0.030, 0.092, 0.030], { skin: MAT.plain, shine: 1, col: [0.01, 0.04, 0.03], seg: 14, steps: 8 }); lump(0, [-0.055, 0.07, 0.158], [0.026, 0.020, 0.014], glowing([1, 1, 1], { seg: 8, steps: 5 })); ringOf(0, [0, 0, 0.122], [0, 0, 1], 0.136, 0.010, { col: [0.86, 0.72, 0.26], parts: 26, seg: 6 }); wisps(0.18, [0.36, 1.0, 0.52]);
+                } else if (look === 'arrow' || look === 'bone_arrow') { // wooden shaft, a sharp steel head and three feathers
+                    const wood = look === 'arrow' ? [0.55, 0.37, 0.19] : [0.40, 0.33, 0.27], F = look === 'arrow' ? [0.95, 0.95, 0.93] : [0.62, 0.58, 0.55];
+                    rod(0, [0, 0, -0.42], [0, 0, 0.36], 0.0165, { col: (p) => mix3(wood, [0.30, 0.18, 0.08], 0.5 * noise3([p[0] * 8, p[1] * 8, p[2]], 6, 205)), shine: 0.1, skin: MAT.plain, seg: 18 }); rod(0, [0, 0, 0.27], [0, 0, 0.35], 0.022, { col: [0.72, 0.62, 0.45], skin: MAT.blanket, shine: 0, seg: 18 });
+                    put(0, [[0, 0, 0.33, 0.016, 0.016], [0, 0, 0.352, 0.060, 0.013], [0, 0, 0.40, 0.040, 0.012], [0, 0, 0.50, 0.0005, 0.0005]], { col: [0.70, 0.74, 0.80], shine: 1, skin: MAT.plain, seg: 4, per: 1, round: 2 }); put(0, [[0, 0, 0.33, 0.016, 0.016], [0, 0, 0.352, 0.013, 0.060], [0, 0, 0.40, 0.012, 0.040], [0, 0, 0.50, 0.0005, 0.0005]], { col: [0.82, 0.86, 0.92], shine: 1, skin: MAT.plain, seg: 4, per: 1, round: 2 });
+                    for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.5; for (let q = 0; q < 8; q++) { const z = -0.40 + q * 0.027, h = [0.036, 0.047, 0.051, 0.051, 0.048, 0.041, 0.030, 0.017][q]; plate(0, [Math.sin(a) * (0.014 + h / 2), Math.cos(a) * (0.014 + h / 2), z], [0.0022, h / 2 + 0.004, 0.0132], { col: k === 0 ? (look === 'arrow' ? [0.86, 0.16, 0.14] : [0.32, 0.29, 0.28]) : F, skin: T.cloth, size: 0.1, shine: 0, turn: [0, 0, -a] }); } }
+                    rod(0, [0, 0, -0.45], [0, 0, -0.41], 0.020, { col: [0.20, 0.14, 0.10], skin: MAT.plain, shine: 0.1, seg: 18 });
+                } else if (look === 'blaze' || look === 'ghast' || look === 'dragon') { // burning balls: a dark crust with glowing cracks
+                    const [r, hot, mid, end, crust] = look === 'blaze' ? [0.20, [1, 0.96, 0.62], [1, 0.62, 0.12], [0.86, 0.16, 0.03], [0.60, 0.20, 0.04]] : look === 'ghast' ? [0.48, [1, 0.94, 0.58], [1, 0.52, 0.10], [0.70, 0.12, 0.04], [0.24, 0.08, 0.05]] : [0.52, [1, 0.90, 1], [0.90, 0.36, 1], [0.38, 0.10, 0.66], [0.17, 0.05, 0.26]], heat = fur(5.2 / r * 0.42, 206, 0.40, 0.58);
+                    ball(4, r, glowing((p) => { const h = heat(p); return h < 0.5 ? mix3(hot, mid, h * 2) : mix3(mid, crust, h * 2 - 1); }, { bump: (p) => r * 0.13 * (noise3(p, 5.2 / r * 0.42, 206) - 0.5) }), 26); tail(r * 1.05, r * 4.2, [hot, mid, end], 7);
+                    for (let k = 0; k < 9; k++) { const a = k * 2.4, z = -r * (1 + k * 0.42); lump(1 + (k % 3), [Math.sin(a) * r * 0.9, Math.cos(a) * r * 0.9, z], [r * 0.07, r * 0.07, r * 0.07], glowing(mid, { seg: 5, steps: 4 })); }
+                } else if (look === 'wither') { // a flying skull
+                    const bone = { skin: T.horn, size: 0.5, shine: 0.25, col: (p) => mix3([0.17, 0.16, 0.19], [0.06, 0.055, 0.075], noise3(p, 9, 207)) };
+                    put(0, [[0, 0.02, -0.24, 0.02, 0.02], [0, 0.03, -0.21, 0.13, 0.13], [0, 0.04, -0.08, 0.21, 0.20], [0, 0.03, 0.08, 0.20, 0.18], [0, 0.0, 0.18, 0.15, 0.13], [0, -0.01, 0.20, 0.02, 0.02]], { ...bone, seg: 20, per: 3 }); put(0, [[0, -0.17, 0.02, 0.12, 0.05], [0, -0.19, 0.14, 0.11, 0.045], [0, -0.19, 0.19, 0.05, 0.03]], { ...bone, seg: 12, per: 2 });
+                    both((s) => { lump(0, [s * 0.078, 0.045, 0.165], [0.052, 0.046, 0.035], { skin: MAT.plain, col: [0.01, 0.01, 0.02], seg: 12 }); lump(0, [s * 0.078, 0.045, 0.188], [0.024, 0.022, 0.016], glowing([0.55, 0.90, 1.0], { seg: 9, steps: 5 })); for (let k = 0; k < 3; k++) { plate(0, [s * (0.018 + k * 0.034), -0.125, 0.19 - k * 0.012], [0.013, 0.026, 0.010], { col: [0.62, 0.60, 0.58], skin: MAT.plain, shine: 0.4 }); plate(0, [s * (0.018 + k * 0.034), -0.165, 0.185 - k * 0.012], [0.012, 0.018, 0.010], { col: [0.55, 0.53, 0.52], skin: MAT.plain, shine: 0.4 }); } }); lump(0, [0, -0.035, 0.20], [0.020, 0.030, 0.02], { skin: MAT.plain, col: [0.01, 0.01, 0.02], seg: 8 });
+                    tail(0.20, 0.95, [[0.62, 0.86, 1.0], [0.34, 0.42, 0.95], [0.20, 0.10, 0.42]], 6);
+                } else if (look === 'warden') { // a wave of sound: rings that follow one another
+                    for (let k = 0; k < 4; k++) { ringOf(k, [0, 0, 0.12 - k * 0.28], [0, 0, 1], 0.40 - k * 0.055, 0.045 - k * 0.007, glowing(mix3([0.75, 1, 1], [0.05, 0.55, 0.75], k / 3), { parts: 24, shine: 0, deep: 0.02 })); } ball(4, 0.13, glowing([0.85, 1, 1]), 14); wisps(0.30, [0.20, 0.90, 1.0], 6);
+                } else if (look === 'horror_boss') { // the nightmare eye
+                    const vein = (p) => ramp(0.045, 0.012, Math.abs(noise3(p, 7, 208) - 0.5)); ball(0, 0.32, { skin: MAT.plain, shine: 0.8, col: (p) => { const d = Math.hypot(p[0], p[1]) / 0.32; return p[2] > 0 && d < 0.26 ? [0.02, 0.0, 0.0] : p[2] > 0 && d < 0.52 ? mix3([1.0, 0.40, 0.05], [0.72, 0.05, 0.02], ramp(0.26, 0.5, d)) : mix3([0.90, 0.83, 0.76], [0.70, 0.05, 0.05], 0.85 * vein(p) + 0.25 * ramp(0.1, -0.3, p[2])); } }, 30); tail(0.30, 1.1, [[0.95, 0.15, 0.12], [0.60, 0.03, 0.08], [0.16, 0.0, 0.05]], 7);
+                } else if (look === 'missile') { // a real rocket
+                    const white = { col: [0.86, 0.87, 0.90], skin: MAT.armor, size: 1.6, shine: 0.6 }; put(0, [[0, 0, -1.05, 0.02, 0.02], [0, 0, -1.04, 0.25, 0.25], [0, 0, -0.8, 0.30, 0.30], [0, 0, 0.55, 0.30, 0.30]], { ...white, seg: 20, per: 2 }); put(0, [[0, 0, 0.55, 0.30, 0.30], [0, 0, 0.85, 0.26, 0.26], [0, 0, 1.15, 0.14, 0.14], [0, 0, 1.32, 0.001, 0.001]], { col: [0.80, 0.07, 0.07], skin: MAT.plain, shine: 0.9, seg: 20, per: 3 });
+                    for (const z of [-0.7, 0.1, 0.5]) ringOf(0, [0, 0, z], [0, 0, 1], 0.305, 0.022, { col: z > 0.4 ? [0.95, 0.75, 0.15] : [0.18, 0.19, 0.22], parts: 22, seg: 6 }); for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + 0.785; plate(0, [Math.sin(a) * 0.46, Math.cos(a) * 0.46, -0.78], [0.028, 0.22, 0.26], { col: [0.80, 0.07, 0.07], skin: MAT.plain, shine: 0.7, turn: [0, 0, -a], top: [0.6, 0.55], shift: [0, -0.12], cut: 0.012 }); } plate(0, [0, 0.31, 0.0], [0.09, 0.012, 0.22], { col: [0.95, 0.75, 0.15], skin: MAT.plain });
+                    put(0, [[0, 0, -1.02, 0.15, 0.15], [0, 0, -1.22, 0.24, 0.24], [0, 0, -1.215, 0.19, 0.19], [0, 0, -1.05, 0.08, 0.08]], { col: [0.20, 0.20, 0.23], shine: 0.8, seg: 16, per: 2, skin: MAT.metal, size: 1 }); const flame = (w, L, col) => put([0, 1, 2, 3], [[0, 0, -1.15, w * 0.8, w * 0.8, 0], [0, 0, -1.4, w, w, 1], [0, 0, -1.4 - L * 0.5, w * 0.6, w * 0.6, 2], [0, 0, -1.4 - L, 0.001, 0.001, 3]], glowing(col, { seg: 12, per: 4, bump: (p) => 0.03 * Math.sin(Math.atan2(p[0], p[1]) * 5 + p[2] * 7) })); flame(0.24, 1.9, (p, n, t) => mix3([1, 0.75, 0.25], [0.85, 0.15, 0.03], t)); flame(0.13, 1.1, (p, n, t) => mix3([1, 1, 0.95], [0.5, 0.85, 1], t));
+                } else if (look === 'tnt') { // the lit block of TNT: red sticks, a paper band with letters, and a fuse. y from -0.5
+                    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const x = (i - 1.5) * 0.245, z = (j - 1.5) * 0.245; if (i % 3 && j % 3) continue; rod(0, [x, -0.49, z], [x, 0.47, z], 0.121, { col: (p) => mix3([0.80, 0.10, 0.08], [0.58, 0.05, 0.05], noise3(p, 5, 209)), skin: MAT.blanket, size: 0.6, shine: 0.12, seg: 10 }); rod(0, [x, 0.462, z], [x, 0.478, z], 0.075, { col: [0.90, 0.82, 0.66], skin: MAT.plain, shine: 0, seg: 8 }); } plate(0, [0, -0.01, 0], [0.36, 0.47, 0.36], { col: [0.62, 0.07, 0.06], skin: MAT.plain, shine: 0.1 });
+                    plate(0, [0, 0, 0], [0.502, 0.17, 0.502], { col: [0.93, 0.90, 0.82], skin: T.cloth, size: 0.7, shine: 0, cut: 0.015 }); for (let f = 0; f < 4; f++) { const q = f * TAU / 4, s = Math.sin(q), c = Math.cos(q); ['1110100101110', '0100110100100', '0100101100100', '0100100100100'].forEach((row, r) => { for (let u = 0; u < 13; u++) if (row[u] === '1') { const lx = (u - 6) * 0.056, ly = 0.085 - r * 0.056; plate(0, [lx * c + 0.505 * s, ly, -lx * s + 0.505 * c], [0.028, 0.028, 0.004], { col: [0.09, 0.08, 0.08], skin: MAT.plain, shine: 0, turn: [0, q, 0], worn: false }); } }); }
+                    put(0, [[0, 0.47, 0, 0.022, 0.022], [0.03, 0.56, 0.01, 0.020, 0.020], [0.01, 0.64, 0.04, 0.018, 0.018], [0.05, 0.70, 0.05, 0.016, 0.016]], { col: [0.30, 0.27, 0.23], skin: MAT.blanket, size: 0.2, seg: 7, per: 3 }); lump(0, [0.055, 0.72, 0.055], [0.045, 0.055, 0.045], glowing([1, 0.86, 0.35], { seg: 9 })); lump(0, [0.055, 0.72, 0.055], [0.075, 0.03, 0.03], glowing([1, 0.45, 0.08], { seg: 7 })); lump(0, [0.055, 0.735, 0.055], [0.025, 0.09, 0.025], glowing([1, 0.62, 0.15], { seg: 7 }));
+                }
+            }
+        });
+        // A ray of light: 1 long and 1 wide, stretched by a.long and a.wide. look = its colour 'r,g,b'
+        SPECIES.ray = rig([[-1, [0, 0, 0]]], {
+            reach: 1, move(rot, a) { rot(0, a.pitch || 0, 0, a.spin || 0); turn[3] = turn[4] = a.wide || 1; turn[5] = a.long || 1; },
+            build(look) { const col = String(look || '0.2,0.9,1').split(',').map(Number), tube1 = (w, c, twist) => put(0, [[0, 0, 0, w * 0.4, w * 0.4], [0, 0, 0.01, w, w], [0, 0, 0.99, w, w], [0, 0, 1, w * 0.4, w * 0.4]], glowing(c, { seg: 12, per: 1 })); tube1(0.42, [1, 1, 1]); for (let k = 0; k < 5; k++) put(0, Array.from({ length: 33 }, (_, i) => { const q = k * TAU / 5 + i * 0.62, t = i / 32; return [Math.sin(q) * 0.72, Math.cos(q) * 0.72, t, 0.20, 0.012]; }), glowing(k % 2 ? mix3(col, [1, 1, 1], 0.45) : col, { seg: 6, per: 1, side: [0, 0, 1] })); }
+        });
+        // An explosion: a boiling ball of fire (a.core) and a ring of light around it (a.ring). look = 'r,g,b|r,g,b'
+        SPECIES.blast = rig([[-1, [0, 0, 0]], [-1, [0, 0, 0]], [-1, [0, 0, 0]]], {
+            reach: 1, move(rot, a) { const t = a.time || 0; rot(0, t * 0.7, t); turn[3] = turn[4] = turn[5] = Math.max(0.001, a.core); turn[9] = turn[11] = turn[10] = Math.max(0.001, a.ring); rot(1, 0, t * 0.8); rot(2, 1.1, 0, t * 0.6); turn[15] = turn[16] = turn[17] = Math.max(0.001, a.ring * 0.92); },
+            build(look) { const [c, r] = String(look || '1,0.6,0.1|0.2,0.9,1').split('|').map((v) => v.split(',').map(Number)), dark = mix3(c, [0.25, 0.05, 0.03], 0.75); lump(0, [0, 0, 0], [0.9, 0.9, 0.9], glowing((p) => { const v = noise3(p, 3.4, 211); return v < 0.45 ? mix3([1, 1, 0.92], c, ramp(0.2, 0.45, v)) : mix3(c, dark, ramp(0.5, 0.72, v)); }, { seg: 30, steps: 18, bump: (p) => 0.28 * (noise3(p, 3.4, 211) - 0.5) })); for (const b of [1, 2]) for (let k = 0; k < 40; k++) { const q = k / 40 * TAU, w = 0.035 + 0.035 * hash(k, b, 212); lump(b, [Math.sin(q), 0.05 * Math.sin(k * 2.3), Math.cos(q)], [w * 1.6, w, w * 1.6], glowing(k % 3 ? r : mix3(r, [1, 1, 1], 0.6), { seg: 6, steps: 4 })); } }
+        });
         // (end of the monsters)
 
         const shift = new Float64Array(BONES * 3);
@@ -8223,6 +8281,8 @@
             const flash = m.type === 'creeper' && (m.fuse || 0) > 0 && Math.floor(elapsed * 7) % 2 === 0; // swells and lights up before it goes boom
             animalQueue.push({ species, look, worn: (body && body.worn) || '', a, at, light: flash ? 2.4 : isNightmare(m.type) || m.type === 'door_watcher' ? Math.max(0.62, dynMul) : dynMul, hurt: m.hurt > 0 ? 0.5 : 0 });
         }
+        // Puts one finished body into this picture (with the box failsafe)
+        function showBody(species, look, at, a, light = dynMul, hurt = 0) { if (animalProg) animalQueue.push({ species, look, worn: '', a, at, light, hurt }); else drawAnimalBoxes(species, look, at, a, hurt > 0); }
         // 🤖 A Titan Mech: the machine, its door, its fire, its shield of light and sparks
         const mechMoods = new WeakMap();
         function queueMech(tm) {
@@ -26493,64 +26553,23 @@ precision mediump float;
             }
             // Primed TNT blocks pulsing white/crimson & swelling right before KABOOM (+ sizzling fuse & rising spark in Realistic Mode!)
             for (const t of primedTnts) {
-                const flash = Math.floor(t.fuse * 10) % 2 === 0;
-                const swell = 1.0 + Math.max(0, 0.4 - t.fuse) * 0.45;
-                const col = flash ? [1.0, 1.0, 1.0] : [0.92, 0.18, 0.18];
-                pushBox(dynVerts, t.x - 0.5 * swell, t.y - 0.5 * swell, t.z - 0.5 * swell, swell, swell, swell, col);
-                if (realisticMode) {
-                    if (!flash) pushBox(dynVerts, t.x - 0.52 * swell, t.y - 0.16 * swell, t.z - 0.52 * swell, 1.04 * swell, 0.32 * swell, 1.04 * swell, [0.95, 0.94, 0.92]);
-                    const spT = ((elapsed * 5.2 + t.x) % 1);
-                    pushBox(dynVerts, t.x - 0.05, t.y + 0.5 * swell, t.z - 0.05, 0.10, 0.22, 0.10, [0.24, 0.20, 0.18]);
-                    pushBox(dynVerts, t.x - 0.07 + Math.sin(elapsed * 22) * 0.08, t.y + 0.68 * swell + spT * 0.45, t.z - 0.07 + Math.cos(elapsed * 18) * 0.08, 0.14 * (1 - spT * 0.5), 0.14 * (1 - spT * 0.5), 0.14 * (1 - spT * 0.5), spT < 0.5 ? [1.0, 0.92, 0.28] : [0.55, 0.55, 0.58]);
-                }
+                const flash = Math.floor(t.fuse * 5) % 2 === 0, swell = 1.0 + Math.max(0, 0.4 - t.fuse) * 0.45;
+                showBody('flying', 'tnt', { x: t.x, y: t.y, z: t.z, yaw: 0, scale: swell }, { time: 0 }, flash ? 1.9 : Math.max(0.55, dynMul));
+                for (let e = 0; e < 7; e++) { const q = (elapsed * 1.9 + e * 0.143) % 1, w = 0.07 * (1 - q); pushBox(null, t.x + 0.05 + Math.sin(e * 2.6 + elapsed * 4) * q * 0.35, t.y + 0.72 * swell + q * 0.4 - q * q * 0.5, t.z + 0.05 + Math.cos(e * 3.1 + elapsed * 3) * q * 0.35, w, w, w, q < 0.5 ? [1, 0.92, 0.5] : [1, 0.5, 0.1]); } // sparks of the fuse
             }
             drawDragonMagic();
-            // 3D Flying Arrows, Blaze Fireballs, Wither Skulls & Warden Sonic Booms!
+            // Everything that flies looks where it flies: arrows, fireballs, skulls, waves of sound
             for (const ar of arrows) {
-                if (ar.owner === 'ghast') {
-                    const v = Math.hypot(ar.vx, ar.vy, ar.vz) || 1, spin = elapsed * 7;
-                    for (let k = 5; k >= 1; k--) { // flames and smoke trail behind it
-                        const s = 0.62 - k * 0.09, wob = Math.sin(spin * 2 + k * 2.1) * 0.09;
-                        pushBox(dynVerts, ar.x - ar.vx / v * k * 0.36 - s / 2 + wob, ar.y - ar.vy / v * k * 0.36 - s / 2, ar.z - ar.vz / v * k * 0.36 - s / 2 - wob, s, s, s, k > 3 ? [0.34, 0.27, 0.25] : [0.96, 0.42 + k * 0.10, 0.08]);
-                    }
-                    // a round ball: dark crust, orange sides and a hot yellow middle on every side
-                    const lump = (sx, sy, sz, col) => pushLocalBox(dynVerts, ar.x, ar.y, ar.z, spin * 0.4, -sx / 2, -sy / 2, -sz / 2, sx, sy, sz, col);
-                    const hot = 0.36 + 0.05 * Math.sin(spin * 3), flame = [1.0, 0.50, 0.10], core = [1.0, 0.90, 0.42];
-                    lump(0.78, 0.78, 0.78, [0.74, 0.20, 0.05]);
-                    lump(0.94, 0.60, 0.60, flame); lump(0.60, 0.94, 0.60, flame); lump(0.60, 0.60, 0.94, flame);
-                    lump(0.98, hot, hot, core); lump(hot, 0.98, hot, core); lump(hot, hot, 0.98, core);
-                } else if (ar.owner === 'dragon') {
-                    const v = Math.hypot(ar.vx, ar.vy, ar.vz) || 1;
-                    for (let k = 7; k >= 1; k--) { const w = 0.72 - k * 0.08, q = Math.sin(elapsed * 15 + k * 2.1) * 0.12; pushBox(dynVerts, ar.x - ar.vx / v * k * 0.42 - w / 2 + q, ar.y - ar.vy / v * k * 0.42 - w / 2, ar.z - ar.vz / v * k * 0.42 - w / 2 - q, w, w, w, k > 4 ? [0.30, 0.10, 0.44] : [0.80, 0.24 + k * 0.05, 0.98]); }
-                    pushBox(dynVerts, ar.x - 0.52, ar.y - 0.52, ar.z - 0.52, 1.04, 1.04, 1.04, [0.86, 0.28, 1.0]); pushBox(dynVerts, ar.x - 0.56, ar.y - 0.3, ar.z - 0.3, 1.12, 0.6, 0.6, [1, 0.86, 1]); pushBox(dynVerts, ar.x - 0.3, ar.y - 0.56, ar.z - 0.3, 0.6, 1.12, 0.6, [1, 0.86, 1]); pushBox(dynVerts, ar.x - 0.3, ar.y - 0.3, ar.z - 0.56, 0.6, 0.6, 1.12, [1, 0.86, 1]);
-                } else if (ar.owner === 'blaze') {
-                    pushBox(dynVerts, ar.x - 0.18, ar.y - 0.18, ar.z - 0.18, 0.36, 0.36, 0.36, [0.98, 0.44, 0.08]);
-                    pushBox(dynVerts, ar.x - 0.10, ar.y - 0.10, ar.z - 0.10, 0.20, 0.20, 0.20, [1.0, 0.94, 0.38]);
-                } else if (ar.owner === 'wither') {
-                    pushBox(dynVerts, ar.x - 0.22, ar.y - 0.22, ar.z - 0.22, 0.44, 0.44, 0.44, [0.14, 0.12, 0.18]);
-                    pushBox(dynVerts, ar.x - 0.12, ar.y - 0.12, ar.z - 0.12, 0.24, 0.24, 0.24, [0.76, 0.36, 0.98]);
-                } else if (ar.owner === 'warden') {
-                    pushBox(dynVerts, ar.x - 0.30, ar.y - 0.30, ar.z - 0.30, 0.60, 0.60, 0.60, [0.10, 0.86, 0.96]);
-                    pushBox(dynVerts, ar.x - 0.16, ar.y - 0.16, ar.z - 0.16, 0.32, 0.32, 0.32, [0.90, 1.0, 1.0]);
-                } else {
-                    const aCol = ar.owner === 'player' ? [0.98, 0.88, 0.32] : [0.95, 0.96, 1.0];
-                    if (realisticMode) {
-                        const spdA = Math.hypot(ar.vx || 0, ar.vy || 0, ar.vz || 1) || 1;
-                        const dxA = (ar.vx || 0) / spdA, dyA = (ar.vy || 0) / spdA, dzA = (ar.vz || 1) / spdA;
-                        pushBox(dynVerts, ar.x - 0.05, ar.y - 0.05, ar.z - 0.05, 0.10, 0.10, 0.10, [0.58, 0.38, 0.18]); // wooden shaft
-                        pushBox(dynVerts, ar.x + dxA * 0.18 - 0.055, ar.y + dyA * 0.18 - 0.055, ar.z + dzA * 0.18 - 0.055, 0.11, 0.11, 0.11, [0.82, 0.86, 0.92]); // steel arrowhead
-                        pushBox(dynVerts, ar.x - dxA * 0.22 - 0.06, ar.y - dyA * 0.22 - 0.06, ar.z - dzA * 0.22 - 0.06, 0.12, 0.12, 0.12, aCol); // feathered fletching tail
-                    } else {
-                        pushBox(dynVerts, ar.x - 0.07, ar.y - 0.07, ar.z - 0.07, 0.14, 0.14, 0.14, aCol);
-                    }
-                }
+                const v = Math.hypot(ar.vx, ar.vy, ar.vz) || 1, look = ['ghast', 'dragon', 'blaze', 'wither', 'warden', 'horror_boss'].includes(ar.owner) ? ar.owner : ar.owner === 'player' ? 'arrow' : 'bone_arrow', seed = (ar.dmg || 1) * 1.7 + (ar.life || 0) * 0.01;
+                showBody('flying', look, { x: ar.x, y: ar.y, z: ar.z, yaw: Math.atan2(ar.vx, ar.vz), scale: 1 }, { pitch: -Math.asin(Math.max(-1, Math.min(1, ar.vy / v))), spin: /arrow/.test(look) ? elapsed * 9 : look === 'wither' || look === 'horror_boss' ? 0 : elapsed * 2, time: elapsed + seed }, Math.max(0.6, dynMul));
             }
             // 3D Flying Ender Pearls & Glowing Eyes of Ender!
             for (const ep of enderProjs) {
-                const outer = ep.kind === 'eye_ender' ? [0.16, 0.90, 0.44] : [0.08, 0.58, 0.46];
-                const core = ep.kind === 'eye_ender' ? [0.85, 1.0, 0.52] : [0.68, 0.34, 0.98];
-                pushBox(dynVerts, ep.x - 0.17, ep.y - 0.17, ep.z - 0.17, 0.34, 0.34, 0.34, outer);
-                pushBox(dynVerts, ep.x - 0.09, ep.y - 0.09, ep.z - 0.09, 0.18, 0.18, 0.18, core);
+                const eye = ep.kind === 'eye_ender', v = Math.hypot(ep.vx, ep.vy, ep.vz) || 1; // the pearl tumbles as it flies, the eye looks at you
+                showBody('flying', ep.kind, { x: ep.x, y: ep.y + (eye ? 0.05 * Math.sin(elapsed * 5) : 0), z: ep.z, yaw: eye ? Math.atan2(player.x - ep.x, player.z - ep.z) + 0.25 * Math.sin(elapsed * 2.4) : Math.atan2(ep.vx, ep.vz), scale: eye ? 1.25 : 1 }, { pitch: eye ? Math.atan2(ep.y - player.y - 1.5, 3) * 0.6 : -Math.asin(Math.max(-1, Math.min(1, ep.vy / v))), spin: eye ? 0 : elapsed * 5, time: elapsed }, Math.max(0.75, dynMul));
+                for (let e = 0; e < 10; e++) { // sparkles stay behind on its way
+                    const q = (elapsed * 1.5 + e * 0.1) % 1, w = 0.055 * (1 - q), b = q * 0.09; pushBox(null, ep.x - ep.vx * b + Math.sin(e * 2.4 + elapsed) * 0.16 * (0.4 + q), ep.y - ep.vy * b + Math.cos(e * 3.3) * 0.14, ep.z - ep.vz * b + Math.sin(e * 4.1) * 0.16 * (0.4 + q), w, w, w, eye ? (e % 3 ? [0.35, 1.0, 0.5] : [0.92, 1.0, 0.6]) : (e % 3 ? [0.76, 0.34, 1.0] : [0.20, 0.86, 0.72]));
+                }
             }
             // Split unlit sky/flames/fireflies/projectiles (0..unlitFloatEnd) from realistically lit 3D entities (unlitFloatEnd..dynFloatLen)!
             const unlitFloatEnd = dynFloatLen;
@@ -26635,43 +26654,21 @@ precision mediump float;
             if (godMode) for (const tm of getAllTitanMechs()) if (!(ridingMech && tm === riddenMech)) queueMech(tm); // from the cockpit you do not see your own machine
             // 3D Flying 10,000x-TNT Hyper-Nuke Titan Mech Missiles with Blazing Plasma Plumes!
             for (const ms of mechMissiles) {
-                pushBox(dynVerts, ms.x - 0.85, ms.y - 0.85, ms.z - 0.85, 1.70, 1.70, 1.70, [0.98, 0.14, 0.16]);
-                pushBox(dynVerts, ms.x - 0.52, ms.y - 0.52, ms.z - 0.52, 1.04, 1.04, 1.04, [1.0, 0.96, 0.36]);
                 const spd = Math.hypot(ms.vx, ms.vy, ms.vz) || 1;
-                for (let tr = 1; tr <= 3; tr++) {
-                    const tx = ms.x - (ms.vx / spd) * (tr * 1.45), ty = ms.y - (ms.vy / spd) * (tr * 1.45), tz = ms.z - (ms.vz / spd) * (tr * 1.45);
-                    const sz = 1.2 - tr * 0.25;
-                    pushBox(dynVerts, tx - sz * 0.5, ty - sz * 0.5, tz - sz * 0.5, sz, sz, sz, tr === 1 ? [0.22, 0.96, 1.0] : [1.0, 0.52, 0.08]);
-                }
+                showBody('flying', 'missile', { x: ms.x, y: ms.y, z: ms.z, yaw: Math.atan2(ms.vx, ms.vz), scale: 2.1 }, { pitch: -Math.asin(ms.vy / spd), spin: elapsed * 1.5, time: elapsed + ms.x * 0.01 }, Math.max(0.6, dynMul));
+                for (let tr = 1; tr <= 9; tr++) { const w = 0.35 + tr * 0.13, b = (4.5 + tr * 1.3) / spd, wob = Math.sin(tr * 2.4 + elapsed * 9) * 0.10 * tr, c = 0.92 - tr * 0.055; pushBox(null, ms.x - ms.vx * b - w / 2 + wob, ms.y - ms.vy * b - w / 2, ms.z - ms.vz * b - w / 2 - wob, w, w, w, [c, c, c]); } // smoke
             }
             // 3D Expanding Nuclear Fireballs & Hyper Plasma Shockwave Rings!
             for (const ex of mechExplosions) {
                 const prog = 1 - Math.max(0, ex.life / Math.max(0.01, ex.maxLife));
                 const rNow = Math.max(1.2, ex.maxRad * (0.25 + 0.75 * Math.pow(prog, 0.55)));
-                const coreSz = rNow * (1 - prog * 0.55);
-                if (coreSz > 0.6) {
-                    pushBox(dynVerts, ex.x - coreSz * 0.5, ex.y - coreSz * 0.5, ex.z - coreSz * 0.5, coreSz, coreSz, coreSz, ex.colCore);
-                }
-                const ringN = 10;
-                const segS = Math.max(0.7, rNow * 0.18 * (1 - prog * 0.5));
-                for (let k = 0; k < ringN; k++) {
-                    const a = (k / ringN) * Math.PI * 2 + prog * 1.4;
-                    const rx = ex.x + Math.cos(a) * rNow, rz = ex.z + Math.sin(a) * rNow;
-                    pushBox(dynVerts, rx - segS * 0.5, ex.y - segS * 0.35, rz - segS * 0.5, segS, segS * 0.7, segS, ex.colRing);
-                }
+                showBody('blast', ex.colCore.map((c) => c.toFixed(2)) + '|' + ex.colRing.map((c) => c.toFixed(2)), { x: ex.x, y: ex.y, z: ex.z, yaw: 0, scale: 1 }, { core: rNow * 0.62 * (1 - prog * 0.65), ring: rNow, time: prog * 2.5 }, 1);
             }
             // Thick Blazing 3D Plasma Laser Beams (Titan Mech + Godzilla Atomic Mouth Laser!)
             for (const bm of mechBeams) {
-                const segs = bm.radMult ? 18 : 14;
-                const rad = (0.55 * (bm.life / Math.max(0.01, bm.maxLife)) + 0.18) * (bm.radMult || 1.0);
-                for (let s = 0; s <= segs; s++) {
-                    const t = s / segs;
-                    const bx = bm.x0 + (bm.x1 - bm.x0) * t;
-                    const by = bm.y0 + (bm.y1 - bm.y0) * t;
-                    const bz = bm.z0 + (bm.z1 - bm.z0) * t;
-                    pushBox(dynVerts, bx - rad, by - rad, bz - rad, rad * 2, rad * 2, rad * 2, bm.col);
-                    pushBox(dynVerts, bx - rad * 0.45, by - rad * 0.45, bz - rad * 0.45, rad * 0.9, rad * 0.9, rad * 0.9, [1, 1, 1]);
-                }
+                const wide = 1.35 * (0.55 * (bm.life / Math.max(0.01, bm.maxLife)) + 0.18) * (bm.radMult || 1.0), dx = bm.x1 - bm.x0, dy = bm.y1 - bm.y0, dz = bm.z1 - bm.z0, long = Math.hypot(dx, dy, dz) || 1;
+                showBody('ray', bm.col.map((c) => c.toFixed(2)).join(), { x: bm.x0, y: bm.y0, z: bm.z0, yaw: Math.atan2(dx, dz), scale: 1 }, { pitch: -Math.asin(dy / long), spin: elapsed * 14, wide, long }, 1);
+                for (let e = 0; e < 8; e++) { const a = e * 0.785 + elapsed * 9, w = wide * 0.55, R = wide * (1.2 + 0.8 * Math.sin(elapsed * 20 + e)); pushBox(null, bm.x1 + Math.cos(a) * R - w / 2, bm.y1 + Math.sin(a * 1.7) * R - w / 2, bm.z1 + Math.sin(a) * R - w / 2, w, w, w, e % 2 ? bm.col : [1, 1, 1]); } // sparks where it hits
             }
             for (const m of mobs) {
                 const mobVar = ensureMobVariant(m);
