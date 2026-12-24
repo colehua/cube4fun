@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v198"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v199"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8292,6 +8292,61 @@ try {
     pass('CubeCraft: Endermen stay in every mode, the Ender Dragon fights (fire, dives, rest, fury), realistic metal mechs with a working door, real bodies for everything that flies');
 } catch (err) {
     fail('CubeCraft dragon, Endermen and mechs', err);
+}
+
+// ⛳ Cube Golf: one shot for each hole, and each hole can be done with one shot
+try {
+    const html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), from = html.indexOf("        const golfCanvas = document.getElementById('canvas-golf');");
+    const code = html.slice(from, html.indexOf('        // ==========================================\n        // GAME 26', from));
+    const els = {}, hear = {}, el = (id) => (els[id] ||= { textContent: '', addEventListener: (t, f) => { hear[id + t] = f; }, getContext: () => null, getBoundingClientRect: () => ({ left: 0, top: 0, width: 720, height: 440 }), width: 720, height: 440, classList: { contains: () => false } });
+    const run = new Function('document', 'window', 'localStorage', 'playSfx', 'addArcadeCoins', 'pauseAllActiveGames', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Prop', code + '\nreturn (c) => eval(c);')({ getElementById: el }, {}, { getItem: () => null, setItem() {} }, () => {}, (n) => n, () => {}, () => 1, () => {}, { now: () => 0 }, {});
+    const holes = run('GOLF_HOLES');
+    assert.equal(holes.length, 9);
+    const shoot = (H, deg, dist, wait = 0) => {
+        const a = deg * Math.PI / 180, b = { x: H.tee.x, y: H.tee.y, vx: Math.cos(a) * dist * run('GOLF_POWER'), vy: Math.sin(a) * dist * run('GOLF_POWER') }, gates = H.movers.map((m) => ({ ...m }));
+        const move = run('golfMoveGates'), step = run('golfStep');
+        for (let i = 0; i < wait; i++) move(gates);
+        for (let i = 0; i < 900; i++) { move(gates); const end = step(b, gates, H); if (end) return end; }
+        return 'stop';
+    };
+    const good = holes.map((H, n) => { // a good shot must also work when the hand is not exact
+        for (let wait = 0; wait <= (H.movers.length ? 120 : 0); wait += 40) for (let dist = 70; dist <= 125; dist += 5) for (let deg = 0; deg < 360; deg += 1) {
+            if (shoot(H, deg, dist, wait) !== 'in') continue;
+            let near = 0;
+            for (const d of [-0.8, 0.8]) for (const p of [-4, 0, 4]) near += shoot(H, deg + d, dist + p, wait) === 'in';
+            if (near >= 5) return { deg, dist, wait };
+        }
+        return assert.fail(`Hole ${n + 1} (${H.name}) cannot be done in one shot`);
+    });
+    // Play the real game with these shots: nine holes in one
+    const tap = (type, x, y) => hear['canvas-golf' + type]({ preventDefault() {}, clientX: x, clientY: y });
+    const pull = ({ deg, dist }) => { const a = deg * Math.PI / 180; tap('pointerdown', 400, 200); tap('pointermove', 400 - Math.cos(a) * dist, 200 - Math.sin(a) * dist); tap('pointerup', 0, 0); };
+    run('startGolfGame()');
+    good.forEach((shot, n) => {
+        assert.equal(run('golfHoleIdx'), n, `Hole ${n} did not count`);
+        for (let i = 0; i < shot.wait; i++) run('updateGolf()');
+        pull(shot);
+        assert.equal(els['golf-shot'].textContent, '0');
+        for (let i = 0; i < 1000 && run('golfHoleIdx') === n && !run('golfLost'); i++) run('updateGolf()');
+    });
+    assert.equal(run('golfHoleIdx'), 9);
+    assert.ok(run('golfScore') >= 1800);
+    // A bad shot loses at once; a tap starts the same hole again without points
+    run('startGolfGame(4)');
+    pull({ deg: 0, dist: 60 });
+    for (let i = 0; i < 1000 && !run('golfLost'); i++) run('updateGolf()');
+    assert.match(run('golfLost'), /SPLASH/);
+    pull(good[4]);
+    assert.ok(run('golfLost'), 'There must be no second shot');
+    for (let i = 0; i < 50; i++) run('updateGolf()');
+    tap('pointerdown', 300, 200);
+    assert.equal([run('golfHoleIdx'), run('golfLost'), run('golfScore'), run('golfStrokes')].join(), '4,,0,0');
+    run('startGolfGame(0)'); pull({ deg: 180, dist: 40 });
+    for (let i = 0; i < 1000 && !run('golfLost'); i++) run('updateGolf()');
+    assert.match(run('golfLost'), /NOT IN/);
+    pass('Cube Golf: each of the 9 holes can be done in one shot (also with a hand that is not exact), a miss or a splash loses, then the same hole starts again');
+} catch (err) {
+    fail('Cube Golf one-shot check', err);
 }
 
 // 🌻 Plants vs Cubes: 74 plants, 76 zombies, 100 levels, one rising difficulty curve, old saves, and a bot that has to win

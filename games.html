@@ -11704,13 +11704,14 @@
                     <h2 class="game-title-text">⛳ Cube Golf <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>HOLE: <span id="golf-hole">1</span>/9</span>
-                        <span>STROKES: <span id="golf-strokes">0</span> (Par <span id="golf-par">2</span>)</span>
+                        <span id="golf-name">First Putt</span>
+                        <span>SHOTS LEFT: <span id="golf-shot">1</span></span>
                         <span>SCORE: <span id="golf-score">0</span></span>
                         <span class="record-pill">🏆 BEST: <span id="golf-best">0</span></span>
                     </div>
                 </div>
                 <div id="golf-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    ⛳ Pull back anywhere on the green to aim, then release to putt into the flag hole!
+                    ⛳ ONE shot for each hole! Pull back anywhere to aim, then let go.
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -11737,7 +11738,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    🖐️ Drag back to aim &amp; release to putt • Bounce off wooden walls • Grab ⭐ Star Coins • Watch out for 🏖️ Sand &amp; 🌊 Water!
+                    🖐️ Drag back to aim &amp; let go • You have only ONE shot: every hole can be done! • Bounce off the wooden walls • Grab ⭐ Star Coins • 🏖️ Sand is slow, 🌊 Water means you lose!
                 </div>
             </div>
 
@@ -45889,31 +45890,34 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
         const golfCanvas = document.getElementById('canvas-golf');
         const golfCtx = golfCanvas ? golfCanvas.getContext('2d') : null;
 
+        // Every hole can be done in ONE shot (the site test searches the shots). One shot is all you get!
+        const GOLF_POWER = 0.125, GOLF_BOUNCE = 0.9;
         const GOLF_HOLES = [
-            { par: 2, tee: { x: 110, y: 220 }, cup: { x: 610, y: 220 }, walls: [], sand: [], water: [], movers: [], stars: [{ x: 360, y: 220 }] },
-            { par: 2, tee: { x: 110, y: 340 }, cup: { x: 600, y: 110 }, walls: [{ x: 320, y: 150, w: 28, h: 255 }], sand: [], water: [], movers: [], stars: [{ x: 220, y: 120 }, { x: 480, y: 220 }] },
-            { par: 3, tee: { x: 100, y: 220 }, cup: { x: 620, y: 220 }, walls: [], sand: [{ x: 280, y: 165, w: 150, h: 110 }], water: [], movers: [{ x: 460, y: 100, w: 24, h: 100, vy: 2.2, minY: 44, maxY: 300 }], stars: [{ x: 355, y: 95 }] },
-            { par: 3, tee: { x: 110, y: 110 }, cup: { x: 610, y: 330 }, walls: [{ x: 240, y: 35, w: 26, h: 240 }, { x: 455, y: 165, w: 26, h: 240 }], sand: [], water: [], movers: [], stars: [{ x: 360, y: 220 }] },
-            { par: 3, tee: { x: 100, y: 220 }, cup: { x: 625, y: 220 }, walls: [], sand: [], water: [{ x: 260, y: 150, w: 200, h: 140 }], movers: [], stars: [{ x: 360, y: 85 }, { x: 360, y: 355 }] },
-            { par: 3, tee: { x: 105, y: 340 }, cup: { x: 615, y: 340 }, walls: [{ x: 348, y: 145, w: 26, h: 260 }], sand: [{ x: 200, y: 70, w: 320, h: 60 }], water: [], movers: [], stars: [{ x: 360, y: 95 }] },
-            { par: 3, tee: { x: 105, y: 220 }, cup: { x: 620, y: 220 }, walls: [{ x: 240, y: 120, w: 22, h: 200 }], sand: [], water: [], movers: [{ x: 430, y: 90, w: 24, h: 95, vy: 2.8, minY: 44, maxY: 305 }], stars: [{ x: 340, y: 100 }, { x: 520, y: 330 }] },
-            { par: 4, tee: { x: 95, y: 95 }, cup: { x: 625, y: 95 }, walls: [{ x: 220, y: 35, w: 26, h: 260 }, { x: 470, y: 35, w: 26, h: 260 }], sand: [], water: [{ x: 270, y: 130, w: 175, h: 130 }], movers: [], stars: [{ x: 360, y: 345 }] },
-            { par: 4, tee: { x: 95, y: 345 }, cup: { x: 625, y: 95 }, walls: [{ x: 240, y: 170, w: 24, h: 235 }, { x: 460, y: 35, w: 24, h: 235 }], sand: [{ x: 300, y: 185, w: 120, h: 75 }], water: [], movers: [{ x: 350, y: 70, w: 24, h: 80, vy: 2.6, minY: 44, maxY: 315 }], stars: [{ x: 165, y: 110 }, { x: 550, y: 335 }] }
+            {name: 'First Putt', tee: {x: 110, y: 220}, cup: {x: 610, y: 220}, walls: [], sand: [], water: [], movers: [], stars: [{x: 360, y: 220}]},
+            {name: 'Over the Wall', tee: {x: 110, y: 330}, cup: {x: 600, y: 300}, walls: [{x: 340, y: 215, w: 28, h: 190}], sand: [], water: [], movers: [], stars: [{x: 355, y: 70}]},
+            {name: 'Gate Keeper', tee: {x: 100, y: 220}, cup: {x: 620, y: 220}, walls: [], sand: [{x: 240, y: 175, w: 110, h: 90}], water: [], movers: [{x: 460, y: 100, w: 24, h: 90, vy: 1.8, minY: 44, maxY: 300}], stars: [{x: 355, y: 75}]},
+            {name: 'Thread the Needle', tee: {x: 110, y: 110}, cup: {x: 610, y: 330}, walls: [{x: 235, y: 35, w: 24, h: 100}, {x: 455, y: 302, w: 24, h: 103}], sand: [{x: 290, y: 60, w: 110, h: 70}, {x: 300, y: 310, w: 110, h: 70}], water: [], movers: [], stars: [{x: 360, y: 220}]},
+            {name: 'Round the Lake', tee: {x: 100, y: 220}, cup: {x: 625, y: 220}, walls: [], sand: [], water: [{x: 260, y: 150, w: 200, h: 140}], movers: [], stars: [{x: 360, y: 75}, {x: 360, y: 365}]},
+            {name: 'Sky Bank', tee: {x: 105, y: 340}, cup: {x: 615, y: 340}, walls: [{x: 348, y: 165, w: 26, h: 240}], sand: [{x: 210, y: 320, w: 100, h: 70}, {x: 420, y: 320, w: 100, h: 70}], water: [], movers: [], stars: [{x: 360, y: 68}]},
+            {name: 'Lift and Wall', tee: {x: 105, y: 220}, cup: {x: 620, y: 220}, walls: [{x: 240, y: 155, w: 22, h: 130}], sand: [], water: [], movers: [{x: 440, y: 90, w: 24, h: 80, vy: 2.0, minY: 44, maxY: 315}], stars: [{x: 350, y: 68}]},
+            {name: 'Deep Dive', tee: {x: 95, y: 95}, cup: {x: 625, y: 95}, walls: [{x: 215, y: 35, w: 24, h: 150}, {x: 480, y: 35, w: 24, h: 150}], sand: [], water: [{x: 280, y: 110, w: 160, h: 130}], movers: [], stars: [{x: 360, y: 370}]},
+            {name: 'Grand Finale', tee: {x: 95, y: 345}, cup: {x: 625, y: 330}, walls: [{x: 230, y: 240, w: 24, h: 165}, {x: 470, y: 240, w: 24, h: 165}], sand: [{x: 290, y: 300, w: 140, h: 80}], water: [], movers: [{x: 350, y: 150, w: 24, h: 70, vy: 1.6, minY: 44, maxY: 225}], stars: [{x: 300, y: 80}, {x: 440, y: 80}]}
         ];
 
         let golfActive = false, golfPaused = false, golfRaf = null;
         let golfHoleIdx = 0, golfStrokes = 0, golfScore = 0;
         let golfBest = parseInt(localStorage.getItem('cube_golf_best') || '0', 10);
-        let golfBall = { x: 110, y: 220, vx: 0, vy: 0, lastSafeX: 110, lastSafeY: 220 };
+        let golfBall = { x: 110, y: 220, vx: 0, vy: 0 };
         let golfMovers = [], golfStars = [], golfPopups = [], golfDrag = null, golfNextTimer = 0;
+        let golfLost = '', golfLostWait = 0, golfFrameMs = 0, golfFrameLeft = 0; // golfLost: why the round is over
 
         { const b = document.getElementById('golf-best'); if (b) b.textContent = String(golfBest); }
 
         function updateGolfHud() {
             const hole = GOLF_HOLES[golfHoleIdx % GOLF_HOLES.length];
             const hEl = document.getElementById('golf-hole'); if (hEl) hEl.textContent = String((golfHoleIdx % GOLF_HOLES.length) + 1);
-            const sEl = document.getElementById('golf-strokes'); if (sEl) sEl.textContent = String(golfStrokes);
-            const pEl = document.getElementById('golf-par'); if (pEl) pEl.textContent = String(hole.par);
+            const sEl = document.getElementById('golf-shot'); if (sEl) sEl.textContent = golfStrokes ? '0' : '1';
+            const nEl = document.getElementById('golf-name'); if (nEl) nEl.textContent = hole.name;
             const scEl = document.getElementById('golf-score'); if (scEl) scEl.textContent = String(golfScore);
             const bEl = document.getElementById('golf-best'); if (bEl) bEl.textContent = String(golfBest);
         }
@@ -45922,22 +45926,28 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             golfHoleIdx = idx;
             const h = GOLF_HOLES[golfHoleIdx % GOLF_HOLES.length];
             golfStrokes = 0;
-            golfBall = { x: h.tee.x, y: h.tee.y, vx: 0, vy: 0, lastSafeX: h.tee.x, lastSafeY: h.tee.y };
+            golfBall = { x: h.tee.x, y: h.tee.y, vx: 0, vy: 0 };
             golfMovers = h.movers.map(m => ({ ...m }));
             golfStars = h.stars.map(s => ({ ...s, got: false }));
             golfDrag = null;
             golfNextTimer = 0;
+            golfLost = '';
             updateGolfHud();
         }
 
-        function startGolfGame() {
+        function setGolfStatus(msg) { const el = document.getElementById('golf-status'); if (el) el.textContent = msg; }
+
+        // hole: start at this hole (after a lost shot you try the same hole again)
+        function startGolfGame(hole = 0) {
             if (golfRaf) cancelAnimationFrame(golfRaf);
             pauseAllActiveGames('golf');
             golfActive = true;
             golfPaused = false;
             golfScore = 0;
             golfPopups = [];
-            loadGolfHole(0);
+            golfFrameMs = 0; golfFrameLeft = 0;
+            loadGolfHole(typeof hole === 'number' ? hole : 0);
+            setGolfStatus('⛳ ONE shot for each hole! Follow the dotted line and use the walls.');
             const pBtn = document.getElementById('btn-golf-pause');
             if (pBtn) pBtn.textContent = '⏸️ Pause';
             playSfx('fanfare');
@@ -45950,70 +45960,70 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             const pBtn = document.getElementById('btn-golf-pause');
             if (pBtn) pBtn.textContent = golfPaused ? '▶ Resume' : '⏸️ Pause';
             if (golfPaused) drawGolfScene('⏸️ PAUSED', 'Click Resume to keep putting!');
-            else golfRaf = requestAnimationFrame(golfLoop);
+            else { golfFrameMs = 0; golfRaf = requestAnimationFrame(golfLoop); }
         }
 
+        const golfInside = (b, q) => b.x > q.x && b.x < q.x + q.w && b.y > q.y && b.y < q.y + q.h;
         function golfBounceRect(b, rect, r) {
-            const cx = Math.max(rect.x, Math.min(b.x, rect.x + rect.w));
-            const cy = Math.max(rect.y, Math.min(b.y, rect.y + rect.h));
+            const cx = Math.max(rect.x, Math.min(b.x, rect.x + rect.w)), cy = Math.max(rect.y, Math.min(b.y, rect.y + rect.h));
             const dx = b.x - cx, dy = b.y - cy;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < r * r) {
-                if (Math.abs(dx) > Math.abs(dy)) {
-                    b.vx = -b.vx * 0.85;
-                    b.x = dx >= 0 ? rect.x + rect.w + r : rect.x - r;
-                } else {
-                    b.vy = -b.vy * 0.85;
-                    b.y = dy >= 0 ? rect.y + rect.h + r : rect.y - r;
-                }
-                playSfx('jump');
+            if (dx * dx + dy * dy >= r * r) return false;
+            if (Math.abs(dx) > Math.abs(dy)) {
+                b.vx = -b.vx * GOLF_BOUNCE;
+                b.x = dx >= 0 ? rect.x + rect.w + r : rect.x - r;
+            } else {
+                b.vy = -b.vy * GOLF_BOUNCE;
+                b.y = dy >= 0 ? rect.y + rect.h + r : rect.y - r;
             }
+            return true;
+        }
+        const golfMoveGates = (movers) => { for (const m of movers) { m.y += m.vy; if (m.y < m.minY || m.y > m.maxY) m.vy *= -1; } };
+        // One step (1/60 second) of a rolling ball. The game, the aim line and the site test all use it. Answer: '', 'in', 'splash' or 'stop'
+        function golfStep(b, movers, h) {
+            const r = 12, k = GOLF_BOUNCE;
+            b.hit = false;
+            for (let s = 0; s < 3; s++) {
+                b.x += b.vx / 3;
+                b.y += b.vy / 3;
+                // Edge of the course (35..685, 35..405)
+                if (b.x < 35 + r) { b.x = 35 + r; b.vx = Math.abs(b.vx) * k; b.hit = true; }
+                if (b.x > 685 - r) { b.x = 685 - r; b.vx = -Math.abs(b.vx) * k; b.hit = true; }
+                if (b.y < 35 + r) { b.y = 35 + r; b.vy = Math.abs(b.vy) * k; b.hit = true; }
+                if (b.y > 405 - r) { b.y = 405 - r; b.vy = -Math.abs(b.vy) * k; b.hit = true; }
+                for (const w of h.walls) if (golfBounceRect(b, w, r)) b.hit = true;
+                for (const m of movers) if (golfBounceRect(b, m, r)) b.hit = true;
+            }
+            const fric = h.sand.some((q) => golfInside(b, q)) ? 0.92 : 0.982;
+            b.vx *= fric;
+            b.vy *= fric;
+            const v = Math.hypot(b.vx, b.vy);
+            if (h.water.some((q) => golfInside(b, q))) return 'splash';
+            if (Math.hypot(b.x - h.cup.x, b.y - h.cup.y) < 19 && v < 7.5) return 'in';
+            return v < 0.12 ? 'stop' : '';
+        }
+        // The one shot was not good: the round is over
+        function loseGolf(why) {
+            golfLost = why;
+            golfLostWait = 45;
+            golfBall.vx = golfBall.vy = 0;
+            golfPopups.push({ x: Math.max(150, Math.min(570, golfBall.x)), y: Math.max(90, golfBall.y - 24), text: why, color: '#fca5a5', life: 45 });
+            setGolfStatus('💥 One shot only! Tap to try this hole again.');
+            playSfx('bonk');
         }
 
         function updateGolf() {
             const h = GOLF_HOLES[golfHoleIdx % GOLF_HOLES.length];
-            for (const m of golfMovers) {
-                m.y += m.vy;
-                if (m.y < m.minY || m.y > m.maxY) m.vy *= -1;
-            }
+            if (golfLost) { if (golfLostWait > 0) golfLostWait--; return; }
+            golfMoveGates(golfMovers);
             if (golfNextTimer > 0) {
                 golfNextTimer--;
                 if (golfNextTimer <= 0) loadGolfHole(golfHoleIdx + 1);
                 return;
             }
-
             const b = golfBall;
-            const r = 12;
-            const subSteps = 3;
-            for (let s = 0; s < subSteps; s++) {
-                b.x += b.vx / subSteps;
-                b.y += b.vy / subSteps;
-                // Outer course bounds (35..685, 35..405)
-                if (b.x < 35 + r) { b.x = 35 + r; b.vx = Math.abs(b.vx) * 0.85; playSfx('jump'); }
-                if (b.x > 685 - r) { b.x = 685 - r; b.vx = -Math.abs(b.vx) * 0.85; playSfx('jump'); }
-                if (b.y < 35 + r) { b.y = 35 + r; b.vy = Math.abs(b.vy) * 0.85; playSfx('jump'); }
-                if (b.y > 405 - r) { b.y = 405 - r; b.vy = -Math.abs(b.vy) * 0.85; playSfx('jump'); }
-                for (const w of h.walls) golfBounceRect(b, w, r);
-                for (const m of golfMovers) golfBounceRect(b, m, r);
-            }
-
-            // Sand friction
-            let fric = 0.982;
-            for (const sd of h.sand) {
-                if (b.x > sd.x && b.x < sd.x + sd.w && b.y > sd.y && b.y < sd.y + sd.h) fric = 0.92;
-            }
-            b.vx *= fric;
-            b.vy *= fric;
-            if (Math.hypot(b.vx, b.vy) < 0.12) { b.vx = 0; b.vy = 0; }
-
-            // Water hazard splash!
-            for (const wt of h.water) {
-                if (b.x > wt.x && b.x < wt.x + wt.w && b.y > wt.y && b.y < wt.y + wt.h) {
-                    b.x = b.lastSafeX; b.y = b.lastSafeY; b.vx = 0; b.vy = 0;
-                    golfPopups.push({ x: wt.x + wt.w / 2, y: wt.y + wt.h / 2, text: '💦 SPLASH! Reset!', color: '#38bdf8', life: 36 });
-                    playSfx('bonk');
-                }
-            }
+            if (!golfStrokes) return; // the ball waits for its one shot
+            const end = golfStep(b, golfMovers, h);
+            if (b.hit) playSfx('jump');
 
             // Star coins
             for (const st of golfStars) {
@@ -46027,14 +46037,11 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 }
             }
 
-            // Cup check!
-            const distCup = Math.hypot(b.x - h.cup.x, b.y - h.cup.y);
-            if (distCup < 19 && Math.hypot(b.vx, b.vy) < 7.5) {
+            if (end === 'splash') { loseGolf('💦 SPLASH!'); return; }
+            if (end === 'stop') { loseGolf('😮 NOT IN THE HOLE!'); return; }
+            if (end === 'in') {
                 b.x = h.cup.x; b.y = h.cup.y; b.vx = 0; b.vy = 0;
-                const isHio = golfStrokes === 1;
-                const label = isHio ? '🏆 HOLE-IN-ONE!!' : (golfStrokes < h.par ? '🦅 BIRDIE!!' : (golfStrokes === h.par ? '⛳ PAR!' : '✅ SUNK!'));
-                const pts = isHio ? 200 : (golfStrokes < h.par ? 140 : (golfStrokes === h.par ? 100 : 60));
-                const coins = isHio ? 15 : (golfStrokes < h.par ? 10 : (golfStrokes === h.par ? 6 : 3));
+                const label = '🏆 HOLE-IN-ONE!!', pts = 200, coins = 15;
                 golfScore += pts;
                 if (golfScore > golfBest) {
                     golfBest = golfScore;
@@ -46044,7 +46051,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 addArcadeCoins(coins, label, { source: 'golf' });
                 golfPopups.push({ x: h.cup.x, y: h.cup.y - 24, text: `${label} +${pts}`, color: '#fde047', life: 55 });
                 playSfx('fanfare');
-                if (isHio && typeof triggerConfetti === 'function') triggerConfetti(22);
+                if (typeof triggerConfetti === 'function') triggerConfetti(22);
                 updateGolfHud();
                 golfNextTimer = 55;
             }
@@ -46098,19 +46105,26 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             ctx.fillStyle = '#ef4444';
             ctx.beginPath(); ctx.moveTo(hole.cup.x, hole.cup.y - 46); ctx.lineTo(hole.cup.x + 28, hole.cup.y - 36); ctx.lineTo(hole.cup.x, hole.cup.y - 26); ctx.closePath(); ctx.fill();
 
-            // Slingshot aim preview
-            if (golfDrag && golfBall.vx === 0 && golfBall.vy === 0) {
+            // Aim line: it shows the way of the ball, also off the walls. The last part you must guess yourself!
+            if (golfDrag && !golfStrokes) {
                 const dx = golfDrag.sx - golfDrag.cx, dy = golfDrag.sy - golfDrag.cy;
-                const dist = Math.min(130, Math.hypot(dx, dy));
-                const ang = Math.atan2(dy, dx);
-                ctx.save();
-                ctx.setLineDash([7, 7]);
-                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
-                ctx.beginPath();
-                ctx.moveTo(golfBall.x, golfBall.y);
-                ctx.lineTo(golfBall.x + Math.cos(ang) * dist * 1.4, golfBall.y + Math.sin(ang) * dist * 1.4);
-                ctx.stroke();
-                ctx.restore();
+                const dist = Math.min(130, Math.hypot(dx, dy)), ang = Math.atan2(dy, dx);
+                if (dist >= 10) {
+                    const g = { x: golfBall.x, y: golfBall.y, vx: Math.cos(ang) * dist * GOLF_POWER, vy: Math.sin(ang) * dist * GOLF_POWER }, gates = golfMovers.map((m) => ({ ...m }));
+                    const way = [];
+                    for (let i = 0; i < 600; i++) { golfMoveGates(gates); if (golfStep(g, gates, hole)) break; way.push(g.x, g.y); }
+                    const seen = Math.floor(way.length / 2 * 0.62);
+                    for (let i = 3; i < seen; i += 3) {
+                        ctx.globalAlpha = 1 - 0.75 * i / seen;
+                        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(way[i * 2], way[i * 2 + 1], 4.4, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(way[i * 2], way[i * 2 + 1], 3, 0, Math.PI * 2); ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+                    // Power bar next to the ball
+                    const px = golfBall.x - 30, py = golfBall.y < 120 ? golfBall.y + 24 : golfBall.y - 34;
+                    ctx.fillStyle = '#0f172a'; ctx.fillRect(px - 2, py - 2, 64, 12);
+                    ctx.fillStyle = dist > 105 ? '#ef4444' : dist > 65 ? '#facc15' : '#4ade80'; ctx.fillRect(px, py, 60 * dist / 130, 8);
+                }
             }
 
             // Rubik's Cube Golf Ball (uses equipped Cube Skin!)
@@ -46140,6 +46154,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 if (pp.life <= 0) golfPopups.splice(i, 1);
             }
 
+            if (golfLost && golfLostWait <= 0 && !overlayTitle) { overlayTitle = '💥 YOU LOSE!'; overlaySub = `Only one shot! Score: ${golfScore}. Tap to try hole ${golfHoleIdx % GOLF_HOLES.length + 1} again.`; }
             if (overlayTitle) {
                 ctx.fillStyle = 'rgba(2, 6, 23, 0.72)'; ctx.fillRect(0, 0, W, H);
                 ctx.fillStyle = '#4ade80'; ctx.font = '900 32px DynaPuff, Outfit, sans-serif';
@@ -46151,14 +46166,18 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
 
         function golfLoop() {
             if (!golfActive || golfPaused) return;
-            updateGolf();
+            // 60 steps in a second on every screen, so that a shot always rolls the same way
+            const now = performance.now();
+            golfFrameLeft = Math.min(100, golfFrameLeft + (golfFrameMs && now > golfFrameMs ? now - golfFrameMs : 17));
+            golfFrameMs = now;
+            for (; golfFrameLeft >= 16; golfFrameLeft -= 1000 / 60) updateGolf();
             drawGolfScene();
             golfRaf = requestAnimationFrame(golfLoop);
         }
 
         function renderGolfIdle() {
             loadGolfHole(0);
-            drawGolfScene('⛳ CUBE MINI-GOLF ⛳', 'Drag Back to Aim & Release to Putt Across 9 Holes!');
+            drawGolfScene('⛳ CUBE MINI-GOLF ⛳', '9 holes, ONE shot each! Pull back to aim, then let go.');
         }
 
         if (golfCanvas) {
@@ -46170,7 +46189,8 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             golfCanvas.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
                 if (!golfActive) { startGolfGame(); return; }
-                if (golfPaused || golfNextTimer > 0 || Math.hypot(golfBall.vx, golfBall.vy) > 0.2) return;
+                if (golfLost && !golfPaused) { if (golfLostWait <= 0) startGolfGame(golfHoleIdx); return; }
+                if (golfPaused || golfNextTimer > 0 || golfStrokes) return;
                 const pt = gPt(e);
                 golfDrag = { sx: pt.x, sy: pt.y, cx: pt.x, cy: pt.y };
             });
@@ -46186,9 +46206,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 golfDrag = null;
                 if (dist >= 10) {
                     const ang = Math.atan2(dy, dx);
-                    const pwr = dist * 0.115;
-                    golfBall.lastSafeX = golfBall.x;
-                    golfBall.lastSafeY = golfBall.y;
+                    const pwr = dist * GOLF_POWER;
                     golfBall.vx = Math.cos(ang) * pwr;
                     golfBall.vy = Math.sin(ang) * pwr;
                     golfStrokes++;
