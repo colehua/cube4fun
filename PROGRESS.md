@@ -1,24 +1,21 @@
 # Summary
-- What changed (CubeCraft 3D: `arcade-extra-games-k.js?v=73`, `sw.js` `cube4fun-app-v151`):
-  - **Every block is redrawn**: 193 blocks & items, 238 pictures of 64x64 pixels with natural colours. The pictures are painted only when a block is seen, so the page loads faster. Icons show the same pictures. Stairs, fences, levers, fire and plants have clean shapes.
-  - **Animals**: new detailed bodies (22 moving joints, painted skins) for pig, cow, sheep, chicken, wolf and horse. They walk to places and do not circle. Shadows are much lighter. Animals are darker at night.
-  - **Light and rain**: a place with no light is fully dark. Rain never falls on you under a roof, in a cave or inside a house. The rain sound stops when you pause or close the page.
-  - **Nether**: 5 biomes. Ghasts shoot fireballs. Press a fireball just before it hits you: it flies back and beats the Ghast in one hit. One arrow also beats a Ghast. A sword needs 2-3 hits.
-  - **Endermen**: at most 1 pearl. Look into their eyes and they attack. They teleport when hurt. Water hurts them.
-  - **One netherite**: only the Block of Netherite. Old worlds change their old netherite into it (nothing is lost). The Ender Dragon gives 100 levels.
-  - **Mob Spawner**: only Creative players choose the mob (tap, or tap with a Spawn Egg). In Survival the spawner keeps its own mob. The choice is saved with the world.
-  - **New things from 2026-12-22**: Code button with commands, Starting Tools (1,000,000 coins, in every world), potions, horror potion for all animals and villagers, stair blocks, thicker castle towers, chests in the skulls, rotten flesh and raw meat hurt (Normal and Hard), Eye of Ender pops in 10% of throws, natural iron ore, no crafting table at the start.
-  - **Fixes found by the tests**: an endless loop when the browser gives no texture; the first horror animal could be a Villager and vanish with its village; chosen spawners were lost after a reload and could show up in another world.
+- What changed (CubeCraft 3D: `arcade-extra-games-k.js?v=74`, `sw.js` `cube4fun-app-v152`):
+  - **Mined blocks drop on the ground.** Walk over them to pick them up. Loot from animals and monsters, level orbs, chests and TNT rubble drop, too. Drops float on water and lava and never fall out of the world.
+  - **You lose everything when you die (Survival).** All items, worn armor and levels wait where you died. The levels are green dots. A green arrow and a light beam show the way. When you pick things up, they go back to their old slots.
+  - **Toss a block**: `Q` or the new `🫳 Toss` button tosses 1, `Shift+Q` or holding the button tosses all. It stays there until somebody takes it. The Bag also has Toss buttons.
+  - **Everything is saved** with the world: also in the Nether and in The End, after a reload, and with friends online (whoever takes it first has it).
+  - **Better than before**: the game saves by itself every 45 seconds and when you leave. If you die in the Nether, you wake up at home in the Overworld. Code commands `keep my items` and `drop my items`.
+  - **Fixes**: a bed no longer puts you on the Nether roof. A world saved in the Nether loads at the right place. The world of a friend no longer replaces your own world after an online match.
 - How verified:
-  - `verify-site.mjs` in parts on a frozen copy of these files: all blocks pass, 0 failed. New permanent test blocks 32, 33 and 34 (block pictures, light, rain, netherite, dragon, Code rules, spawner, Ghasts, animals).
-  - Pictures drawn with a software renderer (day, night, Realistic Mode, WebGL1, Nether, End, village): 0 graphics errors. All 10 shader versions compile in high and medium precision.
-  - Cole Hua BC rankings (`2026HUAC01`): 36 endpoints checked, 0 errors, 0 differences. `bc-rankings.html` untouched.
-- What to review: play CubeCraft in the Chromebook Chrome. Look at the blocks, press a Ghast fireball, stand under a roof in the rain.
-- Notes: glass also keeps the rain out. Blaze, Wither and Warden shots cannot be bounced back (only Ghast fireballs).
+  - `verify-site.mjs` in parts: all blocks pass, 0 failed (block 19 checks other games that did not change). New permanent test block 35 for drops, tossing, dying, orbs, saving, dimensions and online play.
+  - Pictures drawn with a software renderer (WebGL2, WebGL1, day, night): 0 graphics errors.
+  - BC rankings checked: no changes.
+- What to review: mine a block, toss it with `Q`, die in Survival and follow the green arrow.
+- Assumptions: levels you get back after dying pay no coins again. In Creative you never lose items.
 - Blockers: None
 
 Status: IN PROGRESS
-Goal / Definition of done: CubeCraft push live (this one). Next pushes: items that drop on the ground, things that stay where you die, tossing blocks; 100 new Candy Rope levels; new Plants vs Cubes art; better looks and more fun for all games.
+Goal / Definition of done: item drops live (this push). Next pushes: realistic monsters, scarier Haunted Mode, Cube Portal, realistic ocean water; 100 new Candy Rope levels; new Plants vs Cubes art; better looks and more fun for all games.
 Tasks:
 - [x] CubeCraft: Ghast fireballs, bounce back, arrows one-shot, sword 2-3 hits
 - [x] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
@@ -27,12 +24,18 @@ Tasks:
 - [x] CubeCraft: Mob Spawner choice only in Creative
 - [x] CubeCraft: all requests of 2026-12-22 finished and tested
 - [x] BC rankings checked: no changes
-- [ ] CubeCraft: mined blocks drop on the ground, items and level orbs wait where you die, toss a block
+- [x] CubeCraft: mined blocks drop on the ground, items and level orbs wait where you die, toss a block
+- [ ] CubeCraft: realistic monsters, Nether, End and horror mobs
+- [ ] CubeCraft: much scarier Haunted Mode with horror movie people
+- [ ] CubeCraft: Cube Portal from Cube Trophies to a giant cube heaven
+- [ ] CubeCraft: ocean water like in real life
 - [ ] Cut the Candy Rope: no free falls, 100 more super hard levels
 - [ ] Plants vs Cubes: much more realistic plants, zombies and garden
 - [ ] All games: better looks, more fun
 
 Log (newest first, one line each):
+- 2026-12-23: CubeCraft drops (`k.js?v=74`, sw v152): mined blocks and loot lie on the ground, `Q`/`🫳 Toss`, all items and level orbs wait where you die (saved, every dimension, online), autosave, bed/Nether save/online world fixes. BC rankings checked: no changes.
+- 2026-12-23: Cleaned the project docs and the Chromebook setup script.
 - 2026-12-23: CubeCraft mega push (`k.js?v=73`, sw v151): all blocks redrawn, detailed animals that walk to places, Ghast fireballs you can bounce back, 5 Nether biomes, Endermen like in Minecraft, full darkness, shelter from rain, one netherite, 100 dragon levels, potions, Code button, Starting Tools, stairs, skull chests, Mob Spawner choice only in Creative. BC rankings checked: no changes.
 - 2026-12-23: Plants vs Cubes mist level: the mist is solid now, zombies inside it are fully hidden until they walk out (sw v144). BC rankings checked: no changes.
 - 2026-12-22: Finished interrupted CubeCraft work + Minecraft shelter rain + terrain failsafes + harder Log Balance riddles (`k.js?v=65`, `o.js?v=8`, `sync19`, sw v143): matched mediump uniforms/varyings + COMPILE/LINK fallback + NaN guards + frustum self-heal so terrain/trees can never vanish on strict drivers (only animals showing = world shader rejected); 3D rain/snow filtered per world column (no rain under roofs/leaf canopies/caves, ☔ Dry sheltered, splashes on exposed ground only, thunder, shelter-muffled rain audio, roof drips); herd 10 -> 8; Realistic Mode held-item glow + locked animal colors + realistic Zombies/Skeletons/Creepers/etc behind one-time 300-coin unlock; Log Balance Medium/Hard riddles rewritten devious (30+15, no names/weights); BC rankings checked: no changes (0 diffs/36 endpoints); verify-site.mjs 34/34 pass + HTTP 200 OK; pushed to origin/main.

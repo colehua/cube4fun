@@ -7013,6 +7013,7 @@
             while (nextTile < ATLAS_TILES && tileSent[nextTile]) nextTile++;
             if (nextTile < ATLAS_TILES) paintTile(nextTile++);
         }
+        let thingMesh = {}, thingTex = null, thingSheetMade = false; // things on the ground
         function initGlResources() {
             if (!gl) return;
             if (!isWebGL2 && typeof gl.getExtension === 'function') {
@@ -7335,6 +7336,7 @@ precision mediump float;
                 bindGpuVao(null);
             }
             sheetMade = false; // the sheet with the block pictures is made with the first picture of the world
+            thingMesh = {}; thingTex = null; thingSheetMade = false;
             gl.enable(gl.DEPTH_TEST);
             gl.enable(gl.CULL_FACE);
             gl.cullFace(gl.BACK);
@@ -8620,7 +8622,7 @@ precision mediump float;
             return {
                 time: pick(r.time, ['day', 'night']),   // locked time of day
                 sky: pick(r.sky, ['clear', 'rain']),    // locked weather
-                land, noWater: Boolean(r.noWater), noTrees: Boolean(r.noTrees),
+                land, noWater: Boolean(r.noWater), noTrees: Boolean(r.noTrees), keepItems: Boolean(r.keepItems), // keepItems: you lose nothing when you die
                 islandX: land === 'water' ? Math.floor(Number(r.islandX) || 0) : 0,
                 islandZ: land === 'water' ? Math.floor(Number(r.islandZ) || 0) : 0
             };
@@ -9186,6 +9188,8 @@ precision mediump float;
                 else if (kind === 'place') { osc.type = 'triangle'; osc.frequency.setValueAtTime(240, t); osc.frequency.exponentialRampToValueAtTime(390, t + 0.08); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09); }
                 else if (kind === 'craft') { osc.type = 'triangle'; osc.frequency.setValueAtTime(523, t); osc.frequency.exponentialRampToValueAtTime(1046, t + 0.16); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); }
                 else if (kind === 'diamond') { osc.type = 'sine'; osc.frequency.setValueAtTime(880, t); osc.frequency.exponentialRampToValueAtTime(1320, t + 0.2); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); }
+                else if (kind === 'pick') { const f = 620 + Math.random() * 260; osc.type = 'sine'; osc.frequency.setValueAtTime(f, t); osc.frequency.exponentialRampToValueAtTime(f * 1.9, t + 0.06); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09); }
+                else if (kind === 'toss') { osc.type = 'sine'; osc.frequency.setValueAtTime(420, t); osc.frequency.exponentialRampToValueAtTime(190, t + 0.09); g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.11); }
                 else if (kind === 'jump') { osc.type = 'sine'; osc.frequency.setValueAtTime(220, t); osc.frequency.exponentialRampToValueAtTime(380, t + 0.09); g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.10); }
                 else if (kind === 'animal_hit') { osc.type = 'triangle'; osc.frequency.setValueAtTime(320, t); osc.frequency.exponentialRampToValueAtTime(140, t + 0.11); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); }
                 else if (kind === 'fuse' || kind === 'hiss') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(620, t); osc.frequency.linearRampToValueAtTime(1180, t + 0.16); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); }
@@ -9209,6 +9213,289 @@ precision mediump float;
             } catch (_) {}
         }
 
+        // ---------------------------------------------------------------------
+        // 🎒 THINGS ON THE GROUND: mined blocks, loot, tossed items, everything you lose when you die, and green level orbs.
+        // Like in Minecraft, but better: nothing burns, nothing falls out of the world, and what you toss or lose waits forever.
+        // ---------------------------------------------------------------------
+        const THING_LIMIT = 420, THING_MAX = 1200; // per dimension: over the limit the oldest leftovers go away; what you tossed or lost stays
+        const thingsOf = { overworld: [], nether: [], end: [] };
+        const safeGround = { dim: '', x: 0, y: 0, z: 0 };  // where you last stood: things lost in lava or below the world wait there
+        const gates = { nether: null, end: null };         // portals you used: the arrow leads you back to things on the other side
+        const gotItems = new Map();                        // what you just picked up, shown together as one pop-up
+        const sharedThingIds = new Set();
+        let gotWait = 0, pileCount = 0, respawnTrip = false, bestLevel = 0, levelPopup = null, dropTips = 3, tossTimer = 0;
+        let deathNote = null;                              // the YOU DIED sign: { t, cause, text }
+        let guestWorldName = '';                           // set while you walk in a friend's world
+        let sharedThings = [], sharedSeq = 0;              // online: tosses, lost piles and pick-ups that friends must see
+        const isItem = (id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(ITEMS, id);
+        const round2 = (v) => Math.round(v * 100) / 100;
+
+        // Solid for a thing: stairs count with their real shape, a fence without its invisible top half
+        function thingSolid(x, y, z) {
+            return world.get(Math.floor(x), Math.floor(y), Math.floor(z)) !== 0 && isSolidAt(x, y, z);
+        }
+        // Put something on the ground. `more` can set the speed, wait (seconds before you can take it), keep (never cleaned up), pile …
+        function dropThing(id, qty, x, y, z, more) {
+            const n = Math.min(1e9, Math.floor(Number(qty))), list = thingsOf[(more && more.dim) || dimension];
+            if (!(n > 0) || (id !== 'orb' && !isItem(id))) return null;
+            const a = Math.random() * Math.PI * 2, s = 0.5 + Math.random();
+            const t = Object.assign({
+                id, qty: n, x, y, z, vx: Math.sin(a) * s, vy: 2.4 + Math.random(), vz: Math.cos(a) * s,
+                wait: 0.35, keep: false, tossed: false, away: true, pile: 0, back: '', gid: '', rest: false, check: 0, pull: 0, age: Math.random() * 6
+            }, more);
+            list.push(t);
+            if (list.length > THING_LIMIT) {
+                const loose = list.filter((o) => !o.keep);
+                if (loose.length > THING_LIMIT) list.splice(list.indexOf(loose[0]), 1);
+                if (list.length > THING_MAX) list.shift();
+            }
+            return t;
+        }
+        // Experience as little green orbs
+        function dropOrbs(points, x, y, z, count = Math.min(14, 1 + Math.ceil(Math.sqrt(points))), more = null) {
+            for (let left = Math.floor(points), k = count; k > 0 && left > 0; k--) {
+                const part = Math.ceil(left / k);
+                dropThing('orb', part, x, y, z, more && more());
+                left -= part;
+            }
+        }
+        // Everything inside a chest falls out when the chest breaks
+        function spillChest(x, y, z) {
+            const slots = ensureChestSlots(x, y, z);
+            for (const s of slots) if (s) dropThing(s.id, s.qty, x + 0.5, y + 0.4, z + 0.5, { keep: true });
+            slots.fill(null); // a new chest on this place starts empty
+        }
+
+        function moveThing(t, dt) { // returns true when it just came to rest
+            if (t.rest && (t.check -= dt) > 0) return false;
+            t.check = 0.4;
+            if (!world.isChunkLoadedAt(Math.floor(t.x), Math.floor(t.z))) return false;
+            if (t.rest && thingSolid(t.x, t.y - 0.06, t.z) && !thingSolid(t.x, t.y + 0.05, t.z)) return false;
+            t.rest = false;
+            if (thingSolid(t.x, t.y + 0.05, t.z)) { // a block was put on it: out through the nearest open side
+                const x = Math.floor(t.x) + 0.5, y = Math.floor(t.y + 0.05) + 0.02, z = Math.floor(t.z) + 0.5;
+                const out = [[0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]].find(([ox, oy, oz], i) => i === 5 || !thingSolid(x + ox, y + oy + 0.05, z + oz));
+                t.x = x + out[0]; t.y = Math.min(CH - 1, y + out[1]); t.z = z + out[2];
+            }
+            const inside = world.get(Math.floor(t.x), Math.floor(t.y + 0.1), Math.floor(t.z));
+            if (inside === 8 || inside === 25) { // it floats on water and on lava
+                const deep = world.get(Math.floor(t.x), Math.floor(t.y + 1.1), Math.floor(t.z)) === inside;
+                const goal = deep ? 1.6 : (Math.floor(t.y + 0.1) + 0.72 - t.y) * 4;
+                t.vy += (goal - t.vy) * Math.min(1, dt * 5);
+                const slow = Math.max(0, 1 - dt * 1.5);
+                t.vx *= slow; t.vz *= slow;
+            } else t.vy = Math.max(-26, t.vy - 20 * dt);
+            const nx = t.x + t.vx * dt, nz = t.z + t.vz * dt;
+            if (thingSolid(nx + Math.sign(t.vx) * 0.14, t.y + 0.1, t.z)) t.vx *= -0.3; else t.x = nx;
+            if (thingSolid(t.x, t.y + 0.1, nz + Math.sign(t.vz) * 0.14)) t.vz *= -0.3; else t.z = nz;
+            for (let left = t.vy * dt; left !== 0;) {
+                const step = Math.max(-0.4, Math.min(0.4, left)), ny = t.y + step;
+                left -= step;
+                if (step > 0 && thingSolid(t.x, ny + 0.3, t.z)) { t.vy = 0; break; }
+                if (step < 0 && thingSolid(t.x, ny, t.z)) { // landed on a whole block or on a stair step
+                    const cell = Math.floor(ny);
+                    t.y = thingSolid(t.x, cell + 0.75, t.z) ? cell + 1 : cell + 0.5;
+                    t.vy = t.vy < -7 ? t.vy * -0.22 : 0;
+                    const grip = Math.max(0, 1 - dt * 10);
+                    t.vx *= grip; t.vz *= grip;
+                    if (t.vy === 0 && Math.abs(t.vx) + Math.abs(t.vz) < 0.2) { t.vx = t.vz = 0; t.rest = true; return true; }
+                    break;
+                }
+                t.y = ny;
+            }
+            if (t.y < 1 && !thingSolid(t.x, 0.5, t.z)) { // below the world: back to where you last stood
+                const s = safeGround.dim === dimension ? safeGround : getRespawnPoint();
+                Object.assign(t, { x: s.x + (Math.random() - 0.5), y: s.y + 1, z: s.z + (Math.random() - 0.5), vx: 0, vy: 0, vz: 0 });
+            }
+            return false;
+        }
+        // Equal things that lie close together become one stack (lost level orbs stay single dots)
+        function joinStack(t, list) {
+            if (t.gid || (t.pile && t.id === 'orb')) return false;
+            const o = list.find((q) => q !== t && q.id === t.id && q.rest && !q.gid && q.keep === t.keep && q.tossed === t.tossed && q.away === t.away && q.pile === t.pile && q.back === t.back
+                && Math.abs(q.x - t.x) < 0.8 && Math.abs(q.z - t.z) < 0.8 && Math.abs(q.y - t.y) < 0.5);
+            if (!o) return false;
+            o.qty += t.qty; o.wait = Math.max(o.wait, t.wait);
+            return true;
+        }
+        function stepThings(dt) {
+            if (respawnTrip) { respawnTrip = false; if (dimension !== 'overworld' && !onlineActive) moveHome(); }
+            if (deathNote && (deathNote.t -= dt) <= 0) deathNote = null;
+            if (gotWait > 0 && (gotWait -= dt) <= 0) showGotItems();
+            if (player.grounded && !flyMode && (player.y > 2 || thingSolid(player.x, 0.5, player.z))) {
+                safeGround.dim = dimension; safeGround.x = player.x; safeGround.y = player.y; safeGround.z = player.z;
+            }
+            const list = thingsOf[dimension];
+            let took = false;
+            for (let i = list.length - 1; i >= 0; i--) {
+                const t = list[i], dx = player.x - t.x, dy = player.y + 0.8 - t.y, dz = player.z - t.z, gap = Math.hypot(dx, dz);
+                if (gap > 56) continue; // too far away: it sleeps
+                t.age += dt; t.wait -= dt;
+                if (!t.away && (gap > 1.9 || Math.abs(dy) > 2.8 || (t.wait < -5 && gap > 1.45))) t.away = true; // tossed: it stays there until you come back for it
+                if (t.wait <= 0 && t.away && dy > -1.8 && dy < 3 && gap < (t.id === 'orb' ? 5 : (t.tossed ? 1.4 : 2.3))) {
+                    let open = true; // nothing solid between you and the thing?
+                    for (let k = 1; k < 8 && open; k++) open = !thingSolid(t.x + dx * k / 8, t.y + 0.12 + dy * k / 8, t.z + dz * k / 8);
+                    if (open) { // it flies to you
+                        const far = Math.hypot(gap, dy);
+                        if (far < 0.8) { list.splice(i, 1); takeThing(t); took = true; continue; }
+                        t.pull = Math.min(1, t.pull + dt * 4);
+                        const go = Math.min(1, (4 + 9 * t.pull) * dt / far);
+                        t.x += dx * go; t.y += dy * go; t.z += dz * go;
+                        t.vx = t.vy = t.vz = 0; t.rest = false;
+                        continue;
+                    }
+                }
+                t.pull = 0;
+                if (moveThing(t, dt) && joinStack(t, list)) list.splice(i, 1);
+            }
+            if (took) syncHUD();
+        }
+        function takeThing(t) {
+            if (t.id === 'orb') awardXP(t.qty);
+            else {
+                let n = t.qty;
+                const slot = Number(t.back.slice(1)), row = { h: survivalHotbar, b: survivalBag }[t.back[0]];
+                if (t.back in equippedArmor && !equippedArmor[t.back]) { equippedArmor[t.back] = t.id; recomputeArmor(); n--; } // armor you lost is worn again
+                else if (row && !inv[t.id] && row[slot] === null) row[slot] = t.id; // and items go back to their old place
+                if (n > 0) addItem(t.id, n, { silent: t.pile > 0 });
+                gotItems.set(t.id, (gotItems.get(t.id) || 0) + t.qty);
+                if (gotWait <= 0) gotWait = 0.25;
+                playCraftSfx('pick');
+            }
+            if (t.gid) shareThing(['take', t.gid]);
+            if (t.pile && !Object.values(thingsOf).some((l) => l.some((o) => o.pile === t.pile))) {
+                deathNote = null;
+                playCraftSfx('levelup');
+                addPopup('💚 YOU GOT EVERYTHING BACK!', '#4ade80');
+                announceStatus('💚 You found everything you lost. Well done!');
+            }
+        }
+        function showGotItems() {
+            const got = Array.from(gotItems);
+            gotItems.clear();
+            if (got.length <= 3) for (const [id, n] of got) addPopup(`+${n} ${ITEMS[id].icon} ${ITEMS[id].name}`, '#f8fafc');
+            else addPopup(`🎒 +${got.reduce((sum, [, n]) => sum + n, 0)} THINGS (${got.length} KINDS)!`, '#86efac');
+        }
+
+        // 🫳 Toss 1 (or all) of an item in the direction you look
+        function tossItem(itemKey, all = false) {
+            const it = ITEMS[itemKey];
+            if (!active || paused || ridingMech) return false;
+            if (!it) { addPopup('✋ Your hand is empty — nothing to toss!', '#94a3b8'); return false; }
+            const n = mode === 'creative' ? (all ? 64 : 1) : Math.min(inv[itemKey] || 0, all ? Infinity : 1);
+            if (!(n > 0) || !consumeItem(itemKey, n)) return false;
+            const d = lookDir(), wall = thingSolid(player.x + d.x * 0.5, player.y + 1.3, player.z + d.z * 0.5), k = wall ? 0 : 0.35;
+            const t = dropThing(itemKey, n, player.x + d.x * k, player.y + 1.25, player.z + d.z * k, { vx: d.x * 6.5, vy: d.y * 6.5 + 2, vz: d.z * 6.5, wait: 0.5, keep: true, tossed: true, away: false });
+            handSwing = 1.0;
+            playCraftSfx('toss');
+            addPopup(`🫳 Tossed ${n > 1 ? n + '× ' : ''}${it.icon} ${it.name}`, '#e2e8f0');
+            if (onlineActive) { t.gid = nextThingId(); shareThing(['toss', t.gid, dimension, t.id, t.qty, ...[t.x, t.y, t.z, t.vx, t.vy, t.vz].map(round2)]); }
+            syncHUD();
+            return true;
+        }
+        // The Toss button: a tap tosses 1, a long press tosses all (true = pressed, false = released, null = cancelled)
+        function tossPress(down) {
+            const waiting = tossTimer !== 0;
+            clearTimeout(tossTimer); tossTimer = 0;
+            if (down) tossTimer = setTimeout(() => { tossTimer = 0; tossItem(getHeldItemKey(), true); }, 450);
+            else if (down === false && waiting) tossItem(getHeldItemKey());
+        }
+
+        // 💀 You died: all your items, your armor and your levels stay where it happened
+        function loseEverything(cause) {
+            const stuff = Object.keys(inv).filter((id) => isItem(id) && inv[id] > 0).map((id) => {
+                const h = survivalHotbar.indexOf(id), b = survivalBag.indexOf(id);
+                return [id, inv[id], h >= 0 ? 'h' + h : (b >= 0 ? 'b' + b : '')];
+            });
+            for (const s of ARMOR_SLOTS) if (equippedArmor[s.id]) stuff.push([equippedArmor[s.id], 1, s.id]);
+            const levels = Math.floor(xpLevel), points = xp + 6 * levels * levels + 14 * levels; // the sum of all xpNeededForLevel
+            deathNote = { t: 5, cause: String(cause || '').replace(/!+$/, ''), text: '' };
+            if (codeRules.keepItems || (!stuff.length && !(points >= 1))) return;
+            const inLava = [0.1, 1].some((up) => world.get(Math.floor(player.x), Math.floor(player.y + up), Math.floor(player.z)) === 25);
+            const noGround = player.y < 2 && !thingSolid(player.x, 0.5, player.z);
+            const at = (inLava || noGround) && safeGround.dim === dimension ? safeGround : player;
+            const pile = ++pileCount, x = at.x, y = at.y + 0.9, z = at.z, list = thingsOf[dimension];
+            const fling = (back = '') => { const a = Math.random() * Math.PI * 2, s = 0.6 + Math.random() * 2.6; return { vx: Math.sin(a) * s, vy: 2 + Math.random() * 2.5, vz: Math.cos(a) * s, wait: 1, keep: true, pile, back }; };
+            for (const [id, n, back] of stuff) dropThing(id, n, x, y, z, fling(back));
+            dropOrbs(points, x, y, z, Math.min(30, 4 + levels), fling);
+            if (onlineActive) { // friends see your things too
+                const mine = list.filter((t) => t.pile === pile), id = nextThingId();
+                mine.forEach((t, i) => { t.gid = `${id}:${i}`; });
+                shareThing(['pile', id, dimension, round2(x), round2(y), round2(z), mine.map((t) => [t.id, t.qty])]);
+            }
+            const count = stuff.reduce((sum, [, n]) => sum + n, 0);
+            deathNote.text = `${count} item${count === 1 ? '' : 's'}${levels ? ` and ${levels} level${levels === 1 ? '' : 's'}` : ''} wait where you died!`;
+            announceStatus(`💀 You died! Your ${deathNote.text} Follow the green arrow to get everything back.`);
+            resetSurvivalInventory();
+            equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
+            recomputeArmor();
+            xp = 0; xpLevel = 0;
+        }
+        // The nearest pile you lost, or the portal to it when it waits in another dimension
+        function findLostPile() {
+            let best = null;
+            for (const t of thingsOf[dimension]) {
+                if (!t.pile) continue;
+                const dist = Math.hypot(t.x - player.x, t.y - player.y, t.z - player.z);
+                if (!best || dist < best.dist) best = { x: t.x, y: t.y, z: t.z, dist, dim: '' };
+            }
+            if (best) return best;
+            const dim = Object.keys(thingsOf).find((k) => thingsOf[k].some((t) => t.pile)), g = dimension === 'overworld' && gates[dim];
+            if (!dim) return null;
+            return g ? { x: g.x, y: g.y, z: g.z, dist: Math.hypot(g.x - player.x, g.y - player.y, g.z - player.z), dim, gate: true } : { dim };
+        }
+        function clearThings() {
+            for (const k of Object.keys(thingsOf)) thingsOf[k].length = 0;
+            pileCount = 0; safeGround.dim = ''; gates.nether = gates.end = null; deathNote = null; respawnTrip = false; gotItems.clear(); gotWait = 0;
+        }
+        function packThings() {
+            const pack = (t) => [t.id, t.qty, round2(t.x), round2(t.y), round2(t.z), (t.keep ? 1 : 0) + (t.away ? 2 : 0) + (t.tossed ? 4 : 0), t.pile, t.back];
+            return Object.fromEntries(Object.entries(thingsOf).filter(([, list]) => list.length).map(([k, list]) => [k, list.map(pack)]));
+        }
+        function unpackThings(saved, savedGates) {
+            clearThings();
+            for (const k of ['nether', 'end']) {
+                const g = savedGates && savedGates[k];
+                if (g && [g.x, g.y, g.z].every(Number.isFinite)) gates[k] = { x: g.x, y: g.y, z: g.z };
+            }
+            if (!saved || typeof saved !== 'object') return;
+            for (const dim of Object.keys(thingsOf)) for (const row of Array.isArray(saved[dim]) ? saved[dim].slice(-THING_MAX) : []) {
+                if (!Array.isArray(row) || ![1, 2, 3, 4].every((i) => Number.isFinite(row[i]))) continue;
+                const [id, qty, x, y, z, flags, pile, back] = row, p = Math.max(0, Math.floor(Number(pile)) || 0);
+                dropThing(currentItemId(id), qty, x, y, z, { dim, vx: 0, vy: 0, vz: 0, wait: 0, keep: Boolean(flags & 1), away: Boolean(flags & 2), tossed: Boolean(flags & 4), pile: p, back: typeof back === 'string' ? back : '' });
+                pileCount = Math.max(pileCount, p);
+            }
+        }
+
+        // 🌐 Online: friends see what you toss and what you lose; whoever takes it first has it
+        const nextThingId = () => `${onlineSlot}_${Date.now().toString(36)}_${++sharedSeq}`;
+        const freshThings = () => (sharedThings = sharedThings.filter((s) => elapsed - s.at < 12)).map((s) => s.event);
+        function shareThing(event) {
+            if (!onlineActive) return;
+            const id = `${nextThingId()}e`;
+            sharedThingIds.add(id);
+            sharedThings.push({ at: elapsed, event: [id, ...event] });
+            if (global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') global.CubeJoin.pushNow('cubecraft');
+        }
+        function receiveThings(events) {
+            if (!Array.isArray(events)) return;
+            for (const e of events) {
+                if (!Array.isArray(e) || typeof e[0] !== 'string' || sharedThingIds.has(e[0])) continue;
+                sharedThingIds.add(e[0]);
+                if (onlineRole === 'host') sharedThings.push({ at: elapsed, event: e }); // pass it on to the other guests
+                const [, kind, gid, dim, a, b, c, d] = e;
+                if (kind === 'take') {
+                    for (const list of Object.values(thingsOf)) { const i = list.findIndex((t) => t.gid && t.gid === gid); if (i >= 0) list.splice(i, 1); }
+                } else if (!Object.prototype.hasOwnProperty.call(thingsOf, dim)) continue;
+                else if (kind === 'toss') { // [id, 'toss', gid, dimension, item, how many, x, y, z, vx, vy, vz]
+                    const [x, y, z, vx, vy, vz] = e.slice(6).map(Number);
+                    if ([x, y, z, vx, vy, vz].every(Number.isFinite)) dropThing(a, b, x, y, z, { dim, vx, vy, vz, wait: 0.5, keep: true, tossed: true, gid: String(gid) });
+                } else if (kind === 'pile' && Array.isArray(d) && [a, b, c].every(Number.isFinite)) { // [id, 'pile', gid, dimension, x, y, z, [[item, how many] …]]
+                    d.slice(0, 200).forEach((row, i) => { if (Array.isArray(row)) dropThing(row[0], row[1], a, b, c, { dim, wait: 1, keep: true, gid: `${gid}:${i}`, vx: Math.sin(i * 2.4) * 1.8, vz: Math.cos(i * 2.4) * 1.8 }); });
+                }
+            }
+        }
+
         const DRAGON_LEVEL_REWARD = 100;
         function xpNeededForLevel(lv) { return 20 + lv * 12; }
 
@@ -9221,21 +9508,41 @@ precision mediump float;
                 xpLevel++;
                 leveled = true;
             }
-            if (leveled) {
-                playCraftSfx('levelup');
-                H_API.safeCoins(5, `CubeCraft Level ${xpLevel}!`, 'cubecraft', true);
-                addPopup(`✨ LEVEL UP! Lv ${xpLevel} (+5 💰)`, '#86efac');
-            } else {
-                playCraftSfx('xp');
-            }
+            if (!leveled) { playCraftSfx('xp'); return; }
+            const isNew = xpLevel > bestLevel; // levels you only got back after dying pay no coins again
+            bestLevel = Math.max(bestLevel, xpLevel);
+            playCraftSfx('levelup');
+            if (isNew) H_API.safeCoins(5, `CubeCraft Level ${xpLevel}!`, 'cubecraft', true);
+            const text = `✨ LEVEL UP! Lv ${xpLevel}${isNew ? ' (+5 💰)' : ''}`;
+            if (popups.includes(levelPopup)) { levelPopup.text = text; levelPopup.life = 1.2; } // many orbs at once: one pop-up that counts up
+            else { addPopup(text, '#86efac'); levelPopup = popups[popups.length - 1]; }
         }
 
+        const bedHere = () => Boolean(homePos && (homePos.dim || 'overworld') === dimension);
         function getRespawnPoint() {
-            if (homePos) {
+            if (bedHere()) {
                 const gy = world.groundHeight(homePos.x, homePos.z);
                 return { x: homePos.x, y: Math.max(homePos.y, gy) + 0.001, z: homePos.z };
             }
-            return { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5 };
+            if (dimension === 'nether') return { x: 0.5, y: 28.001, z: 2.5 }; // the entrance
+            const z = dimension === 'end' ? 10.5 : 0.5;
+            return { x: 0.5, y: world.groundHeight(0.5, z) + 0.001, z };
+        }
+        // Where a trip back to the Overworld ends: beside the portal you came from, or at home
+        function overworldSpot(land) {
+            const ret = overworldReturnPos || (homePos && (homePos.dim || 'overworld') === 'overworld' ? homePos : { x: 0.5, y: land.groundHeight(0.5, 0.5) + 0.001, z: 0.5 });
+            const x = ret.x, z = ret.z + 2.2;
+            return { x, y: Math.max(2.001, land.get(Math.floor(x), Math.floor(ret.y), Math.floor(z)) === 0 ? ret.y : land.groundHeight(x, z) + 0.001), z };
+        }
+        function moveHome() { // to your bed or to Spawn Hills
+            if (dimension !== 'overworld') {
+                overworldReturnPos = null;
+                travelToDimension('overworld');
+            }
+            const sp = getRespawnPoint();
+            world.ensureAround(sp.x, sp.z, gl, 25);
+            player.x = sp.x; player.y = sp.y; player.z = sp.z;
+            player.vy = 0; fallPeakY = sp.y;
         }
 
         function damagePlayer(rawDmg, msg, ignoreArmor = false, isPvp = false, attackerMob = null) {
@@ -9273,6 +9580,7 @@ precision mediump float;
             const dmgStr = eff === 0.5 ? '½' : String(eff);
             addPopup(`${msg} -${dmgStr} ❤️`, '#fb7185');
             if (hearts <= 0) {
+                if (mode === 'survival') loseEverything(msg);
                 hearts = MAX_HEARTS;
                 hunger = MAX_HUNGER;
                 air = 10;
@@ -9289,7 +9597,8 @@ precision mediump float;
                 player.x = sp.x; player.y = sp.y; player.z = sp.z;
                 player.vy = 0; fallPeakY = sp.y;
                 for (const wm of mobs) if (wm.type === 'wolf') wm.angry = false;
-                addPopup(homePos ? '🛏️ RESPAWNED AT YOUR BED!' : '🏠 RESPAWNED AT SPAWN HILLS!', '#38bdf8');
+                respawnTrip = dimension !== 'overworld' && !onlineActive; // like in Minecraft you wake up in the Overworld (with the next step, not in the middle of this one)
+                addPopup(bedHere() || (respawnTrip && homePos && !homePos.dim) ? '🛏️ RESPAWNED AT YOUR BED!' : '🏠 RESPAWNED AT SPAWN HILLS!', '#38bdf8');
             }
             syncHUD();
         }
@@ -9375,6 +9684,11 @@ precision mediump float;
             const prevDim = dimension;
             if (prevDim === 'overworld') {
                 overworldReturnPos = { x: player.x, y: player.y, z: player.z };
+                const throughPortal = [-1, 0, 1].some((dx) => [-1, 0, 1].some((dz) => [0, 1].some((up) => {
+                    const id = world.get(Math.floor(player.x) + dx, Math.floor(player.y + 0.1) + up, Math.floor(player.z) + dz);
+                    return id === 153 || id === 156;
+                })));
+                if (throughPortal) gates[dest] = Object.assign({}, overworldReturnPos);
             }
             // If riding a Horse through a portal, bring your Horse with you into the destination dimension!
             if (player.ridingHorse && mobs.includes(player.ridingHorse)) {
@@ -9417,10 +9731,10 @@ precision mediump float;
                 ty = world.groundHeight(tx, tz) + 0.001;
                 player.yaw = 0; player.pitch = 0.10;
             } else {
-                const ret = overworldReturnPos || getRespawnPoint();
-                tx = ret.x; tz = ret.z + 2.2;
-                world.ensureAround(tx, tz, gl, 25);
-                ty = Math.max(2.001, world.get(Math.floor(tx), Math.floor(ret.y), Math.floor(tz)) === 0 ? ret.y : world.groundHeight(tx, tz) + 0.001);
+                const near = overworldReturnPos || (bedHere() ? homePos : { x: 0.5, z: 0.5 });
+                world.ensureAround(near.x, near.z + 2.2, gl, 25);
+                const spot = overworldSpot(world);
+                tx = spot.x; ty = spot.y; tz = spot.z;
             }
             player.x = tx; player.y = ty; player.z = tz;
             player.vy = 0; fallPeakY = ty;
@@ -9579,18 +9893,11 @@ precision mediump float;
                 syncHUD();
                 return;
             }
-            if (dimension !== 'overworld') {
-                overworldReturnPos = null;
-                travelToDimension('overworld');
-            }
-            const sp = getRespawnPoint();
-            world.ensureAround(sp.x, sp.z, gl, 25);
-            player.x = sp.x; player.y = sp.y; player.z = sp.z;
-            player.vy = 0; fallPeakY = sp.y;
+            moveHome();
             playCraftSfx('portal');
             spawnBreakParticles('#38bdf8', 16);
-            addPopup(homePos ? '🛏️ WARPED TO YOUR BED!' : '🏠 WARPED TO SPAWN HILLS!', '#38bdf8');
-            announceStatus(homePos ? '🛏️ Teleported safely home to your Bed!' : '🏠 Teleported safely back to Spawn Hills!');
+            addPopup(bedHere() ? '🛏️ WARPED TO YOUR BED!' : '🏠 WARPED TO SPAWN HILLS!', '#38bdf8');
+            announceStatus(bedHere() ? '🛏️ Teleported safely home to your Bed!' : '🏠 Teleported safely back to Spawn Hills!');
             syncHUD();
         }
 
@@ -10706,6 +11013,7 @@ precision mediump float;
             '🟩 make the world flat — flat land everywhere (your buildings stay!) • ⛰️ normal land',
             '🐄 animal rain — cows, sheep, chickens, pigs, horses & wolves fall from the sky!',
             '💣 tnt rain — explosive sky delivery',
+            '🎒 keep my items — you lose nothing when you die • 💀 drop my items — like in Minecraft',
             '❤️ heal • 💰 coins (once a day) • 🕊️ fly • 👑 god',
             '🐄 cow / sheep / chicken / pig / horse / wolf — spawn one friend',
             '↩️ reset — hills, trees, lakes, time and weather go back to normal'
@@ -10735,6 +11043,15 @@ precision mediump float;
                 for (let i = 0; i < 5; i++) { primedTnts.push({ x: player.x + (Math.random() - 0.5) * 14, y: player.y + 13 + Math.random() * 6, z: player.z + (Math.random() - 0.5) * 14, vy: 0, falling: true, fuse: 3.2 + Math.random(), maxFuse: 4.2 }); n++; }
                 playCraftSfx('fuse');
                 return say(`💣🌧️ TNT RAIN! ${n} primed TNT incoming — MOVE!`);
+            }
+            // 🎒 Keep or drop everything when you die
+            if (has('keep') && has('item', 'inventory', 'stuff', 'thing', 'everything')) {
+                setCodeRule({ keepItems: true });
+                return say('🎒 KEEP MY ITEMS! You lose nothing when you die (type “drop my items” for the Minecraft way).');
+            }
+            if (has('drop', 'lose') && has('item', 'inventory', 'stuff', 'thing', 'everything')) {
+                setCodeRule({ keepItems: false });
+                return say('💀 Like in Minecraft: when you die, your items and levels wait where it happened!');
             }
             // 🌙☀️ Locked time (checked before one-time day/night!)
             if ((has('always') && has('night')) || has('eternal night', 'forever night', 'permanent night')) {
@@ -15212,10 +15529,13 @@ precision mediump float;
                             : `you lose every copy${wornNote}`;
                         barHtml = `<div id="cc-inv-swap-bar" class="cc-inv-swap-bar is-active"><span class="cc-inv-swap-msg">⚠️ <strong>Delete ${pickedIt.icon} ${pickedIt.name}${countNote} forever?</strong> This frees its slot — ${consequence}!</span><span class="cc-inv-swap-btns"><button type="button" class="cc-inv-act-btn is-danger" data-inv-delete-yes="${invSelectedSlot.zone}:${invSelectedSlot.idx}">✅ Yes, Delete</button><button type="button" class="cc-inv-act-btn is-accent" data-inv-delete-no>✕ Keep it</button></span></div>`;
                     } else {
+                        const tossBtns = pickedIt
+                            ? `<button type="button" class="cc-inv-act-btn" data-inv-toss="one" title="Toss 1 ${pickedIt.name} on the ground in front of you">🫳 Toss 1</button><button type="button" class="cc-inv-act-btn" data-inv-toss="all" title="Toss every ${pickedIt.name} on the ground in front of you">🫳 Toss all</button>`
+                            : '';
                         const deleteBtn = pickedIt
                             ? `<button type="button" class="cc-inv-act-btn is-danger" data-inv-delete="${invSelectedSlot.zone}:${invSelectedSlot.idx}" title="Throw away ${pickedIt.name} to free this slot (asks you to double-check first)">🗑️ Delete</button>`
                             : '';
-                        barHtml = `<div id="cc-inv-swap-bar" class="cc-inv-swap-bar is-active"><span class="cc-inv-swap-msg">${labelHtml}</span><span class="cc-inv-swap-btns">${quickBtn}${wearBtn}${deleteBtn}<button type="button" class="cc-inv-act-btn" data-inv-cancel>✕ Cancel</button></span></div>`;
+                        barHtml = `<div id="cc-inv-swap-bar" class="cc-inv-swap-bar is-active"><span class="cc-inv-swap-msg">${labelHtml}</span><span class="cc-inv-swap-btns">${quickBtn}${wearBtn}${tossBtns}${deleteBtn}<button type="button" class="cc-inv-act-btn" data-inv-cancel>✕ Cancel</button></span></div>`;
                     }
                 } else {
                     const tip = bagUsed > 0
@@ -15291,6 +15611,12 @@ precision mediump float;
                 if (wearEl) wearEl.addEventListener('click', () => {
                     invSelectedSlot = null;
                     equipArmorPiece(wearEl.getAttribute('data-inv-wear'), mode === 'survival');
+                    renderCraftDialog();
+                });
+                for (const el of invBox.querySelectorAll('[data-inv-toss]') || []) el.addEventListener('click', () => {
+                    const all = el.getAttribute('data-inv-toss') === 'all';
+                    if (!tossItem(pickedKey, all)) return;
+                    if (all || !inv[pickedKey] || mode === 'creative') invSelectedSlot = null;
                     renderCraftDialog();
                 });
                 const deleteEl = invBox.querySelector('[data-inv-delete]');
@@ -15569,6 +15895,7 @@ precision mediump float;
             const netherEdits = worlds.nether ? Array.from(worlds.nether.edits.entries()).slice(-2000) : [];
             const endEdits = worlds.end ? Array.from(worlds.end.edits.entries()).slice(-2000) : [];
             const godOreMined = ow && Array.isArray(ow.godOreSpots) ? ow.godOreSpots.map(s => Boolean(s.mined)) : [];
+            const here = dimension === 'overworld' ? player : overworldSpot(ow); // a loaded world always starts in the Overworld
             return {
                 id: currentWorldId,
                 name: currentWorldName,
@@ -15591,7 +15918,10 @@ precision mediump float;
                 hauntedMode,
                 codeRules: Object.assign({}, codeRules),
                 starterKitTaken: starterKitGrantedWorldKey === starterWorldKey(),
-                p: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch },
+                p: { x: here.x, y: here.y, z: here.z, yaw: player.yaw, pitch: player.pitch },
+                things: packThings(),
+                gates: Object.assign({}, gates),
+                bestLevel,
                 inv: Object.assign({}, inv),
                 equippedArmor: Object.assign({}, equippedArmor),
                 hotbar: survivalHotbar.slice(),
@@ -15619,6 +15949,11 @@ precision mediump float;
             };
         }
 
+        // Like in Minecraft the world saves itself: every 45 seconds, and when you leave
+        let autosaveT = 0;
+        function autosave() {
+            if (active && currentWorldId && !isOnlineGuest()) saveWorldToStorage(true);
+        }
         function saveWorldToStorage(silent = false) {
             if (isOnlineGuest()) {
                 if (!silent) announceStatus('🌐 Playing in the Host\'s online world — the Host saves this shared world!');
@@ -15723,6 +16058,7 @@ precision mediump float;
                 for (const row of d.spawners) if (Array.isArray(row) && SPAWNER_MOBS.includes(row[1])) spawnerConfig.set(String(row[0]), { mobType: row[1], timer: 2.5, chosen: true });
             }
             resetPortalAnimals();
+            unpackThings(d.things, d.gates);
             if (world.rainbowChestSpot) world.rainbowChestSpot.opened = rainbowChestOpened;
             animalBreedReadyAt = typeof d.animalBreedReadyAt === 'number' ? d.animalBreedReadyAt : 0;
             mechBreedReadyAt = typeof d.mechBreedReadyAt === 'number' ? d.mechBreedReadyAt : 0;
@@ -15809,7 +16145,8 @@ precision mediump float;
                 spawnWildTitanMech();
             }
             xp = typeof d.xp === 'number' ? Math.max(0, d.xp) : 0;
-            xpLevel = typeof d.xpLevel === 'number' ? Math.max(0, d.xpLevel) : 0;
+            xpLevel = typeof d.xpLevel === 'number' ? Math.max(0, Math.floor(d.xpLevel)) : 0;
+            bestLevel = Math.max(xpLevel, Number(d.bestLevel) || 0);
             homePos = (d.homePos && typeof d.homePos.x === 'number') ? Object.assign({}, d.homePos) : null;
             weather = (d.weather === 'rain') ? 'rain' : 'clear';
             fallPeakY = player.y;
@@ -15904,7 +16241,8 @@ precision mediump float;
             active = true; paused = false; flyMode = false;
             usingCraftingTable = false; activeCraftingTablePos = null;
             isNight = false; dayPhase = 0.16; skyTargetPhase = null;
-            hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
+            hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0; bestLevel = 0;
+            clearThings();
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
             godMode = false; titanMech = null; wildMech = null; babyMech = null; summonedMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
             godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false; horrorSpiderCured = false; clearSpiderClimb(0); chestStore = {}; openChestPos = null; doorKnockDoneHouses.clear(); resetDoorKnock(25);
@@ -18335,6 +18673,7 @@ precision mediump float;
             const cx = Math.floor(tnt.x), cy = Math.floor(tnt.y), cz = Math.floor(tnt.z);
             const R = 3.6;
             let blown = 0;
+            const rubble = new Map(); // what falls out, per kind
             for (let dy = -3; dy <= 3; dy++) {
                 for (let dz = -3; dz <= 3; dz++) {
                     for (let dx = -3; dx <= 3; dx++) {
@@ -18349,11 +18688,12 @@ precision mediump float;
                             continue;
                         }
                         const def = BLOCKS[id];
+                        if (id === 29) { if (isRainbowChestAt(bx, by, bz)) continue; spillChest(bx, by, bz); }
                         world.set(bx, by, bz, 0);
                         blown++;
                         blocksMined++;
                         if (mode === 'survival' && def && def.item && id !== 21) {
-                            addItem(def.item, 1);
+                            rubble.set(def.item, (rubble.get(def.item) || 0) + 1);
                             if (def.coinBonus) {
                                 if (id === 12) diamondsFound++;
                                 H_API.safeCoins(def.coinBonus, `${def.name} Blasted!`, 'cubecraft', false);
@@ -18361,6 +18701,10 @@ precision mediump float;
                         }
                     }
                 }
+            }
+            for (const [item, n] of rubble) {
+                const a = Math.random() * Math.PI * 2, speed = 1.5 + Math.random() * 3;
+                dropThing(item, n, cx + 0.5, cy + 0.6, cz + 0.5, { vx: Math.sin(a) * speed, vy: 3 + Math.random() * 3, vz: Math.cos(a) * speed, wait: 0.8 });
             }
             // Blast nearby mobs!
             for (let i = mobs.length - 1; i >= 0; i--) {
@@ -18448,6 +18792,8 @@ precision mediump float;
 
         function handleMobDeath(m, idx) {
             const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
+            const loot = (item, n) => dropThing(item, n, m.x, m.y + 0.5, m.z, { keep: true, wait: 0.5 });
+            const orbs = (points) => dropOrbs(points, m.x, m.y + 0.7, m.z);
             if (m.type === 'kraken') {
                 if (krakenWrappedBy === m) clearKrakenWrap();
                 if (m.wrappedPrey && typeof m.wrappedPrey === 'object') m.wrappedPrey.wrappedByKraken = null;
@@ -18475,97 +18821,98 @@ precision mediump float;
             if (lastMobPlayerAttacked === m) lastMobPlayerAttacked = null;
             if (m.type === 'zombie') {
                 H_API.safeCoins(10, 'Night Zombie Defeated!', 'cubecraft', true);
-                addItem('rotten_flesh', 1);
-                addItem('iron', 1);
-                awardXP(10);
+                loot('rotten_flesh', 1);
+                loot('iron', 1);
+                orbs(10);
                 playCraftSfx('diamond');
             } else if (m.type === 'creeper') {
                 H_API.safeCoins(15, 'Creeper Defeated!', 'cubecraft', true);
-                addItem('gunpowder', 2);
-                addItem('coal', 1);
-                awardXP(14);
+                loot('gunpowder', 2);
+                loot('coal', 1);
+                orbs(14);
                 playCraftSfx('diamond');
             } else if (m.type === 'skeleton') {
                 H_API.safeCoins(15, 'Skeleton Defeated!', 'cubecraft', true);
-                addItem('bone', 2);
-                addItem('arrow', 4);
-                awardXP(14);
+                loot('bone', 2);
+                loot('arrow', 4);
+                orbs(14);
                 playCraftSfx('diamond');
             } else if (m.type === 'wither_skeleton') {
                 H_API.safeCoins(25, 'Wither Skeleton Defeated!', 'cubecraft', true);
-                addItem('b_162', 1); // Guaranteed Wither Skeleton Skull drop so players can summon The Wither!
-                addItem('coal', 2);
-                addItem('bone', 1);
-                awardXP(22);
+                loot('b_162', 1); // Guaranteed Wither Skeleton Skull drop so players can summon The Wither!
+                loot('coal', 2);
+                loot('bone', 1);
+                orbs(22);
                 playCraftSfx('diamond');
             } else if (m.type === 'wither') {
                 H_API.safeCoins(120, 'The Wither Defeated!', 'cubecraft', true);
-                addItem('nether_star', 1);
-                awardXP(80);
+                loot('nether_star', 1);
+                orbs(80);
                 playCraftSfx('levelup');
                 spawnBreakParticles('#fef08a', 34);
             } else if (m.type === 'warden') {
                 H_API.safeCoins(150, 'The Warden Defeated!', 'cubecraft', true);
-                addItem('b_150', 4);
-                addItem('diamond', 2);
-                awardXP(100);
+                loot('b_150', 4);
+                loot('diamond', 2);
+                orbs(100);
                 playCraftSfx('levelup');
                 spawnBreakParticles('#22d3ee', 34);
             } else if (m.type === 'piglin') {
                 H_API.safeCoins(15, 'Nether Piglin Defeated!', 'cubecraft', true);
-                addItem('gold', 2);
-                awardXP(14);
+                loot('gold', 2);
+                orbs(14);
                 playCraftSfx('diamond');
             } else if (m.type === 'piglin_brute') {
                 H_API.safeCoins(24, 'Piglin Brute Defeated!', 'cubecraft', true);
-                addItem('gold', 3);
-                awardXP(22);
+                loot('gold', 3);
+                orbs(22);
                 playCraftSfx('diamond');
             } else if (m.type === 'zombified_piglin') {
                 H_API.safeCoins(15, 'Zombified Piglin Defeated!', 'cubecraft', true);
-                addItem('rotten_flesh', 2);
-                addItem('gold', 1);
-                awardXP(14);
+                loot('rotten_flesh', 2);
+                loot('gold', 1);
+                orbs(14);
                 playCraftSfx('diamond');
             } else if (m.type === 'enderman') {
                 H_API.safeCoins(20, 'Enderman Defeated!', 'cubecraft', true);
-                addItem('ender_pearl', 1); // 👾 Endermen drop AT MOST ONE pearl — no pearl mountains!
-                awardXP(18);
+                loot('ender_pearl', 1); // 👾 Endermen drop AT MOST ONE pearl — no pearl mountains!
+                orbs(18);
                 playCraftSfx('portal');
             } else if (m.type === 'blaze') {
                 H_API.safeCoins(20, 'Blaze Defeated!', 'cubecraft', true);
-                addItem('blaze_rod', 2);
-                awardXP(18);
+                loot('blaze_rod', 2);
+                orbs(18);
                 playCraftSfx('diamond');
             } else if (m.type === 'ghast') {
                 H_API.safeCoins(28, 'Nether Ghast Defeated!', 'cubecraft', true);
-                addItem('gunpowder', 2);
-                addItem('gold', 2);
-                awardXP(24);
+                loot('gunpowder', 2);
+                loot('gold', 2);
+                orbs(24);
                 playCraftSfx('levelup');
                 spawnBreakParticles('#f8fafc', 22);
             } else if (m.type === 'magma_cube') {
                 H_API.safeCoins(16, 'Magma Cube Defeated!', 'cubecraft', true);
-                addItem('coal', 2);
-                addItem('blaze_rod', 1);
-                awardXP(14);
+                loot('coal', 2);
+                loot('blaze_rod', 1);
+                orbs(14);
                 playCraftSfx('diamond');
             } else if (m.type === 'hoglin') {
                 H_API.safeCoins(18, 'Nether Hoglin Defeated!', 'cubecraft', true);
-                addItem('raw_porkchop', 3);
-                awardXP(16);
+                loot('raw_porkchop', 3);
+                orbs(16);
                 playCraftSfx('diamond');
             } else if (m.type === 'strider') {
                 H_API.safeCoins(10, 'Strider Defeated', 'cubecraft', true);
-                addItem('coal', 1);
-                awardXP(8);
+                loot('coal', 1);
+                orbs(8);
                 playCraftSfx('place');
             } else if (m.type === 'dragon') {
                 // 🐉🏆 Beating the Ender Dragon is the biggest win in the game: +100 whole levels!
                 H_API.safeCoins(100, 'Ender Dragon Defeated!', 'cubecraft', true);
-                addItem('ender_pearl', 6);
-                addItem('b_20', 1);
+                loot('ender_pearl', 6);
+                loot('b_20', 1);
                 xpLevel += DRAGON_LEVEL_REWARD;
+                bestLevel = Math.max(bestLevel, xpLevel);
                 playCraftSfx('levelup');
                 spawnBreakParticles('#c084fc', 32);
                 spawnBreakParticles('#fde047', 26);
@@ -18573,29 +18920,29 @@ precision mediump float;
                 announceStatus(`🐉🏆 You beat the Ender Dragon! +${DRAGON_LEVEL_REWARD} levels: you are now Level ${xpLevel}!`);
             } else if (m.type === 'chicken_jockey') {
                 H_API.safeCoins(12, 'Chicken Jockey Defeated!', 'cubecraft', true);
-                addItem('wheat', 3);
-                awardXP(16);
+                loot('wheat', 3);
+                orbs(16);
                 playCraftSfx('diamond');
                 // The Chicken survives and runs off free (the Baby Zombie rider vanished in a puff)!
                 mobs.push({ type: 'chicken', face: 'normal', tamed: false, x: m.x + 1.2, y: m.y, z: m.z + 0.6, yaw: Math.random() * Math.PI * 2, hp: 3, maxHp: 3, timer: 1.2, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 3.0, biteCd: 0 });
             } else if (m.type === 'spider') {
                 H_API.safeCoins(15, 'Spider Defeated!', 'cubecraft', true);
-                addItem('bone', 1);
-                awardXP(16);
+                loot('bone', 1);
+                orbs(16);
                 playCraftSfx('diamond');
             } else if (m.type === 'ghost') {
                 H_API.safeCoins(30, 'Ghost Blasted!', 'cubecraft', true);
-                addItem('b_134', 1);
-                addItem('wheat', 2);
-                awardXP(25);
+                loot('b_134', 1);
+                loot('wheat', 2);
+                orbs(25);
                 playCraftSfx('diamond');
                 spawnBreakParticles('#86efac', 22);
                 spawnBreakParticles('#e9d5ff', 18);
             } else if (m.type === 'godzilla') {
                 H_API.safeCoins(500, 'Godzilla Defeated!', 'cubecraft', true);
-                addItem('diamond', 4);
-                addItem('nether_star', 2);
-                awardXP(200);
+                loot('diamond', 4);
+                loot('nether_star', 2);
+                orbs(200);
                 playCraftSfx('levelup');
                 playCraftSfx('boom');
                 spawnMechExplosion(m.x, m.y + 24, m.z, 46, [0.82, 0.98, 1.0], [0.16, 0.85, 1.0], 1.65);
@@ -18603,11 +18950,11 @@ precision mediump float;
                 spawnBreakParticles('#fde047', 26);
             } else if (m.type === 'horror_boss') {
                 H_API.safeCoins(400, 'Castle Horror Boss Defeated!', 'cubecraft', true);
-                addItem('diamond', 4);
-                addItem('nether_star', 1);
-                addItem('b_120', 2);
-                addItem('b_162', 1);
-                awardXP(250);
+                loot('diamond', 4);
+                loot('nether_star', 1);
+                loot('b_120', 2);
+                loot('b_162', 1);
+                orbs(250);
                 if (worlds.overworld && Array.isArray(worlds.overworld.hauntedCastles) && typeof m.castleId === 'number') {
                     const hc = worlds.overworld.hauntedCastles.find(c => c.id === m.castleId);
                     // Castle counts as defeated only when ALL THREE layer bosses are banished.
@@ -18620,33 +18967,33 @@ precision mediump float;
                 const bName = m.bossName || '☠️ NIGHTMARE REAPER';
             } else if (m.type === 'kraken') {
                 H_API.safeCoins(250, 'Ocean Kraken Defeated!', 'cubecraft', true);
-                addItem('b_125', 6);
-                addItem('b_126', 4);
-                addItem('diamond', 2);
-                awardXP(120);
+                loot('b_125', 6);
+                loot('b_126', 4);
+                loot('diamond', 2);
+                orbs(120);
                 playCraftSfx('levelup');
                 spawnBreakParticles('#be123c', 28);
                 spawnBreakParticles('#38bdf8', 24);
             } else if (m.type === 'villager') {
-                addItem('emerald', 1);
-                awardXP(2);
+                loot('emerald', 1);
+                orbs(2);
             } else if (m.type === 'sheep') {
                 H_API.safeCoins(2, 'Sheep Harvested!', 'cubecraft', true);
-                addItem('wool', 2);
-                addItem('raw_mutton', 2);
-                awardXP(3);
+                loot('wool', 2);
+                loot('raw_mutton', 2);
+                orbs(3);
             } else if (m.type === 'pig') {
                 H_API.safeCoins(2, 'Pig Harvested!', 'cubecraft', true);
-                addItem('raw_porkchop', 2);
-                awardXP(3);
+                loot('raw_porkchop', 2);
+                orbs(3);
             } else if (m.type === 'chicken') {
                 H_API.safeCoins(2, 'Chicken Harvested!', 'cubecraft', true);
-                addItem('raw_chicken', 2);
-                awardXP(3);
+                loot('raw_chicken', 2);
+                orbs(3);
             } else {
                 H_API.safeCoins(2, `${meta.name} Harvested!`, 'cubecraft', true);
-                addItem('raw_meat', 2);
-                awardXP(3);
+                loot('raw_meat', 2);
+                orbs(3);
             }
             if (!isHostileMob(m) && m.type !== 'dragon' && m.type !== 'villager' && m.type !== 'ghost' && dimension === 'overworld') {
                 const liveAnimals = mobs.filter(x => !isHostileMob(x)).length;
@@ -19379,6 +19726,8 @@ precision mediump float;
                 }
             }
             blocksMined += opMode ? 10 : 1;
+            const fall = (item, n) => dropThing(item, n, x + 0.5, y + 0.3, z + 0.5);
+            for (const t of thingsOf[dimension]) if (Math.abs(t.x - x - 0.5) < 0.9 && Math.abs(t.z - z - 0.5) < 0.9 && Math.abs(t.y - y - 1) < 0.6) t.check = 0; // what lay on this block falls now
             if (opMode) {
                 // OP Mode 10^18x Vein-Breaker + Bonus Treasures!
                 for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
@@ -19387,14 +19736,15 @@ precision mediump float;
                     if (ny <= 0 || ny >= CH - 1) continue;
                     const nid = world.get(nx, ny, nz);
                     if (nid !== 0 && nid !== 8 && nid !== 21 && nid !== 153 && nid !== 154 && nid !== 155 && nid !== 156 && nid !== 163) {
+                        if (nid === 29) { if (isRainbowChestAt(nx, ny, nz)) continue; spillChest(nx, ny, nz); }
                         world.set(nx, ny, nz, 0);
                         recordOnlineBlockEdit(nx, ny, nz, 0);
                         blocksMined++;
                     }
                 }
-                addItem('diamond', 2);
-                addItem('b_113', 1);
-                addItem('emerald', 2);
+                fall('diamond', 2);
+                fall('b_113', 1);
+                fall('emerald', 2);
                 diamondsFound++;
             }
             spawnBreakParticles(blockChips(def), 14);
@@ -19436,6 +19786,8 @@ precision mediump float;
                 return;
             }
 
+            if (id === 29) spillChest(x, y, z);
+
             if (!canHarvest) {
                 playCraftSfx('mine');
                 const req = TIER_NAMES[def.minTier] || 'a better Pickaxe';
@@ -19444,40 +19796,34 @@ precision mediump float;
             } else {
                 if (mode === 'survival') {
                     if (def.item) {
-                        const dropQty = def.dropQty || 1;
-                        addItem(def.item, dropQty);
-                        const dropIt = ITEMS[def.item];
-                        if (def.xp) awardXP(def.xp);
+                        fall(def.item, def.dropQty || 1); // it lies on the ground until you walk over it
+                        if (def.xp) dropOrbs(def.xp, x + 0.5, y + 0.4, z + 0.5);
                         if (def.coinBonus) {
                             if (id === 12) diamondsFound++;
                             playCraftSfx('diamond');
                             H_API.safeCoins(def.coinBonus, `${def.name} Harvested!`, 'cubecraft', true);
-                            addPopup(`${dropIt.icon} +${dropQty} ${dropIt.name} • +${def.coinBonus} 💰${def.xp ? ' +' + def.xp + ' XP' : ''}!`, '#22d3ee');
+                            addPopup(`${def.icon} ${def.name}! +${def.coinBonus} 💰`, '#22d3ee');
                         } else {
                             playCraftSfx('mine');
-                            addPopup(`+${dropQty} ${dropIt.icon} ${dropIt.name}${def.xp ? ' +' + def.xp + ' XP' : ''}`, '#f8fafc');
+                            if (dropTips > 0) { dropTips--; addPopup('⬇️ It dropped! Walk over it to pick it up', '#f8fafc'); }
                         }
                     } else {
                         playCraftSfx('mine');
                     }
                     if (def.appleDrop && Math.random() < def.appleDrop) {
-                        addItem('apple', 1);
-                        addPopup('🍎 Bonus Apple!', '#fb7185');
+                        fall('apple', 1);
                     }
                     // 🌱 Breaking Tree Leaves drops matching Saplings so players can plant & Bone Meal new trees!
                     if (id === 5 || id === 53 || id === 56 || id === 62 || id === 65) {
                         if (Math.random() < 0.55) {
                             const sapKey = id === 53 ? 'b_181' : (id === 65 ? 'b_182' : (Math.random() < 0.28 ? 'b_180' : 'b_179'));
-                            addItem(sapKey, 1);
-                            addPopup(`${ITEMS[sapKey].icon} +1 ${ITEMS[sapKey].name}!`, '#4ade80');
+                            fall(sapKey, 1);
                         }
                     }
                     if (id === 132) { // 🌾 Hay Bale unravels into Wheat for breeding cows & sheep!
-                        addItem('wheat', 3);
-                        addPopup('🌾 +3 Wheat from Hay Bale!', '#eab308');
+                        fall('wheat', 3);
                     } else if (id === 164) { // 🌾 Wild Wheat Crops drop usable Wheat for breeding!
-                        addItem('wheat', 2);
-                        addPopup('🌾 +2 Wheat harvested!', '#eab308');
+                        fall('wheat', 2);
                     }
                 } else {
                     playCraftSfx('mine');
@@ -20462,6 +20808,7 @@ precision mediump float;
             // 3. Tapping a Red Bed sets your Home Spawn, heals to full & sleeps straight to Sunrise at Night!
             if (hit && (hit.hit.id === 27 || hit.hit.id === 165)) {
                 homePos = { x: hit.hit.x + 0.5, y: hit.hit.y + 1.001, z: hit.hit.z + 0.5 };
+                if (dimension !== 'overworld') homePos.dim = dimension; // a bed is your home only in its own dimension
                 hearts = MAX_HEARTS;
                 hunger = MAX_HUNGER;
                 const skyNow = getSkyState(dayPhase);
@@ -22358,6 +22705,9 @@ precision mediump float;
             if (giveDlgEl && giveDlgEl.open) return;
             updatePressurePlates(dt);
             updateFires(dt);
+            stepThings(dt);
+            autosaveT += dt;
+            if (autosaveT >= 45) { autosaveT = 0; autosave(); }
 
             // Continuous gradual Day -> Sunset -> Dusk -> Night -> Dawn -> Sunrise cycle!
             if (skyTargetPhase !== null) {
@@ -22989,7 +23339,7 @@ precision mediump float;
             const mechLookHit = (godMode && !ridingMech && getAllTitanMechs().length > 0) ? raycastTitanMech(lookDir(), 84) : null;
             hoveredMechPart = mechLookHit ? mechLookHit.part : null;
             hoveredMechObj = mechLookHit ? mechLookHit.mech : null;
-            const holdingMineNow = Boolean(mineBtnHeld || keys.KeyM || keys.KeyQ);
+            const holdingMineNow = Boolean(mineBtnHeld || keys.KeyM);
             const holdingEatNow = Boolean(eatBtnHeld || (holdingMineNow && isHoldingFood()));
             if (holdingEatNow && isHoldingFood()) {
                 clearMiningCracks();
@@ -23297,6 +23647,200 @@ precision mediump float;
             gl.disable(gl.BLEND);
         }
 
+        // 🖼️ Things in 3D: blocks are small turning cubes, flat items are thin turning pictures, levels are glowing green dots
+        const thingCells = new Map();  // flat picture -> its place on the picture sheet
+        const thingBlocks = new Map(); // item -> the block to draw as a cube, or null for a flat picture
+        const THING_COPIES = [[0, 0, 0], [0.09, 0.05, -0.07], [-0.08, 0.10, 0.06], [0.03, 0.15, 0.09]]; // a bigger stack shows more copies
+        const WHOLE_CUBE = [[0, 0, 0, 1, 1, 1]], STAIR_CUBES = [[0, 0, 0, 1, 0.5, 1], [0, 0.5, 0.5, 1, 1, 1]], PLATE_CUBE = [[0.06, 0, 0.06, 0.94, 0.12, 0.94]];
+        let thingVerts = new Float32Array(6 * 4096), thingLight = new Uint8Array(4 * 4096), thingCount = 0;
+
+        function thingPixels(id) {
+            if (id.startsWith('orb')) { // a shining green ball, four shades for the twinkle
+                const w = 16, px = new Uint8Array(w * w * 4), warm = [0, 0.35, 0.7, 0.35][Number(id[3]) || 0];
+                for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+                    const far = Math.hypot(x - 7.5, y - 7.5) / 7.6, shine = Math.max(0, 1 - Math.hypot(x - 5.5, y - 5) / 5);
+                    if (far > 1) continue;
+                    const core = 1 - far * far, i = (y * w + x) * 4;
+                    px[i] = 30 + 90 * core + 90 * warm * core + 110 * shine; px[i + 1] = 120 + 125 * core; px[i + 2] = 20 + 50 * core + 120 * shine; px[i + 3] = 255;
+                }
+                return { w, px };
+            }
+            const spec = getPixelSpecForItem(id), w = spec ? spec.grid.length : 16, px = new Uint8Array(w * w * 4);
+            for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+                const colour = spec ? spec.pal[spec.grid[y][x]] : (Math.hypot(x - 7.5, y - 7.5) < 6 ? ITEMS[id].color || '#94a3b8' : '');
+                const rgb = /^#([0-9a-f]{6})$/i.test(colour || '') ? parseInt(colour.slice(1), 16) : -1;
+                if (rgb >= 0) px.set([rgb >> 16, (rgb >> 8) & 255, rgb & 255, 255], (y * w + x) * 4);
+            }
+            return { w, px };
+        }
+        function thingCell(id) {
+            let c = thingCells.get(id);
+            if (!c) {
+                const n = thingCells.size % 256;
+                c = Object.assign({ x: (n % 16) * 32, y: (n >> 4) * 32, sent: false }, thingPixels(id));
+                thingCells.set(id, c);
+            }
+            if (!thingSheetMade) {
+                thingSheetMade = true; // also when the card gives no texture (lost context): try again only after a restore
+                thingTex = gl.createTexture();
+                for (const other of thingCells.values()) other.sent = false;
+                gl.bindTexture(gl.TEXTURE_2D, thingTex);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 512, 512, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+                for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+            }
+            if (!c.sent) {
+                gl.bindTexture(gl.TEXTURE_2D, thingTex);
+                gl.texSubImage2D(gl.TEXTURE_2D, 0, c.x, c.y, c.w, c.w, gl.RGBA, gl.UNSIGNED_BYTE, c.px);
+                c.sent = true;
+            }
+            return c;
+        }
+        function thingVertex(x, y, z, u, v, shade, sun, lamp, own) {
+            const i = thingCount * 6, j = thingCount * 4;
+            thingVerts[i] = x; thingVerts[i + 1] = y; thingVerts[i + 2] = z; thingVerts[i + 3] = u; thingVerts[i + 4] = v; thingVerts[i + 5] = shade;
+            thingLight[j] = sun; thingLight[j + 1] = lamp; thingLight[j + 2] = own; thingLight[j + 3] = 255;
+            thingCount++;
+        }
+        const thingCopies = (t) => (Math.abs(t.x - player.x) + Math.abs(t.z - player.z) > 16 || t.qty < 2 ? 1 : (t.qty >= 33 ? 4 : (t.qty >= 17 ? 3 : 2)));
+        const thingLift = (t) => t.y + 0.07 + 0.05 * Math.sin(t.age * 2.6); // it bobs gently
+        function pushThingBlock(t, def, sun, lamp) {
+            const c = Math.cos(t.age * 1.2), s = Math.sin(t.age * 1.2), size = 0.3, own = SELF_GLOW[def.id], y = thingLift(t);
+            for (let k = thingCopies(t) - 1; k >= 0; k--) {
+                const [ox, oy, oz] = THING_COPIES[k];
+                for (const b of STAIR_BLOCK_IDS.has(def.id) ? STAIR_CUBES : (def.id === 172 ? PLATE_CUBE : WHOLE_CUBE)) for (let fi = 0; fi < 6; fi++) {
+                    const f = FACES[fi], tile = def[f.tex], col = tile % ATLAS_COLS, row = Math.floor(tile / ATLAS_COLS);
+                    const side = 0.8 + 0.1 * (f.dir[2] * c - f.dir[0] * s) + 0.03 * (f.dir[0] * c + f.dir[2] * s);
+                    const shade = def.emissive ? 1.22 : (fi < 2 ? f.light : side);
+                    wantTile(tile);
+                    for (let q = 0; q < 6; q++) {
+                        const p = f.v[QUAD_IDX[q]], lx = p[0] ? b[3] : b[0], ly = p[1] ? b[4] : b[1], lz = p[2] ? b[5] : b[2];
+                        const px = (lx - 0.5) * size + ox, pz = (lz - 0.5) * size + oz;
+                        thingVertex(t.x + px * c + pz * s, y + ly * size + oy, t.z - px * s + pz * c,
+                            (col + 0.015 + faceU(fi, lx, lz) * 0.97) / ATLAS_COLS, (row + 0.015 + faceV(fi, ly, lz) * 0.97) / ATLAS_ROWS, shade, sun, lamp, own);
+                    }
+                }
+            }
+        }
+        // One flat picture: (ax, ay, az) runs along its width, (bx, by, bz) up its height
+        function pushThingPicture(cell, x, y, z, ax, ay, az, bx, by, bz, shade, sun, lamp, own) {
+            const u0 = (cell.x + 0.02) / 512, u1 = (cell.x + cell.w - 0.02) / 512, v0 = (cell.y + 0.02) / 512, v1 = (cell.y + cell.w - 0.02) / 512;
+            for (const [i, j] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) {
+                thingVertex(x + ax * i + bx * j, y + ay * i + by * j, z + az * i + bz * j, i < 0 ? u0 : u1, j ? v0 : v1, shade, sun, lamp, own);
+            }
+        }
+        function pushThingFlat(t, sun, lamp) {
+            const y = thingLift(t);
+            if (t.id === 'orb') { // always turned to you
+                const cy = Math.cos(player.yaw), sy = Math.sin(player.yaw), sp = Math.sin(player.pitch), cp = Math.cos(player.pitch);
+                const r = 0.10 + Math.min(0.10, Math.sqrt(t.qty) * 0.012) + 0.012 * Math.sin(t.age * 5);
+                pushThingPicture(thingCell('orb' + (Math.floor(t.age * 7) % 4)), t.x, y + 0.02, t.z, cy * r, 0, -sy * r, sy * sp * r * 2, cp * r * 2, cy * sp * r * 2, 1.22, 255, 255, 255);
+                return;
+            }
+            const it = ITEMS[t.id], own = it.blockId ? SELF_GLOW[it.blockId] : 0, c = Math.cos(t.age * 1.2), s = Math.sin(t.age * 1.2), cell = thingCell(t.id);
+            for (let k = thingCopies(t) - 1; k >= 0; k--) {
+                const [ox, oy, oz] = THING_COPIES[k];
+                for (let layer = 0; layer < 4; layer++) { // four thin layers look like one solid piece
+                    const off = (layer - 1.5) * 0.017 + oz, shade = own === 255 ? 1.22 : (layer === 0 || layer === 3 ? 0.96 : 0.62);
+                    pushThingPicture(cell, t.x + ox * c + off * s, y + oy, t.z - ox * s + off * c, 0.24 * c, 0, -0.24 * s, 0, 0.48, 0, shade, sun, lamp, own);
+                }
+            }
+        }
+        // Drawn with the program, light and fog of the blocks
+        function drawThings() {
+            const list = thingsOf[dimension];
+            if (!list.length || !wLoc) return;
+            const flat = [];
+            thingCount = 0;
+            const room = () => {
+                if ((thingCount + 320) * 6 <= thingVerts.length) return;
+                const v = new Float32Array(thingVerts.length * 2), l = new Uint8Array(thingLight.length * 2);
+                v.set(thingVerts); l.set(thingLight); thingVerts = v; thingLight = l;
+            };
+            for (const t of list) {
+                const dx = t.x - player.x, dz = t.z - player.z;
+                if (dx * dx + dz * dz > 1600 || !isChunkInFrustum(frustumPlanes24, t.x - 0.5, t.y - 0.2, t.z - 0.5, t.x + 0.5, t.y + 0.9, t.z + 0.5)) continue;
+                if (!thingBlocks.has(t.id)) thingBlocks.set(t.id, t.id !== 'orb' && ITEMS[t.id].blockId && !getPixelSpecForItem(t.id) ? BLOCKS[ITEMS[t.id].blockId] || null : null);
+                const def = thingBlocks.get(t.id);
+                if (!def) { flat.push(t); continue; }
+                const light = world.lightAt(Math.floor(t.x), Math.floor(t.y + 0.2), Math.floor(t.z));
+                room();
+                pushThingBlock(t, def, LIGHT_CURVE[light & 15] * 255, LIGHT_CURVE[light >> 4] * 255);
+            }
+            const cubes = thingCount;
+            for (const t of flat) {
+                const light = world.lightAt(Math.floor(t.x), Math.floor(t.y + 0.2), Math.floor(t.z));
+                room();
+                pushThingFlat(t, LIGHT_CURVE[light & 15] * 255, LIGHT_CURVE[light >> 4] * 255);
+            }
+            if (!thingCount) return;
+            sendWantedTiles();
+            uploadMeshPart(thingMesh, 'vbo', 'lightVbo', 'vao', thingVerts.subarray(0, thingCount * 6), thingLight.subarray(0, thingCount * 4));
+            bindChunkMesh(thingMesh.vao, thingMesh.vbo, thingMesh.lightVbo);
+            gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+            if (cubes) gl.drawArrays(gl.TRIANGLES, 0, cubes);
+            if (thingCount > cubes) {
+                gl.bindTexture(gl.TEXTURE_2D, thingTex);
+                gl.disable(gl.CULL_FACE); // a picture has two sides
+                gl.drawArrays(gl.TRIANGLES, cubes, thingCount - cubes);
+                gl.enable(gl.CULL_FACE);
+                gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+            }
+            endChunkPass();
+        }
+        function pushThingShadows() {
+            for (const t of thingsOf[dimension]) if (t.id !== 'orb' && Math.hypot(t.x - player.x, t.z - player.z) < 18) pushGroundShadow(t.x, t.y + 0.02, t.z, 0, 0.19, 0.19);
+        }
+        let lostPileSeen = null, lostPileT = -1;
+        function lostPile() { // looked up a few times per second
+            if (Math.abs(elapsed - lostPileT) > 0.2) { lostPileT = elapsed; lostPileSeen = findLostPile(); }
+            return lostPileSeen;
+        }
+        // A soft green beam of light stands where your lost things wait
+        function pushLostBeam() {
+            const p = lostPile();
+            if (!p || p.dim || p.dist > 70) return;
+            dynMul = 1;
+            for (const w of [0.10 + 0.02 * Math.sin(elapsed * 3), 0.22 + 0.03 * Math.sin(elapsed * 2)]) pushBox(null, p.x - w / 2, p.y + 0.2, p.z - w / 2, w, Math.max(10, CH - 6 - p.y), w, [0.42, 1, 0.45]);
+        }
+        // 💚 The way back to the things you lost
+        function drawLostArrow(top) {
+            const p = lostPile();
+            if (!p) return;
+            const where = { overworld: 'the Overworld', nether: 'The Nether', end: 'The End' }[p.dim];
+            const meters = p.dist === undefined ? '' : `${Math.round(p.dist)} m`, dy = p.dist === undefined ? 0 : Math.round(p.y - player.y);
+            const text = (p.gate ? `💀 Your things wait in ${where} • 🟣 Portal ${meters}` : (p.dim ? `💀 Your things wait in ${where}` : `💀 Your things • ${meters}`))
+                + (Math.abs(dy) >= 3 ? ` • ${dy > 0 ? '▲' : '▼'} ${Math.abs(dy)}` : '');
+            hctx.save();
+            hctx.font = '900 12.5px Outfit, sans-serif';
+            const left = meters ? 36 : 14, w = Math.min(W - 24, Math.ceil(hctx.measureText(text).width) + left + 16), x = Math.round(W / 2 - w / 2);
+            hctx.fillStyle = 'rgba(2, 6, 23, 0.90)'; hctx.strokeStyle = '#4ade80'; hctx.lineWidth = 2.4;
+            hctx.beginPath(); hctx.roundRect(x, top, w, 30, 15); hctx.fill(); hctx.stroke();
+            if (meters) {
+                const dx = p.x - player.x, dz = p.z - player.z;
+                hctx.save();
+                hctx.translate(x + 19, top + 15);
+                hctx.rotate(Math.atan2(dx * Math.cos(player.yaw) - dz * Math.sin(player.yaw), -dx * Math.sin(player.yaw) - dz * Math.cos(player.yaw)));
+                hctx.fillStyle = '#4ade80'; hctx.strokeStyle = '#052e16'; hctx.lineWidth = 1.6;
+                hctx.beginPath(); hctx.moveTo(0, -10); hctx.lineTo(8, 8); hctx.lineTo(0, 4); hctx.lineTo(-8, 8); hctx.closePath(); hctx.fill(); hctx.stroke();
+                hctx.restore();
+            }
+            hctx.fillStyle = '#f0fdf4'; hctx.textAlign = 'left'; hctx.textBaseline = 'middle';
+            hctx.fillText(text, x + left, top + 15, w - left - 12);
+            hctx.restore();
+        }
+        function drawDeathNote() {
+            if (!deathNote) return;
+            hctx.save();
+            hctx.globalAlpha = Math.max(0, Math.min(1, deathNote.t / 1.2));
+            hctx.fillStyle = 'rgba(110, 10, 10, 0.40)'; hctx.fillRect(0, 0, W, H);
+            hctx.textAlign = 'center'; hctx.textBaseline = 'middle'; hctx.lineWidth = 6; hctx.lineJoin = 'round'; hctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+            const line = (text, y, font, colour) => { hctx.font = font; hctx.strokeText(text, W / 2, y, W - 30); hctx.fillStyle = colour; hctx.fillText(text, W / 2, y, W - 30); };
+            line('💀 YOU DIED!', H * 0.34, '900 42px DynaPuff, Outfit, sans-serif', '#fecaca');
+            if (deathNote.cause) line(deathNote.cause, H * 0.34 + 38, '800 16px DynaPuff, Outfit, sans-serif', '#fda4af');
+            if (deathNote.text) line('💚 ' + deathNote.text, H * 0.34 + 68, '900 17px DynaPuff, Outfit, sans-serif', '#bbf7d0');
+            hctx.restore();
+        }
+
         function render3D() {
             if (!gl || gpuContextLost || !wLoc || !cLoc) return;
             const skyState = getSkyState(dayPhase);
@@ -23500,9 +24044,11 @@ precision mediump float;
             endChunkPass();
             lastChunksDrawn = drawn;
             lastChunksCulled = culled;
+            drawThings();
 
             // Dynamic Orbiting Sun, Moon, Twinkling Stars, Sunset Clouds, Primed TNT & 3D Mobs (zero-GC typed stream!)
             dynFloatLen = 0; shadowQueue.length = 0; animalQueue.length = 0;
+            pushThingShadows();
             const pushWeatherNow = dimension === 'overworld' && weatherIntensity > 0.03 && !eyeInWater;
             const dynVerts = null;
             if (dimension === 'overworld') {
@@ -25295,6 +25841,8 @@ precision mediump float;
             dynMul = 1;
             const shadowStart = dynFloatLen;
             flushGroundShadows();
+            const beamStart = dynFloatLen;
+            if (active) pushLostBeam();
             const rainStart = dynFloatLen;
             const rainIsSnow = pushWeatherNow ? world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)) === 'snow' : false;
             if (pushWeatherNow) pushPrecipitation(view, rainIsSnow, skyLight);
@@ -25332,7 +25880,8 @@ precision mediump float;
                     gl.useProgram(colorProg);
                     bindDynStream();
                 }
-                if (rainStart > shadowStart) drawSeeThrough(shadowStart, rainStart, SHADOW_LAYER_ALPHA * (0.45 + 0.55 * Math.min(1, skyLight)));
+                if (beamStart > shadowStart) drawSeeThrough(shadowStart, beamStart, SHADOW_LAYER_ALPHA * (0.45 + 0.55 * Math.min(1, skyLight)));
+                if (rainStart > beamStart) drawSeeThrough(beamStart, rainStart, 0.34);
                 if (vaoEnabled) bindGpuVao(null);
             }
 
@@ -26085,11 +26634,17 @@ precision mediump float;
                     }
                 }
                 // Home / Bed beacon on Mini-Map
-                const hp = homePos || { x: 0.5, z: 0.5 };
+                const hp = bedHere() ? homePos : { x: 0.5, z: 0.5 };
                 const hdx = Math.max(-rad, Math.min(rad, hp.x - player.x));
                 const hdz = Math.max(-rad, Math.min(rad, hp.z - player.z));
                 hctx.fillStyle = '#fde047';
                 hctx.fillRect(mx0 + 5 + (hdx + rad) * cell - 2.5, my0 + 5 + (hdz + rad) * cell - 2.5, 5, 5);
+                const lost = lostPile(); // 💚 what you lost when you died
+                if (lost && lost.dist !== undefined) {
+                    const lx = Math.max(-rad, Math.min(rad, lost.x - player.x)), lz = Math.max(-rad, Math.min(rad, lost.z - player.z));
+                    hctx.fillStyle = Math.floor(elapsed * 3) % 2 ? '#4ade80' : '#dcfce7';
+                    hctx.beginPath(); hctx.arc(mx0 + 5 + (lx + rad) * cell, my0 + 5 + (lz + rad) * cell, 3.2, 0, Math.PI * 2); hctx.fill();
+                }
                 // Mobs on Mini-Map (Cyan-Green = Godzilla, Crimson = Kraken, Red = Night Monster, Cyan = Tamed Wolf, White = Animal)
                 for (const m of mobs) {
                     const mdx = m.x - player.x, mdz = m.z - player.z;
@@ -26222,6 +26777,8 @@ precision mediump float;
                 hctx.fillText(`Lv ${xpLevel}`, W / 2, xy - 1);
                 hctx.restore();
             }
+
+            drawLostArrow(42 + Math.min(3, bossBars.length) * 28 + (scannerAlertTimer > 0 ? 27 : 0) + (onlineActive && friendFinderOn ? 46 : 0));
 
             // 👥 Floating 3D Name Tags + Off-Screen Directional Pointers for Online Friends!
             if (onlineActive) {
@@ -26665,12 +27222,14 @@ precision mediump float;
                 hctx.restore();
             }
 
+            drawDeathNote();
             for (const p of breakParts) {
                 hctx.save(); hctx.globalAlpha = Math.max(0, p.life / 0.45);
                 hctx.fillStyle = p.color; hctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); hctx.restore();
             }
             for (const pop of popups) {
                 hctx.save(); hctx.globalAlpha = Math.max(0, pop.life / 1.2);
+                if (deathNote) hctx.translate(0, H * 0.34 + 104 - (H / 2 - 40)); // below the YOU DIED text
                 hctx.font = '900 17px DynaPuff, Outfit, sans-serif'; hctx.textAlign = 'center';
                 hctx.lineWidth = 4; hctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
                 hctx.strokeText(pop.text, pop.x, pop.y); hctx.fillStyle = pop.color; hctx.fillText(pop.text, pop.x, pop.y); hctx.restore();
@@ -26694,7 +27253,8 @@ precision mediump float;
                 player = { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null, ridingHorse: null };
                 plantedPlants.clear();
             resetPortalAnimals();
-                hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
+                hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0; bestLevel = 0;
+            clearThings();
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
             godMode = false; titanMech = null; wildMech = null; babyMech = null; summonedMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
             godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false; chestStore = {}; openChestPos = null;
@@ -26750,6 +27310,7 @@ precision mediump float;
         }
 
         function stop() {
+            autosave();
             fadeRainAudioNow(); // 🔇 closing/stopping CubeCraft silences the rain instantly!
             active = false; paused = false; mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null; cancelEatingHold();
             lastJumpBtnTap = 0; lastSpaceTap = 0;
@@ -26834,6 +27395,8 @@ precision mediump float;
                 return false;
             },
             toggleFriendFinder: (v) => toggleFriendFinder(v),
+            toss: (all) => tossItem(getHeldItemKey(), Boolean(all)),
+            tossPress: (down) => tossPress(down),
             getFriendPointerInfo: () => getFriendPointerInfo(),
             setMineHold(on) {
                 if (on && bounceGhastBall()) return;
@@ -27190,7 +27753,7 @@ precision mediump float;
             if (e.code === 'KeyT' && !e.repeat) { global.CubeCraftActions.toggleNight(); return; }
             if (e.code === 'KeyH' && !e.repeat) { global.CubeCraftActions.goHome(); return; }
             if (e.code === 'KeyR' && !e.repeat) { placeOrUseAction(); return; }
-            if (e.code === 'KeyQ' && !e.repeat) { singleTapMine(); return; }
+            if (e.code === 'KeyQ' && !e.repeat) { tossItem(getHeldItemKey(), e.shiftKey); return; } // 🫳 like in Minecraft: Q tosses 1, Shift+Q tosses all
             if (e.code === 'KeyW' && !e.repeat) {
                 const now = performance.now();
                 if (now - lastWTap < 280) sprinting = true;
@@ -27216,8 +27779,11 @@ precision mediump float;
         });
         window.addEventListener('keyup', (e) => {
             keys[e.code] = false;
-            if (e.code === 'KeyM' || e.code === 'KeyQ') clearMiningCracks();
+            if (e.code === 'KeyM') clearMiningCracks();
         });
+
+        window.addEventListener('pagehide', () => autosave());
+        if (document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); });
 
         glCanvas.addEventListener('wheel', (e) => {
             if (!active) return;
@@ -28015,6 +28581,18 @@ precision mediump float;
                 finishBreakingBlock({ x, y, z, id });
                 return true;
             },
+            _testDropThing: (id, n, x, y, z, more) => dropThing(id, n, x, y, z, more),
+            _testThings: (dim) => thingsOf[dim || dimension],
+            _testStepThings: (dt, times = 1) => { for (let i = 0; i < times; i++) stepThings(dt); },
+            _testToss: (all) => tossItem(getHeldItemKey(), Boolean(all)),
+            _testDamage: (n, msg) => damagePlayer(n, msg, true),
+            _testLostPile: () => findLostPile(),
+            _testSnapshot: () => snapshotCurrentWorld(),
+            _testCollectDrops() { // pick up everything that lies in this dimension at once
+                const all = thingsOf[dimension].splice(0);
+                all.forEach(takeThing);
+                return all.length;
+            },
             _testForceDoorKnock(requireInside = false) { return startDoorKnock(Boolean(requireInside)); },
             _testIsInsideHouse() { return isPlayerInsideHouse(); },
             _testTickDoorKnock(dt) { updateDoorKnock(typeof dt === 'number' ? dt : 0.1); },
@@ -28649,6 +29227,7 @@ precision mediump float;
                 waterAlpha: WATER_SURFACE_ALPHA,
                 eyeInWater: world.get(Math.floor(player.x), Math.floor(player.y + 1.52), Math.floor(player.z)) === 8,
                 onLadder: !flyMode && isPlayerOnLadder(),
+                things: thingsOf[dimension].length, xp, xpLevel, bestLevel, deathNote: deathNote ? Object.assign({}, deathNote) : null,
                 inv: Object.assign({}, inv),
                 hotbar: activeHotbarList().slice(),
                 bag: activeBagList().slice(),
@@ -28677,6 +29256,9 @@ precision mediump float;
                     const role = isObj ? ctxOrRole.role : ctxOrRole;
                     const roster = isObj ? ctxOrRole.roster : rosterArg;
                     const mySlot = isObj ? ctxOrRole.mySlot : mySlotArg;
+                    autosave(); // your own world is safe before you walk into a friend's world
+                    guestWorldName = '';
+                    sharedThings = []; sharedThingIds.clear();
                     onlineActive = true;
                     onlineRole = (role === 'guest') ? 'guest' : 'host';
                     onlineSlot = typeof mySlot === 'number' ? mySlot : (onlineRole === 'host' ? 0 : 1);
@@ -28735,6 +29317,14 @@ precision mediump float;
                 },
                 onStopMatch() {
                     const wasGuest = onlineRole === 'guest';
+                    if (wasGuest && guestWorldName) { // the friend's world gets its own place in your list, so your own world stays as it was
+                        const saved = readWorldsStore().worlds.find((w) => w.seed === world.seed);
+                        currentWorldId = saved ? saved.id : makeWorldId();
+                        currentWorldName = saved ? saved.name : sanitizeWorldName(guestWorldName, 1);
+                        guestWorldName = '';
+                    }
+                    sharedThings = []; sharedThingIds.clear();
+                    for (const list of Object.values(thingsOf)) for (const t of list) t.gid = '';
                     onlineActive = false;
                     onlineRole = 'none';
                     onlineSpawnedNearHost = false;
@@ -28796,6 +29386,7 @@ precision mediump float;
                         tnts: primedTnts.slice(0, 12).map(t => [Number(t.x.toFixed(1)), Number(t.y.toFixed(1)), Number(t.z.toFixed(1)), Number((t.fuse || 0).toFixed(2))]),
                         pvpHits: onlinePvpHits.slice(-24),
                         gifts: onlineGifts.slice(-24),
+                        things: freshThings(),
                         edits: onlineEditLog.slice(-60),
                         craters: Array.isArray(world.craters) ? world.craters.slice(-12) : []
                     };
@@ -28828,6 +29419,7 @@ precision mediump float;
                     if (Array.isArray(inp.mobActions)) {
                         applyGuestMobActions(inp.mobActions);
                     }
+                    receiveThings(inp.things);
                     if (Array.isArray(inp.pvpHits)) {
                         for (const hit of inp.pvpHits) {
                             if (!Array.isArray(hit) || hit.length < 5) continue;
@@ -28881,6 +29473,7 @@ precision mediump float;
                         pvpConsent: Boolean(pvpConsent),
                         pvpHits: pendingGuestPvpHits.slice(-24),
                         gifts: pendingGuestGifts.slice(-24),
+                        things: freshThings(),
                         mobActions: pendingGuestMobActions.slice(-24),
                         edits: editsOut
                     };
@@ -28894,6 +29487,8 @@ precision mediump float;
                         onlineSeedApplied = st.seed;
                         if (world.seed !== st.seed) {
                             releaseWorldVBOs(world);
+                            guestWorldName = `${(st.players && st.players['0'] && st.players['0'].name) || 'Friend'}'s World`;
+                            clearThings(); chestStore = {}; homePos = null; overworldReturnPos = null; // these belong to your own world
                             dimension = 'overworld';
                             worlds = { overworld: createInfiniteWorld(st.seed, 'overworld'), nether: null, end: null };
                             world = worlds.overworld;
@@ -28980,6 +29575,7 @@ precision mediump float;
                             receivePvpPunch(hit);
                         }
                     }
+                    receiveThings(st.things);
                     if (Array.isArray(st.gifts)) {
                         for (const gift of st.gifts) {
                             receiveOnlineGift(gift);

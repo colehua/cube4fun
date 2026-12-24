@@ -1137,8 +1137,9 @@ try {
     reg._testSetHealthHunger(5, 5);
     assert.equal(reg._testDrinkPotion('potion_regen'), true, 'Drinking Regeneration Potion must work');
     assert.ok(reg.getDebugState().foodHealPool >= 6, 'Regeneration Potion must queue +6 slow healing');
+    CC.setDifficulty('peaceful'); // no monster may bite during this check
     for (let s = 0; s < 30; s++) reg._testStep(0.2);
-    assert.ok(reg.getDebugState().hearts > 5, 'Regeneration must heal hearts over time');
+    assert.ok(reg.getDebugState().hearts > 5, `Regeneration must heal hearts over time (${reg.getDebugState().hearts} hearts, ${JSON.stringify(reg.getDebugState().player)})`);
     assert.equal(reg._testDrinkPotion('potion_swiftness'), true, 'Drinking Swiftness Potion must work');
     assert.ok(reg.getDebugState().potionEffects.swiftness >= 25, 'Swiftness must last ~30 seconds');
     const atkBeforeStrength = reg._testPlayerAttackDmg(10);
@@ -1210,6 +1211,7 @@ try {
     CC.place();
     assert.equal(reg._testGetBlock(2, 41, 2), 33, 'Placing White Wool must place block ID 33');
 
+    CC.setDifficulty('normal');
     // Killing Cow/Pig/Sheep/Chicken drops authentic food (+ Wool block for Sheep)
     CC.setMode('survival');
     const invBefore = Object.assign({}, reg.getDebugState().inv);
@@ -1217,6 +1219,7 @@ try {
     assert.equal(reg._testKillAnimalType('pig'), true, 'World must have a Pig to test food drops');
     assert.equal(reg._testKillAnimalType('sheep'), true, 'World must have a Sheep to test wool + mutton drops');
     assert.equal(reg._testKillAnimalType('chicken'), true, 'World must have a Chicken to test food drops');
+    reg._testCollectDrops(); // the loot lies on the ground
     const invAfter = reg.getDebugState().inv;
     assert.ok((invAfter.raw_meat || 0) > (invBefore.raw_meat || 0), 'Killing Cow must drop Raw Beef');
     assert.ok((invAfter.raw_porkchop || 0) > (invBefore.raw_porkchop || 0), 'Killing Pig must drop Raw Porkchop');
@@ -1257,6 +1260,7 @@ try {
     {
         CC.setMode('survival');
         reg._testSetDayPhase(0.16); // Daytime so night mobs cannot interfere during 5-minute hunger test
+        CC.setDifficulty('peaceful'); // ten minutes without a bite
         reg._testSetHealthHunger(5, 10);
         assert.equal(reg.getDebugState().hungerDrainSeconds, 300, 'Survival hunger drain interval must be exact 300s (5 minutes)');
         assert.equal(reg.getDebugState().hungerDrainAmount, 0.5, 'Survival hunger drain amount must be exact 0.5 (half a hunger nugget)');
@@ -1273,6 +1277,7 @@ try {
         // Step another 5 minutes (300s -> 600s total): hunger drops by another 0.5 (9.5 -> 9.0)!
         for (let s = 0; s < 1500; s++) reg._testStep(0.2);
         const st10m = reg.getDebugState();
+        CC.setDifficulty('normal');
         assert.equal(st10m.hunger, 9, `At 10 minutes (600s), hunger must drop by 1.0 total (9.5 -> ${st10m.hunger})`);
         // Now eat food via continuous 1.5s hold -> hunger restores right away, hearts do NOT jump instantly, then heal slowly (+0.5 heart every 2.5s)!
         const hPreEat = st10m.hearts;
@@ -1423,10 +1428,13 @@ try {
     CC.setMode('survival');
     assert.equal(reg._testKillHostileType('ghast'), true, 'Must defeat a Nether Ghast');
     assert.equal(reg._testKillHostileType('wither_skeleton'), true, 'Must defeat a Nether Wither Skeleton');
+    reg._testCollectDrops(); // the loot lies on the ground
     assert.ok((reg.getDebugState().inv.b_162 || 0) >= 1, 'Defeating a Wither Skeleton must drop a Wither Skeleton Skull (b_162)');
     assert.equal(reg._testKillHostileType('piglin'), true, 'Must defeat a Nether Piglin');
+    reg._testCollectDrops(); // the loot lies on the ground
     assert.ok((reg.getDebugState().inv.gold || 0) >= 2, 'Defeating a Piglin must drop Gold Ingots');
     assert.equal(reg._testKillHostileType('blaze'), true, 'Must defeat a Nether Blaze');
+    reg._testCollectDrops(); // the loot lies on the ground
     assert.ok((reg.getDebugState().inv.blaze_rod || 0) >= 2, 'Defeating a Blaze must drop Blaze Rods');
     assert.equal(reg._testTravelDimension('overworld'), true, 'Return Nether Portal must bring player back to Overworld');
     assert.equal(reg.getDebugState().dimension, 'overworld', 'Dimension must return to overworld');
@@ -1435,8 +1443,10 @@ try {
     CC.setMode('survival');
     reg._testSetDayPhase(0.72);
     assert.equal(reg._testKillHostileType('skeleton'), true, 'Night must have a Skeleton');
+    reg._testCollectDrops(); // the loot lies on the ground
     assert.ok((reg.getDebugState().inv.bone || 0) >= 2, 'Defeating a Skeleton must drop Bones');
     assert.equal(reg._testKillHostileType('creeper'), true, 'Night must have a Creeper');
+    reg._testCollectDrops(); // the loot lies on the ground
     assert.ok((reg.getDebugState().inv.gunpowder || 0) >= 2, 'Defeating a Creeper must drop Gunpowder');
     assert.equal(reg._testTameWolfWithBone(), true, 'Using a Bone on a wild Wolf must tame it as your pet');
     assert.ok(reg.getDebugState().tamedWolfCount >= 1, 'Tamed Wolf count must increase after feeding a Bone');
@@ -1489,8 +1499,10 @@ try {
     assert.ok(reg.getDebugState().dragonCount >= 1, 'The End must spawn the Ender Dragon');
     assert.ok(reg.getDebugState().bossBars.some(b => b.kind === 'dragon' && b.maxHp === 40), 'Ender Dragon must display a top-of-screen Boss Health Bar');
     assert.ok(reg.getDebugState().endermanCount >= 8, `The End must have a bunch of Endermen (got ${reg.getDebugState().endermanCount})`);
+    reg._testCollectDrops();
     const pearlsBeforeEnderman = reg.getDebugState().inv.ender_pearl || 0;
     assert.equal(reg._testKillHostileType('enderman'), true, 'Must defeat an Enderman in The End');
+    reg._testCollectDrops(); // the loot lies on the ground
     assert.equal((reg.getDebugState().inv.ender_pearl || 0) - pearlsBeforeEnderman, 1, 'Defeating an Enderman must drop exactly ONE Ender Pearl (never a pile of pearls)');
 
     CC.goHome();
@@ -1703,6 +1715,7 @@ try {
     assert.ok(reg.getDebugState().witherCount >= 1, 'The Wither boss must spawn');
     assert.equal(reg._testGetBlock(30, 55, 28), 0, 'Soul Sand T-shape must vanish into The Wither');
     assert.equal(reg._testKillHostileType('wither'), true, 'Must defeat The Wither');
+    reg._testCollectDrops(); // the loot lies on the ground
     assert.ok((reg.getDebugState().inv.nether_star || 0) >= 1, 'Defeating The Wither must drop a Nether Star');
 
     // Underground Ancient City (-40, 14, -40): Warden ONLY spawns here, and God Mode Ultra Titan Mech ONE-SHOTS it!
@@ -2588,7 +2601,7 @@ try {
             const bonesPre = reg.getDebugState().inv.bone || 0;
             assert.equal(reg._testUseSpawnEgg('egg_spider'), true, 'Spider Spawn Egg must spawn a normal Spider');
             assert.equal(reg._testKillAnimalType('spider'), true, 'Defeating a normal Spider must succeed');
-            assert.ok((reg.getDebugState().inv.bone || 0) >= bonesPre + 1, 'Defeating a normal Spider must drop at least 1 Bone');
+            reg._testCollectDrops(); assert.ok((reg.getDebugState().inv.bone || 0) >= bonesPre + 1, 'Defeating a normal Spider must drop at least 1 Bone');
         }
         assert.equal(reg._testToggleHaunted(false), false, 'Haunted Mode must turn OFF');
         assert.equal(reg.getDebugState().hauntedCastleCount, 0, 'Turning Haunted Mode OFF must remove Haunted Castles from Normal/God mode');
@@ -2728,7 +2741,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=73') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=74') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync20'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -4047,7 +4060,7 @@ try {
         assert.ok(ccSrcCheck.includes("HORROR_POTION_ANIMAL_TYPES = new Set(['cow', 'pig', 'sheep', 'chicken', 'wolf', 'horse', 'villager'])"), 'Horses AND Villagers must be horror-infectable (potion set includes horse + villager)');
         assert.ok(ccSrcCheck.includes('emitStairBox') && ccSrcCheck.includes('STAIR_BLOCK_IDS') && ccSrcCheck.includes("out: 'b_184'") && ccSrcCheck.includes("out: 'b_188'"), 'CubeCraft must ship stair blocks (custom slab+raised-half mesh, shaped collision, 6-blocks-to-4-stairs recipes)');
         assert.ok(ccSrcCheck.includes('function isInGateSkull') && ccSrcCheck.includes("slots[ti] = { id: 'diamond', qty: 64 }") && ccSrcCheck.includes("slots[ti] = { id: 'b_113', qty: 64 }"), 'Gate skulls must contain treasure chests stacked with diamonds & Blocks of Netherite');
-        assert.ok(ccSrcCheck.includes("addItem('ender_pearl', 1)") && ccSrcCheck.includes('basalt_deltas') && ccSrcCheck.includes('crimson_forest') && ccSrcCheck.includes('soul_sand_valley'), 'Endermen must drop at most 1 pearl; all 5 Nether biomes must exist with labels');
+        assert.ok(ccSrcCheck.includes("loot('ender_pearl', 1)") && ccSrcCheck.includes('basalt_deltas') && ccSrcCheck.includes('crimson_forest') && ccSrcCheck.includes('soul_sand_valley'), 'Endermen must drop at most 1 pearl; all 5 Nether biomes must exist with labels');
         assert.ok(ccSrcCheck.includes('const STARTER_COST = 1000000') && ccSrcCheck.includes('function grantStarterKit') && ccSrcCheck.includes('function maybeGrantStarterKitForNewWorld') && gamesHtmlRealistic.includes('id="btn-cc-starter"'), 'CubeCraft must ship the 1,000,000-coin Starting Tools purchase with per-world kit grants + new-world auto-grant');
         assert.ok(!/const\s+(?:sheepVar|cowVar|chkVar)\s*=\s*Math\.abs\(Math\.floor\(\(m\.x/.test(ccSrcCheck), 'Animal breed/coat colors must NEVER be derived from moving m.x/m.z coordinates (prevents color flickering while walking!)');
         // Ensure zero accidental duplicate Horse branch inside render3D()
@@ -4143,8 +4156,8 @@ try {
         const landCount = (ids) => { let n = 0; for (let x = 0; x <= 40; x += 2) for (let z = 0; z <= 40; z += 2) for (let y = 58; y <= 110; y++) if (ids.has(reg._testGetBlock(x, y, z))) n++; return n; };
         const WOOD_AND_LEAVES = new Set([4, 5, 26, 50, 51, 53, 54, 56, 57, 59, 60, 62, 63, 65]), WATER = new Set([8]);
         reg._testSetBlock(21, 104, 21, 6); // a plank of your own house
-        reg._testRunCode('no more trees'); reg._testStep(0.05);
-        assert.equal(landCount(WOOD_AND_LEAVES), 0, 'Code "no more trees" must remove every tree');
+        reg._testRunCode('no more trees'); for (let k = 0; k < 24; k++) reg._testStep(0.05); // far chunks follow within a few pictures
+        assert.equal(landCount(new Set([5, 50, 53, 56, 59, 62, 65])), 0, /* leaves only: the posts of village houses are logs and stay */ 'Code "no more trees" must remove every tree');
         reg._testRunCode('whole world is water'); reg._testStep(0.05);
         assert.ok(landCount(WATER) > 400, `Code flood must turn the land into a sea (${landCount(WATER)} water cells)`);
         reg._testRunCode('no more water'); reg._testStep(0.05);
@@ -4187,13 +4200,18 @@ try {
         reg._testMove(epp.x, epp.y, epp.z, Math.atan2(-(enderSpawn.x - epp.x), -(enderSpawn.z - epp.z)), Math.atan2(enderSpawn.y + 2.54 - epp.y - 1.52, eyeGap)); // straight into its eyes!
         reg._testStep(0.05);
         assert.ok(reg.getDebugState().endermanProvoked >= 1, 'Looking an Enderman in the eyes must ANGER it (stare aggro)!');
-        const enderNow = newestEnderman();
-        reg._testSetBlock(Math.floor(enderNow.x), Math.floor(enderNow.y), Math.floor(enderNow.z), 8);
-        reg._testSetBlock(Math.floor(enderNow.x), Math.floor(enderNow.y) + 1, Math.floor(enderNow.z), 8);
-        for (let s = 0; s < 24; s++) reg._testStep(0.05);
-        assert.ok(reg.getDebugState().zombies.some(z => z.type === 'enderman' && z.hp < 12), 'Water must DAMAGE the Enderman (then it teleports away)!');
+        let burned = false; // it blinks around by itself, so the water may miss it once
+        for (let round = 0; round < 4 && !burned; round++) {
+            const enderNow = newestEnderman();
+            if (!enderNow) break;
+            for (const up of [0, 1]) reg._testSetBlock(Math.floor(enderNow.x), Math.floor(enderNow.y) + up, Math.floor(enderNow.z), 8);
+            for (let s = 0; s < 24 && !burned; s++) { reg._testStep(0.05); burned = reg.getDebugState().zombies.some(z => z.type === 'enderman' && z.hp < 12); }
+        }
+        assert.ok(burned, 'Water must DAMAGE the Enderman (then it teleports away)!');
+        reg._testCollectDrops();
         const pearlsBeforeKill = reg.getDebugState().inv.ender_pearl || 0;
         assert.equal(reg._testKillHostileType('enderman'), true, 'Must kill an Enderman for pearl-cap test');
+        reg._testCollectDrops();
         assert.equal((reg.getDebugState().inv.ender_pearl || 0) - pearlsBeforeKill, 1, 'Enderman must drop AT MOST ONE Ender Pearl');
         const chickStart = reg.getDebugState().animals.find(a => a.type === 'chicken');
         assert.ok(chickStart, 'Wander test needs a chicken');
@@ -6446,7 +6464,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v151"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v152"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -7688,6 +7706,94 @@ try { // Ghasts, walking animals and their bodies
     pass('CubeCraft: Ghast fireballs (press to bounce back, arrows one-shot), animals that walk to places, detailed animal bodies');
 } catch (err) {
     fail('CubeCraft Ghasts and animals', err);
+}
+
+try { // things on the ground: drops, tossing, dying, level orbs, saving, playing with a friend
+    const { run, reg, CC, sandbox } = bootCraft();
+    CC.makeWorld('Drops', 'survival', 'peaceful');
+    const W = run('world'), P = run('player'), things = () => run('thingsOf[dimension]'), inv = (k) => run(`inv['${k}'] || 0`);
+    for (let x = -12; x <= 12; x++) for (let z = -12; z <= 12; z++) { W.set(x, 119, z, 3); for (let y = 120; y < 128; y++) W.set(x, y, z, 0); }
+    const stand = (x, z) => { Object.assign(P, { x, y: 120.001, z, vx: 0, vy: 0, vz: 0, grounded: true, yaw: 0, pitch: 0 }); run('mobs.length = 0; mode = "survival"; godMode = opMode = flyMode = false'); };
+    const step = (n = 60) => reg._testStepThings(0.05, n);
+    // ⛏️ A mined block falls down, stays there, and comes with you only when you walk to it
+    stand(0.5, 0.5); run('resetSurvivalInventory()');
+    W.set(8, 120, 0, 3); reg._testBreakBlockAt(8, 120, 0); assert.equal(things().length, 0, 'Stone without a pickaxe drops nothing');
+    W.set(8, 120, 0, 2); reg._testBreakBlockAt(8, 120, 0);
+    const drop = run('BLOCKS[2].item');
+    assert.equal(things().length, 1, 'A mined block must lie on the ground'); assert.equal(inv(drop), 0, 'It must not jump into the bag from far away');
+    step(200);
+    assert.ok(things().length === 1 && things()[0].rest && things()[0].y === 120, 'It must rest on the ground and stay there');
+    stand(7, 0.5); step(20);
+    assert.equal(inv(drop), 1, 'Walking to it must pick it up'); assert.equal(things().length, 0, 'and it is gone from the ground');
+    // A wall between you and the thing keeps it there; a hole under it makes it fall
+    stand(0.5, 0.5); for (let y = 120; y < 124; y++) for (let z = -4; z <= 4; z++) W.set(1, y, z, 3);
+    reg._testDropThing('coal', 1, 2.3, 120.2, 0.5, { vx: 0, vz: 0 }); step(60);
+    assert.equal(inv('coal'), 0, 'Things behind a wall must stay there');
+    for (let y = 120; y < 124; y++) for (let z = -4; z <= 4; z++) W.set(1, y, z, 0); step(20);
+    assert.equal(inv('coal'), 1, 'Without the wall it can be picked up');
+    reg._testDropThing('coal', 2, 9.5, 120.1, 0.5, { vx: 0, vz: 0 }); step(30); W.set(9, 119, 0, 0); W.set(9, 118, 0, 3); step(40);
+    assert.equal(things()[0].y, 119, 'A thing must fall when its block is gone'); W.set(9, 119, 0, 3); step(20);
+    assert.ok(things()[0].y >= 120, 'A block put on it must push it out'); things().length = 0;
+    // 🌊 floats on water and on lava
+    for (const [id, name] of [[8, 'water'], [25, 'lava']]) {
+        for (let x = 5; x <= 9; x++) for (let z = 5; z <= 9; z++) W.set(x, 119, z, id);
+        reg._testDropThing('coal', 1, 7.5, 121, 7.5, { vx: 0, vz: 0 }); step(200);
+        assert.ok(things().length === 1 && things()[0].y > 119.4 && things()[0].y < 120.1, `Things must float on ${name} (y ${things()[0] && things()[0].y})`); things().length = 0;
+    }
+    for (let x = 5; x <= 9; x++) for (let z = 5; z <= 9; z++) W.set(x, 119, z, 3);
+    // 🫳 Tossing: it flies away, it stays, and you get it when you come back
+    stand(0.5, 0.5); run('resetSurvivalInventory()'); reg._testGiveAndSelect('coal', 5);
+    assert.equal(reg._testToss(false), true, 'Tossing must work'); assert.equal(inv('coal'), 4, 'One is gone from the bag');
+    step(200);
+    assert.ok(things().length === 1 && things()[0].z < -1.5, 'It must land in front of you and stay there');
+    assert.equal(inv('coal'), 4); reg._testToss(true); assert.equal(inv('coal'), 0, 'Shift+Q must toss all'); step(100);
+    assert.equal(reg._testToss(false), false, 'An empty hand tosses nothing');
+    stand(things()[0].x, things()[0].z); step(40); assert.equal(inv('coal'), 5, 'You must get them back');
+    // At your feet it stays too, until you walked away
+    stand(0.5, 0.5); P.pitch = -1.55; reg._testToss(true); step(60); assert.equal(inv('coal'), 0, 'Tossed at your feet it must stay on the ground');
+    stand(4.5, 0.5); step(4); stand(0.5, 0.5); step(30); assert.equal(inv('coal'), 5); 
+    // 📦 A chest spills everything
+    W.set(6, 120, 0, 29); run("ensureChestSlots(6, 120, 0)[3] = { id: 'diamond', qty: 7 }"); reg._testBreakBlockAt(6, 120, 0);
+    assert.ok(things().some((t) => t.id === 'diamond' && t.qty === 7), 'A broken chest must drop its things');
+    assert.ok(run('ensureChestSlots(6, 120, 0)').every((s) => !s), 'and is empty afterwards'); reg._testCollectDrops();
+    // 💀 Dying: everything stays there, levels too
+    stand(-6.5, -6.5); step(5); run("resetSurvivalInventory(); addItem('diamond', 3); addItem('stone_pick' in ITEMS ? 'stone_pick' : 'coal', 1); addItem('dirt' in ITEMS ? 'dirt' : 'b_2', 40)");
+    run("survivalHotbar[0] = null; survivalHotbar[7] = 'diamond'; equippedArmor.helmet = Object.keys(ITEMS).find((k) => ITEMS[k].armorSlot === 'helmet'); recomputeArmor(); xpLevel = 100; xp = 5; bestLevel = 100");
+    const had = JSON.stringify(run('Object.entries(inv).sort()')), helmet = run('equippedArmor.helmet');
+    reg._testDamage(99, '🧪 TEST!');
+    assert.equal(run('Object.keys(inv).length'), 0, 'Dying must empty the bag'); assert.equal(run('xpLevel'), 0, 'and take the levels'); assert.equal(run('equippedArmor.helmet'), null, 'and the armor');
+    assert.equal(run('hearts'), run('MAX_HEARTS')); assert.ok(Math.hypot(P.x + 6.5, P.z + 6.5) > 5, 'You wake up at home');
+    const orbs = things().filter((t) => t.id === 'orb'); assert.ok(orbs.length >= 20, 'The levels must lie there as green dots');
+    step(200); const pile = reg._testLostPile();
+    assert.ok(pile && Math.hypot(pile.x + 6.5, pile.z + 6.5) < 8 && pile.dist > 1, 'The arrow must lead to the pile');
+    // 💾 It waits also after saving and loading
+    const before = things().length; run('applyLoadedWorldRecord(JSON.parse(JSON.stringify(snapshotCurrentWorld())))');
+    assert.equal(things().length, before, 'Things must be saved with the world');
+    const P2 = run('player'); run('mode = "survival"; mobs.length = 0');
+    for (let i = 0; i < 40 && reg._testLostPile(); i++) { const p = reg._testLostPile(); Object.assign(P2, { x: p.x, y: p.y, z: p.z }); step(30); }
+    assert.equal(reg._testLostPile(), null, 'Everything must be found again');
+    assert.equal(JSON.stringify(run('Object.entries(inv).sort()')), had, 'You must get back exactly what you had');
+    assert.equal(run('xpLevel'), 100, 'and all your levels'); assert.equal(run('Math.round(xp)'), 5); assert.equal(run('equippedArmor.helmet'), helmet, 'Your helmet is worn again');
+    assert.equal(run("survivalHotbar[7]"), 'diamond', 'Items go back to their old slot');
+    // 🎒 Code rule: keep my items
+    run("runCodeCommand('keep my items')"); reg._testDamage(99, 'TEST'); assert.equal(inv('diamond'), 3, '"keep my items" must keep them');
+    run("runCodeCommand('drop my items')"); assert.equal(run('codeRules.keepItems'), false);
+    // 🔥 Dying in the Nether: you wake up in the Overworld, your things wait in the Nether, a save made there is fine
+    reg._testTravelDimension('nether'); const spot = run('snapshotCurrentWorld().p'); assert.ok(spot.y > 40, `A world saved in the Nether must load on the Overworld ground (y ${spot.y})`);
+    run('difficulty = "peaceful"; mobs.length = 0; mode = "survival"'); reg._testDamage(99, 'TEST'); step(1);
+    assert.equal(run('dimension'), 'overworld', 'You must wake up in the Overworld'); assert.equal(reg._testLostPile().dim, 'nether', 'and see where your things wait');
+    // Nothing falls out of the world, and old leftovers are limited while lost things stay
+    run('clearThings()'); for (let i = 0; i < 600; i++) reg._testDropThing('coal', 1, i, 120, 0); reg._testDropThing('coal', 1, 0, 120, 0, { keep: true }); assert.ok(things().length <= 421, 'Leftovers must be limited'); assert.ok(things().some((t) => t.keep));
+    assert.equal(reg._testDropThing('constructor', 1, 0, 0, 0), null); assert.equal(reg._testDropThing('coal', NaN, 0, 0, 0), null);
+    // 🌐 A friend sees a tossed item and whoever takes it first has it
+    run("clearThings(); onlineActive = true; onlineRole = 'guest'; onlineSlot = 1"); 
+    run("receiveThings([['a', 'toss', 'g1', 'overworld', 'coal', 2, 0, 120, 0, 0, 0, 0], ['b', 'pile', 'g2', 'overworld', 1, 120, 1, [['diamond', 2], ['orb', 9]]], ['c', 'toss', 'g3', '__proto__', 'coal', 1, 0, 0, 0, 0, 0, 0], ['a', 'toss', 'g1', 'overworld', 'coal', 2, 0, 120, 0, 0, 0, 0]])");
+    assert.equal(things().length, 3, 'Each event must count once'); run("receiveThings([['d', 'take', 'g1']])"); assert.equal(things().length, 2);
+    run("onlineActive = false; onlineRole = 'none'");
+    for (let i = 0; i < 3; i++) run('render3D(); renderHUD()');
+    pass('CubeCraft: mined blocks drop, items can be tossed, everything waits where you died (saved, in every dimension, online)');
+} catch (err) {
+    fail('CubeCraft things on the ground', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
