@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=85') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=86') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync21'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -6574,7 +6574,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v180"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v181"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8108,7 +8108,7 @@ try { // the Cube Portal and the Cube-a-Verse behind it
     // 🍕 the shops: one free snack, then you wait
     for (const shop of park.SHOPS) {
         const [x, z] = park.toWorld(shop, 0, 5.6); Object.assign(P, { x: x + 0.5, y: 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0 }); go(14); assert.equal(run('parkSpot && parkSpot.shop && parkSpot.shop.name'), shop.name); assert.ok(run(`Boolean(ITEMS['${shop.gift}'])`));
-        const had = run(`inv['${shop.gift}'] || 0`); run('useParkSpot(); useParkSpot()'); assert.equal(run(`inv['${shop.gift}'] || 0`), had + 1, `${shop.name} gives one snack`);
+        const had = run(`inv['${shop.gift}'] || 0`); const have = () => run(`inv['${shop.gift}'] || 0`) - had, t0 = run('elapsed'); run('useParkSpot(); useParkSpot()'); assert.equal(have(), 0, 'The chef has to cook first'); assert.ok(run('/ready in 7 seconds/.test(document.getElementById("cubecraft-status").textContent)'), 'The chef says how long it takes'); while (!have() && run('elapsed') - t0 < 12) go(1); const took = run('elapsed') - t0; assert.ok(took >= 7 && took < 7.6, `${shop.name} must cook for 7 seconds (${took})`); go(10); assert.equal(have(), 1, `${shop.name} gives one snack`);
     }
     // 🧊✨ golden cubes, a talk, and the edge of the island
     const gold = run('inv.gold || 0'); for (const [x, z] of park.GOLD) { Object.assign(P, { x: x + 0.5, y: 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0 }); go(1); } assert.equal(run('parkPass().gold.length'), 12, 'All golden cubes can be found'); assert.equal(run('inv.gold'), gold + 24);

@@ -26537,7 +26537,7 @@ precision mediump float;
         let parkRide = null;      // the ride you sit in: { ride, seat, t, yaw, pitch }
         let parkSpot = null;      // what X (or the button) does at this place: { kind, text, ... }
         let parkTapAt = -999, parkLookCd = 0, parkTalkAt = -99, parkCheer = 0;
-        const parkShift = {}, parkFolk = new Map(), parkSnackAt = {};
+        const parkShift = {}, parkFolk = new Map(), COOK_TIME = 7, parkCook = {}; // parkCook: when the food that you ordered at a shop is ready
         const PARK_ICONS = { bread: '🍞', pizza_slice: '🍕', ice_cream: '🍦', cube_burger: '🍔', cotton_candy: '🍭', lemonade: '🍋', b_20: '🏆', golden_apple: '🍏', popcorn: '🍿', donut: '🍩' };
         const PARK_WORDS = ['Welcome to the Cube-a-Verse!', 'Did you see the Cube God behind the castle?', 'The middle of each side of a 3x3 never moves. Try it!', 'I solved my first cube today!', 'The roller coaster is SO fast!', 'White is always opposite yellow on a cube.', 'My favourite snack is cotton candy.', 'A 3x3 cube has 43 quintillion mixes!', 'Look for the 12 golden cubes. They fly around the park!', 'Did you meet the mech on the throne?', 'You can ride everything here for free!', 'Step on a green pad and jump to the sky!', 'First the cross, then the corners. That is how I learn.', 'The Cloud Express drives around the whole island.', 'I want to be a speed cuber one day!', 'The Sky Drop Tower tickles in my tummy!'];
         const parkClock = (id) => elapsed + (parkShift[id] || 0);
@@ -26584,6 +26584,10 @@ precision mediump float;
             parkLookCd -= dt; if (parkLookCd > 0) return;
             parkLookCd = 0.15; const was = parkSpot ? parkSpot.text : ''; parkSpot = findParkSpot(); if ((parkSpot ? parkSpot.text : '') !== was) syncHUD();
         }
+        const parkFoodName = (shop) => ITEMS[shop.gift].name.replace(/ \(.*/, '');
+        function giveParkFood(shop) {
+            delete parkCook[shop.name]; const what = parkFoodName(shop); addItem(shop.gift, 1); playCraftSfx('pop'); spawnBreakParticles('#facc15', 10); addPopup(`${PARK_ICONS[shop.gift]} +1 ${what.toUpperCase()}!`, '#facc15'); announceStatus(`👨‍🍳 The ${what} is ready. Enjoy!`);
+        }
         function findParkSpot() {
             if (parkRide || riddenMech || player.ridingHorse || player.ridingSpider || Math.abs(player.y - 41.4) > 3.2) return null;
             const x = player.x - 0.5, z = player.z - 0.5;
@@ -26591,8 +26595,10 @@ precision mediump float;
             for (const shop of CubePark.SHOPS) {
                 const s = Math.sin(shop.yaw), c = Math.cos(shop.yaw), dx = x - shop.x, dz = z - shop.z, lx = dx * c - dz * s, lz = dx * s + dz * c;
                 if (Math.abs(lx) > 4.6 || lz < 3.6 || lz > 7.6) continue;
-                const wait = Math.ceil((parkSnackAt[shop.name] || -99) + 60 - elapsed);
-                return { kind: 'shop', shop, wait, text: wait > 0 ? `${PARK_ICONS[shop.gift]} THE CHEF IS COOKING...` : `${PARK_ICONS[shop.gift]} ${shop.name}: GET A FREE ${ITEMS[shop.gift].name.replace(/ \(.*/, '').toUpperCase()} (X)` };
+                if (parkCook[shop.name] - elapsed > COOK_TIME) delete parkCook[shop.name]; // an order from another world
+                const ordered = parkCook[shop.name] !== undefined, wait = ordered ? Math.ceil(parkCook[shop.name] - elapsed) : 0;
+                if (ordered && wait <= 0) giveParkFood(shop);
+                return { kind: 'shop', shop, wait, text: wait > 0 ? `${PARK_ICONS[shop.gift]} THE CHEF IS COOKING... ${wait}` : `${PARK_ICONS[shop.gift]} ${shop.name}: ORDER A FREE ${ITEMS[shop.gift].name.replace(/ \(.*/, '').toUpperCase()} (X)` };
             }
             if (Math.hypot(x, z + 203) < 6) return { kind: 'mech', text: '🤖 BOW TO THE CUBE MECH (X)' };
             let best = null, far = 2.4;
@@ -26603,9 +26609,9 @@ precision mediump float;
             const spot = parkSpot; if (!spot) return false;
             if (spot.kind === 'ride') return boardParkRide(spot.ride);
             if (spot.kind === 'shop') {
-                const { shop } = spot, wait = Math.ceil((parkSnackAt[shop.name] || -99) + 60 - elapsed), what = ITEMS[shop.gift].name.replace(/ \(.*/, '');
-                if (wait > 0) { announceStatus(`👨‍🍳 The chef makes a new ${what} for you. It is ready in ${wait} seconds.`); return true; }
-                parkSnackAt[shop.name] = elapsed; addItem(shop.gift, 1); playCraftSfx('pop'); spawnBreakParticles('#facc15', 10); addPopup(`${PARK_ICONS[shop.gift]} +1 ${what.toUpperCase()}!`, '#facc15'); announceStatus(`👨‍🍳 The chef gives you a free ${what}. Enjoy!`);
+                const { shop } = spot, what = parkFoodName(shop); // the chef needs 7 seconds for everything
+                if (parkCook[shop.name] === undefined) { parkCook[shop.name] = elapsed + COOK_TIME; playCraftSfx('pop'); addPopup(`👨‍🍳 COOKING: ${COOK_TIME} SECONDS`, '#facc15'); }
+                announceStatus(`👨‍🍳 The chef cooks your ${what}. It is ready in ${Math.max(1, Math.ceil(parkCook[shop.name] - elapsed))} seconds.`);
             } else if (spot.kind === 'talk') {
                 const line = PARK_WORDS[Math.floor(Math.random() * PARK_WORDS.length)]; parkTalkAt = elapsed; addPopup(`💬 "${line}"`, '#ffffff'); announceStatus(`💬 A cube friend says: "${line}"`); playCraftSfx('pop');
             } else if (spot.kind === 'pet') { const f = parkFolk.get(spot.who); if (f) f.love = elapsed; addPopup('💗 It likes you!', '#f472b6'); announceStatus('🐾💗 The cube pet hops with joy!'); playCraftSfx('heart'); }
@@ -26685,7 +26691,7 @@ precision mediump float;
             P.SHOPS.forEach((s, i) => {
                 const d = me(s.x, s.z); if (d > 110) return;
                 const put = (kind, look, lx, lz, yaw, size, a) => { const [x, z] = P.toWorld(s, lx, lz); drawParkPerson(kind, look, x + 0.5, G, z + 0.5, yaw, size, a, d); }, near = d < 9 ? 1 : 0;
-                put('cube_chef', i % 2, 0.4 * Math.sin(t0 * 0.5 + i), 1.6, s.yaw, 1.05, { time: t0 + i, cook: 1 - near * 0.6, wave: near });
+                put('cube_chef', i % 2, 0.4 * Math.sin(t0 * 0.5 + i), 1.6, s.yaw, 1.05, { time: t0 + i, cook: parkCook[s.name] !== undefined ? 1 : 1 - near * 0.6, wave: parkCook[s.name] !== undefined ? 0 : near });
                 put('cube_kid', (i * 5 + 1) % 6, -1.6, 5.4, s.yaw + Math.PI, 1, { time: t0 + i * 3, cheer: Math.max(0, Math.sin(t0 * 0.9 + i)) * 0.8 }); put('cube_adult', (i * 3) % 5, 2.0, 5.5, s.yaw + Math.PI + 0.2, 1, { time: t0 + i * 2, hold: 1, breath: Math.sin(t0 + i) }); if (i % 3 !== 2) put(i & 1 ? 'cube_adult' : 'cube_kid', (i + 3) % 5, 2.3, 7.0, s.yaw + Math.PI, 1, { time: t0 + i, breath: Math.sin(t0 * 1.3 + i) });
             });
             for (const ride of P.RIDES) { // everybody has fun
