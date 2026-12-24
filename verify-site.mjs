@@ -948,8 +948,8 @@ try {
     assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
     assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
     assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
-    assert.equal(Core.ATLAS_TILES, 238, 'CubeCraft must have 238 painted tiles (215 materials + 23 flavours of grass, stone, sand, leaves...)');
-    assert.equal(Core.BLOCKS.filter(Boolean).length, 193, 'CubeCraft must have 193 Minecraft-style blocks (incl. 4 Saplings 179..182, Iron Bars 183, 5 Stairs 184..188, Crimson/Warped Nylium 189-190, Basalt 191, Blackstone 192 & Soul Soil 193)');
+    assert.equal(Core.ATLAS_TILES, 239, 'CubeCraft must have 239 painted tiles (215 materials + 23 flavours of grass, stone, sand, leaves... + the Cube Portal)');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 194, 'CubeCraft must have 194 Minecraft-style blocks (Cube Portal 194, incl. 4 Saplings 179..182, Iron Bars 183, 5 Stairs 184..188, Crimson/Warped Nylium 189-190, Basalt 191, Blackstone 192 & Soul Soil 193)');
     assert.ok(Core.ITEMS.b_179 && Core.ITEMS.b_180 && Core.ITEMS.b_181 && Core.ITEMS.b_182 && Core.ITEMS.b_183 && Core.ITEMS.bone_meal && Core.ITEMS.saddle && Core.ITEMS.egg_horse, 'CubeCraft must include 4 Saplings (179..182), Iron Bars (183), Bone Meal, Saddle & Horse Spawn Egg');
     assert.ok(Core.WOOD_BURNABLE_BLOCKS.has(4) && Core.WOOD_BURNABLE_BLOCKS.has(6) && Core.WOOD_BURNABLE_BLOCKS.has(17) && Core.WOOD_BURNABLE_BLOCKS.has(166) && Core.WOOD_BURNABLE_BLOCKS.has(174) && Core.WOOD_BURNABLE_BLOCKS.has(177) && Core.WOOD_BURNABLE_BLOCKS.has(178), 'WOOD_BURNABLE_BLOCKS must include wood logs, planks, Ladder, Oak Fence & wood-made blocks');
     assert.ok(!Core.WOOD_BURNABLE_BLOCKS.has(1) && !Core.WOOD_BURNABLE_BLOCKS.has(2) && !Core.WOOD_BURNABLE_BLOCKS.has(3) && !Core.WOOD_BURNABLE_BLOCKS.has(9) && !Core.WOOD_BURNABLE_BLOCKS.has(14) && !Core.WOOD_BURNABLE_BLOCKS.has(33), 'WOOD_BURNABLE_BLOCKS must NEVER burn non-wood blocks (grass, dirt, stone, bricks, cobble, wool)');
@@ -2734,7 +2734,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=76') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=77') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync20'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -6452,7 +6452,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v155"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v156"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -7538,7 +7538,7 @@ try { // Blocks, light and rain
         assert.ok(cellsOf(sizes[2]).filter(p => p[3] > 127).length > 12, `Tile ${t} must not be empty`);
     });
     for (const b of Core.BLOCKS.filter(Boolean)) for (const f of ['top', 'side', 'bot']) {
-        assert.ok(b[f] >= 0 && b[f] < 215, `${b.name} must use a real tile (${f}: ${b[f]})`);
+        assert.ok(b[f] >= 0 && (b[f] < 215 || b[f] === 238), `${b.name} must use a real tile (${f}: ${b[f]})`);
         if (!b.transparent) assert.ok(cellsOf(tiles[b[f]][0]).every(p => p[3] === 255), `${b.name} is solid: its picture must not have holes`);
     }
     const holes = (t) => cellsOf(tiles[t][0]).filter(p => p[3] < 128).length / 4096;
@@ -7883,6 +7883,276 @@ try { // Peaceful, Easy, Normal and Hard are really different
     pass('CubeCraft: Peaceful without evil mobs, raw food on Peaceful and Easy, cooking on Normal, strong mobs and one life on Hard');
 } catch (err) {
     fail('CubeCraft difficulty rules', err);
+}
+
+try { // the Cube Portal and the Cube Heaven behind it
+    const { run, reg, CC } = bootCraft();
+    CC.makeWorld('Cubes', 'survival', 'normal');
+    const W = run('world'), P = run('player'), go = (n, dt = 0.05) => { for (let i = 0; i < n; i++) run(`hunger = MAX_HUNGER; update(${dt})`); };
+    for (let x = -12; x <= 12; x++) for (let z = -12; z <= 12; z++) { W.set(x, 119, z, 3); for (let y = 120; y < 128; y++) W.set(x, y, z, 0); }
+    run("mobs.length = 0; mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false");
+    const frame = (z, id, corners = true) => { for (let x = -1; x <= 2; x++) for (let y = 120; y <= 124; y++) { const side = x === -1 || x === 2, end = y === 120 || y === 124; W.set(x, y, z, (side || end) && (corners || !(side && end)) ? id : 0); } };
+    // 🔥 only a whole frame lights up, and each frame gets its own portal
+    frame(-5, 20); W.set(2, 122, -5, 0); assert.equal(reg._testLightNetherPortal(0, 120, -5, 20), false, 'A frame with a hole must stay dark');
+    frame(-5, 20); W.set(2, 122, -5, 16); assert.equal(reg._testLightNetherPortal(0, 120, -5, 20), false, 'Obsidian and trophies do not mix');
+    frame(-5, 16); assert.equal(reg._testLightNetherPortal(0, 120, -5, 16), true); assert.equal(W.get(0, 121, -5), 153, 'Obsidian still opens the Nether');
+    frame(-5, 20, false); reg._testGiveAndSelect('flint_steel', 1); reg._testMove(0.5, 120.001, -1.5, 0, -0.38);
+    CC.place(); for (let x = 0; x <= 1; x++) for (let y = 121; y <= 123; y++) assert.equal(W.get(x, y, -5), 194, 'Flint & Steel on a Cube Trophy frame (corners optional) must open the Cube Portal');
+    // 🚶 walk in
+    run('portalCooldown = 0; overworldReturnPos = null'); Object.assign(P, { x: 0.5, y: 121.001, z: -4.5 }); go(1);
+    assert.equal(run('dimension'), 'cube', 'Walking into the Cube Portal must lead to the Cube Heaven');
+    const H = run('world'), land = run('CubeLand'); for (let x = -8; x <= 8; x++) for (let z = -8; z <= 8; z++) H.getChunk(x, z, true);
+    assert.ok(Math.abs(P.x - 0.5) < 0.6 && P.y > 40.9 && P.y < 41.6, 'You must stand on the arrival square'); assert.equal(H.getBiomeAt(0, 0), 'cube_heaven');
+    assert.equal(H.get(0, 42, 6), 194, 'The way home must stand behind you'); assert.equal(H.get(-1, 42, 6), 20);
+    go(60); assert.equal(run('dimension'), 'cube', 'and you must not fall back through it');
+    // 🗿 the statues are all different and stand on the ground; roads are free
+    const kinds = new Set(); for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) kinds.add(land.kindAt(x, z)); assert.equal(kinds.size, 12, '10 statues, the palace and the arrival square lie close together');
+    const looks = new Set(); for (let kx = -2; kx <= 2; kx++) for (let kz = -2; kz <= 2; kz++) {
+        const kind = land.kindAt(kx, kz); if (typeof kind !== 'number' || looks.has(kind)) continue;
+        for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) H.getChunk(kx * 3 + x, kz * 3 + z, true);
+        let blocks = 0, top = 0; for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) for (let y = 43; y < 76; y++) if (H.get(kx * 48 + x, y, kz * 48 + z)) { blocks++; top = Math.max(top, y); }
+        assert.ok(blocks > 500 && top >= 55, `Statue ${kind} must be giant (${blocks} blocks, top at ${top})`); looks.add(kind);
+    }
+    assert.equal(looks.size, 10, 'All ten statues must exist');
+    for (let z = 5; z > -56; z--) for (const y of (z < -54 ? [44, 45] : [41, 42])) assert.equal(H.get(0, y, z), 0, `The rainbow road to the throne must be free (z ${z})`);
+    assert.equal(H.get(0, 43, -57), 20, 'A Cube Trophy stands on the throne');
+    for (const [x, y, z] of land.CHESTS) { assert.equal(H.get(x, y, z), 29); assert.ok(run(`ensureChestSlots(${x}, ${y}, ${z})`).filter(Boolean).length >= 5, 'The treasure chest must be full'); }
+    // 🪶 light, soft and safe
+    for (let i = 0; i < 40; i++) run('update(0.05)'); Object.assign(P, { x: 3.5, y: 41.001, z: -6.5, vy: 0 }); go(4); let high = 0; run('jumpBufferTimer = 0.2; coyoteTimer = 0.2'); for (let i = 0; i < 60; i++) { go(1, 0.03); high = Math.max(high, P.y); }
+    assert.ok(high > 43.2 && high < 45, `You must jump high here (${(high - 41).toFixed(1)} blocks)`);
+    run('hearts = MAX_HEARTS'); Object.assign(P, { x: 3.5, y: 100, z: -6.5, vy: 0 }); go(200); assert.ok(P.y < 42); assert.equal(run('hearts'), run('MAX_HEARTS'), 'Falling must not hurt');
+    Object.assign(P, { x: 10.5, y: 41.2, z: -9.5, vy: 0 }); high = 0; for (let i = 0; i < 80; i++) { go(1, 0.03); high = Math.max(high, P.y); } assert.ok(high > 57.5, `A bounce pad must throw you to the top of the statues (${high.toFixed(1)})`);
+    run('dayPhase = 0.7; isNight = true; syncNightZombies(false)'); go(100); assert.equal(run('mobs.filter(isHostileMob).length'), 0, 'No monster may come in here'); assert.ok(run("mobs.filter((m) => m.type === 'sheep' || m.type === 'horse').length") >= 3, 'Friendly animals live here');
+    // 🎠 the moving things: real numbers, with every colour
+    run('animalProg = {}; drawAnimals = () => {}; frustumPlanes24.fill(0)'); let drawn = 0; const inks = new Set();
+    run(`dynFloatLen = 0; drawCubeHeaven()`); drawn = run('dynFloatLen'); const arr = run('dynArr'); assert.ok(drawn > 20000 && drawn < 900000, `The sky must be full (${drawn})`);
+    for (let i = 0; i < drawn; i++) assert.ok(Number.isFinite(arr[i]), 'only real numbers'); for (let i = 3; i < drawn; i += 6) inks.add([arr[i], arr[i + 1], arr[i + 2]].map((c) => c.toFixed(1)).join()); assert.ok(inks.size > 12);
+    run('render3D(); renderHUD(); dynFloatLen = 0');
+    // 💾 what you build here stays, and things on the ground too
+    H.set(5, 45, 5, 12); const saved = JSON.parse(JSON.stringify(run('snapshotCurrentWorld()'))); assert.ok(saved.cubeEdits.some(([k, id]) => k === '5,45,5' && id === 12), 'Your blocks must be saved');
+    assert.ok(Math.abs(saved.p.z + 4.5) < 4, 'A saved world starts again beside the portal in the Overworld');
+    // 🏠 home again, and an animal can come along
+    run('portalCooldown = 0'); Object.assign(P, { x: 0.5, y: 42.001, z: 6.5, vy: 0 }); go(1); assert.equal(run('dimension'), 'overworld', 'The portal must lead home'); assert.ok(Math.hypot(P.x - 0.5, P.z + 4.5) < 5, 'to the place where you went in');
+    run("mobs.length = 0; mobs.push({ type: 'pig', x: 0.5, y: 121, z: -4.5, yaw: 0, hp: 3, maxHp: 3, hurt: 0, timer: 9 }); updateMobs(0.02)"); assert.ok(run("portalAnimalsByDim.cube.some((a) => a.type === 'pig')"), 'Animals can walk in, too');
+    run("travelToDimension('cube')"); assert.ok(run("mobs.some((m) => m.type === 'pig')")); assert.ok(run('mobs.length') <= 7, 'Every visit must not add more animals'); run('world.getChunk(0, 0, true)'); assert.equal(run('world.get(5, 45, 5)'), 12);
+    run('hearts = MAX_HEARTS'); const back = run('getRespawnPoint()'); assert.ok(back.y > 41 && back.y < 41.1 && back.x === 0.5);
+    run(`applyLoadedWorldRecord(${JSON.stringify(saved)})`); assert.equal(run('dimension'), 'overworld'); run('worlds.cube.getChunk(0, 0, true)'); assert.equal(run('worlds.cube.get(5, 45, 5)'), 12, 'Loading must bring your cube buildings back');
+    pass('CubeCraft: the Cube Portal (trophy frame + Flint & Steel), 10 giant statues, the palace, light jumps, bounce pads, saving and the way home');
+} catch (err) {
+    fail('CubeCraft Cube Portal', err);
+}
+
+// 🌻 Plants vs Cubes: 52 plants, 60 levels, one rising difficulty curve, old saves, and a bot that has to win
+try {
+    const pvHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    const pvFrom = pvHtml.indexOf("        const pvzCanvas = document.getElementById('canvas-pvz');");
+    const pvCode = pvHtml.slice(pvFrom, pvHtml.indexOf('\n        }\n', pvHtml.indexOf('        function renderPvzIdle() {', pvFrom)) + 11);
+    const pvBot = `// The bot: suns first, then a shooter where zombies come, walls in front, bombs in an emergency. It cannot see into solid mist.
+        const BOT = {
+            pace: 0.3, // seconds between two moves
+            power: { puffshroom: 21, peashooter: 28, snowpea: 32, repeater: 50, firepea: 42, gatling: 90, starfruit: 26, threepeater: 40, cattail: 44, bamboo: 40, boomer: 60, venom: 38, zap: 50, splash: 42, dragon: 85, gourd: 45, laser: 62, cornlob: 30, melonpult: 60, wintermelon: 68, pine: 55, oak: 70 },
+            traps: ['cherry', 'jalapeno', 'squash', 'potatomine', 'iceshroom', 'plum', 'starfall', 'frostmine', 'ghostpepper', 'thyme', 'chomper'],
+            close: ['dragon', 'boomer', 'puffshroom']
+        };
+        spawnPvzBurst = () => {}; updatePvzHud = () => {}; renderPvzSeedSlots = () => {};
+        function botWave(level, loadout, secondsMax = 900) {
+            pvzMode = 'levels'; pvzLevelUnlocked = Math.max(1, level); pvzPickerPendingLevel = null; pvzLevel = level;
+            pvzLoadout = loadout || pvzBestLoadout(level);
+            const bad = pvzLoadout.filter((id) => PVZ_PLANTS[id].unlockLevel > level && !(id === 'lilypad' && pvzLevelInfo(level).stage === 'water'));
+            if (bad.length) throw new Error('locked plants used: ' + bad);
+            beginPvzBattle(level);
+            pvzFastMode = true; // the game's own 2x button: steps of 0.1 s
+            let t = 0, think = 0, lost = 0, close = 0;
+            const hurtPlant = pvzDamagePlant; pvzDamagePlant = (p, d) => { const dead = hurtPlant(p, d); if (dead) lost++; return dead; };
+            const DT = 0.05;
+            while (pvzActive && t < secondsMax) {
+                updatePvz(DT); t += 2 * DT; think -= 2 * DT;
+                if (pvzActive && think <= 0) { think = BOT.pace; botThink(t); close += Math.max(0, 620 - pvzZombies.reduce((m, z) => Math.min(m, z.x), 620)) * BOT.pace; }
+            }
+            pvzDamagePlant = hurtPlant;
+            const mowers = pvzMowers.filter((m) => m.state === 'ready').length;
+            return botWave.last = { lost, close: Math.round(close / t), won: pvzLevelComplete, t: Math.round(t), wave: pvzWave, mowers, plants: pvzGrid.flat().filter(Boolean).length, sun: pvzSun, stuck: t >= secondsMax };
+        }
+        function botPut(id, r, c) {
+            if (!pvzLoadout.includes(id) || (pvzCooldowns[id] || 0) > 0.05 || pvzSun < PVZ_PLANTS[id].cost || !isPvzPlantUnlocked(id)) return false;
+            const p = pvzGrid[r][c], cfg = PVZ_PLANTS[id], wetTile = pvzIsWaterRow(r);
+            if (p && p.type !== 'lilypad' && !(p.type === id && ['wallnut', 'tallnut', 'thistle'].includes(id))) return false;
+            if (wetTile && !cfg.aquatic && !cfg.instant && !(p && p.type === 'lilypad')) { if (p) return false; return id !== 'lilypad' && botPut('lilypad', r, c); }
+            if (!wetTile && cfg.aquatic) return false;
+            pvzSelectedPlant = id; pvzShovelMode = false;
+            const before = pvzGrid[r][c], had = pvzSun;
+            handlePvzLawnClick(PVZ_LAWN_X + (c + 0.5) * PVZ_CELL_W, PVZ_LAWN_Y + (r + 0.5) * PVZ_CELL_H);
+            return pvzGrid[r][c] !== before || pvzSun < had;
+        }
+        function botThink(t) {
+            for (const s of [...pvzSuns]) if (!s.collecting && s.life < PVZ_SUN_LIFE - 1) collectPvzSunAt(s.x, s.y);
+            const have = (id) => pvzLoadout.includes(id), ready = (id) => have(id) && !(pvzCooldowns[id] > 0.05), bank = pvzRule() === 'bank';
+            const seen = pvzZombies.filter((z) => z.hp > 0 && z.x < 890 && !pvzBehindMist(z.x, z.y)), colOf = (x) => Math.floor((x - PVZ_LAWN_X) / PVZ_CELL_W);
+            const rows = [0, 1, 2, 3, 4].map((r) => {
+                const zs = seen.filter((z) => pvzZombieOccupiesRow(z, r)), front = zs.reduce((m, z) => Math.min(m, z.x), 999);
+                let guns = 0; for (const p of pvzGrid[r]) if (p) guns += BOT.power[p.type] || 0;
+                for (const q of [r - 1, r + 1]) if (pvzGrid[q]) for (const p of pvzGrid[q]) if (p && ['threepeater', 'splash', 'dragon', 'oak'].includes(p.type)) guns += BOT.power[p.type] * 0.9;
+                const hp = zs.reduce((n, z) => n + z.hp + z.shieldHp, 0);
+                return { r, zs, front, guns, hp, need: hp / 8 - guns, mower: pvzMowers[r].state === 'ready' };
+            });
+            // 1. Emergency: somebody is close and the guns will not stop them in time
+            for (const w of [...rows].sort((a, b) => a.front - b.front)) {
+                if (w.front > 560) continue;
+                const near = w.zs.filter((z) => z.x < w.front + 150), hp = near.reduce((n, z) => n + z.hp, 0), time = Math.max(0.5, (w.front - 200) / 14);
+                if (hp < w.guns * time * 0.6 && w.front > 300) continue;
+                const c = Math.max(0, Math.min(8, colOf(w.front - 10)));
+                const spots = [c, c + 1, c - 1, c - 2].filter((k) => k >= 0 && k < 9);
+                if (w.zs.length && ready('jalapeno') && (hp > 200 || w.front < 300)) for (let k = 0; k < 9; k++) if (botPut('jalapeno', w.r, k)) return;
+                if (ready('cherry')) for (const q of [w.r, w.r - 1, w.r + 1]) if (q >= 0 && q < 5) for (const k of spots) if (botPut('cherry', q, k)) return;
+                for (const id of ['plum', 'starfall', 'iceshroom', 'thyme', 'clover']) if (ready(id)) for (let k = 0; k < 9; k++) if (botPut(id, w.r, id === 'plum' ? spots[k % spots.length] : k)) return;
+                for (const id of ['squash', 'ghostpepper', 'frostmine', 'potatomine', 'chomper']) if (ready(id)) for (const k of id === 'squash' || id === 'ghostpepper' ? spots : [c - 2, c - 1, c]) if (k >= 0 && botPut(id, w.r, k)) return;
+            }
+            // 2. A lane with visitors and no gun at all
+            const guns = pvzLoadout.filter((id) => BOT.power[id]).sort((a, b) => BOT.power[b] - BOT.power[a]);
+            const gun = (w, max) => {
+                for (const id of guns) {
+                    if (PVZ_PLANTS[id].cost > max || !ready(id) || pvzSun < PVZ_PLANTS[id].cost) continue;
+                    const cols = BOT.close.includes(id) ? [4, 5, 3, 2] : [2, 3, 1, 4, 5, 0];
+                    for (const c of cols) if (w.front > PVZ_LAWN_X + (c + 1) * PVZ_CELL_W && botPut(id, w.r, c)) return true;
+                }
+                return false;
+            };
+            const suns = pvzGrid.flat().filter((p) => p && PVZ_SUN_PLANTS.includes(p.type) && p.type !== 'lantern').length;
+            const bare = rows.filter((w) => w.zs.length && !w.guns).sort((a, b) => a.front - b.front);
+            const early = suns < 3 && !bank;
+            for (const w of bare) if (!early || w.front < 720) { if (gun(w, 999)) return; if (w.front < 640 && ready('potatomine') && botPut('potatomine', w.r, Math.max(0, colOf(w.front) - 2))) return; if (w.front < 560) { for (const id of ['squash', 'wallnut', 'thistle', 'tallnut']) if (ready(id) && botPut(id, w.r, Math.max(0, colOf(w.front) - 1))) return; } }
+            // save up for the lane without a gun
+            const saving = bare.some((w) => w.front < 700);
+            // 3. Sun
+            const goal = bank ? 0 : Math.min(10, 4 + Math.floor(t / 14));
+            if (!saving && suns < goal) for (const id of ['goldrose', 'twinsunflower', 'sunflower', 'moonbell']) if (ready(id) && (id === 'sunflower' || suns >= 4)) for (const c of [0, 1]) for (const r of [2, 1, 3, 0, 4]) if (rows[r].front > 330 && botPut(id, r, c)) return;
+            // 4. Light
+            if (pvzStage === 'fog' && ready('lantern') && pvzGrid.flat().filter((p) => p && p.type === 'lantern').length < 2) for (const r of [1, 3]) if (!pvzGrid[r].some((p) => p && p.type === 'lantern') && botPut('lantern', r, 1) ) return;
+            if (saving) return;
+            // 5. More guns where they are needed most, walls in front of guns
+            for (const w of [...rows].sort((a, b) => b.need - a.need)) if (w.need > 0 && w.front < 900 && gun(w, 999)) return;
+            for (const id of ['thistle', 'tallnut', 'wallnut']) if (ready(id) && (suns >= Math.min(goal, 6))) {
+                for (const w of [...rows].sort((a, b) => b.hp - a.hp)) { if (!w.guns) continue; for (const c of [6]) { const p = pvzGrid[w.r][c]; if ((!p || p.type === 'lilypad' || (p.type === id && p.hp < p.maxHp * 0.4)) && w.front > PVZ_LAWN_X + c * PVZ_CELL_W + 20 && botPut(id, w.r, c)) return; } }
+            }
+            if (suns < goal && !bank && pvzSun < 400) return;
+            for (const w of [...rows].sort((a, b) => a.guns - b.guns)) { const best = guns.find((id) => ready(id)); if (best && pvzSun >= PVZ_PLANTS[best].cost + (t < 60 ? 0 : 150) && gun(w, 999)) return; }
+        }`;
+    // Own small page: the game without a canvas, with its own storage
+    const pvBoot = (store = {}, bot = '') => {
+        const el = () => ({ style: {}, dataset: {}, innerHTML: '', textContent: '', classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, addEventListener() {}, appendChild() {}, querySelectorAll: () => [], setAttribute() {}, focus() {}, close() { this.open = false; }, showModal() { this.open = true; } });
+        const els = {}, dice = { n: 1 }, M = Object.create(null);
+        for (const k of Object.getOwnPropertyNames(Math)) M[k] = Math[k];
+        M.random = () => { dice.n = (dice.n * 1664525 + 1013904223) % 4294967296; return dice.n / 4294967296; };
+        const doc = { getElementById: (id) => (id === 'canvas-pvz' ? null : (els[id] ||= el())), querySelectorAll: () => [], querySelector: () => null, addEventListener() {}, createElement: el, body: el(), head: el() };
+        const world = {
+            window: { addEventListener() {}, document: doc }, document: doc, Math: M, HTMLElement: function HTMLElement() {}, performance: { now: () => 0 }, requestAnimationFrame: () => 1, cancelAnimationFrame() {}, setTimeout: () => 1, clearTimeout() {},
+            localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } }, addArcadeCoins: (n) => n, getArcadeCoins: () => 0, playSfx() {}, showToast() {}, pauseAllActiveGames() {}
+        };
+        return { run: new Function(...Object.keys(world), `${pvCode}\n${bot}\nreturn (code) => eval(code);`)(...Object.values(world)), els, store, dice };
+    };
+    const pv = pvBoot({ cube_pvz_level: '61' }), run = pv.run;
+
+    // 1. Every plant: data, card, tab, picture, price
+    const plants = run('PVZ_PLANTS'), order = run('PVZ_PLANT_ORDER'), tabs = run('PVZ_TABS');
+    assert.equal(Object.keys(plants).length, 52);
+    assert.equal(order.length, 52, 'There must be 52 plants');
+    const oldPlants = { sunflower: 1, peashooter: 1, wallnut: 2, cherry: 2, potatomine: 3, snowpea: 3, puffshroom: 4, repeater: 4, jalapeno: 5, chomper: 5, lilypad: 6, cattail: 6, firepea: 7, tallnut: 7, squash: 8, starfruit: 8, threepeater: 9, twinsunflower: 9, melonpult: 10, wintermelon: 10, gatling: 11, iceshroom: 11 };
+    for (const [id, level] of Object.entries(oldPlants)) assert.equal(plants[id].unlockLevel, level, `${id} must keep its old unlock level`);
+    const inTabs = new Set(Object.keys(tabs).filter((t) => t !== 'all').flatMap((t) => [...tabs[t].ids]));
+    run("pvzMode = 'levels'; setPvzTab('all'); renderPvzPickerDialog()");
+    const cards = pv.els['pvz-almanac-grid'].innerHTML;
+    order.forEach((id) => {
+        const p = plants[id];
+        assert.ok(p.id === id && p.name && p.icon && p.desc && p.desc.length <= 60, `${id} needs a name, an icon and a short text`);
+        assert.ok(p.cost >= 0 && p.cost <= 500 && p.cd > 0 && p.hp > 0 && p.unlockLevel >= 1 && p.unlockLevel <= 60, `${id} needs a sensible price, reload time, health and unlock level`);
+        assert.ok(inTabs.has(id), `${id} must be on a page of the plant chooser`);
+        assert.ok(cards.includes(p.name), `${id} needs a card in the plant chooser`);
+        assert.ok(new RegExp(`[\\s,{]${id}(\\(ctx|:|,)`).test(pvCode.slice(pvCode.indexOf('const PvzArt'))), `${id} needs its own painted picture`);
+    });
+
+    // 2. Every new plant does its own job on the lawn
+    const act = (stage, setup, seconds) => run(`{ pvzMode = 'levels'; pvzLevel = 35; pvzPickerPendingLevel = null; pvzLoadout = ['sunflower']; beginPvzBattle(35); pvzStage = '${stage}'; pvzWaveQueue = ['basic']; pvzSpawnTimer = 9999; pvzSkySunTimer = Infinity; pvzSun = 0;
+        const put = (id, r, c, o) => (pvzGrid[r][c] = Object.assign({ type: id, row: r, col: c, hp: PVZ_PLANTS[id].hp, maxHp: PVZ_PLANTS[id].hp, timer: 0.05, armed: true, recoil: 0, chillTimer: 0, squashAnim: 0, bobPhase: 0 }, o));
+        const foe = (kind, r, x, o) => { const z = spawnPvzZombie(kind, r); z.x = x; z.hp = z.maxHp = 900; return Object.assign(z, o); };
+        const go = (s) => { for (let i = 0; i < s * 20; i++) updatePvz(0.05); };
+        globalThis.__pv = (() => { ${setup} })(); }`) || (() => { const r = globalThis.__pv; delete globalThis.__pv; return r; })();
+    const jobs = {
+        prickle: ["put('prickle', 1, 4); const z = foe('cone', 1, 500); go(2); return z.hp < 880 && pvzGrid[1][4].hp === 300;"],
+        cornlob: ["const p = put('cornlob', 1, 1); const z = foe('cone', 1, 760); let held = false; for (let i = 0; i < 10; i++) { go(1); held = held || z.holdTimer > 0; } return z.hp < 780 && held;"],
+        lantern: ["put('lantern', 2, 1); go(0.5); return [...pvzFogClearTimers].map((t) => t > 0).join() === 'false,true,true,true,false';", 'fog'],
+        aloe: ["put('aloe', 2, 2); const n = put('wallnut', 2, 3); n.hp = 50; go(2); return n.hp > 80;"],
+        bamboo: ["put('bamboo', 1, 1); const a = foe('cone', 1, 500), b = foe('cone', 1, 700); go(1.5); return a.hp < 900 && b.hp < 900;"],
+        honey: ["put('honey', 1, 1); const a = foe('cone', 1, 700), b = foe('cone', 2, 700); go(5); return a.x > b.x + 8;"],
+        frostmine: ["put('frostmine', 1, 4); const a = foe('cone', 1, 500), b = foe('cone', 2, 520); go(0.5); return a.holdTimer > 3 && b.holdTimer > 3 && !pvzGrid[1][4];"],
+        blower: ["put('blower', 1, 2); const a = foe('cone', 1, 500); go(1.5); return a.x > 560;"],
+        stump: ["put('peashooter', 1, 1); put('stump', 1, 3); foe('cone', 1, 860); let hot = false; for (let i = 0; i < 60; i++) { go(0.05); hot = hot || pvzPeas.some((q) => q.fire); } return hot;"],
+        boomer: ["put('boomer', 1, 1); const a = foe('cone', 1, 430); let least = 900, hits = 0; for (let i = 0; i < 50; i++) { go(0.05); if (a.hp < least) { hits++; least = a.hp; } } return hits >= 2;"],
+        clover: ["put('clover', 1, 1, { timer: 0.1 }); const w = put('wallnut', 3, 3); w.hp = 9; const a = foe('cone', 1, 500), x = a.x; go(0.6); return !pvzGrid[1][1] && (a.holdTimer > 0 || a.x > x || w.hp > 9 || pvzSuns.length > 2);"],
+        magnet: ["put('magnet', 1, 3); const a = foe('bucket', 1, 600); go(0.5); return a.armorLost === true && a.hp < 500;"],
+        venom: ["put('venom', 1, 1); const a = foe('cone', 1, 400); go(0.9); pvzGrid[1][1] = null; pvzPeas = []; const h = a.hp; go(2); return h < 900 && a.hp < h - 12;"],
+        kelp: ["put('kelp', 2, 4); const a = foe('cone', 2, 500), n = pvzDefeated; go(0.3); return !pvzGrid[2][4] && !pvzZombies.includes(a) && pvzDefeated === n + 1;", 'water'],
+        zap: ["put('zap', 1, 1); const l = [foe('cone', 1, 500), foe('cone', 1, 620), foe('cone', 2, 700), foe('cone', 3, 740)]; go(0.3); return l.every((z) => z.hp < 900);"],
+        thistle: ["put('thistle', 1, 4); const a = foe('cone', 1, 500); go(4); return a.hp < 860 && pvzGrid[1][4].hp < 720;"],
+        splash: ["put('splash', 2, 1); const l = [1, 2, 3].map((r) => foe('cone', r, 600)); go(2.5); return l.every((z) => z.hp < 900);", 'water'],
+        bubble: ["put('bubble', 1, 2); const w = put('wallnut', 1, 3), h = w.hp; go(0.5); pvzDamagePlant(w, 60); return w.shield > 0 && w.hp === h;"],
+        drum: ["put('drum', 1, 1); put('peashooter', 1, 2); put('peashooter', 4, 2); const a = foe('garg', 1, 860, { speed: 0, maxHp: 9e4, hp: 9e4 }), b = foe('garg', 4, 860, { speed: 0, maxHp: 9e4, hp: 9e4 }); go(24); return 9e4 - a.hp > (9e4 - b.hp) * 1.2;"],
+        moonbell: ["put('moonbell', 1, 1); go(1); return pvzSuns.length === 1 && pvzSuns[0].value === 50;", 'night'],
+        ghostpepper: ["put('ghostpepper', 1, 4, { timer: 2 }); const a = foe('cone', 1, 500, { speed: 0 }); go(1.5); const h = a.hp; go(1); return h < 900 && a.hp < h - 200 && !pvzGrid[1][4];"],
+        dragon: ["put('dragon', 2, 2); const l = [1, 2, 3].map((r) => foe('cone', r, 480)); go(1.2); return l.every((z) => z.hp < 870);"],
+        gourd: ["put('gourd', 1, 1); const l = [450, 560, 670].map((x) => foe('cone', 1, x)); go(3); return l.every((z) => z.hp <= 750);"],
+        plum: ["put('plum', 2, 4, { timer: 0.05 }); const a = foe('cone', 1, 640), b = foe('cone', 3, 400); go(0.3); return a.row === 2 && b.row === 2 && Math.abs(a.x - b.x) < 60;"],
+        goldrose: ["put('goldrose', 1, 1); go(1); return pvzSuns.reduce((n, s) => n + s.value, 0) === 150;"],
+        laser: ["put('laser', 1, 1); const l = [450, 600, 800].map((x) => foe('cone', 1, x)); go(0.3); return l.every((z) => z.hp < 900);"],
+        starfall: ["put('starfall', 1, 1, { timer: 0.05 }); const l = [0, 2, 4].map((r) => foe('cone', r, 600)); go(3); return l.every((z) => z.hp < 900);"],
+        pine: ["put('pine', 0, 0); const a = foe('cone', 4, 700), b = foe('garg', 3, 500, { maxHp: 5000, hp: 5000 }); go(2); return b.hp < 5000;"],
+        oak: ["const o = put('oak', 2, 1); o.hp = 1000; const l = [1, 2, 3].map((r) => foe('cone', r, 700)); go(2.5); return l.every((z) => z.hp < 900) && o.hp > 1010;"],
+        thyme: ["put('thyme', 1, 1, { timer: 0.05 }); pvzCooldowns.cherry = 30; const a = foe('cone', 1, 600); go(0.2); return pvzCooldowns.cherry < 1 && a.holdTimer > 2;"]
+    };
+    const newPlants = Object.keys(run('PVZ_ACT'));
+    assert.deepEqual(Object.keys(jobs).sort(), [...newPlants].sort(), 'Every new plant needs a check of its ability');
+    for (const [id, [setup, stage = 'day']] of Object.entries(jobs)) assert.equal(act(stage, setup), true, `${plants[id].name} does not do its job ("${plants[id].desc}")`);
+    // The ice of the Ice-Shroom really holds zombies
+    assert.equal(act('night', "put('iceshroom', 1, 1, { timer: 0.05 }); const a = foe('cone', 2, 600); go(0.5); return a.holdTimer > 2;"), true, 'Ice-Shroom must freeze');
+
+    // 3. Every level is valid and a bit harder than the one before
+    const levels = run('PVZ_LEVELS'), zombies = run('PVZ_ZOMBIES'), stages = run('PVZ_STAGES'), rules = run('PVZ_RULES');
+    assert.equal(levels.length, 60);
+    ['day', 'day', 'day', 'night', 'day', 'water', 'day', 'fog', 'roof', 'zomboss'].forEach((s, i) => assert.equal(levels[i].stage, s, `Level ${i + 1} must stay the level that old players know`));
+    let before = 0;
+    levels.forEach((L, i) => {
+        assert.ok(L.level === i + 1 && L.name && stages[L.stage] && L.waves >= 1 && L.mix.length && (!L.rule || rules[L.rule]) && (!L.boss || zombies[L.boss].isBoss), `Level ${i + 1} is not valid`);
+        assert.equal(Boolean(L.boss), L.level % 10 === 0, `Level ${L.level}: a boss comes in every 10th level and nowhere else`);
+        for (const [kind, n] of L.mix) assert.ok(zombies[kind] && !zombies[kind].isPlantHead && n > 0, `Level ${L.level}: unknown zombie ${kind}`);
+        const plan = run(`pvzPlan(${L.level})`);
+        assert.ok(plan.difficulty > before && plan.scale > 0.5 && plan.scale < 5, `Level ${L.level} must be harder than the one before (${plan.difficulty.toFixed(2)} after ${before.toFixed(2)})`);
+        before = plan.difficulty;
+        const pick = run(`pvzLevelUnlocked = ${L.level}; pvzBestLoadout(${L.level})`);
+        assert.ok(pick.length <= 7 && new Set(pick).size === pick.length && pick.every((id) => plants[id].unlockLevel <= L.level || id === 'lilypad'), `Level ${L.level}: the automatic choice may use only plants that the player has`);
+    });
+
+    // 4. Old saves keep their level and plants; Infinite mode never takes anything away
+    for (const [saved, plantsNow] of [['1', 2], ['4', 8], ['11', 0]]) {
+        const old = pvBoot({ cube_pvz_level: saved, cube_pvz_loadout: '["sunflower","peashooter"]' });
+        assert.equal(old.run('pvzLevelUnlocked'), Number(saved), `A saved level ${saved} must stay ${saved}`);
+        const open = [...order].filter((id) => old.run(`isPvzPlantUnlocked('${id}')`));
+        for (const id of order) if (plants[id].unlockLevel <= Number(saved)) assert.ok(open.includes(id), `${id} must stay unlocked in an old save of level ${saved}`);
+        if (plantsNow) assert.ok(open.length >= plantsNow);
+    }
+    const rich = pvBoot({ cube_pvz_level: '37' });
+    rich.run("pvzMode = 'infinite'; pvzLevelUnlocked = 37; pvzPickerPendingLevel = null; beginPvzBattle(1); pvzWave = 12; pvzWaveQueue = []; pvzZombies = []; for (let i = 0; i < 100; i++) updatePvz(0.05);");
+    assert.equal(rich.run('pvzLevelUnlocked'), 37, 'Infinite mode must not lower the saved level');
+
+    // 5. Quick proof: a sensible bot with the plants of that moment wins (all 60 levels were played this way before release)
+    const game = pvBoot({}, pvBot);
+    for (const level of [1, 6, 10, 18, 20, 30, 40, 50, 57, 60]) {
+        game.dice.n = level;
+        const end = game.run(`botWave(${level})`);
+        assert.ok(end.won, `The bot must be able to win level ${level} (it lost in wave ${end.wave})`);
+        assert.equal(Number(game.store.cube_pvz_level), level + 1, `Winning level ${level} must save the next level`);
+    }
+    pass('Plants vs Cubes: 52 plants with card, picture and working ability; 60 valid levels, each harder than the last; old saves stay; a bot wins levels 1, 6, 10, 18, 20, 30, 40, 50, 57 and 60');
+} catch (err) {
+    fail('Plants vs Cubes 60 levels and 52 plants check', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

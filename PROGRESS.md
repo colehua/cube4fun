@@ -1,21 +1,17 @@
 # Summary
-- What changed (CubeCraft, `arcade-extra-games-k.js?v=76`, `cube4fun-app-v155`):
-  - **29 new monster bodies**: zombies, skeletons, spiders, Creeper, Enderman, Ender Dragon, all Nether mobs, Warden, Wither, Kraken, Godzilla and the horror mobs. They have real shapes, skin, bones and joints.
-  - **Villagers** have hair, beards, faces, pockets, buttons and tools.
-  - **Haunted Mode is much more scary**: five new people as in horror movies (Pale Lady, Dark Clown, Sack Man, Cracked Doll, Crawler), fog, whispers, steps behind you, a heartbeat, film grain and sudden faces. No gore.
-  - **Sea water like in real life**: waves, sky and sun in the water, deep and shallow colours, light on the sand, foam, falling water. It works in both graphics modes.
-  - **Rainbow ore** looks like real opal. Its colours move when you walk around it.
-  - **Shears** (2 iron): a sheep gives 1 to 3 wool and has no wool on its body until it eats grass. Leaves break at once.
-  - **Difficulty**: Peaceful has no evil mobs. Peaceful and Easy: raw meat is fine. Normal: cook it first. Hard: much stronger mobs and one life.
+- What changed (`arcade-extra-games-k.js?v=77`, `cube4fun-app-v156`):
+  - **CubeCraft Cube Portal**: build a frame of Cube Trophies in the shape of a Nether Portal and light it with Flint & Steel.
+  - **Cube Heaven** behind it: rainbow roads, soft hills of coloured cloud, 10 giant puzzle statues, the Cube Palace with two treasure chests, giant cubes that turn in the sky, a Ferris wheel, fireworks, confetti and hopping cube friends. You jump high, green pads throw you up, falls do not hurt, no monsters.
+  - **Plants vs Cubes**: 52 plants (30 new) and 60 levels (50 new) in 6 worlds, 8 new zombies, 2 new bosses, a level map. Each level is harder than the last.
 - How verified:
-  - `verify-site.mjs` in parts, with new tests for monsters, Haunted Mode, Shears, water and difficulty.
-  - Pictures of the real game by day, sunset and night. All shaders pass a real shader compiler.
-- What to review: play Haunted Mode at night, look at the sea, shear a sheep, try Hard.
-- Assumptions: on Hard a finished world stays in the list, but it cannot be played on. The Ender Dragon stays in the End on Peaceful and does no damage.
+  - `verify-site.mjs` in parts, with new tests for the Cube Portal and for all 60 levels. A bot won all 60 levels.
+  - Pictures of the real game.
+- What to review: the Cube Portal, the new level map of Plants vs Cubes on a phone.
+- Assumptions: old Plants vs Cubes saves keep their level; a player who beat level 10 goes on at level 11.
 - Blockers: None
 
 Status: IN PROGRESS
-Goal / Definition of done: item drops live (this push). Next pushes: realistic monsters, scarier Haunted Mode, Cube Portal, realistic ocean water; 100 new Candy Rope levels; new Plants vs Cubes art; better looks and more fun for all games.
+Goal / Definition of done: every request live. Next pushes: 100 new Candy Rope levels; better looks and more fun for all games.
 Tasks:
 - [x] CubeCraft: Ghast fireballs, bounce back, arrows one-shot, sword 2-3 hits
 - [x] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
@@ -27,8 +23,9 @@ Tasks:
 - [x] CubeCraft: mined blocks drop on the ground, items and level orbs wait where you die, toss a block
 - [x] CubeCraft: realistic monsters, Nether, End and horror mobs
 - [x] CubeCraft: much scarier Haunted Mode with horror movie people
-- [ ] CubeCraft: Cube Portal from Cube Trophies to a giant cube heaven
+- [x] CubeCraft: Cube Portal from Cube Trophies to a giant cube heaven
 - [x] CubeCraft: ocean water like in real life
+- [x] Plants vs Cubes: 30 more plants, 50 more levels, harder and harder
 - [ ] Cut the Candy Rope: no free falls, 100 more super hard levels
 - [x] Plants vs Cubes: much more realistic plants, zombies and garden
 - [x] CubeCraft: Shears (sheep lose their wool, it grows back when they eat grass, leaves break at once)
@@ -36,6 +33,7 @@ Tasks:
 - [ ] All games: better looks, more fun
 
 Log (newest first, one line each):
+- 2026-12-23: Cube Portal + Cube Heaven, Plants vs Cubes with 52 plants and 60 levels (sw v156). BC rankings checked: no changes.
 - 2026-12-23: CubeCraft monsters, villagers, Haunted Mode, sea, rainbow ore, Shears, difficulty rules (sw v155). BC rankings checked: no changes.
 - 2026-12-23: Plants vs Cubes repainted (sw v153). BC rankings checked: no changes.
 - 2026-12-23: CubeCraft drops (`k.js?v=74`, sw v152): mined blocks and loot lie on the ground, `Q`/`🫳 Toss`, all items and level orbs wait where you die (saved, every dimension, online), autosave, bed/Nether save/online world fixes. BC rankings checked: no changes.

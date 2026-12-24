@@ -48,7 +48,7 @@
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;   // all block pictures lie on one sheet of 16 by 16 tiles, 64 pixels each
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 238; // 0..214: one painted material per block face, 215..237: other flavours of grass, sand, stone...
+    const ATLAS_TILES = 239; // 0..214: one painted material per block face, 215..237: other flavours of grass, sand, stone..., 238: Cube Portal
     const MAX_GOD_ORE_PER_WORLD = 10; // Super-duper rare rainbow God Ore: strictly ONLY 10 in one world!
     const BABY_GROW_SECONDS = 600; // 🍼 Babies (Mech + Animals) take 10 REAL minutes to grow up!
     const BREED_COOLDOWN_MS = 86400000; // 📅 After breeding a baby, the next baby is 1 REAL day later!
@@ -270,7 +270,8 @@
         { id: 190, item: 'b_190', name: 'Warped Nylium',     icon: '🩵', top: 210, side: 211, bot: 130, minTier: 0, toolType: 'pick', breakTime: 0.70, hardness: 'Easy', color: '#3d8b8b', tags: 'warped nylium nether forest floor ground' },
         { id: 191, item: 'b_191', name: 'Basalt',            icon: '⬛', top: 214, side: 203, bot: 214, minTier: 1, toolType: 'pick', breakTime: 1.80, hardness: 'Medium', color: '#5a554f', tags: 'basalt nether deltas volcanic pillar stone' },
         { id: 192, item: 'b_192', name: 'Blackstone',        icon: '⬛', top: 212, side: 212, bot: 212, minTier: 1, toolType: 'pick', breakTime: 2.40, hardness: 'Medium', color: '#3f3a3a', tags: 'blackstone nether deltas dark stone building' },
-        { id: 193, item: 'b_193', name: 'Soul Soil',         icon: '🟫', top: 213, side: 213, bot: 213, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#544033', tags: 'soul soil valley nether spooky faces' }
+        { id: 193, item: 'b_193', name: 'Soul Soil',         icon: '🟫', top: 213, side: 213, bot: 213, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#544033', tags: 'soul soil valley nether spooky faces' },
+        { id: 194, item: 'b_194', name: 'Cube Portal', icon: '🧊', top: 238, side: 238, bot: 238, minTier: 0, toolType: 'none', breakTime: 0.65, hardness: 'Portal', color: '#38bdf8', transparent: true, emissive: true, nonSolid: true, tags: 'cube portal heaven rainbow trophy dimension warp' }
     ];
     const STAIR_BLOCK_IDS = new Set([184, 185, 186, 187, 188]); // 🪜 stair blocks (mesh + physics + placement orientation)
 
@@ -540,7 +541,7 @@
         { id: 'bricks',      out: 'b_9',           qty: 4, cost: { b_14: 4, coal: 1 },      grid: ['🪨','🪨','','🪨','🪨','','','⚫',''], tip: 'Classic red house bricks!' },
         { id: 'portal',      out: 'b_32',          qty: 1, cost: { b_16: 4, diamond: 1 },   grid: ['🟣','🟣','🟣','🟣','💎','🟣','🟣','🟣','🟣'], tip: 'Magic Warp Portal — tap to teleport biomes!' },
         { id: 'beacon',      out: 'b_148',         qty: 1, cost: { nether_star: 1, b_10: 5, b_16: 3 }, grid: ['🪟','🪟','🪟','🪟','⭐','🪟','🟣','🟣','🟣'], tip: 'Craft a Legendary Beacon from the Wither Nether Star!' },
-        { id: 'trophy',      out: 'b_20',          qty: 1, cost: { diamond: 1, b_11: 2 },   grid: ['','💡','','','💎','','','💡',''], tip: 'Legendary glowing CubeCraft Trophy!' }
+        { id: 'trophy',      out: 'b_20',          qty: 1, cost: { diamond: 1, b_11: 2 },   grid: ['','💡','','','💎','','','💡',''], tip: 'Legendary glowing CubeCraft Trophy! Build a frame like a Nether Portal with them and light it: a Cube Portal!' }
     ];
 
     // Creative Mode bottom hotbar starts completely EMPTY (9 empty squares — pick blocks from the Creative Catalog!).
@@ -1614,6 +1615,15 @@
                 panel(7, 9, 56, 13, 1, 2.6, (x, y, i) => dab(i, rockRow, 0.62)); for (const x0 of [10, 38]) { panel(x0 - 1, 16, x0 + 16, 30, 2, 0.2, (x, y, i) => dab(i, INK, 0.3)); } panel(18, 40, 45, 54, 2, 0.1, (x, y, i) => dab(i, INK, 0.3)); for (let x = 22; x < 45; x += 6) panel(x, 41, x + 1, 53, 0, 1, (px, y, i) => dab(i, STEEL, 0.25)); light(0.7, 0.45);
                 for (const x0 of [15, 43]) for (let y = 19; y < 28; y++) for (let x = x0; x < x0 + 7; x++) dab(at(x, y), SPARKS, 0.62 - span(x - x0 - 3, y - 23) * 0.1);
             },
+            238: () => { // cube portal: a rainbow that turns, with see-through stickers in it
+                const big = hills(4, 4, 3, 96), fine = noise(32, 32, 97), rows = ['#7a0d2a #e02a4e #ff9db0', '#8a3a04 #f58a1f #ffd9a0', '#7d6a06 #f7d325 #fff6b8', '#0a5c2e #27c46a #b8ffd2', '#0a3f86 #2b8df2 #bfe2ff', '#3d1680 #8b4be8 #e2ccff'].map((c) => ramp(c));
+                each((x, y, i) => {
+                    const turn = (x + y) / 64 * 6 + Math.sin(y * 0.0982) * 0.9 + big[i] * 1.6, k = ((Math.floor(turn) % 6) + 6) % 6, part = turn - Math.floor(turn);
+                    dab(i, rows[k], 0.42 + big[i] * 0.22 + fine[i] * 0.10 + (part < 0.12 || part > 0.88 ? 0.16 : 0));
+                    const gx = (x + 2) % 21, gy = (y + 2) % 21;
+                    if (gx < 2 || gy < 2) glaze(i, rows[k], 1, 0.55); else if (fine[i] > 0.86) glaze(i, rows[k], 1, 0.7);
+                });
+            },
             171: () => vortex(ramp('#2a0a52 #5a1fa0 #9340d8 #c98af2 #f4e0ff'), 1, 5), 172: () => endFrame(false), 173: () => endFrame(true),
             174: () => { // end portal: deep space with stars
                 const b = hills(3, 3, 4, 263), b2 = hills(4, 4, 3, 264); each((x, y, i) => { dab(i, ramp('#020308 #060a18 #0d1c30 #174349 #2a7a70'), 0.22 + b[i] * 0.24 + Math.max(0, b2[i]) * 0.14); });
@@ -1710,7 +1720,7 @@
         const FLAVOURS = { 0: [215, 216, 217], 1: [218], 2: [219], 3: [220, 221], 6: [222], 8: [223, 224], 19: [225], 55: [226], 59: [227], 63: [228], 67: [229], 71: [230], 75: [231], 80: [232], 104: [233], 111: [234], 130: [235, 236], 137: [237] };
         const FLAVOUR_OF = {};
         for (const base of Object.keys(FLAVOURS)) FLAVOURS[base].forEach((t, k) => { FLAVOUR_OF[t] = [Number(base), k + 1]; });
-        const TILES = 238;
+        const TILES = 239;
 
         function paintPlain(tile, kind) {
             flavour = kind; dice = tile * 7919 + 13 + kind * 104729; endless = true;
@@ -3320,7 +3330,7 @@
     const LEAF_BLOCK_IDS = new Set([5, 50, 53, 56, 59, 62, 65]); // Oak/Birch/Spruce/Jungle/Acacia/Dark Oak/Cherry leaves
     const LOG_BLOCK_IDS = new Set([4, 26, 51, 54, 57, 60, 63]);  // the matching logs
     // Real light sources only (0..15). Pretty "emissive" ores & gem blocks are NOT lamps, so a sealed room stays fully dark.
-    const LIGHT_LEVELS = { 11: 15, 20: 10, 25: 15, 28: 13, 30: 14, 32: 13, 115: 5, 119: 4, 120: 10, 126: 15, 130: 15, 147: 7, 148: 15, 150: 4, 153: 11, 155: 3, 156: 15, 161: 4, 163: 12, 176: 15 };
+    const LIGHT_LEVELS = { 11: 15, 20: 10, 25: 15, 28: 13, 30: 14, 32: 13, 115: 5, 119: 4, 120: 10, 126: 15, 130: 15, 147: 7, 148: 15, 150: 4, 153: 11, 194: 13, 155: 3, 156: 15, 161: 4, 163: 12, 176: 15 };
     const LIGHT_KIND = new Uint8Array(256);     // 0 = stops light, 1 = light travels through, 2 = gets light but passes none on (stairs)
     const LIGHT_SKYFALL = new Uint8Array(256);  // 1 = sunlight falls straight down through it with no loss
     const LIGHT_EMIT = new Uint8Array(256);     // light given off (0..15)
@@ -4676,9 +4686,215 @@
         return { build, pose, paintSkins, SPECIES, STRIDE, BONES };
     })();
 
+    // -------------------------------------------------------------------------
+    // 🧊 CUBE HEAVEN: the land behind the Cube Portal. Soft hills of coloured cloud, rainbow roads, and every 48 blocks
+    // a round square with a giant statue of a twisty puzzle. The Cube Palace stands north of the place where you arrive.
+    // -------------------------------------------------------------------------
+    const CubeLand = (() => {
+        const GROUND = 40, CELL = 48, KINDS = 10;
+        const WHITE = 139, RED = 140, BLUE = 141, YELLOW = 142, GREEN = 143, ORANGE = 34, INKY = 144, QUARTZ = 114, GOLDEN = 108, LAMP = 126, SLIME = 134;
+        const RAINBOW = [RED, ORANGE, YELLOW, GREEN, 36, BLUE, 43];
+        const SIDES = [WHITE, GREEN, RED, BLUE, ORANGE, YELLOW]; // up, front, right, back, left, down
+        const ODD = 0x5bd1e995;
+        const pick = (a, b, c) => { let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, ODD)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+        // The first squares around you are chosen by hand: each one is different
+        const FIRST = { '1,0': 1, '-1,0': 0, '0,1': 6, '1,1': 2, '-1,1': 4, '1,-1': 5, '-1,-1': 3, '2,0': 7, '-2,0': 9, '0,2': 8 };
+        function kindAt(cx, cz) {
+            if (cx === 0 && cz === 0) return 'arrival';
+            if (cx === 0 && cz === -1) return 'palace';
+            const first = FIRST[cx + ',' + cz];
+            return first !== undefined ? first : Math.floor(pick(cx, cz, 77) * KINDS) % KINDS;
+        }
+        const cellOf = (w) => Math.floor((w + CELL / 2) / CELL);
+        const offset = (w) => w - cellOf(w) * CELL; // -24 .. 23, 0 = the middle of the square
+
+        // One block of a cube with n layers; every sticker is s blocks wide with a black line around it. 0 = outside
+        function cubeBlock(n, s, x, y, z, mixed) {
+            const w = n * (s + 1) + 1, h = (w - 1) / 2, u = x + h, v = z + h;
+            if (u < 0 || u >= w || v < 0 || v >= w || y < 0 || y >= w) return 0;
+            const side = y === w - 1 ? 0 : (v === w - 1 ? 1 : (u === w - 1 ? 2 : (v === 0 ? 3 : (u === 0 ? 4 : (y === 0 ? 5 : -1)))));
+            if (side < 0) return INKY;
+            const onLine = (a) => a % (s + 1) === 0;
+            const a = side === 2 || side === 4 ? v : u, b = side === 0 || side === 5 ? v : y;
+            if (onLine(a) || onLine(b)) return INKY;
+            return SIDES[mixed ? Math.floor(pick(side * 31 + Math.floor(a / (s + 1)), Math.floor(b / (s + 1)), mixed) * 6) : side];
+        }
+        const HALF = Math.SQRT1_2;
+        // A 3x3 whose top layer stops halfway through its turn
+        function turningBlock(x, y, z) {
+            if (y < 9) return cubeBlock(3, 3, x, y, z, 0);
+            if (y > 12) return 0;
+            const u = (x + z) * HALF, v = (z - x) * HALF, m = Math.max(Math.abs(u), Math.abs(v));
+            if (m > 6.6) return 0;
+            const onLine = (a) => Math.abs(a - Math.round(a / 4.4 - 0.5) * 4.4 - 2.2) < 0.55;
+            if (y === 12 && m < 5.8) return onLine(u) || onLine(v) ? INKY : WHITE;
+            if (m < 5.6 || y === 12 || y === 9) return INKY;
+            const flat = Math.abs(u) > Math.abs(v), along = flat ? v : u;
+            return onLine(along) ? INKY : (flat ? (u > 0 ? RED : ORANGE) : (v > 0 ? GREEN : BLUE));
+        }
+        function pyramidBlock(x, y, z) {
+            const h = 14 - y, m = Math.max(Math.abs(x), Math.abs(z));
+            if (y < 0 || h < 0 || m > h) return 0;
+            if (m < h) return INKY;
+            if (y % 5 === 0 || Math.abs(x) === Math.abs(z)) return INKY;
+            const along = Math.abs(x) === h ? z : x;
+            if ((along + 70 + (y % 5)) % 10 === 0 || (along + 70 - (y % 5)) % 10 === 0) return INKY;
+            return Math.abs(z) === h ? (z > 0 ? GREEN : BLUE) : (x > 0 ? RED : YELLOW);
+        }
+        // A person with a cube for a head: shoes, trousers, shirt, open arms and a big smile
+        function cubePersonBlock(x, y, z) {
+            const ax = Math.abs(x);
+            if (y < 6) return ax >= 1 && ax <= 3 && Math.abs(z) <= 1 + (y === 0 && z > 0 ? 1 : 0) ? (y === 0 ? INKY : BLUE) : 0;
+            if (y < 13) {
+                if (ax <= 4 && Math.abs(z) <= 2) return y === 6 ? INKY : (z === 2 && ax === 0 && y % 2 === 0 ? GOLDEN : RED);
+                const lift = 7 + Math.floor((ax - 4) * 0.9);
+                return ax >= 5 && ax <= 9 && Math.abs(z) <= 1 && y >= lift && y <= lift + 2 ? (ax >= 8 ? WHITE : RED) : 0;
+            }
+            const face = cubeBlock(3, 3, x, y - 13, z, 0);
+            if (!face || z !== 6) return face;
+            const up = y - 13;
+            if ((ax === 3 || ax === 2) && up >= 7 && up <= 9) return ax === 2 && up === 9 ? WHITE : INKY; // eyes with a spark
+            if ((ax <= 2 && up === 3) || (ax === 3 && up === 4)) return RED;                                 // smile
+            return ax === 6 || up === 0 || up === 12 ? INKY : YELLOW;
+        }
+        const cutAt = (a, cuts) => (a < cuts[0] ? 0 : (a < cuts[1] ? 1 : 2));
+        // The mirror cube: one colour, but every layer has its own thickness
+        function mirrorBlock(x, y, z) {
+            const px = cutAt(x, [-3, 2]), py = cutAt(y, [3, 9]), pz = cutAt(z, [-1, 3]);
+            if (y < 0 || y > [2, 13, 15][py] || (py === 1 && y > 8)) return 0;
+            const far = [[-7, 5], [-8, 7], [-6, 8]][py];
+            if (x < far[0] || x > far[1] || z < far[0] + (px === 1 ? 1 : 0) || z > far[1] - (px === 2 ? 1 : 0)) return 0;
+            const line = x === -3 || x === 2 || y === 3 || y === 9 || z === -1 || z === 3;
+            return line ? INKY : ((px + py + pz) % 2 ? GOLDEN : YELLOW);
+        }
+        function trophyBlock(x, y, z) {
+            const r = Math.hypot(x, z);
+            if (y < 2) return r <= 6.4 ? GOLDEN : 0;
+            if (y < 6) return r <= 2.3 ? GOLDEN : 0;
+            if (y < 12) {
+                const wide = 3 + (y - 6) * 0.9;
+                if (r <= wide) return r > wide - 1.5 || y === 6 ? GOLDEN : 36;
+                return Math.abs(z) <= 0 && Math.abs(x) <= 10 && Math.abs(x) > wide && (Math.abs(x) === 10 || y === 7 || y === 11) ? GOLDEN : 0;
+            }
+            return cubeBlock(2, 4, x, y - 12, z, 0);
+        }
+        function statueBlock(kind, x, y, z, salt) {
+            switch (kind) {
+                case 0: return cubeBlock(3, 3, x, y, z, 0);
+                case 1: return cubeBlock(3, 3, x, y, z, salt);
+                case 2: return cubeBlock(2, 5, x, y, z, salt);
+                case 3: return cubeBlock(4, 2, x, y, z, salt);
+                case 4: return pyramidBlock(x, y, z);
+                case 5: return turningBlock(x, y, z);
+                case 6: return cubePersonBlock(x, y, z);
+                case 7: return mirrorBlock(x, y, z);
+                case 8: return cubeBlock(6, 2, x, y, z, salt);
+                default: return trophyBlock(x, y, z);
+            }
+        }
+        function floorBlock(ox, oz, wx, wz) { // 0 = no floor here: cloud
+            const r = Math.hypot(ox, oz);
+            if (r < 15.5) return (wx + wz) & 1 ? QUARTZ : WHITE;
+            if (r < 17.5) return RAINBOW[Math.floor((Math.atan2(oz, ox) / Math.PI + 1) * 10.5) % 7];
+            const ax = Math.abs(ox), az = Math.abs(oz);
+            if (ax <= 3) return RAINBOW[ox + 3];
+            if (az <= 3) return RAINBOW[oz + 3];
+            if (ax === 4 || az === 4) return (ax === 4 ? wz : wx) % 8 === 0 ? LAMP : QUARTZ;
+            return 0;
+        }
+        const RIM = 9; // the bounce pads lie here, on the four diagonals of each square
+        const isPad = (ox, oz) => Math.abs(Math.abs(ox) - RIM - 1) <= 1 && Math.abs(Math.abs(oz) - RIM - 1) <= 1;
+
+        // Fills one chunk. noise(x, z) = 0..1 hills, tint(x, z) = 0..1 colour of the cloud, put(x, y, z, id) only gets blocks of this chunk
+        function build(baseX, baseZ, size, noise, tint, put) {
+            for (let wz = baseZ; wz < baseZ + size; wz++) for (let wx = baseX; wx < baseX + size; wx++) {
+                const ox = offset(wx), oz = offset(wz), floor = floorBlock(ox, oz, wx, wz);
+                put(wx, 29, wz, 21);
+                if (floor) {
+                    for (let y = 30; y < GROUND; y++) put(wx, y, wz, y === GROUND - 1 ? QUARTZ : 33);
+                    put(wx, GROUND, wz, floor);
+                    continue;
+                }
+                const edge = Math.min(Math.abs(ox) - 4, Math.abs(oz) - 4, Math.hypot(ox, oz) - 17);
+                const top = GROUND + Math.round(Math.max(0, noise(wx, wz) - 0.42) * 16 * Math.min(1, edge / 6)), c = tint(wx, wz);
+                const cloud = c < 0.38 ? 36 : (c < 0.54 ? 33 : (c < 0.72 ? 39 : 33)); // light blue, white, pink
+                for (let y = 30; y <= top; y++) put(wx, y, wz, y < top - 1 ? 33 : cloud);
+            }
+            const box = (x0, y0, z0, x1, y1, z1, id) => {
+                for (let z = Math.max(z0, baseZ); z <= Math.min(z1, baseZ + size - 1); z++) for (let x = Math.max(x0, baseX); x <= Math.min(x1, baseX + size - 1); x++) {
+                    for (let y = y0; y <= y1; y++) put(x, y, z, typeof id === 'function' ? id(x, y, z) : id);
+                }
+            };
+            for (let cz = cellOf(baseZ); cz <= cellOf(baseZ + size - 1); cz++) for (let cx = cellOf(baseX); cx <= cellOf(baseX + size - 1); cx++) {
+                const mx = cx * CELL, mz = cz * CELL, kind = kindAt(cx, cz);
+                if (kind === 'palace') { palace(box, mx, mz); continue; }
+                for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(mx + sx * 10 - 1, GROUND, mz + sz * 10 - 1, mx + sx * 10 + 1, GROUND, mz + sz * 10 + 1, SLIME);
+                if (kind === 'arrival') { gate(box); continue; }
+                box(mx - 9, GROUND + 1, mz - 9, mx + 9, GROUND + 40, mz + 9, (x, y, z) => {
+                    const dx = x - mx, dz = z - mz;
+                    if (y <= GROUND + 2) { // two round steps of quartz with lamps in them
+                        const r = Math.hypot(dx, dz);
+                        if (Math.abs(Math.abs(dx) - 10) <= 1 && Math.abs(Math.abs(dz) - 10) <= 1) return 0;
+                        return r < (y === GROUND + 1 ? 9.4 : 8.4) ? ((dx === 0 || dz === 0) && r > 7 ? LAMP : QUARTZ) : 0;
+                    }
+                    // the front of a statue looks at the place where you arrive
+                    const [a, b] = Math.abs(cz) >= Math.abs(cx) ? (cz > 0 ? [-dx, -dz] : [dx, dz]) : (cx > 0 ? [dz, -dx] : [-dz, dx]);
+                    return statueBlock(kind, a, y - GROUND - 3, b, 1 + Math.floor(pick(cx, cz, 5) * 9999));
+                });
+            }
+        }
+        // The way home: a frame of Cube Trophies with the portal in it, right behind the place where you arrive
+        function gate(box) {
+            box(-1, GROUND + 1, 6, 2, GROUND + 5, 6, (x, y) => (x === -1 || x === 2 || y === GROUND + 1 || y === GROUND + 5 ? 20 : 194));
+            box(-3, GROUND + 1, 6, -3, GROUND + 6, 6, (x, y) => (y === GROUND + 6 ? LAMP : QUARTZ));
+            box(4, GROUND + 1, 6, 4, GROUND + 6, 6, (x, y) => (y === GROUND + 6 ? LAMP : QUARTZ));
+        }
+        function palace(box, mx, mz) {
+            const G = GROUND, at = (x0, y0, z0, x1, y1, z1, id) => box(mx + x0, G + y0, mz + z0, mx + x1, G + y1, mz + z1, id);
+            at(-17, 0, -17, 17, 0, 17, (x, y, z) => ((x + z) & 1 ? QUARTZ : WHITE));
+            // outer wall with coloured teeth
+            const wall = (x, y) => (y === G + 9 ? RAINBOW[((x % 7) + 7) % 7] : (y === G + 1 || y === G + 8 ? 36 : WHITE));
+            at(-15, 1, -15, 15, 9, -14, (x, y, z) => (y === G + 9 && (x & 1) ? 0 : wall(x, y)));
+            at(-15, 1, 14, 15, 9, 15, (x, y, z) => (y === G + 9 && (x & 1) ? 0 : wall(x, y)));
+            at(-15, 1, -13, -14, 9, 13, (x, y, z) => (y === G + 9 && (z & 1) ? 0 : wall(z, y)));
+            at(14, 1, -13, 15, 9, 13, (x, y, z) => (y === G + 9 && (z & 1) ? 0 : wall(z, y)));
+            // four corner towers, each with a giant 2x2 on its roof
+            for (const [tx, tz, roof] of [[-15, -15, 43], [15, -15, 36], [-15, 15, 39], [15, 15, 143]]) {
+                at(tx - 3, 1, tz - 3, tx + 3, 20, tz + 3, (x, y, z) => {
+                    const dx = Math.abs(x - mx - tx), dz = Math.abs(z - mz - tz), up = y - G;
+                    if (dx + dz > 5) return 0;
+                    if (up === 20 || up === 10) return roof;
+                    if (dx < 3 && dz < 3 && dx + dz < 5) return 0;
+                    return (dx === 0 || dz === 0) && (up % 10 === 5 || up % 10 === 6) ? LAMP : (up % 5 === 0 ? roof : WHITE);
+                });
+                at(tx - 3, 21, tz - 3, tx + 3, 27, tz + 3, (x, y, z) => cubeBlock(2, 2, x - mx - tx, y - G - 21, z - mz - tz, 3 + roof));
+            }
+            // the great hall, with the biggest cube of all above it
+            at(-8, 1, -10, 8, 22, 6, (x, y, z) => {
+                const dx = Math.abs(x - mx), dz = Math.abs(z - mz + 2), up = y - G, shell = dx === 8 || dz === 8;
+                if (up === 22) return QUARTZ;
+                if (!shell) return up === 21 && dx % 4 === 0 && dz % 4 === 0 ? LAMP : 0;
+                if (dx === 8 && dz === 8) return GOLDEN;
+                if (up % 7 === 0) return RAINBOW[(up / 7 + 2) % 7];
+                const a = dx === 8 ? dz : dx;
+                return a % 4 === 2 && up % 7 >= 2 && up % 7 <= 5 ? 10 : WHITE; // tall windows
+            });
+            at(-6, 23, -8, 6, 35, 4, (x, y, z) => cubeBlock(3, 3, x - mx, y - G - 23, z - mz + 2, 0));
+            // gates: a high arch in the wall and one in the hall
+            at(-3, 1, 14, 3, 6, 15, (x, y) => (Math.abs(x - mx) + Math.max(0, y - G - 4) > 4 ? WHITE : 0));
+            at(-2, 1, 6, 2, 5, 6, (x, y) => (Math.abs(x - mx) + Math.max(0, y - G - 3) > 3 ? GOLDEN : 0));
+            // the rainbow carpet, the throne with its trophies, and the two treasure chests
+            at(-3, 0, -6, 3, 0, 24, (x) => RAINBOW[x - mx + 3]);
+            at(-4, 1, -9, 4, 1, -7, QUARTZ); at(-2, 2, -9, 2, 2, -8, GOLDEN); at(0, 3, -9, 0, 3, -9, 20); at(-2, 3, -9, -2, 5, -9, GOLDEN); at(2, 3, -9, 2, 5, -9, GOLDEN); at(-1, 5, -9, 1, 5, -9, LAMP);
+            at(-4, 2, -8, -4, 2, -8, 29); at(4, 2, -8, 4, 2, -8, 29);
+            for (const sx of [-11, 11]) for (const sz of [-8, 8]) at(sx - 1, 0, sz - 1, sx + 1, 0, sz + 1, SLIME);
+        }
+        return { build, kindAt, cellOf, offset, GROUND, CELL, ARRIVAL: { x: 0.5, y: GROUND + 1.001, z: 2.5 }, CHESTS: [[-4, GROUND + 2, -CELL - 8], [4, GROUND + 2, -CELL - 8]] };
+    })();
+
     function createInfiniteWorld(seedVal, dim = 'overworld') {
         const seed = (typeof seedVal === 'number' && !Number.isNaN(seedVal)) ? seedVal : 2026;
-        const dimension = (dim === 'nether' || dim === 'end') ? dim : 'overworld';
+        const dimension = (dim === 'nether' || dim === 'end' || dim === 'cube') ? dim : 'overworld';
         const chunks = new Map();
         const edits = new Map();
         const blockDirs = new Map(); // eKey -> { dx, dy, dz } for 6-way oriented Pistons & Piston Heads!
@@ -4944,14 +5160,14 @@
                         if (by <= 2) break;
                         const idx = (by * CS + clz) * CS + clx;
                         const id = vox[idx];
-                        if (id === 0 || id === 8 || id === 21 || id === 153 || id === 154 || id === 155 || id === 156 || id === 163) continue;
+                        if (id === 0 || id === 8 || id === 21 || id === 153 || id === 194 || id === 154 || id === 155 || id === 156 || id === 163) continue;
                         vox[idx] = 0;
                         carved++;
                     }
                     const floorY = Math.max(2, topY - colDepth);
                     const fIdx = (floorY * CS + clz) * CS + clx;
                     const fId = vox[fIdx];
-                    if (fId !== 0 && fId !== 8 && fId !== 21 && fId !== 25 && fId !== 153 && fId !== 154 && fId !== 155 && fId !== 156 && fId !== 163) {
+                    if (fId !== 0 && fId !== 8 && fId !== 21 && fId !== 25 && fId !== 153 && fId !== 194 && fId !== 154 && fId !== 155 && fId !== 156 && fId !== 163) {
                         // Crushed dark Cobbled Deepslate boot floor + bright purple Amethyst toe-arrow marker pointing toward the Wild Mech!
                         vox[fIdx] = isToeArrow ? 115 : 92;
                     }
@@ -5008,7 +5224,7 @@
                 const lx = wx - baseX, lz = wz - baseZ;
                 if (lx < 0 || lx >= CS || lz < 0 || lz >= CS || wy < 1 || wy >= CH - 1) return;
                 const cur = vox[(wy * CS + lz) * CS + lx];
-                if (cur === 21 || cur === 163 || cur === 153 || cur === 154 || cur === 155 || cur === 156) return;
+                if (cur === 21 || cur === 163 || cur === 153 || cur === 194 || cur === 154 || cur === 155 || cur === 156) return;
                 vox[(wy * CS + lz) * CS + lx] = id;
             };
             const pickStone = (wx, wy, wz) => {
@@ -5716,6 +5932,8 @@
                         for (let py = 28; py <= 34; py++) setL(lx, py, lz, 0);
                     }
                 }
+            } else if (dimension === 'cube') {
+                CubeLand.build(baseX, baseZ, CS, (x, z) => fbm(x * 0.9, z * 0.9, seed + 311), (x, z) => fbm(x * 0.35, z * 0.35, seed + 577), (wx, y, wz, id) => setL(wx - baseX, y, wz - baseZ, id));
             } else if (dimension === 'end') {
                 // 🌌 THE END: Floating End Stone island over starry void, Obsidian Pillars, Crystals & Exit Portal!
                 for (let lz = 0; lz < CS; lz++) {
@@ -6169,7 +6387,7 @@
                                 if (dzN + (bx - cr.cx) * (bx - cr.cx) * invRx2 > 1) continue;
                                 const idx = row + (bx - baseX);
                                 const id = vox[idx];
-                                if (id === 0 || id === 8 || id === 153 || id === 154 || id === 155 || id === 156 || id === 163) continue;
+                                if (id === 0 || id === 8 || id === 153 || id === 194 || id === 154 || id === 155 || id === 156 || id === 163) continue;
                                 if (id === 21 && !cr.breakBedrock) continue;
                                 vox[idx] = 0;
                             }
@@ -6651,7 +6869,7 @@
 
         function isMobFloorBlock(id) {
             // Never allow animals or hostiles to stand on Air(0), Logs(4,26), Leaves(5), Water(8), Cactus(19), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone/Lever/Plates(168..173), Open Trapdoor(175), Fire(176), Ladder(177), Oak Fence(178), Saplings(179..182), or Iron Bars(183)!
-            return id !== 0 && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26 && id !== 30 && id !== 153 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && id !== 178 && (id < 179 || id > 183);
+            return id !== 0 && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26 && id !== 30 && id !== 153 && id !== 194 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && id !== 178 && (id < 179 || id > 183);
         }
 
         function hasTreeDirectlyUnder(ix, floorY, iz) {
@@ -6663,7 +6881,7 @@
         }
 
         function isMobWalkThroughCell(id) {
-            return id === 0 || id === 167 || id === 153 || id === 156;
+            return id === 0 || id === 167 || id === 153 || id === 194 || id === 156;
         }
 
         // Is there room for the body? With canClimb, one-block steps next to the mob are no obstacle: it walks up or down them
@@ -6682,7 +6900,7 @@
             const ix = Math.floor(wx), iz = Math.floor(wz);
             getChunk(floorDiv(ix, CS), floorDiv(iz, CS), true);
             const topSearch = dimension === 'nether' ? 46 : (CH - 3);
-            const minSearch = dimension === 'nether' ? 14 : (dimension === 'end' ? 28 : (requireOpenSky ? WATER_Y - 1 : 2));
+            const minSearch = dimension === 'nether' ? 14 : (dimension === 'end' ? 28 : dimension === 'cube' ? 30 : (requireOpenSky ? WATER_Y - 1 : 2));
             for (let y = topSearch; y >= minSearch; y--) {
                 const id = get(ix, y, iz);
                 if (id === 0) continue;
@@ -6748,7 +6966,7 @@
                 const id = get(ix, y, iz);
                 if (isMobFloorBlock(id)) return y + 1;
             }
-            return dimension === 'nether' ? 28 : (dimension === 'end' ? 40 : WATER_Y + 2);
+            return dimension === 'nether' ? 28 : (dimension === 'end' ? 40 : dimension === 'cube' ? 41 : WATER_Y + 2);
         }
 
         function enableGodOre() {
@@ -6785,6 +7003,7 @@
         function estimateGroundY(wx, wz) {
             if (dimension === 'nether') return 28;
             if (dimension === 'end') return 40;
+            if (dimension === 'cube') return 41;
             const bm = landBiomeAt(wx, wz);
             return bm === 'ocean' ? WATER_Y : Math.max(WATER_Y + 1, landHeight(wx, wz, bm) + 1);
         }
@@ -6805,7 +7024,7 @@
                     const nb = fbm(x * 0.016, z * 0.016, seed + 677);
                     return nb < 0.20 ? 'basalt_deltas' : (nb < 0.38 ? 'soul_sand_valley' : (nb < 0.60 ? 'nether_wastes' : (nb < 0.80 ? 'crimson_forest' : 'warped_forest')));
                 }
-                return dimension === 'end' ? 'end' : landBiomeAt(x, z);
+                return dimension === 'end' ? 'end' : dimension === 'cube' ? 'cube_heaven' : landBiomeAt(x, z);
             }
         };
     }
@@ -8361,7 +8580,7 @@ precision mediump float;
             glCanvas.addEventListener('webglcontextrestored', () => {
                 gpuContextLost = false;
                 initGlResources();
-                for (const dimW of [worlds.overworld, worlds.nether, worlds.end]) {
+                for (const dimW of [worlds.overworld, worlds.nether, worlds.end, worlds.cube]) {
                     if (!dimW || !dimW.chunks) continue;
                     for (const ch of dimW.chunks.values()) {
                         freeChunkGpu(null, ch);
@@ -10120,7 +10339,7 @@ precision mediump float;
             return { toolType: it.toolType, tier: it.tier || 0, speed: it.speed || 1.0, dmg: it.dmg || 1 };
         }
 
-        let dimension = 'overworld'; // 'overworld' | 'nether' | 'end'
+        let dimension = 'overworld'; // 'overworld' | 'nether' | 'end' | 'cube'
         let worlds = { overworld: createInfiniteWorld(2026, 'overworld'), nether: null, end: null };
         let world = worlds.overworld;
         let overworldReturnPos = null;
@@ -10239,7 +10458,7 @@ precision mediump float;
         // Like in Minecraft, but better: nothing burns, nothing falls out of the world, and what you toss or lose waits forever.
         // ---------------------------------------------------------------------
         const THING_LIMIT = 420, THING_MAX = 1200; // per dimension: over the limit the oldest leftovers go away; what you tossed or lost stays
-        const thingsOf = { overworld: [], nether: [], end: [] };
+        const thingsOf = { overworld: [], nether: [], end: [], cube: [] };
         const safeGround = { dim: '', x: 0, y: 0, z: 0 };  // where you last stood: things lost in lava or below the world wait there
         const gates = { nether: null, end: null };         // portals you used: the arrow leads you back to things on the other side
         const gotItems = new Map();                        // what you just picked up, shown together as one pop-up
@@ -10467,7 +10686,7 @@ precision mediump float;
         }
         function clearThings() {
             for (const k of Object.keys(thingsOf)) thingsOf[k].length = 0;
-            pileCount = 0; safeGround.dim = ''; gates.nether = gates.end = null; deathNote = null; respawnTrip = false; gotItems.clear(); gotWait = 0;
+            pileCount = 0; safeGround.dim = ''; gates.nether = gates.end = gates.cube = null; deathNote = null; respawnTrip = false; gotItems.clear(); gotWait = 0;
         }
         function packThings() {
             const pack = (t) => [t.id, t.qty, round2(t.x), round2(t.y), round2(t.z), (t.keep ? 1 : 0) + (t.away ? 2 : 0) + (t.tossed ? 4 : 0), t.pile, t.back];
@@ -10475,7 +10694,7 @@ precision mediump float;
         }
         function unpackThings(saved, savedGates) {
             clearThings();
-            for (const k of ['nether', 'end']) {
+            for (const k of ['nether', 'end', 'cube']) {
                 const g = savedGates && savedGates[k];
                 if (g && [g.x, g.y, g.z].every(Number.isFinite)) gates[k] = { x: g.x, y: g.y, z: g.z };
             }
@@ -10546,6 +10765,7 @@ precision mediump float;
                 return { x: homePos.x, y: Math.max(homePos.y, gy) + 0.001, z: homePos.z };
             }
             if (dimension === 'nether') return { x: 0.5, y: 28.001, z: 2.5 }; // the entrance
+            if (dimension === 'cube') return Object.assign({}, CubeLand.ARRIVAL);
             const z = dimension === 'end' ? 10.5 : 0.5;
             return { x: 0.5, y: world.groundHeight(0.5, z) + 0.001, z };
         }
@@ -10668,11 +10888,12 @@ precision mediump float;
         }
 
         const EARTH_ANIMAL_TYPES = new Set(['pig', 'cow', 'sheep', 'chicken', 'wolf', 'horse']);
-        const portalAnimalsByDim = { overworld: [], nether: [], end: [] };
+        const portalAnimalsByDim = { overworld: [], nether: [], end: [], cube: [] };
         function resetPortalAnimals() {
             portalAnimalsByDim.overworld.length = 0;
             portalAnimalsByDim.nether.length = 0;
             portalAnimalsByDim.end.length = 0;
+            portalAnimalsByDim.cube.length = 0;
         }
         function packPortalAnimal(m, fromDim) {
             const mv = ensureMobVariant(m);
@@ -10704,10 +10925,10 @@ precision mediump float;
             const underBlk = world.get(ix, Math.floor(m.y - 0.15), iz);
             const hitNether = (footBlk === 153 || bodyBlk === 153);
             const hitEnd = (footBlk === 156 || bodyBlk === 156 || underBlk === 156);
-            if (!hitNether && !hitEnd) return false;
-            const destDim = hitNether
-                ? (dimension === 'nether' ? 'overworld' : 'nether')
-                : (dimension === 'end' ? 'overworld' : 'end');
+            const hitCube = footBlk === 194 || bodyBlk === 194;
+            if (!hitNether && !hitEnd && !hitCube) return false;
+            const leadsTo = hitNether ? 'nether' : (hitEnd ? 'end' : 'cube');
+            const destDim = dimension === leadsTo ? 'overworld' : leadsTo;
             const carried = packPortalAnimal(m, dimension);
             portalAnimalsByDim[destDim].push(carried);
             const ridingThis = (player.ridingHorse === m);
@@ -10723,10 +10944,10 @@ precision mediump float;
             if (nearPlayer) {
                 playCraftSfx('portal');
                 spawnBreakParticles(hitNether ? '#c084fc' : '#22c55e', 14);
-                const destLabel = destDim === 'nether' ? 'The Nether' : (destDim === 'end' ? 'The End' : 'the Overworld');
-                const portalLabel = hitNether ? 'Nether Portal' : 'End Portal';
-                addPopup(`${hitNether ? '🟣' : '🌌'} ${meta.icon} ${meta.name} teleported to ${destLabel}!`, hitNether ? '#c084fc' : '#4ade80');
-                announceStatus(`${hitNether ? '🟣' : '🌌'} ${meta.icon} ${meta.name} walked into a ${portalLabel} and teleported to ${destLabel}!`);
+                const destLabel = destDim === 'nether' ? 'The Nether' : (destDim === 'end' ? 'The End' : destDim === 'cube' ? 'the Cube Heaven' : 'the Overworld');
+                const portalLabel = hitNether ? 'Nether Portal' : (hitEnd ? 'End Portal' : 'Cube Portal');
+                addPopup(`${hitNether ? '🟣' : (hitEnd ? '🌌' : '🧊')} ${meta.icon} ${meta.name} teleported to ${destLabel}!`, hitNether ? '#c084fc' : '#4ade80');
+                announceStatus(`${hitNether ? '🟣' : (hitEnd ? '🌌' : '🧊')} ${meta.icon} ${meta.name} walked into ${hitEnd ? 'an' : 'a'} ${portalLabel} and teleported to ${destLabel}!`);
             }
             if (ridingThis) {
                 travelToDimension(destDim);
@@ -10735,14 +10956,14 @@ precision mediump float;
         }
 
         function travelToDimension(targetDim) {
-            const dest = (targetDim === 'nether' || targetDim === 'end') ? targetDim : 'overworld';
+            const dest = (targetDim === 'nether' || targetDim === 'end' || targetDim === 'cube') ? targetDim : 'overworld';
             if (dest === dimension) return false;
             const prevDim = dimension;
             if (prevDim === 'overworld') {
                 overworldReturnPos = { x: player.x, y: player.y, z: player.z };
                 const throughPortal = [-1, 0, 1].some((dx) => [-1, 0, 1].some((dz) => [0, 1].some((up) => {
                     const id = world.get(Math.floor(player.x) + dx, Math.floor(player.y + 0.1) + up, Math.floor(player.z) + dz);
-                    return id === 153 || id === 156;
+                    return id === 153 || id === 194 || id === 156;
                 })));
                 if (throughPortal) gates[dest] = Object.assign({}, overworldReturnPos);
             }
@@ -10754,7 +10975,7 @@ precision mediump float;
                 player.ridingHorse = null;
             }
             // Keep any Earth animals that previously teleported into The Nether or The End waiting in that dimension!
-            if (prevDim === 'nether' || prevDim === 'end') {
+            if (prevDim !== 'overworld') {
                 for (const m of mobs) {
                     if (m && EARTH_ANIMAL_TYPES.has(m.type)) {
                         portalAnimalsByDim[prevDim].push(packPortalAnimal(m, prevDim));
@@ -10764,7 +10985,7 @@ precision mediump float;
             releaseWorldVBOs(world);
             const baseSeed = worlds.overworld ? worlds.overworld.seed : world.seed;
             if (!worlds[dest]) {
-                const off = dest === 'nether' ? 666 : (dest === 'end' ? 999 : 0);
+                const off = dest === 'nether' ? 666 : (dest === 'end' ? 999 : dest === 'cube' ? 333 : 0);
                 worlds[dest] = createInfiniteWorld(baseSeed + off, dest);
             }
             dimension = dest;
@@ -10786,6 +11007,10 @@ precision mediump float;
                 world.ensureAround(tx, tz, gl, 25);
                 ty = world.groundHeight(tx, tz) + 0.001;
                 player.yaw = 0; player.pitch = 0.10;
+            } else if (dest === 'cube') {
+                ({ x: tx, y: ty, z: tz } = CubeLand.ARRIVAL);
+                world.ensureAround(tx, tz, gl, 25);
+                player.yaw = 0; player.pitch = 0.12; // up along the rainbow road to the Cube Palace
             } else {
                 const near = overworldReturnPos || (bedHere() ? homePos : { x: 0.5, z: 0.5 });
                 world.ensureAround(near.x, near.z + 2.2, gl, 25);
@@ -10883,6 +11108,14 @@ precision mediump float;
                     mobs.push({ type: 'enderman', x: spot.x, y: spot.y, z: spot.z, yaw: a + Math.PI, hp: 12, timer: 1.5 + (i % 3), hurt: 0, provoked: false, tpCd: 0 });
                 }
             }
+            else if (dest === 'cube') {
+                // Friends only: sheep in rainbow colours and cube fans who came to see the statues. No monster ever gets in here
+                for (let i = portalAnimalsByDim.cube.length; i < 5; i++) { // the animals of your last visit are still here
+                    const a = i * 1.257 + 0.5, spot = world.findSafeMobSpot(player.x, player.z, 7, 13, a), kind = i < 3 ? 'sheep' : 'horse';
+                    mobs.push({ type: kind, face: 'normal', coat: kind === 'horse' ? HORSE_COATS[i % HORSE_COATS.length] : undefined, colorVariant: nextMobVariantCounter++, x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: kind === 'horse' ? 15 : 3, maxHp: kind === 'horse' ? 15 : 3, timer: 1.5 + i, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0 });
+                }
+                for (const [cx, cy, cz] of CubeLand.CHESTS) ensureChestSlots(cx, cy, cz);
+            }
             if (godMode) summonTitanMech();
 
             // 🟣🌌 Deliver any Earth animals that walked through a Nether Portal or End Portal into this dimension!
@@ -10897,7 +11130,7 @@ precision mediump float;
                 let ay = (gyA !== null && gyA !== undefined) ? gyA : ty;
                 // Make sure arrived animals never spawn directly inside a portal block (prevents instant bounce-back!)
                 const chkBlk = world.get(Math.floor(ax), Math.floor(ay), Math.floor(az));
-                if (chkBlk === 153 || chkBlk === 156) {
+                if (chkBlk === 153 || chkBlk === 194 || chkBlk === 156) {
                     ax = tx + 2.6; az = tz + 1.8;
                     const gySafe = world.mobStepY(ax, az, ty);
                     ay = (gySafe !== null && gySafe !== undefined) ? gySafe : ty;
@@ -10929,6 +11162,10 @@ precision mediump float;
                 addPopup('🌌 ENTERED THE END! ENDER DRAGON AWAITS!', '#c084fc');
                 const aNote = arrivedAnimals.length > 0 ? ` 🐾 ${arrivedAnimals.length} Earth animal${arrivedAnimals.length === 1 ? '' : 's'} came through the End Portal!` : '';
                 announceStatus(`🌌 You entered The End! Defeat the Ender Dragon or step in the central Exit Portal to return!${aNote}`);
+            } else if (dest === 'cube') {
+                spawnBreakParticles('#facc15', 30);
+                addPopup('🧊🌈 WELCOME TO THE CUBE HEAVEN!', '#38bdf8');
+                announceStatus(`🧊🌈 Welcome to the Cube Heaven! You are light here: jump high, step on a green pad to fly up, and follow the rainbow road to the Cube Palace and its treasure!${arrivedAnimals.length > 0 ? ` 🐾 ${arrivedAnimals.length} animal${arrivedAnimals.length === 1 ? '' : 's'} came with you!` : ''}`);
             } else {
                 spawnBreakParticles('#38bdf8', 22);
                 addPopup('🌍 RETURNED TO THE OVERWORLD!', '#4ade80');
@@ -11615,7 +11852,7 @@ precision mediump float;
             const safeSet = (bx, by, bz, bid) => {
                 if (by <= 1 || by >= CH - 2) return;
                 const ex = world.get(bx, by, bz);
-                if (ex === 21 || ex === 16 || ex === 29 || ex === 163 || ex === 153 || ex === 154 || ex === 155 || ex === 156) return;
+                if (ex === 21 || ex === 16 || ex === 29 || ex === 163 || ex === 153 || ex === 194 || ex === 154 || ex === 155 || ex === 156) return;
                 world.set(bx, by, bz, bid);
                 recordOnlineBlockEdit(bx, by, bz, bid);
             };
@@ -12225,7 +12462,7 @@ precision mediump float;
         // Mobs: Passive animals + Tameable Wolves in Day & Night; HOSTILES (Skeletons, Creepers & Zombies at Overworld Night; Endermen ONLY in The End!)
         function syncNightZombies(announceDayBurn = false) {
             if (isOnlineGuest()) return;
-            if (dimension === 'end' || dimension === 'nether') return;
+            if (dimension !== 'overworld') return;
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
             const allowHostiles = isNight && mode === 'survival' && diff.maxZombies > 0;
             const isNightSurfaceHostile = (m) => m && !m.spawnedByEgg && !(m.hauntedMob && hauntedMode) && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton');
@@ -12857,6 +13094,10 @@ precision mediump float;
                 slots[3] = { id: 'b_16', qty: 8 };
                 slots[4] = { id: 'golden_apple', qty: 2 };
                 slots[5] = { id: 'b_162', qty: 1 };
+            } else if (dimension === 'cube' && CubeLand.CHESTS.some(([cx, cy, cz]) => cx === x && cy === y && cz === z)) {
+                // 🧊 Treasure of the Cube Palace: enough trophies for a second Cube Portal!
+                const mine = x < 0 ? [['b_20', 10], ['diamond', 8], ['golden_apple', 3], ['b_11', 16], ['b_134', 8]] : [['gold', 16], ['b_112', 4], ['iron', 16], ['steak', 12], ['b_126', 12]];
+                mine.forEach(([id, qty], i) => { if (ITEMS[id]) slots[i] = { id, qty }; });
             }
             chestStore[key] = slots;
             return slots;
@@ -13137,6 +13378,7 @@ precision mediump float;
                 if (isHorseCageChest(x, y, z)) titleEl.textContent = '🐴📦 Horse Rescue Chest';
                 else if (isInHauntedCastle(x, y, z)) titleEl.textContent = '🏰📦 Haunted Castle Chest';
                 else if (dimension === 'nether') titleEl.textContent = '🔥📦 Nether Fortress Chest';
+                else if (dimension === 'cube' && CubeLand.CHESTS.some(([cx, cy, cz]) => cx === x && cy === y && cz === z)) titleEl.textContent = '🧊📦 Cube Palace Treasure';
                 else titleEl.textContent = '📦 Storage Chest';
             }
             mineBtnHeld = false;
@@ -13336,7 +13578,7 @@ precision mediump float;
                     const yBotSearch = Math.max(2, Math.floor(tm.y - 12));
                     for (let y = yTopSearch; y >= yBotSearch; y--) {
                         const bid = ch.vox[(y * CS + clz) * CS + clx];
-                        if (bid !== 0 && bid !== 8 && bid !== 25 && bid !== 153 && bid !== 156) { topY = y; break; }
+                        if (bid !== 0 && bid !== 8 && bid !== 25 && bid !== 153 && bid !== 194 && bid !== 156) { topY = y; break; }
                     }
                     if (topY < 2) continue;
                     // Deeper in center of boot, stepped at outer edge for realistic massive boot imprint!
@@ -13347,7 +13589,7 @@ precision mediump float;
                         if (by <= 1) break;
                         const idx = (by * CS + clz) * CS + clx;
                         const id = ch.vox[idx];
-                        if (id === 0 || id === 8 || id === 21 || id === 153 || id === 154 || id === 155 || id === 156 || id === 163) continue;
+                        if (id === 0 || id === 8 || id === 21 || id === 153 || id === 194 || id === 154 || id === 155 || id === 156 || id === 163) continue;
                         ch.vox[idx] = 0;
                         stamped++;
                     }
@@ -13355,7 +13597,7 @@ precision mediump float;
                     const floorY = Math.max(1, topY - colDepth);
                     const fIdx = (floorY * CS + clz) * CS + clx;
                     const fId = ch.vox[fIdx];
-                    if (fId !== 0 && fId !== 8 && fId !== 21 && fId !== 25 && fId !== 153 && fId !== 154 && fId !== 155 && fId !== 156 && fId !== 163) {
+                    if (fId !== 0 && fId !== 8 && fId !== 21 && fId !== 25 && fId !== 153 && fId !== 194 && fId !== 154 && fId !== 155 && fId !== 156 && fId !== 163) {
                         ch.vox[fIdx] = (fId === 1 || fId === 2) ? 92 : 14; // Cobbled Deepslate / Cobblestone crushed imprint!
                     }
                     ch.dirty = true;
@@ -13434,7 +13676,7 @@ precision mediump float;
                 const lx = ((bx % CS) + CS) % CS, lz = ((bz % CS) + CS) % CS;
                 const idx = (by * CS + lz) * CS + lx;
                 const bid = ch.vox[idx];
-                if (bid !== 0 && bid !== 8 && bid !== 153 && bid !== 155 && bid !== 156 && bid !== 163) {
+                if (bid !== 0 && bid !== 8 && bid !== 153 && bid !== 194 && bid !== 155 && bid !== 156 && bid !== 163) {
                     ch.vox[idx] = 0;
                     world.edits.set(`${bx},${by},${bz}`, 0);
                     ch.dirty = true;
@@ -13547,7 +13789,7 @@ precision mediump float;
                                     if (d > rad + 1.4) continue;
                                     const idx = rowOff + (bx - bx0);
                                     const bid = ch.vox[idx];
-                                    if (bid === 0 || bid === 8 || bid === 21 || bid === 153 || bid === 154 || bid === 155 || bid === 156 || bid === 163) continue;
+                                    if (bid === 0 || bid === 8 || bid === 21 || bid === 153 || bid === 194 || bid === 154 || bid === 155 || bid === 156 || bid === 163) continue;
                                     if (bid === 22) { igniteTNT(bx, by, bz, 0.22, true); continue; }
                                     if (d <= rad) {
                                         ch.vox[idx] = 0;
@@ -13786,7 +14028,7 @@ precision mediump float;
                         if (norm > rimMax) continue;
                         const idx = rowOff + (bx - bx0);
                         const id = vox[idx];
-                        if (id === 0 || id === 8 || id === 153 || id === 154 || id === 155 || id === 156 || id === 163) continue;
+                        if (id === 0 || id === 8 || id === 153 || id === 194 || id === 154 || id === 155 || id === 156 || id === 163) continue;
                         if (id === 21) {
                             touchedBedrock = true;
                             if (!breakBedrock) continue;
@@ -14593,7 +14835,7 @@ precision mediump float;
                             if (!ch) continue;
                             const idx = (by * CS + (((bz % CS) + CS) % CS)) * CS + (((bx % CS) + CS) % CS);
                             const bid = ch.vox[idx];
-                            if (bid !== 0 && bid !== 8 && bid !== 21 && bid !== 153 && bid !== 154 && bid !== 155 && bid !== 156 && bid !== 163) {
+                            if (bid !== 0 && bid !== 8 && bid !== 21 && bid !== 153 && bid !== 194 && bid !== 154 && bid !== 155 && bid !== 156 && bid !== 163) {
                                 ch.vox[idx] = 0;
                                 world.edits.set(`${bx},${by},${bz}`, 0);
                                 ch.dirty = true;
@@ -15026,7 +15268,7 @@ precision mediump float;
         }
 
         function isMovableByPiston(id) {
-            return id !== 0 && id !== 8 && id !== 21 && id !== 16 && id !== 25 && id !== 153 && id !== 154 && id !== 155 && id !== 156 && id !== 159 && id !== 160 && id !== 161 && id !== 166 && id !== 167 && (id < 168 || id > 173) && id !== 176;
+            return id !== 0 && id !== 8 && id !== 21 && id !== 16 && id !== 25 && id !== 153 && id !== 194 && id !== 154 && id !== 155 && id !== 156 && id !== 159 && id !== 160 && id !== 161 && id !== 166 && id !== 167 && (id < 168 || id > 173) && id !== 176;
         }
 
         function computePistonFacingFromPlayer(x, y, z) {
@@ -16931,7 +17173,8 @@ precision mediump float;
                         worlds: store.worlds.map(w => Object.assign({}, w, {
                             edits: Array.isArray(w.edits) ? w.edits.slice(-1500) : [],
                             netherEdits: Array.isArray(w.netherEdits) ? w.netherEdits.slice(-600) : [],
-                            endEdits: Array.isArray(w.endEdits) ? w.endEdits.slice(-600) : []
+                            endEdits: Array.isArray(w.endEdits) ? w.endEdits.slice(-600) : [],
+                            cubeEdits: Array.isArray(w.cubeEdits) ? w.cubeEdits.slice(-600) : []
                         }))
                     };
                     localStorage.setItem(SAVE_WORLDS_KEY, JSON.stringify(slim));
@@ -16946,6 +17189,7 @@ precision mediump float;
             const editArr = Array.from(ow.edits.entries()).slice(-5000);
             const netherEdits = worlds.nether ? Array.from(worlds.nether.edits.entries()).slice(-2000) : [];
             const endEdits = worlds.end ? Array.from(worlds.end.edits.entries()).slice(-2000) : [];
+            const cubeEdits = worlds.cube ? Array.from(worlds.cube.edits.entries()).slice(-2000) : [];
             const godOreMined = ow && Array.isArray(ow.godOreSpots) ? ow.godOreSpots.map(s => Boolean(s.mined)) : [];
             const here = dimension === 'overworld' ? player : overworldSpot(ow); // a loaded world always starts in the Overworld
             return {
@@ -16958,6 +17202,7 @@ precision mediump float;
                 craters: ow && Array.isArray(ow.craters) ? ow.craters.slice(-24) : [],
                 netherEdits,
                 endEdits,
+                cubeEdits,
                 godOreMined,
                 godOreFoundCount,
                 rainbowChestOpened,
@@ -17133,6 +17378,10 @@ precision mediump float;
             if (Array.isArray(d.endEdits) && d.endEdits.length > 0) {
                 worlds.end = createInfiniteWorld(d.seed + 999, 'end');
                 for (const [k, v] of d.endEdits) worlds.end.edits.set(k, v);
+            }
+            if (Array.isArray(d.cubeEdits) && d.cubeEdits.length > 0) {
+                worlds.cube = createInfiniteWorld(d.seed + 333, 'cube');
+                for (const [k, v] of d.cubeEdits) worlds.cube.edits.set(k, v);
             }
 
             world.ensureAround(d.p ? d.p.x : 0.5, d.p ? d.p.z : 0.5, gl, 25);
@@ -19476,7 +19725,9 @@ precision mediump float;
         }
 
         // Light an enclosed Obsidian (16) Nether Portal frame (XY or ZY plane, inner >= 1x2 up to 6x6, corners optional!)
-        function tryLightNetherPortal(hx, hy, hz) {
+        // A frame of Cube Trophies (20) in the same shape makes a Cube Portal (194)
+        function tryLightNetherPortal(hx, hy, hz, frame = 16) {
+            const portal = frame === 20 ? 194 : 153;
             const seeds = [
                 [hx, hy + 1, hz], [hx + 1, hy, hz], [hx - 1, hy, hz],
                 [hx, hy, hz + 1], [hx, hy, hz - 1], [hx, hy - 1, hz]
@@ -19514,7 +19765,7 @@ precision mediump float;
                             if (nid === 0) {
                                 const nk = `${nx},${ny},${nz}`;
                                 if (!visited.has(nk)) { visited.add(nk); queue.push([nx, ny, nz]); }
-                            } else if (nid !== 16 && nid !== 153) {
+                            } else if (nid !== frame && nid !== portal) {
                                 valid = false;
                                 break;
                             }
@@ -19523,9 +19774,16 @@ precision mediump float;
                     const innerW = maxU - minU + 1;
                     const innerH = maxY - minY + 1;
                     if (valid && innerW >= 1 && innerH >= 2 && cells.length === innerW * innerH) {
-                        for (const [px, py, pz] of cells) world.set(px, py, pz, 153);
+                        for (const [px, py, pz] of cells) world.set(px, py, pz, portal);
                         playCraftSfx('portal');
                         awardXP(10);
+                        if (portal === 194) {
+                            spawnBreakParticles('#facc15', 30);
+                            addPopup('🧊🌈 CUBE PORTAL LIT! STEP INSIDE!', '#38bdf8');
+                            announceStatus('🧊🌈 Your Cube Trophies opened a Cube Portal! Walk into the rainbow to enter the Cube Heaven!');
+                            syncHUD();
+                            return true;
+                        }
                         spawnBreakParticles('#c084fc', 22);
                         addPopup('🔥🟣 NETHER PORTAL LIT! STEP INSIDE!', '#e879f9');
                         announceStatus('🔥🟣 Nether Portal activated with Flint & Steel! Walk into the swirling purple portal to enter The Nether!');
@@ -19736,7 +19994,7 @@ precision mediump float;
                         const bx = cx + dx, by = cy + dy, bz = cz + dz;
                         if (by <= 0 || by >= CH - 1) continue;
                         const id = world.get(bx, by, bz);
-                        if (id === 0 || id === 8 || id === 16 || id === 21 || id === 120 || id === 153 || id === 154 || id === 155 || id === 156 || id === 163) continue; // Bedrock, Obsidian, Crying Obsidian, Portals & God Ore are 100% Blast-Proof!
+                        if (id === 0 || id === 8 || id === 16 || id === 21 || id === 120 || id === 153 || id === 194 || id === 154 || id === 155 || id === 156 || id === 163) continue; // Bedrock, Obsidian, Crying Obsidian, Portals & God Ore are 100% Blast-Proof!
                         if (id === 22) {
                             igniteTNT(bx, by, bz, 0.38); // Chain-reaction TNT!
                             continue;
@@ -20830,7 +21088,7 @@ precision mediump float;
                     const nx = x + dx, ny = y + dy, nz = z + dz;
                     if (ny <= 0 || ny >= CH - 1) continue;
                     const nid = world.get(nx, ny, nz);
-                    if (nid !== 0 && nid !== 8 && nid !== 21 && nid !== 153 && nid !== 154 && nid !== 155 && nid !== 156 && nid !== 163) {
+                    if (nid !== 0 && nid !== 8 && nid !== 21 && nid !== 153 && nid !== 194 && nid !== 154 && nid !== 155 && nid !== 156 && nid !== 163) {
                         if (nid === 29) { if (isRainbowChestAt(nx, ny, nz)) continue; spillChest(nx, ny, nz); }
                         world.set(nx, ny, nz, 0);
                         recordOnlineBlockEdit(nx, ny, nz, 0);
@@ -21458,7 +21716,7 @@ precision mediump float;
             crawler:      { icon: '🕷️', name: 'The Crawler',    cry: 'HRRRAAAH!', hp: 20, dmg: 1.8, says: '🦴 Something is crawling. Fast. On its hands.' }
         };
         const nightmare = { nextT: 9, count: 0, catchCd: 6, faceT: 0, face: '', eventT: 16, event: '', left: 0, stepWait: 0, stopped: 0, heart: 0, beatT: 0, fog: 0, dim: 0, drone: null, told: {} };
-        const nightmareRoom = () => hauntedMode && active && dimension !== 'end';
+        const nightmareRoom = () => hauntedMode && active && dimension !== 'end' && dimension !== 'cube';
         const isNightmare = (type) => Object.prototype.hasOwnProperty.call(NIGHTMARE_PEOPLE, type);
 
         // One sound out of simple parts. side: -1 left ... 1 right
@@ -22092,7 +22350,7 @@ precision mediump float;
                 if (hit.hit.id === 22) {
                     return igniteTNT(hit.hit.x, hit.hit.y, hit.hit.z, 2.6, true);
                 }
-                if (hit.hit.id === 16 && tryLightNetherPortal(hit.hit.x, hit.hit.y, hit.hit.z)) {
+                if ((hit.hit.id === 16 || hit.hit.id === 20) && tryLightNetherPortal(hit.hit.x, hit.hit.y, hit.hit.z, hit.hit.id)) {
                     return true;
                 }
                 if (igniteGroundFireAt(hit.prev.x, hit.prev.y, hit.prev.z)) {
@@ -22386,7 +22644,7 @@ precision mediump float;
             if (id === 0 && (y - iy) < 0.52 && iy > 0 && world.get(ix, iy - 1, iz) === 178) return true;
             // Walk-through / fall-through: Air(0), Water(8), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone Dust(168,169), Lever(170,171), Pressure Plate(172,173), Open Trapdoor(175), Fire(176), Ladder(177), Saplings(179..182)!
             // Closed Oak Door (166), Closed Oak Trapdoor (174), Oak Fence (178) & Iron Bars (183) ARE solid!
-            return id !== 0 && id !== 8 && id !== 25 && id !== 30 && id !== 153 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && (id < 179 || id > 182);
+            return id !== 0 && id !== 8 && id !== 25 && id !== 30 && id !== 153 && id !== 194 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && (id < 179 || id > 182);
         }
 
         function isPlayerOnLadder(px = player.x, py = player.y, pz = player.z) {
@@ -23532,7 +23790,7 @@ precision mediump float;
                                 const bx = crX + dx, by = crY + dy, bz = crZ + dz;
                                 if (by <= 1 || by >= CH - 1) continue;
                                 const bid = world.get(bx, by, bz);
-                                if (bid !== 0 && bid !== 8 && bid !== 16 && bid !== 21 && bid !== 120 && bid !== 153 && bid !== 154 && bid !== 155 && bid !== 156 && bid !== 163) {
+                                if (bid !== 0 && bid !== 8 && bid !== 16 && bid !== 21 && bid !== 120 && bid !== 153 && bid !== 194 && bid !== 154 && bid !== 155 && bid !== 156 && bid !== 163) {
                                     world.set(bx, by, bz, 0);
                                 }
                             }
@@ -24542,7 +24800,7 @@ precision mediump float;
                     playCraftSfx('jump');
                     if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('light');
                 }
-                player.vy = Math.max(-26, player.vy - 22.5 * dt);
+                player.vy = dimension === 'cube' ? Math.max(-15, player.vy - 12.5 * dt) : Math.max(-26, player.vy - 22.5 * dt); // you are light in the Cube Heaven
             }
 
             const nx = player.x + mx * dt;
@@ -24588,6 +24846,15 @@ precision mediump float;
                         const dropDist = fallPeakY - landedY;
                         player.y = landedY;
                         const underBlk = world.get(Math.floor(player.x), Math.floor(landedY - 0.15), Math.floor(player.z));
+                        if (underBlk === 134 && dimension === 'cube' && !sneaking) { // a bounce pad throws you up to the top of the statues
+                            player.vy = 21.5;
+                            player.grounded = false;
+                            coyoteTimer = 0;
+                            fallPeakY = landedY;
+                            playCraftSfx('jump');
+                            spawnBreakParticles('#4ade80', 10);
+                            break;
+                        }
                         if (underBlk === 134 && dropDist > 1.5 && !sneaking) {
                             // Bouncy Slime Block saves you from fall damage!
                             player.vy = Math.min(13, Math.max(6.5, dropDist * 0.95));
@@ -24597,7 +24864,7 @@ precision mediump float;
                             break;
                         }
                         // Authentic Minecraft Fall Damage (> 3.0 blocks fallen in Survival, 0 in Water/Fly/Creative/God Mode!)
-                        if (!flyMode && !inWater && !godMode && mode === 'survival' && dropDist > 3.0) {
+                        if (!flyMode && !inWater && !godMode && mode === 'survival' && dimension !== 'cube' && dropDist > 3.0) {
                             const fallDmg = Math.min(MAX_HEARTS, Math.round((dropDist - 3.0) * 0.5 * 2) / 2);
                             if (fallDmg >= 0.5) damagePlayer(fallDmg, '⬇️ FALL DAMAGE!');
                         }
@@ -24723,6 +24990,10 @@ precision mediump float;
                 }
                 if (bodyBlk === 156 || footBlk === 156) {
                     travelToDimension(dimension === 'end' ? 'overworld' : 'end');
+                    return;
+                }
+                if (bodyBlk === 194 || footBlk === 194) {
+                    travelToDimension(dimension === 'cube' ? 'overworld' : 'cube');
                     return;
                 }
             }
@@ -24887,6 +25158,116 @@ precision mediump float;
             dynArr[dynFloatLen + 3] = r; dynArr[dynFloatLen + 4] = g; dynArr[dynFloatLen + 5] = b;
             dynFloatLen += 6;
         }
+        // ---------------------------------------------------------------------
+        // 🧊 The moving things of the Cube Heaven: giant cubes that turn in the sky, a Ferris wheel, fireworks, confetti and hopping cube friends
+        // ---------------------------------------------------------------------
+        const STICKER = [[0.96, 0.96, 0.94], [0.02, 0.62, 0.30], [0.80, 0.07, 0.15], [0.05, 0.33, 0.78], [0.97, 0.42, 0.08], [0.98, 0.80, 0.05]]; // up, front, right, back, left, down
+        const cubeAxes = new Float64Array(9), stickerCol = [0, 0, 0];
+        // A real 3x3 with a layer that turns. size = half its width, turn = how far the layers have turned (each full number = a quarter turn)
+        function pushTurningCube(x, y, z, size, yaw, tilt, turn, light = 1) {
+            const far = size * 1.8;
+            if (!isChunkInFrustum(frustumPlanes24, x - far, y - far, z - far, x + far, y + far, z + far)) return; // you cannot see it now
+            const cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt), A = cubeAxes;
+            A[0] = cy; A[1] = 0; A[2] = -sy;                  // right
+            A[3] = sy * st; A[4] = ct; A[5] = cy * st;        // up
+            A[6] = sy * ct; A[7] = -st; A[8] = cy * ct;       // front
+            const step = Math.floor(turn), part = turn - step, ease = part < 0.7 ? 0.5 - 0.5 * Math.cos(part / 0.7 * Math.PI) : 1;
+            const cell = size * 2 / 3, half = cell * 0.42, dark = [0.035 * light, 0.035 * light, 0.045 * light];
+            for (let layer = -1; layer <= 1; layer++) {
+                const moving = ((step % 3) + 3) % 3 - 1 === layer, ang = moving ? ease * Math.PI / 2 : 0, ca = Math.cos(ang), sa = Math.sin(ang);
+                const rx = A[0] * ca - A[6] * sa, ry = A[1] * ca - A[7] * sa, rz = A[2] * ca - A[8] * sa;
+                const fx = A[0] * sa + A[6] * ca, fy = A[1] * sa + A[7] * ca, fz = A[2] * sa + A[8] * ca;
+                const ux = A[3], uy = A[4], uz = A[5];
+                const put = (nx, ny, nz, ax, ay, az, bx, by, bz, a, b, out, h, k, col) => pushQuad(
+                    x + ux * layer * cell + nx * out + ax * a + bx * b, y + uy * layer * cell + ny * out + ay * a + by * b, z + uz * layer * cell + nz * out + az * a + bz * b,
+                    ax * h, ay * h, az * h, bx * k, by * k, bz * k, col);
+                const done = Math.floor((step - layer + 1) / 3); // quarter turns this layer has made: its colours have moved on
+                const sticker = (side, shade) => { const c = STICKER[side % 5 ? ((side - 1 - done) % 4 + 4) % 4 + 1 : side]; stickerCol[0] = c[0] * shade * light; stickerCol[1] = c[1] * shade * light; stickerCol[2] = c[2] * shade * light; return stickerCol; };
+                const sides = [[fx, fy, fz, rx, ry, rz, 1, 0.94], [rx, ry, rz, -fx, -fy, -fz, 2, 0.84], [-fx, -fy, -fz, -rx, -ry, -rz, 3, 0.80], [-rx, -ry, -rz, fx, fy, fz, 4, 0.88]];
+                for (const [nx, ny, nz, ax, ay, az, side, shade] of sides) {
+                    put(nx, ny, nz, ax, ay, az, ux, uy, uz, 0, 0, size, size, cell * 0.5, dark);
+                    for (let i = -1; i <= 1; i++) put(nx, ny, nz, ax, ay, az, ux, uy, uz, i * cell, 0, size * 1.012, half, half, sticker(side, shade));
+                }
+                for (const s of [1, -1]) { // top and bottom of each layer (the inner ones show while it turns)
+                    put(ux * s, uy * s, uz * s, rx, ry, rz, -fx * s, -fy * s, -fz * s, 0, 0, cell * 0.499, size, size, dark);
+                    if (layer !== s) continue;
+                    for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) {
+                        put(ux * s, uy * s, uz * s, rx, ry, rz, -fx * s, -fy * s, -fz * s, i * cell, k * cell, cell * 0.5 + size * 0.012, half, half, sticker(s > 0 ? 0 : 5, s > 0 ? 1 : 0.7));
+                    }
+                }
+            }
+        }
+        function cubeFriendAt(cx, cz, k) { // where a hopping cube friend is right now
+            const a = k * 1.571 + 0.785 + Math.sin(elapsed * 0.23 + k * 2.1 + cx * 1.7) * 0.55 + 0.6 * Math.sin(elapsed * 0.11 + cz), r = 13.2 + Math.sin(elapsed * 0.31 + k) * 0.8;
+            return { x: cx * CubeLand.CELL + 0.5 + Math.sin(a) * r, z: cz * CubeLand.CELL + 0.5 + Math.cos(a) * r, y: CubeLand.GROUND + 1 };
+        }
+        function drawCubeHeaven() {
+            const C = CubeLand.CELL, G = CubeLand.GROUND, pcx = CubeLand.cellOf(Math.floor(player.x)), pcz = CubeLand.cellOf(Math.floor(player.z));
+            for (let cz = pcz - 1; cz <= pcz + 1; cz++) for (let cx = pcx - 1; cx <= pcx + 1; cx++) {
+                const mx = cx * C, mz = cz * C, s = cx * 1.9 + cz * 2.7;
+                // a giant cube turns in the sky over every crossing between four squares
+                pushTurningCube(mx + 24, G + 34 + Math.sin(elapsed * 0.5 + s) * 2.2, mz + 24, 5.2, elapsed * 0.22 + s, 0.5 + 0.2 * Math.sin(elapsed * 0.3 + s), elapsed * 0.55 + s + 60);
+                if (Math.hypot(mx - player.x, mz - player.z) > 46 || CubeLand.kindAt(cx, cz) === 'palace') continue;
+                for (let k = 0; k < 4; k++) {
+                    const f = cubeFriendAt(cx, cz, k), near = Math.hypot(f.x - player.x, f.z - player.z);
+                    if (world.get(Math.floor(f.x), f.y, Math.floor(f.z)) !== 0) continue; // you built something here
+                    const happy = near < 5, beat = (elapsed * (happy ? 2.6 : 1.7) + k * 0.37 + s) % 1, hop = Math.sin(beat * Math.PI) * (happy ? 1.25 : 0.55);
+                    const yaw = near < 12 ? Math.atan2(player.x - f.x, player.z - f.z) : Math.atan2(f.x - mx, f.z - mz);
+                    const size = 0.46, y = f.y + size + 0.02 + hop, fx = Math.sin(yaw), fz = Math.cos(yaw), rx = fz, rz = -fx;
+                    pushGroundShadow(f.x, f.y + 0.02, f.z, yaw, 0.55 - hop * 0.12, 0.55 - hop * 0.12);
+                    pushTurningCube(f.x, y, f.z, size, yaw, 0, Math.floor(elapsed * 0.4 + k) * 3 + k);
+                    const spot = (a, b, w, h, out, col) => pushQuad(f.x + fx * out + rx * a, y + b, f.z + fz * out + rz * a, rx * w, 0, rz * w, 0, h, 0, col);
+                    const blink = (elapsed * 0.7 + k * 0.31 + s) % 3 < 0.12 ? 0.15 : 1;
+                    for (const e of [-1, 1]) {
+                        spot(e * 0.19, 0.12, 0.125, 0.15 * blink, size * 1.04, [1, 1, 1]);
+                        spot(e * 0.17, 0.10, 0.07, 0.095 * blink, size * 1.055, [0.02, 0.02, 0.05]);
+                        if (blink === 1) spot(e * 0.17 - 0.03, 0.15, 0.025, 0.03, size * 1.07, [1, 1, 1]);
+                        spot(e * 0.13, -0.17, 0.045, 0.03, size * 1.055, [0.02, 0.02, 0.05]);
+                    }
+                    spot(0, -0.21, 0.11, 0.03, size * 1.055, [0.02, 0.02, 0.05]);
+                    if (happy) for (let h = 0; h < 3; h++) { const up = (elapsed * 0.6 + h / 3) % 1; pushBox(null, f.x + Math.sin(h * 2.4 + elapsed) * 0.5, f.y + 1.2 + up * 1.4, f.z + Math.cos(h * 2.4 + elapsed) * 0.5, 0.09 * (1 - up), 0.09 * (1 - up), 0.09 * (1 - up), STICKER[(h + k) % 6]); }
+                }
+            }
+            // the Ferris wheel east of the way to the palace: every cabin is a cube
+            const wx = 24, wy = G + 17, wz = -24, R = 12;
+            if (Math.hypot(wx - player.x, wz - player.z) < 96) {
+                const spin = elapsed * 0.16;
+                for (const side of [-1.4, 1.4]) {
+                    for (const foot of [-7, 7]) pushQuad(wx + foot / 2, wy - 8.5, wz + side * 1.5, 0.35, 0, 0, foot / 2, -8.5, 0, [0.95, 0.95, 1.0]);
+                    for (const foot of [-7, 7]) pushQuad(wx + foot / 2, wy - 8.5, wz + side * 1.5, -0.35, 0, 0, foot / 2, -8.5, 0, [0.80, 0.82, 0.92]);
+                    for (let k = 0; k < 24; k++) {
+                        const a = spin + k * Math.PI / 12, b = a + Math.PI / 24, ex = Math.cos(b), ey = Math.sin(b), col = STICKER[k % 6], len = R * 0.132;
+                        for (const back of [1, -1]) {
+                            pushQuad(wx + ex * R, wy + ey * R, wz + side, -ey * len * back, ex * len * back, 0, ex * 0.28, ey * 0.28, 0, col);
+                            if (k % 3 === 0) pushQuad(wx + Math.cos(a) * R / 2, wy + Math.sin(a) * R / 2, wz + side, -Math.sin(a) * 0.16 * back, Math.cos(a) * 0.16 * back, 0, Math.cos(a) * R / 2, Math.sin(a) * R / 2, 0, [0.92, 0.93, 1.0]);
+                        }
+                    }
+                }
+                pushBox(null, wx - 0.8, wy - 0.8, wz - 2.3, 1.6, 1.6, 4.6, [1.0, 0.80, 0.18]);
+                for (let k = 0; k < 8; k++) { const a = spin + k * Math.PI / 4; pushTurningCube(wx + Math.cos(a) * R, wy + Math.sin(a) * R - 1.1, wz, 1.05, 0.4 + k, 0, elapsed * 0.4 + k + 6); }
+            }
+            // fireworks over the palace
+            for (let b = 0; b < 4; b++) {
+                const t = elapsed * 0.42 + b * 0.25, shot = Math.floor(t), age = t - shot, h1 = hash2(shot, b, 31), h2 = hash2(shot, b, 57);
+                const x = (h1 - 0.5) * 44, z = -C + (h2 - 0.5) * 30, y = G + 46 + h1 * 12, col = STICKER[1 + Math.floor(h2 * 4.99)];
+                if (Math.hypot(x - player.x, z - player.z) > 110) continue;
+                if (age < 0.25) { pushBox(null, x, G + 24 + (y - G - 24) * age * 4, z, 0.3, 1.2, 0.3, [1, 0.9, 0.6]); continue; }
+                const u = (age - 0.25) / 0.75, reach = 8 * (1 - (1 - u) * (1 - u)), w = 0.55 * (1 - u);
+                for (let k = 0; k < 34; k++) {
+                    const v = 1 - 2 * (k + 0.5) / 34, q = Math.sqrt(1 - v * v), a = k * 2.39996;
+                    pushBox(null, x + Math.cos(a) * q * reach, y + v * reach - u * u * 3, z + Math.sin(a) * q * reach, w, w, w, k % 5 ? col : [1, 1, 0.9]);
+                }
+            }
+            // confetti that never stops
+            for (let k = 0; k < 46; k++) {
+                const span = 34, hx = hash2(k, 1, 91) * span, hz = hash2(k, 2, 91) * span, fall = 0.9 + hash2(k, 3, 91) * 0.8;
+                const x = player.x + ((hx - player.x) % span + span * 1.5) % span - span / 2, z = player.z + ((hz - player.z) % span + span * 1.5) % span - span / 2;
+                const y = player.y - 3 + (((hash2(k, 4, 91) * 18 - elapsed * fall - player.y) % 18) + 18) % 18, a = elapsed * 3 + k;
+                pushQuad(x + Math.sin(a * 0.4) * 0.5, y, z, Math.cos(a) * 0.075, 0, Math.sin(a) * 0.075, 0, 0.05 * Math.cos(a * 1.3) + 0.03, 0.03, STICKER[k % 6]);
+                pushQuad(x + Math.sin(a * 0.4) * 0.5, y, z, -Math.cos(a) * 0.075, 0, -Math.sin(a) * 0.075, 0, 0.05 * Math.cos(a * 1.3) + 0.03, 0.03, STICKER[k % 6]);
+            }
+        }
+
         // Flat see-through quad: centre, half-width vector (ax,ay,az), half-height vector (ux,uy,uz)
         function pushQuad(x, y, z, ax, ay, az, ux, uy, uz, col) {
             ensureDynCapacity(36);
@@ -25176,6 +25557,10 @@ precision mediump float;
             } else if (dimension === 'end') {
                 sky = [0.06, 0.03, 0.13];
                 skyLight = 0.82;
+            } else if (dimension === 'cube') { // the sky drifts slowly from blue to pink and back
+                const t = 0.5 + 0.5 * Math.sin(elapsed * 0.045);
+                sky = [0.55 + 0.33 * t, 0.80 - 0.08 * t, 1.0 - 0.06 * t];
+                skyLight = 1.0;
             } else {
                 const undergroundDark = Math.max(0, Math.min(1, (48 - player.y) / 26));
                 const baseSky = skyState.sky;
@@ -25271,6 +25656,10 @@ precision mediump float;
             } else if (dimension === 'nether') {
                 sunDirVec3[0] = 0.0; sunDirVec3[1] = -0.6; sunDirVec3[2] = -0.8;
                 sunColVec3[0] = 1.00; sunColVec3[1] = 0.62; sunColVec3[2] = 0.42;
+                lastSunScreen.visible = false; lastSunScreen.glow = 0;
+            } else if (dimension === 'cube') {
+                sunDirVec3[0] = 0.42; sunDirVec3[1] = 0.76; sunDirVec3[2] = 0.50;
+                sunColVec3[0] = 1.00; sunColVec3[1] = 0.96; sunColVec3[2] = 0.90;
                 lastSunScreen.visible = false; lastSunScreen.glow = 0;
             } else {
                 sunDirVec3[0] = 0.2; sunDirVec3[1] = 0.85; sunDirVec3[2] = -0.45;
@@ -25473,6 +25862,8 @@ precision mediump float;
                         }
                     }
                 }
+            } else if (dimension === 'cube') {
+                drawCubeHeaven();
             } else if (dimension === 'end') {
                 // Cosmic glowing purple-cyan void stars in The End!
                 for (let s = 0; s < 20; s++) {
@@ -26388,7 +26779,7 @@ precision mediump float;
                 forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Snow',
                 cherry: '🌸 Cherry Grove', jungle: '🌴 Jungle', badlands: '🏜️ Badlands',
                 taiga: '🌲 Taiga', swamp: '🐸 Swamp', mushroom: '🍄 Mushroom', ocean: '🌊 Ocean',
-                nether: '🔥 The Nether', basalt_deltas: '🌋 Basalt Deltas', soul_sand_valley: '💀 Soul Sand Valley', nether_wastes: '🔥 Nether Wastes', crimson_forest: '🍄 Crimson Forest', warped_forest: '🌿 Warped Forest', end: '🌌 The End'
+                nether: '🔥 The Nether', basalt_deltas: '🌋 Basalt Deltas', soul_sand_valley: '💀 Soul Sand Valley', nether_wastes: '🔥 Nether Wastes', crimson_forest: '🍄 Crimson Forest', warped_forest: '🌿 Warped Forest', end: '🌌 The End', cube_heaven: '🧊 Cube Heaven'
             };
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
             const inCityNow = dimension === 'overworld' && player.y < 32 && Math.hypot(player.x - ANCIENT_CITY.x, player.z - ANCIENT_CITY.z) < 22;
@@ -26399,7 +26790,7 @@ precision mediump float;
             const weatherTag = dimension === 'overworld' && weather === 'rain'
                 ? (precipSheltered ? ' • ☔ Dry (sheltered)' : (biome === 'snow' ? ' • ❄️' : ' • 🌧️'))
                 : '';
-            const timeTxt = dimension === 'nether' ? '🌋 Molten' : (dimension === 'end' ? '🐉 Boss Realm' : skyHud.label);
+            const timeTxt = dimension === 'nether' ? '🌋 Molten' : (dimension === 'end' ? '🐉 Boss Realm' : dimension === 'cube' ? '🌈 Always Day' : skyHud.label);
             const realisticTag = realisticMode ? ' • ✨ Realistic' : '';
             const coordTxt = `🌍 ${currentWorldName} • X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome] || bLabels.forest}${depthTag} • ${timeTxt}${weatherTag}${realisticTag} • ${diff.icon} ${diff.label}`;
             hctx.save();
@@ -26790,6 +27181,9 @@ precision mediump float;
                         if (dimension === 'nether') {
                             const lId = world.get(px0 + dx, 22, pz0 + dz);
                             hctx.fillStyle = lId === 25 ? '#ea580c' : '#7f1d1d';
+                        } else if (dimension === 'cube') {
+                            const cId = world.get(px0 + dx, CubeLand.GROUND, pz0 + dz);
+                            hctx.fillStyle = (BLOCKS[cId] && BLOCKS[cId].color) || '#ffffff';
                         } else if (dimension === 'end') {
                             const eId = world.get(px0 + dx, 38, pz0 + dz);
                             hctx.fillStyle = eId === 123 ? '#e6e4a8' : '#1e1b4b';
@@ -28464,7 +28858,7 @@ announceStatus({
                     const bx = crX + dx, by = crY + dy, bz = crZ + dz;
                     if (by <= 1 || by >= CH - 1) continue;
                     const bid = world.get(bx, by, bz);
-                    if (bid !== 0 && bid !== 8 && bid !== 16 && bid !== 21 && bid !== 120 && bid !== 153 && bid !== 154 && bid !== 155 && bid !== 156 && bid !== 163) {
+                    if (bid !== 0 && bid !== 8 && bid !== 16 && bid !== 21 && bid !== 120 && bid !== 153 && bid !== 194 && bid !== 154 && bid !== 155 && bid !== 156 && bid !== 163) {
                         world.set(bx, by, bz, 0);
                     }
                 }
@@ -28617,7 +29011,7 @@ announceStatus({
                 handleMobDeath(mobs[idx], idx);
                 return true;
             },
-            _testLightNetherPortal(x, y, z) { return tryLightNetherPortal(x, y, z); },
+            _testLightNetherPortal(x, y, z, frame) { return tryLightNetherPortal(x, y, z, frame); },
             _testPlaceEyeInFrame(x, y, z) { return tryPlaceEyeInEndFrame(x, y, z); },
             _testThrowEnder(kind, ray) { return throwEnderItem(kind, ray); },
             _testForceEnderEyePop(v) { enderEyePopForced = (v === null || v === undefined) ? null : Boolean(v); return enderEyePopForced; },
@@ -28983,7 +29377,8 @@ announceStatus({
                 return {
                     overworld: portalAnimalsByDim.overworld.map(a => ({ type: a.type, portalFrom: a.portalFrom })),
                     nether: portalAnimalsByDim.nether.map(a => ({ type: a.type, portalFrom: a.portalFrom })),
-                    end: portalAnimalsByDim.end.map(a => ({ type: a.type, portalFrom: a.portalFrom }))
+                    end: portalAnimalsByDim.end.map(a => ({ type: a.type, portalFrom: a.portalFrom })),
+                    cube: portalAnimalsByDim.cube.map(a => ({ type: a.type, portalFrom: a.portalFrom }))
                 };
             },
             _testWalkAnimalIntoPortal(animalType, portalBlockId, bx, by, bz) {
@@ -29677,7 +30072,7 @@ announceStatus({
                     // 1b) The host's 💻 Code rules shape the same land here
                     useCodeRules(st.codeRules);
                     // 2) Sync exact dimension (Overworld / Nether / End) so players are never split across dimensions!
-                    if (typeof st.dimension === 'string' && (st.dimension === 'overworld' || st.dimension === 'nether' || st.dimension === 'end') && st.dimension !== dimension) {
+                    if (typeof st.dimension === 'string' && (st.dimension === 'overworld' || st.dimension === 'nether' || st.dimension === 'end' || st.dimension === 'cube') && st.dimension !== dimension) {
                         travelToDimension(st.dimension);
                         onlineSpawnedNearHost = false;
                         hudDirty = true;
