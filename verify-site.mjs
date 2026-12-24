@@ -4762,6 +4762,10 @@ try {
     const h1 = sandbox.__getHoleioState();
     assert.ok(h1.timeLeft < h0.timeLeft, 'Hole.io 3D loop must tick the 60-second timer');
     assert.equal(h1.mode3d, true, 'Hole.io must stay in 3D while playing');
+    // the city is ordered: cars drive in their lane, houses stand on the blocks; what fits into the hole falls in, what is too big stays
+    const city = reg._testHole(700, 700, 22), offRoad = (v) => Math.abs(((v + 110) % 220) - 110); assert.equal(city.props.length + city.falling.length >= 178, true); for (const pr of city.props) { assert.ok([pr.x, pr.y].every((v) => Number.isFinite(v) && v >= 0 && v <= 1400)); if (pr.kind === 'car') assert.ok(Math.abs(offRoad(pr.lane === 'x' ? pr.y : pr.x) - 12) < 0.01, 'A car must stay in its lane'); if (pr.kind === 'house' || pr.kind === 'tower') assert.ok(offRoad(pr.x) > 24 && offRoad(pr.y) > 24, 'A house must not stand on a street'); }
+    const home = city.props.find((pr) => pr.kind === 'house'), before = sandbox.__getHoleioState().score; reg._testHole(home.x, home.y, 30); reg._testStep(0.001); assert.ok(city.props.includes(home), 'Too big: the house stays'); reg._testHole(home.x, home.y, 60); reg._testStep(0.001); assert.ok(!city.props.includes(home) && city.falling.some((f) => f.p === home) && sandbox.__getHoleioState().score >= before + 130, 'Now the house falls in'); reg._testHole(5, 5, 5); for (let s = 0; s < 40; s++) reg._testStep(1 / 60); assert.equal(city.falling.filter((f) => f.p === home).length, 0, 'and it is gone');
+    const src = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-d.js'), 'utf8'), models = fs.readFileSync(path.join(ROOT, 'arcade-props.js'), 'utf8'); for (const n of ['trafficcone', 'hydrant', 'bushes', 'parkbench', 'citycar', 'citycarback', 'citycarside', 'taxi', 'toptree', 'toppine', 'townhouse', 'cornershop', 'glasstower', 'bricktower']) assert.ok(src.includes(`'${n}'`) && models.includes(`        ${n}: [`), `Hole.io needs the model ${n}`);
     reg.stop();
     pass('Cube Hole.io (#189b): 🧊 3D tilted city with 3D props + black-hole pit, 2D/3D toggle & 60s timer verified');
 } catch (err) {
@@ -6534,7 +6538,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v175"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v176"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -6561,7 +6565,7 @@ try {
     assert.ok(suikaHtml.includes('id="btn-suika-shake"') && suikaHtml.includes('onclick="shakeSuika()"'), 'Suika side Shake button must exist in games.html');
     assert.ok(suikaHtml.includes('id="btn-suika-delete"') && suikaHtml.includes('onclick="toggleDeleteSuika()"'), 'Suika side Delete button must exist in games.html');
     assert.ok(suikaHtml.includes('suika-side-rail') && suikaHtml.includes('12x12x12'), 'Suika side rail + 12x12x12 max copy must be in games.html');
-    assert.ok(suikaHtml.includes('arcade-extra-games-d.js?v=25'), 'games.html must load arcade-extra-games-d.js?v=25');
+    assert.ok(suikaHtml.includes('arcade-extra-games-d.js?v=26'), 'games.html must load arcade-extra-games-d.js?v=26');
 
     const packDSuika = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-d.js'), 'utf8');
     const { sandbox: skSb, getEl: skGet } = makeBaseSandbox('suika');
