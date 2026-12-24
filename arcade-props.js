@@ -64,7 +64,13 @@
         stone: [['#8f959e',0.8,0,0],[0,0.95,0,0],['#6e747d',0.7,0,0]],
         heli: [[0,0.9,0,0],['#1d2c44',1,0.45,0],['#aeb6c4',0.9,0.8,0],['#2b303b',0.4,0.3,0],['#e02a32',0.6,0,0]],
         dragon: [[0,0.5,0,0],['#ffd98a',0.25,0,0],['#f4f6fb',0.4,0,0],['#101218',1,0,0],[1,0.3,0,0],['#7a1220',0.2,0,0]],
-        cannonball: [['#3b404c',0.9,0.4,0]]
+        cannonball: [['#3b404c',0.9,0.4,0]],
+        roadblock: [['#b9b6ae',0.08,0,0],['#8f8c86',0.05,0,0],['#f4f6fb',0.5,0,0.12],['#e0202c',0.6,0,0.12],['#ffb21e',0.7,0,0.85],['#2b303b',0.4,0.3,0],['#aeb6c4',0.9,0.8,0]],
+        signgate: [['#9aa4b4',0.9,0.7,0],['#5d6675',0.6,0.5,0],['#0f6b42',0.35,0,0.1],['#f4f6fb',0.5,0,0.15],['#ffc21e',0.5,0,0.12],['#15171d',0.3,0,0],['#ff2b3c',0.8,0,0.95],['#b9b6ae',0.08,0,0],['#ffe9a8',0.4,0,0.9]],
+        stripegate: [['#aeb6c4',0.9,0.8,0],['#2b303b',0.4,0.3,0],['#f6c81c',0.55,0,0.1],['#0e9a5f',0.55,0,0.1],['#22252c',0.15,0,0],['#8dffb8',0.6,0,0.9]],
+        cubeblock: [['#14161c',0.6,0,0],['#d81f2c',0.8,0,0],['#1d5fd6',0.8,0,0],['#17a04a',0.8,0,0],['#ff7a12',0.8,0,0],['#ffd21c',0.8,0,0],['#f4f6fb',0.8,0,0]],
+        cubewall: [['#14161c',0.6,0,0],['#d81f2c',0.8,0,0],['#1d5fd6',0.8,0,0],['#17a04a',0.8,0,0],['#ff7a12',0.8,0,0],['#ffd21c',0.8,0,0],['#f4f6fb',0.8,0,0]],
+        coinsack: [['#b98545',0.12,0,0],['#8a5c2a',0.08,0,0],['#5a3a18',0.2,0,0],['#ffc83a',0.9,0.75,0],['#e09a14',0.8,0.6,0]]
     }/*END*/;
     const NAMES = Object.keys(MODELS), sprites = new Map();
     let sheet = null, ready = false, off = false, tick = -99, made = 0;
@@ -73,7 +79,7 @@
     function load() {
         if (sheet || off) return;
         if (typeof global.Image !== 'function') { off = true; return; }
-        sheet = new global.Image(); sheet.onload = () => { ready = true; }; sheet.onerror = () => { off = true; }; sheet.src = 'arcade-props.png?v=1';
+        sheet = new global.Image(); sheet.onload = () => { ready = true; }; sheet.onerror = () => { off = true; }; sheet.src = 'arcade-props.png?v=2';
     }
     function pixelsOf(name) {
         const n = NAMES.indexOf(name), c = newCanvas(N);

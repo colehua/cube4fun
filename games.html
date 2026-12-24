@@ -33,7 +33,7 @@
     <script src="db-config.js"></script>
     <script src="arcade-accounts.js?v=sync20"></script>
     <script src="arcade-studio-fx.js?v=2"></script>
-    <script src="arcade-props.js?v=1"></script>
+    <script src="arcade-props.js?v=2"></script>
     <script src="arcade-3d-fx.js?v=10"></script>
     <script src="arcade-realism-fx.js?v=4"></script>
     <script src="arcade-multiplayer.js?v=9"></script>
@@ -25451,7 +25451,7 @@
                             const expY = horizonY + (t * t) * (runnerCanvas.height - horizonY);
                             const horizonW = Math.round(runnerCanvas.width * 0.25);
                             const bottomW = Math.round(runnerCanvas.width * 0.86);
-                            const roadW = horizonW + t * (bottomW - horizonW);
+                            const roadW = horizonW + t * t * (bottomW - horizonW); // as wide as the road at this height
                             const expX = runnerCanvas.width / 2 + (ob.lane - 1) * (roadW / 3);
 
                             if (ob.hp <= 0) {
@@ -25510,7 +25510,7 @@
                             const expY = horizonY + (t * t) * (runnerCanvas.height - horizonY);
                             const horizonW = Math.round(runnerCanvas.width * 0.25);
                             const bottomW = Math.round(runnerCanvas.width * 0.86);
-                            const roadW = horizonW + t * (bottomW - horizonW);
+                            const roadW = horizonW + t * t * (bottomW - horizonW); // as wide as the road at this height
                             const expX = runnerCanvas.width / 2 + (ob.lane - 1) * (roadW / 3);
 
                             if (ob.hp <= 0) {
@@ -25786,7 +25786,7 @@
                             const by = horizonY + (t * t) * (runnerCanvas.height - horizonY);
                             const horizonW = Math.round(runnerCanvas.width * 0.25);
                             const bottomW = Math.round(runnerCanvas.width * 0.86);
-                            const roadW = horizonW + t * (bottomW - horizonW);
+                            const roadW = horizonW + t * t * (bottomW - horizonW); // as wide as the road at this height
                             const bx = runnerCanvas.width / 2 + (b.lane - 1) * (roadW / 3);
 
                             runnerFloatingTexts.push({
@@ -25899,7 +25899,7 @@
                             const expY = horizonY + (t * t) * (runnerCanvas.height - horizonY);
                             const horizonW = Math.round(runnerCanvas.width * 0.25);
                             const bottomW = Math.round(runnerCanvas.width * 0.86);
-                            const roadW = horizonW + t * (bottomW - horizonW);
+                            const roadW = horizonW + t * t * (bottomW - horizonW); // as wide as the road at this height
                             const expX = runnerCanvas.width / 2 + (ob.lane - 1) * (roadW / 3);
                             return { expX, expY };
                         };
@@ -25937,7 +25937,7 @@
                             const notifY = horizonY + (t * t) * (runnerCanvas.height - horizonY);
                             const horizonW = Math.round(runnerCanvas.width * 0.25);
                             const bottomW = Math.round(runnerCanvas.width * 0.86);
-                            const roadW = horizonW + t * (bottomW - horizonW);
+                            const roadW = horizonW + t * t * (bottomW - horizonW); // as wide as the road at this height
                             const notifX = runnerCanvas.width / 2 + (runnerCurrentLaneX - 1) * (roadW / 3);
 
                             runnerFloatingTexts.push({
@@ -25963,7 +25963,7 @@
                             const notifY = horizonY + (t * t) * (runnerCanvas.height - horizonY);
                             const horizonW = Math.round(runnerCanvas.width * 0.25);
                             const bottomW = Math.round(runnerCanvas.width * 0.86);
-                            const roadW = horizonW + t * (bottomW - horizonW);
+                            const roadW = horizonW + t * t * (bottomW - horizonW); // as wide as the road at this height
                             const notifX = runnerCanvas.width / 2 + (runnerCurrentLaneX - 1) * (roadW / 3);
                             runnerFloatingTexts.push({
                                 text: `+${bagVal} 💰 BAG OF COINS!`,
@@ -26290,7 +26290,7 @@
             for (let gi = 0; gi < 6; gi++) {
                 const gt = (gi + gridPhase) / 6;
                 const gy = horizonY + (gt * gt) * (bottomY - horizonY);
-                const gHalfW = (horizonW + gt * (bottomW - horizonW)) * 0.5;
+                const gHalfW = (horizonW + gt * gt * (bottomW - horizonW)) * 0.5;
                 rCtx.moveTo(centerX - gHalfW, gy);
                 rCtx.lineTo(centerX + gHalfW, gy);
             }
@@ -26301,7 +26301,7 @@
                 const step = runnerRoadZ * 0.008, first = Math.floor(step);
                 for (let k = 0; k < 7; k++) {
                     const t = (k + step - first) / 6, id = k - first; if (t > 1.12) continue;
-                    const gy = horizonY + t * t * (bottomY - horizonY), half = (horizonW + t * (bottomW - horizonW)) * 0.5;
+                    const gy = horizonY + t * t * (bottomY - horizonY), half = (horizonW + t * t * (bottomW - horizonW)) * 0.5;
                     for (const s of [-1, 1]) {
                         const n = Math.abs((id * 7 + (s > 0 ? 3 : 0)) % 5), size = (34 + t * 250) * (w / 1200), px = centerX + s * (half + size * (0.45 + n * 0.12));
                         Prop.draw(rCtx, n % 2 ? 'pine' : 'tree', px, gy - size * 0.45, size, { shadow: 0.46 });
@@ -26435,7 +26435,7 @@
             runnerLasers.forEach(laser => {
                 const t = Math.max(0, Math.min(1, 1 - (laser.z / 1000)));
                 const ly = horizonY + (t * t) * (bottomY - horizonY);
-                const roadW = horizonW + t * (bottomW - horizonW);
+                const roadW = horizonW + t * t * (bottomW - horizonW); // as wide as the road at this height
                 const laneW = roadW / 3;
                 const lx = centerX + (laser.lane - 1) * laneW;
                 const scale = 0.35 + t * 0.8;
@@ -26482,7 +26482,7 @@
             runnerMonsterBullets.forEach(b => {
                 const t = Math.max(0, Math.min(1, 1 - (b.z / 1000)));
                 const by = horizonY + (t * t) * (bottomY - horizonY);
-                const roadW = horizonW + t * (bottomW - horizonW);
+                const roadW = horizonW + t * t * (bottomW - horizonW); // as wide as the road at this height
                 const laneW = roadW / 3;
                 const bx = centerX + (b.lane - 1) * laneW;
                 const scale = 0.3 + t * 0.85;
@@ -26518,7 +26518,7 @@
                 const ob = runnerObstacles[oi];
                 const t = Math.max(0, Math.min(1, 1 - (ob.z / 1000)));
                 const y = horizonY + (t * t) * (bottomY - horizonY);
-                const roadW = horizonW + t * (bottomW - horizonW);
+                const roadW = horizonW + t * t * (bottomW - horizonW); // as wide as the road at this height
                 const laneW = roadW / 3;
                 const x = centerX + (ob.lane - 1) * laneW;
                 const scale = (0.25 + t * 0.9) * (w / 880);
@@ -26526,6 +26526,13 @@
                 rCtx.save();
                 rCtx.translate(x, y);
 
+                const shadowW = { hurdle: 34, laser: 38, both_bar: 34, barrier: 33, coin_bag: 22 }[ob.type];
+                if (shadowW) {
+                    rCtx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+                    rCtx.beginPath();
+                    rCtx.ellipse(3 * scale, 0, shadowW * scale, 6.5 * scale, 0, 0, Math.PI * 2);
+                    rCtx.fill();
+                }
                 if (ob.type === 'coin') {
                     // 3D SPINNING GOLD COIN (zero per-frame gradient allocations -> 10x faster!)
                     const bobY = Math.sin(runnerFrame * 0.18 + (ob.spinOffset || 0)) * 5 * scale;
@@ -26592,6 +26599,7 @@
                     // Bag body (rich golden brown sack)
                     const bagW = 38 * scale;
                     const bagH = 42 * scale;
+                    if (Prop.fit(rCtx, 'coinsack', 0, -bagH * 0.58, bagW * 1.1, bagH * 1.2)) { rCtx.restore(); continue; }
 
                     rCtx.fillStyle = '#d97706';
                     rCtx.beginPath();
@@ -26923,6 +26931,8 @@ if (!(mechOk)) {
                     const hBox = 28 * scale;
                     const curbH = 9 * scale;
 
+                    const real = Prop.fit(rCtx, 'roadblock', 0, -hBox * 0.62, wBox * 1.04, hBox * 1.24);
+                    if (!real) {
                     // Heavy dark concrete bottom curb sitting flat on road (clearly shows bottom is BLOCKED!)
                     rCtx.fillStyle = '#1e293b';
                     rCtx.fillRect(-wBox / 2, -curbH, wBox, curbH);
@@ -26949,6 +26959,7 @@ if (!(mechOk)) {
                     rCtx.strokeStyle = '#ffffff';
                     rCtx.lineWidth = Math.max(1.2, 2 * scale);
                     rCtx.strokeRect(-wBox / 2, -hBox, wBox, hBox);
+                    }
 
                     // Clear label above roadblock
                     const lblSz = Math.max(9, Math.round(10.5 * scale));
@@ -26956,9 +26967,9 @@ if (!(mechOk)) {
                     rCtx.textAlign = 'center';
                     rCtx.textBaseline = 'bottom';
                     rCtx.fillStyle = '#000000';
-                    rCtx.fillText('🦘 JUMP!', 1, -hBox - 2);
+                    rCtx.fillText('🦘 JUMP!', 1, -hBox * 1.24 - 2);
                     rCtx.fillStyle = '#fde047';
-                    rCtx.fillText('🦘 JUMP!', 0, -hBox - 3);
+                    rCtx.fillText('🦘 JUMP!', 0, -hBox * 1.24 - 3);
                 } else if (ob.type === 'laser') {
                     // TALL OVERHEAD HIGHWAY BARRIER: TOO HIGH TO JUMP OVER, wide open tunnel at bottom to SLIDE UNDER!
                     const wBar = 64 * scale;
@@ -26967,6 +26978,8 @@ if (!(mechOk)) {
                     const panelH = topH - gapH;
                     const postW = 6.5 * scale;
 
+                    const real = Prop.fit(rCtx, 'signgate', 0, -topH * 0.5, wBar * 1.06, topH);
+                    if (!real) {
                     // Subtle glowing cyan slide-lane guide on road inside the open underpass gap
                     rCtx.fillStyle = 'rgba(0, 240, 255, 0.24)';
                     rCtx.fillRect(-wBar / 2 + postW, -4 * scale, wBar - postW * 2, 4 * scale);
@@ -27004,6 +27017,7 @@ if (!(mechOk)) {
                     rCtx.strokeStyle = '#f4f7f2';
                     rCtx.lineWidth = Math.max(1.5, 2.2 * scale);
                     rCtx.strokeRect(-wBar / 2, -topH, wBar, panelH);
+                    }
 
                     // Clear sign text directly on the tall overhead wall
                     const bigTxt = Math.max(8, Math.round(10 * scale));
@@ -27022,6 +27036,8 @@ if (!(mechOk)) {
                     const topH = gapH + barH;
                     const legW = 5 * scale;
 
+                    const real = Prop.fit(rCtx, 'stripegate', 0, -topH * 0.54, wBar * 1.06, topH * 1.08);
+                    if (!real) {
                     // Open slide glow hint on ground
                     rCtx.fillStyle = 'rgba(74, 222, 128, 0.22)';
                     rCtx.fillRect(-wBar / 2 + legW, -3.5 * scale, wBar - legW * 2, 3.5 * scale);
@@ -27045,6 +27061,7 @@ if (!(mechOk)) {
                     rCtx.strokeStyle = '#ffffff';
                     rCtx.lineWidth = Math.max(1.2, 1.8 * scale);
                     rCtx.strokeRect(-wBar / 2, -topH, wBar, barH);
+                    }
 
                     // Clear dual-action label above gate
                     const bothSz = Math.max(8, Math.round(9.5 * scale));
@@ -27062,20 +27079,25 @@ if (!(mechOk)) {
                     const hWall = (is1Block ? 28 : 102) * scale;
                     const colors = ['#ef4444', '#3b82f6', '#22c55e', '#f97316', '#fde047', '#ffffff'];
 
+                    const real = Prop.fit(rCtx, is1Block ? 'cubeblock' : 'cubewall', 0, -hWall / 2, wWall, hWall);
+                    if (!real) {
                     rCtx.fillStyle = '#0f172a';
                     rCtx.fillRect(-wWall / 2, -hWall, wWall, hWall);
                     rCtx.strokeStyle = is1Block ? '#38bdf8' : '#ef4444';
                     rCtx.lineWidth = Math.max(1.5, 2.2 * scale);
                     rCtx.strokeRect(-wWall / 2, -hWall, wWall, hWall);
+                    }
 
                     if (is1Block) {
                         // Solid bottom steel base so bottom-blocked is obvious
+                        if (!real) {
                         const baseH = 7 * scale;
                         rCtx.fillStyle = '#1e293b';
                         rCtx.fillRect(-wWall / 2, -baseH, wWall, baseH);
                         for (let ci = 0; ci < 2; ci++) {
                             rCtx.fillStyle = colors[ci];
                             if (!Prop.fit(rCtx, 'tile', -wWall / 4 + ci * (wWall / 2 - 3), -hWall + 3 + (hWall - baseH - 5) / 2, wWall / 2 - 3, hWall - baseH - 3, { colors: [colors[ci]] })) rCtx.fillRect(-wWall / 2 + 3 + ci * (wWall / 2 - 3), -hWall + 3, wWall / 2 - 4, hWall - baseH - 5);
+                        }
                         }
                         rCtx.font = `bold ${Math.max(9, Math.round(10.5 * scale))}px "DynaPuff", cursive`;
                         rCtx.textAlign = 'center';
@@ -27086,6 +27108,7 @@ if (!(mechOk)) {
                         rCtx.fillText('🦘 JUMP!', 0, -hWall - 3);
                     } else {
                         // Tall 3-row solid Rubik Tower (Too high to jump & solid bottom!)
+                        if (!real) {
                         const baseH = 12 * scale;
                         const rows = 3;
                         const cols = 2;
@@ -27102,6 +27125,7 @@ if (!(mechOk)) {
                         rCtx.fillRect(-wWall / 2 + 1, -baseH, wWall - 2, baseH - 1);
                         rCtx.fillStyle = '#ef4444';
                         rCtx.fillRect(-wWall / 2 + 1, -baseH, wWall - 2, 2.5 * scale);
+                        }
 
                         rCtx.font = `bold ${Math.max(9, Math.round(10.5 * scale))}px "DynaPuff", cursive`;
                         rCtx.textAlign = 'center';
@@ -27129,7 +27153,7 @@ if (!(mechOk)) {
             // Draw Player Cube
             const playerT = 0.88;
             const playerBaseY = horizonY + (playerT * playerT) * (bottomY - horizonY);
-            const playerRoadW = horizonW + playerT * (bottomW - horizonW);
+            const playerRoadW = horizonW + playerT * playerT * (bottomW - horizonW);
             const playerLaneW = playerRoadW / 3;
             const playerX = centerX + (runnerCurrentLaneX - 1) * playerLaneW;
             const playerY = playerBaseY - runnerJumpY * (h / 520);

@@ -6516,7 +6516,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v171"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v172"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8516,6 +8516,8 @@ try { // the realistic models of the arcade games: one picture with all of them,
     const asked = new Set(), files = fs.readdirSync(ROOT).filter((f) => /^arcade-extra-games-[a-jl-z]\.js$/.test(f)).concat('games.html', 'arcade-3d-fx.js');
     for (const f of files) { const code = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of code.matchAll(/(?:CubeProps\??\.|Prop\??\.)(?:draw|fit)\([\w.]+, '(\w+)'/g)) asked.add(m[1]); for (const m of code.matchAll(/\bmodel: '(\w+)'/g)) asked.add(m[1]); for (const m of code.matchAll(/\bshow\('(\w+)', /g)) asked.add(m[1]); }
     assert.ok(asked.size > 30, `The games must use many models (${asked.size})`); for (const n of asked) assert.ok(P.names.includes(n), `There is no model with the name ${n}`);
+    const runner = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); for (const n of ['roadblock', 'signgate', 'stripegate', 'cubeblock', 'cubewall', 'coinsack']) assert.ok(P.names.includes(n) && runner.includes(`'${n}'`), `Cube Run must use the model ${n}`);
+    assert.ok(!/horizonW \+ (?:t|gt|playerT) \* \(bottomW/.test(runner), 'Obstacles must stand in their lane at every distance');
     pass(`Realistic models: ${P.names.length} models in one picture, ${asked.size} used by the games, simple shapes until the picture is ready`);
 } catch (err) {
     fail('Realistic models of the arcade games', err);

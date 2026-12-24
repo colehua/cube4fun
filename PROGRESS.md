@@ -1,4 +1,5 @@
 # Summary
+- What changed (`arcade-props.js?v=2`, `cube4fun-app-v172`), Cube Run: **real 3D obstacles**: concrete road blocks with lamps, steel sign gates, striped hurdles, cube blocks, tall cube walls and coin sacks, each with a shadow. Far obstacles stand exactly in their lane now; before, they stood beside the road.
 - What changed (`zbll-data.js`, `cube4fun-app-v171`), `algorithms.html`: **all 493 ZBLL cases** (before: 32), each with 1 to 4 algorithms and a realistic video. The list was made by a search program and each algorithm is proven by a test. The search box on the ZB page looks in all 493 cases.
 - What changed (`cube-video.js?v=1`, `play-cube.js?v=2`, `cube4fun-app-v170`), cube videos in `timer.html` and `algorithms.html`: **a realistic glossy cube that turns real layers**. A big sign names each move, for example "Right layer, counter-clockwise". New: a time bar, moves you can click, 5 speeds, sound, one move back, replay. The timer sign now says green in front. Red and orange in the algorithm pictures are on the correct sides now.
 - What changed (`play-cube.js?v=1`, `home-cube.js?v=2`, `cube4fun-app-v169`), 3D Virtual Cube Playground: **a realistic glossy cube**, 2x2 to 7x7. The layer follows the finger, every turn moves smoothly, scrambles play fast, and a solved cube spins. The simple cube stays for devices without 3D. Two old faults are fixed: a swipe on the farthest layer could make an impossible cube, and the solver hint was wrong after a swipe.
@@ -30,7 +31,7 @@
 - Blockers: None
 
 Status: IN PROGRESS
-Goal / Definition of done: every request live. Next pushes: realistic obstacles in Cube Run, 30 videos.
+Goal / Definition of done: every request live. Next pushes: 30 videos.
 Tasks:
 - [x] CubeCraft: Ghast fireballs, bounce back, arrows one-shot, sword 2-3 hits
 - [x] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
@@ -74,6 +75,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Cube Run with real 3D obstacles in the correct lanes (sw v172). BC rankings checked: no changes.
 - 2026-12-24: All 493 ZBLL cases with videos (sw v171). BC rankings checked: no changes.
 - 2026-12-24: Realistic scramble and algorithm videos (sw v170). BC rankings checked: no changes.
 - 2026-12-24: Realistic cube in `play.html`, two old faults fixed (sw v169). BC rankings checked: no changes.
