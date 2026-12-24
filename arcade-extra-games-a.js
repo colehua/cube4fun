@@ -1775,7 +1775,9 @@
                         const s = w.segs[i], sx = s.x - camX, sy = s.y - camY;
                         if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) continue;
                         const segCol = (isPlayer && slithSk) ? slithSk.stickers4[i % 4] : w.color;
-                        ents.push({ kind: 'seg', y: sy, sx, sy, col: segCol, r: isPlayer ? 12 : 10.5 });
+                        // The tail gets thinner, and every worm has light rings
+                        const n = w.segs.length, tail = Math.min(1, 0.32 + (n - i) / Math.max(5, n * 0.4) * 0.68), ring = i % 8 < 2;
+                        ents.push({ kind: 'seg', y: sy, sx, sy, col: ring && !(isPlayer && slithSk) ? C3.shade(w.color, 1.7) : segCol, r: (isPlayer ? 13 : 11.5) * tail, shine: i % 2 === 0 });
                     }
                     const hx = w.x - camX, hy = w.y - camY;
                     if (hx >= -70 && hx <= W + 70 && hy >= -70 && hy <= H + 70) {
@@ -1802,6 +1804,7 @@
                         C3.drawEllipse(ctx, sh.x, sh.y, rad * 1.05, rad * 0.5, 'rgba(2, 6, 23, 0.38)', null);
                         // GPU Gouraud-shaded 3D sphere disc (replaces 300+ createRadialGradient allocations per frame!)
                         C3.drawRadialDisc(ctx, sp.x, sp.y, rad, rad, C3.shade(e.col, 1.32), C3.shade(e.col, 0.58));
+                        if (e.shine) C3.drawEllipse(ctx, sp.x - rad * 0.25, sp.y - rad * 0.5, rad * 0.3, rad * 0.16, 'rgba(255,255,255,0.38)', null);
                     } else {
                         const sz = e.isPlayer ? 25 : 21;
                         C3.drawRubikCube3D(ctx, cam, e.sx, e.sy, 0, sz, {
@@ -1809,7 +1812,17 @@
                             topColors: [e.w.color, '#ffffff', e.w.color, '#fde047', e.w.color, '#ffffff', e.w.color, '#fde047', e.w.color],
                             frontColors: [e.w.color, '#fde047', e.w.color, '#ffffff', e.w.color, '#ffffff', e.w.color, '#fde047', e.w.color]
                         });
-                        headLabels.push({ name: e.w.name, lp: cam.project(e.sx, e.sy, sz * 0.9 + 12) });
+                        // Two eyes on top of the head: they look where the worm goes
+                        const ca = Math.cos(e.w.angle || 0), sa = Math.sin(e.w.angle || 0);
+                        for (const side of [-1, 1]) {
+                            const ex = e.sx + ca * sz * 0.14 - sa * side * sz * 0.3, ey = e.sy + sa * sz * 0.14 + ca * side * sz * 0.3;
+                            const eye = cam.project(ex, ey, sz * 1.08), pup = cam.project(ex + ca * sz * 0.1, ey + sa * sz * 0.1, sz * 1.1), q = sz * 0.23 * eye.s;
+                            C3.drawEllipse(ctx, eye.x, eye.y, q * 1.16, q * 1.16, '#0f172a', null);
+                            C3.drawEllipse(ctx, eye.x, eye.y, q, q, '#ffffff', null);
+                            C3.drawEllipse(ctx, pup.x, pup.y, q * 0.55, q * 0.55, '#0f172a', null);
+                            C3.drawEllipse(ctx, pup.x - q * 0.2, pup.y - q * 0.22, q * 0.2, q * 0.2, '#ffffff', null);
+                        }
+                        headLabels.push({ name: e.w.name, lp: cam.project(e.sx, e.sy, sz * 0.9 + 30) });
                     }
                 }
                 // ⚡ Flush entire 3D Slither grid, orbs, worms & heads on WebGL GPU in 1 draw call!

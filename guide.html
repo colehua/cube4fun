@@ -338,6 +338,7 @@
         }
 
         /* COLE'S PHOTO GALLERY IN SECTION 1 */
+        .piece-video { display: block; width: 100%; max-width: 860px; height: auto; aspect-ratio: 16 / 9; margin: 0 auto; border: 3.5px solid #1e272e; border-radius: 20px; box-shadow: 0 6px 0 #1e272e; background: #d9bd8c; box-sizing: border-box; }
         .cole-photos-gallery {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -360,7 +361,8 @@
         }
         .cole-photo-card img {
             width: 100%;
-            height: 200px;
+            height: auto;
+            aspect-ratio: 4 / 3;
             object-fit: cover;
             border-bottom: 3.5px solid #1e272e;
             background: #0f172a;
@@ -618,7 +620,7 @@
             </div>
 
             <p style="margin-top: 0; color: #64748b; font-weight: 600; font-size: 1.05em;">
-                Explore Cole's brand-new presentation directly in your browser! Featuring real cube photography, center cap mechanics, and high-speed double-flick finger tricks.
+                Explore Cole's brand-new presentation directly in your browser! Featuring close-up pictures of every kind of piece, center cap mechanics, and high-speed double-flick finger tricks.
             </p>
 
             <!-- SLIDE VIEWER CONTAINER -->
@@ -670,9 +672,9 @@
                             </ul>
                         </div>
                         <div style="text-align: center;">
-                            <img src="media/guide_ppt/image3.jpeg" alt="Corner piece photo by Cole (circled in red)" class="slide-photo-frame" width="2844" height="2250" loading="lazy" decoding="async">
+                            <img src="media/pieces/corner.jpg" alt="A single corner piece with a white, a green and a red side and its round foot" class="slide-photo-frame" width="960" height="720" loading="lazy" decoding="async">
                             <div style="font-size: 0.85em; color: #94a3b8; margin-top: 8px; font-weight: 600;">
-                                📸 Cole's real photo: Corner piece with 3 distinct color stickers (circled in red ⭕)
+                                🧊 One corner piece: 3 colors, and the round foot that holds it in the cube
                             </div>
                         </div>
                     </div>
@@ -692,14 +694,14 @@
                             <ul class="slide-bullets">
                                 <li><strong>2 Colors:</strong> Every edge piece has exactly 2 stickers.</li>
                                 <li><strong>12 Total:</strong> There are 12 edge pieces connecting every pair of adjacent centers.</li>
-                                <li><strong>Locking Wings:</strong> Notice the two curved side wings on Cole's photo—they lock into the adjacent corner feet to keep the cube intact during high-speed turns.</li>
+                                <li><strong>Locking Wings:</strong> Look at the flat foot in the picture. It hooks under the corners next to it to keep the cube intact during high-speed turns.</li>
                                 <li><strong>Edge Orientation:</strong> An edge can only ever be flipped in place or moved to another edge slot.</li>
                             </ul>
                         </div>
                         <div style="text-align: center;">
-                            <img src="media/guide_ppt/image4.jpeg" alt="Edge piece photo by Cole (circled in red)" class="slide-photo-frame" width="2482" height="2475" loading="lazy" decoding="async">
+                            <img src="media/pieces/edge.jpg" alt="A single edge piece with a white and a green side and its foot" class="slide-photo-frame" width="960" height="720" loading="lazy" decoding="async">
                             <div style="font-size: 0.85em; color: #94a3b8; margin-top: 8px; font-weight: 600;">
-                                📸 Cole's real photo: Edge piece showing 2 colors & locking wing (circled in red ⭕)
+                                🧊 One edge piece: 2 colors, and the flat foot that hooks under its neighbors
                             </div>
                         </div>
                     </div>
@@ -723,7 +725,7 @@
                             </ul>
                         </div>
                         <div style="text-align: center;">
-                            <img src="media/guide_ppt/image5.jpeg" alt="Center caps removed photo by Cole" class="slide-photo-frame" width="3300" height="2475" loading="lazy" decoding="async">
+                            <img src="media/pieces/cap-photo.jpg" alt="A blue cube side with the center cap taken off, photo by Cole" class="slide-photo-frame" width="1000" height="750" loading="lazy" decoding="async">
                             <div style="font-size: 0.85em; color: #94a3b8; margin-top: 8px; font-weight: 600;">
                                 📸 Cole's real photo: Center cap removed, revealing core tension system
                             </div>
@@ -749,6 +751,7 @@
                             </ul>
                         </div>
                         <div style="text-align: center; background: rgba(15, 23, 42, 0.85); border: 3px solid #64748b; border-radius: 18px; padding: 20px;">
+                            <img src="media/pieces/core.jpg" alt="The core of the cube: six centers on six arms with springs" class="slide-photo-frame" style="margin-bottom: 14px;" width="960" height="720" loading="lazy" decoding="async">
                             <div style="font-family: 'DynaPuff', cursive; font-size: 1.2em; color: #FAED27; margin-bottom: 12px;">
                                 ✏️ Cole's Hand-Drawn Core & Centers Diagram
                             </div>
@@ -884,183 +887,65 @@
                 <div style="text-align: center;">
                     <!-- 3D Exploded Anatomy of the Rubik's Cube -->
                     <div style="background: #ffffff; border: 3px solid #1e272e; border-radius: 20px; padding: 15px; margin-bottom: 12px; box-shadow: 0 6px 0 #1e272e;">
-                        <svg viewBox="0 0 460 330" width="100%" height="280" style="max-width: 460px; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.08));" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-                                    <stop offset="0%" stop-color="#475569" />
-                                    <stop offset="70%" stop-color="#1e293b" />
-                                    <stop offset="100%" stop-color="#0f172a" />
-                                </radialGradient>
-                                <linearGradient id="metalStalk" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#cbd5e1" />
-                                    <stop offset="50%" stop-color="#94a3b8" />
-                                    <stop offset="100%" stop-color="#64748b" />
-                                </linearGradient>
-                                <linearGradient id="yellowFace" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#ffea00" />
-                                    <stop offset="100%" stop-color="#ffd000" />
-                                </linearGradient>
-                                <linearGradient id="greenFace" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#2ecc71" />
-                                    <stop offset="100%" stop-color="#27ae60" />
-                                </linearGradient>
-                                <linearGradient id="redFace" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#ff4757" />
-                                    <stop offset="100%" stop-color="#e84118" />
-                                </linearGradient>
-                                <linearGradient id="blueFace" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#3498db" />
-                                    <stop offset="100%" stop-color="#2980b9" />
-                                </linearGradient>
-                                <filter id="badgeShadow" x="-10%" y="-10%" width="120%" height="120%">
-                                    <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.12" />
-                                </filter>
-                            </defs>
-
-                            <!-- Ghost Outline of Assembled Cube -->
-                            <g opacity="0.22" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3" fill="none">
-                                <polygon points="210,95 285,135 210,175 135,135" />
-                                <polygon points="135,135 210,175 210,255 135,215" />
-                                <polygon points="210,175 285,135 285,215 210,255" />
-                            </g>
-
-                            <!-- Central 6-Axis Core & Screws -->
-                            <g>
-                                <line x1="210" y1="175" x2="210" y2="70" stroke="url(#metalStalk)" stroke-width="7" stroke-linecap="round" />
-                                <line x1="210" y1="175" x2="210" y2="280" stroke="url(#metalStalk)" stroke-width="7" stroke-linecap="round" />
-                                <line x1="210" y1="175" x2="100" y2="225" stroke="url(#metalStalk)" stroke-width="7" stroke-linecap="round" />
-                                <line x1="210" y1="175" x2="320" y2="125" stroke="url(#metalStalk)" stroke-width="7" stroke-linecap="round" />
-                                <line x1="210" y1="175" x2="120" y2="125" stroke="url(#metalStalk)" stroke-width="7" stroke-linecap="round" />
-                                <line x1="210" y1="175" x2="300" y2="225" stroke="url(#metalStalk)" stroke-width="7" stroke-linecap="round" />
-
-                                <rect x="207" y="90" width="6" height="24" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1" />
-                                <rect x="280" y="132" width="20" height="6" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1" transform="rotate(-28 290 135)" />
-                                <rect x="120" y="217" width="20" height="6" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1" transform="rotate(28 130 220)" />
-
-                                <circle cx="210" cy="175" r="22" fill="url(#coreGlow)" stroke="#0f172a" stroke-width="2.5" />
-                                <circle cx="210" cy="175" r="8" fill="#38bdf8" />
-                            </g>
-
-                            <!-- Exploded Center Piece (Upward) -->
-                            <g transform="translate(0, -32)">
-                                <line x1="210" y1="78" x2="210" y2="52" stroke="#0066FF" stroke-width="2" stroke-dasharray="3 3" />
-                                <path d="M 205,52 L 205,62 L 215,62 L 215,52 Z" fill="#64748b" stroke="#1e293b" stroke-width="1.5" />
-                                <polygon points="210,18 245,36 210,54 175,36" fill="url(#yellowFace)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round" />
-                                <polygon points="175,36 210,54 210,60 175,42" fill="#334155" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round" />
-                                <polygon points="210,54 245,36 245,42 210,60" fill="#1e293b" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round" />
-                                <ellipse cx="210" cy="36" rx="6" ry="3" fill="#ffe066" opacity="0.6" />
-                            </g>
-
-                            <!-- Exploded Edge Piece (Bottom Left) -->
-                            <g transform="translate(-75, 45)">
-                                <line x1="165" y1="180" x2="140" y2="195" stroke="#00E5FF" stroke-width="2" stroke-dasharray="3 3" />
-                                <path d="M 140,195 Q 155,185 150,175 Q 140,180 135,190 Z" fill="#475569" stroke="#1e293b" stroke-width="1.2" />
-                                <polygon points="105,175 140,195 140,235 105,215" fill="url(#greenFace)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round" />
-                                <polygon points="105,215 140,235 120,248 85,228" fill="#f8fafc" stroke="#1e293b" stroke-width="2" stroke-linejoin="round" />
-                            </g>
-
-                            <!-- Exploded Corner Piece (Top Right) -->
-                            <g transform="translate(75, -25)">
-                                <line x1="285" y1="135" x2="315" y2="115" stroke="#FF6B6B" stroke-width="2" stroke-dasharray="3 3" />
-                                <path d="M 305,120 L 290,135 L 298,142 L 315,125 Z" fill="#475569" stroke="#1e293b" stroke-width="1.2" />
-                                <polygon points="330,85 365,103 330,121 295,103" fill="url(#yellowFace)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round" />
-                                <polygon points="330,121 365,103 365,143 330,161" fill="url(#redFace)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round" />
-                                <polygon points="365,103 390,88 390,128 365,143" fill="url(#blueFace)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round" />
-                            </g>
-
-                            <!-- Callout Badges -->
-                            <g filter="url(#badgeShadow)">
-                                <rect x="15" y="10" width="135" height="42" rx="10" fill="#ffffff" stroke="#0066FF" stroke-width="2.5" />
-                                <text x="82" y="27" text-anchor="middle" font-family="'DynaPuff', cursive" font-size="12" font-weight="bold" fill="#0066FF">CENTER (6)</text>
-                                <text x="82" y="42" text-anchor="middle" font-family="'Outfit', sans-serif" font-size="10" font-weight="700" fill="#0f172a" font-weight="bold">1 Color • Core Anchor</text>
-                                <path d="M 150,31 L 180,31" stroke="#0066FF" stroke-width="2" stroke-linecap="round" />
-                                <circle cx="180" cy="31" r="3" fill="#0066FF" />
-                            </g>
-
-                            <g filter="url(#badgeShadow)">
-                                <rect x="310" y="15" width="135" height="42" rx="10" fill="#ffffff" stroke="#FF6B6B" stroke-width="2.5" />
-                                <text x="377" y="32" text-anchor="middle" font-family="'DynaPuff', cursive" font-size="12" font-weight="bold" fill="#FF6B6B">CORNER (8)</text>
-                                <text x="377" y="47" text-anchor="middle" font-family="'Outfit', sans-serif" font-size="10" font-weight="700" fill="#0f172a" font-weight="bold">3 Colors • 8 Vertices</text>
-                                <path d="M 345,57 L 345,75" stroke="#FF6B6B" stroke-width="2" stroke-linecap="round" />
-                                <circle cx="345" cy="75" r="3" fill="#FF6B6B" />
-                            </g>
-
-                            <g filter="url(#badgeShadow)">
-                                <rect x="15" y="275" width="135" height="42" rx="10" fill="#ffffff" stroke="#00E5FF" stroke-width="2.5" />
-                                <text x="82" y="292" text-anchor="middle" font-family="'DynaPuff', cursive" font-size="12" font-weight="bold" fill="#0284c7">EDGE (12)</text>
-                                <text x="82" y="307" text-anchor="middle" font-family="'Outfit', sans-serif" font-size="10" font-weight="700" fill="#0f172a" font-weight="bold">2 Colors • Locking Wings</text>
-                                <path d="M 150,296 L 165,296 L 175,280" stroke="#00E5FF" stroke-width="2" stroke-linecap="round" />
-                                <circle cx="175" cy="280" r="3" fill="#00E5FF" />
-                            </g>
-
-                            <g filter="url(#badgeShadow)">
-                                <rect x="305" y="275" width="140" height="42" rx="10" fill="#ffffff" stroke="#1e272e" stroke-width="2.5" />
-                                <text x="375" y="292" text-anchor="middle" font-family="'DynaPuff', cursive" font-size="12" font-weight="bold" fill="#1e272e">SPIDER CORE ⚙️</text>
-                                <text x="375" y="307" text-anchor="middle" font-family="'Outfit', sans-serif" font-size="10" font-weight="700" fill="#0f172a" font-weight="bold">6 Springs & Screws</text>
-                                <path d="M 305,296 L 255,245 L 240,210" stroke="#1e272e" stroke-width="2" stroke-linecap="round" fill="none" />
-                                <circle cx="240" cy="210" r="3" fill="#1e272e" />
-                            </g>
-                        </svg>
+                        <img src="media/pieces/exploded.jpg" alt="A cube taken apart: the core in the middle, 6 centers, 12 edges and 8 corners with labels" style="width: 100%; height: auto; border-radius: 12px; display: block;" width="1200" height="900" loading="lazy" decoding="async">
                     </div>
                     <span class="anatomy-label" style="background-color: var(--cyan-blob);">3D Exploded Anatomy & Core Mechanics</span>
                 </div>
             </div>
 
-            <!-- COLE'S REAL CUBE ANATOMY PHOTOS -->
+            <!-- THE FILM ABOUT THE PIECES (no sound) -->
+            <div id="piece-video" style="margin-top: 30px; border-top: 2px dashed #cbd5e1; padding-top: 25px;">
+                <h3 style="font-family: 'DynaPuff', cursive; color: #1e272e; font-size: 1.4em; margin: 0 0 10px 0;">🎬 Video: Centers, Edges and Corners</h3>
+                <p style="margin-top: 0; color: #64748b; font-size: 1.05em;">Watch a cube come apart and go together again. The video has no sound. You can read everything in it.</p>
+                <video class="piece-video" controls muted loop playsinline preload="metadata" width="1280" height="720" poster="media/pieces/pieces-poster.jpg" aria-label="Silent video: a cube comes apart into 6 centers with 1 color, 12 edges with 2 colors and 8 corners with 3 colors, and goes together again">
+                    <source src="media/pieces/pieces.mp4" type="video/mp4">
+                </video>
+            </div>
+
+            <!-- THE PIECES FROM NEAR -->
             <div style="margin-top: 30px; border-top: 2px dashed #cbd5e1; padding-top: 25px;">
-                <h3 style="font-family: 'DynaPuff', cursive; color: #1e272e; font-size: 1.4em; margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
-                    📸 Cole's Real Cube Anatomy Photos & Tips
-                </h3>
-                <p style="margin-top: 0; color: #64748b; font-size: 1.05em;">
-                    Real photos taken by Cole Hua showcasing disassembled pieces and the internal center cap tension system:
-                </p>
+                <h3 style="font-family: 'DynaPuff', cursive; color: #1e272e; font-size: 1.4em; margin: 0 0 10px 0;">🔍 The Pieces Up Close</h3>
+                <p style="margin-top: 0; color: #64748b; font-size: 1.05em;">Every piece has a colored outside and a hidden foot or stem inside. Look at the video to see them all:</p>
 
                 <div class="cole-photos-gallery">
-                    <!-- Photo 1: Corner Piece -->
                     <div class="cole-photo-card">
-                        <img src="media/guide_ppt/image3.jpeg" alt="Corner piece with 3 colors (circled in red by Cole)" width="2844" height="2250" loading="lazy" decoding="async">
+                        <img src="media/pieces/center.jpg" alt="A single red center piece with its stem" width="960" height="720" loading="lazy" decoding="async">
                         <div class="cole-photo-card-body">
                             <div>
-                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;">
-                                    <h4 style="font-family: 'DynaPuff', cursive; color: #2ecc71; margin: 0; font-size: 1.2em;">Corner Piece (8 Total)</h4>
-                                    <span style="background: rgba(239, 68, 68, 0.15); color: #dc2626; border: 1px solid #ef4444; border-radius: 8px; padding: 2px 7px; font-size: 0.75em; font-weight: 800;">⭕ Circled by Cole</span>
-                                </div>
-                                <p style="font-size: 0.95em; color: #475569; margin: 0 0 10px 0; line-height: 1.5;">
-                                    <em>"A corner piece has three different colors on it."</em> Each corner has 3 color faces and a wide anchoring base that slides beneath the edges.
-                                </p>
+                                <h4 style="font-family: 'DynaPuff', cursive; color: #0b5ed7; margin: 0 0 6px 0; font-size: 1.2em;">Center (6 Total)</h4>
+                                <p style="font-size: 0.95em; color: #475569; margin: 0 0 10px 0; line-height: 1.5;">It has one color. A screw and a spring hold its stem on the core. It turns, but it never changes places.</p>
                             </div>
-                            <span style="font-size: 0.85em; font-weight: 800; color: #2ecc71;">3 Stickers • 8 Vertices</span>
+                            <span style="font-size: 0.85em; font-weight: 800; color: #0b5ed7;">1 Color • Fixed to the Core</span>
                         </div>
                     </div>
-
-                    <!-- Photo 2: Edge Piece -->
                     <div class="cole-photo-card">
-                        <img src="media/guide_ppt/image4.jpeg" alt="Edge piece with 2 colors (circled in red by Cole)" width="2482" height="2475" loading="lazy" decoding="async">
+                        <img src="media/pieces/edge.jpg" alt="A single edge piece with a white and a green side" width="960" height="720" loading="lazy" decoding="async">
                         <div class="cole-photo-card-body">
                             <div>
-                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;">
-                                    <h4 style="font-family: 'DynaPuff', cursive; color: #0088FF; margin: 0; font-size: 1.2em;">Edge Piece (12 Total)</h4>
-                                    <span style="background: rgba(239, 68, 68, 0.15); color: #dc2626; border: 1px solid #ef4444; border-radius: 8px; padding: 2px 7px; font-size: 0.75em; font-weight: 800;">⭕ Circled by Cole</span>
-                                </div>
-                                <p style="font-size: 0.95em; color: #475569; margin: 0 0 10px 0; line-height: 1.5;">
-                                    <em>"An edge piece has 2 different colors."</em> Notice the internal side wings that lock into adjacent corner feet to prevent pops during fast turning!
-                                </p>
+                                <h4 style="font-family: 'DynaPuff', cursive; color: #0e7490; margin: 0 0 6px 0; font-size: 1.2em;">Edge (12 Total)</h4>
+                                <p style="font-size: 0.95em; color: #475569; margin: 0 0 10px 0; line-height: 1.5;"><em>"An edge piece has 2 different colors."</em> Its foot hooks under the corners next to it, and that holds it in the cube.</p>
                             </div>
-                            <span style="font-size: 0.85em; font-weight: 800; color: #0088FF;">2 Stickers • 12 Slots</span>
+                            <span style="font-size: 0.85em; font-weight: 800; color: #0e7490;">2 Colors • 12 Places</span>
                         </div>
                     </div>
-
-                    <!-- Photo 3: Center Caps -->
                     <div class="cole-photo-card">
-                        <img src="media/guide_ppt/image5.jpeg" alt="Center caps removed showing tension screw" width="3300" height="2475" loading="lazy" decoding="async">
+                        <img src="media/pieces/corner.jpg" alt="A single corner piece with a white, a green and a red side" width="960" height="720" loading="lazy" decoding="async">
                         <div class="cole-photo-card-body">
                             <div>
-                                <h4 style="font-family: 'DynaPuff', cursive; color: #FF9500; margin: 0 0 6px 0; font-size: 1.2em;">Center Caps & Screws</h4>
-                                <p style="font-size: 0.95em; color: #475569; margin: 0 0 10px 0; line-height: 1.5;">
-                                    <em>"There are 6 center caps in total, one on each side. It’s easy to remove if you have nails!"</em> Removing the cap reveals the tension screw & spring inside.
-                                </p>
+                                <h4 style="font-family: 'DynaPuff', cursive; color: #b91c1c; margin: 0 0 6px 0; font-size: 1.2em;">Corner (8 Total)</h4>
+                                <p style="font-size: 0.95em; color: #475569; margin: 0 0 10px 0; line-height: 1.5;"><em>"A corner piece has three different colors on it."</em> Its round foot slides under the edges when you turn a side.</p>
                             </div>
-                            <span style="font-size: 0.85em; font-weight: 800; color: #FF9500;">6 Caps • Tension System</span>
+                            <span style="font-size: 0.85em; font-weight: 800; color: #b91c1c;">3 Colors • 8 Places</span>
+                        </div>
+                    </div>
+                    <div class="cole-photo-card">
+                        <img src="media/pieces/core.jpg" alt="The core with six centers on arms with springs" width="960" height="720" loading="lazy" decoding="async">
+                        <div class="cole-photo-card-body">
+                            <div>
+                                <h4 style="font-family: 'DynaPuff', cursive; color: #475569; margin: 0 0 6px 0; font-size: 1.2em;">Core (1 Total)</h4>
+                                <p style="font-size: 0.95em; color: #475569; margin: 0 0 10px 0; line-height: 1.5;">The core is in the middle. It has six arms, one for each center. White is always opposite yellow, green opposite blue, and orange opposite red.</p>
+                            </div>
+                            <span style="font-size: 0.85em; font-weight: 800; color: #475569;">6 Arms • 6 Springs</span>
                         </div>
                     </div>
                 </div>

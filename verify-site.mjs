@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v195"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v197"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -6614,7 +6614,7 @@ try {
     assert.ok(suikaHtml.includes('id="btn-suika-shake"') && suikaHtml.includes('onclick="shakeSuika()"'), 'Suika side Shake button must exist in games.html');
     assert.ok(suikaHtml.includes('id="btn-suika-delete"') && suikaHtml.includes('onclick="toggleDeleteSuika()"'), 'Suika side Delete button must exist in games.html');
     assert.ok(suikaHtml.includes('suika-side-rail') && suikaHtml.includes('12x12x12'), 'Suika side rail + 12x12x12 max copy must be in games.html');
-    assert.ok(suikaHtml.includes('arcade-extra-games-d.js?v=27'), 'games.html must load arcade-extra-games-d.js?v=27');
+    assert.ok(suikaHtml.includes('arcade-extra-games-d.js?v=28'), 'games.html must load arcade-extra-games-d.js?v=28');
 
     const packDSuika = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-d.js'), 'utf8');
     const { sandbox: skSb, getEl: skGet } = makeBaseSandbox('suika');
@@ -6811,7 +6811,7 @@ try {
     }
     const packCSrcNow = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-c.js'), 'utf8');
     assert.ok(!packCSrcNow.includes('initTugwarGame'), 'Pack C must not contain the deleted Tug of War engine');
-    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=22') && upHtml.includes('arcade-extra-games-a.js?v=33'), 'cache-busters must be bumped for Pack A/C changes');
+    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=22') && upHtml.includes('arcade-extra-games-a.js?v=34'), 'cache-busters must be bumped for Pack A/C changes');
 
     // Behavioral: Rush doubles coin rewards; XP Scholar multiplies XP (extracted real functions)
     {
@@ -8731,6 +8731,16 @@ try { // the realistic cube of the Virtual Cube Playground
     fail('Virtual Cube Playground check', err);
 }
 
+try { // the guide: pictures of the pieces and the film without sound
+    const guide = fs.readFileSync(path.join(ROOT, 'guide.html'), 'utf8'), used = [...new Set([...guide.matchAll(/(?:src|poster)="(media\/[^"#?]+)"/g)].map((m) => m[1]))];
+    for (const f of used) assert.ok(fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 4000, `${f} is there`);
+    for (const n of ['center', 'edge', 'corner', 'core', 'exploded']) assert.ok(used.includes(`media/pieces/${n}.jpg`), `The picture of the ${n}`);
+    const film = fs.readFileSync(path.join(ROOT, 'media/pieces/pieces.mp4')), tag = guide.slice(guide.indexOf('<video class="piece-video"'), guide.indexOf('</video>'));
+    assert.ok(film.includes('vide') && !film.includes('soun') && !film.includes('mp4a'), 'The film has a picture and no sound track'); assert.ok(/ controls muted /.test(tag) && tag.includes('playsinline') && tag.includes('poster='), 'The player');
+    pass('Guide: real pictures of center, edge, corner and core, and a film without sound');
+} catch (err) {
+    fail('Guide pictures and film', err);
+}
 try { // the realistic cube videos: scrambles in the timer, algorithms
     const timer = fs.readFileSync(path.join(ROOT, 'timer.html'), 'utf8'), algs = fs.readFileSync(path.join(ROOT, 'algorithms.html'), 'utf8');
     for (const [name, h, id] of [['timer.html', timer, 'scramble-video'], ['algorithms.html', algs, 'alg-video']]) { const at = ['home-cube.js?v=2', 'play-cube.js?v=2', 'cube-video.js?v=1'].map((f) => h.indexOf(f)); assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2] && h.includes(`id="${id}"`), `${name} must load the cube video`); }

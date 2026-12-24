@@ -919,54 +919,33 @@
             }
         }
 
+        // Seen from a helicopter: the ground is 1:1 with the picture, so a finger finds the right car
+        const S = global.Block3D ? global.Block3D(ctx, W, H, { pitch: Math.PI / 2, x: W / 2, y: H / 2 + 30, z: 0, dist: 760, F: 760, cy: H / 2 + 30 }) : null;
+        function lot() {
+            const c = S.ctx, r = S.dice(5), x0 = OX - 6, y0 = OY - 6, x1 = OX + BOARD + 6, y1 = OY + BOARD + 6; S.sky('#4c9a3f', '#4c9a3f', H); const g = [[], []]; for (let i = 0; i < 900; i++) { const x = r() * W, y = 60 + r() * (H - 60), q = 2 + r() * 4; g[i % 2].push([[x, y, 0], [x + 1.6, y, 0], [x + 1, y - q, 0]]); } S.many(g[0], '#3d8433'); S.many(g[1], '#63b352');
+            S.face(S.flat(x1 - 4, OY + 2 * CELL - 6, W + 20, OY + 3 * CELL + 6, 0.2), '#4a4f5a'); S.face(S.flat(x0, y0, x1, y1, 0.3), '#4a4f5a'); for (let i = 0; i < 2600; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.14)'; c.fillRect(x0 + r() * (x1 - x0), y0 + r() * (y1 - y0), 2, 1.6); } for (let i = 0; i < 9; i++) S.face(S.disc(OX + r() * BOARD, OY + r() * BOARD, 0.4, 8 + r() * 12, 14), 'rgba(15,17,24,0.20)');
+            const l = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) l.push(S.flat(OX + i * CELL - 9, OY + j * CELL - 1.6, OX + i * CELL + 9, OY + j * CELL + 1.6, 0.5), S.flat(OX + i * CELL - 1.6, OY + j * CELL - 9, OX + i * CELL + 1.6, OY + j * CELL + 9, 0.5)); S.many(l, 'rgba(255,255,255,0.62)');
+            const yy = OY + 2.5 * CELL, a = OX + BOARD - 52; S.many([S.flat(a, yy - 5, a + 24, yy + 5, 0.6), [[a + 24, yy - 13, 0.6], [a + 44, yy, 0.6], [a + 24, yy + 13, 0.6]]], '#ffd84a');
+            const kerb = (ax, ay, bx, by) => { const n = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / 30)); for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, h = Math.abs(bx - ax) > 1; S.box(ax + (bx - ax) * u, ay + (by - ay) * u, 0, h ? (bx - ax) / n / 2 : 5, h ? 5 : (by - ay) / n / 2, 5, i % 2 ? '#e9edf2' : '#d8434a'); } }; kerb(x0 - 5, y0, x1 + 5, y0); kerb(x0 - 5, y1, x1 + 5, y1); kerb(x0, y0, x0, y1); kerb(x1, y0, x1, OY + 2 * CELL - 4); kerb(x1, OY + 3 * CELL + 4, x1, y1);
+            for (const [x, y, q] of [[24, 120, 17], [30, 210, 13], [22, 300, 18], [30, 400, 14], [24, 486, 17], [W - 24, 130, 17], [W - 28, 196, 12], [W - 24, 360, 17], [W - 28, 450, 13], [W - 22, 512, 16]]) { S.shadow(x + 7, y + 9, 0.3, q * 1.25, 0.35); for (const [u, v, k, h] of [[0, 0, 1, 12], [-0.6, 0.4, 0.66, 9], [0.6, 0.3, 0.7, 10], [0.1, -0.6, 0.66, 11]]) S.ball(x + u * q, y + v * q, h, q * k, '#3f9b46'); }
+        }
+        function car3D(car, x, y) {
+            const long = car.len > 2, L = car.len * CELL / 2 - 7, w = 22, c = car.col, a = car.dir === 'h' ? 0 : Math.PI / 2 * (car.r > 2 ? -1 : 1), f = S.frame(x, y, 0, a), glass = '#1f3a52', dark = S.lit(c, 0.78); const hx = car.dir === 'h' ? L : w, hy = car.dir === 'h' ? w : L; for (const k of [1, 4]) S.face(S.flat(x - hx + 8 - k, y - hy + 10 - k, x + hx + 8 + k, y + hy + 10 + k, 0.6), 'rgba(8,10,18,0.26)');
+            for (const u of long ? [-L * 0.66, -L * 0.36, L * 0.68] : [-L * 0.6, L * 0.6]) for (const v of [-1, 1]) f.put(u, v * (w + 1), 6, 9, 3.4, 6, '#14161c');
+            if (long) { // a truck with a big box, or a bus
+                if (car.c % 2 === car.r % 2) { f.put(L - 17, 0, 14, 16, w, 10, c).put(L - 13, 0, 28, 10, w - 2, 5, glass).put(L - 20, 0, 34, 9, w - 2, 1.4, c).put(-16, 0, 11, L - 18, w - 3, 3, '#2b3140').put(-18, 0, 30, L - 20, w + 1, 16, '#eef1f5', (n, br, p) => { if (n === 4) { S.many([S.patch(p, 0.04, 0.42, 0.96, 0.58)], S.lit(c, br)); S.many([0.2, 0.4, 0.6, 0.8].map(u => S.patch(p, u, 0, u + 0.008, 1)), 'rgba(40,50,70,0.35)'); } }); }
+                else f.put(0, 0, 24, L, w, 18, c, (n, br, p) => { if (n === 4) { S.many([S.patch(p, 0.05, 0.10, 0.95, 0.20), S.patch(p, 0.05, 0.80, 0.95, 0.90)], S.lit('#ffffff', br)); S.many([0.16, 0.46, 0.76].map(u => S.patch(p, u, 0.34, u + 0.12, 0.66)), S.lit(c, 0.62)); } }).put(L - 3, 0, 27, 4, w - 3, 9, glass);
+            } else { f.put(0, 0, 13, L, w, 8, c, (n, br, p) => { if (n === 4 && car.hero) S.many([S.patch(p, 0, 0.36, 1, 0.45), S.patch(p, 0, 0.55, 1, 0.64)], '#ffffff'); }).put(-6, 0, 26, 27, w - 3, 5.5, glass).put(-9, 0, 32.5, 17, w - 4, 1.4, car.hero ? c : S.lit(c, 1.06)); for (const v of [-1, 1]) f.put(14, v * (w + 2), 21, 2.4, 3.4, 2, dark); if (car.hero) f.put(-9, 0, 43, 10, 10, 10, '#14161d', S.stickers(S.skin(), 3)); }
+            for (const v of [-1, 1]) f.put(L - 1.5, v * 15, 15, 2.4, 4.6, 3, '#fff6b8').put(-L + 1.5, v * 15, 15, 2.2, 4.6, 3, '#ff3b3b'); f.draw();
+        }
         function draw(overlayTitle = '', overlaySub = '', accent = '#ef4444') {
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = '#fde047'; ctx.font = '900 18px DynaPuff, sans-serif'; ctx.textAlign = 'left';
-            ctx.fillText(`🚗 LOT #${level} • Moves: ${moves}`, 20, 42);
-
-            // Reset button
-            ctx.fillStyle = '#334155'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.roundRect(W - 140, 18, 120, 36, 10); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('🔄 Reset Lot', W - 80, 41);
-
-            // Asphalt 6x6 Grid
-            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 6;
-            ctx.beginPath(); ctx.roundRect(OX - 6, OY - 6, BOARD + 12, BOARD + 12, 14); ctx.fill(); ctx.stroke();
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 2;
-            for (let i = 1; i < N; i++) {
-                ctx.beginPath(); ctx.moveTo(OX + i * CELL, OY); ctx.lineTo(OX + i * CELL, OY + BOARD); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(OX, OY + i * CELL); ctx.lineTo(OX + BOARD, OY + i * CELL); ctx.stroke();
+            if (S) {
+                S.begin(); S.still('lot', lot); const held = (hold && !paused && cars[hold.idx] && !cars[hold.idx].hero) ? hold.idx : -1;
+                cars.map((car, i) => ({ car, i, x: OX + (car.c + (car.dir === 'h' ? car.len / 2 : 0.5)) * CELL, y: OY + (car.r + (car.dir === 'v' ? car.len / 2 : 0.5)) * CELL })).sort((a, b) => Math.hypot(b.x - W / 2, b.y - H / 2 - 30) - Math.hypot(a.x - W / 2, a.y - H / 2 - 30)).forEach(({ car, i, x, y }) => car3D(car, x + (i === held ? Math.sin(Date.now() / 45) * 1.6 : 0), y)); S.end();
+                ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(OX + BOARD + 8, OY + 2 * CELL - 31, 46, 22, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('EXIT', OX + BOARD + 31, OY + 2 * CELL - 15);
             }
-
-            // EXIT GATE on Row 2 Right Edge!
-            ctx.fillStyle = '#22c55e';
-            ctx.fillRect(OX + BOARD + 2, OY + 2 * CELL + 4, 24, CELL - 8);
-            ctx.fillStyle = '#0f172a'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('OUT', OX + BOARD + 14, OY + 2.5 * CELL + 4);
-
-            // Draw Cube Cars
-            const heldIdx = (hold && !paused && cars[hold.idx] && !cars[hold.idx].hero) ? hold.idx : -1;
-            let carIdxDraw = -1;
-            for (const car of cars) {
-                carIdxDraw++;
-                const tremble = carIdxDraw === heldIdx ? Math.sin(Date.now() / 45) * 1.6 : 0;
-                const x = OX + car.c * CELL + 5 + tremble;
-                const y = OY + car.r * CELL + 5;
-                const cw = (car.dir === 'h' ? car.len * CELL : CELL) - 10;
-                const ch = (car.dir === 'v' ? car.len * CELL : CELL) - 10;
-                ctx.fillStyle = car.col;
-                ctx.strokeStyle = car.hero ? '#fef08a' : '#0f172a';
-                ctx.lineWidth = car.hero ? 4 : 3;
-                ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 12); ctx.fill(); ctx.stroke();
-                // Windshield & headlights
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
-                ctx.beginPath(); ctx.roundRect(x + 8, y + 8, cw - 16, ch - 16, 6); ctx.fill();
-                if (car.hero) {
-                    ctx.fillStyle = '#ffffff'; ctx.font = '900 20px sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText('🏎️ ➡️', x + cw / 2, y + ch / 2 + 7);
-                }
-            }
+            ctx.fillStyle = 'rgba(12,18,34,0.92)'; ctx.fillRect(0, 0, W, 66); ctx.fillStyle = '#fde047'; ctx.font = '900 18px DynaPuff, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`🚗 LOT #${level} • Moves: ${moves}`, 20, 42);
+            ctx.fillStyle = '#0369a1'; ctx.beginPath(); ctx.roundRect(W - 140, 21, 120, 36, 10); ctx.fill(); ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.roundRect(W - 140, 16, 120, 36, 10); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔄 Reset Lot', W - 80, 39);
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }
 
