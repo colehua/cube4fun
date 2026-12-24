@@ -598,12 +598,13 @@
 
             // Walls
             for (const w of fl.walls) {
+                if (global.CubeProps?.ready()) { ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(w.x + 5, w.y + 7, w.w, w.h); global.CubeProps.plate(ctx, w.x, w.y, w.w, w.h, '#8a5a34', 4); continue; }
                 ctx.fillStyle = '#1e293b'; rRect(w.x, w.y, w.w, w.h, 5); ctx.fill();
                 ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.stroke();
             }
             // Gems & Exit
             ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            for (const gm of gems) if (!gm.got) ctx.fillText('💎', gm.x, gm.y + Math.sin(animT * 5) * 3);
+            for (const gm of gems) if (!gm.got && !global.CubeProps?.draw(ctx, 'gem', gm.x, gm.y + Math.sin(animT * 5) * 3, 30, { colors: ['#35c8ff'] })) ctx.fillText('💎', gm.x, gm.y + Math.sin(animT * 5) * 3);
             const ready = gems.every(g => g.got);
             ctx.fillStyle = ready ? 'rgba(34,197,94,0.28)' : 'rgba(100,116,139,0.22)';
             ctx.beginPath(); ctx.arc(fl.exit.x, fl.exit.y, 24, 0, Math.PI * 2); ctx.fill();
@@ -618,11 +619,13 @@
             }
             // Guards & Thief
             for (const g of guards) {
+                if (global.CubeProps?.draw(ctx, 'robot', g.x, g.y - 4, 50, { colors: ['#28408f', '#ef4444'] })) continue;
                 ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(g.x, g.y, 13, 0, Math.PI * 2); ctx.fill();
                 ctx.strokeStyle = '#fef2f2'; ctx.lineWidth = 2; ctx.stroke();
                 ctx.font = '15px sans-serif'; ctx.fillText('👮', g.x, g.y + 1);
             }
-            if (global.CubeSkin && global.CubeSkin.isCustom()) {
+            if (global.CubeProps?.ready()) global.CubeProps.me(ctx, thief.x, thief.y, thief.r * 2.4, {});
+            else if (global.CubeSkin && global.CubeSkin.isCustom()) {
                 global.CubeSkin.drawCube2D(ctx, thief.x, thief.y, thief.r * 2.1, { grid: 2, radius: 6, lineWidth: 2.5, face: true });
             } else {
                 ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(thief.x, thief.y, thief.r, 0, Math.PI * 2); ctx.fill();
@@ -1299,6 +1302,7 @@
             for (const tr of trains) {
                 const a = NODES[tr.from], b = NODES[tr.to];
                 const x = a.x + (b.x - a.x) * tr.t, y = a.y + (b.y - a.y) * tr.t;
+                if (global.CubeProps?.draw(ctx, 'truck', x, y - 3, 58, { colors: [tr.col], flip: b.x < a.x, angle: Math.atan2(b.y - a.y, Math.abs(b.x - a.x)) })) continue;
                 ctx.fillStyle = tr.col; rRect(x - 18, y - 12, 36, 24, 7); ctx.fill();
                 ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
                 ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

@@ -634,6 +634,7 @@
                 }
 
                 // Baseball sphere
+if (!(global.CubeProps?.draw(ctx, 'baseball', pitch.x, pitch.y, pitch.r * 2.1, { angle: pitch.z * 9, colors: pitch.moneyball ? ['#ffd23a'] : undefined }))) {
                 ctx.fillStyle = pitch.moneyball ? '#facc15' : pitch.col;
                 ctx.beginPath();
                 ctx.arc(pitch.x, pitch.y, pitch.r, 0, Math.PI * 2);
@@ -646,6 +647,7 @@
                 ctx.beginPath();
                 ctx.arc(pitch.x + pitch.r * 0.35, pitch.y, pitch.r * 0.6, Math.PI - 0.7, Math.PI + 0.7);
                 ctx.stroke();
+}
             }
 
             // Soaring Hit Baseball
@@ -659,10 +661,12 @@
                     ctx.arc(tr.x, tr.y, 4 + (i / flight.trail.length) * 5, 0, Math.PI * 2);
                     ctx.fill();
                 }
+if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 2.2, { angle: flight.bx * 0.06 }))) {
                 ctx.fillStyle = flight.moneyball ? '#fde047' : '#ffffff';
                 ctx.beginPath();
                 ctx.arc(flight.bx, flight.by, flight.br, 0, Math.PI * 2);
                 ctx.fill();
+}
             }
 
             // Cubie Batter + Animated Bat
@@ -1891,6 +1895,7 @@
                 ctx.rotate(skater.rot);
 
                 // Neon Skateboard
+if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, -27, 10, 54, 7, '#c8323f'), global.CubeProps.draw(ctx, 'marble', -15, 20, 11, { colors: ['#f4ead2'] }), global.CubeProps.draw(ctx, 'marble', 15, 20, 11, { colors: ['#f4ead2'] })))) {
                 rrect(ctx, -26, 10, 52, 8, 4);
                 ctx.fillStyle = '#f43f5e';
                 ctx.fill();
@@ -1902,6 +1907,7 @@
                 ctx.arc(-15, 20, 4.5, 0, Math.PI * 2);
                 ctx.arc(15, 20, 4.5, 0, Math.PI * 2);
                 ctx.fill();
+}
 
                 // Cubie Skater
                 drawMiniCubie(ctx, 0, -8, 36, {
@@ -2258,6 +2264,7 @@
 
             // Trees & Boulders
             for (const h of hazards) {
+                if (global.CubeProps?.draw(ctx, h.kind === 'tree' ? 'snowpine' : 'rock', h.x, h.y - (h.kind === 'tree' ? 24 : 2), h.kind === 'tree' ? 78 : 48, { shadow: 0.46 })) continue;
                 if (h.kind === 'tree') {
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
                     ctx.beginPath();
@@ -3407,6 +3414,7 @@
                 }
 
                 const br = 8.5 + ball.z * 0.055;
+if (!(global.CubeProps?.draw(ctx, 'tennis', ball.x, ball.y - ball.z * 0.55, br * 2.3, { angle: ball.y * 0.05 }))) {
                 ctx.fillStyle = ball.smash ? '#fde047' : '#bef264';
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 1.6;
@@ -3414,6 +3422,7 @@
                 ctx.arc(ball.x, ball.y - ball.z * 0.55, br, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.stroke();
+}
             }
 
             // Scoreboard Pill on Left Sideline
@@ -4532,12 +4541,19 @@
                 ctx.restore();
             }
 
+            const carPic = (c) => { // a real racing car from above
+                const mine = onlineRole !== 'none' ? (c.humanSlot === onlineSlot) : !!c.isPlayer;
+                const sk = (mine && global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+                if (mine && global.CubeProps?.ready()) { ctx.strokeStyle = 'rgba(253,224,71,0.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.stroke(); }
+                return global.CubeProps?.draw(ctx, 'racecar', 0, 0, 46, { colors: [sk ? sk.primary : c.col], angle: Math.PI / 2, shadow: 0.3 });
+            };
             // F1 Cars
             for (const c of cars) {
                 ctx.save();
                 ctx.translate(c.x, c.y);
                 ctx.rotate(c.ang);
                 // Shadow
+if (!(carPic(c))) {
                 ctx.fillStyle = 'rgba(0,0,0,0.4)';
                 rrect(ctx, -15, -7, 32, 18, 5);
                 ctx.fill();
@@ -4563,6 +4579,7 @@
                 ctx.beginPath();
                 ctx.ellipse(-1, 0, 6, 3.8, 0, 0, Math.PI * 2);
                 ctx.fill();
+}
                 ctx.restore();
                 if (onlineRole !== 'none' && c.humanSlot >= 0) {
                     const isMe = c.humanSlot === onlineSlot;
@@ -4970,20 +4987,35 @@
             ctx.fillStyle = '#1e293b'; ctx.fillRect(W / 2 - 140, 18, 280, 18);
             ctx.fillStyle = fury > 35 ? '#fb923c' : '#ef4444'; ctx.fillRect(W / 2 - 140, 18, 280 * (fury / 100), 18);
             ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.strokeRect(W / 2 - 140, 18, 280, 18);
+            const trunk = (x, y, w, h, col) => { // a round log: dark bark at the sides, light in the middle, knots
+                if (!global.CubeProps?.ready()) return false;
+                const lg = ctx.createLinearGradient(x, 0, x + w, 0);
+                lg.addColorStop(0, '#2f1a0c'); lg.addColorStop(0.18, '#6b4021'); lg.addColorStop(0.40, '#a86c3a'); lg.addColorStop(0.62, '#8a552b'); lg.addColorStop(1, '#2a160a');
+                ctx.fillStyle = lg; ctx.fillRect(x, y, w, h);
+                ctx.globalAlpha = 0.18; ctx.fillStyle = col; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1;
+                ctx.strokeStyle = 'rgba(30,14,4,0.42)'; ctx.lineWidth = 1.6; ctx.beginPath();
+                for (let k = 1; k < 9; k++) { const gx = x + w * k / 9; ctx.moveTo(gx, y); ctx.bezierCurveTo(gx + 4, y + h * 0.35, gx - 4, y + h * 0.65, gx + (k % 3) - 1, y + h); } ctx.stroke();
+                ctx.fillStyle = 'rgba(20,8,2,0.55)'; ctx.fillRect(x, y + h - 2.5, w, 2.5); ctx.fillStyle = 'rgba(255,220,170,0.22)'; ctx.fillRect(x, y, w, 2);
+                return true;
+            };
             // Totem Trunk
             for (let i = 0; i < logs.length; i++) {
                 const l = logs[i], ly = H - 120 - i * 54;
+if (!(trunk(W / 2 - 42, ly, 84, 54, l.col))) {
                 ctx.fillStyle = l.col; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3;
                 ctx.fillRect(W / 2 - 42, ly, 84, 54); ctx.strokeRect(W / 2 - 42, ly, 84, 54);
+}
                 if (l.branch !== 0) {
                     const bx = l.branch < 0 ? W / 2 - 142 : W / 2 + 42;
+if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx + 24 : bx, ly + 19, 76, 14, '#7a4a22'), [0, 1, 2].every(k => global.CubeProps.draw(ctx, 'tree', bx + (l.branch < 0 ? 16 + k * 16 : 84 - k * 16), ly + 20 + (k % 2) * 8, 50, { angle: l.branch * 1.35 }))))) {
                     ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#14532d';
                     ctx.beginPath(); ctx.roundRect(bx, ly + 14, 100, 24, 8); ctx.fill(); ctx.stroke();
+}
                 }
             }
             for (const f of flying) {
                 ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
-                ctx.fillStyle = f.col; ctx.fillRect(-38, -22, 76, 44); ctx.restore();
+                if (!trunk(-38, -22, 76, 44, f.col)) { ctx.fillStyle = f.col; ctx.fillRect(-38, -22, 76, 44); } ctx.restore();
             }
             // Karate Cubie
             const px = W / 2 + side * 98 + (chopAnim > 0 ? -side * 22 : 0);
@@ -5181,6 +5213,7 @@
                 ctx.beginPath(); ctx.moveTo(cur.x, cur.y); ctx.lineTo(cur.x + (cur.x - drag.x) * 1.4, cur.y + (cur.y - drag.y) * 1.4); ctx.stroke(); ctx.setLineDash([]);
             }
             for (const s of stones) {
+                if (global.CubeProps?.draw(ctx, 'stone', s.x, s.y, s.r * 2.5, { colors: [s.team === 'player' ? '#0b78d0' : '#dc2626'], shadow: 0.3 })) continue;
                 ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = s.team === 'player' ? '#0284c7' : '#dc2626';
                 ctx.beginPath(); ctx.arc(s.x, s.y, s.r - 5, 0, Math.PI * 2); ctx.fill();
@@ -5589,18 +5622,20 @@
             for (const a of allies) {
                 if (!a.alive) continue;
                 drawMiniCubie(ctx, a.x, a.y, a.player ? 38 : 30, { useSkin: !!a.player, body: a.player ? '#0284c7' : '#38bdf8', stickers: ['#38bdf8', '#fde047', '#ffffff', '#22c55e'] });
-                if (a.hasBall) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(a.x + 18, a.y, 9, 0, Math.PI * 2); ctx.fill(); }
+                if (a.hasBall && !global.CubeProps?.draw(ctx, 'volleyball', a.x + 18, a.y, 21, { colors: ['#ef3b36', '#ffb3ae', '#ffffff'] })) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(a.x + 18, a.y, 9, 0, Math.PI * 2); ctx.fill(); }
                 if (twoP && a.player) { ctx.fillStyle = '#7dd3fc'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('P1', a.x, a.y - 25); }
             }
             if (catchT > 0 && allies[0]) { ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(allies[0].x, allies[0].y, 32, 0, Math.PI * 2); ctx.stroke(); }
             for (const f of foes) {
                 if (!f.alive) continue;
                 drawMiniCubie(ctx, f.x, f.y, (twoP && f.player2) ? 38 : 34, { body: '#dc2626', stickers: ['#ef4444', '#f97316', '#fde047', '#0f172a'] });
-                if (f.hasBall) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(f.x - 18, f.y, 9, 0, Math.PI * 2); ctx.fill(); }
+                if (f.hasBall && !global.CubeProps?.draw(ctx, 'volleyball', f.x - 18, f.y, 21, { colors: ['#ef3b36', '#ffb3ae', '#ffffff'] })) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(f.x - 18, f.y, 9, 0, Math.PI * 2); ctx.fill(); }
                 if (twoP && f.player2) { ctx.fillStyle = '#fda4af'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('P2', f.x, f.y - 25); }
             }
             if (catchT2 > 0 && foes[1]) { ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(foes[1].x, foes[1].y, 32, 0, Math.PI * 2); ctx.stroke(); }
             for (const b of balls) {
+                if (global.CubeProps?.ready()) { ctx.strokeStyle = b.owner === 'free' ? '#fde047' : (b.owner === 'player' ? '#38bdf8' : '#ef4444'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, 14, 0, Math.PI * 2); ctx.stroke(); }
+                if (global.CubeProps?.draw(ctx, 'volleyball', b.x, b.y, 24, { colors: b.owner === 'free' ? ['#ffd23a', '#fff3b8', '#ffffff'] : b.owner === 'player' ? ['#2e9bff', '#bfe3ff', '#ffffff'] : ['#ef3b36', '#ffb3ae', '#ffffff'], angle: b.x * 0.04 })) continue;
                 ctx.fillStyle = b.owner === 'free' ? '#fde047' : (b.owner === 'player' ? '#38bdf8' : '#ef4444');
                 ctx.beginPath(); ctx.arc(b.x, b.y, 11, 0, Math.PI * 2); ctx.fill();
             }

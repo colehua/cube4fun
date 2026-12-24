@@ -334,6 +334,7 @@
                 ctx.fillStyle = 'rgba(0, 240, 255, 0.35)'; ctx.fillRect(4, GOAL_TOP, 14, GOAL_BOT - GOAL_TOP);
                 ctx.fillStyle = 'rgba(244, 63, 94, 0.35)'; ctx.fillRect(W - 18, GOAL_TOP, 14, GOAL_BOT - GOAL_TOP);
                 const drawMallet = (m, col, inner) => {
+                    if (global.CubeProps?.draw(ctx, 'chip', m.x, m.y, m.r * 2.1, { colors: [col, inner] })) return;
                     ctx.fillStyle = col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
                     ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                     ctx.fillStyle = inner;
@@ -760,9 +761,14 @@
 
             // Pop Bumpers
             for (const bm of BUMPERS) {
+                if (bm.flash > 0) { ctx.save(); ctx.shadowColor = bm.col; ctx.shadowBlur = 34; }
+                const cap = global.CubeProps?.draw(ctx, 'chip', bm.x, bm.y - 2, bm.r * 2.35 + (bm.flash > 0 ? 9 : 0), { colors: [bm.col, bm.flash > 0 ? '#ffffff' : '#fff3c4'], shadow: 0.36 });
+                if (bm.flash > 0) ctx.restore();
                 ctx.fillStyle = bm.flash > 0 ? '#ffffff' : bm.col;
                 ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+                if (!cap) {
                 ctx.beginPath(); ctx.arc(bm.x, bm.y, bm.r + (bm.flash > 0 ? 4 : 0), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                }
                 ctx.fillStyle = '#0f172a'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText(String(bm.pts), bm.x, bm.y + 5);
             }
@@ -772,7 +778,9 @@
                 const tx = fl.px + Math.cos(fl.angle) * fl.len;
                 const ty = fl.py + Math.sin(fl.angle) * fl.len;
                 ctx.strokeStyle = col; ctx.lineWidth = 14; ctx.lineCap = 'round';
+                ctx.save(); ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.moveTo(fl.px + 3, fl.py + 6); ctx.lineTo(tx + 3, ty + 6); ctx.stroke(); ctx.restore();
                 ctx.beginPath(); ctx.moveTo(fl.px, fl.py); ctx.lineTo(tx, ty); ctx.stroke();
+                ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(fl.px, fl.py - 4); ctx.lineTo(tx, ty - 4); ctx.stroke();
                 ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(fl.px, fl.py, 7, 0, Math.PI * 2); ctx.fill();
             };
             drawFlipper(flipL, flipL.pressed ? '#fde047' : '#38bdf8');
@@ -782,9 +790,11 @@
             if (global.CubeSkin && global.CubeSkin.isCustom()) {
                 global.CubeSkin.drawCube2D(ctx, ball.x, ball.y, ball.r * 2.1, { grid: 2, shape: 'circle', lineWidth: 2.2 });
             } else {
+                if (!(global.CubeProps?.draw(ctx, 'steelball', ball.x, ball.y, ball.r * 2.1))) {
                 ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ball.x - 3, ball.y - 3, 3.5, 0, Math.PI * 2); ctx.fill();
+                }
             }
 
             // Bottom touch hint labels
@@ -1095,7 +1105,8 @@
                         if (p.down) ctx.globalAlpha = 0.72;
                         ctx.fillStyle = 'rgba(2, 6, 23, 0.34)';
                         ctx.beginPath(); ctx.ellipse(base.x, base.y, 9 * sc, 4 * sc, 0, 0, Math.PI * 2); ctx.fill();
-                        if (p.down) {
+                        if (global.CubeProps?.fit(ctx, 'pin', base.x, base.y - (p.down ? 5 : 21) * sc, 17 * sc, 44 * sc, { angle: p.down ? p.ang + Math.PI / 2 : 0 })) { /* a real pin */ }
+                        else if (p.down) {
                             // Fallen 3D pin lying on the wood lane
                             ctx.translate(base.x, base.y);
                             ctx.rotate(p.ang);
@@ -1121,11 +1132,13 @@
                         const br = Math.max(8, ball.r * bCen.s);
                         ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
                         ctx.beginPath(); ctx.ellipse(bFoot.x, bFoot.y + 2, br * 1.08, br * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+if (!(global.CubeProps?.draw(ctx, 'bowlingball', bCen.x, bCen.y, br * 2.1, { colors: ['#1d4ed8'], angle: phase === 'aim' ? 0 : ball.y * 0.03 }))) {
                         const bg = ctx.createRadialGradient(bCen.x - br * 0.3, bCen.y - br * 0.35, br * 0.12, bCen.x, bCen.y, br);
                         bg.addColorStop(0, '#60a5fa'); bg.addColorStop(0.55, '#1d4ed8'); bg.addColorStop(1, '#0f172a');
                         ctx.fillStyle = bg; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
                         ctx.beginPath(); ctx.arc(bCen.x, bCen.y, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                         drawMiniCubie(ctx, bCen.x, bCen.y, br * 0.82, { face: false });
+}
                     }
                 }
             } else {
@@ -1145,9 +1158,11 @@
                 for (const p of pins) {
                     ctx.save(); ctx.translate(p.x, p.y);
                     if (p.down) { ctx.rotate(p.ang); ctx.globalAlpha = 0.65; }
+if (!(global.CubeProps?.fit(ctx, 'pin', 0, -8, 16, 38))) {
                     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
                     ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                     ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+}
                     ctx.restore();
                 }
                 if (phase === 'aim') {
@@ -1156,9 +1171,11 @@
                     ctx.beginPath(); ctx.moveTo(ball.x, ball.y - 20); ctx.lineTo(aimX, ball.y - 165); ctx.stroke();
                     ctx.restore();
                 }
+if (!(global.CubeProps?.draw(ctx, 'bowlingball', ball.x, ball.y, ball.r * 2.1, { colors: ['#1d4ed8'] }))) {
                 ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 drawMiniCubie(ctx, ball.x, ball.y, 18, { face: false });
+}
             }
 
             if (banner.life > 0) {
@@ -1395,8 +1412,10 @@
                 const a = sa + wheelAngle;
                 ctx.save(); ctx.translate(WHEEL_X + Math.cos(a) * WHEEL_R, wy + Math.sin(a) * WHEEL_R);
                 ctx.rotate(a - Math.PI / 2);
+if (!(global.CubeProps?.fit(ctx, 'knife', 0, 18, 17, 66))) {
                 ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-4, -10, 8, 36);
                 ctx.fillStyle = '#38bdf8'; ctx.fillRect(-6, 22, 12, 18);
+}
                 ctx.restore();
             }
 
@@ -1406,16 +1425,23 @@
                 const a = ap.angle + wheelAngle;
                 const ax = WHEEL_X + Math.cos(a) * (WHEEL_R + 20);
                 const ay = wy + Math.sin(a) * (WHEEL_R + 20);
+if (!(global.CubeProps?.draw(ctx, 'apple', ax, ay, 30, { colors: ['#ffc91f'] }))) {
                 ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.arc(ax, ay, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = '#fef9c3'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText('$', ax, ay + 4);
+}
             }
 
             // Spinning Cube Wheel
             ctx.save(); ctx.translate(WHEEL_X, wy); ctx.rotate(wheelAngle);
             ctx.fillStyle = isBoss ? '#eab308' : '#1d4ed8';
             ctx.strokeStyle = isBoss ? '#fef08a' : '#38bdf8'; ctx.lineWidth = 5;
+            const log = global.CubeProps?.ready() && ctx.createRadialGradient(0, 0, 4, 0, 0, WHEEL_R);
+            if (log) { // a slice of a tree with rings and bark
+                for (let k = 0; k <= 14; k++) log.addColorStop(k / 14, isBoss ? (k % 2 ? '#e8b23a' : '#f7d674') : (k % 2 ? '#c98f52' : '#e5b679'));
+                ctx.fillStyle = log; ctx.strokeStyle = '#5a3517'; ctx.lineWidth = 9;
+            }
             ctx.beginPath(); ctx.arc(0, 0, WHEEL_R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             drawMiniCubie(ctx, 0, 0, 82, {
                 useSkin: !isBoss,
@@ -1431,9 +1457,11 @@
 
             // Flying or Ready knife
             const ky = flying ? flying.y : H - 82;
+if (!(global.CubeProps?.fit(ctx, 'knife', W / 2, ky + 6, 19, 74))) {
             ctx.fillStyle = '#f8fafc'; ctx.beginPath();
             ctx.moveTo(W / 2, ky - 24); ctx.lineTo(W / 2 + 7, ky + 12); ctx.lineTo(W / 2 - 7, ky + 12); ctx.closePath(); ctx.fill();
             ctx.fillStyle = '#0ea5e9'; ctx.fillRect(W / 2 - 6, ky + 12, 12, 22);
+}
 
             // Remaining knives indicator on left
             for (let i = 0; i < knivesLeft; i++) {

@@ -1390,7 +1390,7 @@
             for (const r of rocks) {
                 drawMiniCubie(ctx, r.x, r.y, r.r * 1.75, {
                     body: '#334155', stickers: ['#64748b', '#94a3b8', '#475569', '#cbd5e1'],
-                    stroke: '#38bdf8', rot: r.rot, face: false
+                    stroke: '#38bdf8', rot: r.rot, face: false, model: 'rock'
                 });
             }
             ctx.fillStyle = '#fde047';
@@ -1401,6 +1401,7 @@
             if (ship.invuln <= 0 || Math.floor(ship.invuln * 12) % 2 === 0) {
                 const astSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
                 ctx.save(); ctx.translate(ship.x, ship.y); ctx.rotate(ship.a);
+                if (global.CubeProps?.draw(ctx, 'fighter', 0, 0, 52, { colors: astSk ? [astSk.primary, astSk.secondary] : ['#e8edf6', '#2f8cff'], angle: Math.PI / 2 })) { ctx.restore(); if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent); return; }
                 ctx.fillStyle = astSk ? astSk.primary : '#38bdf8'; ctx.strokeStyle = astSk ? astSk.border : '#ffffff'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-14, -12); ctx.lineTo(-8, 0); ctx.lineTo(-14, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
                 if (astSk && global.CubeSkin) {
@@ -2029,6 +2030,7 @@
             // Falling Rocks
             for (const rk of rocks) {
                 const wob = rk.state === 'wobble' ? Math.sin(performance.now() * 0.04) * 3 : 0;
+                if (global.CubeProps?.draw(ctx, 'rock', rk.c * CW + CW / 2 + wob, rk.y, 38)) continue;
                 ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.arc(rk.c * CW + CW / 2 + wob, rk.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             }
@@ -2039,7 +2041,7 @@
             }
             // Monsters
             for (const en of enemies) {
-                drawMiniCubie(ctx, en.x, en.y, 24 + en.puff * 7, { body: '#450a0a', stickers: [en.col, '#fde047', en.col, '#f97316'], stroke: '#ffffff' });
+                drawMiniCubie(ctx, en.x, en.y, 24 + en.puff * 7, { body: '#450a0a', stickers: [en.col, '#fde047', en.col, '#f97316'], stroke: '#ffffff', model: 'alien', colors: [en.col], grow: 1.5 });
             }
             // Player Dig Dug Cubie
             if (me.invuln <= 0 || Math.floor(me.invuln * 12) % 2 === 0) {
@@ -2574,9 +2576,21 @@
             ctx.fillStyle = sky; ctx.fillRect(0, 0, W, SAND_Y);
             ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W - 95, 72, 34, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#0369a1'; ctx.fillRect(0, SAND_Y - 38, W, 38);
+            const drawBeach = () => { // palms, a striped pole and a real net
+                if (!global.CubeProps?.ready()) return false;
+                for (const [px, s] of [[46, 210], [W - 34, 230], [148, 130]]) global.CubeProps.draw(ctx, 'palm', px, SAND_Y + 8 - s * 0.44, s, { flip: px < W / 2 });
+                ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.2; ctx.beginPath();
+                const nh = Math.min(66, (SAND_Y - NET_TOP) * 0.55); for (let k = 0; k <= 6; k++) { ctx.moveTo(NET_X - 5 + k * 5, NET_TOP + 6 - k * 1.6); ctx.lineTo(NET_X - 5 + k * 5, NET_TOP + 6 + nh - k * 1.6); } for (let k = 0; k <= 8; k++) { ctx.moveTo(NET_X - 5, NET_TOP + 6 + k * nh / 8); ctx.lineTo(NET_X + 25, NET_TOP - 4 + k * nh / 8); } ctx.stroke();
+                global.CubeProps.bar(ctx, NET_X + 22, NET_TOP - 10, 6, SAND_Y - NET_TOP + 6, '#c9d2de', { up: true });
+                global.CubeProps.bar(ctx, NET_X - 5, NET_TOP, 10, SAND_Y - NET_TOP + 6, '#e4333f', { up: true });
+                ctx.fillStyle = '#ffffff'; for (let y = NET_TOP + 14; y < SAND_Y; y += 26) ctx.fillRect(NET_X - 5, y, 10, 12);
+                return true;
+            };
             ctx.fillStyle = '#fcd34d'; ctx.fillRect(0, SAND_Y, W, H - SAND_Y);
+if (!(drawBeach())) {
             ctx.fillStyle = '#ffffff'; ctx.fillRect(NET_X - 5, NET_TOP, 10, SAND_Y - NET_TOP);
             ctx.fillStyle = '#ef4444'; ctx.fillRect(NET_X - 7, NET_TOP, 14, 14);
+}
 
             drawMiniCubie(ctx, me.x, me.y, me.r * 1.9, { useSkin: true, stickers: ['#38bdf8', '#fde047', '#22c55e', '#ffffff'], lookX: 2.5 });
             drawMiniCubie(ctx, ai.x, ai.y, ai.r * 1.9, { stickers: ['#f43f5e', '#f97316', '#fde047', '#ec4899'], lookX: -2.5 });
@@ -2587,9 +2601,11 @@
                 ctx.fillText('P2 (⬅️/➡️+⬆️)', ai.x, ai.y - 30);
             }
 
+if (!(global.CubeProps?.draw(ctx, 'volleyball', ball.x, ball.y, ball.r * 2.1, { angle: ball.x * 0.03 }))) {
             ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r * 0.55, 0, Math.PI); ctx.fill();
+}
 
             if (banner.life > 0) {
                 ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.beginPath(); ctx.roundRect(W / 2 - 190, 18, 380, 38, 12); ctx.fill();
@@ -3122,6 +3138,7 @@
             for (let y = scroll - 60; y < H; y += 60) {
                 ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(W - 60, y); ctx.stroke();
             }
+            if (global.CubeProps?.ready()) for (let k = 0; k < 6; k++) for (const s of [0, 1]) { const y = ((k * 118 + s * 60 + scroll * 1) % (H + 120) + H + 120) % (H + 120) - 60; global.CubeProps.draw(ctx, (k + s) % 3 ? 'palm' : 'tree', s ? W - 12 : 12, y, 64); }
             for (const wk of wake) {
                 ctx.fillStyle = `rgba(255,255,255,${wk.life})`;
                 ctx.beginPath(); ctx.arc(wk.x, wk.y, 12 * (0.6 - wk.life), 0, Math.PI * 2); ctx.fill();
@@ -3130,6 +3147,7 @@
                 if (o.kind === 'gate') {
                     ctx.strokeStyle = o.hit ? '#4ade80' : '#fde047'; ctx.lineWidth = 4; ctx.setLineDash([8, 6]);
                     ctx.beginPath(); ctx.moveTo(o.x - o.w / 2, o.y); ctx.lineTo(o.x + o.w / 2, o.y); ctx.stroke(); ctx.setLineDash([]);
+                    if (global.CubeProps?.draw(ctx, 'barrel', o.x - o.w / 2, o.y - 4, 32, { colors: ['#e5322d'] }) && global.CubeProps.draw(ctx, 'barrel', o.x + o.w / 2, o.y - 4, 32, { colors: ['#e5322d'] })) continue;
                     ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(o.x - o.w / 2, o.y, 10, 0, Math.PI * 2); ctx.arc(o.x + o.w / 2, o.y, 10, 0, Math.PI * 2); ctx.fill();
                 } else if (o.kind === 'ramp') {
                     ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
@@ -3145,8 +3163,10 @@
             // Jet Ski Rider (scales up when airborne!)
             const scale = ski.airT > 0 ? 1 + Math.sin((ski.airT / 0.85) * Math.PI) * 0.45 : 1;
             ctx.save(); ctx.translate(ski.x, ski.y); ctx.scale(scale, scale);
+if (!(global.CubeProps?.draw(ctx, 'jetski', 0, 2, 74, { colors: ['#ffc21a', '#e5322d'], angle: (ski.vx || 0) * 0.0009 }))) {
             ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(18, 18); ctx.lineTo(-18, 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+}
             drawMiniCubie(ctx, 0, 2, 22, { useSkin: true, stickers: ['#38bdf8', '#facc15', '#ec4899', '#22c55e'] });
             ctx.restore();
 
@@ -3826,7 +3846,7 @@
                 drawMiniCubie(ctx, f.x, f.y, f.r * 1.7, {
                     body: f.boss ? '#581c87' : '#312e81',
                     stickers: f.boss ? ['#a855f7', '#ef4444', '#facc15', '#ec4899'] : ['#6366f1', '#f43f5e', '#38bdf8', '#a855f7'],
-                    stroke: f.boss ? '#fde047' : '#ffffff', lookX: -2.5
+                    stroke: f.boss ? '#fde047' : '#ffffff', lookX: -2.5, model: 'dragon', flip: true, grow: f.boss ? 1.7 : 1.55, colors: f.boss ? ['#7b2cbf', '#ff5d8f'] : ['#3f4bd8', '#49c6ff']
                 });
                 if (f.boss) {
                     ctx.fillStyle = '#1e293b'; ctx.fillRect(f.x - 42, f.y - f.r - 16, 84, 8);
@@ -3837,6 +3857,7 @@
             if (me.invuln <= 0 || Math.floor(me.invuln * 12) % 2 === 0) {
                 // Flapping Dragon Wing!
                 const flap = Math.sin(performance.now() * 0.018) * 16;
+                if (global.CubeProps?.draw(ctx, 'dragon', me.x, me.y + flap * 0.12, 78, { colors: ['#f2a413', '#ff5a1f'], angle: flap * 0.004, sy: 1 + flap * 0.006 })) { if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent); return; }
                 ctx.fillStyle = '#f59e0b';
                 ctx.beginPath(); ctx.moveTo(me.x - 10, me.y); ctx.lineTo(me.x - 32, me.y - 24 + flap); ctx.lineTo(me.x + 8, me.y - 12); ctx.closePath(); ctx.fill();
                 drawMiniCubie(ctx, me.x, me.y, 34, { useSkin: true, body: '#b45309', stickers: ['#facc15', '#f97316', '#ef4444', '#fde047'], stroke: '#fef08a', lookX: 2.5 });

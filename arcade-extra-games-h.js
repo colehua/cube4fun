@@ -1182,7 +1182,7 @@
                     const cx = BX + c * CELL + CELL / 2;
                     const cy = BY + r * CELL + CELL / 2;
                     ctx.moveTo(cx + 22, cy);
-                    ctx.arc(cx, cy, 22, 0, Math.PI * 2, true);
+                    ctx.arc(cx, cy, 22, Math.PI * 2, 0, true);
                 }
             }
             const frameGrad = ctx.createLinearGradient(BX, BY, BX, BY + bh);
@@ -1190,6 +1190,12 @@
             frameGrad.addColorStop(1, '#1e3a8a');
             ctx.fillStyle = frameGrad;
             ctx.fill('evenodd');
+            // every hole has a dark upper rim and a light lower rim, like thick plastic
+            for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+                const cx = BX + c * CELL + CELL / 2, cy = BY + r * CELL + CELL / 2;
+                ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(2,8,40,0.75)'; ctx.beginPath(); ctx.arc(cx, cy, 23, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+                ctx.strokeStyle = 'rgba(150,195,255,0.70)'; ctx.beginPath(); ctx.arc(cx, cy, 23, Math.PI * 0.05, Math.PI * 0.95); ctx.stroke();
+            }
             ctx.strokeStyle = '#60a5fa';
             ctx.lineWidth = 3;
             rRect(ctx, BX - 10, BY - 8, bw + 20, bh + 18, 18);
@@ -5651,8 +5657,17 @@
             g.addColorStop(0, '#020617'); g.addColorStop(1, '#1e3a8a');
             ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
             ctx.save(); ctx.translate(0, camY);
+            const floor3 = (x, y, w, h, col) => { // one floor of a house: painted wall, lit windows, a concrete edge
+                if (!global.CubeProps?.ready()) return false;
+                global.CubeProps.plate(ctx, x, y, w, h, col, 3);
+                ctx.fillStyle = '#d9dde4'; ctx.fillRect(x - 3, y, w + 6, 5); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x, y + 5, w, 2);
+                const n = Math.max(1, Math.floor(w / 26)), step = w / n, wh = Math.max(5, h - 15);
+                for (let k = 0; k < n; k++) { const wx = x + step * (k + 0.5) - 6; ctx.fillStyle = '#222b3d'; ctx.fillRect(wx - 1, y + 9, 14, wh + 2); ctx.fillStyle = (k * 7 + Math.round(y)) % 3 ? '#ffe08a' : '#7fb6dd'; ctx.fillRect(wx, y + 10, 12, wh); ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(wx, y + 10, 4, wh); }
+                return true;
+            };
             for (let i = 0; i < blocks.length; i++) {
                 const b = blocks[i];
+                if (floor3(b.x, b.y, b.w, b.h, b.col)) continue;
                 ctx.fillStyle = b.col; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 5); ctx.fill(); ctx.stroke();
             }
@@ -5660,12 +5675,16 @@
                 const hx = W / 2 + Math.sin(hook.ang) * 195;
                 ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.moveTo(W / 2, hook.y - 120); ctx.lineTo(hx, hook.y); ctx.stroke();
+if (!(floor3(hx - hook.w / 2, hook.y, hook.w, hook.h, hook.col))) {
                 ctx.fillStyle = hook.col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.roundRect(hx - hook.w / 2, hook.y, hook.w, hook.h, 5); ctx.fill(); ctx.stroke();
+}
             }
             if (falling) {
+if (!(floor3(falling.x, falling.y, falling.w, falling.h, falling.col))) {
                 ctx.fillStyle = falling.col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.roundRect(falling.x, falling.y, falling.w, falling.h, 5); ctx.fill(); ctx.stroke();
+}
             }
             ctx.font = '900 18px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }

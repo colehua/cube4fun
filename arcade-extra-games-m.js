@@ -200,7 +200,7 @@
                         }
                     }
                     // Painter-sort hazards, briefcases & player far -> near!
-                    const list = [];
+                    const list = [], real = global.CubeProps?.ready(); if (real && GPU) GPU.endScene(ctx);
                     for (const h of hazards) if (h.z > 24 && h.z < 1750) list.push({ kind: 'h', z: h.z, h });
                     for (const b of briefcases) if (b.z > 24 && b.z < 1750) list.push({ kind: 'b', z: b.z, b });
                     list.push({ kind: 'p', z: 155 });
@@ -233,12 +233,16 @@
                                 // Rolling brown wooden cargo barrel!
                                 const bp = cam.project(lx, 18, h.z);
                                 const br = Math.max(6, 22 * bp.s);
+                                if (!(real && global.CubeProps.draw(ctx, 'barrel', bp.x, bp.y, br * 2.7, { colors: ['#a8622a'], angle: Math.PI / 2 }))) {
                                 C3.drawRect(ctx, bp.x - br * 1.15, bp.y - br, br * 2.3, br * 2, '#b45309', '#fef08a', 2);
+                                }
                             }
                         } else if (it.kind === 'b') {
                             const bp = cam.project(LANES[it.b.lane], 24 + Math.sin(animT * 6) * 5, it.b.z);
                             const r = Math.max(5, 16 * bp.s);
+                            if (!(real && global.CubeProps.draw(ctx, 'chest', bp.x, bp.y, r * 3))) {
                             C3.drawRect(ctx, bp.x - r, bp.y - r * 0.75, r * 2, r * 1.5, '#facc15', '#78350f', 2);
+                            }
                         } else {
                             if (invuln <= 0 || Math.floor(invuln * 14) % 2 === 0) {
                                 const sh = cam.project(px, 0.5, 155);
@@ -248,9 +252,9 @@
                                 const sz = Math.max(20, 44 * pp.s);
                                 const shH = duckT > 0 ? sz * 0.55 : sz;
                                 const trSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
-                                C3.drawObbyBox3D(ctx, pp.x - sz * 0.5, pp.y - shH * 0.5, sz, shH, 10, 8, trSk ? trSk.body : '#0f172a', { top: trSk ? trSk.primary : '#facc15', side: trSk ? trSk.side : '#22c55e', front: trSk ? trSk.body : '#0f172a' });
+                                if (!real) C3.drawObbyBox3D(ctx, pp.x - sz * 0.5, pp.y - shH * 0.5, sz, shH, 10, 8, trSk ? trSk.body : '#0f172a', { top: trSk ? trSk.primary : '#facc15', side: trSk ? trSk.side : '#22c55e', front: trSk ? trSk.body : '#0f172a' });
                                 if (GPU) GPU.flush(ctx);
-                                drawMiniCubie(ctx, pp.x, pp.y, Math.min(sz, shH), { stroke: duckT > 0 ? '#38bdf8' : '#fde047', face: false });
+                                drawMiniCubie(ctx, pp.x, pp.y, Math.min(sz, shH) * (real ? 1.15 : 1), { stroke: duckT > 0 ? '#38bdf8' : '#fde047', face: false });
                             }
                         }
                     }
@@ -758,12 +762,15 @@
                         }
                     }
                     const kegIcons = [];
+                    const real = global.CubeProps?.ready(); if (real && GPU) GPU.endScene(ctx);
+                    if (real) for (const [tx, s] of [[60, 120], [235, 96], [330, 130], [W - 40, 110]]) global.CubeProps.draw(ctx, s > 115 ? 'tree' : 'pine', tx, GROUND_Y - 8 - s * 0.46, s, { shadow: 0.46 });
                     for (const b of blocks) {
+                        if (real && global.CubeProps.fit(ctx, b.kind === 'keg' ? 'barrel' : 'crate', b.x + b.w / 2 + 2, b.y + b.h / 2 - 2, b.w + 4, b.h + 4, { colors: ['#d8262f'] })) { if (b.kind === 'stone') { ctx.fillStyle = 'rgba(120,132,150,0.72)'; ctx.fillRect(b.x + 1, b.y + 1, b.w - 1, b.h - 1); } continue; }
                         const col = b.kind === 'keg' ? '#dc2626' : (b.kind === 'stone' ? '#64748b' : '#b45309');
                         C3.drawObbyBox3D(ctx, b.x, b.y, b.w, b.h, 14, 10, col);
                         if (b.kind === 'keg') kegIcons.push({ x: b.x + b.w / 2, y: b.y + 26 });
                     }
-                    for (const pr of projs) C3.drawEllipse(ctx, pr.x, pr.y, pr.r, pr.r, pr.col, '#0f172a', 2, 16);
+                    for (const pr of projs) if (!(real && global.CubeProps.draw(ctx, 'rock', pr.x, pr.y, pr.r * 2.3, { angle: pr.x * 0.04 }))) C3.drawEllipse(ctx, pr.x, pr.y, pr.r, pr.r, pr.col, '#0f172a', 2, 16);
                     for (const pt of parts) C3.drawRect(ctx, pt.x - 3, pt.y - 3, 6, 6, pt.col, null);
                     if (GPU) GPU.endScene(ctx);
                     for (const kg of kegIcons) {
@@ -996,8 +1003,12 @@
                     C3.drawBox(ctx, cam, 30, 36, W - 30, H - 30, -16, 0, '#14532d', { top: '#166534', front: '#052e16', stroke: '#22c55e' });
                     C3.drawBox(ctx, cam, 54, 52, 128, 108, 0, 44, '#b91c1c', { top: '#dc2626', stroke: '#fef08a' });
                     // Targets (Cows & Golden Cubes rising smoothly in 3D Z!)
+                    const real = global.CubeProps?.ready(), sprites = [];
+                    const show = (name, x, y, z, size, o) => { const q = cam.project(x, y, z); sprites.push([name, q.x, q.y, size * q.s, o]); };
+                    if (real) for (const [tx, ty] of [[200, 60], [330, 48], [470, 56], [620, 50], [W - 60, 120], [W - 54, 250], [52, 260], [64, 380]]) show((tx + ty) % 4 ? 'pine' : 'tree', tx, ty, 26, 74, { shadow: 0.46 });
                     for (const t of targets) {
                         C3.drawShadow(ctx, cam, t.x, t.y, 12, 9, 0.36);
+                        if (real) { show(t.gold ? 'cube' : 'cow', t.x, t.y, t.z + 12, t.gold ? 34 : 46, t.gold ? { colors: ['#7a5200', '#ffd23a', '#ffc21a', '#ffe27a', '#f5ad12'] } : { flip: t.x > ufo.x, angle: Math.min(0.6, t.z * 0.01) }); continue; }
                         if (t.gold) C3.drawRubikCube3D(ctx, cam, t.x, t.y, t.z, 22, { topColors: ['#fde047','#f59e0b','#fde047','#f59e0b','#ffffff','#f59e0b','#fde047','#f59e0b','#fde047'] });
                         else {
                             C3.drawBox(ctx, cam, t.x - 10, t.y - 7, t.x + 10, t.y + 7, t.z, t.z + 14, '#f8fafc', { top: '#ffffff', front: '#e2e8f0', stroke: '#0f172a' });
@@ -1020,13 +1031,15 @@
                     // Police Choppers
                     for (const ch of choppers) {
                         C3.drawShadow(ctx, cam, ch.x, ch.y, 16, 10, 0.3);
-                        C3.drawCylinder3D(ctx, cam, ch.x, ch.y, 15, 86, 98, '#ef4444', '#1e3a8a', '#ffffff');
+                        if (real) show('heli', ch.x, ch.y, 92, 66, { colors: ['#26438f'], flip: ch.x > ufo.x }); else C3.drawCylinder3D(ctx, cam, ch.x, ch.y, 15, 86, 98, '#ef4444', '#1e3a8a', '#ffffff');
                     }
                     // Hovering 3D Flying Saucer!
                     C3.drawShadow(ctx, cam, ufo.x, ufo.y, 26, 18, 0.32);
-                    C3.drawCylinder3D(ctx, cam, ufo.x, ufo.y, 32, 96, 106, '#94a3b8', '#475569', '#38bdf8');
-                    C3.drawCylinder3D(ctx, cam, ufo.x, ufo.y, 15, 106, 118, '#38bdf8', '#0284c7', '#e0f2fe');
+                    if (real) show('saucer', ufo.x, ufo.y, 108, 98, { colors: ['#38bdf8'] });
+                    else { C3.drawCylinder3D(ctx, cam, ufo.x, ufo.y, 32, 96, 106, '#94a3b8', '#475569', '#38bdf8');
+                    C3.drawCylinder3D(ctx, cam, ufo.x, ufo.y, 15, 106, 118, '#38bdf8', '#0284c7', '#e0f2fe'); }
                     if (GPU) GPU.endScene(ctx);
+                    for (const s of sprites) global.CubeProps.draw(ctx, s[0], s[1], s[2], s[3], s[4]);
                 } else {
                     ctx.fillStyle = '#166534'; ctx.fillRect(24, 24, W - 48, H - 48);
                     for (const t of targets) { ctx.fillStyle = t.gold ? '#facc15' : '#ffffff'; ctx.fillRect(t.x - 10, t.y - 8, 20, 16); }
@@ -1216,20 +1229,24 @@
                     if (GPU) GPU.beginScene(ctx, W, H, { clear: '#0369a1' });
                     C3.drawBox(ctx, cam, 20, 24, W - 20, H - 20, -16, 0, '#0284c7', { top: '#0ea5e9', front: '#075985', stroke: '#7dd3fc' });
                     // 3D Tropical Islands with Palm Trees
-                    const palmQueue = [];
+                    const palmQueue = [], real = global.CubeProps?.ready(), sprites = [];
+                    const show = (name, x, y, z, size, o) => { const q = cam.project(x, y, z); sprites.push([name, q.x, q.y, size * q.s, o, y]); };
                     for (const isl of islands) {
                         C3.drawCylinder3D(ctx, cam, isl.x, isl.y, isl.r, 0, 10, '#fde68a', '#d97706', '#92400e');
                         C3.drawCylinder3D(ctx, cam, isl.x, isl.y, isl.r * 0.65, 10, 16, '#22c55e', '#15803d', null);
+                        if (real) { show('palm', isl.x - 10, isl.y - 6, 52, 92, {}); show('palm', isl.x + 16, isl.y + 4, 44, 72, { flip: true }); show('rock', isl.x + isl.r * 0.5, isl.y + isl.r * 0.45, 14, 22, {}); continue; }
                         C3.drawCylinder3D(ctx, cam, isl.x, isl.y, 5, 16, 46, '#92400e', '#78350f', null);
                         const pt = cam.project(isl.x, isl.y, 48);
                         palmQueue.push({ x: pt.x, y: pt.y + 6 });
                     }
                     // Treasure chests
                     for (const ch of chests) {
+                        if (real) { show('chest', ch.x, ch.y, 10, 36, { shadow: 0.42 }); continue; }
                         C3.drawBox(ctx, cam, ch.x - 10, ch.y - 8, ch.x + 10, ch.y + 8, 0, 14, '#f59e0b', { top: '#fde047', stroke: '#78350f' });
                     }
                     // 3D Galleons (Player & Skeleton Frigates)
                     const drawShip3D = (s, hull, sail) => {
+                        if (real) { show('galleon', s.x, s.y, 26, s === ship ? 88 : 80, { colors: [sail, s === ship ? '#2f6fe0' : '#16181f'], flip: Math.cos(s.ang || 0) < 0, angle: Math.sin(animT * 2 + s.x * 0.02) * 0.05 }); return; }
                         C3.drawShadow(ctx, cam, s.x, s.y, 22, 16, 0.3);
                         C3.drawBox(ctx, cam, s.x - 18, s.y - 12, s.x + 18, s.y + 12, 0, 14, hull, { stroke: '#0f172a' });
                         C3.drawBox(ctx, cam, s.x - 3, s.y - 3, s.x + 3, s.y + 3, 14, 48, '#78350f');
@@ -1246,6 +1263,7 @@
                         C3.drawEllipse(ctx, bp.x, bp.y, 5 * bp.s, 5 * bp.s, b.fromMe ? '#fde047' : '#ef4444', null, 0, 10);
                     }
                     if (GPU) GPU.endScene(ctx);
+                    for (const s of sprites.sort((a, b) => a[5] - b[5])) global.CubeProps.draw(ctx, s[0], s[1], s[2], s[3], s[4]);
                     ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
                     for (const pl of palmQueue) ctx.fillText('🌴', pl.x, pl.y);
                 } else {
@@ -1428,12 +1446,14 @@
                     const list = objs.filter(o => o.z > 24 && o.z < 1700).map(o => ({ kind: 'o', z: o.z, o }));
                     list.push({ kind: 'p', z: 150 });
                     list.sort((a, b) => b.z - a.z);
+                    const real = global.CubeProps?.ready(); if (real && GPU) GPU.endScene(ctx);
                     for (const it of list) {
                         if (it.kind === 'o') {
                             const o = it.o;
                             if (o.kind === 'tree') {
                                 const fp = cam.project(o.x, 0, o.z);
                                 const sc = fp.s;
+                                if (real && global.CubeProps.draw(ctx, 'snowpine', fp.x, fp.y - 56 * sc, 122 * sc, { shadow: 0.46 })) continue;
                                 C3.drawRect(ctx, fp.x - 5 * sc, fp.y - 24 * sc, 10 * sc, 24 * sc, '#78350f', null);
                                 C3.drawQuad(ctx, [{ x: fp.x, y: fp.y - 96 * sc }, { x: fp.x - 32 * sc, y: fp.y - 20 * sc }, { x: fp.x + 32 * sc, y: fp.y - 20 * sc }], '#15803d', null);
                                 C3.drawQuad(ctx, [{ x: fp.x, y: fp.y - 96 * sc }, { x: fp.x - 13 * sc, y: fp.y - 65 * sc }, { x: fp.x + 13 * sc, y: fp.y - 65 * sc }], '#ffffff', null);

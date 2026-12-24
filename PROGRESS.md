@@ -1,5 +1,10 @@
 # Summary
-- What changed (`arcade-extra-games-k.js?v=83`, `cube4fun-app-v165`), CubeCraft: **the Cube-a-Verse** behind the Cube Portal, a round cloud island 300 blocks wide:
+- What changed (`cube4fun-app-v166`): **real 3D models in the arcade games**. New files `arcade-props.js` and `arcade-props.png` hold 56 models with light, shadow and shine: cube hero, balls, cars, tanks, ships, trees, animals, robots, zombies, dragons and more.
+  - About 60 games lost their flat shapes and got these models. Each game keeps its topic, its rules and its controls.
+  - Tower Defense has grass, a road, trees and towers that turn to the enemy. Pirates have real ships and palms. Bowling has real pins.
+  - The player is a real little cube in almost every game, with the skin from the shop.
+  - `tools/make-arcade-props.mjs` paints the models again. The games draw the old simple shape until the picture is loaded.
+- Before that (`arcade-extra-games-k.js?v=83`, `cube4fun-app-v165`), CubeCraft: **the Cube-a-Verse** behind the Cube Portal, a round cloud island 300 blocks wide:
   - A big sign "WELCOME TO CUBE-A-VERSE", 150 visitors (children and adults with cube heads), chefs, customers, dancers, guards and cube pets. They stop, look at you and wave.
   - 7 rides you can sit in (press X): Cube Wheel, Carousel, Spinning Cups, Rainbow Roller Coaster, Flying Rockets, Sky Drop Tower, Cloud Express train.
   - 10 shops with a free snack (7 new foods), the Cube Castle with a big cube mech on the throne, 10 statues, the giant Cube God that holds the cube universe.
@@ -14,13 +19,13 @@
   - **Wolves hunt sheep**: most sheep escape. **Godzilla** looks like in the films. **Mechs** have a hero face. **Clouds** are soft, thick and lit by the sun.
 - **Cut the Candy Rope** (`arcade-extra-games-i.js?v=22`): no free falls, 1100 stages, 100 super hard ones (1001-1100, key H) with portals, lasers, springs, fuse ropes and more. New candy kitchen pictures.
 - **Home page** (`index.html`, `home-cube.js`): a realistic 3D cube to turn, scramble and solve, Cole's best official times (read from `bc-rankings.html`), buttons in 3 groups, the hint "Try pressing every rocket emoji...".
-- How verified: `verify-site.mjs` in parts with new tests, pictures of each new body and of the sky.
-- What to review: the home page on a phone, Candy Rope stage 1001, Haunted Mode with both levels, a village at night, the sky at noon and at sunset.
+- How verified (v166): all test blocks pass, with a new test for the models; pictures of every changed game. Before: `verify-site.mjs` in parts with new tests, pictures of each new body and of the sky.
+- What to review: Tower Defense, UFO Abduction, Pirate Ship, Angry Cubes, Runner; the home page on a phone, Candy Rope stage 1001, Haunted Mode with both levels, a village at night, the sky at noon and at sunset.
 - Assumptions: EASY is the default, because small children play. Wolves do not hunt on Peaceful.
 - Blockers: None
 
 Status: IN PROGRESS
-Goal / Definition of done: every request live. Next pushes: 30 videos, better pictures in every game.
+Goal / Definition of done: every request live. Next pushes: 30 videos, better animals and mobs, a check of every page.
 Tasks:
 - [x] CubeCraft: Ghast fireballs, bounce back, arrows one-shot, sword 2-3 hits
 - [x] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
@@ -64,6 +69,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Real 3D models in about 60 arcade games (sw v166). BC rankings checked: no changes.
 - 2026-12-23: CubeCraft: the Cube-a-Verse with rides, shops, visitors, castle and Cube God (k.js?v=83, sw v165). BC rankings checked: no changes.
 - 2026-12-23: Battle: realistic mechs, boss and arena (sw v164). BC rankings checked: no changes.
 - 2026-12-23: Plants vs Cubes: 100 levels, 73 plants, 12 new zombies, 4 bosses, 4 worlds (sw v163). BC rankings checked: no changes.

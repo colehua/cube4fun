@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=83') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=83') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync20'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -6516,7 +6516,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v165"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v166"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -6543,7 +6543,7 @@ try {
     assert.ok(suikaHtml.includes('id="btn-suika-shake"') && suikaHtml.includes('onclick="shakeSuika()"'), 'Suika side Shake button must exist in games.html');
     assert.ok(suikaHtml.includes('id="btn-suika-delete"') && suikaHtml.includes('onclick="toggleDeleteSuika()"'), 'Suika side Delete button must exist in games.html');
     assert.ok(suikaHtml.includes('suika-side-rail') && suikaHtml.includes('12x12x12'), 'Suika side rail + 12x12x12 max copy must be in games.html');
-    assert.ok(suikaHtml.includes('arcade-extra-games-d.js?v=24'), 'games.html must load arcade-extra-games-d.js?v=24');
+    assert.ok(suikaHtml.includes('arcade-extra-games-d.js?v=25'), 'games.html must load arcade-extra-games-d.js?v=25');
 
     const packDSuika = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-d.js'), 'utf8');
     const { sandbox: skSb, getEl: skGet } = makeBaseSandbox('suika');
@@ -6740,7 +6740,7 @@ try {
     }
     const packCSrcNow = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-c.js'), 'utf8');
     assert.ok(!packCSrcNow.includes('initTugwarGame'), 'Pack C must not contain the deleted Tug of War engine');
-    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=21') && upHtml.includes('arcade-extra-games-a.js?v=29'), 'cache-busters must be bumped for Pack A/C changes');
+    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=21') && upHtml.includes('arcade-extra-games-a.js?v=30'), 'cache-busters must be bumped for Pack A/C changes');
 
     // Behavioral: Rush doubles coin rewards; XP Scholar multiplies XP (extracted real functions)
     {
@@ -8492,6 +8492,31 @@ try { // the big 3D cube of the home page
     pass('Home page: the 3D cube turns, mixes and solves itself, the hint for the secret rocket is there');
 } catch (err) {
     fail('Home page 3D cube', err);
+}
+
+try { // the realistic models of the arcade games: one picture with all of them, and the simple shape as long as it is not there
+    const src = fs.readFileSync(path.join(ROOT, 'arcade-props.js'), 'utf8'), png = fs.readFileSync(path.join(ROOT, 'arcade-props.png')), sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    for (const page of ['games.html', 'game-mode2.html', 'game-mode3.html']) {
+        const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+        assert.ok(/arcade-props\.js\?v=\d+/.test(html) && html.indexOf('arcade-props.js') < html.indexOf('arcade-3d-fx.js?'), `${page} must load arcade-props.js before the games`);
+    }
+    for (const f of ['arcade-props.js', 'arcade-props.png']) assert.ok(sw.includes(`'./${f}'`), `sw.js must precache ${f}`);
+    const pictures = []; let bad = 0;
+    const context = () => new Proxy({ globalAlpha: 1, drawImage() { pictures.push(1); }, getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4).fill(16) }), createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }), createLinearGradient: () => ({ addColorStop() {} }) }, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { if (typeof v === 'number' && !Number.isFinite(v)) bad++; o[k] = v; return true; } });
+    let clock = 0; const box = { console, Math, performance: { now: () => (clock += 20) }, document: { createElement: () => ({ width: 1, height: 1, getContext: context }) }, Image: class {} };
+    box.window = box; vm.createContext(box); vm.runInContext(src, box, { filename: 'arcade-props.js' });
+    const P = box.CubeProps, c = context();
+    assert.equal(P.ready(), false); assert.equal(P.draw(c, 'cow', 10, 10, 40), false, 'Before the picture is there, the game must draw its simple shape'); assert.equal(P.me(c, 5, 5, 30), false);
+    assert.equal(png.readUInt32BE(16), 8 * 160, 'The picture is 8 models wide'); assert.equal(png.readUInt32BE(20), Math.ceil(P.names.length / 8) * 160, 'The table and the picture must hold the same number of models');
+    P._use({}); for (const n of P.names) { pictures.length = 0; assert.equal(P.draw(c, n, 50, 50, 60, { colors: ['#ff0000', '#00ff00'], angle: 1, flip: true, shadow: 0.4 }), true, `${n} must be drawn`); assert.ok(pictures.length); assert.equal(P.fit(c, n, 50, 50, 60, 30), true); }
+    assert.equal(P.draw(c, 'nothing', 1, 1, 10), false); assert.equal(P.draw(c, 'cow', 1, 1, 0), false); assert.ok(P.me(c, 5, 5, 30)); assert.equal(bad, 0, 'No number may be broken');
+    // every model that a game asks for must exist
+    const asked = new Set(), files = fs.readdirSync(ROOT).filter((f) => /^arcade-extra-games-[a-jl-z]\.js$/.test(f)).concat('games.html', 'arcade-3d-fx.js');
+    for (const f of files) { const code = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of code.matchAll(/(?:CubeProps\??\.|Prop\??\.)(?:draw|fit)\([\w.]+, '(\w+)'/g)) asked.add(m[1]); for (const m of code.matchAll(/\bmodel: '(\w+)'/g)) asked.add(m[1]); for (const m of code.matchAll(/\bshow\('(\w+)', /g)) asked.add(m[1]); }
+    assert.ok(asked.size > 30, `The games must use many models (${asked.size})`); for (const n of asked) assert.ok(P.names.includes(n), `There is no model with the name ${n}`);
+    pass(`Realistic models: ${P.names.length} models in one picture, ${asked.size} used by the games, simple shapes until the picture is ready`);
+} catch (err) {
+    fail('Realistic models of the arcade games', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

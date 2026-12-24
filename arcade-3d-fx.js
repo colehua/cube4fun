@@ -1536,6 +1536,12 @@
                 ctx.shadowBlur = pal.chromaLevel >= 2 ? size * 0.5 : (pal.chromaLevel >= 1 ? size * 0.36 : size * 0.24);
             } catch (_) {}
         }
+        // The realistic 3D model, as soon as its picture is there
+        if (global.CubeProps) {
+            const st = pal.stickers4;
+            if (o.shape === 'circle' ? global.CubeProps.draw(ctx, 'marble', 0, 0, size, { colors: [st[0], st[1]] })
+                : global.CubeProps.hero(ctx, size, { body: o.stroke || o.body || pal.body, stickers: st, face: o.face === true, lookX: o.lookX })) { ctx.restore(); return; }
+        }
         ctx.fillStyle = o.body || pal.body;
         ctx.strokeStyle = stroke;
         ctx.lineWidth = o.lineWidth || Math.max(1.8, size * 0.075);

@@ -841,7 +841,8 @@
                 }
 
                 // Painter-sort ALL 3D Cars, Walls, Bullets, Sparks, and Player far -> near (GPU-batched!)
-                const drawList = [];
+                const drawList = [], real = global.CubeProps?.ready();
+                if (real && GPU && GPU.endScene) GPU.endScene(ctx); // the pictures of the cars go between the walls, far things first
                 for (const c of covers) {
                     const cz = toZ(c.z);
                     if (cz > 12 && cz < 1950) drawList.push({ kind: 'cover', z: cz, c });
@@ -859,7 +860,11 @@
                         const zN = toZ(c.z - c.d * 0.5), zF = toZ(c.z + c.d * 0.5);
                         if (zF <= 24) continue;
                         const flash = c.hitFlash > 0;
-                        if (c.kind === 'car') {
+                        const cp = cam.project(c.x, 0, Math.max(30, zN)), cw = c.w * cp.s * 1.12, ch = c.h * cp.s * 1.12;
+                        if (c.kind === 'car' && real) {
+                            ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.ellipse(cp.x, cp.y, cw * 0.56, cw * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+                            global.CubeProps.fit(ctx, 'car', cp.x, cp.y - ch * 0.5, cw, ch, { colors: [flash ? '#fff3a8' : c.style.body] });
+                        } else if (c.kind === 'car') {
                             const bodyCol = flash ? '#fef08a' : c.style.body;
                             const roofCol = flash ? '#ffffff' : c.style.roof;
                             drawPrism(c.x - c.w * 0.5, c.x + c.w * 0.5, 6, 26, zN, zF, bodyCol);
@@ -896,11 +901,11 @@
                             const bp = cam.project(player.x, 22 + runBob, 160);
                             const sz = Math.max(26, 44 * bp.s);
                             const crSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
-                            C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.22, sz * 0.18, crSk ? crSk.body : '#0f172a', {
+                            if (!real) C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.22, sz * 0.18, crSk ? crSk.body : '#0f172a', {
                                 top: crSk ? crSk.primary : '#facc15', side: crSk ? crSk.side : '#22c55e', front: crSk ? crSk.body : '#0f172a'
                             });
                             if (GPU && GPU.flush) GPU.flush(ctx);
-                            drawMiniCubie(ctx, bp.x, bp.y, sz, {
+                            drawMiniCubie(ctx, bp.x, bp.y, real ? sz * 1.12 : sz, {
                                 stroke: inCoverNow ? '#22c55e' : (player.dashTimer > 0 ? '#38bdf8' : '#ef4444'),
                                 face: false
                             });

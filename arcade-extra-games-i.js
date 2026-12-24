@@ -6482,13 +6482,22 @@
                 ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(s.spike.x, s.spike.y, s.spike.r, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#fff'; ctx.font = '24px sans-serif'; ctx.fillText('🌋', s.spike.x, s.spike.y + 8);
             }
+            if (global.CubeProps?.ready()) { // glowing lava, rock and trees
+                const lg = ctx.createLinearGradient(0, H - 96, 0, H - 30); lg.addColorStop(0, 'rgba(255,110,20,0)'); lg.addColorStop(1, 'rgba(255,120,20,0.55)'); ctx.fillStyle = lg; ctx.fillRect(0, H - 96, W, 66);
+                for (const [x0, x1, y] of [[0, s.leftW, s.leftY], [s.rightX, W, s.rightY]]) {
+                    for (let yy = y + 24, r = 0; yy < H - 30; yy += 30, r++) for (let x = x0 + 14 + (r % 2) * 14; x < x1 - 8; x += 30) global.CubeProps.draw(ctx, 'rock', x, yy, 37, { angle: (x * 7 + yy * 3) % 6 });
+                    for (let x = x0 + 26, k = 0; x < x1 - 90; x += 58, k++) global.CubeProps.draw(ctx, k % 2 ? 'tree' : 'pine', x, y - 24, 56);
+                }
+            }
             // Drawn ink lines
             ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 8; ctx.lineCap = 'round';
             for (const seg of lines) { ctx.beginPath(); ctx.moveTo(seg.x1, seg.y1); ctx.lineTo(seg.x2, seg.y2); ctx.stroke(); }
             // Rover Cubie
             ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.rot);
             drawMiniCubie(ctx, 0, -4, 30, { useSkin: true, body: '#0284c7', stickers: ['#fde047', '#ef4444', '#22c55e', '#ffffff'] });
+            if (!(global.CubeProps?.draw(ctx, 'marble', -11, 14, 16, { colors: ['#30343e'] }) && global.CubeProps.draw(ctx, 'marble', 11, 14, 16, { colors: ['#30343e'] }))) {
             ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-11, 14, 7, 0, Math.PI * 2); ctx.arc(11, 14, 7, 0, Math.PI * 2); ctx.fill();
+            }
             ctx.restore();
             // Buttons: GO + CLEAR
             ctx.fillStyle = mode === 'draw' ? '#16a34a' : '#475569'; ctx.beginPath(); ctx.roundRect(W - 220, 14, 96, 36, 10); ctx.fill();
@@ -6687,7 +6696,7 @@
                 ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(110, 14, W - 220, 22);
                 ctx.fillStyle = '#fff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText(boss.name, W / 2, 30);
-                drawMiniCubie(ctx, boss.x, boss.y, 82, { body: boss.col, stickers: ['#fde047', '#ef4444', '#ffffff', '#0f172a'] });
+                drawMiniCubie(ctx, boss.x, boss.y, 82, { body: boss.col, stickers: ['#fde047', '#ef4444', '#ffffff', '#0f172a'], model: 'robot', grow: 1.6, colors: [boss.col, '#ffd23a'] });
             }
             for (const s of pShots) { ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, Math.PI * 2); ctx.fill(); }
             for (const b of bShots) { ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, Math.PI * 2); ctx.fill(); }

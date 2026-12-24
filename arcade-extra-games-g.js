@@ -1241,6 +1241,9 @@
 
             // Targets
             for (const t of targets) {
+                if (t.kind === 'armor' && global.CubeProps?.draw(ctx, 'robot', t.x, t.y, 66, { colors: [t.hp < t.maxHp ? '#f2711c' : '#5b6f8c', '#fde047'] })) continue;
+                if (t.kind === 'gold' && global.CubeProps?.draw(ctx, 'coin', t.x, t.y, 40)) continue;
+                if (t.kind === 'drone' && global.CubeProps?.draw(ctx, 'saucer', t.x, t.y, 62, { colors: ['#ef4444'] })) continue;
                 if (t.kind === 'drone') {
                     // Spinning rotors
                     ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
@@ -1891,6 +1894,7 @@
 
             // Mall Planter Pillars
             for (const p of PILLARS) {
+                if (global.CubeProps?.ready()) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.arc(p.x + 4, p.y + 6, p.r + 2, 0, Math.PI * 2); ctx.fill(); const pg = ctx.createRadialGradient(p.x - p.r * 0.4, p.y - p.r * 0.4, 2, p.x, p.y, p.r); pg.addColorStop(0, '#e8e2d6'); pg.addColorStop(1, '#8b8375'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#3d2817'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r - 6, 0, Math.PI * 2); ctx.fill(); global.CubeProps.draw(ctx, 'tree', p.x, p.y - p.r * 0.45, p.r * 2.7); continue; }
                 ctx.fillStyle = '#475569';
                 ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#15803d';
@@ -1907,9 +1911,11 @@
                 ctx.globalAlpha = 0.24;
                 ctx.beginPath(); ctx.arc(c.x, c.y + by, 21, 0, Math.PI * 2); ctx.fill();
                 ctx.globalAlpha = 1;
+                const box = global.CubeProps?.draw(ctx, 'crate', c.x, c.y + by, 36);
                 ctx.fillStyle = '#0f172a';
                 ctx.strokeStyle = col; ctx.lineWidth = 2.5;
-                rr(ctx, c.x - 14, c.y - 14 + by, 28, 28, 6); ctx.fill(); ctx.stroke();
+                if (box) { ctx.beginPath(); ctx.arc(c.x, c.y + by, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+                else { rr(ctx, c.x - 14, c.y - 14 + by, 28, 28, 6); ctx.fill(); ctx.stroke(); }
                 ctx.fillStyle = col; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
                 const ic = c.kind === 'medkit' ? '✚' : (c.kind === 'shotgun' ? 'S' : c.kind === 'railgun' ? 'R' : c.kind === 'minigun' ? 'M' : '🔥');
                 ctx.fillText(ic, c.x, c.y + 5 + by);
@@ -1941,7 +1947,7 @@
                 const st = z.kind === 'brute' ? ['#ef4444', '#facc15', '#991b1b', '#f97316']
                          : z.kind === 'spitter' ? ['#a855f7', '#c084fc', '#22c55e', '#9333ea']
                          : ['#22c55e', '#84cc16', '#16a34a', '#4ade80'];
-                drawMiniCubie(ctx, z.x, z.y, z.r * 1.8, { body, stickers: st, stroke: z.kind === 'brute' ? '#fde047' : '#052e16' });
+                drawMiniCubie(ctx, z.x, z.y, z.r * 1.8, { body, stickers: st, stroke: z.kind === 'brute' ? '#fde047' : '#052e16', model: 'zombie', grow: 1.5, flip: player && player.x < z.x, colors: z.hitFlash > 0 ? ['#ffffff', '#ffffff'] : z.kind === 'brute' ? ['#c96a5a', '#7a2323'] : z.kind === 'spitter' ? ['#a884d8', '#4c2a7d'] : z.kind === 'runner' ? ['#a8cf5a', '#c2571f'] : undefined });
                 if (z.kind === 'brute' || z.hp < z.maxHp) {
                     const bw = z.kind === 'brute' ? 68 : 28;
                     ctx.fillStyle = '#0f172a'; ctx.fillRect(z.x - bw / 2, z.y - z.r - 11, bw, 5);
@@ -2481,6 +2487,8 @@
             // AA Turrets
             for (const t of turrets) {
                 if (t.dead) continue;
+                const ta = Math.atan2(heli.y - t.y, heli.x - t.x);
+                if (global.CubeProps?.draw(ctx, 'crate', t.x, t.y + 4, 26) && global.CubeProps.draw(ctx, 'turret', t.x, t.y - 7, 40, { colors: ['#c8322c'], angle: ta + Math.PI / 2 })) continue;
                 ctx.fillStyle = '#7f1d1d';
                 rr(ctx, t.x - 14, t.y - 6, 28, 16, 4); ctx.fill();
                 const a = Math.atan2(heli.y - t.y, heli.x - t.x);
@@ -2493,7 +2501,7 @@
                 drawMiniCubie(ctx, d.x, d.y, d.r * 1.8, {
                     body: d.boss ? '#581c87' : '#312e81',
                     stickers: d.boss ? ['#ef4444', '#facc15', '#a855f7', '#f97316'] : ['#ef4444', '#6366f1', '#f43f5e', '#38bdf8'],
-                    stroke: d.boss ? '#fde047' : '#ef4444'
+                    stroke: d.boss ? '#fde047' : '#ef4444', model: 'saucer', grow: 1.7, colors: [d.boss ? '#b14cff' : '#ff5a4a']
                 });
                 if (d.boss) {
                     ctx.fillStyle = '#0f172a'; ctx.fillRect(d.x - 32, d.y - d.r - 12, 64, 6);
@@ -2507,20 +2515,29 @@
                 ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI * 2); ctx.fill();
             }
             for (const bm of bombs) {
+if (!(global.CubeProps?.draw(ctx, 'bomb', bm.x, bm.y, 22, { angle: bm.y * 0.03 }))) {
                 ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.ellipse(bm.x, bm.y, 8, 5, Math.atan2(bm.vy, bm.vx), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}
             }
             for (const s of eShots) {
                 ctx.fillStyle = '#ef4444';
                 ctx.beginPath(); ctx.arc(s.x, s.y, 5.5, 0, Math.PI * 2); ctx.fill();
             }
 
+            const heliPic = () => { // a real rescue helicopter with a turning rotor
+                const sk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+                if (!global.CubeProps?.draw(ctx, 'heli', 0, -2, 88, { colors: [sk ? sk.primary : '#e5322d'] })) return false;
+                ctx.fillStyle = 'rgba(230,238,250,0.30)'; ctx.beginPath(); ctx.ellipse(4, -26, 44 + Math.sin(time * 55) * 4, 4, 0, 0, Math.PI * 2); ctx.fill();
+                return true;
+            };
             // Rubik Rescue Chopper
             if (heli && (heli.invuln <= 0 || Math.floor(heli.invuln * 16) % 2 === 0)) {
                 ctx.save();
                 ctx.translate(heli.x, heli.y);
                 ctx.rotate(heli.tilt);
                 ctx.scale(heli.facing, 1);
+if (!(heliPic())) {
                 // Tail boom
                 ctx.fillStyle = '#334155';
                 ctx.fillRect(-44, -5, 32, 8);
@@ -2542,6 +2559,7 @@
                 const rw = 26 + Math.sin(time * 55) * 20;
                 ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3.5;
                 ctx.beginPath(); ctx.moveTo(-rw, -21); ctx.lineTo(rw, -21); ctx.stroke();
+}
                 ctx.restore();
             }
 
@@ -3014,6 +3032,7 @@
 
             // Gems
             for (const g of gems) {
+                if (global.CubeProps?.draw(ctx, g.kind === 'heal' ? 'heart' : 'gem', g.x, g.y, 25, { colors: [g.kind === 'heal' ? '#ff3f62' : '#38bdf8'] })) continue;
                 ctx.fillStyle = g.kind === 'heal' ? '#4ade80' : '#38bdf8';
                 ctx.beginPath();
                 ctx.moveTo(g.x, g.y - 10); ctx.lineTo(g.x + 8, g.y);
@@ -3029,7 +3048,8 @@
                          : ['#475569', '#94a3b8', '#ef4444', '#1e293b'];
                 drawMiniCubie(ctx, f.x, f.y, f.r * 1.8, {
                     body: f.kind === 'lich' ? '#3b0764' : '#0f172a',
-                    stickers: st, stroke: f.kind === 'lich' ? '#fde047' : '#a855f7'
+                    stickers: st, stroke: f.kind === 'lich' ? '#fde047' : '#a855f7',
+                    model: f.kind === 'imp' ? 'alien' : 'zombie', grow: 1.55, flip: wiz && wiz.x < f.x, colors: f.kind === 'imp' ? ['#ef4444'] : f.kind === 'lich' ? ['#d8c9ff', '#3b0764'] : f.kind === 'mage' ? ['#c9a6ee', '#6b21a8'] : ['#b9c4d4', '#39465c']
                 });
                 if (f.freezeT > 0) {
                     ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
@@ -3530,6 +3550,10 @@
             ctx.save();
             ctx.translate(x, y);
             ctx.rotate(ang);
+            if (global.CubeProps?.draw(ctx, 'boat', 0, 0, 66, { colors: [hullCol, sailCol], angle: Math.PI / 2 })) {
+                if (isPlayer) drawMiniCubie(ctx, -13, 0, 13, { useSkin: true, face: false });
+                ctx.restore(); return;
+            }
             // Wooden Galleon Hull
             ctx.fillStyle = hullCol;
             ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
@@ -3590,6 +3614,7 @@
                 ctx.beginPath(); ctx.arc(isl.x, isl.y, isl.r + 8, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#fde68a';
                 ctx.beginPath(); ctx.arc(isl.x, isl.y, isl.r, 0, Math.PI * 2); ctx.fill();
+                if (global.CubeProps?.draw(ctx, 'palm', isl.x - 6, isl.y - isl.r * 0.55, isl.r * 2.1)) { global.CubeProps.draw(ctx, 'palm', isl.x + isl.r * 0.5, isl.y - isl.r * 0.1, isl.r * 1.4, { flip: true }); global.CubeProps.draw(ctx, 'rock', isl.x - isl.r * 0.45, isl.y + isl.r * 0.45, isl.r * 0.6); continue; }
                 ctx.fillStyle = '#16a34a';
                 ctx.beginPath(); ctx.arc(isl.x - 4, isl.y - 4, isl.r * 0.55, 0, Math.PI * 2); ctx.fill();
             }
@@ -3597,6 +3622,7 @@
             // Floating Loot
             for (const l of loot) {
                 const by = Math.sin(l.bob) * 3;
+                if (global.CubeProps?.draw(ctx, l.kind === 'chest' ? 'chest' : l.kind === 'plank' ? 'crate' : 'barrel', l.x, l.y + by, 36, { colors: ['#d8262f'] })) continue;
                 ctx.fillStyle = l.kind === 'chest' ? '#f59e0b' : l.kind === 'plank' ? '#a16207' : '#ef4444';
                 ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
                 rr(ctx, l.x - 11, l.y - 9 + by, 22, 18, 4); ctx.fill(); ctx.stroke();
@@ -4177,8 +4203,9 @@
             // Shurikens
             for (const s of shurikens) {
                 ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
-                ctx.fillStyle = '#e2e8f0';
-                ctx.fillRect(-8, -2.5, 16, 5); ctx.fillRect(-2.5, -8, 5, 16);
+                ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+                ctx.beginPath(); for (let k = 0; k < 8; k++) { const q = k * Math.PI / 4, R = k % 2 ? 3.6 : 10.5; ctx[k ? 'lineTo' : 'moveTo'](Math.cos(q) * R, Math.sin(q) * R); } ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, Math.PI * 2); ctx.fill();
                 ctx.restore();
             }
 
@@ -4753,6 +4780,8 @@
                     const x = OX + c * CELL, y = OY + r * CELL;
                     ctx.fillStyle = (r + c) % 2 === 0 ? '#14532d' : '#166534';
                     ctx.fillRect(x, y, CELL, CELL);
+                    if (grid[r][c] === 1 && global.CubeProps?.fit(ctx, 'tile', x + CELL / 2, y + CELL / 2, CELL - 2, CELL - 2, { colors: ['#8c99ac'] })) continue;
+                    if (grid[r][c] === 2 && global.CubeProps?.fit(ctx, 'crate', x + CELL / 2, y + CELL / 2, CELL - 3, CELL - 3)) continue;
                     if (grid[r][c] === 1) {
                         // Indestructible Steel Rubik Pillar
                         ctx.fillStyle = '#475569';
@@ -4788,10 +4817,12 @@
                 const pt = cellCenter(b.c, b.r);
                 const pulse = 1 + Math.sin(time * (12 + (2 - b.timer) * 10)) * 0.14;
                 ctx.save(); ctx.translate(pt.x, pt.y); ctx.scale(pulse, pulse);
+if (!(global.CubeProps?.draw(ctx, 'bomb', 0, 0, 44, { colors: [b.timer < 0.6 ? '#8a1414' : '#1b1e27'] }))) {
                 ctx.fillStyle = '#020617'; ctx.strokeStyle = b.timer < 0.6 ? '#ef4444' : '#facc15'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.arc(0, 2, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = '#fde047';
                 ctx.beginPath(); ctx.arc(5, -14, 4.5, 0, Math.PI * 2); ctx.fill();
+}
                 ctx.restore();
             }
 
@@ -5291,7 +5322,7 @@
             ctx.fillRect(-16, -16, W + 32, H + 32);
 
             for (const st of stars) {
-                ctx.fillStyle = `rgba(248,250,252,${0.4 + 0.5 * Math.sin(time * 2.5 + st.p)})`;
+                ctx.fillStyle = `rgba(248,250,252,${Math.max(0, 0.4 + 0.5 * Math.sin(time * 2.5 + st.p)).toFixed(3)})`;
                 ctx.fillRect(st.x, st.y, st.s, st.s);
             }
 
@@ -5335,12 +5366,15 @@
                 ctx.strokeStyle = t.mirv ? 'rgba(236, 72, 153, 0.7)' : 'rgba(249, 115, 22, 0.65)';
                 ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.moveTo(t.sx, t.sy); ctx.lineTo(t.x, t.y); ctx.stroke();
+if (!(global.CubeProps?.draw(ctx, t.mirv ? 'missile' : 'rock', t.x, t.y, t.mirv ? 40 : 24, { angle: t.mirv ? Math.atan2(t.y - t.sy, t.x - t.sx) + Math.PI : time * 2 + t.sx }))) {
                 ctx.fillStyle = t.mirv ? '#f472b6' : '#facc15';
                 ctx.beginPath(); ctx.arc(t.x, t.y, t.mirv ? 6 : 4.5, 0, Math.PI * 2); ctx.fill();
+}
             }
 
             // UFO Bombers
             for (const u of ufos) {
+                if (global.CubeProps?.draw(ctx, 'saucer', u.x, u.y, 60, { colors: ['#22c55e'] })) continue;
                 ctx.fillStyle = '#22c55e';
                 ctx.beginPath(); ctx.ellipse(u.x, u.y, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#bae6fd';
@@ -5353,8 +5387,10 @@
             for (const m of missiles) {
                 ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.moveTo(m.sx, m.sy); ctx.lineTo(m.x, m.y); ctx.stroke();
+if (!(global.CubeProps?.draw(ctx, 'missile', m.x, m.y, 30, { angle: Math.atan2(m.y - m.sy, m.x - m.sx) + Math.PI }))) {
                 ctx.fillStyle = '#ffffff';
                 ctx.beginPath(); ctx.arc(m.x, m.y, 4, 0, Math.PI * 2); ctx.fill();
+}
                 ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.5;
                 ctx.beginPath(); ctx.moveTo(m.tx - 6, m.ty - 6); ctx.lineTo(m.tx + 6, m.ty + 6);
                 ctx.moveTo(m.tx + 6, m.ty - 6); ctx.lineTo(m.tx - 6, m.ty + 6); ctx.stroke();
@@ -5649,14 +5685,16 @@
             for (let y = 68; y < H - 40; y += 48) { ctx.strokeStyle = 'rgba(148,163,184,0.08)'; ctx.beginPath(); ctx.moveTo(28, y); ctx.lineTo(W - 28, y); ctx.stroke(); }
 
             if (chest) {
+if (!(global.CubeProps?.draw(ctx, 'chest', chest.x, chest.y, 62, { shadow: 0.42 }))) {
                 ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.roundRect(chest.x - 22, chest.y - 16, 44, 32, 6); ctx.fill(); ctx.stroke();
+}
                 ctx.fillStyle = '#fff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText('🎁 OPEN CHEST!', chest.x, chest.y - 24);
             }
             for (const e of enemies) {
                 const col = e.hit > 0 ? '#ffffff' : (e.kind === 'boss' ? '#9333ea' : (e.kind === 'slime' ? '#22c55e' : (e.kind === 'archer' ? '#f97316' : '#ef4444')));
-                drawMiniCubie(ctx, e.x, e.y, e.r * 2, { body: col, stickers: ['#fde047', '#ef4444', '#a855f7', '#0f172a'] });
+                drawMiniCubie(ctx, e.x, e.y, e.r * 2, { body: col, stickers: ['#fde047', '#ef4444', '#a855f7', '#0f172a'], grow: 1.4, flip: p.x < e.x, model: e.kind === 'slime' ? 'alien' : e.kind === 'boss' ? 'robot' : 'zombie', colors: e.kind === 'slime' ? [col] : e.kind === 'boss' ? [col, '#fde047'] : [e.hit > 0 ? '#ffffff' : '#a9c98b', col] });
                 ctx.fillStyle = '#0f172a'; ctx.fillRect(e.x - e.r, e.y - e.r - 10, e.r * 2, 5);
                 ctx.fillStyle = '#4ade80'; ctx.fillRect(e.x - e.r, e.y - e.r - 10, e.r * 2 * Math.max(0, e.hp / e.maxHp), 5);
             }
@@ -6057,16 +6095,23 @@
                 ctx.lineTo(ufo.x + 74, H - 20); ctx.lineTo(ufo.x - 74, H - 20); ctx.closePath(); ctx.fill();
             }
             ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
-            for (const t of targets) ctx.fillText(t.icon, t.x, t.y + 8);
+            for (const t of targets) {
+                const pic = t.icon === '🐄' ? 'cow' : (t.icon === '🚗' || t.icon === '🚙') ? 'carside' : t.icon === '🤖' ? 'robot' : '';
+                if (pic && global.CubeProps?.draw(ctx, pic, t.x, t.y, pic === 'cow' ? 44 : 52, { flip: t.vx < 0, colors: ['#e5322d', '#ffd23a'] })) continue;
+                ctx.fillText(t.icon, t.x, t.y + 8);
+            }
             for (const j of jets) {
+                if (global.CubeProps?.draw(ctx, 'fighter', j.x, j.y, 54, { colors: ['#9fb0c6', '#ef4444'], angle: j.vx > 0 ? Math.PI / 2 : -Math.PI / 2, sx: 0.7 })) continue;
                 ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.roundRect(j.x - 20, j.y - 7, 40, 14, 5); ctx.fill();
                 ctx.fillStyle = '#ef4444'; ctx.fillRect(j.vx > 0 ? j.x + 12 : j.x - 18, j.y - 4, 6, 8);
             }
-            for (const m of missiles) { ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(m.x, m.y, 6, 0, Math.PI * 2); ctx.fill(); }
+            for (const m of missiles) { if (global.CubeProps?.draw(ctx, 'missile', m.x, m.y, 36, { angle: Math.atan2(m.vy, m.vx) + Math.PI })) continue; ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(m.x, m.y, 6, 0, Math.PI * 2); ctx.fill(); }
             if (!(inv > 0 && Math.floor(inv * 16) % 2 === 0)) {
+if (!(global.CubeProps?.draw(ctx, 'saucer', ufo.x, ufo.y, 96, { colors: ['#38bdf8'] }))) {
                 ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(ufo.x, ufo.y - 6, 18, Math.PI, 0); ctx.fill();
                 ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.ellipse(ufo.x, ufo.y + 4, 34, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}
             }
             ctx.font = '900 15px Outfit, sans-serif';
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }

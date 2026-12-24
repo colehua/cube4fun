@@ -791,6 +791,10 @@
 
             ctx.fillStyle = 'rgba(248, 250, 252, 0.84)';
             for (const c of clouds) {
+                if (global.CubeProps?.ready()) { // a soft cloud
+                    for (let k = 0; k < 7; k++) { const t = k / 6, r = c.w * (0.13 + 0.12 * Math.sin(t * 3.14)), qx = c.x + c.w * t, qy = c.y + 12 - r * 0.5 + (k % 2) * 3, q = ctx.createRadialGradient(qx, qy - r * 0.3, 0, qx, qy, r); q.addColorStop(0, 'rgba(255,255,255,0.80)'); q.addColorStop(0.6, 'rgba(238,244,252,0.42)'); q.addColorStop(1, 'rgba(225,235,248,0)'); ctx.fillStyle = q; ctx.fillRect(qx - r, qy - r, r * 2, r * 2); }
+                    ctx.fillStyle = 'rgba(248, 250, 252, 0.84)'; continue;
+                }
                 ctx.fillRect(c.x, c.y, c.w, 18);
                 ctx.fillStyle = 'rgba(203, 213, 225, 0.72)';
                 ctx.fillRect(c.x, c.y + 14, c.w, 5);

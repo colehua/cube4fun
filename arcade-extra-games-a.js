@@ -163,6 +163,8 @@
 
     function drawMiniCubie(ctx, x, y, size, opts = {}) {
         const half = size / 2;
+        // model: a special figure (alien, zombie, rock...) in place of the cube
+        if (opts.model && global.CubeProps && global.CubeProps.draw(ctx, opts.model, x, y, size * (opts.grow || 1.25), { colors: opts.colors, angle: opts.rot, flip: opts.flip })) return;
         let body = opts.body || '#1e293b';
         let stroke = opts.stroke || '#0f172a';
         let stickers = opts.stickers || ['#ef4444', '#facc15', '#3b82f6', '#22c55e'];
@@ -205,6 +207,8 @@
                 ctx.shadowBlur = chroma.level >= 2 ? size * 0.5 : (chroma.level >= 1 ? size * 0.36 : size * 0.24);
             } catch (_) {}
         }
+        // The realistic 3D model, as soon as its picture is there
+        if (global.CubeProps && global.CubeProps.hero(ctx, size, { body: opts.stroke || body, stickers, face: opts.face, lookX: opts.lookX })) { ctx.restore(); return; }
         ctx.fillStyle = body;
         ctx.strokeStyle = stroke;
         ctx.lineWidth = 2.5;
@@ -5059,10 +5063,10 @@
                         ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
                         ctx.beginPath(); ctx.ellipse(fp.x, fp.y, sz * 0.56, sz * 0.20, 0, 0, Math.PI * 2); ctx.fill();
                         const rlSkMp = (mr.isMe && global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
-                        C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.20, rlSkMp ? rlSkMp.body : mr.body, {
+                        if (!global.CubeProps?.ready()) C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.20, rlSkMp ? rlSkMp.body : mr.body, {
                             top: rlSkMp ? rlSkMp.primary : mr.col, side: rlSkMp ? rlSkMp.side : mr.dark, front: rlSkMp ? rlSkMp.body : mr.body
                         });
-                        drawMiniCubie(ctx, bp.x, bp.y, sz, {
+                        drawMiniCubie(ctx, bp.x, bp.y, global.CubeProps?.ready() ? sz * 1.12 : sz, {
                             useSkin: mr.isMe,
                             body: mr.body,
                             stickers: [mr.col, '#ffffff', mr.col, '#facc15'],
@@ -5085,10 +5089,10 @@
                         const sz = Math.max(9, 44 * bp.s);
                         ctx.fillStyle = 'rgba(120, 53, 15, 0.34)';
                         ctx.beginPath(); ctx.ellipse(fp.x, fp.y, sz * 0.52, sz * 0.18, 0, 0, Math.PI * 2); ctx.fill();
-                        C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.18, '#065f46', {
+                        if (!global.CubeProps?.ready()) C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.18, '#065f46', {
                             top: r.col, side: '#064e3b', front: '#065f46'
                         });
-                        drawMiniCubie(ctx, bp.x, bp.y, sz, {
+                        drawMiniCubie(ctx, bp.x, bp.y, global.CubeProps?.ready() ? sz * 1.12 : sz, {
                             body: '#065f46',
                             stickers: [r.col, '#ffffff', '#10b981', '#064e3b'],
                             stroke: (!r.moving && light === 'RED') ? '#38bdf8' : '#0f172a',
@@ -5106,10 +5110,10 @@
                         ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
                         ctx.beginPath(); ctx.ellipse(fp.x, fp.y, sz * 0.56, sz * 0.20, 0, 0, Math.PI * 2); ctx.fill();
                         const rlSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
-                        C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.20, rlSk ? rlSk.body : '#0f172a', {
+                        if (!global.CubeProps?.ready()) C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.20, rlSk ? rlSk.body : '#0f172a', {
                             top: rlSk ? rlSk.primary : '#facc15', side: rlSk ? rlSk.side : '#22c55e', front: rlSk ? rlSk.body : '#0f172a'
                         });
-                        drawMiniCubie(ctx, bp.x, bp.y, sz, {
+                        drawMiniCubie(ctx, bp.x, bp.y, global.CubeProps?.ready() ? sz * 1.12 : sz, {
                             stroke: holding ? '#22c55e' : (light === 'RED' ? '#38bdf8' : (rlSk ? rlSk.border : '#0f172a')),
                             face: false
                         });
@@ -5776,14 +5780,14 @@
                 if (GPU && GPU.beginScene) GPU.beginScene(ctx, W, H, { clear: '#020617' });
                 C3.drawGradientRect(ctx, 0, 0, W, H, '#020617', '#0f172a');
                 const cam = getTankCam();
-                C3.drawBox(ctx, cam, 8, 8, W - 8, H - 8, -22, 0, '#1e293b', { top: '#0f172a', front: '#090f1d', side: '#141d31', stroke: '#38bdf8', lw: 1.8 });
+                C3.drawBox(ctx, cam, 8, 8, W - 8, H - 8, -22, 0, '#1e293b', { top: '#c9a468', front: '#7a5a30', side: '#8a683a', stroke: '#5d4424', lw: 1.8 });
                 for (let x = 40; x < W - 8; x += 40) {
                     const p0 = cam.project(x, 8, 0), p1 = cam.project(x, H - 8, 0);
-                    C3.drawLine(ctx, p0.x, p0.y, p1.x, p1.y, 'rgba(56,189,248,0.16)', 1);
+                    C3.drawLine(ctx, p0.x, p0.y, p1.x, p1.y, 'rgba(90,60,25,0.10)', 1);
                 }
                 for (let y = 40; y < H - 8; y += 40) {
                     const p0 = cam.project(8, y, 0), p1 = cam.project(W - 8, y, 0);
-                    C3.drawLine(ctx, p0.x, p0.y, p1.x, p1.y, 'rgba(56,189,248,0.16)', 1);
+                    C3.drawLine(ctx, p0.x, p0.y, p1.x, p1.y, 'rgba(90,60,25,0.10)', 1);
                 }
 
                 // Painter depth-sort Walls + Tanks + Pickups by bottom Y!
@@ -5794,7 +5798,9 @@
                 items.push({ kind: 'player', y: player.y });
                 items.sort((a, b) => a.y - b.y);
 
-                const drawTank3D = (tx, ty, turrA, col, size) => {
+                const tanks = [], realTank = global.CubeProps?.ready();
+                const drawTank3D = (tx, ty, turrA, col, size, bodyA) => {
+                    if (realTank) { tanks.push([tx, ty, turrA, bodyA, col, size]); return; }
                     const hs = size * 0.5;
                     C3.drawShadow(ctx, cam, tx, ty, hs * 1.2, hs, 0.42);
                     C3.drawBox(ctx, cam, tx - hs, ty - hs * 0.85, tx + hs, ty + hs * 0.85, 0, 14, '#1e293b', {
@@ -5812,7 +5818,7 @@
                     if (it.kind === 'wall') {
                         const w = it.w;
                         C3.drawBox(ctx, cam, w.x, w.y, w.x + w.w, w.y + w.h, 0, 32, '#334155', {
-                            top: '#475569', front: '#1e293b', side: '#0f172a', stroke: '#38bdf8', lw: 1.5
+                            top: '#b9b4a6', front: '#8a8577', side: '#6d695d', stroke: '#4c493f', lw: 1.5
                         });
                     } else if (it.kind === 'pick') {
                         const pp = cam.project(it.p.x, it.p.y, 16);
@@ -5820,7 +5826,7 @@
                         pickIcons.push({ kind: it.p.kind, pp });
                     } else if (it.kind === 'enemy') {
                         const en = it.en;
-                        drawTank3D(en.x, en.y, en.angle, en.isBoss ? '#facc15' : '#ef4444', en.isBoss ? 40 : 30);
+                        drawTank3D(en.x, en.y, en.angle, en.isBoss ? '#facc15' : '#ef4444', en.isBoss ? 40 : 30, en.angle);
                         if (en.maxHp > 1) {
                             const hp = cam.project(en.x, en.y, 38);
                             C3.drawRect(ctx, hp.x - 18, hp.y, 36, 5, '#0f172a', null);
@@ -5828,7 +5834,7 @@
                         }
                     } else if (player.invuln <= 0 || Math.floor(player.invuln * 16) % 2 === 0) {
                         const tSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
-                        drawTank3D(player.x, player.y, player.turret, tSk ? tSk.primary : '#22c55e', 34);
+                        drawTank3D(player.x, player.y, player.turret, tSk ? tSk.primary : '#22c55e', 34, player.angle);
                     }
                 }
                 for (const b of bullets) {
@@ -5838,6 +5844,12 @@
                     C3.drawEllipse(ctx, bp.x, bp.y, br, br, b.fromPlayer ? '#fde047' : '#f43f5e', null);
                 }
                 if (GPU && GPU.endScene) GPU.endScene(ctx);
+                for (const [tx, ty, turrA, bodyA, col, size] of tanks) { // real tanks: hull and tower turn on their own
+                    const g0 = cam.project(tx, ty, 6), k = size * 1.55 * g0.s;
+                    ctx.save(); ctx.translate(g0.x, g0.y); ctx.fillStyle = 'rgba(0,0,0,0.40)'; ctx.beginPath(); ctx.ellipse(3, 5, k * 0.52, k * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.scale(1, 0.80); global.CubeProps?.draw(ctx, 'tank', 0, 0, k, { colors: [col], angle: (bodyA || 0) + Math.PI / 2 });
+                    global.CubeProps?.draw(ctx, 'turret', 0, -5, k * 0.95, { colors: [col], angle: turrA + Math.PI / 2 }); ctx.restore();
+                }
 
                 for (const pi of pickIcons) {
                     ctx.font = `${Math.round(20 * pi.pp.s)}px sans-serif`; ctx.textAlign = 'center';
@@ -5878,6 +5890,7 @@
 
             // Draw Tank helper
             const drawTank = (x, y, bodyA, turrA, col, size) => {
+                if (global.CubeProps?.draw(ctx, 'tank', x, y, size * 1.5, { colors: [col], angle: bodyA + Math.PI / 2 }) && global.CubeProps?.draw(ctx, 'turret', x, y, size * 1.45, { colors: [col], angle: turrA + Math.PI / 2 })) return;
                 ctx.save(); ctx.translate(x, y); ctx.rotate(bodyA);
                 ctx.fillStyle = '#1e293b'; ctx.strokeStyle = col; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.roundRect(-size / 2, -size / 2, size, size, 6); ctx.fill(); ctx.stroke();
@@ -6590,6 +6603,14 @@
             updateHud();
         }
 
+        let wood = null; // trees where no road and no building place is
+        function woods() {
+            if (wood) return wood; wood = [];
+            const off = (x, y) => { let d = 1e9; for (let i = 1; i < PATH.length; i++) { const a = PATH[i - 1], b = PATH[i], lx = b.x - a.x, ly = b.y - a.y, t = Math.max(0, Math.min(1, ((x - a.x) * lx + (y - a.y) * ly) / (lx * lx + ly * ly || 1))); d = Math.min(d, Math.hypot(a.x + lx * t - x, a.y + ly * t - y)); } return d; };
+            for (let y = 40; y < 400; y += 30) for (let x = 34; x < W - 24; x += 34) { const h = Math.abs(Math.sin(x * 12.9 + y * 78.2) * 43758.5) % 1, px = x + h * 18, py = y + (h * 7 % 1) * 12; if (h < 0.34 && off(px, py) > 46 && PADS.every(p => Math.hypot(p.x - px, p.y - py) > 48) && Math.hypot(672 - px, 342 - py) > 80) wood.push([px, py, 40 + Math.floor(h * 60)]); }
+            return wood;
+        }
+
         function getTdCam() {
             const C3 = global.Cube3D;
             return C3 ? C3.makeTiltedCam(W, 412, {
@@ -6612,17 +6633,22 @@
 
                 // Raised 3D Fortress Battlefield Terrain Slab!
                 C3.drawBox(ctx, cam, 12, 14, W - 12, 404, -22, 0, '#14532d', {
-                    top: '#0f2942', front: '#091526', side: '#0b1c33', stroke: '#38bdf8', lw: 1.5
+                    top: '#4f9a3b', front: '#6b4826', side: '#5a3c1f', stroke: '#2f5f22', lw: 1.5
                 });
                 // Winding 3D Perspective Neon Road (GPU-batched!)
                 let prevRp = cam.project(Math.max(24, PATH[0].x), PATH[0].y, 1);
+                const roadTop = [];
                 for (let i = 1; i < PATH.length; i++) {
                     const rp = cam.project(PATH[i].x, PATH[i].y, 1);
-                    C3.drawLine(ctx, prevRp.x, prevRp.y, rp.x, rp.y, '#334155', 36);
-                    C3.drawLine(ctx, prevRp.x, prevRp.y, rp.x, rp.y, 'rgba(56,189,248,0.48)', 2.5);
+                    // a little longer at both ends, so the corners are closed
+                    const A = PATH[i - 1], B = PATH[i], ln = Math.hypot(B.x - A.x, B.y - A.y) || 1, ux = (B.x - A.x) / ln, uy = (B.y - A.y) / ln, up = uy ? 27 : 20;
+                    const far = (k) => [cam.project(Math.max(20, A.x - ux * k), A.y - uy * k, 1), cam.project(B.x + ux * k, B.y + uy * k, 1)];
+                    const [w0, w1] = far(up); C3.drawLine(ctx, w0.x, w0.y, w1.x, w1.y, '#7a5c36', 40);
+                    roadTop.push(far(up - 5));
                     prevRp = rp;
                 }
 
+                for (const [q0, q1] of roadTop) { C3.drawLine(ctx, q0.x, q0.y, q1.x, q1.y, '#c9a873', 32); }
                 // 3D Base Fortress Castle at PATH end!
                 C3.drawBox(ctx, cam, 650, 320, 694, 364, 0, 44, '#64748b', { top: '#94a3b8', front: '#475569', side: '#334155', stroke: '#38bdf8' });
                 const fortP = cam.project(672, 342, 52);
@@ -6632,7 +6658,7 @@
                 for (let i = 0; i < PADS.length; i++) {
                     const pad = PADS[i];
                     if (placed.some(t => t.padIdx === i)) continue;
-                    C3.drawCylinder3D(ctx, cam, pad.x, pad.y, 18, 0, 5, 'rgba(56, 189, 248, 0.28)', '#1e3a8a', '#38bdf8');
+                    C3.drawCylinder3D(ctx, cam, pad.x, pad.y, 18, 0, 5, '#b8bec9', '#7b8392', '#eef2f8');
                     emptyPadLabels.push(cam.project(pad.x, pad.y, 6));
                 }
 
@@ -6709,13 +6735,16 @@
 
                 // Crisp 2D icons & level/cost labels
                 ctx.textAlign = 'center';
-                ctx.font = '24px sans-serif'; ctx.fillText('🏰', fortP.x, fortP.y);
-                ctx.fillStyle = '#bae6fd'; ctx.font = '900 14px sans-serif';
+                ctx.font = '46px sans-serif'; ctx.fillText('🏰', fortP.x, fortP.y + 16);
+                if (global.CubeProps?.ready()) for (const [tx, ty, s] of woods()) { const q = cam.project(tx, ty, 0); global.CubeProps.draw(ctx, s % 2 ? 'tree' : 'pine', q.x, q.y - s * 0.42 * q.s, s * q.s, { shadow: 0.46 }); }
+                ctx.fillStyle = '#1d4ed8'; ctx.font = '900 16px sans-serif';
                 for (const pp of emptyPadLabels) ctx.fillText('+', pp.x, pp.y + 5);
                 for (const lb of tdLabels) {
                     if (lb.kind === 'tower') {
-                        ctx.font = `${Math.round(18 * lb.topP.s)}px sans-serif`;
-                        ctx.fillText(lb.cfg.icon, lb.topP.x, lb.topP.y + 4);
+                        let near = null, nd = 1e9; for (const c of creeps) { const d = Math.hypot(c.x - lb.tw.x, c.y - lb.tw.y); if (d < nd) { nd = d; near = c; } }
+                        const gun = global.CubeProps?.draw(ctx, 'turret', lb.topP.x, lb.topP.y, 46 * lb.topP.s, { colors: [shovelMode ? '#dc2626' : lb.cfg.col], angle: near ? Math.atan2(near.y - lb.tw.y, near.x - lb.tw.x) + Math.PI / 2 : 0 });
+                        ctx.font = `${Math.round((gun ? 13 : 18) * lb.topP.s)}px sans-serif`;
+                        ctx.fillText(lb.cfg.icon, lb.topP.x + (gun ? 19 : 0), lb.topP.y + (gun ? 14 : 4));
                         ctx.fillStyle = lb.tw.lv >= 10 ? '#00f0ff' : (lb.tw.lv >= 6 ? '#fb923c' : '#fde047');
                         ctx.font = '900 10px Outfit, sans-serif';
                         ctx.fillText(`Lv${lb.tw.lv}`, lb.topP.x, lb.topP.y - 12);
@@ -7668,7 +7697,7 @@
                 ctx.roundRect(p.x + (isMe ? -4 + bootKick : -18 + bootKick), p.y + p.r - 6, 22, 10, 5);
                 ctx.fill();
                 const sz = p.r * 1.95;
-                if (use3D) {
+                if (use3D && !global.CubeProps?.ready()) {
                     C3.drawObbyBox3D(ctx, p.x - sz * 0.5, p.y - 4 - sz * 0.5, sz, sz, 11, 9, isMe ? '#0284c7' : '#b91c1c', {
                         top: isMe ? '#7dd3fc' : '#fca5a5', side: isMe ? '#0369a1' : '#7f1d1d'
                     });
@@ -7699,6 +7728,7 @@
                 ctx.fillStyle = 'rgba(249, 115, 22, 0.45)';
                 ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r + 8, 0, Math.PI * 2); ctx.fill();
             }
+if (!(global.CubeProps?.draw(ctx, 'soccer', ball.x, ball.y, ball.r * 2.1, { angle: ball.x * 0.05 }))) {
             if (use3D) {
                 const bg = ctx.createRadialGradient(ball.x - 5, ball.y - 5, 2, ball.x, ball.y, ball.r);
                 bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.7, '#e2e8f0'); bg.addColorStop(1, '#64748b');
@@ -7710,6 +7740,7 @@
             }
             ctx.fillStyle = '#0f172a';
             ctx.beginPath(); ctx.arc(ball.x, ball.y, 5.5, 0, Math.PI * 2); ctx.fill();
+}
 
             for (const sp of sparks) {
                 ctx.fillStyle = sp.col; ctx.fillRect(sp.x - 2.5, sp.y - 2.5, 5, 5);

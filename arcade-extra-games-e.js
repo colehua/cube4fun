@@ -2220,6 +2220,7 @@
 
             // XP Gems
             for (const g of gems) {
+                if (global.CubeProps?.draw(ctx, 'gem', g.x, g.y, 19, { colors: [g.gold ? '#ffc91f' : '#38bdf8'] })) continue;
                 ctx.fillStyle = g.gold ? '#facc15' : '#38bdf8';
                 ctx.beginPath();
                 ctx.moveTo(g.x, g.y - 7); ctx.lineTo(g.x + 6, g.y); ctx.lineTo(g.x, g.y + 7); ctx.lineTo(g.x - 6, g.y);
@@ -2230,7 +2231,7 @@
             for (const e of enemies) {
                 drawMiniCubie(ctx, e.x, e.y, e.size, {
                     stickers: e.hitT > 0 ? ['#ffffff', '#ffffff', '#ffffff', '#ffffff'] : e.stickers,
-                    stroke: e.isBoss ? '#facc15' : '#0f172a'
+                    stroke: e.isBoss ? '#facc15' : '#0f172a', model: e.isBoss ? 'robot' : 'zombie', grow: 1.55, flip: p && p.x < e.x, colors: e.hitT > 0 ? ['#ffffff', '#ffffff'] : e.isBoss ? [e.stickers[0], '#ffd23a'] : ['#a9c98b', e.stickers[0]]
                 });
                 if (e.isBoss) {
                     ctx.fillStyle = '#0f172a'; ctx.fillRect(e.x - 28, e.y - 32, 56, 7);
@@ -2570,15 +2571,16 @@
                 }
             }
             for (const b of blocks) {
+                if (b.mat !== 'glass' && global.CubeProps?.fit(ctx, b.w > b.h * 1.6 || b.h > b.w * 1.6 ? 'brick' : 'crate', b.x + b.w / 2, b.y + b.h / 2, b.w > b.h || b.w * 1.6 >= b.h ? b.w : b.h, b.w > b.h || b.w * 1.6 >= b.h ? b.h : b.w, { colors: ['#b5743a'], angle: b.h > b.w * 1.6 ? Math.PI / 2 : 0 })) continue;
                 ctx.fillStyle = b.mat === 'glass' ? 'rgba(125,211,252,0.82)' : '#b45309';
                 ctx.strokeStyle = b.mat === 'glass' ? '#e0f2fe' : '#451a03'; ctx.lineWidth = 2;
                 ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeRect(b.x, b.y, b.w, b.h);
             }
             for (const pg of pigs) {
-                drawMiniCubie(ctx, pg.x, pg.y, pg.r * 2, { body: '#22c55e', stickers: ['#4ade80', '#16a34a', '#86efac', '#15803d'] });
+                drawMiniCubie(ctx, pg.x, pg.y, pg.r * 2, { body: '#22c55e', stickers: ['#4ade80', '#16a34a', '#86efac', '#15803d'], model: 'pig', colors: ['#62bd3e', '#8fdc62'], grow: 1.12 });
             }
-            if (bird) drawMiniCubie(ctx, bird.x, bird.y, bird.r * 2, { useSkin: true, body: bird.col, stickers: ['#ef4444', '#fde047', '#ffffff', bird.col] });
-            for (const ex of extras) drawMiniCubie(ctx, ex.x, ex.y, ex.r * 2, { useSkin: true, body: ex.col, stickers: ['#38bdf8', '#ffffff', '#0284c7', '#fde047'] });
+            if (bird) drawMiniCubie(ctx, bird.x, bird.y, bird.r * 2, { useSkin: true, body: bird.col, stickers: ['#ef4444', '#fde047', '#ffffff', bird.col], model: 'bird', colors: [bird.col], grow: 1.25 });
+            for (const ex of extras) drawMiniCubie(ctx, ex.x, ex.y, ex.r * 2, { useSkin: true, body: ex.col, stickers: ['#38bdf8', '#ffffff', '#0284c7', '#fde047'], model: 'bird', colors: [ex.col], grow: 1.25 });
             for (const pt of parts) { ctx.fillStyle = pt.col; ctx.fillRect(pt.x, pt.y, pt.r, pt.r); }
             ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
@@ -2745,6 +2747,7 @@
             ctx.beginPath(); ctx.moveTo(0, 34); ctx.lineTo(W, 34); ctx.moveTo(0, H - 34); ctx.lineTo(W, H - 34); ctx.stroke();
             for (const b of bullets) { ctx.fillStyle = '#fde047'; ctx.fillRect(b.x - 2, b.y, 4, 14); }
             for (const c of coins) {
+                if (global.CubeProps?.draw(ctx, c.mech ? 'robot' : 'coin', c.x, c.y, c.mech ? 44 : 23, c.mech ? { colors: ['#ffc21a', '#2f6fe0'] } : undefined)) continue;
                 if (c.mech) { ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🤖', c.x, c.y + 8); }
                 else { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(c.x, c.y, 9, 0, Math.PI * 2); ctx.fill(); }
             }
@@ -2760,11 +2763,17 @@
                     ctx.fillStyle = '#ef4444'; ctx.font = '900 22px Outfit, sans-serif'; ctx.textAlign = 'right';
                     ctx.fillText('⚠️ 🚀', W - 18, m.y + 8);
                 } else {
+                    if (global.CubeProps?.draw(ctx, 'missile', m.x, m.y, 56)) continue;
                     ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.roundRect(m.x - 20, m.y - 8, 40, 16, 6); ctx.fill();
                 }
             }
             if (!(inv > 0 && Math.floor(inv * 16) % 2 === 0)) {
-                drawMiniCubie(ctx, p.x, p.y, mech ? 44 : 34, { useSkin: true, body: mech ? '#facc15' : '#0284c7', stickers: ['#38bdf8', '#fde047', '#ef4444', '#ffffff'] });
+                if (global.CubeProps?.ready()) { // two steel bottles and their fire
+                    for (const s of [-1, 1]) global.CubeProps.bar(ctx, p.x - 22 + (s > 0 ? 5 : -4), p.y - 12, 8, 24, '#b8c2d2', { up: true });
+                    const len = 14 + Math.random() * 12, fg = ctx.createLinearGradient(0, p.y + 12, 0, p.y + 12 + len); fg.addColorStop(0, '#fff6c8'); fg.addColorStop(0.4, 'rgba(255,170,40,0.9)'); fg.addColorStop(1, 'rgba(255,60,10,0)');
+                    ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(p.x - 27, p.y + 12); ctx.lineTo(p.x - 18, p.y + 12 + len); ctx.lineTo(p.x - 9, p.y + 12); ctx.fill();
+                }
+                drawMiniCubie(ctx, p.x, p.y, mech ? 44 : 34, { model: mech ? 'robot' : undefined, grow: 1.35, colors: ['#ffc21a', '#2f6fe0'], useSkin: true, body: mech ? '#facc15' : '#0284c7', stickers: ['#38bdf8', '#fde047', '#ef4444', '#ffffff'] });
             }
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#38bdf8');
         }
@@ -3339,13 +3348,15 @@
             // Center whirlpool
             ctx.fillStyle = '#082f49'; ctx.beginPath(); ctx.arc(W / 2, H / 2, 34, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(W / 2, H / 2, 50, performance.now() * 0.005, performance.now() * 0.005 + 4.5); ctx.stroke();
-            for (const bu of buoys) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(bu.x, bu.y, 11, 0, Math.PI * 2); ctx.fill(); }
+            for (const bu of buoys) { if (global.CubeProps?.draw(ctx, 'barrel', bu.x, bu.y, 34, { colors: ['#ffc21a'] })) continue; ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(bu.x, bu.y, 11, 0, Math.PI * 2); ctx.fill(); }
             for (const b of bots) {
                 if (b.hp <= 0) continue;
                 if (b.inv > 0 && Math.floor(b.inv * 16) % 2 === 0) continue;
                 const isMe = onlineRole === 'guest' && b.humanSlot === onlineSlot;
                 ctx.fillStyle = b.boostT > 0 ? '#fde047' : (isMe ? '#38bdf8' : b.col);
+                if (!(global.CubeProps?.draw(ctx, 'ringboat', b.x, b.y, (b.r + 6) * 2.2, { colors: [ctx.fillStyle], angle: Math.sin(performance.now() * 0.001 + b.x * 0.01) * 0.3 }))) {
                 ctx.beginPath(); ctx.arc(b.x, b.y, b.r + (b.humanSlot > 0 ? 4 : 3), 0, Math.PI * 2); ctx.fill();
+                }
                 drawMiniCubie(ctx, b.x, b.y, b.humanSlot > 0 ? 28 : 26, { useSkin: isMe, body: b.col, stickers: ['#fde047', '#ef4444', '#ffffff', '#0f172a'] });
                 if (b.humanSlot > 0) {
                     const lbl = isMe ? `YOU ${'❤️'.repeat(Math.max(0, b.hp))}` : `👥 ${b.name}`;
@@ -3357,7 +3368,9 @@
                 }
             }
             if (p.hp > 0 && !(p.inv > 0 && Math.floor(p.inv * 16) % 2 === 0)) {
-                ctx.fillStyle = p.boostT > 0 ? '#fde047' : '#38bdf8'; ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = p.boostT > 0 ? '#fde047' : '#38bdf8'; if (!(global.CubeProps?.draw(ctx, 'ringboat', p.x, p.y, 62, { colors: [ctx.fillStyle] }))) {
+ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
+}
                 drawMiniCubie(ctx, p.x, p.y, 28, { useSkin: onlineRole !== 'guest', body: '#0284c7', stickers: ['#00f0ff', '#fde047', '#22c55e', '#ffffff'] });
                 if (onlineRole !== 'none') {
                     const isMe = onlineRole === 'host';
@@ -3598,9 +3611,11 @@
             }
             ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.ang);
             drawMiniCubie(ctx, 0, -14, 34, { useSkin: true, body: '#f59e0b', stickers: ['#fde047', '#ef4444', '#ffffff', '#0284c7'] });
+            if (global.CubeProps?.fit(ctx, 'carside', 0, 6, 84, 38, { colors: ['#f2a413'] })) { ctx.restore(); ctx.save(); } else {
             ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.arc(-18, 12, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.beginPath(); ctx.arc(18, 12, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
             ctx.restore();
             ctx.font = '900 17px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
