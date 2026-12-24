@@ -1,17 +1,12 @@
 # Summary
-- What changed (CubeCraft 3D: `arcade-extra-games-k.js?v=74`, `sw.js` `cube4fun-app-v152`):
-  - **Mined blocks drop on the ground.** Walk over them to pick them up. Loot from animals and monsters, level orbs, chests and TNT rubble drop, too. Drops float on water and lava and never fall out of the world.
-  - **You lose everything when you die (Survival).** All items, worn armor and levels wait where you died. The levels are green dots. A green arrow and a light beam show the way. When you pick things up, they go back to their old slots.
-  - **Toss a block**: `Q` or the new `🫳 Toss` button tosses 1, `Shift+Q` or holding the button tosses all. It stays there until somebody takes it. The Bag also has Toss buttons.
-  - **Everything is saved** with the world: also in the Nether and in The End, after a reload, and with friends online (whoever takes it first has it).
-  - **Better than before**: the game saves by itself every 45 seconds and when you leave. If you die in the Nether, you wake up at home in the Overworld. Code commands `keep my items` and `drop my items`.
-  - **Fixes**: a bed no longer puts you on the Nether roof. A world saved in the Nether loads at the right place. The world of a friend no longer replaces your own world after an online match.
+- What changed (Plants vs Cubes, in `games.html`; `sw.js` `cube4fun-app-v153`):
+  - **All 22 plants are painted again** with leaf veins, bark, fur, frost, flames and soil.
+  - **All zombies, bosses, shots, mowers and lawns are painted again**: day, pool with moving light, night, mist, sunset roof and storm roof.
+  - The seed cards show the painted plants. The mist stays solid. Rules and prices are the same.
 - How verified:
-  - `verify-site.mjs` in parts: all blocks pass, 0 failed (block 19 checks other games that did not change). New permanent test block 35 for drops, tossing, dying, orbs, saving, dimensions and online play.
-  - Pictures drawn with a software renderer (WebGL2, WebGL1, day, night): 0 graphics errors.
-  - BC rankings checked: no changes.
-- What to review: mine a block, toss it with `Q`, die in Survival and follow the green arrow.
-- Assumptions: levels you get back after dying pay no coins again. In Creative you never lose items.
+  - `verify-site.mjs` in parts: 0 failed (one random test of another game failed once and passed 6 of 6 repeats).
+  - Old and new version gave the same game in 10 test runs. About half the drawing work per frame.
+- What to review: open Plants vs Cubes and look at the pool level.
 - Blockers: None
 
 Status: IN PROGRESS
@@ -30,10 +25,13 @@ Tasks:
 - [ ] CubeCraft: Cube Portal from Cube Trophies to a giant cube heaven
 - [ ] CubeCraft: ocean water like in real life
 - [ ] Cut the Candy Rope: no free falls, 100 more super hard levels
-- [ ] Plants vs Cubes: much more realistic plants, zombies and garden
+- [x] Plants vs Cubes: much more realistic plants, zombies and garden
+- [ ] CubeCraft: Shears (sheep lose their wool, it grows back when they eat grass, leaves break at once)
+- [ ] CubeCraft: realistic rainbow ore
 - [ ] All games: better looks, more fun
 
 Log (newest first, one line each):
+- 2026-12-23: Plants vs Cubes repainted (sw v153). BC rankings checked: no changes.
 - 2026-12-23: CubeCraft drops (`k.js?v=74`, sw v152): mined blocks and loot lie on the ground, `Q`/`🫳 Toss`, all items and level orbs wait where you die (saved, every dimension, online), autosave, bed/Nether save/online world fixes. BC rankings checked: no changes.
 - 2026-12-23: Cleaned the project docs and the Chromebook setup script.
 - 2026-12-23: CubeCraft mega push (`k.js?v=73`, sw v151): all blocks redrawn, detailed animals that walk to places, Ghast fireballs you can bounce back, 5 Nether biomes, Endermen like in Minecraft, full darkness, shelter from rain, one netherite, 100 dragon levels, potions, Code button, Starting Tools, stairs, skull chests, Mob Spawner choice only in Creative. BC rankings checked: no changes.
