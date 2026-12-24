@@ -4670,8 +4670,7 @@
                 for (let i = 0; i < 26; i++) { const a = hash(i, 1, 65) * TAU, y = 0.55 + hash(i, 2, 65) * 0.62, r = 0.165, x = Math.sin(a) * r * 1.1, z = Math.cos(a) * r * 0.78; // little leaves
                     put(0, [[x, y, z, 0.004, 0.004], [x * 1.12, y + 0.012, z * 1.12, 0.030, 0.007], [x * 1.24, y - 0.012, z * 1.24, 0.024, 0.005], [x * 1.32, y - 0.040, z * 1.32, 0.001, 0.001]], { skin: T.wing, size: 0.2, col: mix3(leaf[1], leaf[2], hash(i, 4, 65)), seg: 6, side: [Math.cos(a), 0, -Math.sin(a)] }); }
                 for (let i = 0; i < 4; i++) { const x = (i % 2 ? 1 : -1) * 0.12, z = i < 2 ? 0.13 : -0.13, c = [0, 2 + i * 2, 3 + i * 2], k = i < 2 ? 1 : -1;
-                    put(c, [[x * 0.9, 0.50, z * 0.75, 0.095, 0.080, 0.3], [x, 0.38, z, 0.102, 0.098, 1], [x * 1.06, 0.24, z * 1.2, 0.086, 0.090, 1.5], [x * 1.08, 0.10, z * 1.3, 0.078, 0.090, 2], [x * 1.08, 0.04, z * 1.4, 0.096, 0.120, 2], [x * 1.08, 0.004, z * 1.42, 0.092, 0.115, 2], [x * 1.08, 0.002, z * 1.42, 0.002, 0.002, 2]], { ...o, seg: 14, per: 3, round: 2.8 });
-                    for (const t of [-1, 0, 1]) spike(c[2], [[x * 1.08 + t * 0.052, 0.045, z * 1.4 + 0.085], [x * 1.08 + t * 0.058, 0.040, z * 1.4 + 0.145], [x * 1.08 + t * 0.060, 0.004, z * 1.4 + 0.170]], 0.021, { col: [0.13, 0.13, 0.10] }); }
+                    put(c, [[x * 0.9, 0.50, z * 0.75, 0.095, 0.080, 0.3], [x, 0.38, z, 0.102, 0.098, 1], [x * 1.06, 0.24, z * 1.2, 0.086, 0.090, 1.5], [x * 1.08, 0.10, z * 1.3, 0.078, 0.090, 2], [x * 1.08, 0.04, z * 1.4, 0.096, 0.120, 2], [x * 1.08, 0.004, z * 1.42, 0.092, 0.115, 2], [x * 1.08, 0.002, z * 1.42, 0.002, 0.002, 2]], { ...o, seg: 14, per: 3, round: 2.8 }); } // round feet, no claws
             }
         };
         // Villagers: robe, folded arms, big nose, a hat for the job
@@ -5987,10 +5986,18 @@
                 while (wait.length) { const z = wait.pop(), y = wait.pop(), x = wait.pop(); open(x + 1, y, z); open(x - 1, y, z); open(x, y + 1, z); open(x, y - 1, z); open(x, y, z + 1); open(x, y, z - 1); }
                 const sides = [], leap = [1, X, X * Y];
                 for (let z = 0; z < Z; z++) for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) { const o = (z * Y + y) * X + x; if (full[o]) { const c = [x, y, z]; for (let k = 0; k < 3; k++) for (let s = 0; s < 2; s++) if (c[k] === (s ? size[k] - 1 : 0) || !full[o + (s ? leap[k] : -leap[k])]) sides.push([c, o, k, s]); } }
-                total += sides.length * N * N; grids.push({ bone, S, N, P, size, pix, from, map, any, sides, spot, sv, su, sw, sd });
+                total += sides.length * N * N; grids.push({ bone, S, N, P, full, size, pix, from, map, any, sides, spot, sv, su, sw, sd });
             }
             if (total > 10500 && rough < 3.5) { roughOf.set(name, rough * Math.max(1.08, Math.min(1.7, Math.sqrt(total / 9600)))); return yield* blockSteps(species, look, made); }
-            for (const { bone, S, N, P, size, pix, from, map, any, sides, spot, sv, su, sw, sd } of grids) for (const [cell, o, k, s] of sides) {
+            for (const { bone, S, N, P, full, size, pix, from, map, any, sides, spot, sv, su, sw, sd } of grids) {
+            // the outer edges are a little round: a corner point with much empty space around it moves in. Flat sides stay flat, and
+            // the place of a point alone decides, so blocks that touch stay together
+            const soft = Math.min(P, S * 0.3), at8 = [0, 0, 0], pull = [0, 0.732, 0.414, 0.2], bend = (g3) => {
+                let filled = 0, gx = 0, gy = 0, gz = 0;
+                for (let q = 0; q < 8; q++) { let good = true; for (let i = 0; i < 3; i++) { const c = Math.floor((g3[i] + (q >> i & 1 ? 0.5 : -0.5)) / N); if (c < 0 || c >= size[i]) { good = false; break; } at8[i] = c; } if (good && full[(at8[2] * size[1] + at8[1]) * size[0] + at8[0]]) { filled++; gx += q & 1 ? 1 : -1; gy += q & 2 ? 1 : -1; gz += q & 4 ? 1 : -1; } }
+                const l = Math.sqrt(gx * gx + gy * gy + gz * gz); if (filled > 3 || !l) out.push(0, 0, 0); else { const m = soft * pull[filled] / l; out.push(gx * m, gy * m, gz * m); }
+            }, g3 = [0, 0, 0];
+            for (const [cell, o, k, s] of sides) {
                 if ((work += 40) > 1500) { work = 0; yield; }
                 const e = (k + 1) % 3, f = (k + 2) % 3, tone = 0.95 + 0.09 * hash(cell[0] + bone * 3, cell[1] + cell[2] * 7, 91), edge = from[k] + (cell[k] + s) * S + (s ? 1 : -1) * S * 0.006 * (bone * 7 % 5);
                 for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
@@ -5999,22 +6006,26 @@
                         const q = cell[k] + (s ? -layer : layer); if (q < 0 || q >= size[k]) continue;
                         for (let x = Math.max(0, pe - r); x <= Math.min(pix[e] - 1, pe + r); x++) for (let y = Math.max(0, pf - r); y <= Math.min(pix[f] - 1, pf + r); y++) { if (Math.max(Math.abs(x - pe), Math.abs(y - pf)) !== r) continue; const m = map[spot(k, s, q, x, y)]; if (m && (!hit || sd[m * 3 + k] > sd[hit * 3 + k])) hit = m; }
                     }
-                    hit = hit || any[o] || 1; if (sv.length > hit) out.push(bone, k, s, edge, from[e] + pe * P, from[f] + pf * P, P, sv[hit], su[hit], sw[hit], tone * (i === 0 || j === 0 ? 0.93 : 1));
+                    hit = hit || any[o] || 1; if (sv.length <= hit) continue;
+                    out.push(bone, k, s, edge, from[e] + pe * P, from[f] + pf * P, P, sv[hit], su[hit], sw[hit], tone * (i === 0 || j === 0 ? 0.965 : 1));
+                    g3[k] = (cell[k] + s) * N; for (let q = 0; q < 4; q++) { g3[e] = pe + (q === 1 || q === 2 ? 1 : 0); g3[f] = pf + (q > 1 ? 1 : 0); bend(g3); }
                 }
             }
-            const quads = Math.min(out.length / 11, 16380), data = new ArrayBuffer(quads * 4 * STRIDE), F = new Float32Array(data), B = new Uint8Array(data), I8 = new Int8Array(data), idx = new Uint16Array(quads * 6);
+            }
+            const quads = Math.min(out.length / 23, 16380), data = new ArrayBuffer(quads * 4 * STRIDE), F = new Float32Array(data), B = new Uint8Array(data), I8 = new Int8Array(data), idx = new Uint16Array(quads * 6);
             for (let n = 0; n < quads; n++) {
-                const c = n * 11, k = out[c + 1], s = out[c + 2], e = (k + 1) % 3, f = (k + 2) % 3, P = out[c + 6], src = out[c + 7] * 32, tone = out[c + 10];
+                const c = n * 23, k = out[c + 1], s = out[c + 2], e = (k + 1) % 3, f = (k + 2) % 3, P = out[c + 6], src = out[c + 7] * 32, tone = out[c + 10];
                 for (let q = 0; q < 4; q++) {
                     const v = n * 4 + q, o = v * 32;
                     F[v * 8 + k] = out[c + 3]; F[v * 8 + e] = out[c + 4] + (q === 1 || q === 2 ? P : 0); F[v * 8 + f] = out[c + 5] + (q > 1 ? P : 0); F[v * 8 + 3] = out[c + 8]; F[v * 8 + 4] = out[c + 9];
-                    I8[o + 20 + k] = s ? 127 : -127;
+                    const w = c + 11 + q * 3, far = Math.sqrt(out[w] ** 2 + out[w + 1] ** 2 + out[w + 2] ** 2);
+                    for (let i = 0; i < 3; i++) F[v * 8 + i] += out[w + i]; if (far > 0 && out[w + k] * (s ? -1 : 1) > far * 0.1) for (let i = 0; i < 3; i++) I8[o + 20 + i] = Math.round(-out[w + i] / far * 127); else I8[o + 20 + k] = s ? 127 : -127; // light runs softly around the edge
                     for (let i = 0; i < 3; i++) B[o + 24 + i] = Math.min(255, byte[src + 24 + i] * tone);
                     B[o + 27] = byte[src + 27]; B[o + 28] = B[o + 29] = out[c]; B[o + 31] = byte[src + 31];
                 }
                 for (let i = 0; i < 6; i++) idx[n * 6 + i] = n * 4 + (s ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2])[i];
             }
-            return { data, index: idx, count: idx.length, verts: quads * 4, left: out.length / 11 - quads };
+            return { data, index: idx, count: idx.length, verts: quads * 4, left: out.length / 23 - quads };
         }
         function together(a, b) { // two shapes become one
             const data = new Uint8Array(a.data.byteLength + b.data.byteLength), index = new Uint32Array(a.count + b.count);
@@ -23365,7 +23376,7 @@ precision mediump float;
             blockyMode = Boolean(on);
             try { localStorage.setItem('cube_craft_blocky', blockyMode ? '1' : '0'); } catch (_) {}
             if (!blockyMode) { blockJob = null; for (const [key, body] of [...animalBodies]) if (key.startsWith('blocky ')) { gl.deleteBuffer(body.vbo); gl.deleteBuffer(body.ibo); if (body.vao) freeVao(body.vao); animalBodies.delete(key); } }
-            addPopup(blockyMode ? '🧱 BLOCKY MODE ON! ALL MOBS ARE BUILT FROM BLOCKS' : '🐾 BLOCKY MODE OFF! ALL MOBS ARE ROUND AGAIN', '#fbbf24');
+            addPopup(blockyMode ? '🧱 BLOCKY MODE ON! ALL MOBS ARE BUILT FROM SOFT BLOCKS' : '🐾 BLOCKY MODE OFF! ALL MOBS ARE ROUND AGAIN', '#fbbf24');
             announceStatus(blockyMode ? '🧱 Blocky Mode ON: animals, monsters, villagers and mechs look real, but they are built from blocks.' : '🐾 Blocky Mode OFF.');
             syncHUD();
             return blockyMode;

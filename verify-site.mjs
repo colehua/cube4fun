@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=93') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=94') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync21'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v201"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v202"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8295,15 +8295,17 @@ try {
 }
 
 try { // 🧱 Blocky Mode: everybody is built from real blocks, keeps its colours, joints and clothes, and the switch is remembered
-    const { sandbox, run, CC } = bootCraft(), kit = run('AnimalKit'), html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    const { sandbox, run, CC } = bootCraft(), kit = run('AnimalKit'), html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), kSrcBlocks = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8');
     assert.ok(html.includes('id="btn-cc-blocky"') && html.includes('CubeCraftActions.toggleBlocky()')); assert.equal(run('blockyMode'), false, 'Off at the start');
     const alive = Object.keys(kit.SPECIES).filter((k) => !run('NOT_ALIVE').test(k)); assert.ok(alive.length > 40, `${alive.length} kinds`);
     for (const must of ['pig', 'sheep', 'cow', 'chicken', 'wolf', 'horse', 'zombie', 'creeper', 'skeleton', 'spider', 'enderman', 'villager', 'dragon', 'godzilla', 'titan_mech', 'kraken', 'ghast', 'wither', 'warden', 'cube_kid', 'cube_police', 'cube_sneak', 'ghost']) assert.ok(alive.includes(must), must);
     for (const kind of alive) {
-        const look = kind === 'titan_mech' ? 'follower' : 0, real = kit.build(kind, look), m = kit.blocks(kind, look, real), f = new Float32Array(m.data), b = new Uint8Array(m.data), n = new Int8Array(m.data), bones = new Set(), had = new Set(); assert.ok(m.verts > 400 && m.verts < 65536 && m.count === m.index.length && m.left === 0, `${kind}: ${m.verts} corners`);
+        const look = kind === 'titan_mech' ? 'follower' : 0, real = kit.build(kind, look), m = kit.blocks(kind, look, real), f = new Float32Array(m.data), b = new Uint8Array(m.data), n = new Int8Array(m.data), bones = new Set(), had = new Set(); let round = 0; assert.ok(m.verts > 400 && m.verts < 65536 && m.count === m.index.length && m.left === 0, `${kind}: ${m.verts} corners`);
+        if (kind === 'creeper') assert.ok(!kSrcBlocks.includes('{ col: [0.13, 0.13, 0.10] }'), 'Creepers have no claws');
         const lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9], lo2 = lo.slice(), hi2 = hi.slice(), rf = new Float32Array(real.data), rb = new Uint8Array(real.data), sum = [0, 0, 0], sum2 = [0, 0, 0];
-        for (let v = 0; v < m.verts; v++) { for (let k = 0; k < 3; k++) { const p = f[v * 8 + k]; if (!Number.isFinite(p)) assert.fail(kind); lo[k] = Math.min(lo[k], p); hi[k] = Math.max(hi[k], p); sum[k] += b[v * 32 + 24 + k] / m.verts; } const flat = [20, 21, 22].filter((q) => n[v * 32 + q]).length; if (flat !== 1) assert.fail(`${kind}: every side is straight`); bones.add(b[v * 32 + 28]); if (b[v * 32 + 28] !== b[v * 32 + 29]) assert.fail('one block, one bone'); }
+        for (let v = 0; v < m.verts; v++) { for (let k = 0; k < 3; k++) { const p = f[v * 8 + k]; if (!Number.isFinite(p)) assert.fail(kind); lo[k] = Math.min(lo[k], p); hi[k] = Math.max(hi[k], p); sum[k] += b[v * 32 + 24 + k] / m.verts; } const flat = [20, 21, 22].filter((q) => n[v * 32 + q]).length; if (!flat) assert.fail(`${kind}: every side needs light`); if (flat > 1) round++; bones.add(b[v * 32 + 28]); if (b[v * 32 + 28] !== b[v * 32 + 29]) assert.fail('one block, one bone'); }
         for (let v = 0; v < real.verts; v++) { for (let k = 0; k < 3; k++) { const p = rf[v * 8 + k]; lo2[k] = Math.min(lo2[k], p); hi2[k] = Math.max(hi2[k], p); sum2[k] += rb[v * 32 + 24 + k] / real.verts; } had.add(rb[v * 32 + 28]); }
+        assert.ok(round > m.verts * 0.05 && round < m.verts * 0.95, `${kind}: round edges and flat sides (${round} of ${m.verts})`);
         const wide = Math.max(...hi2.map((h2, k) => h2 - lo2[k])); for (let k = 0; k < 3; k++) assert.ok(Math.abs(lo[k] - lo2[k]) < wide * 0.13 && Math.abs(hi[k] - hi2[k]) < wide * 0.13, `${kind}: the same size (${lo[k]} ${lo2[k]} ${hi[k]} ${hi2[k]})`);
         for (const i of m.index) if (i >= m.verts) assert.fail(kind); assert.ok(bones.size >= Math.max(1, had.size * 0.6), `${kind}: ${bones.size} of ${had.size} joints`);
         for (let q = 0; q < m.count; q += 3 * 301) { const [x, y, z] = [0, 1, 2].map((j) => m.index[q + j] * 8), A = [0, 1, 2].map((k) => f[y + k] - f[x + k]), B = [0, 1, 2].map((k) => f[z + k] - f[x + k]), C = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]]; assert.ok(C.reduce((s, c, k) => s + c * n[x * 4 + 20 + k], 0) > 0, `${kind}: sides look outside`); }
@@ -8923,13 +8925,13 @@ try { // the realistic cube of the Virtual Cube Playground
     fail('Virtual Cube Playground check', err);
 }
 
-try { // the guide: pictures of the pieces and the film without sound
+try { // the guide: pictures of the pieces and the film with sound
     const guide = fs.readFileSync(path.join(ROOT, 'guide.html'), 'utf8'), used = [...new Set([...guide.matchAll(/(?:src|poster)="(media\/[^"#?]+)"/g)].map((m) => m[1]))];
     for (const f of used) assert.ok(fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 4000, `${f} is there`);
     for (const n of ['center', 'edge', 'corner', 'core', 'exploded']) assert.ok(used.includes(`media/pieces/${n}.jpg`), `The picture of the ${n}`);
     const film = fs.readFileSync(path.join(ROOT, 'media/pieces/pieces.mp4')), tag = guide.slice(guide.indexOf('<video class="piece-video"'), guide.indexOf('</video>'));
-    assert.ok(film.includes('vide') && !film.includes('soun') && !film.includes('mp4a'), 'The film has a picture and no sound track'); assert.ok(/ controls muted /.test(tag) && tag.includes('playsinline') && tag.includes('poster='), 'The player');
-    pass('Guide: real pictures of center, edge, corner and core, and a film without sound');
+    assert.ok(film.includes('vide') && film.includes('soun') && film.includes('mp4a'), 'The film has a picture and a sound track'); assert.ok(/ controls /.test(tag) && !/ (muted|loop|autoplay)/.test(tag) && tag.includes('kind="captions"') && tag.includes('playsinline') && tag.includes('poster='), 'The player');
+    pass('Guide: real pictures of center, edge, corner and core, and a film with voices, sounds and captions');
 } catch (err) {
     fail('Guide pictures and film', err);
 }
