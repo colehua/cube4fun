@@ -1,0 +1,656 @@
+{
+ "items": [
+  {
+   "id": "comp-ClockingOutCalgary2027",
+   "iso": "2026-12-22T08:18:42.000Z",
+   "title": "📍 Clocking Out Calgary 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Clocking Out Calgary 2027 in Calgary, Alberta, Jul 18, 2027. Events: 3x3, 3x3 One-Handed, Clock, Skewb. Places: 120. Sign-up opens on February 20, 2027.",
+   "url": "https://www.worldcubeassociation.org/competitions/ClockingOutCalgary2027",
+   "link": "See the competition",
+   "until": "2027-07-18"
+  },
+  {
+   "id": "comp-TorontoWeeknightsIV2027",
+   "iso": "2026-12-19T14:43:46.000Z",
+   "title": "📍 Toronto Weeknights IV 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Toronto Weeknights IV 2027 in Toronto, Ontario, Jan 27, 2027. Events: 3x3, 4x4, Pyraminx. Places: 40. Sign-up opens on December 27, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/TorontoWeeknightsIV2027",
+   "link": "See the competition",
+   "until": "2027-01-27"
+  },
+  {
+   "id": "comp-OpendeMontreal2027",
+   "iso": "2026-12-14T03:15:29.000Z",
+   "title": "📍 Open de Montréal 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Open de Montréal 2027 in Montréal, Quebec, Mar 6 – 7, 2027. Events: 3x3, 2x2, 4x4, 5x5, 3x3 Blindfolded, 3x3 One-Handed, Pyraminx, Skewb, Face-Turning Octahedron. Places: 200. Sign-up opens on December 20, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/OpendeMontreal2027",
+   "link": "See the competition",
+   "until": "2027-03-07"
+  },
+  {
+   "id": "comp-OttawaBlindfolded2027",
+   "iso": "2026-12-13T12:32:55.000Z",
+   "title": "📍 Ottawa Blindfolded 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Ottawa Blindfolded 2027 in Ottawa, Ontario, Mar 20, 2027. Events: 3x3 Blindfolded, 4x4 Blindfolded, 5x5 Blindfolded, 3x3 Multi-Blind. Places: 20. Sign-up opens on January 5, 2027.",
+   "url": "https://www.worldcubeassociation.org/competitions/OttawaBlindfolded2027",
+   "link": "See the competition",
+   "until": "2027-03-20"
+  },
+  {
+   "id": "comp-PleaseBeSolvedUBC2027",
+   "iso": "2026-12-08T20:18:38.000Z",
+   "title": "⭐ In BC: Please Be Solved UBC 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN BC",
+   "author": "World Cube Association",
+   "text": "A new official competition: Please Be Solved UBC 2027 in Vancouver, British Columbia, Jan 23, 2027. Events: 3x3 Blindfolded, 4x4 Blindfolded, 5x5 Blindfolded, 3x3 Multi-Blind. Places: 25. Sign-up opens on December 22, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/PleaseBeSolvedUBC2027",
+   "link": "See the competition",
+   "until": "2027-01-23"
+  },
+  {
+   "id": "comp-Ottawa3x3x3WinterA2027",
+   "iso": "2026-12-01T15:05:44.000Z",
+   "title": "📍 Ottawa 3x3x3 Winter A 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Ottawa 3x3x3 Winter A 2027 in Kanata, Ontario, Jan 8, 2027. Events: 3x3, 2x2. Places: 50. Sign-up opens on December 11, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/Ottawa3x3x3WinterA2027",
+   "link": "See the competition",
+   "until": "2027-01-08"
+  },
+  {
+   "id": "comp-Ottawa3x3x3WinterB2027",
+   "iso": "2026-12-01T15:05:42.000Z",
+   "title": "📍 Ottawa 3x3x3 Winter B 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Ottawa 3x3x3 Winter B 2027 in Kanata, Ontario, Jan 9, 2027. Events: 3x3, Face-Turning Octahedron. Places: 50. Sign-up opens on December 11, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/Ottawa3x3x3WinterB2027",
+   "link": "See the competition",
+   "until": "2027-01-09"
+  },
+  {
+   "id": "comp-Ottawa3x3x3WinterC2027",
+   "iso": "2026-12-01T15:05:39.000Z",
+   "title": "📍 Ottawa 3x3x3 Winter C 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Ottawa 3x3x3 Winter C 2027 in Kanata, Ontario, Jan 9, 2027. Events: 3x3, Clock. Places: 50. Sign-up opens on December 11, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/Ottawa3x3x3WinterC2027",
+   "link": "See the competition",
+   "until": "2027-01-09"
+  },
+  {
+   "id": "comp-PickeringWinter2027",
+   "iso": "2026-11-22T16:30:03.000Z",
+   "title": "📍 Pickering Winter 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Pickering Winter 2027 in Pickering, Ontario, Jan 31, 2027. Events: 3x3, 2x2, 5x5, Face-Turning Octahedron. Places: 165. Sign-up opens on December 4, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/PickeringWinter2027",
+   "link": "See the competition",
+   "until": "2027-01-31"
+  },
+  {
+   "id": "comp-RedDeerFavourites2027",
+   "iso": "2026-11-15T04:45:50.000Z",
+   "title": "📍 Red Deer Favourites 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Red Deer Favourites 2027 in Red Deer, Alberta, Feb 13, 2027. Events: 3x3, 2x2, 4x4, 5x5, 6x6, 7x7, 3x3 Blindfolded, 3x3 One-Handed, Clock, Megaminx, Pyraminx, Skewb, Square-1, Face-Turning Octahedron. Places: 120. Sign-up opens on November 21, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/RedDeerFavourites2027",
+   "link": "See the competition",
+   "until": "2027-02-13"
+  },
+  {
+   "id": "comp-PeaceCountryCubing2027",
+   "iso": "2026-11-14T20:17:52.000Z",
+   "title": "📍 Peace Country Cubing 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Peace Country Cubing 2027 in Grande Prairie, Alberta, Apr 10, 2027. Events: 3x3, 2x2, 5x5, Clock, Skewb, Face-Turning Octahedron. Places: 60. Sign-up opens on November 23, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/PeaceCountryCubing2027",
+   "link": "See the competition",
+   "until": "2027-04-10"
+  },
+  {
+   "id": "comp-BurnabyHandWarmers2027",
+   "iso": "2026-11-12T13:49:37.000Z",
+   "title": "⭐ In BC: Burnaby Hand Warmers 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN BC",
+   "author": "World Cube Association",
+   "text": "A new official competition: Burnaby Hand Warmers 2027 in Burnaby, British Columbia, Feb 6, 2027. Events: 3x3, 2x2, 4x4, Skewb, Face-Turning Octahedron. Places: 85. Sign-up opens on December 8, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/BurnabyHandWarmers2027",
+   "link": "See the competition",
+   "until": "2027-02-06"
+  },
+  {
+   "id": "comp-FTOntario2027",
+   "iso": "2026-11-10T21:11:24.000Z",
+   "title": "📍 FTOntario 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: FTOntario 2027 in Mississauga, Ontario, Jan 2, 2027. Events: Face-Turning Octahedron. Places: 120. Sign-up opens on November 17, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/FTOntario2027",
+   "link": "See the competition",
+   "until": "2027-01-02"
+  },
+  {
+   "id": "comp-ChampionnatQCSilencieux2026",
+   "iso": "2026-11-06T18:25:34.000Z",
+   "title": "📍 Championnat Québécois Silencieux 2026 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Championnat Québécois Silencieux 2026 in Montréal, Quebec, Dec 6, 2026. Events: 3x3 Fewest Moves, 3x3 Multi-Blind. Places: 30. Sign-up opens on November 9, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/ChampionnatQCSilencieux2026",
+   "link": "See the competition",
+   "until": "2026-12-06"
+  },
+  {
+   "id": "post-wca-lead-organizer-overview-pilot-november-2026",
+   "iso": "2026-11-04T01:18:33.000Z",
+   "title": "📰 WCA Lead Organizer Overview & Pilot (November 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Remi Bierker",
+   "text": "The WCA is introducing a Lead Organizer (LO) Requirements Policy , to improve financial transparency, reduce legal risk, and support the long-term growth of competitive speedcubing. The model formalizes responsibility for WCA competitions, including the finances, venue, organization, and competition management. Implementation will be phased, beginning with a pilot in regions ready to adopt the model. The pilot will …",
+   "url": "https://www.worldcubeassociation.org/posts/wca-lead-organizer-overview-pilot-november-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "comp-TorontoBlindfolded2026",
+   "iso": "2026-11-04T00:28:19.000Z",
+   "title": "📍 Toronto Blindfolded 2026 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Toronto Blindfolded 2026 in Toronto, Ontario, Dec 19, 2026. Events: 3x3 Blindfolded, 4x4 Blindfolded, 5x5 Blindfolded, 3x3 Multi-Blind. Places: 20. Sign-up opens on November 12, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/TorontoBlindfolded2026",
+   "link": "See the competition",
+   "until": "2026-12-19"
+  },
+  {
+   "id": "post-wst-leader-announcement-november-2026",
+   "iso": "2026-11-01T18:17:54.000Z",
+   "title": "📰 WST Leader Announcement (November 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Carter Thomas",
+   "text": "We are happy to announce that Duncan Hobbs will become the new Leader of the WCA Software Team (WST). Duncan was already a Senior Member on the team. Duncan was selected by the WCA Board and approved in a vote, as described in Section 5 of our Motion about WCA Committees and Teams. This appointment is effective as of November 1, 2026. We thank Gregor Billing, who will remain as a Senior Member of WST, for his …",
+   "url": "https://www.worldcubeassociation.org/posts/wst-leader-announcement-november-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "comp-StJohnsWinter2027",
+   "iso": "2026-10-29T05:25:54.000Z",
+   "title": "📍 St. John's Winter 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: St. John's Winter 2027 in St. John's, Newfoundland and Labrador, Jan 23, 2027. Events: 3x3, 3x3 Blindfolded, Clock, Skewb, Face-Turning Octahedron. Places: 60. Sign-up opens on November 6, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/StJohnsWinter2027",
+   "link": "See the competition",
+   "until": "2027-01-23"
+  },
+  {
+   "id": "post-wca-asian-championship-2026-cancellation-october-2026",
+   "iso": "2026-10-28T22:11:14.000Z",
+   "title": "📰 WCA Asian Championship 2026 Cancellation (October 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Carter Thomas",
+   "text": "The WCA Major Championships Team (WMCT) regrets to announce that the WCA Asian Championship 2026 will not take place. After the update made in March , the WMCT and the WCA Board explored other possibilities for an alternative 2026 Asian Championship location. These conversations were ultimately unsuccessful, resulting in the unfortunate cancellation of the competition entirely. We understand the disappointment that …",
+   "url": "https://www.worldcubeassociation.org/posts/wca-asian-championship-2026-cancellation-october-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-asia-west-south-senior-delegate-announcement-october-2026",
+   "iso": "2026-10-25T18:26:22.000Z",
+   "title": "📰 Asia West & South Senior Delegate Announcement (October 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Carter Thomas",
+   "text": "We are happy to announce we have a new Senior Delegate, Sukesh Kumar, for Asia West & South. Sukesh was selected by the WCA Board by voting among them, following Section 4 of our Motion about Senior Delegates. We extend our support and best wishes to Sukesh in fulfilling his new responsibilities. His term as Senior Delegate starts on October 15, 2026. Sukesh was among two applicants we had for the Senior Delegate for …",
+   "url": "https://www.worldcubeassociation.org/posts/asia-west-south-senior-delegate-announcement-october-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "comp-FTODebutinRichmond2027",
+   "iso": "2026-10-21T06:40:10.000Z",
+   "title": "⭐ In BC: FTO Debut in Richmond 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN BC",
+   "author": "World Cube Association",
+   "text": "A new official competition: FTO Debut in Richmond 2027 in Richmond, British Columbia, Jan 2, 2027. Events: 3x3, 2x2, 4x4, Clock, Face-Turning Octahedron. Places: 100. Sign-up opens on November 24, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/FTODebutinRichmond2027",
+   "link": "See the competition",
+   "until": "2027-01-02"
+  },
+  {
+   "id": "post-senior-delegate-announcement-africa-october-2026",
+   "iso": "2026-10-19T21:33:47.000Z",
+   "title": "📰 Senior Delegate Announcement - Africa (October 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Carter Thomas",
+   "text": "We are happy to announce we have a new Senior Delegate, Anthony Rush, for Africa. Anthony was selected by the WCA Board by voting among them, following Section 4 of our Motion about Senior Delegates. We extend our support and best wishes to Anthony in fulfilling his new responsibilities. His term as Senior Delegate starts on October 15, 2026. Anthony was the only applicant we had for the Senior Delegate for Africa …",
+   "url": "https://www.worldcubeassociation.org/posts/senior-delegate-announcement-africa-october-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-announcing-the-moyu-wca-world-championship-2027",
+   "iso": "2026-10-18T13:00:00.000Z",
+   "title": "📰 Announcing the MoYu WCA World Championship 2027",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Carter Thomas",
+   "text": "The WCA Major Championships Team (WMCT) is excited to announce the details for the MoYu WCA World Championship 2027, taking place on July 22nd - July 25th, in Uppsala, Sweden! This is the 13th World Championship, and marks a return to Europe for the WCA’s premier event, the first time since Paris hosted the Championship in 2017. We would also like to extend a huge thank you to MoYu for making this championship …",
+   "url": "https://www.worldcubeassociation.org/posts/announcing-the-moyu-wca-world-championship-2027",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "comp-TorontoWeeknightsIII2026",
+   "iso": "2026-10-17T17:34:16.000Z",
+   "title": "📍 Toronto Weeknights III 2026 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Toronto Weeknights III 2026 in Toronto, Ontario, Nov 25, 2026. Events: 3x3 One-Handed, Megaminx, Square-1. Places: 40. Sign-up opens on October 23, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/TorontoWeeknightsIII2026",
+   "link": "See the competition",
+   "until": "2026-11-25"
+  },
+  {
+   "id": "comp-IHopeItsSolvedEdmonton2026",
+   "iso": "2026-10-16T05:03:31.000Z",
+   "title": "📍 I Hope It's Solved Edmonton 2026 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: I Hope It's Solved Edmonton 2026 in Edmonton, Alberta, Dec 19 – 20, 2026. Events: 3x3 Blindfolded, 3x3 Fewest Moves, 4x4 Blindfolded, 5x5 Blindfolded, 3x3 Multi-Blind. Places: 25. Sign-up opens on November 1, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/IHopeItsSolvedEdmonton2026",
+   "link": "See the competition",
+   "until": "2026-12-20"
+  },
+  {
+   "id": "post-wcat-leader-announcement-october-2026",
+   "iso": "2026-10-12T23:05:56.000Z",
+   "title": "📰 WCAT Leader Announcement (October 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Carter Thomas",
+   "text": "We are happy to announce that Lars Johan Folde will become the new Leader of the WCA Competition Announcement Team (WCAT). Lars Johan was already working as the interim Leader of the WCAT. Lars Johan was selected by the WCA Board and approved in a vote, as described in Section 5 of our Motion about WCA Committees and Teams. This appointment is effective as of October 1, 2026. We thank Roman Wofford for the work he …",
+   "url": "https://www.worldcubeassociation.org/posts/wcat-leader-announcement-october-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-wmt-leader-announcement-september-2026",
+   "iso": "2026-10-09T18:21:39.000Z",
+   "title": "📰 WMT Leader Announcement (September 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Carter Thomas",
+   "text": "We are happy to announce that Chenxi Shan will become the new Leader of the WCA Marketing Team (WMT). Chenxi was already working as a Member of the WCT and the WMCT. Chenxi was selected by the WCA Board and approved in a vote, as described in Section 5 of our Motion about WCA Committees and Teams. This appointment is effective as of September 27, 2026. We wish Chenxi the best of luck in fulfilling his new duties. …",
+   "url": "https://www.worldcubeassociation.org/posts/wmt-leader-announcement-september-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-wct-leader-announcement-september-2026",
+   "iso": "2026-09-29T01:18:48.000Z",
+   "title": "📰 WCT Leader Announcement (September 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Carter Thomas",
+   "text": "We are happy to announce that Carter Thomas has become the new Leader of the WCA Communications (WCT). Carter was already working as a Senior Member of the WCT. Carter was selected by the WCA Board and approved in a vote, as described in Section 5 of our Motion about WCA Committees and Teams. This appointment is effective as of September 5, 2026. We thank Kyle Renatus for the work they have done as the Leader, and …",
+   "url": "https://www.worldcubeassociation.org/posts/wct-leader-announcement-september-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "comp-WaterlooAutumn2026",
+   "iso": "2026-09-28T21:55:21.000Z",
+   "title": "📍 Waterloo Autumn 2026 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Waterloo Autumn 2026 in Waterloo, Ontario, Dec 12, 2026. Events: 3x3, 4x4, 6x6, 3x3 Blindfolded, Clock. Places: 180. Sign-up opens on October 10, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/WaterlooAutumn2026",
+   "link": "See the competition",
+   "until": "2026-12-12"
+  },
+  {
+   "id": "post-wmct-leader-announcement-september-2026",
+   "iso": "2026-09-27T18:05:51.000Z",
+   "title": "📰 WMCT Leader Announcement (September 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Carter Thomas",
+   "text": "We are happy to announce that Kevin Hays will become the new Leader of the WCA Major Championship Team (WMCT). Kevin was already working as a Member of the WMCT. Kevin was selected by the WCA Board and approved in a vote, as described in Section 5 of our Motion about WCA Committees and Teams. This appointment is effective as of September 3, 2026. We thank Rubén López de Juan, who will remain as a Senior Member of …",
+   "url": "https://www.worldcubeassociation.org/posts/wmct-leader-announcement-september-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-wca-quality-assurance-committee-call-for-applicants-september-2026",
+   "iso": "2026-09-24T15:40:49.000Z",
+   "title": "📰 WCA Quality Assurance Committee Call for Applicants - (September 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Roxana Johnson",
+   "text": "WCA Quality Assurance Committee Volunteer Positions Available The WCA Quality Assurance Committee (WQAC) is seeking up to six Volunteers to fill open positions on the Committee. Joining the WQAC is a great way to get started as a new WCA Volunteer, or to explore new ways to contribute to the WCA Community if you are already a WCA Volunteer. What does the WQAC do? The WQAC is responsible for developing educational …",
+   "url": "https://www.worldcubeassociation.org/posts/wca-quality-assurance-committee-call-for-applicants-september-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-wat-leader-announcement-august-2026",
+   "iso": "2026-09-17T20:14:14.000Z",
+   "title": "📰 WAT Leader Announcement (August 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Carter Thomas",
+   "text": "We are happy to announce that Sherry Tao will become the new Leader of the WCA Archive Team (WAT). Sherry was already working as a Member of the WAT. Sherry was selected by the WCA Board and approved in a vote, as described in Section 5 of our Motion about WCA Committees and Teams. This appointment is effective as of August 14, 2026. We thank William Gan for the work he has done as the Leader, and wish Sherry the …",
+   "url": "https://www.worldcubeassociation.org/posts/wat-leader-announcement-august-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-wac-leader-announcement-august-2026",
+   "iso": "2026-09-16T02:04:24.000Z",
+   "title": "📰 WAC Leader Announcement (August 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Carter Thomas",
+   "text": "We are happy to announce that Glenn Koster will become the new Leader of the WCA Appeals Committee (WAC). Glenn was already working as a Senior Member of the WAC. Glenn was selected by the WCA Board and approved in a vote, as described in Section 5 of our Motion about WCA Committees and Teams. This appointment is effective as of August 26, 2026. We thank Rui Reis, who will remain as a Senior Member of WAC, for the …",
+   "url": "https://www.worldcubeassociation.org/posts/wac-leader-announcement-august-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-wqac-leader-announcement-july-2026",
+   "iso": "2026-09-14T23:34:51.000Z",
+   "title": "📰 WQAC Leader Announcement (July 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Carter Thomas",
+   "text": "We are happy to announce that Roxana Johnson has been appointed as the new Leader of the WCA Quality Assurance Committee (WQAC). Roxana was already working as a Senior Member of the WQAC. Roxana was selected by the WCA Board and approved in a vote, as described in Section 5 of our Motion about WCA Committees and Teams. This appointment is effective as of July 13, 2026. We would like to thank Dan Smith, who had taken …",
+   "url": "https://www.worldcubeassociation.org/posts/wqac-leader-announcement-july-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-annual-members-meeting-september-2026",
+   "iso": "2026-09-13T04:53:33.000Z",
+   "title": "📰 Annual Members Meeting (September 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Oliver Hexter",
+   "text": "The Board is providing notice, as required by Bylaw 2.12, of the 2026 annual meeting of the members which will be held on September 27 at 17:00 UTC. Members will be able to tune into this meeting via a livestream hosted on the WCA’s Twitch . In this folder , you will find the information packet related to the annual meeting which contains all relevant documentation which will be discussed at the meeting. We look …",
+   "url": "https://www.worldcubeassociation.org/posts/annual-members-meeting-september-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-adoption-of-4-pad-timing-august-2026",
+   "iso": "2026-08-23T16:00:06.000Z",
+   "title": "📰 Adoption of 4-Pad Timing (August 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Kyle Kayden Renatus",
+   "text": "From January 2, 2027, all official WCA attempts performed with a speedsolving timer will be required to use a Speed Stacks G5 StackMat™ Pro Timer in 4-pad mode. The adoption of 4-pad mode will provide greater certainty that official times are achieved in accordance with the WCA Regulations and will strengthen the integrity of the results recognized by the WCA. Since our formation, the WCA has recorded times based on …",
+   "url": "https://www.worldcubeassociation.org/posts/adoption-of-4-pad-timing-august-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-wqac-digest-2026-q1-q2",
+   "iso": "2026-07-14T14:17:22.000Z",
+   "title": "📰 WQAC Digest – 2026 Q1 & Q2",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Roxana Johnson",
+   "text": "In the first half of 2026, those of us in the WCA Quality Assurance Committee (WQAC) have been developing initiatives to improve the overall quality of the World Cube Association. Here are the main updates from our Committee since the beginning of 2026. Summary We organized our Committee into three subteams to improve our workflow, gained 13.5 new members, and made substantial progress on ongoing initiatives. We are …",
+   "url": "https://www.worldcubeassociation.org/posts/wqac-digest-2026-q1-q2",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-changes-to-the-wca-s-list-of-official-events-june-2026",
+   "iso": "2026-06-24T18:00:06.000Z",
+   "title": "📰 Changes to the WCA’s List of Official Events (June 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Oliver Hexter",
+   "text": "After careful consideration, the WCA Board has decided to add Face Turning Octahedron (FTO) to the WCA’s list of official events and remove Clock. FTO will be available for inclusion in WCA competitions from January 2, 2027. Clock will no longer be available following the WCA World Championship 2027, which will be the last competition to hold the event. The WCA will continue to explore options for how other events …",
+   "url": "https://www.worldcubeassociation.org/posts/changes-to-the-wca-s-list-of-official-events-june-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-wca-regulations-requests-for-proposals",
+   "iso": "2026-06-01T08:10:46.000Z",
+   "title": "📰 WCA Regulations - Requests for Proposals",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Hennie Færden",
+   "text": "The Regulations Committee have started working on a new regulations cycle to take effect on January 1st 2027, and we are now requesting proposals from the community, in line with Section 1.1 of the Amendments of Regulations Motion . In order to submit a proposal, please make a forum post under the WCA Regulations category on the WCA Forum . Please include \"[January 2027 Regulations]\" in the title of the forum post. …",
+   "url": "https://www.worldcubeassociation.org/posts/wca-regulations-requests-for-proposals",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-wca-competition-requirements-policy-update-5-5-may-2026",
+   "iso": "2026-05-29T20:35:17.000Z",
+   "title": "📰 WCA Competition Requirements Policy Update 5.5 (May 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Lars Johan Folde",
+   "text": "The WCA Competition Announcement Team (WCAT) has updated the WCA Competition Requirements Policy to Version 5.5. You can view the full details of the updates on the Github PR . A list of all major updates are available below: The addition of a “Quiet Championship” Countries can now have a separate championship featuring Blindfolded events and Fewest Moves. For further information, please view this explainer document …",
+   "url": "https://www.worldcubeassociation.org/posts/wca-competition-requirements-policy-update-5-5-may-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-changes-in-wca-officers-may-2026",
+   "iso": "2026-05-24T05:29:13.000Z",
+   "title": "📰 Changes in WCA Officers (May 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Oliver Hexter",
+   "text": "Following recent changes to the WCA’s Board of Directors , the Board has refreshed appointments to the WCA’s Officer roles. Officer positions are specific legal roles related to running the WCA non-profit organization. Dan Smith has been appointed as WCA Executive Director. Dan had previously been acting as the WCA’s Chief Operating Officer. This appointment better reflects Dan’s leadership across all WCA Volunteers …",
+   "url": "https://www.worldcubeassociation.org/posts/changes-in-wca-officers-may-2026",
+   "link": "Read the whole story"
+  },
+  {
+   "id": "post-changes-in-the-board-of-directors-may-2026",
+   "iso": "2026-05-01T01:58:29.000Z",
+   "title": "📰 Changes in the Board of Directors (May 2026)",
+   "category": "community",
+   "badge": "OFFICIAL WCA NEWS",
+   "author": "Hayden Ng (吳宇晞)",
+   "text": "With the term of Board Members Blake Thompson and Nick Silvestri coming to an end, an anonymous election took place on May 1st, 2026. The election was conducted according to the WCA Motion: Election of Directors . The Board received the applications of: Callum James Goodyear-Jørgensen Glib Vedmid Oliver Hexter Rubén López de Juan Sachin Arvind We are happy to announce that Glib, Oliver, Rubén, and Sachin have been …",
+   "url": "https://www.worldcubeassociation.org/posts/changes-in-the-board-of-directors-may-2026",
+   "link": "Read the whole story"
+  }
+ ],
+ "records": {
+  "world": {
+   "222": {
+    "single": 39,
+    "average": 83
+   },
+   "333": {
+    "single": 251,
+    "average": 351
+   },
+   "444": {
+    "single": 1518,
+    "average": 1856
+   },
+   "555": {
+    "single": 2949,
+    "average": 3319
+   },
+   "666": {
+    "single": 5661,
+    "average": 6176
+   },
+   "777": {
+    "single": 8747,
+    "average": 9593
+   },
+   "333oh": {
+    "single": 562,
+    "average": 699
+   },
+   "clock": {
+    "single": 153,
+    "average": 214
+   },
+   "minx": {
+    "single": 2104,
+    "average": 2340
+   },
+   "pyram": {
+    "single": 70,
+    "average": 114
+   },
+   "skewb": {
+    "single": 73,
+    "average": 137
+   },
+   "sq1": {
+    "single": 285,
+    "average": 463
+   },
+   "333bf": {
+    "single": 1156,
+    "average": 1395
+   },
+   "333fm": {
+    "single": 16,
+    "average": 1900
+   },
+   "333ft": {
+    "single": 1556,
+    "average": 1990
+   },
+   "333mbf": {
+    "single": 380350302
+   },
+   "444bf": {
+    "single": 5196,
+    "average": 5939
+   },
+   "555bf": {
+    "single": 11859,
+    "average": 14763
+   },
+   "magic": {
+    "single": 69,
+    "average": 76
+   },
+   "mmagic": {
+    "single": 166,
+    "average": 175
+   },
+   "333mbo": {
+    "single": 750815700
+   }
+  },
+  "canada": {
+   "222": {
+    "single": 54,
+    "average": 106
+   },
+   "333": {
+    "single": 413,
+    "average": 530
+   },
+   "444": {
+    "single": 1812,
+    "average": 2249
+   },
+   "555": {
+    "single": 3651,
+    "average": 4086
+   },
+   "666": {
+    "single": 6614,
+    "average": 7297
+   },
+   "777": {
+    "single": 9734,
+    "average": 10353
+   },
+   "333bf": {
+    "single": 1324,
+    "average": 1505
+   },
+   "333fm": {
+    "single": 19,
+    "average": 2200
+   },
+   "333ft": {
+    "single": 2785,
+    "average": 3570
+   },
+   "333mbf": {
+    "single": 530350102
+   },
+   "333mbo": {
+    "single": 880611100
+   },
+   "333oh": {
+    "single": 755,
+    "average": 954
+   },
+   "444bf": {
+    "single": 8189,
+    "average": 10426
+   },
+   "555bf": {
+    "single": 17627,
+    "average": 39526
+   },
+   "clock": {
+    "single": 199,
+    "average": 266
+   },
+   "magic": {
+    "single": 96,
+    "average": 98
+   },
+   "minx": {
+    "single": 2701,
+    "average": 2987
+   },
+   "mmagic": {
+    "single": 200,
+    "average": 257
+   },
+   "pyram": {
+    "single": 100,
+    "average": 152
+   },
+   "skewb": {
+    "single": 97,
+    "average": 177
+   },
+   "sq1": {
+    "single": 448,
+    "average": 631
+   }
+  }
+ }
+}
