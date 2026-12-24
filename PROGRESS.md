@@ -1,18 +1,15 @@
 # Summary
-- What changed (`arcade-extra-games-k.js?v=78`, `cube4fun-app-v157`):
-  - **Haunted Mode never ends**: beat a horror movie person and the next one comes a moment later. Seven of them guard the Haunted Castle near you (gate, courtyard, hall, basement), three more roam around you. They drop loot and levels.
-  - **CubeCraft Cube Portal**: build a frame of Cube Trophies in the shape of a Nether Portal and light it with Flint & Steel.
-  - **Cube Heaven** behind it: rainbow roads, soft hills of coloured cloud, 10 giant puzzle statues, the Cube Palace with two treasure chests, giant cubes that turn in the sky, a Ferris wheel, fireworks, confetti and hopping cube friends. You jump high, green pads throw you up, falls do not hurt, no monsters.
-  - **Plants vs Cubes**: 52 plants (30 new) and 60 levels (50 new) in 6 worlds, 8 new zombies, 2 new bosses, a level map. Each level is harder than the last.
+- What changed (`arcade-extra-games-k.js?v=79`, `arcade-studio-fx.js?v=1`, `cube4fun-app-v158`):
+  - **Every arcade game**: painted places instead of black backgrounds (space, castle, stadium, forest at night, city, stage, dojo, laboratory...), real grass, wood, water, stone, sand and clouds, round balls with light and shadow, blocks with bright and dark edges, emojis with depth.
+  - **CubeCraft**: a real sun with a glow, a real moon with craters and 8 moon phases (big and red in Haunted Mode), cracks that branch and grow while you mine.
 - How verified:
-  - `verify-site.mjs` in parts, with new tests for the Cube Portal and for all 60 levels. A bot won all 60 levels.
-  - Pictures of the real game.
-- What to review: the Cube Portal, the new level map of Plants vs Cubes on a phone.
-- Assumptions: old Plants vs Cubes saves keep their level; a player who beat level 10 goes on at level 11.
+  - Pictures of 144 games before and after. `verify-site.mjs` in parts, with a new test for the light, the sun, the moon and the cracks.
+- What to review: speed on a slow phone. The light does less by itself when a device is slow.
+- Assumptions: games keep their rules, sizes and colours; only the drawing changed.
 - Blockers: None
 
 Status: IN PROGRESS
-Goal / Definition of done: every request live. Next pushes: 100 new Candy Rope levels; better looks and more fun for all games.
+Goal / Definition of done: every request live. Next pushes: giant Cube Land, new mechs, 100 new Candy Rope levels.
 Tasks:
 - [x] CubeCraft: Ghast fireballs, bounce back, arrows one-shot, sword 2-3 hits
 - [x] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
@@ -32,9 +29,13 @@ Tasks:
 - [x] Plants vs Cubes: much more realistic plants, zombies and garden
 - [x] CubeCraft: Shears (sheep lose their wool, it grows back when they eat grass, leaves break at once)
 - [x] CubeCraft: realistic rainbow ore
-- [ ] All games: better looks, more fun
+- [x] All games: better and more realistic looks
+- [x] CubeCraft: realistic sun, moon and mining cracks
+- [ ] CubeCraft: giant Cube Land with rides, shops, cube people, cube mobs, the Cube God statue, a castle with a mech on the throne
+- [ ] CubeCraft: realistic high-tech mechs in God Mode
 
 Log (newest first, one line each):
+- 2026-12-23: New look for every arcade game, realistic sun, moon and mining cracks (sw v158). BC rankings checked: no changes.
 - 2026-12-23: Endless horror movie people, castle guards (sw v157). BC rankings checked: no changes.
 - 2026-12-23: Cube Portal + Cube Heaven, Plants vs Cubes with 52 plants and 60 levels (sw v156). BC rankings checked: no changes.
 - 2026-12-23: CubeCraft monsters, villagers, Haunted Mode, sea, rainbow ore, Shears, difficulty rules (sw v155). BC rankings checked: no changes.

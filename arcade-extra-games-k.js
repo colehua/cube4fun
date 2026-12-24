@@ -7095,6 +7095,77 @@
     // 🌊 One square of sea that repeats without a seam: r, g = slope, b = height, a = the bright net that sunlight draws on the sand
     const WAVE_SIZE = 128;
     let wavesPicture = null;
+    // ☀️🌙⛏️ One picture sheet of 1024 x 512: the sun, the moon with its seas and craters, and ten steps of cracks
+    const SKY_SHEET = { W: 1024, H: 512, SUN_R: 34 / 128, MOON_R: 96 / 128, STEPS: 10 };
+    function paintSkySheet() {
+        const W = SKY_SHEET.W, H = SKY_SHEET.H, px = new Uint8Array(W * H * 4), cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), ramp = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+        const dot = (x, y, r, g, b, a) => { const i = (y * W + x) * 4; px[i] = cl(r) * 255; px[i + 1] = cl(g) * 255; px[i + 2] = cl(b) * 255; px[i + 3] = cl(a) * 255; };
+        const grain = (x, y, s) => { let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s, 1274126177); n = Math.imul(n ^ (n >>> 13), 1103515245); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+        const dust = new Float32Array(65536); for (let i = 0; i < 65536; i++) dust[i] = grain(i, 7, 3);
+        const soft = (x, y, s) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, p = u * u * (3 - 2 * u), q = v * v * (3 - 2 * v), i = a * 7 + b * 1811 + s * 4099, t = dust[i & 65535], w = dust[(i + 1811) & 65535]; return (t + (dust[(i + 7) & 65535] - t) * p) * (1 - q) + (w + (dust[(i + 1818) & 65535] - w) * p) * q; };
+        const cloudy = (x, y, s) => soft(x, y, s) * 0.52 + soft(x * 2.1, y * 2.1, s + 1) * 0.27 + soft(x * 4.3, y * 4.3, s + 2) * 0.14 + soft(x * 8.7, y * 8.7, s + 3) * 0.07;
+        // The sun: a blinding disc, a tight bright glow, a wide soft glow and fine uneven rays
+        for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+            const u = x - 127.5, v = y - 127.5, d = Math.hypot(u, v), a = Math.atan2(v, u), out = Math.max(0, d - 33), end = 1 - ramp(84, 126, d);
+            const ray = 0.72 + 0.28 * Math.sin(a * 8 + 1.3) * Math.sin(a * 5 - 0.6) + 0.22 * Math.sin(a * 23 + 2) * ramp(0, 40, out);
+            const disc = 1 - ramp(31.5, 34.5, d), glow = (0.82 * Math.exp(-out / 6.5) + 0.40 * Math.exp(-out / 26) * ray) * end, far = cl(out / 70);
+            dot(x, y, 1, 1 - 0.13 * far - 0.02 * (d / 34 > 1 ? 1 : (d / 34) ** 4), disc > 0.5 ? 1 - 0.10 * (d / 34) ** 4 : 0.88 - 0.40 * far, Math.max(disc, glow));
+        }
+        // The moon as we see it: dark seas of old lava, bright highlands, craters with rims, and Tycho with its rays
+        const seas = [[-0.28, 0.50, 0.31, 0.27], [0.27, 0.44, 0.17, 0.16], [0.46, 0.13, 0.23, 0.17], [0.80, 0.29, 0.075, 0.115], [0.74, -0.08, 0.12, 0.18], [0.51, -0.26, 0.09, 0.09], [-0.66, 0.20, 0.23, 0.38], [-0.40, -0.02, 0.22, 0.16], [-0.58, -0.40, 0.11, 0.11], [-0.20, -0.33, 0.20, 0.15], [-0.05, 0.83, 0.42, 0.055], [0.04, 0.14, 0.10, 0.07]];
+        const pits = [[-0.15, -0.68, 0.050, 1], [-0.33, 0.17, 0.052, 0.8], [-0.60, 0.13, 0.030, 0.8], [-0.13, 0.78, 0.045, -0.5], [0.05, -0.14, 0.060, 0.3], [0.03, -0.25, 0.045, 0.3], [-0.20, -0.86, 0.075, 0.3], [0.62, -0.62, 0.060, 0.4], [0.88, 0.02, 0.040, 0.5]];
+        for (let k = 0; k < 150; k++) { const a = grain(k, 1, 70) * 6.283, d = Math.sqrt(grain(k, 2, 70)) * 0.97, big = grain(k, 3, 70); pits.push([Math.cos(a) * d, Math.sin(a) * d, 0.012 + 0.042 * big * big, 0.35 + 0.3 * grain(k, 4, 70)]); }
+        const R = 96, bump = new Float32Array(256 * 256), tone = new Float32Array(256 * 256);
+        for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+            const u = (x - 127.5) / R, v = (127.5 - y) / R, rr = u * u + v * v, i = y * 256 + x; if (rr > 1.08) continue;
+            const wu = u + (cloudy(u * 5 + 20, v * 5 + 20, 31) - 0.5) * 0.22, wv = v + (cloudy(u * 5 + 60, v * 5 + 60, 35) - 0.5) * 0.22; let sea = 0;
+            for (const [a, b, p, q] of seas) sea = Math.max(sea, 1 - ramp(0.62, 1.24, Math.hypot((wu - a) / p, (wv - b) / q)));
+            const ty = Math.hypot(u + 0.15, v + 0.68), ta = Math.atan2(v + 0.68, u + 0.15), ray = Math.pow(Math.abs(Math.sin(ta * 5.5 + 0.7) * Math.sin(ta * 3.2 + 2)), 5) * ramp(0.05, 0.10, ty) * (1 - ramp(0.25, 1.35, ty)), co = 1 - ramp(0.03, 0.20, Math.hypot(u + 0.33, v - 0.17));
+            tone[i] = 0.85 - 0.33 * sea * (0.80 + 0.28 * cloudy(u * 7, v * 7, 45)) + (cloudy(u * 11 + 9, v * 11 + 9, 41) - 0.5) * 0.20 * (1 - sea * 0.5) + ray * 0.30 + co * 0.13 * cloudy(u * 16, v * 16, 49) * 1.6;
+            bump[i] = (cloudy(u * 15 + 5, v * 15 + 5, 51) - 0.5) * 0.9 * (1 - sea * 0.8);
+        }
+        for (const [a, b, size, power] of pits) { // a crater is a bowl with a raised rim; near the edge of the ball it looks narrow
+            const z = Math.sqrt(Math.max(0.05, 1 - a * a - b * b)), L = Math.hypot(a, b) || 1, ex = a / L, ey = b / L, cx = 127.5 + a * R, cy = 127.5 - b * R, w = Math.ceil(size * R * 1.6) + 2;
+            for (let y = Math.max(0, Math.floor(cy - w)); y < Math.min(256, cy + w); y++) for (let x = Math.max(0, Math.floor(cx - w)); x < Math.min(256, cx + w); x++) {
+                const u = (x - cx) / R, v = (cy - y) / R, along = (u * ex + v * ey) / z, side = -u * ey + v * ex, d = Math.hypot(along, side) / size; if (d > 1.6) continue;
+                const i = y * 256 + x; bump[i] += (d < 1 ? (d * d - 0.55) * 2.1 : 0.95 * (1 - ramp(1, 1.6, d))) * Math.min(1, size * 26) * Math.abs(power); tone[i] += (d < 0.85 ? (power > 0 ? 0.05 : -0.16) : 0.07 * (1 - ramp(1.05, 1.6, d))) * Math.abs(power);
+            }
+        }
+        for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+            const i = y * 256 + x, d = Math.hypot(x - 127.5, y - 127.5), at = (q) => bump[q] || 0, light = x && y && x < 255 && y < 255 ? (at(i + 1) - at(i - 1)) * -0.085 + (at(i + 256) - at(i - 256)) * -0.085 : 0;
+            const t = cl(tone[i] * (1 - 0.20 * Math.pow(Math.min(1, d / R), 5)) + light, 0.05, 1); dot(256 + x, y, t * 1.03, t * 1.0, t * 0.945, 1 - ramp(R - 1.2, R + 0.6, d));
+        }
+        // The cracks: lines that wander from the middle to the edges and fork; every step shows more of them, and wider
+        let seed = 20260; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }, lines = [];
+        const walk = (x, y, dir, length, born, thick, deep) => {
+            let turn = 0, k = 0; const pts = [];
+            while (k < length && x > -4 && y > -4 && x < 132 && y < 132) {
+                const step = 3 + rnd() * 6, a = dir + turn, x2 = x + Math.cos(a) * step, y2 = y + Math.sin(a) * step, t = born + (k / 78) * 0.62;
+                pts.push([x, y, x2, y2, t, thick * (1 - 0.55 * k / length)]);
+                if (deep < 3 && rnd() < (deep ? 0.16 : 0.27)) walk(x2, y2, a + (rnd() < 0.5 ? -1 : 1) * (0.55 + rnd() * 0.75), (length - k) * (0.40 + rnd() * 0.35), t + 0.10, thick * 0.66, deep + 1);
+                x = x2; y = y2; k += step; turn = turn * 0.45 + (rnd() - 0.5) * 1.5;
+            }
+            lines.push(...pts);
+        };
+        for (let k = 0; k < 6; k++) walk(63 + rnd() * 4, 63 + rnd() * 4, k * 1.047 + rnd() * 0.7, 62 + rnd() * 26, 0.02 + [0, 0.10, 0.03, 0.22, 0.12, 0.30][k], 1.5 + rnd() * 0.5, 0);
+        for (let k = 0; k < 7; k++) { const a = k * 0.9 + rnd() * 0.4, d = 26 + rnd() * 24; walk(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, a + 1.6 + rnd() * 0.5, 26 + rnd() * 22, 0.55 + rnd() * 0.25, 1.0, 2); } // the ring that breaks out at the end
+        const rough = new Float32Array(128 * 128); for (let i = 0; i < 16384; i++) rough[i] = (soft((i & 127) * 0.45, (i >> 7) * 0.45, 61) - 0.5) * 0.9;
+        for (let s = 0; s < SKY_SHEET.STEPS; s++) {
+            const t = (s + 1) / SKY_SHEET.STEPS, near = new Float32Array(128 * 128).fill(99);
+            for (const [x0, y0, x1, y1, born, thick] of lines) {
+                if (born > t) continue; const wide = thick * (0.42 + 0.75 * Math.min(1, (t - born) * 1.9 + 0.12)), dx = x1 - x0, dy = y1 - y0, l = dx * dx + dy * dy || 1;
+                for (let y = Math.max(0, Math.floor(Math.min(y0, y1) - 6)); y < Math.min(128, Math.max(y0, y1) + 7); y++) for (let x = Math.max(0, Math.floor(Math.min(x0, x1) - 6)); x < Math.min(128, Math.max(x0, x1) + 7); x++) {
+                    const q = cl(((x + 0.5 - x0) * dx + (y + 0.5 - y0) * dy) / l), ex = x + 0.5 - x0 - dx * q, ey = y + 0.5 - y0 - dy * q, d = Math.sqrt(ex * ex + ey * ey) - wide + rough[y * 128 + x], i = y * 128 + x; if (d < near[i]) near[i] = d;
+                }
+            }
+            const ox = 512 + (s % 4) * 128, oy = (s >> 2) * 128;
+            for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
+                const d = near[y * 128 + x], up = near[Math.max(0, y - 2) * 128 + Math.max(0, x - 1)], split = 1 - ramp(-0.7, 0.7, d), edge = (1 - split) * (1 - ramp(0.2, 1.6, up)), dent = (1 - ramp(0, 6, d)) * 0.24; // the split, its lit lower edge, and the dent around it
+                if (edge > 0.3 && split < 0.35) dot(ox + x, oy + y, 1, 0.98, 0.94, edge * 0.15); else dot(ox + x, oy + y, 0.035, 0.03, 0.03, Math.max(split * 0.93, dent));
+            }
+        }
+        return px;
+    }
     function paintWaves() {
         if (wavesPicture) return wavesPicture;
         const N = WAVE_SIZE, out = new Uint8Array(N * N * 4), h = new Float32Array(N * N), sx = new Float32Array(N * N), sy = new Float32Array(N * N), wave = new Float32Array(N), slope = new Float32Array(N);
@@ -7770,6 +7841,8 @@
         const HELD_LAMPS = { // light colour of lamps you can hold; every other glowing block uses warm yellow
             b_30: [1.0, 0.78, 0.48], b_11: [1.0, 0.84, 0.44], blaze_rod: [1.0, 0.84, 0.44], b_126: [0.56, 0.94, 1.0], b_148: [0.56, 0.94, 1.0], b_25: [1.0, 0.36, 0.08]
         };
+        let skyPicture = null, moonAge = 0; // moonAge: 0 = full moon, then every night a little different, 8 nights in all
+        const MOON_LIGHT = [0, 0.75, 1.35, 1.95, 2.45, -2.1, -1.45, -0.8]; // where the sun stands, seen from the moon
         const lastSunScreen = { visible: false, x: 0.5, y: 0.25, glow: 0, warm: 0 };
         const vpMat16 = new Float32Array(16);
         const frustumPlanes24 = new Float32Array(24);
@@ -7782,6 +7855,8 @@
         // 🐾 ANIMALS ON SCREEN: AnimalKit makes the bodies; here every animal gets a mood (walk, graze, look at you, wag, flap …)
         // ---------------------------------------------------------------------
         let animalProg = null, aLoc = null, skinTex = null, mayBuildAnimal = false;
+        let skyProg = null, skyLoc = null, skyTex = null, skyVbo = null, skyVao = null, skyLen = 0;
+        const skyVerts = new Float32Array(9 * 36 * 3);
         const ANIMAL_ATTRIBS = [['aPos', 3, 'FLOAT', false, 0], ['aSkin', 2, 'FLOAT', false, 12], ['aNor', 3, 'BYTE', true, 20], ['aCol', 4, 'UNSIGNED_BYTE', true, 24], ['aBone', 4, 'UNSIGNED_BYTE', false, 28]];
         const animalBodies = new Map(); // "cow 1" -> { vbo, ibo, vao, count }
         const animalQueue = [];         // the animals of this frame
@@ -8502,6 +8577,38 @@ precision mediump float;
                 aPos: gl.getAttribLocation(colorProg, 'aPos'),
                 aCol: gl.getAttribLocation(colorProg, 'aCol')
             };
+            // ☀️🌙⛏️ The sun, the moon and the cracks: pictures with soft edges; the moon is a ball that the sun lights from the side
+            skyTex = null; skyVbo = null; skyVao = null;
+            skyProg = makeP(
+                `precision highp float;
+                 attribute vec3 aPos; attribute vec2 aPic; attribute vec4 aCol;
+                 uniform mat4 uProj; uniform mat4 uView;
+                 varying mediump vec2 vPic; varying mediump vec4 vCol;
+                 void main() { vPic = aPic; vCol = aCol; gl_Position = uProj * uView * vec4(aPos, 1.0); }`,
+                `precision mediump float;
+                 varying mediump vec2 vPic; varying mediump vec4 vCol;
+                 uniform sampler2D uSky; uniform vec4 uPhase;
+                 void main() {
+                   vec4 p = texture2D(uSky, vPic);
+                   vec3 c = p.rgb * vCol.rgb;
+                   if (uPhase.w > 0.5) {
+                     vec2 at = (vPic * vec2(4.0, 2.0) - vec2(1.5, 0.5)) * vec2(2.6666, -2.6666);
+                     vec3 n = vec3(at, sqrt(max(0.0, 1.0 - dot(at, at))));
+                     float lit = smoothstep(-0.05, 0.22, dot(n, uPhase.xyz));
+                     c = c * mix(0.16, 1.0, lit);
+                     p.a = p.a * mix(0.34, 1.0, lit); // the dark side is nearly the colour of the sky
+                   }
+                   gl_FragColor = vec4(min(c, vec3(1.0)), p.a * vCol.a);
+                 }`
+            );
+            if (skyProg) {
+                skyLoc = { aPos: gl.getAttribLocation(skyProg, 'aPos'), aPic: gl.getAttribLocation(skyProg, 'aPic'), aCol: gl.getAttribLocation(skyProg, 'aCol') };
+                for (const name of ['uProj', 'uView', 'uSky', 'uPhase']) skyLoc[name] = gl.getUniformLocation(skyProg, name);
+                skyVbo = gl.createBuffer();
+                gl.bindBuffer(gl.ARRAY_BUFFER, skyVbo);
+                gl.bufferData(gl.ARRAY_BUFFER, skyVerts.byteLength, gl.DYNAMIC_DRAW);
+                if (vaoEnabled) { skyVao = createGpuVao(); bindGpuVao(skyVao); skyAttribs(); bindGpuVao(null); }
+            }
             // 🐾 Animals: the same colours and fog, plus bones (3 rows of 4 numbers each), painted skins and soft light on round bodies
             animalBodies.clear(); skinTex = null;
             animalProg = makeP(
@@ -17230,7 +17337,7 @@ precision mediump float;
                 godMode,
                 difficulty, gameOver: gameOver || undefined,
                 isNight,
-                dayPhase,
+                dayPhase, moonAge,
                 hearts,
                 hunger,
                 armor,
@@ -17413,6 +17520,7 @@ precision mediump float;
             mode = (d.mode === 'creative') ? 'creative' : 'survival';
             if (d.difficulty && DIFFICULTIES[d.difficulty]) difficulty = d.difficulty;
             gameOver = Boolean(d.gameOver);
+            moonAge = Number.isInteger(d.moonAge) && d.moonAge > 0 ? d.moonAge % 8 : 0;
             if (typeof d.dayPhase === 'number' && Number.isFinite(d.dayPhase)) {
                 dayPhase = ((d.dayPhase % 1) + 1) % 1;
                 isNight = getSkyState(dayPhase).nightFactor >= 0.75;
@@ -17543,7 +17651,7 @@ precision mediump float;
             resetPortalAnimals();
             active = true; paused = false; flyMode = false;
             usingCraftingTable = false; activeCraftingTablePos = null;
-            isNight = false; dayPhase = 0.16; skyTargetPhase = null;
+            isNight = false; dayPhase = 0.16; moonAge = 0; skyTargetPhase = null;
             hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0; bestLevel = 0;
             clearThings();
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
@@ -24380,7 +24488,9 @@ precision mediump float;
                     dayPhase = (dayPhase + step) % 1;
                 }
             } else {
-                dayPhase = (dayPhase + dt / DAY_CYCLE_SEC) % 1;
+                const next = dayPhase + dt / DAY_CYCLE_SEC;
+                if (next >= 1) moonAge = (moonAge + 1) % 8; // the next night has the next moon
+                dayPhase = next % 1;
             }
             // 💻 CODE LOCKS: Always Day / Always Night pin the phase (after normal advance, before night checks!)
             if (codeRules.time) { dayPhase = codeRules.time === 'day' ? 0.18 : 0.70; skyTargetPhase = null; }
@@ -25368,7 +25478,83 @@ precision mediump float;
             [0.28, 0.20, 0.48, 0.08], [0.76, 0.80, 0.52, 0.92], [0.22, 0.46, 0.14, 0.26], [0.78, 0.52, 0.86, 0.74]
         ];
 
-        function pushBlockCracks(wireArr, b, progress) {
+        function makeSkyTex() { // painted with the first picture of the world, not while the page loads
+            skyTex = gl.createTexture();
+            gl.bindTexture(gl.TEXTURE_2D, skyTex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SKY_SHEET.W, SKY_SHEET.H, 0, gl.RGBA, gl.UNSIGNED_BYTE, (skyPicture = skyPicture || paintSkySheet()));
+            for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+        }
+        function skyAttribs() {
+            gl.bindBuffer(gl.ARRAY_BUFFER, skyVbo);
+            for (const [k, n, at] of [['aPos', 3, 0], ['aPic', 2, 12], ['aCol', 4, 20]]) { gl.enableVertexAttribArray(skyLoc[k]); gl.vertexAttribPointer(skyLoc[k], n, gl.FLOAT, false, 36, at); }
+        }
+        // One picture: a corner, two edges, the place on the sheet (x, y, size in dots), how it is turned (0-7), and its colour
+        function pushSkyPicture(x, y, z, ax, ay, az, bx, by, bz, px, py, size, turn, r, g, b, a) {
+            const p = (i, j) => {
+                let u = turn & 1 ? 1 - i : i, v = turn & 2 ? 1 - j : j; if (turn & 4) { const t = u; u = v; v = t; }
+                skyVerts.set([x + ax * i + bx * j, y + ay * i + by * j, z + az * i + bz * j, (px + 0.5 + u * (size - 1)) / SKY_SHEET.W, (py + 0.5 + (1 - v) * (size - 1)) / SKY_SHEET.H, r, g, b, a], skyLen); skyLen += 9;
+            };
+            p(0, 0); p(1, 0); p(1, 1); p(0, 0); p(1, 1); p(0, 1);
+        }
+        function sendSky(proj, view, phase) { // phase: null, or the angle of the light on the moon
+            gl.useProgram(skyProg);
+            gl.uniformMatrix4fv(skyLoc.uProj, false, proj); gl.uniformMatrix4fv(skyLoc.uView, false, view);
+            gl.activeTexture(gl.TEXTURE0);
+            if (!skyTex) makeSkyTex(); else gl.bindTexture(gl.TEXTURE_2D, skyTex);
+            gl.uniform1i(skyLoc.uSky, 0);
+            gl.uniform4f(skyLoc.uPhase, phase === null ? 0 : Math.sin(phase) * 0.97, phase === null ? 0 : Math.sin(phase) * 0.24, phase === null ? 1 : Math.cos(phase), phase === null ? 0 : 1);
+            if (vaoEnabled && skyVao) bindGpuVao(skyVao); else skyAttribs();
+            gl.bindBuffer(gl.ARRAY_BUFFER, skyVbo);
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, skyVerts.subarray(0, skyLen));
+            gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+            gl.drawArrays(gl.TRIANGLES, 0, skyLen / 9);
+            gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND);
+            if (vaoEnabled && skyVao) bindGpuVao(null);
+            skyLen = 0;
+        }
+        // A round picture in the sky at the direction d, seen flat from the eye; half = half its width, at 54 blocks distance
+        function pushSkyDisc(d, half, px, r, g, b, a) {
+            const l = Math.hypot(d[0], d[1], d[2]), x = d[0] / l, y = d[1] / l, z = d[2] / l, h = Math.hypot(x, z) || 1, rx = -z / h, rz = x / h, ux = -rz * y, uy = rz * x - rx * z, uz = rx * y; // right and up
+            const up = uy < 0 ? -1 : 1, c = camPosVec3;
+            pushSkyPicture(c[0] + x * 54 - (rx + ux * up) * half, c[1] + y * 54 - uy * up * half, c[2] + z * 54 - (rz + uz * up) * half, rx * 2 * half, 0, rz * 2 * half, ux * up * 2 * half, uy * up * 2 * half, uz * up * 2 * half, px, 0, 256, 0, r, g, b, a);
+        }
+        const moonDir = [0, -1, 0];
+        // Before everything else, so that every hill, tree and cloud is in front of the sun and the moon, also far away ones
+        function drawSunAndMoon(proj, view, sunSide, sunH, night) {
+            const clear = 1 - 0.85 * weatherIntensity, warm = Math.max(0, Math.min(1, (0.45 - sunH) / 0.55));
+            gl.disable(gl.DEPTH_TEST);
+            const sunUp = Math.max(0, Math.min(1, (11 + sunH * 42) / 7)) * clear;
+            if (sunUp > 0.01 && !hauntedMode) {
+                const d = [sunSide * 44 + 3.1, 11.1 + sunH * 42, -30.9];
+                pushSkyDisc(d, 2.75 / SKY_SHEET.SUN_R * (1 + warm * 0.22), 0, 1, 1 - warm * 0.26, 1 - warm * 0.52, sunUp);
+                sendSky(proj, view, null);
+            }
+            const moonUp = Math.max(0, Math.min(1, (11 - sunH * 42) / 7)) * clear;
+            moonDir[0] = -sunSide * 44 + 2.7; moonDir[1] = 10.7 - sunH * 42; moonDir[2] = -31.3;
+            if (moonUp > 0.01) {
+                const phase = hauntedMode ? 0 : MOON_LIGHT[moonAge % 8], size = hauntedMode ? 4.6 : 2.9, full = (1 + Math.cos(phase)) / 2, low = Math.max(0, 1 - moonDir[1] / 26), t = hauntedMode ? [1.0, 0.42, 0.34] : [1, 1 - low * 0.13, 1 - low * 0.34];
+                pushSkyDisc(moonDir, size * 0.92 / SKY_SHEET.SUN_R, 0, hauntedMode ? 0.75 : 0.50, hauntedMode ? 0.12 : 0.62, hauntedMode ? 0.10 : 0.85, moonUp * (0.10 + 0.38 * full) * Math.max(0.15, night)); // moonlight in the air around it
+                sendSky(proj, view, null);
+                pushSkyDisc(moonDir, size / SKY_SHEET.MOON_R, 256, t[0], t[1], t[2], moonUp * (0.45 + 0.55 * Math.max(night, hauntedMode ? 1 : 0)));
+                sendSky(proj, view, phase);
+            }
+            gl.enable(gl.DEPTH_TEST);
+        }
+        function crackBoxes(id) { return STAIR_BLOCK_IDS.has(id) ? STAIR_CUBES : id === 172 || id === 173 ? PLATE_CUBE : WHOLE_CUBE; }
+        // The cracks lie on every side of the block; each block and each side has the picture turned in another way
+        function drawBlockCracks(proj, view, b, progress) {
+            const step = Math.max(0, Math.min(SKY_SHEET.STEPS - 1, Math.ceil(progress * 10) - 1)), px = 512 + (step % 4) * 128, py = (step >> 2) * 128, e = 0.004, wl = Math.min(1, eyeBrightness() * 1.3);
+            const h = Math.abs(Math.imul(b.x, 73856093) ^ Math.imul(b.y, 19349663) ^ Math.imul(b.z, 83492791));
+            for (const [x0, y0, z0, x1, y1, z1] of crackBoxes(world.get(b.x, b.y, b.z))) {
+                const X = b.x + x0 - e, Y = b.y + y0 - e, Z = b.z + z0 - e, w = x1 - x0 + 2 * e, t = y1 - y0 + 2 * e, d = z1 - z0 + 2 * e, put = (k, x, y, z, ax, ay, az, bx, by, bz) => pushSkyPicture(x, y, z, ax, ay, az, bx, by, bz, px, py, 128, (h >> k) & 7, wl, wl, wl, 1);
+                put(0, X, Y + t, Z, w, 0, 0, 0, 0, d); put(3, X, Y, Z, w, 0, 0, 0, 0, d);
+                put(6, X, Y, Z + d, w, 0, 0, 0, t, 0); put(9, X, Y, Z, w, 0, 0, 0, t, 0);
+                put(12, X + w, Y, Z, 0, 0, d, 0, t, 0); put(15, X, Y, Z, 0, 0, d, 0, t, 0);
+            }
+            sendSky(proj, view, null);
+        }
+
+        function pushBlockCracks(wireArr, b, progress) { // plain lines, only for a device that cannot draw the pictures
             const stage = Math.min(10, Math.ceil(progress * 10));
             const count = Math.min(CRACK_SEGS.length, stage * 2 + (stage === 10 ? 2 : 0));
             const e = 0.013;
@@ -25753,6 +25939,7 @@ precision mediump float;
                     heldGlowVec4[3] = 0.42 * Math.max(eyeSun, eyeLamp); // a sparkle, not a lamp: gems cannot light up a dark hole
                 }
             }
+            if (skyProg && dimension === 'overworld' && !eyeInWater) drawSunAndMoon(proj, view, sunSide0, sunH0, skyState.nightFactor);
             const realFlag = realisticMode ? 1.0 : 0.0;
             gl.useProgram(worldProg);
             gl.uniformMatrix4fv(wLoc.uProj, false, proj);
@@ -25836,7 +26023,7 @@ precision mediump float;
                 const orbitAng = (dayPhase - 0.22) * Math.PI * 2;
                 const sunH = Math.cos(orbitAng);
                 const sunSide = Math.sin(orbitAng);
-                if (sunH > -0.25) {
+                if (sunH > -0.25 && !skyProg) {
                     const warm = Math.max(0, Math.min(1, (0.45 - sunH) / 0.55));
                     const sunX = player.x + sunSide * 44, sunY = player.y + 8 + sunH * 42, sunZ = player.z - 34;
                     // Multi-layered Radiant Sun (+ expansive glowing solar corona in Realistic Mode!)
@@ -25848,7 +26035,7 @@ precision mediump float;
                     pushBox(dynVerts, sunX, sunY, sunZ, 6.2, 6.2, 6.2, [1.0, 0.99 - warm * 0.18, 0.88 - warm * 0.36]);
                 }
                 const moonH = -sunH;
-                if (moonH > -0.25) {
+                if (moonH > -0.25 && !skyProg) {
                     const moonX = player.x - sunSide * 44, moonY = player.y + 8 + moonH * 42, moonZ = player.z - 34;
                     // Cratered Silver Moon (+ soft lunar halo in Realistic Mode!)
                     if (realisticMode) {
@@ -25872,6 +26059,8 @@ precision mediump float;
                         const sx = player.x + Math.cos(angS) * radS;
                         const sz = player.z + Math.sin(angS) * radS;
                         const sy = player.y + 30 + (s % 7) * 4.2;
+                        const sdx = sx - camPosVec3[0], sdy = sy - camPosVec3[1], sdz = sz - camPosVec3[2]; // no star in front of the moon
+                        if (skyProg && (sdx * moonDir[0] + sdy * moonDir[1] + sdz * moonDir[2]) / (Math.hypot(sdx, sdy, sdz) * Math.hypot(moonDir[0], moonDir[1], moonDir[2])) > (hauntedMode ? 0.992 : 0.996)) continue;
                         const sSz = (s % 4 === 0) ? 0.85 : (s >= 40 ? 0.42 : 0.55);
                         pushBox(dynVerts, sx, sy, sz, sSz, sSz, sSz, sc);
                     }
@@ -26561,7 +26750,8 @@ precision mediump float;
                 if (miningProgress > 0.03) {
                     const crackBlk = miningTargetBlock || (targetHit && targetHit.hit);
                     if (crackBlk && world.get(crackBlk.x, crackBlk.y, crackBlk.z) !== 0) {
-                        pushBlockCracks(wireStream, crackBlk, miningProgress);
+                        if (skyProg) { drawBlockCracks(proj, view, crackBlk, miningProgress); gl.useProgram(colorProg); }
+                        else pushBlockCracks(wireStream, crackBlk, miningProgress);
                     }
                 }
                 if (wireFloatLen > 0) {
@@ -27890,7 +28080,7 @@ precision mediump float;
             scannerAlertTimer = 0; scannerTarget = null; scannerCooldown = 0; stompCd = 0;
             pistonState.clear(); pressurePlates.clear(); plateReleaseTimers.clear(); redstoneDoorState.clear(); redstoneTrapdoorState.clear(); activeFires.clear(); woodBurnProgress.clear(); spawnerConfig.clear();
                 homePos = null; weather = 'clear'; fallPeakY = player.y;
-                isNight = false; dayPhase = 0.16; skyTargetPhase = null;
+                isNight = false; dayPhase = 0.16; moonAge = 0; skyTargetPhase = null;
                 resetSurvivalInventory();
                 if (!currentWorldId) {
                     currentWorldId = makeWorldId();

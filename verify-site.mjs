@@ -2734,7 +2734,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=78') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=79') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync20') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync20'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
     }
@@ -6452,7 +6452,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v157"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v158"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8183,6 +8183,63 @@ try {
     pass('Plants vs Cubes: 52 plants with card, picture and working ability; 60 valid levels, each harder than the last; old saves stay; a bot wins levels 1, 6, 10, 18, 20, 30, 40, 50, 57 and 60');
 } catch (err) {
     fail('Plants vs Cubes 60 levels and 52 plants check', err);
+}
+
+try { // the light, the places and the materials that every arcade game gets
+    const src = fs.readFileSync(path.join(ROOT, 'arcade-studio-fx.js'), 'utf8');
+    for (const page of ['games.html', 'game-mode2.html', 'game-mode3.html']) {
+        const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+        assert.ok(/arcade-studio-fx\.js\?v=\d+/.test(html) && html.indexOf('arcade-studio-fx.js') < html.indexOf('arcade-3d-fx.js?'), `${page} must load arcade-studio-fx.js before the games`);
+    }
+    assert.ok(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'./arcade-studio-fx.js'"), 'sw.js must precache arcade-studio-fx.js');
+    const boot = (off) => {
+        class HTMLCanvasElement {
+            constructor(id = '') { this.id = id; this.width = 640; this.height = 400; this.calls = []; }
+            getContext() {
+                if (this.ctx) return this.ctx;
+                const calls = this.calls, note = (name) => (...a) => { calls.push([name, ...a]); }, grad = () => ({ addColorStop() {} });
+                const c = { canvas: this, fillStyle: '#000000', globalAlpha: 1, globalCompositeOperation: 'source-over', shadowBlur: 0, shadowColor: '', font: '20px x', textAlign: 'left', textBaseline: 'alphabetic', getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }), createPattern: () => ({}), createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), measureText: () => ({ width: 20, actualBoundingBoxAscent: 15, actualBoundingBoxDescent: 5 }) };
+                for (const k of ['fill', 'stroke', 'fillRect', 'fillText', 'beginPath', 'moveTo', 'lineTo', 'arc', 'ellipse', 'rect', 'roundRect', 'closePath', 'quadraticCurveTo', 'bezierCurveTo', 'arcTo', 'drawImage', 'save', 'restore', 'clip', 'translate', 'scale', 'setTransform', 'putImageData']) c[k] = note(k);
+                c.createLinearGradient = grad; c.createRadialGradient = grad;
+                return (this.ctx = c);
+            }
+        }
+        const frames = [], sb = { console, Math, HTMLCanvasElement, performance: { now: () => 0 }, requestAnimationFrame: (f) => frames.push(f), localStorage: { getItem: () => (off ? '0' : null), setItem() {} }, document: { createElement: () => new HTMLCanvasElement() } };
+        sb.window = sb; vm.createContext(sb); vm.runInContext(src, sb, { filename: 'arcade-studio-fx.js' });
+        return { sb, make: (id) => new HTMLCanvasElement(id), frame: (t) => frames.splice(0).forEach((f) => f(t)) };
+    };
+    const { sb, make, frame } = boot(false), S = sb.CubeStudio;
+    const early = make('canvas-tank'), eg = early.getContext('2d'); eg.fillStyle = '#000000'; eg.fillRect(0, 0, 640, 400);
+    assert.equal(early.calls.length, 1, 'While the page loads nothing may be painted'); frame(0); frame(16);
+    early.offsetWidth = 0; eg.fillRect(0, 0, 640, 400); assert.equal(early.calls.length, 2, 'A hidden game must cost nothing');
+    for (const p of S.places) assert.ok(S._place(p, 320, 200), `The place ${p} must be painted without an error`);
+    for (const m of S.materials) assert.ok(S._material(m), `The material ${m} must be painted without an error`);
+    const names = (cv) => cv.calls.map((c) => c[0]), space = make('canvas-space'), g = space.getContext('2d');
+    g.fillStyle = '#050816'; g.fillRect(0, 0, 640, 400);
+    assert.ok(names(space).includes('drawImage') && g.fillStyle === '#050816' && g.globalAlpha === 1, 'A black background must become a painted place, and the colour of the game must stay');
+    space.calls.length = 0; g.fillStyle = '#ff0000'; g.beginPath(); g.arc(100, 100, 12, 0, Math.PI * 2); g.fill();
+    assert.ok(names(space).filter((n) => n === 'drawImage').length === 2, 'A ball must get a soft shadow and light');
+    space.calls.length = 0; g.fillStyle = 'rgba(255,0,0,0.3)'; g.fillRect(10, 10, 40, 40); g.globalAlpha = 0.3; g.fillStyle = '#ff0000'; g.fillRect(10, 10, 40, 40); g.globalAlpha = 1;
+    assert.equal(space.calls.length, 2, 'See-through shapes must stay as they are');
+    space.calls.length = 0; g.fillStyle = '#ffffff'; g.fillText('SCORE 12', 5, 20); g.fillText('🚀', 50, 50);
+    assert.deepEqual(names(space).filter((n) => n === 'fillText' || n === 'drawImage'), ['fillText', 'drawImage'], 'Words stay words, an emoji becomes a picture with depth');
+    space.calls.length = 0; for (let i = 0; i < 5000; i++) { g.fillStyle = '#22c55e'; g.fillRect(20, 20, 20, 20); }
+    assert.ok(space.calls.length < 6100, 'There must be a limit of extra work in one frame'); frame(16);
+    for (const id of ['canvas-cubecraft', 'canvas-pvz', 'my-face-canvas', '']) { const cv = make(id), c = cv.getContext('2d'); c.fillStyle = '#000000'; c.fillRect(0, 0, 640, 400); assert.equal(cv.calls.length, 1, `The canvas "${id}" must not be changed`); }
+    const quiet = boot(true).make('canvas-space'), q = quiet.getContext('2d'); q.fillRect(0, 0, 640, 400); assert.equal(quiet.calls.length, 1, 'The player can turn it off');
+    const page = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), canvases = [...page.matchAll(/id="canvas-([a-z0-9]+)"/g)].map((m) => m[1]);
+    assert.ok(canvases.length > 100 && canvases.every((id) => S.placeOf(id) === 'none' || S.places.includes(S.placeOf(id))), 'Every game must have a place that exists');
+
+    // The sun, the moon and the ten steps of cracks in CubeCraft
+    const k = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8'), from = k.indexOf('const SKY_SHEET ='), px = new Function(`${k.slice(from, k.indexOf('function paintWaves', from))}; return paintSkySheet();`)();
+    const at = (x, y) => [...px.subarray((y * 1024 + x) * 4, (y * 1024 + x) * 4 + 4)];
+    assert.ok(at(127, 127)[0] > 250 && at(127, 127)[3] === 255 && at(1, 1)[3] === 0, 'The sun must be a bright disc with soft edges');
+    assert.ok(at(384, 128)[3] === 255 && at(258, 2)[3] === 0, 'The moon must be round');
+    let before = 0; for (let s = 0; s < 10; s++) { let dark = 0; for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const p = at(512 + (s % 4) * 128 + x, (s >> 2) * 128 + y); if (p[3] > 200 && p[0] < 40) dark++; } assert.ok(dark > before, `Crack step ${s + 1} must show more than step ${s}`); before = dark; }
+    assert.ok(before > 1200 && before < 7000, 'The last step must be full of cracks, and the block still visible');
+    pass(`Every arcade game: ${S.places.length} painted places, ${S.materials.length} materials, light on balls, boxes and emojis, a work limit and an off switch; CubeCraft sun, moon and 10 crack steps`);
+} catch (err) {
+    fail('Studio light, sun, moon and cracks check', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
