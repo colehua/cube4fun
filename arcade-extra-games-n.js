@@ -14,6 +14,689 @@
 (function (global) {
     'use strict';
 
+    // =========================================================================
+    // 🤖 MECH WORKSHOP — builds the war machines, the cover walls and the arena
+    // floor from real 3D shapes with light, shadow, metal and wear. Every picture
+    // is made once, kept on a sheet and only copied while the battle runs.
+    // If the browser cannot do this, make() gives null and the simple look stays.
+    // =========================================================================
+    function createMechWorkshop(W, H) {
+        const KX = 0.91, KY = 0.77, KZ = 0.95, KN = KY * KY + KZ * KZ; // the same angles as the arena camera
+        const unit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+        const SUN = unit(-0.55, 0.34, 0.80), EYE = unit(0, KZ, KY), HALF = unit(SUN[0] + EYE[0], SUN[1] + EYE[1], SUN[2] + EYE[2]);
+        const SA = unit(SUN[2], 0, -SUN[0]), SB = [SUN[1] * SA[2] - SUN[2] * SA[1], SUN[2] * SA[0] - SUN[0] * SA[2], SUN[0] * SA[1] - SUN[1] * SA[0]];
+        const nowMs = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+
+        function sheet(w, h) {
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            const g = c.getContext('2d');
+            return g ? { c, g } : null;
+        }
+        // One dot goes in and must come out again: test pages and very old browsers fail here
+        try {
+            const t = sheet(4, 4), im = t.g.createImageData(4, 4);
+            if (!im || !im.data || im.data.length !== 64) return null;
+            for (let i = 0; i < 64; i++) im.data[i] = i % 4 === 3 ? 255 : 200;
+            t.g.putImageData(im, 0, 0);
+            const back = t.g.getImageData(1, 1, 1, 1).data;
+            if (!back || back.length !== 4 || back[3] < 200 || back[0] < 120) return null;
+        } catch (_) { return null; }
+
+        // ---- soft noise, 128 x 128, repeats without a seam
+        const NOISE = new Float32Array(128 * 128), GRIT = new Float32Array(128 * 128);
+        (() => {
+            let s = 7321; const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+            for (let i = 0; i < GRIT.length; i++) GRIT[i] = rnd();
+            let amp = 0.5, sum = 0;
+            for (let c = 4; c <= 64; c *= 2) {
+                const g = new Float32Array(c * c); for (let i = 0; i < g.length; i++) g[i] = rnd();
+                for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
+                    const u = x * c / 128, v = y * c / 128, a = Math.floor(u), b = Math.floor(v), fu = u - a, fv = v - b;
+                    const su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv), a1 = (a + 1) % c, b1 = ((b + 1) % c) * c, b0 = b * c;
+                    const p = g[b0 + a] + (g[b0 + a1] - g[b0 + a]) * su, q = g[b1 + a] + (g[b1 + a1] - g[b1 + a]) * su;
+                    NOISE[y * 128 + x] += (p + (q - p) * sv) * amp;
+                }
+                sum += amp; amp *= 0.55;
+            }
+            let lo = 9, hi = -9; for (let i = 0; i < NOISE.length; i++) { NOISE[i] /= sum; lo = Math.min(lo, NOISE[i]); hi = Math.max(hi, NOISE[i]); }
+            for (let i = 0; i < NOISE.length; i++) NOISE[i] = (NOISE[i] - lo) / (hi - lo);
+        })();
+        const soft = (u, v) => NOISE[((Math.floor(v) & 127) << 7) | (Math.floor(u) & 127)];
+        const fine = (u, v) => { const a = Math.floor(u), b = Math.floor(v), x = u - a, y = v - b, i = (b & 127) << 7, j = ((b + 1) & 127) << 7, p = a & 127, q = (a + 1) & 127, t = NOISE[i | p] + (NOISE[i | q] - NOISE[i | p]) * x, w = NOISE[j | p] + (NOISE[j | q] - NOISE[j | p]) * x; return t + (w - t) * y; };
+        const grit = (u, v) => GRIT[((Math.floor(v) & 127) << 7) | (Math.floor(u) & 127)];
+
+        // ---- materials: colour, metal 0..1, shine, sharpness of the shine
+        const hex = (h) => { const n = parseInt(h.slice(1), 16), f = (q) => { const v = (q & 255) / 255; return v * v; }; return [f(n >> 16), f(n >> 8), f(n)]; };
+        const mat = (h, metal, shine, sharp, kind, more) => Object.assign({ c: hex(h), metal, shine, sharp, kind: kind || '', chip: false, panel: 0 }, more);
+        const STEEL = mat('#4b525b', 0.75, 0.55, 22), DARK = mat('#262a31', 0.55, 0.40, 16), ARMOR = mat('#747b84', 0.25, 0.45, 26, '', { chip: true, panel: 5.6 });
+        const CHROME = mat('#dfe5ea', 1, 1.1, 46), RUBBER = mat('#17181b', 0, 0.10, 6), GLASS = mat('#0a1a26', 0.6, 1.5, 70, 'glass'), VENT = mat('#33383f', 0.5, 0.3, 14, 'vent');
+        const HAZARD = mat('#e8b41c', 0.05, 0.3, 18, 'hazard', { chip: true }), WHITE = mat('#dfe3e6', 0.05, 0.4, 22, '', { chip: true }), BRASS = mat('#d79a35', 0.9, 1.0, 34);
+        const PAINT = mat('#888888', 0.12, 0.62, 30, 'paint', { chip: true, panel: 5.6 }), PAINT2 = mat('#444444', 0.12, 0.5, 26, 'paint2', { chip: true });
+        const GLOW = mat('#ffffff', 0, 0, 1, 'glow'), CUBE = mat('#101216', 0, 0.5, 24, 'cube'), HOT = mat('#ff7a1c', 0, 0, 1, 'hot');
+        const CONCRETE = mat('#8d8b85', 0, 0.06, 8, 'concrete'), RIB = mat('#888888', 0.15, 0.35, 20, 'rib', { chip: true }), PLATE = mat('#6d747c', 0.6, 0.5, 20, 'plate', { chip: true, panel: 24 }), OLIVE = mat('#59613a', 0.05, 0.3, 16, '', { chip: true });
+
+        // ------------------------------------------------------------- shapes
+        // A shape list with a place for the next part: X = forward, Y = to the right, Z = up
+        function kit(turn) {
+            const c = Math.cos(turn), s = Math.sin(turn), faces = [];
+            const base = [c, -s, 0, 0, s, c, 0, 0, 0, 0, 1, 0]; let m = base; const stack = [];
+            const at = (p) => [m[0] * p[0] + m[1] * p[1] + m[2] * p[2] + m[3], m[4] * p[0] + m[5] * p[1] + m[6] * p[2] + m[7], m[8] * p[0] + m[9] * p[1] + m[10] * p[2] + m[11]];
+            const join = (b) => { const a = m, r = new Array(12); for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) r[i * 4 + j] = a[i * 4] * b[j] + a[i * 4 + 1] * b[4 + j] + a[i * 4 + 2] * b[8 + j] + (j === 3 ? a[i * 4 + 3] : 0); return r; };
+            function face(pts, mt, mid, curve) {
+                const P = pts.map(at), n = P.length, C = at(mid);
+                let ux = P[1][0] - P[0][0], uy = P[1][1] - P[0][1], uz = P[1][2] - P[0][2]; const wide = Math.hypot(ux, uy, uz) || 1; ux /= wide; uy /= wide; uz /= wide;
+                const q = P[n - 1], ax = q[0] - P[0][0], ay = q[1] - P[0][1], az = q[2] - P[0][2];
+                let N = unit(uy * az - uz * ay, uz * ax - ux * az, ux * ay - uy * ax), sign = 1;
+                if ((P[0][0] - C[0]) * N[0] + (P[0][1] - C[1]) * N[1] + (P[0][2] - C[2]) * N[2] < 0) { N = [-N[0], -N[1], -N[2]]; sign = -1; }
+                const vx = (N[1] * uz - N[2] * uy) * sign, vy = (N[2] * ux - N[0] * uz) * sign, vz = (N[0] * uy - N[1] * ux) * sign;
+                const uv = P.map((p) => { const a = p[0] - P[0][0], b = p[1] - P[0][1], d = p[2] - P[0][2]; return [a * ux + b * uy + d * uz, a * vx + b * vy + d * vz]; });
+                let mu = 0, mv = 0, U = 0, V = 0; for (const t of uv) { mu += t[0] / n; mv += t[1] / n; U = Math.max(U, t[0]); V = Math.max(V, t[1]); }
+                const E = [];
+                for (let i = 0; i < n; i++) {
+                    if (curve && i % 2 === 1) continue;
+                    const a = uv[i], b = uv[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l < 0.01) continue;
+                    let ex = -dy / l, ey = dx / l, k = -(ex * a[0] + ey * a[1]); if (ex * mu + ey * mv + k < 0) { ex = -ex; ey = -ey; k = -k; }
+                    E.push(ex, ey, k, -(ex * ux + ey * vx), -(ex * uy + ey * vy), -(ex * uz + ey * vz));
+                }
+                const f = { m: mt, nx: N[0], ny: N[1], nz: N[2], U, V, E, P, uv, seed: (faces.length * 37) & 127, na: null, nb: null };
+                if (curve) {
+                    const spin = (v) => unit(m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[4] * v[0] + m[5] * v[1] + m[6] * v[2], m[8] * v[0] + m[9] * v[1] + m[10] * v[2]);
+                    f.na = spin(curve[0]); f.nb = spin(curve[1]);
+                }
+                faces.push(f);
+            }
+            const K = {
+                faces,
+                push(x, y, z, yaw = 0, pitch = 0, roll = 0) {
+                    stack.push(m); m = join([1, 0, 0, x, 0, 1, 0, y, 0, 0, 1, z]);
+                    if (yaw) { const a = Math.cos(yaw), b = Math.sin(yaw); m = join([a, -b, 0, 0, b, a, 0, 0, 0, 0, 1, 0]); }
+                    if (pitch) { const a = Math.cos(pitch), b = Math.sin(pitch); m = join([a, 0, b, 0, 0, 1, 0, 0, -b, 0, a, 0]); }
+                    if (roll) { const a = Math.cos(roll), b = Math.sin(roll); m = join([1, 0, 0, 0, 0, a, -b, 0, 0, b, a, 0]); }
+                    return K;
+                },
+                pop() { m = stack.pop(); return K; },
+                // the next parts stand on the line from a to b
+                along(a, b) {
+                    const z = unit(b[0] - a[0], b[1] - a[1], b[2] - a[2]); let x = unit(1 - z[0] * z[0], -z[0] * z[1], -z[0] * z[2]); if (Math.abs(z[0]) > 0.98) x = [0, 0, z[0] > 0 ? -1 : 1];
+                    const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+                    stack.push(m); m = join([x[0], y[0], z[0], a[0], x[1], y[1], z[1], a[1], x[2], y[2], z[2], a[2]]); return Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+                },
+                // box from its middle; o: tx, ty = how wide the top is, sx, sy = the top is moved, top / front / side = other material
+                box(x, y, z, lx, ly, lz, mt, o) {
+                    const q = o || K, tx = (q.tx || 1) * lx / 2, ty = (q.ty || 1) * ly / 2, sx = q.sx || 0, sy = q.sy || 0, a = lx / 2, b = ly / 2, h = lz / 2, mid = [x + sx / 2, y + sy / 2, z];
+                    const B = [[x - a, y - b, z - h], [x + a, y - b, z - h], [x + a, y + b, z - h], [x - a, y + b, z - h]], T = [[x + sx - tx, y + sy - ty, z + h], [x + sx + tx, y + sy - ty, z + h], [x + sx + tx, y + sy + ty, z + h], [x + sx - tx, y + sy + ty, z + h]];
+                    face([T[0], T[1], T[2], T[3]], q.top || mt, mid); face([B[0], B[1], B[2], B[3]], mt, mid);
+                    face([B[1], B[2], T[2], T[1]], q.front || mt, mid); face([B[0], B[3], T[3], T[0]], q.back || mt, mid);
+                    face([B[3], B[2], T[2], T[3]], q.side || mt, mid); face([B[0], B[1], T[1], T[0]], q.side || mt, mid);
+                    return K;
+                },
+                // round bar from a to b
+                bar(a, b, r0, r1, mt, cap, n = 10) {
+                    const l = K.along(a, b), ring = (r, z) => { const o = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; o.push([Math.cos(t) * r, Math.sin(t) * r, z]); } return o; }, A = ring(r0, 0), B = ring(r1, l);
+                    for (let i = 0; i < n; i++) { const j = (i + 1) % n; face([A[i], A[j], B[j], B[i]], mt, [0, 0, l / 2], [[A[i][0] / r0, A[i][1] / r0, 0], [A[j][0] / r0, A[j][1] / r0, 0]]); }
+                    face(B, cap || mt, [0, 0, l / 2]); face(A, mt, [0, 0, l / 2]); K.pop(); return K;
+                }
+            };
+            return K;
+        }
+
+        // ------------------------------------------------------------- light on one dot
+        const out = new Float32Array(3);
+        function look(paint, more) { // paint = { main, dark, light, stickers }
+            const p = paint || {}, o = Object.assign({ detail: 1, hurt: 0 }, more);
+            const real = (h) => { const c = hex(h), l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; return c.map((q) => (q + (l - q) * 0.20) * 0.80); }; // real paint is never as loud as a pure screen colour
+            o.main = real(p.main || '#64748b'); o.dark = real(p.dark || '#334155'); o.light = hex(p.light || '#7dd3fc');
+            o.stickers = (p.stickers || ['#facc15', '#ef4444', '#38bdf8', '#4ade80', '#ffffff', '#f97316', '#38bdf8', '#facc15', '#ef4444']).map(hex);
+            return o;
+        }
+        function light(f, u, v, z, sun, open, o) {
+            const m = f.m, kind = m.kind, D = o.detail; let c = m.c, metal = m.metal, shine = m.shine, sharp = m.sharp;
+            if (kind === 'paint' || kind === 'rib') c = o.main; else if (kind === 'paint2') c = o.dark;
+            let r = c[0], g = c[1], b = c[2], nx = f.nx, ny = f.ny, nz = f.nz;
+            if (f.na) { const t = Math.max(0, Math.min(1, u / f.U)); nx = f.na[0] + (f.nb[0] - f.na[0]) * t; ny = f.na[1] + (f.nb[1] - f.na[1]) * t; nz = f.na[2] + (f.nb[2] - f.na[2]) * t; }
+            const E = f.E; let d1 = 99, d2 = 99, e = -1;
+            for (let i = 0; i < E.length; i += 6) { const d = E[i] * u + E[i + 1] * v + E[i + 2]; if (d < d1) { d2 = d1; d1 = d; e = i; } else if (d < d2) d2 = d; }
+            if (kind === 'glow' || kind === 'hot') {
+                const q = kind === 'hot' ? m.c : o.light, k = Math.min(1, Math.max(0, Math.min(d1, 2.4 * D)) / (2.4 * D)), w = 0.25 + k * 0.75, a = kind === 'hot' && o.cold ? 0.10 : 1;
+                out[0] = Math.sqrt(Math.min(1, (q[0] + w * w * 0.55) * a)); out[1] = Math.sqrt(Math.min(1, (q[1] * (0.6 + 0.4 * w) + w * w * 0.5) * a)); out[2] = Math.sqrt(Math.min(1, (q[2] + w * w * 0.32) * a)); return;
+            }
+            const s1 = soft(u * 2.3 / D + f.seed * 3, v * 2.3 / D + f.seed), s2 = grit(u * 1.6 + f.seed, v * 1.6 + f.seed * 5);
+            let dull = 0.86 + s1 * 0.24 + (s2 - 0.5) * 0.06;
+            if (kind === 'hazard') { const q = (u + v) / (5 * D); if (q - Math.floor(q) < 0.5) { r = g = b = 0.012; } }
+            else if (kind === 'vent') { const q = v / (2.2 * D); if (q - Math.floor(q) < 0.45) { r *= 0.12; g *= 0.12; b *= 0.12; shine = 0; metal = 0; } }
+            else if (kind === 'cube') {
+                const a = u / f.U * 3, d = v / f.V * 3, i = Math.min(2, Math.max(0, Math.floor(a))), j = Math.min(2, Math.max(0, Math.floor(d))), x = a - i, y = d - j;
+                if (x > 0.12 && x < 0.88 && y > 0.12 && y < 0.88) { const q = o.stickers[j * 3 + i] || o.light; r = q[0]; g = q[1]; b = q[2]; shine = 0.6; }
+            } else if (kind === 'rib') { const q = u / 9, w = q - Math.floor(q), k = w < 0.15 ? 1 : w < 0.5 ? 0 : w < 0.65 ? -1 : 0; if (Math.abs(nz) < 0.5) { nx += k * 0.8 * Math.abs(ny); ny += k * 0.8 * Math.abs(nx); if (w >= 0.5) dull *= 0.72; } }
+            else if (kind === 'concrete') {
+                const a = soft(u * 0.7 + f.seed, v * 0.7), p = grit(u * 0.9 + f.seed, v * 0.9);
+                dull = 0.62 + a * 0.5 + (s2 - 0.5) * 0.20; if (p > 0.955) dull *= 0.55;
+                if (Math.abs(nz) < 0.5) { const run = soft(u * 3.1 + f.seed * 7, v * 0.25); if (run > 0.60) dull *= 1 - (run - 0.60) * 1.5; }
+                if (Math.abs(soft(u * 0.9 + 60, v * 0.9 + f.seed) - 0.5) < 0.010) dull *= 0.45;
+            } else if (kind === 'plate') { const a = (u / 7 + v / 7), q = u / 3.5 - v / 3.5; if (nz > 0.8 && ((Math.floor(a) + Math.floor(q)) & 1) && Math.abs(a - Math.floor(a) - 0.5) < 0.16) dull *= 1.35; }
+            // seams between the plates, with a bright lower lip
+            if (m.panel && kind !== 'plate') {
+                const step = m.panel * D; if (f.U > step * 1.5) { const q = (u - f.U * 0.5) / step + 0.5, w = (q - Math.floor(q)) * step; if (w < 0.62 * D) dull *= 0.38; else if (w < 1.15 * D) dull *= 1.22; }
+                if (f.V > step * 1.7) { const q = (v - f.V * 0.42) / (step * 1.3), w = (q - Math.floor(q)) * step * 1.3; if (w < 0.62 * D) dull *= 0.38; else if (w < 1.15 * D) dull *= 1.2; }
+            }
+            // rivets in the corners
+            if (e >= 0 && f.U > 5 * D && f.V > 5 * D && !f.na && kind !== 'glass' && kind !== 'cube') {
+                const a = d1 - 1.5 * D, d = d2 - 1.5 * D; if (a * a + d * d < 0.42 * D * D) { dull *= a + d < 0 ? 1.5 : 0.55; metal = 0.8; }
+            }
+            // the paint is gone at the edges
+            if (m.chip) {
+                const wear = Math.max(0, soft(u * 5.1 / D + f.seed, v * 5.1 / D + f.seed * 7) - 0.40 + o.hurt * 0.07) * 2.1 * D;
+                const nick = o.hurt && soft(u * 4.2 / D + f.seed * 11, v * 1.3 / D + f.seed * 3) > 0.80 - o.hurt * 0.035;
+                if (d1 < wear || nick) { r = 0.30; g = 0.31; b = 0.33; metal = 0.9; shine = 0.9; sharp = 26; }
+            }
+            // soot from hits
+            if (o.hurt) {
+                const q = soft(u * 1.5 / D + f.seed * 5 + 17, v * 1.5 / D + f.seed * 9), lim = o.hurt > 2 ? 0.30 : o.hurt > 1 ? 0.52 : 0.66;
+                if (q > lim) { const k = Math.min(0.93, (q - lim) * 6.5); r = r * (1 - k) + 0.007 * k; g = g * (1 - k) + 0.006 * k; b = b * (1 - k) + 0.006 * k; metal *= 1 - k; shine *= 1 - k; if (o.hurt > 2 && q > lim + 0.40 && s2 > 0.62) { out[0] = 1; out[1] = 0.45 + s2 * 0.3; out[2] = 0.12; return; } }
+            }
+            // round edges catch the light
+            const bev = 0.95 * D; if (e >= 0 && d1 < bev) { const k = (1 - Math.max(0, d1) / bev) * 0.85; nx += E[e + 3] * k; ny += E[e + 4] * k; nz += E[e + 5] * k; }
+            const nl = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); nx *= nl; ny *= nl; nz *= nl;
+            // dust near the ground
+            if (o.dust) { const k = Math.max(0, 1 - z / o.dust) * (0.35 + s1 * 0.5); r += (0.085 - r) * k; g += (0.072 - g) * k; b += (0.055 - b) * k; metal *= 1 - k; shine *= 1 - k; }
+            const day = Math.max(0, nx * SUN[0] + ny * SUN[1] + nz * SUN[2]) * sun, side = Math.max(0, nx * 0.80 + ny * 0.52 + nz * 0.25), up = nz * 0.5 + 0.5;
+            const hv = Math.max(0, nx * HALF[0] + ny * HALF[1] + nz * HALF[2]), ev = Math.max(0, nx * EYE[0] + ny * EYE[1] + nz * EYE[2]);
+            const spec = hv < 0.70 || sun === 0 ? 0 : Math.pow(hv, sharp) * shine * sun * 1.5, e1 = 1 - ev, rz = 2 * ev * nz - EYE[2], ry = 2 * ev * ny - EYE[1];
+            // what the metal mirrors: dark floor, bright hall lamps, a cool ceiling
+            const mirror = (rz < 0 ? 0.10 + 0.10 * (1 + rz) : 0.22 + rz * 0.5 + (rz > 0.52 && rz < 0.80 ? 0.75 : 0) + (ry > 0.75 ? 0.2 : 0)) * open, rim = e1 * e1 * e1 * 0.35 * open;
+            const body = 1 - metal * 0.62, sunR = day * 1.62, sunG = day * 1.52, sunB = day * 1.36, am = (0.17 + 0.25 * up) * open;
+            r *= dull; g *= dull; b *= dull;
+            const mr = 0.35 + metal * 0.65, x = metal * mirror * 1.15 + rim;
+            let R = r * (sunR + am * 0.92 + side * 0.20 * open) * body + r * x * mr * 1.8 + spec * (r * metal + 0.8 * (1 - metal) + 0.2);
+            let G = g * (sunG + am * 1.00 + side * 0.27 * open) * body + g * x * mr * 1.8 + spec * (g * metal + 0.8 * (1 - metal) + 0.2);
+            let B = b * (sunB + am * 1.22 + side * 0.40 * open) * body + b * x * mr * 1.8 + spec * (b * metal + 0.78 * (1 - metal) + 0.2);
+            if (kind === 'glass') { const k = Math.max(0, 1 - v / f.V) * 0.55 + (d1 < 0.7 * D ? 0.5 : 0); R += o.light[0] * k * 0.8 + (rz > 0.45 ? 0.16 : 0); G += o.light[1] * k * 0.8 + (rz > 0.45 ? 0.19 : 0); B += o.light[2] * k * 0.8 + (rz > 0.45 ? 0.23 : 0); }
+            R = R / (1 + R * 0.28); G = G / (1 + G * 0.28); B = B / (1 + B * 0.28);
+            out[0] = Math.sqrt(Math.min(1, R)); out[1] = Math.sqrt(Math.min(1, G)); out[2] = Math.sqrt(Math.min(1, B));
+        }
+
+        // ------------------------------------------------------------- the painter: shapes -> picture
+        const FAR = -1e6, LM = 112;
+        const desk = () => ({ z: new Float32Array(0), id: new Int16Array(0), sh: new Float32Array(LM * LM), im: new Map() }); // two desks: an urgent picture must not touch a half finished one
+        const deskNow = desk(), deskLater = desk();
+        // one flat piece into a depth picture; q = [x, y, depth] per corner
+        function fillFace(q, w, h, zb, ib, id) {
+            const n = q.length; let i0 = 0, area = 0, bi = 1, bj = 2;
+            for (let i = 1; i < n - 1; i++) { const a = (q[i][0] - q[0][0]) * (q[i + 1][1] - q[0][1]) - (q[i + 1][0] - q[0][0]) * (q[i][1] - q[0][1]); if (Math.abs(a) > Math.abs(area)) { area = a; bi = i; bj = i + 1; } }
+            if (Math.abs(area) < 0.02) return;
+            const ax = q[bi][0] - q[i0][0], ay = q[bi][1] - q[i0][1], bx = q[bj][0] - q[i0][0], by = q[bj][1] - q[i0][1], da = q[bi][2] - q[i0][2], db = q[bj][2] - q[i0][2];
+            const zx = (da * by - db * ay) / area, zy = (db * ax - da * bx) / area, zc = q[i0][2] - zx * q[i0][0] - zy * q[i0][1];
+            let y0 = 1e9, y1 = -1e9; for (const p of q) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+            y0 = Math.max(0, Math.ceil(y0 - 0.5)); y1 = Math.min(h - 1, Math.floor(y1 - 0.5));
+            for (let y = y0; y <= y1; y++) {
+                const yy = y + 0.5; let l = 1e9, r = -1e9;
+                for (let i = 0; i < n; i++) { const a = q[i], b = q[i + 1 === n ? 0 : i + 1]; if ((a[1] <= yy) !== (b[1] <= yy)) { const x = a[0] + (b[0] - a[0]) * (yy - a[1]) / (b[1] - a[1]); if (x < l) l = x; if (x > r) r = x; } }
+                l = Math.max(0, Math.ceil(l - 0.5)); r = Math.min(w - 1, Math.floor(r - 0.5));
+                let d = zx * (l + 0.5) + zy * yy + zc, k = y * w + l;
+                for (let x = l; x <= r; x++, k++, d += zx) if (d > zb[k]) { zb[k] = d; if (ib) ib[k] = id; }
+            }
+        }
+        // cell = { w, h, ax, ay, k }: size in dots, where the ground point is, dots per arena unit
+        function* paintKit(K, cell, o, d) {
+            const S = 2, w = cell.w * S, h = cell.h * S, k = cell.k * S, ox = cell.ax * S, oy = cell.ay * S, len = w * h, fs = K.faces;
+            if (d.z.length < len) { d.z = new Float32Array(len); d.id = new Int16Array(len); }
+            const zb = d.z, ib = d.id, sh = d.sh; zb.fill(FAR, 0, len); ib.fill(-1, 0, len); sh.fill(FAR);
+            let far = 1; for (const f of fs) for (const p of f.P) far = Math.max(far, Math.abs(p[0]), Math.abs(p[1]), Math.abs(p[2] - (o.mid || 0)));
+            const lk = LM / 2 / (far * 1.35), mid = o.mid || 0;
+            for (let i = 0; i < fs.length; i++) {
+                const f = fs[i];
+                fillFace(f.P.map((p) => { const z = p[2] - mid; return [(p[0] * SA[0] + p[1] * SA[1] + z * SA[2]) * lk + LM / 2, (p[0] * SB[0] + p[1] * SB[1] + z * SB[2]) * lk + LM / 2, p[0] * SUN[0] + p[1] * SUN[1] + z * SUN[2]]; }), LM, LM, sh, null, 0);
+                if (f.nx * EYE[0] + f.ny * EYE[1] + f.nz * EYE[2] <= 0.004) continue;
+                const q = f.P.map((p) => [p[0] * KX * k + ox, (p[1] * KY - p[2] * KZ) * k + oy, p[1] * KZ + p[2] * KY]);
+                fillFace(q, w, h, zb, ib, i);
+                // where on the piece is a dot? u and v grow evenly over the picture
+                let area = 0, a = 1, b = 2; for (let j = 1; j < q.length - 1; j++) { const t = (q[j][0] - q[0][0]) * (q[j + 1][1] - q[0][1]) - (q[j + 1][0] - q[0][0]) * (q[j][1] - q[0][1]); if (Math.abs(t) > Math.abs(area)) { area = t; a = j; b = j + 1; } }
+                if (Math.abs(area) < 0.02) area = 0.02;
+                const ax = q[a][0] - q[0][0], ay = q[a][1] - q[0][1], bx = q[b][0] - q[0][0], by = q[b][1] - q[0][1]; f.t = [];
+                for (let c = 0; c < 2; c++) { const da = f.uv[a][c] - f.uv[0][c], db = f.uv[b][c] - f.uv[0][c], x = (da * by - db * ay) / area, y = (db * ax - da * bx) / area; f.t.push(x, y, f.uv[0][c] - x * q[0][0] - y * q[0][1]); }
+                if (i % 60 === 59) yield 0;
+            }
+            yield 0;
+            let im = d.im.get(cell); if (!im) d.im.set(cell, im = cell.g.createImageData(cell.w, cell.h)); const px = im.data, near = Math.max(2, Math.round(2.0 * k * o.detail)), wide = Math.max(4, Math.round(5.0 * k * o.detail));
+            const AO = [near, 0, -near, 0, 0, near, 0, -near, wide, -(wide >> 1), -wide, -(wide >> 1), wide >> 1, wide, -(wide >> 1), wide]; const lim = 7 * o.detail;
+            for (let y = 0; y < cell.h; y++) {
+                for (let x = 0; x < cell.w; x++) {
+                    let R = 0, G = 0, B = 0, n = 0, seen = 0, idA = -1, idB = -1; // four dots give the outline; a dot on a piece that was lit twice is not lit again
+                    for (let s = 0; s < 4; s++) {
+                        const X = x * 2 + (s & 1), Y = y * 2 + (s === 0 || s === 2 ? s >> 1 : 1 - (s >> 1)), i = Y * w + X, id = ib[i]; if (id < 0) continue;
+                        seen++; if (id === idA && idA === idB) continue; idB = idA; idA = id;
+                        const f = fs[id], cx = X + 0.5, cy = Y + 0.5, D = zb[i], t = f.t, sy = (cy - oy) / k, wx = (cx - ox) / (KX * k), wy = (KY * sy + KZ * D) / KN, wz = (KY * D - KZ * sy) / KN;
+                        let hid = 0; for (let a = 0; a < 16; a += 2) { const p = X + AO[a], q = Y + AO[a + 1]; if (p < 0 || q < 0 || p >= w || q >= h) continue; const e = zb[q * w + p] - D; if (e > 0.7 * o.detail && e < 60) hid += e > lim ? lim / e : 1; }
+                        const z = wz - mid, lx = (wx * SA[0] + wy * SA[1] + z * SA[2]) * lk + LM / 2, ly = (wx * SB[0] + wy * SB[1] + z * SB[2]) * lk + LM / 2, ld = wx * SUN[0] + wy * SUN[1] + z * SUN[2] + 0.9 + 0.7 / lk;
+                        const li = (ly | 0) * LM + (lx | 0), lit = ((sh[li] > ld ? 0 : 0.5) + (sh[li + 1] > ld ? 0 : 0.25) + (sh[li + LM] > ld ? 0 : 0.25));
+                        light(f, t[0] * cx + t[1] * cy + t[2], t[3] * cx + t[4] * cy + t[5], wz, lit, 1 - hid * 0.105, o);
+                        R += out[0]; G += out[1]; B += out[2]; n++;
+                    }
+                    const p = (y * cell.w + x) * 4;
+                    if (n) { px[p] = R / n * 255; px[p + 1] = G / n * 255; px[p + 2] = B / n * 255; px[p + 3] = seen * 63.75; } else px[p + 3] = 0;
+                }
+                if (y % 10 === 9) yield 0;
+            }
+            return im;
+        }
+        // the shadow on the ground, soft
+        function shadowOf(K, cell) {
+            const w = cell.w, h = cell.h, k = cell.k, a = new Float32Array(w * h).fill(FAR), b = new Float32Array(w * h), t = new Float32Array(w * h);
+            for (const f of K.faces) fillFace(f.P.map((p) => { const x = p[0] - SUN[0] / SUN[2] * p[2] * 0.62, y = p[1] - SUN[1] / SUN[2] * p[2] * 0.62; return [x * KX * k + cell.ax, y * KY * k + cell.ay, 0]; }), w, h, a, null, 0);
+            for (let i = 0; i < a.length; i++) t[i] = a[i] === FAR ? 0 : 1;
+            const r = Math.max(1, Math.round(1.3 * k));
+            for (let pass = 0; pass < 2; pass++) {
+                for (let y = 0; y < h; y++) { let s = 0; for (let x = -r; x < w; x++) { s += (x + r < w ? t[y * w + x + r] : 0) - (x - r - 1 >= 0 ? t[y * w + x - r - 1] : 0); if (x >= 0) b[y * w + x] = s / (2 * r + 1); } }
+                for (let x = 0; x < w; x++) { let s = 0; for (let y = -r; y < h; y++) { s += (y + r < h ? b[(y + r) * w + x] : 0) - (y - r - 1 >= 0 ? b[(y - r - 1) * w + x] : 0); if (y >= 0) t[y * w + x] = s / (2 * r + 1); } }
+            }
+            const im = cell.im || (cell.im = cell.g.createImageData(w, h)); for (let i = 0; i < t.length; i++) { im.data[i * 4] = 3; im.data[i * 4 + 1] = 5; im.data[i * 4 + 2] = 10; im.data[i * 4 + 3] = t[i] * 158; }
+            return im;
+        }
+
+        // ------------------------------------------------------------- the machines
+        // Legs with two bones: hip and foot are given, the knee is found
+        function knee(hip, foot, a, b) {
+            const dx = foot[0] - hip[0], dz = foot[2] - hip[2], l = Math.min(a + b - 0.05, Math.hypot(dx, dz)), t = Math.acos(Math.max(-1, Math.min(1, (a * a + l * l - b * b) / (2 * a * l)))), dir = Math.atan2(dz, dx) + t;
+            return [hip[0] + Math.cos(dir) * a, (hip[1] + foot[1]) / 2, hip[2] + Math.sin(dir) * a];
+        }
+        const step = (phase, side, far, up) => { const t = phase + (side > 0 ? 0 : Math.PI); return [Math.sin(t) * far, Math.max(0, Math.cos(t)) * up]; };
+        function mechLegs(turn, phase, stand) {
+            const K = kit(turn);
+            for (const s of [-1, 1]) {
+                const [sx, lift] = stand ? [s * 1.4 - 0.5, 0] : step(phase, s, 7.4, 4.2), hip = [0, s * 4.4, 20.5], foot = [sx - 1, s * 7.4, 4.4 + lift], kn = knee(hip, foot, 9.4, 9.6);
+                K.bar([hip[0], s * 2.5, hip[2]], [hip[0], s * 7.2, hip[2]], 2.9, 2.9, DARK, CHROME);
+                let l = K.along(hip, kn); K.box(0, 0, l * 0.52, 6.0, 5.4, l * 0.9, STEEL).box(1.6, s * 0.4, l * 0.5, 5.6, 6.8, l * 0.68, ARMOR, { tx: 0.8 }).pop();
+                K.bar([kn[0], s * 3.4 + kn[1] * 0.0 + s * 0.2, kn[2]], [kn[0], s * 8.4, kn[2]], 2.3, 2.3, DARK, CHROME, 8);
+                l = K.along(foot, kn); K.box(0, 0, l * 0.5, 4.8, 4.8, l, DARK).box(1.0, s * 0.3, l * 0.52, 7.6, 7.6, l * 0.74, ARMOR, { tx: 1.05, ty: 1.08 }).box(5.0, s * 0.3, l * 0.86, 2.4, 6.0, l * 0.42, PAINT).pop();
+                K.bar([foot[0] - 3.6, foot[1], foot[2] + 0.4], [kn[0] - 3.2, kn[1], kn[2] - 1.5], 0.85, 0.85, CHROME, null, 6);
+                K.box(foot[0] + 1.0, foot[1], lift + 1.7, 12.5, 7.6, 3.6, STEEL, { tx: 0.72, ty: 0.8, sx: -0.6 }).box(foot[0] + 5.6, foot[1], lift + 1.9, 5.0, 8.2, 3.6, ARMOR, { tx: 0.55, sx: -0.7 }).box(foot[0] - 4.2, foot[1], lift + 1.2, 3.4, 4.2, 2.4, DARK);
+            }
+            K.box(-0.4, 0, 21.8, 8.2, 8.4, 5.6, STEEL, { ty: 1.15 }).box(3.9, 0, 21.2, 2.6, 4.6, 6.4, ARMOR, { ty: 1.4, tx: 1.3 }).box(-4.6, 0, 21.8, 2.2, 7.4, 4.4, DARK);
+            return K;
+        }
+        function mechBody(turn, kick, slot) {
+            const K = kit(turn), q = kick * 4.6;
+            K.bar([0, 0, 23], [0, 0, 27], 5.0, 5.4, DARK, null, 12);
+            // chest and belly
+            K.box(0.4, 0, 28.2, 9.5, 11, 4.6, STEEL, { tx: 1.25, ty: 1.35 });
+            K.box(0.2, 0, 34.6, 12.4, 16.4, 9.4, PAINT, { tx: 0.86, ty: 1.05, sx: -0.6 });
+            K.box(6.4, -4.6, 34.0, 3.2, 6.4, 7.6, PAINT, { tx: 0.7, sx: -0.8 }).box(6.4, 4.6, 34.0, 3.2, 6.4, 7.6, PAINT, { tx: 0.7, sx: -0.8 });
+            K.box(6.0, 0, 28.6, 3.4, 9.0, 3.6, DARK, { ty: 1.2 }).bar([6.2, 0, 32.4], [8.7, 0, 32.4], 2.9, 2.5, STEEL, GLOW, 12);
+            K.box(0.4, -5.9, 39.7, 7.6, 2.2, 1.4, HAZARD).box(0.4, 5.9, 39.7, 7.6, 2.2, 1.4, WHITE);
+            // head with visor and sensor
+            K.bar([-0.6, 0, 38.8], [-0.6, 0, 41], 3.0, 2.6, DARK, null, 8);
+            K.box(0.2, 0, 43.6, 8.6, 7.4, 5.8, PAINT, { tx: 0.74, ty: 0.80, sx: -0.6 }).box(4.2, 0, 43.4, 2.2, 6.8, 2.7, GLOW, { tx: 0.9, ty: 0.95, sx: -0.3 }).box(3.8, 0, 41.1, 3.0, 5.0, 2.0, DARK);
+            K.box(-0.8, 0, 47.0, 5.6, 1.7, 1.5, WHITE, { tx: 0.7 }).box(-0.4, 4.3, 43.6, 3.4, 1.4, 3.4, STEEL).box(-0.4, -4.3, 43.6, 3.4, 1.4, 3.4, STEEL);
+            K.bar([-3.2, -4.6, 44], [-4.6, -5.2, 55.5], 0.55, 0.4, STEEL, null, 5).box(-4.7, -5.2, 55.8, 1.5, 1.5, 1.5, GLOW);
+            // power pack on the back with a cube cell on top
+            K.box(-9.0, 0, 33.6, 7.4, 13.0, 12.0, STEEL, { back: VENT, tx: 0.86, ty: 0.92 }).box(-9.0, 0, 40.6, 6.8, 6.8, 2.2, DARK, { top: CUBE });
+            for (const s of [-1, 1]) K.bar([-11.2, s * 5.6, 30], [-11.8, s * 5.8, 42.4], 1.75, 1.6, DARK, RUBBER, 8);
+            for (const s of [-1, 1]) {
+                K.bar([0, s * 8, 36.4], [0, s * 12, 36.4], 2.9, 2.9, DARK, null, 8);
+                // big shoulder plates in two layers
+                K.push(0, s * 13.4, 37.2, 0, 0, s * 0.16).box(0, 0, 0, 12.4, 8.2, 8.4, PAINT, { tx: 0.76, ty: 0.72, sy: -s * 0.4 }).box(0, s * 1.3, -4.6, 10.2, 6.8, 3.6, ARMOR, { ty: 0.94 }).box(0, -s * 0.6, 4.6, 6.4, 3.8, 1.0, s > 0 ? WHITE : PAINT2);
+                if (s > 0) for (let i = 0; i <= Math.min(3, slot); i++) K.box(-2.1 + i * 1.75, -0.6, 5.3, 0.9, 2.6, 0.5, DARK);
+                K.pop();
+            }
+            // right arm holds the big rifle
+            const g = 7.6;
+            K.box(0.4, 13.2, 28.6, 5.0, 4.8, 8.6, STEEL).bar([0.8, 10.4, 24.6], [0.8, 16, 24.6], 2.6, 2.6, DARK, CHROME, 8);
+            K.push(-q, 0, 0);
+            K.box(5.2, 12.0, 23.2, 9.6, 5.4, 5.4, ARMOR, { tx: 0.9 }).box(6.4, 14.4, 23.4, 6.4, 1.6, 4.6, PAINT);
+            K.box(8.6, g, 22.4, 16.5, 4.4, 6.0, DARK, { tx: 0.92 }).box(10.2, g, 26.3, 11.0, 2.2, 1.9, STEEL).box(4.6, g, 28.1, 5.4, 2.4, 2.4, STEEL, { front: GLOW }).box(7.4, g, 17.4, 4.2, 3.2, 5.4, STEEL, { sx: -1.6 }).box(11.2, g - 2.3, 22.6, 7.2, 0.9, 2.0, PAINT);
+            K.bar([16, g, 22.6], [27.2, g, 22.6], 1.35, 1.35, CHROME, null, 8).bar([16, g, 22.6], [21.6, g, 22.6], 2.1, 2.1, STEEL, null, 8).bar([25.0, g, 22.6], [28.8, g, 22.6], 2.2, 2.2, DARK, RUBBER, 8);
+            K.pop();
+            // left arm holds the front of the rifle and carries a small shield
+            K.box(1.0, -13.0, 28.8, 5.0, 4.8, 8.2, STEEL).bar([1.6, -15.6, 24.8], [1.6, -10.4, 24.8], 2.6, 2.6, DARK, CHROME, 8);
+            K.push(2.2, -12.4, 24.2, 0.42, 0, 0).box(5.6, 0, 0, 11.4, 5.0, 5.0, ARMOR, { tx: 0.92 }).box(6.0, -3.4, 0.6, 13.6, 1.9, 10.4, PAINT, { tx: 0.76 }).box(6.0, -4.5, 0.4, 3.2, 0.8, 7.4, HAZARD).box(12.6, 0.3, -0.2, 3.8, 3.8, 3.8, DARK).pop();
+            return K;
+        }
+        function mechWreck(turn) {
+            const K = kit(turn);
+            K.push(-1, 0, 5.6, 0.2, 0.30, 0.16).box(0, 0, 0, 15, 16.5, 9.2, PAINT, { tx: 0.84, ty: 0.9 }).box(7, 0, -0.6, 3, 9, 5, DARK).box(-9, 0, 0, 6, 12, 9, STEEL, { back: VENT }).bar([4, 0, 4], [4.6, 0, 6.6], 3, 2.4, STEEL, RUBBER, 10).pop();
+            K.push(11, -7, 3.6, 0.7, 0.5, 0.9).box(0, 0, 0, 8.6, 7.2, 5.6, PAINT, { tx: 0.76 }).box(4, 0, 0, 1.6, 6.4, 2.6, RUBBER).pop();
+            K.push(-6, 13, 3.0, 0.9, 0.25, 0.4).box(0, 0, 0, 12, 7.6, 6.4, PAINT, { tx: 0.75, ty: 0.74 }).pop();
+            K.push(3, -14, 2.4, -0.7, 0.05, 0).box(0, 0, 0, 13, 5, 4.4, ARMOR).bar([6, 0, 0], [14, 1, 0], 1.6, 1.4, CHROME, null, 8).pop();
+            K.push(8, 11, 1.9, 0.5, -0.06, 0.2).box(0, 0, 0, 16, 4.4, 4, DARK).bar([8, 0, 0], [19, 0, 0], 1.4, 1.4, STEEL, RUBBER, 8).pop();
+            K.push(-12, -8, 2.4, 2.4, 0.1, 0).box(0, 0, 0, 12, 5.4, 4.4, STEEL).box(6, 0, 0.4, 5, 6.4, 4, ARMOR).pop();
+            K.bar([-3, 3, 9], [-6, 5, 17], 0.6, 0.45, STEEL, null, 5);
+            for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 15 + (i * 5) % 7; K.push(Math.cos(a) * r, Math.sin(a) * r, 0.7, a).box(0, 0, 0, 2.4 + i % 3, 2, 1.3, i % 2 ? STEEL : PAINT).pop(); }
+            return K;
+        }
+        const GUN = mat('#3c4148', 0.8, 0.8, 30), RED = mat('#8f1717', 0.15, 0.6, 28, '', { chip: true, panel: 6.2 }), RED2 = mat('#c2410c', 0.1, 0.5, 24, '', { chip: true }), IRON = mat('#59606a', 0.55, 0.55, 24, '', { chip: true, panel: 6.2 }), EYES = mat('#ff2a16', 0, 0, 1, 'hot');
+        function bossLegs(turn, phase, stand) {
+            const K = kit(turn);
+            for (const s of [-1, 1]) {
+                const [sx, lift] = stand ? [s * 2, 0] : step(phase, s, 10, 7), hip = [0, s * 11, 38], foot = [sx - 1, s * 15.5, 8 + lift], kn = knee(hip, foot, 17, 18);
+                K.bar([0, s * 6, 38], [0, s * 19, 38], 6.4, 6.4, GUN, CHROME, 12).bar([0, s * 18.6, 38], [0, s * 20, 38], 4, 4, RED2, RED2, 10);
+                let l = K.along(hip, kn); K.box(0, 0, l * 0.5, 11, 11, l, GUN).box(3.0, s, l * 0.5, 11.5, 15, l * 0.80, IRON, { tx: 0.86 }).box(8.2, s, l * 0.55, 3.6, 11, l * 0.56, RED, { tx: 0.8 }).pop();
+                K.bar([kn[0], kn[1] - 7, kn[2]], [kn[0], kn[1] + 7, kn[2]], 4.8, 4.8, GUN, CHROME, 10);
+                l = K.along(foot, kn); K.box(0, 0, l * 0.5, 7.5, 7.5, l, GUN).box(1.4, 0, l * 0.50, 14.5, 16.5, l * 0.78, IRON, { tx: 1.08, ty: 1.06 }).box(9.4, 0, l * 0.62, 3.8, 12, l * 0.66, RED, { tx: 0.8 }).box(11.4, 0, l * 0.40, 1.0, 9, 3.4, HAZARD).pop();
+                for (const e of [-3, 3]) K.bar([foot[0] - 8, foot[1] + e, foot[2]], [hip[0] - 7.5, hip[1] + e + s * 1.5, hip[2] - 4], 1.5, 1.5, CHROME, null, 7).bar([foot[0] - 8, foot[1] + e, foot[2]], [(foot[0] + hip[0]) / 2 - 7.8, (foot[1] + hip[1]) / 2 + e, (foot[2] + hip[2]) / 2 - 2], 2.4, 2.4, GUN, null, 7);
+                K.box(foot[0], foot[1], lift + 3.4, 19, 18, 7.2, GUN, { tx: 0.66, ty: 0.7 }).box(foot[0] - 9, foot[1], lift + 2.6, 6, 10, 5.2, IRON, { tx: 0.6, sx: 1 });
+                for (const e of [-5.6, 5.6]) K.push(foot[0] + 8, foot[1] + e, lift + 2.9, e * 0.03).box(0.6, 0, 0, 12, 8.6, 6.4, IRON, { tx: 0.45, ty: 0.8, sx: -2 }).box(4.4, 0, -1.2, 3, 4.4, 3, CHROME, { tx: 0.4, sx: -1 }).pop();
+            }
+            K.box(0, 0, 40, 17, 17, 10, GUN, { ty: 1.2 }).box(8.6, 0, 38.6, 5, 10, 13, IRON, { ty: 1.5 }).box(11, 0, 41.6, 1.6, 8, 4.0, HAZARD).box(-8.8, 0, 40, 4, 14, 8, VENT);
+            return K;
+        }
+        function bossBody(turn, kick) {
+            const K = kit(turn), q = kick * 6.5;
+            K.bar([0, 0, 43], [0, 0, 49], 12.5, 13.5, GUN, null, 16).bar([0, 0, 47], [0, 0, 49.6], 14.5, 14.5, RED2, GUN, 16);
+            K.box(0, 0, 53.4, 21, 27, 8, GUN, { tx: 1.2, ty: 1.16 });
+            K.box(-1, 0, 65, 26, 33, 16.5, RED, { tx: 0.80, ty: 0.94, sx: -1.2 });
+            // armour in layers around the burning core
+            for (const s of [-1, 1]) K.push(11.6, s * 11.4, 64.4, s * 0.26).box(0, 0, 0, 6, 11.5, 16.5, IRON, { tx: 0.7, sx: -1.6 }).box(2.6, 0, -3.6, 3, 8.6, 7.4, RED, { tx: 0.7, sx: -0.8 }).pop();
+            K.box(11.4, 0, 55.2, 6, 15, 5, IRON, { tx: 0.8 }).box(11.4, 0, 73.0, 5, 13, 3.6, IRON);
+            K.bar([9, 0, 64], [14.6, 0, 64], 8.0, 7.6, GUN, DARK, 16).bar([14, 0, 64], [15.6, 0, 64], 6.1, 5.4, CHROME, HOT, 16);
+            for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.5; K.bar([14, Math.cos(a) * 7, 64 + Math.sin(a) * 7], [16, Math.cos(a) * 7, 64 + Math.sin(a) * 7], 1.1, 1.1, BRASS, null, 6); }
+            K.box(-2, 0, 74.2, 9, 9, 2.2, GUN, { top: CUBE });
+            // head with sensors, low between the shoulders
+            K.push(6, 0, 78).box(0, 0, 0, 14, 13, 8.6, IRON, { tx: 0.72, ty: 0.78, sx: -1.6 }).box(6.4, 0, 0.4, 2.4, 11, 2.7, EYES, { ty: 0.95, sx: -0.6 }).box(6.2, 0, -3.2, 4, 8, 3.2, GUN).box(-1, 0, 4.6, 9, 4, 2.4, RED, { tx: 0.6 });
+            K.box(6.6, 0, 3.2, 1.6, 2.6, 1.8, EYES).bar([-3, 6, 2], [-6, 7.6, 15], 0.8, 0.5, GUN, null, 5).bar([-3, -6, 2], [-5, -7.4, 11], 0.8, 0.5, GUN, null, 5).box(-6, 7.6, 15.4, 2, 2, 2, EYES).pop();
+            // engine and chimneys
+            K.box(-15.5, 0, 63, 9, 24, 18, GUN, { back: VENT, tx: 0.86 });
+            for (const s of [-1, 1]) K.bar([-17, s * 7.4, 66], [-19.4, s * 8, 86], 3.0, 2.7, STEEL, RUBBER, 10).bar([-18.6, s * 7.8, 79.6], [-19.6, s * 8.1, 86.6], 3.6, 3.5, GUN, RUBBER, 10);
+            for (const s of [-1, 1]) {
+                K.bar([0, s * 14, 66], [0, s * 22, 66], 6, 6, GUN, null, 12);
+                K.push(-1, s * 24, 67.5, 0, 0, s * 0.12).box(0, 0, 0, 22, 13, 15, RED, { tx: 0.78, ty: 0.74 }).box(0, s * 1.8, -8, 18, 11, 6, IRON, { ty: 0.94 }).box(0, s * 5.6, 0.4, 12, 1.8, 6, HAZARD, { tx: 0.8, sy: -s * 1.4 }).pop();
+                // missile box on the shoulder
+                K.push(-2, s * 23, 81, 0, -0.10).box(0, 0, 0, 17, 12.6, 9.6, IRON, { front: DARK, tx: 0.96 }).box(-1, 0, 5.2, 11, 8, 1.2, RED2);
+                for (let i = 0; i < 6; i++) { const y = (i % 3 - 1) * 3.9, z = i < 3 ? -2.2 : 2.2; K.bar([7.4, y, z], [9.4, y, z], 1.75, 1.75, GUN, RUBBER, 8).bar([8.4, y, z], [11.0, y, z], 1.25, 0.35, RED2, WHITE, 6); }
+                K.pop();
+                // arm and cannon with two barrels
+                K.box(0, s * 24, 54, 9, 8.4, 15, GUN).bar([1, s * 19.4, 46], [1, s * 29.6, 46], 5, 5, GUN, CHROME, 12).box(2, s * 23, 46, 11, 6.4, 8, IRON);
+                K.push(-q, s * 18.6, 39.4);
+                K.box(9, 0, 0, 22, 11, 11.5, IRON, { tx: 0.92, ty: 0.86 }).box(9, 0, 6.3, 14, 5.6, 2.2, RED).box(-3.4, 0, 0, 5, 9, 9, GUN, { back: VENT }).box(9, s * 5.4, -0.6, 13, 1.4, 5, HAZARD).box(4, 0, -7.4, 8, 6, 4.4, BRASS);
+                for (const e of [-2.7, 2.7]) K.bar([19, e, 0], [32, e, 0], 2.1, 2.0, GUN, RUBBER, 9).bar([29.6, e, 0], [34.4, e, 0], 2.8, 2.8, STEEL, RUBBER, 9);
+                K.box(23.4, 0, 0, 3.4, 10, 6.6, STEEL).box(27.4, 0, 0, 2.0, 9.4, 5.8, HOT).pop();
+            }
+            return K;
+        }
+        function crate() {
+            const K = kit(-0.35);
+            K.box(0, 0, 4.4, 17, 12, 8.8, OLIVE, { top: DARK }).box(0, 0, 4.6, 3.2, 12.8, 9.4, HAZARD, { top: DARK }).box(8.6, 0, 5, 0.8, 5, 2, STEEL);
+            for (let i = 0; i < 5; i++) { const x = (i - 2) * 3.1, y = i % 2 ? 2.3 : -2.0; K.bar([x, y, 7], [x, y, 13], 1.5, 1.5, BRASS, null, 8).bar([x, y, 13], [x, y, 16.6], 1.35, 0.35, i % 2 ? CHROME : RED2, null, 8); }
+            return K;
+        }
+
+        // ------------------------------------------------------------- picture sheets: the newest pictures stay, the oldest go
+        function shelf(w, h, ax, ay, k, most) {
+            const across = Math.max(1, Math.floor(1000 / w)), down = Math.max(1, Math.floor(1000 / h));
+            return { w, h, ax, ay, k, across, down, most, pages: [], all: new Map(), n: 0, g: null, im: null };
+        }
+        let tick = 0;
+        function store(S, key, im) {
+            let s;
+            if (S.n < S.most) {
+                const per = S.across * S.down, page = Math.floor(S.n / per), i = S.n % per; S.n++;
+                if (!S.pages[page]) S.pages[page] = sheet(S.across * S.w, S.down * S.h);
+                s = { c: S.pages[page].c, g: S.pages[page].g, x: (i % S.across) * S.w, y: Math.floor(i / S.across) * S.h, used: 0 };
+            } else {
+                let old = null, name = ''; for (const [q, v] of S.all) if (!old || v.used < old.used) { old = v; name = q; }
+                S.all.delete(name); s = old;
+            }
+            s.g.putImageData(im, s.x, s.y); s.used = tick; S.all.set(key, s);
+            return s;
+        }
+        const brush = sheet(2, 2).g;
+        const body = shelf(88, 118, 44, 84, 1.42, 330), legs = shelf(74, 76, 37, 48, 1.42, 190), shade = shelf(96, 74, 38, 44, 1.0, 50), wrecks = shelf(100, 84, 50, 50, 1.42, 12), small = shelf(44, 50, 22, 36, 1.42, 4);
+        const big = shelf(132, 196, 66, 142, 1.3, 105), bigLegs = shelf(104, 110, 52, 78, 1.3, 100), bigShade = shelf(150, 120, 52, 72, 0.9, 20);
+        for (const s of [body, legs, shade, wrecks, small, big, bigLegs, bigShade]) s.g = brush;
+
+        // ---- the to-do list: a few milliseconds of work in each picture of the game
+        const todo = new Map(); let busy = null;
+        function recipe(kind, paint, a, b, c) {
+            switch (kind) {
+                case 'body': return [body, () => mechBody(a / 32 * Math.PI * 2, b, paint.slot), look(paint, { hurt: c, mid: 30 })];
+                case 'legs': return [legs, () => mechLegs(a / 16 * Math.PI * 2, b / 8 * Math.PI * 2, b < 0), look({ main: '#aab2ba' }, { dust: 9, mid: 12 })];
+                case 'wreck': return [wrecks, () => mechWreck(0.5 + a), look(paint, { hurt: 3, mid: 5 })];
+                case 'crate': return [small, crate, look(null, { mid: 8 })];
+                case 'big': return [big, () => bossBody(a / 24 * Math.PI * 2, b), look(null, { hurt: c, mid: 62, detail: 1.6, stickers: 0, main: '#8f1717' })];
+                default: return [bigLegs, () => bossLegs(a / 16 * Math.PI * 2, b / 8 * Math.PI * 2, b < 0), look(null, { dust: 16, mid: 24, detail: 1.6 })];
+            }
+        }
+        const HOTCUBE = ['#7f1d1d', '#f97316', '#7f1d1d', '#ef4444', '#fde047', '#ef4444', '#7f1d1d', '#f97316', '#7f1d1d'].map(hex);
+        const nameOf = (kind, paint, a, b, c) => `${kind}|${paint && kind !== 'legs' ? paint.key : ''}|${a}|${b}|${c}`;
+        function start(key, r, d) { if (r[0] === big) r[2].stickers = HOTCUBE; const K = r[1](), it = paintKit(K, r[0], r[2], d); return { key, S: r[0], it }; }
+        function finishStep(job) { let s; do s = job.it.next(); while (!s.done); return s.value; }
+        const finish = (job) => store(job.S, job.key, finishStep(job));
+        // near() = other names that are good enough until the right picture is ready
+        function get(kind, paint, a, b, c, near) {
+            const key = nameOf(kind, paint, a, b, c), S = recipeShelf(kind); let s = S.all.get(key);
+            if (!s) {
+                if (!todo.has(key) && (!busy || busy.key !== key) && todo.size < 400) todo.set(key, [kind, paint, a, b, c]);
+                if (near) for (const q of near()) { s = S.all.get(nameOf(kind, paint, q[0], q[1], q[2])); if (s) break; }
+                if (!s) { todo.delete(key); s = finish(start(key, recipe(kind, paint, a, b, c), deskNow)); }
+            }
+            s.used = tick; return s;
+        }
+        const recipeShelf = (kind) => (kind === 'body' ? body : kind === 'legs' ? legs : kind === 'wreck' ? wrecks : kind === 'crate' ? small : kind === 'big' ? big : bigLegs);
+        function work(ms) {
+            const t = nowMs(); let n = 0;
+            while (n++ < 160 && nowMs() - t < ms) {
+                if (!busy) {
+                    let key = ''; for (const k of todo.keys()) key = k; if (!key) return false; // the newest wish comes first
+                    const j = todo.get(key); todo.delete(key); const r = recipe(j[0], j[1], j[2], j[3], j[4]); if (r[0].all.has(key)) continue;
+                    busy = start(key, r, deskLater);
+                }
+                const s = busy.it.next(); if (s.done) { store(busy.S, busy.key, s.value); busy = null; }
+            }
+            return Boolean(busy || todo.size);
+        }
+        function wish(kind, paint, a, b, c) { const key = nameOf(kind, paint, a, b, c); if (!recipeShelf(kind).all.has(key) && !todo.has(key)) { const old = Array.from(todo); todo.clear(); todo.set(key, [kind, paint, a, b, c]); for (const q of old) todo.set(q[0], q[1]); } }
+        const put = (ctx, S, s, x, y, p) => { const k = p / S.k; ctx.drawImage(s.c, s.x, s.y, S.w, S.h, x - S.ax * k, y - S.ay * k, S.w * k, S.h * k); };
+        const turnTo = (ang, n) => { const q = Math.round(ang / (Math.PI * 2) * n) % n; return q < 0 ? q + n : q; };
+        const around = (a, n, far, bs, cs) => { const o = []; for (const c of cs) for (const b of bs) for (let i = 0; i <= far; i++) { o.push([(a + i) % n, b, c]); if (i) o.push([(a + n - i) % n, b, c]); } return o; };
+
+        // ------------------------------------------------------------- soft light, smoke and fire pictures
+        const dots = (w, h, f) => { const s = sheet(w, h), im = s.g.createImageData(w, h); for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const c = f(x, y); im.data[i] = c[0]; im.data[i + 1] = c[1]; im.data[i + 2] = c[2]; im.data[i + 3] = c[3]; } s.g.putImageData(im, 0, 0); return s.c; };
+        const memo = Object.create(null);
+        const once = (key, f) => memo[key] || (memo[key] = f());
+        const glow = (col) => once('g' + col, () => { const n = parseInt(col.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return dots(64, 64, (x, y) => { const d = Math.max(0, 1 - Math.hypot(x - 31.5, y - 31.5) / 31.5), k = d * d, w = Math.min(1, k * k * 1.6); return [r + (255 - r) * w, g + (255 - g) * w, b + (255 - b) * w, k * 255]; }); });
+        const puff = (kind, i) => once(kind + i, () => dots(64, 64, (x, y) => {
+            const u = (x - 31.5) / 31.5, v = (y - 31.5) / 31.5, d = Math.hypot(u, v), q = soft(x * 0.9 + i * 31, y * 0.9 + i * 17), a = Math.max(0, Math.min(1, (1.0 - d * 1.05 - (1 - q) * 0.62) * 2.6)), l = Math.max(0, Math.min(1, 0.55 - u * 0.25 - v * 0.42 + (q - 0.5) * 0.8));
+            if (kind === 'fire') { const h = Math.max(0, Math.min(1, a * 1.1 - d * 0.55 + (q - 0.4) * 0.7)); return [255, 70 + h * 185, 10 + h * h * 190, a * 250]; }
+            return kind === 'soot' ? [14 + l * 44, 13 + l * 42, 13 + l * 41, a * 235] : [128 + l * 104, 124 + l * 102, 116 + l * 100, a * 200];
+        }));
+        const flash = () => once('flash', () => dots(72, 40, (x, y) => { const u = x / 71, v = (y - 19.5) / 19.5, w = (0.20 + 0.75 * Math.sin(Math.min(1, u * 1.25) * Math.PI) * (0.75 + 0.25 * Math.sin(u * 23 + v * 9))) * (1 - u * 0.45), d = Math.abs(v) / Math.max(0.03, w), a = Math.max(0, 1 - d) * (1 - u) * 1.7, h = Math.min(1, a * a); return [255, 150 + h * 105, 40 + h * 200, Math.min(1, a) * 255]; }));
+        const scorch = () => once('scorch', () => dots(96, 96, (x, y) => { const u = (x - 47.5) / 47.5, v = (y - 47.5) / 47.5, d = Math.hypot(u, v), a = Math.atan2(v, u), q = soft(a * 14 + 60, d * 20) * 0.5 + soft(x, y) * 0.5, k = Math.max(0, 1 - d * (0.9 + q * 0.7)); return [10, 9, 9, Math.min(1, k * 1.8) * 215]; }));
+        const hole = () => once('hole', () => dots(16, 16, (x, y) => { const u = (x - 7.5) / 7.5, v = (y - 7.5) / 7.5, d = Math.hypot(u, v) + (soft(x * 5, y * 5) - 0.5) * 0.5; if (d < 0.36) return [8, 8, 9, 255]; if (d < 0.56) return v > 0 ? [205, 205, 200, 235] : [48, 46, 46, 235]; return [26, 25, 25, Math.max(0, 1 - d) * 300]; }));
+
+        // ------------------------------------------------------------- walls: every dot asks which side of which box it sees
+        function paintWall(cam, boxes, o) {
+            let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+            for (const b of boxes) for (const x of [b.x0, b.x1]) for (const y of [b.y0, b.y1]) for (const z of [b.z0, b.z1]) { const p = cam.project(x, y, z); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+            x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1));
+            const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0), s = sheet(w, h), im = s.g.createImageData(w, h), px = im.data;
+            const B = cam.depthBase, T = cam.tiltStrength / cam.halfH;
+            for (const b of boxes) {
+                const U = b.x1 - b.x0, V = b.y1 - b.y0, Z = b.z1 - b.z0, edge = (u, v) => [1, 0, 0, -1, 0, 0, -1, 0, u, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, -1, v, 0, 0, 0];
+                const f = (m, nx, ny, nz, u, v, a, c, seed) => { const E = edge(u, v); E[3] = -a[0]; E[4] = -a[1]; E[5] = -a[2]; E[9] = a[0]; E[10] = a[1]; E[11] = a[2]; E[15] = -c[0]; E[16] = -c[1]; E[17] = -c[2]; E[21] = c[0]; E[22] = c[1]; E[23] = c[2]; return { m, nx, ny, nz, U: u, V: v, E, seed: (seed + (b.x0 * 3 + b.y0 * 7 | 0)) & 127, na: null }; };
+                b.front = f(b.front || b.m, 0, 1, 0, U, Z, [1, 0, 0], [0, 0, -1], 3); b.topf = f(b.top || b.m, 0, 0, 1, U, V, [1, 0, 0], [0, 1, 0], 31); b.sideL = f(b.side || b.m, -1, 0, 0, V, Z, [0, 1, 0], [0, 0, -1], 57); b.sideR = f(b.side || b.m, 1, 0, 0, V, Z, [0, 1, 0], [0, 0, -1], 71);
+            }
+            const many = boxes.length, Q = new Float64Array(many * 11), SXC = cam.screenCx, SYC = cam.screenCy, CX = cam.cx, CY = cam.cy;
+            boxes.forEach((b, i) => {
+                let bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9; for (const X of [b.x0, b.x1]) for (const Y of [b.y0, b.y1]) for (const Z of [b.z0, b.z1]) { const p = cam.project(X, Y, Z); bx0 = Math.min(bx0, p.x); bx1 = Math.max(bx1, p.x); by0 = Math.min(by0, p.y); by1 = Math.max(by1, p.y); }
+                const left = b.x0 > CX ? 1 : (b.x1 > CX ? 0 : -1); Q.set([b.x0, b.x1, b.y0, b.y1, b.z0, b.z1, bx0 - SXC, bx1 - SXC, by0 - SYC, by1 - SYC, left], i * 11);
+            });
+            const HI = new Int32Array(4), HF = new Int32Array(4), HV = new Float64Array(12);
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                let R = 0, G = 0, Bl = 0, n = 0, seen = 0;
+                for (let s4 = 0; s4 < 4; s4++) {
+                    const sx = x + x0 + 0.25 + (s4 & 1) * 0.5 - SXC, sy = y + y0 + 0.25 + (s4 >> 1) * 0.5 - SYC; let hit = -1, hf = 0, hy = -1e9, hz = 0, hu = 0, hv = 0;
+                    for (let i = 0, j = 0; i < many; i++, j += 11) {
+                        if (sx < Q[j + 6] || sx > Q[j + 7] || sy < Q[j + 8] || sy > Q[j + 9]) continue;
+                        const bx0 = Q[j], bx1 = Q[j + 1], by0 = Q[j + 2], by1 = Q[j + 3], bz0 = Q[j + 4], bz1 = Q[j + 5];
+                        // front side: here the size does not change
+                        let dy = by1 - CY, p = B / (B - dy * T), wx = CX + sx / (p * KX), z = (dy * KY * p - sy) / (p * KZ);
+                        if (wx >= bx0 && wx <= bx1 && z >= bz0 && z <= bz1) { if (by1 > hy) { hit = i; hf = 0; hy = by1; hz = z; hu = wx - bx0; hv = bz1 - z; } continue; }
+                        // top: sy = p * (dy * KY - z * KZ) solved for dy
+                        dy = (sy * B + bz1 * KZ * B) / (KY * B + sy * T); p = B / (B - dy * T); wx = CX + sx / (p * KX); let wy = CY + dy;
+                        if (wx >= bx0 && wx <= bx1 && wy >= by0 && wy <= by1) { if (wy + bz1 * 0.001 > hy) { hit = i; hf = 1; hy = wy + bz1 * 0.001; hz = bz1; hu = wx - bx0; hv = wy - by0; } continue; }
+                        const left = Q[j + 10]; if (left === 0) continue;
+                        p = sx / (((left > 0 ? bx0 : bx1) - CX) * KX); if (p <= 0.1) continue; dy = (B - B / p) / T; wy = CY + dy; z = (dy * KY * p - sy) / (p * KZ);
+                        if (wy >= by0 && wy <= by1 && z >= bz0 && z <= bz1 && wy > hy) { hit = i; hf = left > 0 ? 2 : 3; hy = wy; hz = z; hu = wy - by0; hv = bz1 - z; }
+                    }
+                    HI[s4] = hit; HF[s4] = hf; HV[s4 * 3] = hu; HV[s4 * 3 + 1] = hv; HV[s4 * 3 + 2] = hz; if (hit >= 0) seen++;
+                }
+                if (!seen) continue;
+                for (let q = 0; q < 4; q++) { // the same side is lit twice at most: from two corners of the dot
+                    const s4 = q === 1 ? 3 : (q === 3 ? 1 : q), hit = HI[s4]; if (hit < 0) continue;
+                    if (q > 1 && HI[0] === hit && HI[3] === hit && HF[0] === HF[s4] && HF[3] === HF[s4]) continue;
+                    const b = boxes[hit], hf = HF[s4], hz = HV[s4 * 3 + 2]; let sun = 1, open = 1;
+                    if (hf !== 1) { if (b.under && b.z1 - hz < b.under) { const k = 1 - (b.z1 - hz) / b.under; sun = 1 - k * 0.8; open = 1 - k * 0.45; } if (hz < 10) open *= 0.62 + hz * 0.038; }
+                    o.main = o.main0; light(hf === 0 ? b.front : (hf === 1 ? b.topf : (hf === 2 ? b.sideL : b.sideR)), HV[s4 * 3], HV[s4 * 3 + 1], hz, sun, open, o); R += out[0]; G += out[1]; Bl += out[2]; n++;
+                }
+                const i = (y * w + x) * 4; px[i] = R / n * 255; px[i + 1] = G / n * 255; px[i + 2] = Bl / n * 255; px[i + 3] = seen * 63.75;
+            }
+            s.g.putImageData(im, 0, 0); return { c: s.c, x: x0, y: y0 };
+        }
+        const TEAM = { blue: hex('#2f62b8'), red: hex('#ad3131'), mid: hex('#b58a26') }, LAMP = { blue: '#38bdf8', red: '#fb7185', mid: '#fde047' };
+        function coverWall(cam, wall) {
+            const x0 = wall.x - wall.w / 2, x1 = wall.x + wall.w / 2, y0 = wall.y - wall.h / 2, y1 = wall.y + wall.h / 2, z = wall.zH, o = look({ light: LAMP[wall.team] || LAMP.mid }, { detail: 1.9, dust: 13 });
+            o.main0 = TEAM[wall.team] || TEAM.mid; const L = [], add = (a, b, c, d, e, f, m, more) => L.push(Object.assign({ x0: a, x1: b, y0: c, y1: d, z0: e, z1: f, m }, more));
+            if (wall.team === 'mid') { add(x0 + 1, x1 - 1, y0 + 1, y1 - 1, 0, z - 6, RIB, { under: 9 }); } else {
+                add(x0 + 1.2, x1 - 1.2, y0 + 1.2, y1 - 1.2, 8, z - 6, CONCRETE, { under: 9 }); add(x0 - 0.8, x1 + 0.8, y0 - 0.8, y1 + 0.8, 0, 9, CONCRETE);
+                add(x0 + 0.4, x1 - 0.4, y0 + 0.4, y1 - 0.4, z - 21, z - 14, PAINT);
+            }
+            for (const [a, b] of [[x0 - 0.6, y1 - 5], [x1 - 5.4, y1 - 5], [x0 - 0.6, y0 - 0.6], [x1 - 5.4, y0 - 0.6]]) add(a, a + 6, b, b + 5.8, 0, z - 5, PLATE, { under: 7 });
+            add(x0 - 1.8, x1 + 1.8, y0 - 1.8, y1 + 1.8, z - 6.5, z - 1.5, PLATE, { front: wall.w > 50 ? HAZARD : PLATE }); add(x0 + 0.5, x1 - 0.5, y0 + 0.5, y1 - 0.5, z - 1.5, z, PAINT, { top: PLATE });
+            if (wall.w >= wall.h) add(wall.x - wall.w * 0.32, wall.x + wall.w * 0.32, wall.y - 1.3, wall.y + 1.3, z, z + 1.2, GLOW); else add(wall.x - 1.3, wall.x + 1.3, wall.y - wall.h * 0.32, wall.y + wall.h * 0.32, z, z + 1.2, GLOW);
+            return paintWall(cam, L, o);
+        }
+
+        // ------------------------------------------------------------- the hall: far wall, concrete floor, side walls
+        let hall = null, hallJob = null;
+        const INK = [[0.62, 0.44, 0.03], [0.55, 0.55, 0.52], [0.06, 0.27, 0.72], [0.66, 0.08, 0.06], [0.60, 0.40, 0.02], [0.018, 0.018, 0.02]];
+        const LAMPS = [[150, 150], [390, 128], [630, 150], [150, 372], [390, 256], [390, 405], [630, 372]];
+        function* paintHall(cam, A) {
+            const s = sheet(W, H), g = s.g, box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, far = cam.project(0, A.y0 - 10, 0).y;
+            let q = g.createLinearGradient(0, 40, 0, far + 30); q.addColorStop(0, '#0b0f16'); q.addColorStop(0.6, '#1c232d'); q.addColorStop(1, '#2a323d'); g.fillStyle = q; g.fillRect(0, 0, W, H);
+            // steel wall with columns, windows, pipes and a big gate
+            for (let x = 0; x < W; x += 26) { box('rgba(255,255,255,0.035)', x, 0, 2, far + 20); box('rgba(0,0,0,0.30)', x + 13, 0, 3, far + 20); }
+            for (let x = 20; x < W; x += 148) { q = g.createLinearGradient(x, 0, x + 18, 0); q.addColorStop(0, '#566070'); q.addColorStop(0.35, '#3a424e'); q.addColorStop(1, '#141920'); g.fillStyle = q; g.fillRect(x, 0, 18, far + 20); for (let y = 58; y < far; y += 9) box('rgba(190,205,225,0.35)', x + 3, y, 2, 2); }
+            for (let x = 46; x < W; x += 148) { box('#0a0d12', x, 60, 108, 22); for (let i = 0; i < 6; i++) { q = g.createLinearGradient(0, 62, 0, 80); q.addColorStop(0, i % 3 === 1 ? '#8fb9d8' : '#4d6f8c'); q.addColorStop(1, '#1d2f40'); g.fillStyle = q; g.fillRect(x + 3 + i * 17.4, 62, 15, 18); } }
+            box('#11161d', W / 2 - 78, 56, 156, 70); for (let i = 0; i < 6; i++) { box('#313a46', W / 2 - 74, 59 + i * 11, 148, 9); box('rgba(255,255,255,0.10)', W / 2 - 74, 59 + i * 11, 148, 1.4); }
+            for (let i = -78; i < 78; i += 12) { g.fillStyle = '#d9a514'; g.beginPath(); g.moveTo(W / 2 + i, 60); g.lineTo(W / 2 + i + 6, 60); g.lineTo(W / 2 + i + 10, 54); g.lineTo(W / 2 + i + 4, 54); g.closePath(); g.fill(); }
+            for (const y of [87, 94]) { q = g.createLinearGradient(0, y, 0, y + 5); q.addColorStop(0, '#7b8794'); q.addColorStop(1, '#1d232b'); g.fillStyle = q; g.fillRect(0, y, W / 2 - 80, 5); g.fillRect(W / 2 + 80, y, W / 2, 5); }
+            q = g.createLinearGradient(0, far - 14, 0, far + 60); q.addColorStop(0, '#171c23'); q.addColorStop(1, '#0a0d11'); g.fillStyle = q; g.fillRect(0, far - 2, W, H);
+            // big old war machines are parked beside the arena
+            {
+                const o = look(null, { mid: 62, detail: 1.6, hurt: 1, cold: true }), t = sheet(big.w, big.h), l = sheet(bigLegs.w, bigLegs.h), p = sheet(big.w, big.h); o.stickers = HOTCUBE;
+                const run = function* (K, S, to, oo) { const it = paintKit(K, S, oo, deskLater); let r = it.next(); while (!r.done) { yield 0; r = it.next(); } to.g.putImageData(r.value, 0, 0); };
+                yield* run(bossLegs(0.95, 0, true), bigLegs, l, look(null, { mid: 24, detail: 1.6, dust: 20 })); yield* run(bossBody(0.95, 0), big, p, o);
+                t.g.drawImage(l.c, big.ax - bigLegs.ax, big.ay - bigLegs.ay); t.g.drawImage(p.c, 0, 0); t.g.globalCompositeOperation = 'source-atop'; t.g.fillStyle = 'rgba(12,17,24,0.62)'; t.g.fillRect(0, 0, big.w, big.h);
+                const k = 0.92; g.drawImage(t.c, 48 - big.ax * k, 188 - big.ay * k, big.w * k, big.h * k); g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(t.c, 48 - big.ax * k, 188 - big.ay * k, big.w * k, big.h * k); g.restore();
+            }
+            for (const x of [W * 0.2, W * 0.5, W * 0.8]) { q = g.createRadialGradient(x, 52, 0, x, 52, 110); q.addColorStop(0, 'rgba(210,230,255,0.34)'); q.addColorStop(1, 'rgba(210,230,255,0)'); g.fillStyle = q; g.fillRect(x - 110, 0, 220, 170); }
+            // the floor, dot by dot
+            const p0 = cam.project(A.x0, A.y0, 0), p1 = cam.project(A.x1, A.y1, 0), top = Math.floor(p0.y), low = Math.min(H, Math.ceil(p1.y)), im = g.getImageData(0, top, W, low - top), px = im.data, B = cam.depthBase, T = cam.tiltStrength / cam.halfH;
+            for (let y = top; y < low; y++) {
+                if (y % 8 === 0) yield 0;
+                const sy = y + 0.5 - cam.screenCy, dy = sy * B / (KY * B + sy * T), p = B / (B - dy * T), wy = cam.cy + dy; if (wy < A.y0 || wy > A.y1) continue;
+                for (let x = 0; x < W; x++) {
+                    const wx = cam.cx + (x + 0.5 - cam.screenCx) / (p * KX); if (wx < A.x0 || wx > A.x1) continue;
+                    const a = fine(wx * 0.31, wy * 0.31), b = soft(wx * 1.3 + 40, wy * 1.3 + 9), c = grit(wx * 1.7, wy * 1.7), hx = soft(wx * 1.3 + 41.2, wy * 1.3 + 9) - b;
+                    let v = 0.112 * (0.62 + a * 0.55 + b * 0.24 + (c - 0.5) * 0.16 + hx * 1.6), r = v * 1.02, gg = v, bb = v * 0.97, shine = 0;
+                    const gx = (wx - A.x0) / 91, gy = (wy - A.y0) / 99, fx = (gx - Math.floor(gx)) * 91, fy = (gy - Math.floor(gy)) * 99, ed = Math.min(fx, 91 - fx, fy, 99 - fy), tile = grit(Math.floor(gx) * 7 + 3, Math.floor(gy) * 13 + 5), steel = tile > 0.74;
+                    if (steel) { const t = (wx + wy) / 9, w = (wx - wy) / 9, d = Math.abs(t - Math.floor(t) - 0.5) < 0.17 && ((Math.floor(t) + Math.floor(w)) & 1); v = 0.10 * (0.8 + a * 0.5) * (d ? 1.55 : 1) * (0.86 + b * 0.3); r = v * 0.94; gg = v; bb = v * 1.08; shine = 0.5; const e1 = Math.min(fx, 91 - fx) - 6, e2 = Math.min(fy, 99 - fy) - 6; if (e1 * e1 + e2 * e2 < 4.4) { const k = fx + fy > 95 ? 1.7 : 0.6; r *= k; gg *= k; bb *= k; } } else { const k = 0.88 + tile * 0.26; r *= k; gg *= k; bb *= k; }
+                    { const k = (1 - 0.74 * Math.max(0, Math.min(1, 1.35 - ed))) * (1 + 0.24 * Math.max(0, 1 - Math.abs(ed - 2.1))); r *= k; gg *= k; bb *= k; } // the gap between two plates, with a bright lip
+                    if (!steel && Math.abs(fine(wx * 0.36 + 20, wy * 0.36 + 77) - 0.5) < 0.0055) { r *= 0.45; gg *= 0.45; bb *= 0.45; }
+                    // painted marks, worn by many feet
+                    const mid = Math.abs(wx - cam.cx), rim = Math.min(wx - A.x0, A.x1 - wx, wy - A.y0, A.y1 - wy); let ink = null;
+                    let cover = 0; const lane = Math.min(Math.abs(wx - 196), Math.abs(wx - (W - 196))), ring = mid < 65 ? Math.abs(Math.sqrt(mid * mid + (wy - cam.cy) * (wy - cam.cy)) - 62) : 99;
+                    if (mid < 3.2) { cover = Math.min(1, 3.2 - mid); ink = INK[0]; } else if (ring < 2.4) { cover = Math.min(1, 2.4 - ring) * 0.55; ink = INK[1]; }
+                    else if (lane < 2.6) { cover = Math.min(1, 2.6 - lane); ink = INK[wx < cam.cx ? 2 : 3]; }
+                    else if (rim < 9) { const q = (wx + wy) / 9; cover = 1; ink = Math.floor(q) & 1 ? INK[4] : INK[5]; }
+                    else if (wx < 196) { r *= 0.84; gg *= 0.95; bb *= 1.22; } else if (wx > W - 196) { r *= 1.24; gg *= 0.88; bb *= 0.86; }
+                    if (ink) { const k = 0.66 * cover * Math.max(0.12, Math.min(1, (0.92 - b * 0.8 - c * 0.22) * 4)); r += (ink[0] * 0.55 - r) * k; gg += (ink[1] * 0.55 - gg) * k; bb += (ink[2] * 0.55 - bb) * k; }
+                    // oil, black rubber marks and wet shine
+                    const oil = fine(wx * 0.42 + 90, wy * 0.42 + 33); if (oil > 0.80) { const k = Math.min(0.72, (oil - 0.80) * 9); r *= 1 - k; gg *= 1 - k; bb *= 1 - k * 0.9; shine += k * 0.9; }
+                    let l = 0.52; for (let i = 0; i < LAMPS.length; i++) { const u = (wx - LAMPS[i][0]) / 116, w = (wy - LAMPS[i][1]) / 92, d = u * u + w * w; if (d < 5) l += Math.exp(-d) * 1.45; }
+                    const near = Math.min(1, 0.45 + rim / 40); l *= near; const s2 = shine * Math.max(0, l - 0.9) * 0.10 * (0.6 + b * 0.8);
+                    const i = ((y - top) * W + x) * 4; r = r * l * 1.05 + s2; gg = gg * l * 1.01 + s2; bb = bb * l * 0.96 + s2 * 1.1;
+                    px[i] = Math.sqrt(Math.min(1, r)) * 255; px[i + 1] = Math.sqrt(Math.min(1, gg)) * 255; px[i + 2] = Math.sqrt(Math.min(1, bb)) * 255; px[i + 3] = 255;
+                }
+            }
+            g.putImageData(im, 0, top);
+            const o = look({ light: '#7dd3fc' }, { detail: 2.2, dust: 9 }), edge = (L, col, lamp) => { o.main0 = TEAM[col] || TEAM.mid; o.light = hex(lamp); const p = paintWall(cam, L, o); g.drawImage(p.c, p.x, p.y); };
+            const back = [{ x0: A.x0 - 10, x1: A.x1 + 10, y0: A.y0 - 11, y1: A.y0 - 1, z0: 0, z1: 19, m: PLATE, under: 5 }, { x0: A.x0 - 12, x1: A.x1 + 12, y0: A.y0 - 12, y1: A.y0, z0: 19, z1: 23, m: HAZARD, top: PLATE }];
+            for (let x = A.x0 + 60; x < A.x1; x += 122) back.push({ x0: x - 14, x1: x + 14, y0: A.y0 - 11, y1: A.y0 - 0.4, z0: 9, z1: 12.5, m: GLOW }); yield 0; edge(back, 'mid', '#cfe8ff'); yield 0;
+            const side = (a, b, lamp) => [{ x0: a, x1: b, y0: A.y0, y1: A.y1, z0: 0, z1: 15, m: PLATE, under: 5 }, { x0: a - 0.8, x1: b + 0.8, y0: A.y0, y1: A.y1 + 1, z0: 15, z1: 19, m: PAINT }, { x0: (a + b) / 2 - 1.4, x1: (a + b) / 2 + 1.4, y0: A.y0 + 4, y1: A.y1 - 4, z0: 19, z1: 20, m: GLOW }];
+            edge(side(A.x0 - 11, A.x0), 'blue', '#38bdf8'); yield 0; edge(side(A.x1, A.x1 + 11), 'red', '#fb7185');
+            // the front edge of the platform
+            const f0 = Math.round(p1.y); box('#565c63', 0, f0, W, 3); q = g.createLinearGradient(0, f0 + 3, 0, H); q.addColorStop(0, '#30353c'); q.addColorStop(1, '#0c0e11'); g.fillStyle = q; g.fillRect(0, f0 + 3, W, H); for (let x = 12; x < W; x += 65) { box('rgba(0,0,0,0.45)', x, f0 + 3, 2, H); box('rgba(200,212,225,0.5)', x + 8, f0 + 8, 3, 3); box('rgba(200,212,225,0.5)', x + 52, f0 + 8, 3, 3); }
+            q = g.createRadialGradient(W / 2, H * 0.55, H * 0.45, W / 2, H * 0.55, W * 0.66); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(0,0,6,0.55)'); g.fillStyle = q; g.fillRect(0, 0, W, H);
+            return s;
+        }
+        // makes the hall in small steps; true = ready
+        function prepare(cam, A, ms) {
+            if (hall) return true;
+            if (busy) { store(busy.S, busy.key, finishStep(busy)); busy = null; }
+            if (!hallJob) hallJob = paintHall(cam, A);
+            const t = nowMs(); let r, n = 0; do { r = hallJob.next(); n++; } while (!r.done && nowMs() - t < ms && (ms > 1e6 || n < 40));
+            if (r.done) { hall = r.value; hallJob = null; }
+            return Boolean(hall);
+        }
+        let ground = null, pieces = [];
+        // a new round: soft wall shadows on the floor and new cover walls
+        function setRound(cam, A, walls, angry) {
+            prepare(cam, A, 1e9);
+            if (!ground) ground = sheet(W, H);
+            const g = ground.g; g.globalAlpha = 1; g.drawImage(hall.c, 0, 0);
+            const quad = (p, a) => { g.fillStyle = `rgba(3,5,10,${a})`; g.beginPath(); p.forEach((q, i) => { if (i) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y); }); g.closePath(); g.fill(); };
+            for (const w of walls) {
+                const x0 = w.x - w.w / 2, x1 = w.x + w.w / 2, y0 = w.y - w.h / 2, y1 = w.y + w.h / 2, l = w.zH * 0.52, up = l * 0.45;
+                for (let i = 0; i < 6; i++) { const e = 7 - i * 2.4; quad([[x0 - e, y1 + e], [x1 + e, y1 + e], [x1 + l + e, y1 - up + e], [x1 + l + e, y0 - up - e], [x0 + l - e, y0 - up - e], [x0 - e, y0 - e]].map((p) => cam.project(Math.min(A.x1, p[0]), Math.max(A.y0, p[1]), 0)), 0.115); }
+                for (let i = 0; i < 3; i++) { const e = 5 - i * 1.8; quad([[x0 - e, y0 - e], [x1 + e, y0 - e], [x1 + e, y1 + e], [x0 - e, y1 + e]].map((p) => cam.project(p[0], p[1], 0)), 0.16); }
+            }
+            if (angry) { const q = g.createRadialGradient(W / 2, H * 0.5, 40, W / 2, H * 0.5, W * 0.62); q.addColorStop(0, 'rgba(255,60,20,0.02)'); q.addColorStop(1, 'rgba(120,0,8,0.24)'); g.fillStyle = q; g.fillRect(0, 0, W, H); }
+            pieces = walls.map((w) => coverWall(cam, w));
+        }
+
+        return {
+            work, setRound, glow, puff, flash, scorch, hole, once, soft,
+            next() { tick++; },
+            get ready() { return Boolean(hall); },
+            prepare,
+            floor(ctx) { ctx.drawImage(ground.c, 0, 0); },
+            stamp(p, r, a) { if (!ground) return; const g = ground.g; g.globalAlpha = a; g.drawImage(scorch(), p.x - r * p.sx, p.y - r * p.sy, r * 2 * p.sx, r * 2 * p.sy); g.globalAlpha = 1; },
+            wall(ctx, i) { const p = pieces[i]; if (p) ctx.drawImage(p.c, p.x, p.y); },
+            wreck(ctx, paint, i, x, y, p) { put(ctx, wrecks, get('wreck', paint, i, 0, 0), x, y, p); },
+            crate(ctx, x, y, p) { put(ctx, small, get('crate', null, 0, 0, 0), x, y, p); },
+            shadow(ctx, isBig, ang, x, y, p) {
+                const S = isBig ? bigShade : shade, a = turnTo(ang, 16), key = 'k' + a; let s = S.all.get(key);
+                if (!s) { const t = a / 16 * Math.PI * 2, K = isBig ? bossBody(t, 0) : mechBody(t, 0, 0), L = isBig ? bossLegs(t, 0, true) : mechLegs(t, 0, true); for (const f of L.faces) K.faces.push(f); s = store(S, key, shadowOf(K, S)); }
+                s.used = tick; put(ctx, S, s, x, y, p);
+            },
+            mech(ctx, paint, o, x, y, p) {
+                const la = turnTo(o.way, 16), step = o.moving ? ((Math.round(o.phase / (Math.PI * 2) * 8) % 8) + 8) % 8 : -1, a = turnTo(o.ang, 32), k = o.kick > 0.45 ? 1 : 0;
+                const L = get('legs', null, la, step, 0, () => step < 0 ? around(la, 16, 8, [-1], [0]) : around(la, 16, 2, [step, (step + 1) % 8, (step + 7) % 8, (step + 2) % 8, -1], [0]));
+                const T = get('body', paint, a, k, o.hurt, () => around(a, 32, 16, k ? [1, 0] : [0, 1], [o.hurt, 1, 0, 2]));
+                const up = o.bob * p * KZ;
+                put(ctx, legs, L, x, y, p); put(ctx, body, T, x, y - up, p);
+                if (o.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.85, o.flash); put(ctx, body, T, x, y - up, p); put(ctx, legs, L, x, y, p); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+            },
+            boss(ctx, o, x, y, p) {
+                const la = turnTo(o.way, 16), step = o.moving ? ((Math.round(o.phase / (Math.PI * 2) * 8) % 8) + 8) % 8 : -1, a = turnTo(o.ang, 24), k = o.kick > 0.4 ? 1 : 0;
+                const L = get('bigLegs', null, la, step, 0, () => step < 0 ? around(la, 16, 8, [-1], [0]) : around(la, 16, 2, [step, (step + 1) % 8, (step + 7) % 8, (step + 2) % 8, -1], [0]));
+                const T = get('big', null, a, k, o.hurt, () => around(a, 24, 12, k ? [1, 0] : [0, 1], [o.hurt, 1, 0, 2]));
+                const up = o.bob * p * KZ; put(ctx, bigLegs, L, x, y, p); put(ctx, big, T, x, y - up, p);
+                if (o.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.7, o.flash); put(ctx, big, T, x, y - up, p); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+            },
+            // things that will be needed soon, made in quiet moments
+            wishFight(paints, withBoss) {
+                if (withBoss) { for (let a = 0; a < 24; a++) wish('big', null, a, 0, 0); for (let a = 0; a < 16; a += 2) for (let b = 0; b < 8; b += 2) wish('bigLegs', null, a, b, 0); }
+                for (let a = 0; a < 16; a++) wish('legs', null, a, -1, 0);
+                for (const p of paints) for (let a = 0; a < 32; a += 2) wish('body', p, a, 0, 0);
+                for (let a = 0; a < 16; a += 2) for (let b = 0; b < 8; b++) wish('legs', null, a, b, 0);
+                for (const p of paints) { for (let a = 1; a < 32; a += 2) wish('body', p, a, 0, 0); for (let a = 0; a < 32; a += 4) wish('body', p, a, 1, 0); }
+            },
+            _stats: () => ({ todo: todo.size, body: body.all.size, legs: legs.all.size, big: big.all.size, bigLegs: bigLegs.all.size }),
+            _kits: { mechBody, mechLegs, bossBody, bossLegs, mechWreck, crate, paintKit, look, deskNow, sheet }
+        };
+    }
+
     function initBattleGame() {
         const Extra = global.ExtraArcadeGames;
         const H_API = Extra && Extra.helpers;
@@ -1073,7 +1756,7 @@
         }
 
         function spawnSparks(x, y, col, n = 8, z = 21) {
-            for (let i = 0; i < n; i++) {
+            for (let i = 0; i < n && sparks.length < 160; i++) {
                 const a = Math.random() * Math.PI * 2, s = 70 + Math.random() * 170;
                 sparks.push({ x, y, z: z + (Math.random() - 0.5) * 8, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: 30 + Math.random() * 80, col, life: 0.34, maxLife: 0.34 });
             }
@@ -1082,7 +1765,8 @@
         function spawnShell(pl) {
             const sideA = pl.ang + Math.PI * 0.5 + (Math.random() - 0.5) * 0.5;
             const spd = 45 + Math.random() * 45;
-            shells.push({ x: pl.x, y: pl.y, z: 22, vx: Math.cos(sideA) * spd, vy: Math.sin(sideA) * spd, vz: 55 + Math.random() * 35, life: 0.55 });
+            shells.push({ x: pl.x, y: pl.y, z: 22, vx: Math.cos(sideA) * spd, vy: Math.sin(sideA) * spd, vz: 55 + Math.random() * 35, life: 1.8 });
+            if (shells.length > 40) shells.shift();
         }
 
         function addPopup(x, y, text, col = '#fde047') {
@@ -1103,16 +1787,19 @@
                 spawnSparks(ev.x, ev.y, '#94a3b8', 4, 21);
                 wallHits.push({ x: ev.x, y: ev.y, life: 3.2 });
                 if (wallHits.length > 24) wallHits.shift();
+                if (art) dustAt(ev.x, ev.y, 21, 3);
                 safeSfx('tick');
             } else if (ev.kind === 'hit') {
                 const tm = TEAM_META[ev.slot] || TEAM_META[0];
                 spawnSparks(ev.x, ev.y, tm.light, 12, 24);
                 spawnSparks(ev.x, ev.y, '#ffffff', 5, 24);
+                if (art) { dustAt(ev.x, ev.y, 28, 2); puffAt('fire', ev.x, ev.y + 4, 28, 3, 11, 0.22, {}); }
                 addPopup(ev.x, ev.y, `-${ev.dmg || BULLET_DMG}`, '#fde047');
                 safeSfx('bonk');
             } else if (ev.kind === 'boss') {
                 spawnSparks(ev.x, ev.y, '#fb923c', 12, 34);
                 spawnSparks(ev.x, ev.y, '#fde047', 6, 34);
+                if (art) { dustAt(ev.x, ev.y, 50, 3); puffAt('fire', ev.x, ev.y + 10, 52, 4, 17, 0.26, {}); }
                 addPopup(ev.x, ev.y, `-${ev.dmg || BULLET_DMG} 🤖`, '#fb923c');
                 safeSfx('bonk');
             } else if (ev.kind === 'boss_ko') {
@@ -2671,6 +3358,7 @@
             for (let i = shells.length - 1; i >= 0; i--) {
                 const sh = shells[i];
                 sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.z = Math.max(1, sh.z + sh.vz * dt); sh.vz -= 260 * dt; sh.life -= dt;
+                if (sh.z <= 1) { sh.vz = Math.abs(sh.vz) * 0.35; sh.vx *= 0.6; sh.vy *= 0.6; } // the empty shell jumps once and rolls out
                 if (sh.life <= 0) shells.splice(i, 1);
             }
             for (let i = popups.length - 1; i >= 0; i--) {
@@ -2698,6 +3386,240 @@
         // ---------------------------------------------------------------------
         // 3D & 2D Rendering (2P/3P/4P Teams, 7-Segment HP, Pickups & Big Boss!)
         // ---------------------------------------------------------------------
+        // ---------------------------------------------------------------------
+        // The realistic look: machines, arena and fire from the mech workshop above.
+        // It only draws. Rules, hit circles and network data do not know about it.
+        // ---------------------------------------------------------------------
+        let art, artWalls = null, artAngry = false, warmTimer = null;
+        const BIG = 1.14; // the boss is drawn a little bigger than it was built; its hit circle stays the same
+        let quality = 2, frameMs = 16, lastDrawAt = 0, judged = 0; // 2 = everything, 1 = less smoke, 0 = no smoke
+        const fx = [], moves = [null, null, null, null, null], paints = Object.create(null);
+        let fxAt = 0, fxSeed = 977, myStickers = null, skinKey = '', shakeT = 0;
+        const fxRnd = () => { fxSeed = (Math.imul(fxSeed, 1664525) + 1013904223) >>> 0; return fxSeed / 4294967296; };
+
+        function openWorkshop() {
+            if (art === undefined) { art = null; try { if (typeof ctx.drawImage === 'function') art = createMechWorkshop(W, H); } catch (_) { art = null; } }
+            return art;
+        }
+        // A match never waits for the pictures: if the lobby was too short, the simple look stays until the hall is ready
+        function arenaReady() {
+            if (uiView !== 'playing') return Boolean(art && art.ready);
+            if (!openWorkshop()) return false;
+            try { return art.ready || art.prepare(getCam(), ARENA, 12); } catch (_) { art = null; return false; }
+        }
+        // While the players are still in the lobby, the arena and the machines are made in small steps
+        function warmUp() {
+            if (warmTimer || art === null || typeof setTimeout !== 'function' || !isPanelActive('battle')) return;
+            const go = () => {
+                warmTimer = null;
+                try {
+                    if (uiView === 'playing' || !isPanelActive('battle') || !openWorkshop()) return;
+                    if (!art.ready) { if (!art.prepare(getCam(), ARENA, 16)) { warmTimer = setTimeout(go, 30); return; } art.wishFight([0, 1].map((s) => paintOf(players[s] || { slot: s }, s === mySlot)), false); draw(); }
+                    if (art.work(12)) warmTimer = setTimeout(go, 40);
+                } catch (_) { art = null; }
+            };
+            warmTimer = setTimeout(go, 250);
+        }
+        function paintOf(pl, isMe) {
+            const tm = TEAM_META[pl.slot] || TEAM_META[0], robot = pl.slot === 1 && role === 'bot';
+            const mode = robot && botDiff === 'medium' ? 'm' : (robot && (botDiff === 'hard' || botDiff === 'insane') ? 'h' : '');
+            const key = pl.slot + mode + (isMe ? skinKey : '');
+            return paints[key] || (paints[key] = {
+                key, slot: pl.slot, main: mode === 'm' ? '#d97706' : (mode === 'h' ? '#991b1b' : tm.main), light: mode === 'm' ? '#fbbf24' : (mode === 'h' ? '#f97316' : tm.light),
+                dark: mode === 'm' ? '#78350f' : tm.dark, stickers: isMe && myStickers ? myStickers : [tm.light, '#ffffff', tm.main, '#ffffff', '#fde047', '#ffffff', tm.main, '#ffffff', tm.light]
+            });
+        }
+        function readMySkin() { // the cube on the back of my mech wears my cube skin
+            try { const S = global.CubeSkin, p = S && S.getPalette ? S.getPalette() : null; if (p && Array.isArray(p.stickers9) && p.stickers9.every((c) => /^#[0-9a-f]{6}$/i.test(c))) { myStickers = p.stickers9.slice(0, 9); skinKey = 'me' + S.getId(); } } catch (_) {}
+        }
+
+        function puffAt(kind, x, y, z, r0, r1, life, more) {
+            const most = quality === 2 ? 110 : (quality === 1 ? 50 : 18);
+            if (fx.length >= most) fx.shift();
+            fx.push(Object.assign({ kind, x, y, z, vx: 0, vy: 0, vz: 0, r0, r1, life, max: life, wait: 0, turn: fxRnd() * 6.28, i: Math.floor(fxRnd() * 4), a: 1, col: '#ffffff' }, more));
+        }
+        function dustAt(x, y, z, n) {
+            for (let i = 0; i < n && quality > 0; i++) { const a = fxRnd() * 6.28; puffAt('smoke', x, y, z, 2.5, 9 + fxRnd() * 5, 0.5 + fxRnd() * 0.35, { vx: Math.cos(a) * 26, vy: Math.sin(a) * 18, vz: 8 + fxRnd() * 16, a: 0.55 }); }
+        }
+        function blastAt(x, y, k) { // k = 1 for a small mech, 2.4 for the boss
+            puffAt('glow', x, y, 24 * k, 62 * k, 20 * k, 0.32, { col: '#fff1c2' });
+            puffAt('ring', x, y, 1, 8 * k, 62 * k, 0.5, { a: 0.8 });
+            const n = quality === 2 ? 1 : 0.5;
+            for (let i = 0; i < 12 * k * n; i++) { const a = fxRnd() * 6.28, s = (18 + fxRnd() * 46) * k; puffAt('fire', x + Math.cos(a) * 5 * k, y + Math.sin(a) * 4 * k, (12 + fxRnd() * 26) * k, 5 * k, (13 + fxRnd() * 9) * k, 0.45 + fxRnd() * 0.4, { vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.7, vz: 20 + fxRnd() * 34 * k, wait: k > 2 ? fxRnd() * 0.45 : fxRnd() * 0.08 }); }
+            for (let i = 0; i < 8 * k * n; i++) { const a = fxRnd() * 6.28; puffAt('soot', x + Math.cos(a) * 8 * k, y + Math.sin(a) * 6 * k, (14 + fxRnd() * 20) * k, 7 * k, (18 + fxRnd() * 10) * k, 1.1 + fxRnd() * 0.9, { vx: Math.cos(a) * 13 * k, vy: Math.sin(a) * 9 * k, vz: 24 + fxRnd() * 22, wait: 0.12 + fxRnd() * 0.3, a: 0.8 }); }
+            for (let i = 0; i < 9 * k; i++) { const a = fxRnd() * 6.28, s = 60 + fxRnd() * 130; puffAt('bit', x, y, 22 * k, 1.2 + fxRnd() * 0.8 * k, 1.5, 0.9 + fxRnd() * 0.5, { vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.8, vz: 70 + fxRnd() * 110 }); }
+            shakeT = Math.max(shakeT, k > 2 ? 0.6 : 0.22);
+        }
+        function clearFx() { fx.length = 0; shakeT = 0; fxAt = animT; for (let i = 0; i < 5; i++) moves[i] = null; }
+
+        // Looks at what the fighters do and adds smoke, dust and fire. way = where the legs walk to
+        function followMove(i, o, alive, dt, big) {
+            let m = moves[i]; if (!m) m = moves[i] = { x: o.x, y: o.y, way: o.ang, speed: 0, back: 1, alive, hp: o.hp, flash: 0, foot: 0, smoke: 0, blink: 0 };
+            const dx = o.x - m.x, dy = o.y - m.y, d = Math.hypot(dx, dy); m.x = o.x; m.y = o.y;
+            if (dt > 0 && d < 60) {
+                m.speed += (d / dt - m.speed) * Math.min(1, dt * 14);
+                if (d > 0.15) {
+                    let to = Math.atan2(dy, dx), off = Math.atan2(Math.sin(to - o.ang), Math.cos(to - o.ang)); m.back = 1;
+                    if (Math.abs(off) > 1.85) { to += Math.PI; m.back = -1; } // walks backwards while it aims forward
+                    off = Math.atan2(Math.sin(to - m.way), Math.cos(to - m.way)); m.way += Math.max(-dt * 11, Math.min(dt * 11, off));
+                } else if (m.speed < 12) { const off = Math.atan2(Math.sin(o.ang - m.way), Math.cos(o.ang - m.way)); if (Math.abs(off) > 0.8) m.way += Math.max(-dt * 6, Math.min(dt * 6, off)); }
+            }
+            const fx0 = Math.cos(o.ang), fy0 = Math.sin(o.ang);
+            if (alive) {
+                const foot = Math.floor(o.walkPhase / Math.PI); // a foot comes down
+                if (foot !== m.foot) { m.foot = foot; if (m.speed > 20) { const s = foot % 2 ? 1 : -1; if (big) { dustAt(o.x - Math.sin(m.way) * 15 * s, o.y + Math.cos(m.way) * 15 * s, 2, 4); shakeT = Math.max(shakeT, 0.08); } else if (quality === 2) dustAt(o.x - Math.sin(m.way) * 7 * s, o.y + Math.cos(m.way) * 7 * s, 1, 1); } }
+                if (o.muzzleT > m.flash + 0.01 && quality > 0) {
+                    const reach = big ? 36 : 31, z = big ? 39 : 22, w = big ? 18.6 : 7.6;
+                    for (const s of big ? [-1, 1] : [1]) puffAt('smoke', o.x + fx0 * reach - fy0 * w * s, o.y + fy0 * reach + fx0 * w * s, z, 2.5, big ? 15 : 8, 0.5, { vx: fx0 * 34, vy: fy0 * 34, vz: 10, a: 0.5 });
+                }
+                m.flash = o.muzzleT; m.smoke -= dt;
+                const part = o.hp / o.maxHp;
+                if (m.smoke <= 0 && dt > 0 && quality > 0) {
+                    if (big) { for (const s of [-1, 1]) puffAt(part < 0.7 ? 'soot' : 'smoke', o.x - fx0 * 19 - fy0 * 8 * s, o.y - fy0 * 19 + fx0 * 8 * s, 88, 3, 11, 0.9, { vx: -fx0 * 8, vy: -fy0 * 8, vz: 30, a: part < 0.4 ? 0.8 : 0.4 }); m.smoke = part < 0.35 ? 0.13 : 0.26; if (part < 0.35 && fxRnd() < 0.5) puffAt('fire', o.x + (fxRnd() - 0.5) * 26, o.y + 8, 60 + fxRnd() * 20, 3, 8, 0.4, { vz: 34 }); }
+                    else if (part < 0.6) { puffAt('soot', o.x - fx0 * 11, o.y - fy0 * 11, 36, 3.5, part < 0.3 ? 17 : 11, 1.3, { vz: 32, vx: 16 + (fxRnd() - 0.5) * 14, vy: -6, a: part < 0.3 ? 0.95 : 0.6 }); m.smoke = part < 0.3 ? 0.14 : 0.28; if (part < 0.3 && fxRnd() < 0.35) puffAt('fire', o.x - fx0 * 8, o.y - fy0 * 8 + 1, 38, 2.5, 6, 0.35, { vz: 26 }); }
+                    else m.smoke = 0.3;
+                }
+                if (part < 0.35) { m.blink -= dt; if (m.blink <= 0) { m.blink = 0.35 + fxRnd() * 0.6; if (sparks.length < 120) for (let k = 0; k < 4; k++) sparks.push({ x: o.x, y: o.y + 4, z: big ? 60 : 32, vx: (fxRnd() - 0.5) * 120, vy: (fxRnd() - 0.5) * 90, vz: 30 + fxRnd() * 60, col: '#bfe6ff', life: 0.26, maxLife: 0.3 }); } }
+            } else if (m.alive) {
+                blastAt(o.x, o.y, big ? 2.4 : 1); const p = getCam().project(o.x, o.y, 0); art.stamp(p, big ? 62 : 34, 0.95);
+            } else if (!big && dt > 0 && quality > 0) { m.smoke -= dt; if (m.smoke <= 0) { m.smoke = 0.32; puffAt('soot', o.x - 3, o.y - 1, 10, 3, 13, 1.3, { vz: 24, vx: 5, a: 0.6 }); } }
+            m.alive = alive; return m;
+        }
+
+        function stepFx(dt) {
+            for (let i = fx.length - 1; i >= 0; i--) {
+                const f = fx[i]; if (f.wait > 0) { f.wait -= dt; continue; }
+                f.life -= dt; if (f.life <= 0) { fx.splice(i, 1); continue; }
+                f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt;
+                if (f.kind === 'bit') { f.vz -= 330 * dt; if (f.z < 1) { f.z = 1; f.vz = Math.abs(f.vz) * 0.35; f.vx *= 0.55; f.vy *= 0.55; } } else { const k = Math.max(0, 1 - dt * 2.4); f.vx *= k; f.vy *= k; }
+            }
+            if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
+        }
+        function drawFx(cam) {
+            for (const f of fx) {
+                if (f.wait > 0) continue;
+                const t = 1 - f.life / f.max, p = cam.project(f.x, f.y, f.z), r = (f.r0 + (f.r1 - f.r0) * Math.sqrt(t)) * p.s * (f.kind === 'soot' || f.kind === 'smoke' ? 1.8 : (f.kind === 'fire' ? 1.3 : 1));
+                if (f.kind === 'ring') { ctx.globalAlpha = f.a * (1 - t); ctx.strokeStyle = '#ffe2ae'; ctx.lineWidth = 1 + 5 * (1 - t); ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 0.91, r * 0.77, 0, 0, Math.PI * 2); ctx.stroke(); continue; }
+                if (f.kind === 'bit') { const c = Math.cos(f.turn + t * 14) * f.r0 * p.s, s = Math.sin(f.turn + t * 14) * f.r0 * p.s; ctx.globalAlpha = Math.min(1, f.life * 4); ctx.strokeStyle = t < 0.35 ? '#ffb45a' : '#3d434b'; ctx.lineWidth = f.r0 * 1.3 * p.s; ctx.beginPath(); ctx.moveTo(p.x - c, p.y - s); ctx.lineTo(p.x + c, p.y + s); ctx.stroke(); continue; }
+                const lit = f.kind === 'glow' || f.kind === 'fire'; if (lit) ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = Math.max(0, Math.min(1, f.a * (lit ? (1 - t) * 1.25 : Math.sqrt(1 - t) * Math.min(1, t * 6 + 0.3))));
+                const im = f.kind === 'glow' ? art.glow(f.col) : art.puff(f.kind, f.i);
+                ctx.drawImage(im, p.x - r, p.y - r, r * 2, r * 2);
+                if (lit) ctx.globalCompositeOperation = 'source-over';
+            }
+            ctx.globalAlpha = 1;
+        }
+        function glowAt(col, x, y, rx, ry, a) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.drawImage(art.glow(col), x - rx, y - ry, rx * 2, ry * 2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+        function flashAt(cam, x, y, z, ang, size) {
+            const p = cam.project(x, y, z), q = cam.project(x + Math.cos(ang) * 20, y + Math.sin(ang) * 20, z), l = size * p.s * (0.85 + fxRnd() * 0.35);
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(q.y - p.y, q.x - p.x)); ctx.drawImage(art.flash(), -l * 0.08, -l * 0.32, l, l * 0.64); ctx.restore();
+            glowAt('#ffc04a', p.x, p.y, l * 0.55, l * 0.55, 0.6); const g = cam.project(x, y, 0); glowAt('#ffb347', g.x, g.y, l * 1.4, l * 1.0, 0.26);
+        }
+
+        function realWall(C3, cam, wall, i, shielding) {
+            art.wall(ctx, i);
+            for (const wh of wallHits) { // bullet holes in the side that we can see
+                if (Math.abs(wh.y - (wall.y + wall.h * 0.5)) > 6 || Math.abs(wh.x - wall.x) > wall.w * 0.5 + 3) continue;
+                const x = Math.max(wall.x - wall.w * 0.5 + 3, Math.min(wall.x + wall.w * 0.5 - 3, wh.x)), p = cam.project(x, wall.y + wall.h * 0.5 + 1, 21 + ((wh.x * 7 + wh.y * 3) % 9) - 4), r = 4.2 * p.s;
+                ctx.globalAlpha = Math.min(1, wh.life * 0.9); ctx.drawImage(art.hole(), p.x - r, p.y - r, r * 2, r * 2); ctx.globalAlpha = 1;
+                if (wh.life > 2.7) glowAt('#ff8a2a', p.x, p.y, r * 2.4, r * 2.4, (wh.life - 2.7) * 1.8);
+            }
+            if (shielding) {
+                const a = cam.project(wall.x - wall.w * 0.5, wall.y - wall.h * 0.5, wall.zH), b = cam.project(wall.x + wall.w * 0.5, wall.y - wall.h * 0.5, wall.zH), c = cam.project(wall.x + wall.w * 0.5, wall.y + wall.h * 0.5, wall.zH), d = cam.project(wall.x - wall.w * 0.5, wall.y + wall.h * 0.5, wall.zH);
+                C3.drawQuad(ctx, [a, b, c, d], 'rgba(56, 189, 248, 0.30)', '#67e8f9', 2.2);
+            }
+        }
+        function realPickup(cam, pk, labelQueue) {
+            const p = cam.project(pk.x, pk.y, 0), pulse = Math.sin(pk.pulse * 1.3), r = 14 + pulse * 2.5;
+            glowAt('#facc15', p.x, p.y, 26 * p.sx, 24 * p.sy, 0.42 + pulse * 0.12);
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.ellipse(p.x, p.y, r * p.sx, r * p.sy, 0, 0, Math.PI * 2); ctx.stroke();
+            art.crate(ctx, p.x, p.y, p.s); labelQueue.push({ kind: 'ammo', lp: cam.project(pk.x, pk.y, 31 + Math.sin(pk.pulse) * 2) });
+        }
+        function realFighter(cam, pl, isMe, m, labelQueue) {
+            const p = cam.project(pl.x, pl.y, 0), paint = paintOf(pl, isMe), light = paint.light;
+            if (pl.hp <= 0) {
+                art.wreck(ctx, paint, pl.slot % 2 ? 2 : 0, p.x, p.y, p.s); glowAt('#ff7a1c', p.x, p.y - 6 * p.s, 13 * p.s, 10 * p.s, 0.30 + Math.sin(animT * 9 + pl.slot) * 0.12);
+                labelQueue.push({ kind: 'ko', kp: cam.project(pl.x, pl.y, 26), pl }); return;
+            }
+            const moving = m.speed > 14, bob = moving ? Math.abs(Math.sin(pl.walkPhase)) * 1.8 : Math.sin(animT * 2.2 + pl.slot) * 0.35;
+            art.mech(ctx, paint, { way: m.way, moving, phase: pl.walkPhase * m.back, ang: pl.ang, kick: pl.recoil, hurt: pl.hp > 5 ? 0 : (pl.hp > 2 ? 1 : 2), flash: pl.hitFlash * 4, bob }, p.x, p.y, p.s * 1.07);
+            const fx0 = Math.cos(pl.ang), fy0 = Math.sin(pl.ang);
+            if (fy0 > -0.25) { const c = cam.project(pl.x + fx0 * 8.7, pl.y + fy0 * 8.7, 32.4 + bob); glowAt(light, c.x, c.y, 8 * c.s, 8 * c.s, 0.42 + Math.sin(animT * 5 + pl.slot) * 0.12); }
+            if (pl.muzzleT > 0) flashAt(cam, pl.x + fx0 * 29 - fy0 * 7.6, pl.y + fy0 * 29 + fx0 * 7.6, 22.6 + bob, pl.ang, 27);
+            labelQueue.push({ kind: 'soldier', lp: cam.project(pl.x, pl.y, 65 + bob), pl, isMe, teamLight: light });
+        }
+        function realBoss(cam, m, labelQueue) {
+            const p = cam.project(boss.x, boss.y, 0), moving = m.speed > 8, bob = moving ? Math.abs(Math.sin(boss.walkPhase)) * 2.6 : 0, part = boss.hp / boss.maxHp, fx0 = Math.cos(boss.ang), fy0 = Math.sin(boss.ang);
+            art.boss(ctx, { way: m.way, moving, phase: boss.walkPhase * m.back, ang: boss.ang, kick: boss.recoil, hurt: part > 0.66 ? 0 : (part > 0.33 ? 1 : 2), flash: boss.hitFlash * 3.4, bob }, p.x, p.y, p.s * BIG);
+            const bossAt = (f, w, z) => cam.project(boss.x + (fx0 * f - fy0 * w) * BIG, boss.y + (fy0 * f + fx0 * w) * BIG, (z + bob) * BIG);
+            const beat = 0.5 + Math.sin(animT * (part < 0.34 ? 15 : 6)) * 0.22;
+            if (fy0 > -0.2) { const c = bossAt(16, 0, 64); glowAt('#ff7a1c', c.x, c.y, 24 * c.s, 24 * c.s, beat); }
+            if (fy0 > -0.4) { const e = bossAt(13.5, 0, 78.4); glowAt('#ff2a16', e.x, e.y, 15 * e.s, 7 * e.s, 0.7); }
+            if (boss.muzzleT > 0) for (const s of [-1, 1]) flashAt(cam, boss.x + (fx0 * 35 - fy0 * 18.6 * s) * BIG, boss.y + (fy0 * 35 + fx0 * 18.6 * s) * BIG, (39.4 + bob) * BIG, boss.ang, 40);
+            labelQueue.push({ kind: 'boss', lp: cam.project(boss.x, boss.y, 122) });
+        }
+        function realBullet(cam, b) {
+            const big = b.ownerSlot === -1, z = big ? 42 : 22, col = big ? '#ff7a1c' : (TEAM_META[b.ownerSlot] || TEAM_META[0]).bullet;
+            const p = cam.project(b.x, b.y, z), q = cam.project(b.x - b.vx * (big ? 0.07 : 0.062), b.y - b.vy * (big ? 0.07 : 0.062), z), k = (big ? 1.9 : 1) * p.s, f = cam.project(b.x, b.y, 0);
+            glowAt(col, f.x, f.y, 17 * k, 10 * k, 0.45);
+            ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
+            const line = (x, y, w, c, a) => { ctx.globalAlpha = a; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+            line(q.x, q.y, 2.4 * k, col, 0.34); line(mx, my, 4.4 * k, col, 0.55); line((mx + p.x) / 2, (my + p.y) / 2, 2.2 * k, '#fff6dc', 1);
+            ctx.lineCap = 'butt'; ctx.globalCompositeOperation = 'source-over'; glowAt(col, p.x, p.y, 10 * k, 10 * k, 0.95);
+        }
+
+        function drawRealScene(C3, cam, me, shieldWall, allBullets, labelQueue) {
+            const now = performance.now(), gap = now - lastDrawAt; lastDrawAt = now;
+            if (active && gap > 3 && gap < 400) { frameMs += (gap - frameMs) * 0.04; if (++judged > 150) { judged = 0; if (frameMs > 36 && quality > 0) quality--; else if (frameMs < 21 && quality < 2) quality++; } }
+            if (artWalls !== WALLS || artAngry !== isInsaneMode()) {
+                readMySkin(); artWalls = WALLS; artAngry = isInsaneMode(); clearFx();
+                art.setRound(cam, ARENA, WALLS, artAngry);
+                if (uiView === 'playing') art.wishFight(players.map((pl) => paintOf(pl, pl.slot === mySlot)), Boolean(boss));
+            }
+            art.next(); if (active) art.work(frameMs > 30 ? 2.5 : 4.5);
+            let dt = Math.max(0, Math.min(0.06, animT - fxAt)); fxAt = animT;
+            for (const pl of players) followMove(pl.slot, pl, pl.hp > 0, dt, false);
+            if (boss) followMove(4, boss, isBossAlive(), dt, true);
+            if (matchWinnerSlot >= 0) dt = 0.12; // the last picture of a match shows the blast, not only its start
+            stepFx(dt);
+
+            ctx.save();
+            if (shakeT > 0) ctx.translate(Math.sin(animT * 91) * shakeT * 5, Math.cos(animT * 77) * shakeT * 4);
+            art.floor(ctx);
+            // shadows and rings lie on the floor, below everything
+            if (isBossAlive()) {
+                const p = cam.project(boss.x, boss.y, 0); art.shadow(ctx, true, boss.ang, p.x, p.y, p.s * BIG);
+                ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(p.x, p.y, (31 + Math.sin(animT * 5) * 2.5) * p.sx, (28 + Math.sin(animT * 5) * 2.5) * p.sy, 0, 0, Math.PI * 2); ctx.stroke();
+            }
+            for (const pl of players) {
+                if (pl.hp <= 0) continue;
+                const p = cam.project(pl.x, pl.y, 0), isMe = pl.slot === mySlot, light = paintOf(pl, isMe).light;
+                art.shadow(ctx, false, pl.ang, p.x, p.y, p.s); if (isMe) glowAt('#fde047', p.x, p.y, 34 * p.sx, 32 * p.sy, 0.36);
+                ctx.strokeStyle = isMe ? '#fde047' : light; ctx.lineWidth = isMe ? 2.6 : 1.7; ctx.beginPath(); ctx.ellipse(p.x, p.y, 19 * p.sx, 18 * p.sy, 0, 0, Math.PI * 2); ctx.stroke();
+            }
+            for (const sh of shells) {
+                const p = cam.project(sh.x, sh.y, sh.z), a = sh.x * 0.6 + sh.z * 0.4, c = Math.cos(a) * 2.2 * p.s, s = Math.sin(a) * 1.8 * p.s;
+                ctx.globalAlpha = Math.min(1, sh.life * 3); ctx.strokeStyle = '#e0a63c'; ctx.lineWidth = 1.7 * p.s; ctx.beginPath(); ctx.moveTo(p.x - c, p.y - s); ctx.lineTo(p.x + c, p.y + s); ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+
+            for (const e of topoSort3D(battleThings(allBullets), cam.cx)) {
+                if (e.kind === 'wall') realWall(C3, cam, e.wall, WALLS.indexOf(e.wall), shieldWall === e.wall);
+                else if (e.kind === 'pickup') realPickup(cam, e.pk, labelQueue);
+                else if (e.kind === 'boss') realBoss(cam, moves[4], labelQueue);
+                else if (e.kind === 'p') realFighter(cam, e.p, e.isMe, moves[e.p.slot], labelQueue);
+                else realBullet(cam, e.b);
+            }
+            drawFx(cam);
+            ctx.lineCap = 'round';
+            for (const s of sparks) { // hot metal flies: a bright line that gets shorter
+                const p = cam.project(s.x, s.y, s.z), q = cam.project(s.x - s.vx * 0.030, s.y - s.vy * 0.030, s.z - s.vz * 0.030), t = Math.max(0, s.life / s.maxLife);
+                ctx.globalAlpha = Math.min(1, t * 1.3); ctx.strokeStyle = s.col; ctx.lineWidth = 2.3 * p.s; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+                if (t > 0.4) { ctx.strokeStyle = '#fffbe8'; ctx.lineWidth = 1.1 * p.s; ctx.beginPath(); ctx.moveTo((q.x + p.x) / 2, (q.y + p.y) / 2); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+            }
+            ctx.lineCap = 'butt'; ctx.globalAlpha = 1; ctx.restore();
+        }
+
         function hpColor(pct) {
             if (pct > 0.55) return '#22c55e';
             if (pct > 0.25) return '#facc15';
@@ -3073,15 +3995,42 @@
             ctx.restore();
         }
 
+        // Everything that stands in the arena, with the place it takes on the floor
+        function battleThings(allBullets) {
+            const ents = [];
+            for (const wall of WALLS) {
+                ents.push({ kind: 'wall', wall, x0: wall.x - wall.w * 0.5, x1: wall.x + wall.w * 0.5, y0: wall.y - wall.h * 0.5, y1: wall.y + wall.h * 0.5, cx: wall.x, cy: wall.y });
+            }
+            for (const pk of pickups) {
+                if (!pk.active) continue;
+                ents.push({ kind: 'pickup', pk, x0: pk.x - 10, x1: pk.x + 10, y0: pk.y - 10, y1: pk.y + 10, cx: pk.x, cy: pk.y });
+            }
+            if (isBossAlive()) {
+                ents.push({ kind: 'boss', x0: boss.x - 22, x1: boss.x + 22, y0: boss.y - 20, y1: boss.y + 20, cx: boss.x, cy: boss.y });
+            }
+            for (const pl of players) {
+                ents.push({ kind: 'p', p: pl, isMe: pl.slot === mySlot, x0: pl.x - 14, x1: pl.x + 14, y0: pl.y - 12, y1: pl.y + 12, cx: pl.x, cy: pl.y });
+            }
+            for (const b of allBullets) {
+                ents.push({ kind: 'b', b, x0: b.x - 4, x1: b.x + 4, y0: b.y - 4, y1: b.y + 4, cx: b.x, cy: b.y });
+            }
+            return ents;
+        }
+
         function draw(overlayTitle = '', overlaySub = '') {
             const C3 = global.Cube3D;
             const use3D = Boolean(C3 && C3.isEnabled('battle'));
 
-            const sky = ctx.createLinearGradient(0, 0, 0, H);
+            const rich = use3D && arenaReady();
+            if (!rich) warmUp();
+
+            const sky = rich ? null : ctx.createLinearGradient(0, 0, 0, H);
+            if (sky) {
             sky.addColorStop(0, isInsaneMode() ? '#140519' : '#04091a');
             sky.addColorStop(0.45, isInsaneMode() ? '#1d0d2c' : '#0b1733');
             sky.addColorStop(1, '#050b18');
             ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+            }
 
             const me = getMe();
             const nearestFoe = getNearestAliveEnemy(mySlot);
@@ -3096,6 +4045,10 @@
             if (use3D) {
                 const GPU = global.CubeGPU;
                 const cam = getCam();
+                const labelQueue = [];
+                if (rich) {
+                    drawRealScene(C3, cam, me, shieldWall, allBullets, labelQueue);
+                } else {
                 if (GPU && GPU.beginScene) GPU.beginScene(ctx, W, H);
                 C3.drawBox(ctx, cam, ARENA.x0, ARENA.y0, ARENA.x1, ARENA.y1, -24, 0, '#0f172a', {
                     top: '#111d36', front: '#070e20', side: '#050b19', stroke: isInsaneMode() ? '#f43f5e' : '#38bdf8', lw: 1.8
@@ -3126,26 +4079,7 @@
                     C3.drawRect(ctx, sp.x - 1.5, sp.y - 1.5, 3, 2, '#fbbf24', null);
                 }
 
-                const ents = [];
-                for (const wall of WALLS) {
-                    ents.push({ kind: 'wall', wall, x0: wall.x - wall.w * 0.5, x1: wall.x + wall.w * 0.5, y0: wall.y - wall.h * 0.5, y1: wall.y + wall.h * 0.5, cx: wall.x, cy: wall.y });
-                }
-                for (const pk of pickups) {
-                    if (!pk.active) continue;
-                    ents.push({ kind: 'pickup', pk, x0: pk.x - 10, x1: pk.x + 10, y0: pk.y - 10, y1: pk.y + 10, cx: pk.x, cy: pk.y });
-                }
-                if (isBossAlive()) {
-                    ents.push({ kind: 'boss', x0: boss.x - 22, x1: boss.x + 22, y0: boss.y - 20, y1: boss.y + 20, cx: boss.x, cy: boss.y });
-                }
-                for (const pl of players) {
-                    ents.push({ kind: 'p', p: pl, isMe: pl.slot === mySlot, x0: pl.x - 14, x1: pl.x + 14, y0: pl.y - 12, y1: pl.y + 12, cx: pl.x, cy: pl.y });
-                }
-                for (const b of allBullets) {
-                    ents.push({ kind: 'b', b, x0: b.x - 4, x1: b.x + 4, y0: b.y - 4, y1: b.y + 4, cx: b.x, cy: b.y });
-                }
-
-                const labelQueue = [];
-                const ordered = topoSort3D(ents, cam.cx);
+                const ordered = topoSort3D(battleThings(allBullets), cam.cx);
                 for (const e of ordered) {
                     if (e.kind === 'wall') draw3DWall(C3, cam, e.wall, shieldWall === e.wall);
                     else if (e.kind === 'pickup') draw3DAmmoPickup(C3, cam, e.pk, labelQueue);
@@ -3179,6 +4113,7 @@
                 ctx.globalAlpha = 1;
                 // ⚡ Flush entire 3D Battle arena, walls, Boss, Soldiers, bullets & sparks on WebGL GPU in 1 draw call!
                 if (GPU && GPU.endScene) GPU.endScene(ctx);
+                }
 
                 drawLaserSight(C3, cam, me, true);
                 // Draw crisp 2D overhead health bars & labels on top of GPU 3D scene

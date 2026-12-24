@@ -1,5 +1,6 @@
 # Summary
-- What changed (`cube4fun-app-v163`), **Plants vs Cubes** in `games.html`: 100 levels (40 new), 73 plants (20 new), 12 new zombies, 4 new bosses, 4 new worlds (Coral Reef, Volcano, Dino Jungle, Cube Castle). A test bot wins every level from 1 to 100.
+- What changed (`arcade-extra-games-n.js?v=15`, `cube4fun-app-v164`), **Battle...**: the players are realistic little mechs, the boss is a big realistic mech, the arena is a hangar. The rules are the same.
+- Before that (sw v163), **Plants vs Cubes** in `games.html`: 100 levels (40 new), 73 plants (20 new), 12 new zombies, 4 new bosses, 4 new worlds (Coral Reef, Volcano, Dino Jungle, Cube Castle). A test bot wins every level from 1 to 100.
 - Before that (`arcade-extra-games-k.js?v=82`, sw v162), CubeCraft:
   - **Haunted Mode has 2 levels**: button "Scary: EASY / HARD". EASY (the default) has friendly block monsters with a smile. HARD is the horror film.
   - **Friendly zombies**: big kind eyes, one tooth, pink cheeks. Clothes of villagers and zombies have colours again (they were black).
@@ -13,7 +14,7 @@
 - Blockers: None
 
 Status: IN PROGRESS
-Goal / Definition of done: every request live. Next pushes: Cube-a-Verse, Battle mechs, 30 videos, better pictures in every game.
+Goal / Definition of done: every request live. Next pushes: Cube-a-Verse, 30 videos, better pictures in every game.
 Tasks:
 - [x] CubeCraft: Ghast fireballs, bounce back, arrows one-shot, sword 2-3 hits
 - [x] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
@@ -29,6 +30,7 @@ Tasks:
 - [x] CubeCraft: endless horror movie people that guard the castles
 - [x] CubeCraft: ocean water like in real life
 - [x] Plants vs Cubes: 30 more plants, 50 more levels, harder and harder
+- [x] Battle: realistic little mechs, big realistic mech boss, hangar arena
 - [x] Plants vs Cubes: 40 more levels, 20 more plants, 12 more zombies, 4 bosses, 4 worlds
 - [x] Cut the Candy Rope: no free falls, 100 more super hard levels
 - [x] Plants vs Cubes: much more realistic plants, zombies and garden
@@ -56,6 +58,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-23: Battle: realistic mechs, boss and arena (sw v164). BC rankings checked: no changes.
 - 2026-12-23: Plants vs Cubes: 100 levels, 73 plants, 12 new zombies, 4 bosses, 4 worlds (sw v163). BC rankings checked: no changes.
 - 2026-12-23: CubeCraft: Haunted Mode Easy/Hard, friendly zombies, villager zombies, wolves hunt, film Godzilla, mech face, real clouds. Candy Rope with 1100 stages. New home page. BC rankings checked: no changes.
 - 2026-12-23: CubeCraft: real bodies for everything that flies (sw v161). BC rankings checked: no changes.

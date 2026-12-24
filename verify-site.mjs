@@ -4459,6 +4459,36 @@ try {
     fail('Battle... dynamic walls VM smoke test', err);
 }
 
+try {
+    // 4g. Battle... (#187): realistic little mechs, the big boss mech and the arena are drawn from pictures; without pictures the simple look stays
+    const src = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-n.js'), 'utf8');
+    for (const rule of ['const PLAYER_RAD = 16;', 'const MAX_HP = 7;', 'const BULLET_SPD = 580;', 'const BOSS_RAD = 26;', 'const BOSS_BULLET_SPD = 420;', 'const FIRE_COOLDOWN = 0.25;']) assert.ok(src.includes(rule), `The new look must not change the rule ${rule}`);
+    const boot = (pictures) => {
+        const { sandbox, getEl } = makeBaseSandbox('battle'), count = { drawImage: 0, fill: 0, stroke: 0 }, painted = [];
+        const makeCtx = (main) => new Proxy({ globalAlpha: 1, globalCompositeOperation: 'source-over', createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }), measureText: () => ({ width: 9 }),
+            createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), getImageData: (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(pictures ? w * h * 4 : 9).fill(200) }), putImageData: (im) => { if (im.width === 88 || im.width === 132) painted.push(im.data.slice()); } },
+        { get: (t, k) => (k in t ? t[k] : (...a) => { if (k === 'drawImage') assert.ok(a.slice(1).every(Number.isFinite), 'Every picture must have a place'); if (main && k in count) count[k]++; }) });
+        const main = makeCtx(true), make = sandbox.document.createElement; getEl('canvas-battle').getContext = () => main;
+        sandbox.document.createElement = (t) => { const el = make(t); if (t === 'canvas') { const g = makeCtx(false); el.getContext = () => g; } return el; };
+        sandbox.document.querySelectorAll = () => []; const frames = []; sandbox.requestAnimationFrame = (f) => frames.push(f); let clock = 1000; sandbox.performance = { now: () => (clock += 0.2) };
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sandbox, { filename: 'arcade-3d-fx.js' });
+        vm.runInContext(`((${BUILT_INS}) => {${src}\n})(${BUILT_INS});`, sandbox, { filename: 'arcade-extra-games-n.js' });
+        return { sandbox, count, painted, play(n) { for (let i = 0; i < n; i++) { clock += 16; for (const f of frames.splice(0)) f(clock); } } };
+    };
+    const rich = boot(true); rich.sandbox.BattleActions.startSoloBot('insane'); rich.play(150);
+    for (const k in rich.count) rich.count[k] = 0; rich.play(1);
+    assert.ok(rich.count.drawImage >= 15, `The mechs, the walls and the floor must be pictures (${rich.count.drawImage})`);
+    assert.ok(rich.count.fill + rich.count.stroke < 260, `One picture of the battle must stay cheap (${rich.count.fill + rich.count.stroke} shapes)`);
+    const seen = (d) => { let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; }, small = rich.painted.filter((d) => d.length === 88 * 118 * 4), big = rich.painted.filter((d) => d.length === 132 * 196 * 4);
+    assert.ok(small.length > 1 && small.every((d) => seen(d) > 900), `Every little mech picture must show a mech (${Math.min(...small.map(seen))})`);
+    assert.ok(big.length > 1 && big.every((d) => seen(d) > 3000), `Every boss picture must show a big mech (${Math.min(...big.map(seen))})`);
+    const plain = boot(false); plain.sandbox.BattleActions.startSoloBot('insane'); plain.play(20); for (const k in plain.count) plain.count[k] = 0; plain.play(1);
+    assert.ok(plain.count.drawImage === 0 && plain.count.fill > 60, 'A browser that cannot make pictures must keep the simple look');
+    pass(`Battle... (#187): realistic mechs, boss and arena (${small.length} mech and ${big.length} boss pictures, ${rich.count.drawImage} copies and ${rich.count.fill + rich.count.stroke} shapes in one frame), simple look as a spare`);
+} catch (err) {
+    fail('Battle... realistic look check', err);
+}
+
 // 4g. Cover Run invited-friend 2P: RANDOM Shooter vs Runner roles + synced play
 try {
     assert.ok(fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8').includes('id="btn-cj-coverrun"'), 'Cover Run panel must keep its explicit Invite Friend button');
@@ -6486,7 +6516,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v163"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v164"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
