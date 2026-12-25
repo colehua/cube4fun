@@ -1,24 +1,29 @@
-// 📚 The story books of CubeCraft: four books of about 100 pages. Swipe to turn a page, or use the buttons and the arrow keys.
+// 📚 The story books of CubeCraft: comics full of word bubbles. Swipe to turn a page, or use the buttons and the arrow keys.
 // The words are in media/books/<book>.txt: "= title | subtitle", "# chapter", "@picture", and one page per line ("/" = new paragraph).
-// Every page is a comic page: what people say goes into word bubbles, the rest into yellow boxes, next to a picture.
+// Every page is a comic page with one or two pictures. The bubbles are inside the picture, next to the one who speaks; thoughts are clouds.
 // A real comic page has lines "> picture | words | 2: person 2 says it | 1! shouts it | 0? thinks it | *BOOM!*", one line per panel, an empty line between two pages.
+// "-: words" = somebody who is not in the picture.
 // "%picture 0.5,0.6 ..." tells where the heads of person 0, 1, 2 ... are, so that a bubble points to the mouth of its speaker
 (function (global) {
     'use strict';
-    const doc = global.document, KEY = 'cube_craft_books', V = 2, PW = 640, PH = 480;
+    const doc = global.document, KEY = 'cube_craft_books', V = 3;
     const BOOKS = [
         { id: 'grunk', title: 'Grunk the Mighty', about: 'A small piglin becomes a mighty monster, and then he becomes nice.', color: '#7f1d1d', cover: 'throne' },
         { id: 'fizz', title: 'Fizz Does Not Go Boom', about: 'A creeper is afraid of loud noises.', color: '#166534', cover: 'fizz' },
         { id: 'elo', title: 'The Enderman Who Said Hello', about: 'Three worlds, one friend, and one block of grass.', color: '#4c1d95', cover: 'hello' },
-        { id: 'crooks', title: 'The Great Cube-a-Verse Mystery', about: 'A comic! Six sneaky crooks, one stolen crown, and too many donuts.', color: '#1e3a8a', cover: 'hide' }
+        { id: 'crooks', title: 'The Great Cube-a-Verse Mystery', about: 'Six sneaky crooks, one stolen crown, and too many donuts.', color: '#1e3a8a', cover: 'hide' }
     ];
     const el = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
     const texts = {}; // the pages of the books that are loaded
     let dlg = null, stage = null, bar = null, count = null, head = null, book = null, pages = [], at = 0, busy = false, drag = null, back = null;
 
     function words(line) { // the words of one comic panel
-        const said = line.match(/^(\d+)([:!?])\s*(.+)$/); if (said) return { t: said[2] === '!' ? 'shout' : said[2] === '?' ? 'think' : 'say', who: Number(said[1]), text: said[3] };
+        const said = line.match(/^(\d+|-)([:!?])\s*(.+)$/); if (said) return { t: said[2] === '!' ? 'shout' : said[2] === '?' ? 'think' : 'say', who: said[1] === '-' ? -1 : Number(said[1]), text: said[3] };
         const bang = line.match(/^\*(.+)\*$/); return bang ? { t: 'bang', text: bang[1] } : { t: 'box', text: line };
+    }
+    function portions(all) { // at most three bubbles and not too many letters in one picture; the rest goes into the next picture
+        const out = [[]]; let size = 0; for (const w of all) { const now = out[out.length - 1], n = w.text.length + 14; if (now.length && (now.length > 2 || size + n > 150)) { out.push([w]); size = n; } else { now.push(w); size += n; } }
+        return out;
     }
     function split(part) { // "Hello," said Fizz. -> a bubble and a box
         const out = [];
@@ -30,7 +35,7 @@
     function parse(raw) { // the text file -> a list of pages
         const list = [], heads = {}; let title = '', last = '', panels = null;
         for (const line of String(raw).split(/\r?\n/).map((l) => l.trim())) {
-            if (line[0] === '>') { const [pic, ...rest] = line.slice(1).split(' | ').map((s) => s.trim()); if (!panels) list.push({ kind: 'comic', panels: panels = [] }); panels.push({ pic: pic.replace('~', '_'), words: rest.filter(Boolean).map(words) }); continue; }
+            if (line[0] === '>') { const [pic, ...rest] = line.slice(1).split(' | ').map((s) => s.trim()); if (!panels) list.push({ kind: 'comic', panels: panels = [] }); for (const part of portions(rest.filter(Boolean).map(words))) { if (panels.length > 1) list.push({ kind: 'comic', panels: panels = [] }); panels.push({ pic: pic.replace('~', '_'), words: part }); } continue; }
             panels = null; if (!line) continue;
             if (line[0] === '%') { const [name, ...at2] = line.slice(1).split(/\s+/); heads[name.replace('~', '_')] = at2.map((s) => s === '-' ? null : s.split(',').map(Number)); }
             else if (line[0] === '=') { const [a, b] = line.slice(1).split('|').map((s) => s.trim()); title = a; list.push({ kind: 'cover', title: a, sub: b || '' }); }
@@ -72,21 +77,18 @@
 .cb-page { position: absolute; inset: 0; background: linear-gradient(90deg, #d9c7a0 0, #f7ecd2 26px, #fbf3df 60%, #f3e6c8 100%); color: #3b2414; border-radius: 6px 14px 14px 6px; transform-origin: left center; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: safe center; padding: clamp(16px, 4vw, 44px) clamp(22px, 6vw, 70px); overflow: hidden auto; box-shadow: 0 0 24px rgba(0, 0, 0, 0.4); }
 .cb-page.cb-turning { z-index: 2; will-change: transform; }
 .cb-page p { inline-size: 100%; max-inline-size: 34em; margin: 0 0 0.7em; font: 500 clamp(1.15rem, 3.1vmin + 0.35rem, 1.75rem) / 1.5 Georgia, 'Times New Roman', serif; color: #3b2414; }
-.cb-page.cb-comic, .cb-page.cb-text { background: #fff; padding: 10px; gap: 10px; justify-content: flex-start; align-items: stretch; }
-.cb-panel { position: relative; flex: 1 1 0; min-block-size: min-content; inline-size: 100%; max-inline-size: 700px; margin-inline: auto; display: flex; flex-direction: column; border: 4px solid #111; border-radius: 4px; overflow: hidden; background: #ffe9a8; box-sizing: border-box; }
-.cb-panel > img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: center bottom; pointer-events: none; }
-.cb-panel > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
-.cb-words { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 8px clamp(96px, 17vh, 150px); font: 600 clamp(0.95rem, 1.6vmin + 0.55rem, 1.25rem) / 1.25 'DynaPuff', 'Outfit', sans-serif; color: #111; }
-.cb-words > * { max-inline-size: 88%; box-sizing: border-box; overflow-wrap: anywhere; }
-.cb-box { align-self: flex-start; background: #fff3a6; border: 2.5px solid #111; padding: 4px 10px; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35); }
-.cb-say, .cb-shout, .cb-think { background: #fff; border: 3px solid #111; border-radius: 22px; padding: 6px 14px; text-align: center; }
-.cb-shout { background: #fffbe0; border-width: 5px; border-radius: 10px 26px 12px 24px; font-weight: 800; }
-.cb-think { border-style: dashed; border-radius: 30px; font-style: italic; }
-.cb-l { align-self: flex-start; } .cb-r { align-self: flex-end; }
-.cb-bang { font-size: 1.75em; font-weight: 800; line-height: 1.05; color: #ffe600; -webkit-text-stroke: 6px #b91c1c; paint-order: stroke fill; transform: rotate(-5deg); padding: 2px 10px; } .cb-bang:nth-child(even) { transform: rotate(4deg); -webkit-text-stroke-color: #1d4ed8; }
-.cb-page.cb-text .cb-panel > img { position: static; flex: 1 1 34%; min-block-size: 34%; object-position: center; border-block-start: 4px solid #111; }
-.cb-page.cb-text .cb-words { padding: 10px 10px 16px; } .cb-page.cb-text .cb-say, .cb-page.cb-text .cb-shout { position: relative; } .cb-page.cb-text :is(.cb-say, .cb-shout)::after { content: ''; position: absolute; inset-block-start: calc(100% - 2px); inset-inline-start: 26px; border: 9px solid transparent; border-block-start-color: #111; border-inline-start-color: #111; } .cb-page.cb-text .cb-r::after { inset-inline: auto 26px; border-inline-start-color: transparent; border-inline-end-color: #111; }
-@media (min-width: 700px) and (max-height: 520px) { .cb-page.cb-comic { flex-direction: row; } .cb-words { padding-block-end: 80px; } .cb-page.cb-text .cb-panel { flex-direction: row; max-inline-size: none; } .cb-page.cb-text .cb-words { flex: 1 1 55%; } }
+.cb-page.cb-comic { background: #fff; padding: 8px; gap: 10px; container-type: size; }
+.cb-panel { --f: 16px; position: relative; flex: none; aspect-ratio: 4 / 3; inline-size: min(100cqw, calc((100cqh - 10px * (var(--n) - 1)) / var(--n) * 4 / 3)); border: 4px solid #111; border-radius: 4px; overflow: hidden; background: #ffe9a8; box-sizing: border-box; }
+.cb-panel > img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; pointer-events: none; }
+.cb-panel > svg { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.cb-w { position: absolute; z-index: 1; inset-block-start: 6px; inset-inline-start: 6px; inline-size: max-content; max-inline-size: 46%; box-sizing: border-box; overflow-wrap: break-word; text-wrap: balance; font: 600 var(--f) / 1.16 'DynaPuff', 'Outfit', sans-serif; color: #111; opacity: 0; } .cb-set .cb-w { opacity: 1; }
+.cb-box { background: #fff3a6; border: 2.5px solid #111; padding: 2px 8px; font-size: calc(var(--f) * 0.82); }
+.cb-say, .cb-shout, .cb-think { background: #fff; border: 3px solid #111; border-radius: calc(var(--f) * 1.15); padding: 0.32em 0.72em; text-align: center; }
+.cb-shout { border-width: 4.5px; border-radius: 9px 24px 11px 22px; font-weight: 800; }
+.cb-think { background: none; border-color: transparent; padding: 0.95em 1.25em; font-style: italic; } /* the cloud is drawn behind the words */
+.cb-panel > svg.cb-clouds { z-index: 0; }
+.cb-bang { font-size: calc(var(--f) * 1.6); font-weight: 800; line-height: 1; color: #ffe600; -webkit-text-stroke: 5px #b91c1c; paint-order: stroke fill; rotate: -5deg; padding: 2px 8px; max-inline-size: 62%; text-align: center; } .cb-bang:nth-of-type(even) { rotate: 4deg; -webkit-text-stroke-color: #1d4ed8; }
+@media (min-width: 700px) and (max-height: 620px) { .cb-page.cb-comic { flex-direction: row; justify-content: center; } .cb-panel { inline-size: min(calc((100cqw - 10px * (var(--n) - 1)) / var(--n)), calc(100cqh * 4 / 3)); } }
 .cb-page h2 { margin: 0 0 0.4em; font: 800 clamp(1.5rem, 6vmin, 2.9rem) 'DynaPuff', cursive; color: #7c2d12; text-align: center; text-shadow: none; }
 .cb-page.cb-picture { padding: 10px; background: #2a1a10; }
 .cb-page.cb-picture img { max-inline-size: 100%; max-block-size: 100%; inline-size: 100%; block-size: 100%; object-fit: contain; border-radius: 10px; pointer-events: none; }
@@ -129,28 +131,59 @@
             dlg.replaceChildren(top(book.title, button('📚', 'All books', shelf)), stage, foot); go(at);
         }).catch(() => { if (book === mine) note.textContent = '📡 The book did not open. Check the internet, go back to the shelf, and try again.'; });
     }
+    // Where do the bubbles go? Everything is inside the picture, next to the head of the speaker, and no bubble covers a face.
+    // items = [{ w, h, head: [x, y] or null, off }] in pixels of the panel, heads = all heads. Gives [{ x, y }] and how bad it is (0 = perfect)
+    function place(W, H, items, heads) {
+        const pad = 6, R = W * 0.075, spots = [], over = (a, b, m) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) + m) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) + m);
+        const crosses = (s, o) => { let n = 0; if (s.head) for (let i = 1; i < 8; i++) { const x = s.x + s.w / 2 + (s.head[0] - s.x - s.w / 2) * i / 8, y = s.y + s.h / 2 + (s.head[1] - s.y - s.h / 2) * i / 8; if (x > o.x && x < o.x + o.w && y > o.y && y < o.y + o.h) n++; } return n; };
+        const cost = (s, i) => {
+            let c = 0; for (const f of heads) c += over(s, { x: f[0] - R, y: f[1] - R, w: 2 * R, h: 2 * R }, 0) * 0.9;
+            spots.forEach((o, j) => { if (j === i || !o) return; c += over(s, o, 5) * 6 + (crosses(s, o) + crosses(o, s)) * 260; const first = j < i ? o : s, then = j < i ? s : o, dy = then.y + then.h / 2 - first.y - first.h / 2; if (dy < 4) c += 90 + (4 - dy) * 2.2; else if (dy < first.h * 0.6 && then.x < first.x) c += 160; });
+            if (s.head) { const dx = Math.max(s.x - s.head[0], 0, s.head[0] - s.x - s.w), dy = Math.max(s.y - s.head[1], 0, s.head[1] - s.y - s.h), d = Math.hypot(dx, dy); c += Math.abs(d - R * 1.25) * 3.4 + (s.y > s.head[1] ? 120 : 0); for (const f of heads) if (f !== s.head) { const e = Math.hypot(Math.max(s.x - f[0], 0, f[0] - s.x - s.w), Math.max(s.y - f[1], 0, f[1] - s.y - s.h)); if (e < d) c += 150 + (d - e) * 3; } }
+            else if (s.off) c += Math.min(s.x, W - s.x - s.w) * 4 + s.y; else if (s.note) c += s.x * 3 + s.y * 4; else c += s.y * 0.8 + Math.abs(s.x + s.w / 2 - W / 2) * 0.25;
+            return c;
+        };
+        const best = (i) => { // first a coarse grid, then twice finer around the best place
+            const t = items[i], mx = Math.max(pad, W - t.w - pad), my = Math.max(pad, H - t.h - pad); let win = null, low = Infinity;
+            const look = (x, y) => { const s = { ...t, x: Math.max(pad, Math.min(mx, x)), y: Math.max(pad, Math.min(my, y)) }, c = cost(s, i); if (c < low) { low = c; win = s; } };
+            const nx = Math.max(1, Math.round((mx - pad) / (W / 12))), ny = Math.max(1, Math.round((my - pad) / (W / 14))); for (let a = 0; a <= nx; a++) for (let b = 0; b <= ny; b++) look(pad + (mx - pad) * a / nx, pad + (my - pad) * b / ny);
+            for (const step of [W / 26, W / 60]) { const { x, y } = win; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (a || b) look(x + a * step, y + b * step); }
+            spots[i] = win; return low;
+        };
+        items.forEach((_, i) => best(i)); let sum = 0; for (let n = 0; n < 3; n++) { sum = 0; items.forEach((_, i) => { sum += best(i); }); }
+        let bad = 0; spots.forEach((s, i) => { for (let j = 0; j < i; j++) bad += over(s, spots[j], 0); for (const f of heads) bad += over(s, { x: f[0] - R * 0.7, y: f[1] - R * 0.7, w: 1.4 * R, h: 1.4 * R }, 0); if (s.w > W - pad || s.h > H - pad) bad += 1e4; });
+        return { spots, bad, sum };
+    }
+    // The tail of a bubble: from its edge to just before the mouth. Gives the three corners, or null when the bubble touches the head
+    function tail(s, W) {
+        const cx = s.x + s.w / 2, cy = s.y + s.h / 2, off = !s.head, to = off ? [cx < W / 2 ? -14 : W + 14, cy + s.h * 0.2] : s.head, dx = to[0] - cx, dy = to[1] - cy, L = Math.hypot(dx, dy) || 1;
+        const side = Math.abs(dx) * s.h > Math.abs(dy) * s.w, w = Math.min(11, (side ? s.h : s.w) * 0.22), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        const bx = side ? (dx > 0 ? s.x + s.w - 4 : s.x + 4) : clamp(cx + dx * 0.55, s.x + w + 12, s.x + s.w - w - 12), by = side ? clamp(cy + dy * 0.55, s.y + w + 6, s.y + s.h - w - 6) : (dy > 0 ? s.y + s.h - 4 : s.y + 4);
+        const d = Math.hypot(to[0] - bx, to[1] - by), stop = off ? 0 : W * 0.055, k = Math.max(0, d - stop) / (d || 1); if (d - stop < 8) return null; const tip = [bx + (to[0] - bx) * k, by + (to[1] - by) * k];
+        return side ? [[bx, by - w], tip, [bx, by + w]] : [[bx - w, by], tip, [bx + w, by]];
+    }
+    function cloud(s) { // the round puffs of a thinking cloud around the words, as [x, y, radius]
+        const rx = s.w / 2 - s.h * 0.13, ry = s.h * 0.33, n = Math.max(8, Math.min(16, Math.round((s.w + s.h) / (s.h * 0.36)))), out = [];
+        for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + 0.3, c = Math.cos(a), d = Math.sin(a); out.push([s.x + s.w / 2 + Math.sign(c) * Math.pow(Math.abs(c), 0.7) * rx, s.y + s.h / 2 + Math.sign(d) * Math.pow(Math.abs(d), 0.8) * ry, s.h * (i % 2 ? 0.17 : 0.215)]); } return out;
+    }
     function panel(q) { // one picture of the comic with its words
-        const box = el('div', 'cb-panel'), list = el('div', 'cb-words'), art = q.pic ? picture(book.id, q.pic, `Picture from the story ${book.title}`) : null; let side = 0; box.tails = [];
-        for (const w of q.words) {
-            const e = el('div', `cb-${w.t}`, w.text), head2 = q.heads && w.who !== undefined ? q.heads[w.who] : null;
-            if (head2) { if (head2[0] < 0.4) e.className += ' cb-l'; else if (head2[0] > 0.6) e.className += ' cb-r'; box.tails.push({ e, x: head2[0], y: head2[1], think: w.t === 'think' }); } else if (w.t === 'say' || w.t === 'shout') e.className += side++ % 2 ? ' cb-r' : ' cb-l';
-            list.append(e);
-        }
-        if (q.heads) { if (art) box.append(art); box.append(list); } else { box.append(list); if (art) box.append(art); }
+        const box = el('div', 'cb-panel'), art = q.pic ? picture(book.id, q.pic, `Picture from the story ${book.title}`) : null; box.items = []; box.heads = (q.heads || []).filter(Boolean); if (art) box.append(art); let side = 0;
+        for (const w of q.words) { const e = el('div', `cb-w cb-${w.t}`, w.text), talk = /say|shout|think/.test(w.t); box.items.push({ e, head: (talk && q.heads && q.heads[w.who]) || null, off: talk, note: w.t === 'box', think: w.t === 'think' }); if (talk && !q.heads) e.className += side++ % 2 ? ' cb-r' : ' cb-l'; box.append(e); }
         return box;
     }
-    // The tails of the bubbles: from the bubble to the head of the speaker. Works only when the page is on the screen
-    function tails(page) {
-        if (!page || !doc.createElementNS) return;
+    function tails(page) { // puts the bubbles in their places. Works only when the page is on the screen
+        if (!page || !doc.createElementNS) return; const NS = 'http://www.w3.org/2000/svg', make = (n, o) => { const e = doc.createElementNS(NS, n); for (const k of Object.keys(o)) e.setAttribute(k, o[k]); return e; };
         for (const box of page.children || []) {
-            if (!box.tails || !box.tails.length || !box.clientWidth) continue; const W = box.clientWidth, H = box.clientHeight, k = Math.max(W / PW, H / PH), NS = 'http://www.w3.org/2000/svg', svg = doc.createElementNS(NS, 'svg'); let any = false;
-            for (const t of box.tails) {
-                const x = (W - PW * k) / 2 + t.x * PW * k, y = H - PH * k + t.y * PH * k, L = t.e.offsetLeft, R = L + t.e.offsetWidth, low = t.e.offsetTop + t.e.offsetHeight - 6, from = Math.max(L + 22, Math.min(R - 22, x)); if (!(y > low + 16) || x < -20 || x > W + 20) continue; any = true;
-                const far = Math.min(1, Math.max(0.35, (y - low - 26 * k) / (y - low))), tx = from + (x - from) * far, ty = low + (y - low) * far;
-                if (t.think) for (const [u, r] of [[0.3, 7], [0.65, 5], [1, 3]]) { const c = doc.createElementNS(NS, 'circle'); for (const [n, v] of [['cx', from + (tx - from) * u], ['cy', low + 6 + (ty - low - 6) * u], ['r', r], ['fill', '#fff'], ['stroke', '#111'], ['stroke-width', 2.5]]) c.setAttribute(n, v); svg.appendChild(c); }
-                else { const p = doc.createElementNS(NS, 'path'); for (const [n, v] of [['d', `M${from - 10} ${low}L${tx.toFixed(1)} ${ty.toFixed(1)}L${from + 10} ${low}Z`], ['fill', '#fff'], ['stroke', '#111'], ['stroke-width', 3], ['stroke-linejoin', 'round']]) p.setAttribute(n, v); svg.appendChild(p); }
+            if (!box.items || !box.items.length || !box.clientWidth) continue; const W = box.clientWidth, H = box.clientHeight, heads = box.heads.map((h) => [h[0] * W, h[1] * H]); let done = null;
+            for (const f of [1, 0.92, 0.84, 0.76, 0.68]) { // smaller letters only when there is no room
+                box.style.setProperty('--f', `${Math.max(10.5, Math.min(23, W / 27) * f).toFixed(1)}px`);
+                const got = place(W, H, box.items.map((t) => ({ w: t.e.offsetWidth + 2, h: t.e.offsetHeight + 2, head: t.head ? heads[box.heads.indexOf(t.head)] : null, off: t.off, note: t.note })), heads); if (!done || got.bad < done.bad) done = { ...got, f }; if (got.bad < 1) break;
             }
-            if (box.svg) box.svg.remove(); box.svg = null; if (any) { box.insertBefore(svg, box.children[1] || null); box.svg = svg; }
+            box.style.setProperty('--f', `${Math.max(10.5, Math.min(23, W / 27) * done.f).toFixed(1)}px`); if (box.svg) box.svg.remove(); if (box.sky) box.sky.remove(); const sky = make('svg', { class: 'cb-clouds', width: W, height: H, viewBox: `0 0 ${W} ${H}` }), svg = make('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
+            done.spots.forEach((s, i) => { const t = box.items[i]; t.e.style.left = `${s.x.toFixed(1)}px`; t.e.style.top = `${s.y.toFixed(1)}px`; if (t.think) { const puffs = cloud(s); for (const more of [2.6, 0]) { for (const [x, y, r2] of puffs) sky.appendChild(make('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: (r2 + more).toFixed(1), fill: more ? '#111' : '#fff' })); if (!more) sky.appendChild(make('ellipse', { cx: s.x + s.w / 2, cy: s.y + s.h / 2, rx: s.w * 0.42, ry: s.h * 0.4, fill: '#fff' })); } } if (!t.off) return; const c = tail(s, W); if (!c) return;
+                if (t.think) for (const [u, r2] of [[0.12, 8], [0.55, 5.5], [1, 3.4]]) svg.appendChild(make('circle', { cx: (c[0][0] + c[2][0]) / 2 + (c[1][0] - (c[0][0] + c[2][0]) / 2) * u, cy: (c[0][1] + c[2][1]) / 2 + (c[1][1] - (c[0][1] + c[2][1]) / 2) * u, r: r2 * Math.max(0.7, Math.min(1.5, W / 480)), fill: '#fff', stroke: '#111', 'stroke-width': 2.5 }));
+                else svg.appendChild(make('path', { d: `M${c.map((v) => v.map((n) => n.toFixed(1)).join(' ')).join('L')}`, fill: '#fff', stroke: '#111', 'stroke-width': 3, 'stroke-linejoin': 'round' })); });
+            box.append(sky, svg); box.svg = svg; box.sky = sky; box.classList.add('cb-set'); // the bubbles have no line where the tail begins: the tail is drawn on top
         }
     }
     function sheet(i) { // one page of the book
@@ -159,7 +192,7 @@
         else if (p.kind === 'chapter') box.append(el('h2', '', p.title));
         else if (p.kind === 'picture') box.append(picture(book.id, p.name, `Picture from the story ${book.title}`));
         else if (p.kind === 'end') { box.append(el('h2', '', 'The End'), el('p', '', '🎉 You read the whole book!'), button('📚 Choose the next book', 'All books', shelf)); }
-        else for (const q of p.panels || [p]) box.append(panel(q));
+        else { box.style.setProperty('--n', String(p.panels.length)); for (const q of p.panels) box.append(panel(q)); }
         return box;
     }
     function go(i) {
@@ -197,5 +230,5 @@
     if (global.addEventListener) global.addEventListener('resize', () => { if (book && stage && !busy && !drag) tails(stage.children[0]); });
     function open(id) { build(); back = doc.activeElement; if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } if (id && BOOKS.some((b) => b.id === id)) read(id); else shelf(); return true; }
     function close() { if (dlg && dlg.open) dlg.close(); book = null; }
-    global.CubeCraftBooks = { open, close, isOpen: () => Boolean(dlg && dlg.open), BOOKS, _parse: parse, _state: () => ({ at, count: pages.length, busy, book: book && book.id }), _turn: turn, _read: read, _down: down, _move: move, _up: up };
+    global.CubeCraftBooks = { open, close, isOpen: () => Boolean(dlg && dlg.open), BOOKS, _parse: parse, _place: place, _tail: tail, _cloud: cloud, _state: () => ({ at, count: pages.length, busy, book: book && book.id }), _turn: turn, _read: read, _down: down, _move: move, _up: up };
 })(typeof window !== 'undefined' ? window : globalThis);

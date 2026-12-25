@@ -1,13 +1,13 @@
 = THE GREAT CUBE-A-VERSE MYSTERY | A comic with six sneaky crooks, one stolen crown and far too many donuts
 # Chapter 1: Something Is Missing
 
-> castle | Welcome to the Cube-a-Verse! | 1: What a nice, quiet day! | 0: Nothing EVER goes wrong here.
-> castle~2 | This is Biscuit. Biscuit knows better. | 2? Three... two... one...
+> castle | 1: What a nice, quiet day! | 0: Nothing EVER goes wrong here.
+> castle~2 | 2? Three... two... one...
 
 > castle~0 | *AAAAAAH!* | 0! What was THAT?!
 > castle~1 | 1: A scream! With an echo! And a little trumpet at the end!
 
-> king | The scream came from the Cube King. | 0! MY CROWN! SOMEBODY HAS STOLEN MY TUESDAY CROWN!
+> king | 0! MY CROWN! SOMEBODY HAS STOLEN MY TUESDAY CROWN!
 
 > king~1 | 1: Um. It is Wednesday, Your Majesty.
 > king~0 | 0: ... | 0! THEN I WORE THE WRONG HAT ALL DAY!
@@ -18,26 +18,26 @@
 > king | 0! CALL OUR BEST DETECTIVE! | 1: On holiday. | 0! OUR SECOND BEST! | 1: Also on holiday. | 0: WHO IS LEFT?
 
 > dot~0 | *TA-DAAA!* | 0! Officer Dot! Reporting for duty!
-> dot | She was so new that the price tag was still on her cap. | 0: It was on SALE.
+> dot | 0: Officer Dot, first day! | 0: It was on SALE.
 
-> dot | She had a notebook, a whistle, and a goldfish. | 0: Meet my partner. His name is Sergeant.
+> dot | 0: Meet my partner. His name is Sergeant.
 > dot~0 | *BLUB.* | 0: He says he will crack this case. He says that a lot.
 
-> dot~0 | On the royal pillow lay one tiny crumb. | 0: A clue! I will use SCIENCE!
+> dot~0 | 0: On the royal pillow... | 0: A clue! I will use SCIENCE!
 > dot~0 | *LICK!* | 0: Donut. Pink icing. With sprinkles. | 0: And a bit of pillow.
 
 # Chapter 2: Six Shadows
 
-> hide | Meanwhile, behind the burger shop... | 1: Psst! Are we all here? | 2: Yes! | 3: Mmf! | 5: Yes! Yes! | 4: Yes. | 0: Hello!
+> hide | Meanwhile... | 1: Psst! Are we all here? | 2: Yes! | 3: Mmf! | 5: Yes! Yes! | 4: Yes. | 0: Hello!
 
-> hide~1 | Slink. The boss. | 1: I am as silent as a shadow. | *SQUEAK!* | 1: That was my SHOE.
-> hide~2 | Creak. Her knees make noises. | 2: They do NOT! | *KRIIIK!*
+> hide~1 | 1: I am Slink. The boss. | 1: I am as silent as a shadow. | *SQUEAK!* | 1: That was my SHOE.
+> hide~2 | 2: I am Creak. My knees make noises. | 2: They do NOT! | *KRIIIK!*
 
-> hide~3 | Mumble. Nobody has ever understood him. | 3: Mmf mmf mmmf!
-> hide~5 | Twice. Says everything two times. | 5: Do not! Do not!
+> hide~3 | 3: Mmf mmf mmmf!
+> hide~5 | 5: I am Twice! I am Twice! | 5: Do not! Do not!
 
-> hide~4 | Tiny. The name is a joke. | 4: I do not get the joke.
-> hide~0 | And Bob. | 0: I only came to ask for the toilet. That was three years ago.
+> hide~4 | 4: I am Tiny. My mum has a sense of humour. | 4: I do not get the joke.
+> hide~0 | 0: And I am Bob. | 0: I only came to ask for the toilet. That was three years ago.
 
 > hide | 1: The perfect crime! Now show me the CROWN! | 2: I thought Mumble had it. | 3: Mmf?! | 5: Not me! Not me!
 
@@ -55,10 +55,10 @@
 
 # Chapter 3: On the Trail
 
-> trail | Officer Dot followed the crumbs. | 0: Aha! | 0: Aha! | 0: Aha! | *CRUNCH!* | 0: Oops. That one was a clue.
+> trail | 0: Aha! | 0: Aha! | 0: Aha! | *CRUNCH!* | 0: Oops. That one was a clue.
 > trail~0 | 0: I have written "Aha" forty times. This is going REALLY well.
 
-> trail~1 | Biscuit wanted to help. | *MUNCH MUNCH!* | 0! Stop eating the EVIDENCE!
+> trail~1 | *MUNCH MUNCH!* | 0! Stop eating the EVIDENCE!
 > trail~1 | *BURP!* | 1? Tasty evidence.
 
 > crowdshop~0 | 0: A bush came by. It bought two rolls. | 0: It paid with a button.
@@ -68,10 +68,10 @@
 > crowdshop~1 | 1! Then it is a POLITE bush! The worst kind!
 
 > crowdshop | 0: Every night a box of donuts is gone! And there is always a note!
-> crowdshop~1 | The note said: "Sorry. Very tasty. Bob." | 1: Hmm. The thief wants us to THINK that his name is Bob.
+> crowdshop~1 | 1: It says: "Sorry. Very tasty. Bob." | 1: Hmm. The thief wants us to THINK that his name is Bob.
 
-> trail | *ACHOO!* | 0: Bless you. | The bush: "Thank you."
-> trail~0 | One step. Two steps. Three steps... | 0: What a nice bush.
+> trail | *ACHOO!* | 0: Bless you. | -: Thank you.
+> trail~0 | *STEP... STEP... STEP...* | 0: What a nice bush.
 
 > trail~0 | 0: ... | 0? Bushes do not have noses.
 > chase~0 | 0! STOP THAT BUSH! | *TWEEEET!*
@@ -80,26 +80,26 @@
 
 > chase | *ZOOOOM!* | 0! STOP! IN THE NAME OF THE CUBE!
 
-> chase~0 | Dot blew her whistle. It was a DOG whistle. | *TWEEEEEET!*
-> chase~2 | Eleven puppies heard it. | 2! WOOF! | 1! WOOF! | 3! IS IT DINNER?!
+> chase~0 | 0: Oh no. This is the DOG whistle. | *TWEEEEEET!*
+> chase~2 | 2! WOOF! | 1! WOOF! | 3! IS IT DINNER?!
 
-> chase | The bush ran through the candy shop. It came out pink. | *SPLAT!* | It ran through the hat shop. It came out in a top hat. | *PLOP!*
+> chase | *WHOOOSH!* | *SPLAT!* | *PLOP!*
 > chase~0 | 0! It is getting FANCIER!
 
 > chase~3 | 3! WOOF! Why are we running? | 4! WOOF! Nobody knows!
-> chase | The bush jumped on the carousel. Round and round it went. It got off right in front of Dot. | *OOPS!*
+> chase | *OOPS!*
 
-> chase~0 | 0: Good morning. | The bush: "Good morning."
+> chase~0 | 0: Good morning. | -: Good morning.
 > chase | 0! WAIT A MINUTE! | *ZOOOOM!*
 
-> coaster | Then the bush jumped into the roller coaster! | *TAK! TAK! TAK!* | 1! You are under arrest! | 0: All right! Can we finish the ride first?
+> coaster | *TAK! TAK! TAK!* | 1! You are under arrest! | 0: All right! Can we finish the ride first?
 
 > coaster~1 | 1: Is this thing very high? | *TAK. TAK. TAK.*
 > coaster~0 | 0: Only until we go d...
 
-> coaster | *WHOOOOOSH!* | 0! AAAAAAAAH! | 1! AAAAAAAAAAH! | Sergeant: "BLUUUUUUUB!"
+> coaster | *WHOOOOOSH!* | 0! AAAAAAAAH! | 1! AAAAAAAAAAH! | -! BLUUUUUUUB!
 
-> coaster~0 | All the leaves blew away. | 0! AGAIN! AGAIN! AGAIN!
+> coaster~0 | *WHOOSH!* | 0! AGAIN! AGAIN! AGAIN!
 > coaster~1 | 1: What is your NAME, you villain? | 0: Bob.
 
 > coaster~1 | 1: ... | 1? So the note was TRUE.
@@ -115,7 +115,7 @@
 > interrogate~1 | 1! TALK! We will be here ALL NIGHT!
 > interrogate~0 | 0: Oh, how nice! Shall I make tea?
 
-> tea | Bob made VERY good tea. | 1: This is the best tea of my life. | 0: The secret is love. | 0: And teabags.
+> tea | 1: This is the best tea of my life. | 0: The secret is love. | 0: And teabags.
 
 > tea~0 | 0: We climbed in. The pillow was EMPTY. Only the donuts were there. | 0: We are very bad crooks. But we are very good at donuts.
 > tea~1 | 1! *GASP!* So somebody was there BEFORE you!
@@ -130,15 +130,15 @@
 
 # Chapter 6: The Tunnel
 
-> prison | But rules are rules. | 1: Sorry, Bob. Prison. | 0: It is all right. Is there a bed? | 1: I tested them ALL. Take number three.
+> prison | 1: Sorry, Bob. Prison. | 0: It is all right. Is there a bed? | 1: I tested them ALL. Take number three.
 
 > prison~0 | 0: Will you visit me? | 1: I am the GUARD, Bob.
 > prison~2 | 2! BYE, BOB! HAVE FUN IN PRISON!
 
-> hide~1 | The other five saw everything. | 1: They caught Bob. Good! One less to share with! | 1: ...
+> hide~1 | 1: They caught Bob. Good! One less to share with! | 1: ...
 > hide~4 | 4: He always gave me the last donut. | *SNIFF.*
 
-> hide~3 | 3: Mmmmf... | *HOOOONK!* | He blew his nose. Two streets away, a car answered.
+> hide~3 | 3: Mmmmf... | *HOOOONK!* | *HOOOOONK!*
 > hide~5 | 5: He knitted me a cap! A cap! | 5: One cap! He said it twice for me!
 
 > hide~1 | 1? Do not cry. You are a master criminal. | *SNIFF!* | 1! I have DUST in my eye!
@@ -146,18 +146,18 @@
 
 > spoons | *SCRATCH! SCRATCH!* | 1: Dig faster! | 0: Somebody brought a FORK! | 4: It was the wrong drawer! The wrong drawer!
 
-> spoons~3 | Tiny dug the most. | 3: I found a worm. | 3: I named him Kevin.
+> spoons~3 | 3: I found a worm. | 3: I named him Kevin.
 > spoons~2 | 2: Are we going the right way? | *KRIIIK!* | 2: My knee says left.
 
-> spoons~1 | 1! NEVER listen to a knee! | They listened to the knee.
+> spoons~1 | 1! NEVER listen to a knee!
 > spoons | *TOK!* | 1: That is not stone. | 2! TREASURE! | 3: Kevin found a door.
 
-> spoons~1 | Behind the door, somebody was crying. | *BOO HOO...* | 1: Everybody be scary. On three.
+> spoons~1 | -: Sniff... sniff... | *BOO HOO...* | 1: Everybody be scary. On three.
 > spoons~2 | 2: One. Two. | *KRIIIK!* | 2: Sorry.
 
 # Chapter 7: The One Under the Castle
 
-> cellar | *CREEEEAK!* | 0: Please do not hurt me! | The Tuesday crown! On a very small robot!
+> cellar | *CREEEEAK!* | 0: Please do not hurt me! | 0! The Tuesday crown! On a very small robot!
 
 > cellar~0 | 0: I am Bolt. I only wanted to see how it feels. | 0: It feels heavy. And dark.
 > bolt | 2: Who made you, little one? | 0: The King. When he was bored.
@@ -171,9 +171,9 @@
 > bolt~4 | 4: Boss? Now we have the crown. We could just... go. | *CRICKET. CRICKET.*
 > bolt~2 | 2? A hundred thousand gold. I have dreamed of it since I was six.
 
-> bolt | Mumble gave Bolt his very last donut. | 0: But robots do not eat. | 4: He says it is not for eating. It is for HOLDING.
+> bolt | 0: But robots do not eat. | 4: He says it is not for eating. It is for HOLDING.
 
-> bolt~0 | Bolt held the donut. Donuts are good at that. | 0: It is soft. | 0: Are you the good guys?
+> bolt~0 | 0: It is soft. | 0: Are you the good guys?
 > bolt~2 | 2: Us? HA! We are the most DANGEROUS... | 2: ... | 2! Oh, BOTHER. Yes. Fine. We are.
 
 > bolt~3 | 3: So we give the crown BACK? | *KRIIIK!* | 3: Even my knee is surprised.
@@ -181,7 +181,7 @@
 
 # Chapter 8: The Wrong Kind of Break-In
 
-> interrogate~1 | In prison, Dot and Bob played cards. Sergeant was winning. | *BLUB!* | 1! AGAIN?! That fish is CHEATING!
+> interrogate~1 | *BLUB!* | 1! AGAIN?! That fish is CHEATING!
 > interrogate~0 | *RUMBLE... RUMBLE...* | 0: Was that your tummy? | 1: I thought it was YOURS.
 
 > breakin | *KA-POP!* | 0! NOBODY MOVE! WE HAVE SPOONS! | 3! STOP! Nobody breaks OUT of my prison!
@@ -192,13 +192,13 @@
 > breakin~2 | 2: You came... for ME? | *SNIFF!*
 > breakin~0 | 0: We were in the area. | 1: She cried. | 0! I had SOIL in my EYE!
 
-> breakin | *POP!* | One more head came out of the hole. | 0: Officer, this is Bolt. | 3! THE CROWN!!!
-> breakin~3 | 3! AHA! AHA! AHAAAA! | She fainted. Then she wrote it down.
+> breakin | *POP!* | *POP!* | 0: Officer, this is Bolt. | 3! THE CROWN!!!
+> breakin~3 | 3! AHA! AHA! AHAAAA! | *THUD!*
 
-> heist | They told her everything. | 6: I am very sorry. | 5: Oh, you little toaster. | *SNIFF!* | 5: Now I have dust in MY eye.
+> heist | 6: I am very sorry. | 5: Oh, you little toaster. | *SNIFF!* | 5: Now I have dust in MY eye.
 
 > heist~5 | 5! But in ONE HOUR the King reads his new law! No crown, no fun! He will CLOSE THE PARK!
-> heist~4 | 4! NO MORE DONUTS?! | *THUD!* | That was Tiny.
+> heist~4 | 4! NO MORE DONUTS?! | *THUD!*
 
 > heist~1 | 1: Then we put the crown BACK. Before he sees it. | 1: Officer... have you ever been in a HEIST?
 > heist~5 | 5? Say no. Say no. Say no. | 5! YES! YES! YES!
@@ -210,22 +210,22 @@
 > plan~1 | 1: Twice tells the guards a joke. Bob makes tea. Tiny holds the rope.
 > plan~2 | 2: And what do I do? | 1: You do NOT bend your knees. | *KRIIIK!* | 2: Starting now.
 
-> king~1 | Eleven o'clock. The gate. | Twice: "Why did the cube go to school?" | 1: Why?
-> king~1 | Twice: "To get to the other SIDE! The other SIDE!" | 1! HA HA HA! He said it TWICE!
+> king~1 | Eleven o'clock. | -: Why did the cube go to school? | 1: Why?
+> king~1 | -! To get to the other SIDE! The other SIDE! | 1! HA HA HA! He said it TWICE!
 
 > plan~2 | In the attic... | *KRIIIK! KRIIIK!* | 2? Quiet, knee! Quiet!
-> king~1 | 1: What was that? | Bob: "Mice. More tea?" | 1: Mice with KNEES? | 1: ...Yes please. Two sugars.
+> king~1 | 1: What was that? | -: Mice. More tea? | 1: Mice with KNEES? | 1: ...Yes please. Two sugars.
 
-> rope | Over the throne hung Mumble. On Mumble hung Slink. On Slink hung Bolt. | 1: Do not look down. | 2: I looked down.
+> rope | 1: Do not look down. | 2: I looked down.
 
 > king~0 | 0! DEAR PEOPLE! SOMEBODY TOOK MY CROWN! SO I TRUST NOBODY! | 0! FROM TODAY ON, THE PARK IS...
-> rope~0 | A crumb sat in Mumble's beard. | *WOBBLE...* | 0? Oh no.
+> rope~0 | 0? A crumb! In my BEARD! | *WOBBLE...* | 0? Oh no.
 
-> rope | It fell. | And fell. | And fell. | 1! NOOOOO!
+> rope | *WHEEE...* | *AAAAH!* | *BOING!* | 1! NOOOOO!
 > king~0 | *TIK!* | 0: WHY IS IT SNOWING DONUT?
 
-> king~0 | The King looked UP. | 0: ...
-> rope~0 | 0: Good morning! | 1! MUMBLE! You can TALK?! | He was so surprised that he let go of the rope.
+> king~0 | 0: ...
+> rope~0 | 0: Good morning! | 1! MUMBLE! You can TALK?! | 0! Oops. The ROPE!
 
 # Chapter 10: Tuesday
 
@@ -244,10 +244,10 @@
 > meet | 1: Good morning. You forgot to finish me. | *GASP!*
 
 > meet~1 | 1: It does not matter. I only wanted to say hello. | 1: Here is your crown. It is a bit wet. I cried in it.
-> meet~0 | 0: ... | You could hear the popcorn stop popping.
+> meet~0 | 0: ... | *POP... POP... pop.*
 
 > meet~0 | 0: I WROTE IT DOWN. "FINISH BOLT!" | 0: I PUT THE PAPER IN MY TUESDAY CROWN. SO THAT I WOULD NOT FORGET.
-> meet~1 | Bolt turned the crown over. Out fell a little yellow paper. | 1! It is TRUE! | 1: You also wrote "buy milk".
+> meet~1 | 1: There is a little yellow paper in the crown! | 1! It is TRUE! | 1: You also wrote "buy milk".
 
 > meet | 0: I LOST THE MOST IMPORTANT THING IN MY CASTLE. AND IT WAS NOT THE CROWN. | *HUG!* | *CLONK!*
 
@@ -259,7 +259,7 @@
 > family~6 | 6: Kevin wants a donut too. | *WIGGLE!*
 > family~4 | *KRIIIK!* | 4: And my knee says thank you.
 
-> end | So the park stayed open. The crooks still sneak. They are just too good at it. | 0: Hee hee! | 1: Shh! Shh! | 2: I can SEE you!
+> end | 0: Hee hee! | 1: Shh! Shh! | 2: I can SEE you!
 
 > end~2 | 2: Case closed! Aha number forty-one! | *BLUB!* | 2: Yes, Sergeant. You may have a medal.
 > end~0 | 0: Officer? One question. After three years... | 0: Where IS the toilet?

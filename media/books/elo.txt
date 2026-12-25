@@ -1,122 +1,189 @@
 = THE ENDERMAN WHO SAID HELLO | A journey through three worlds, with one block of grass
 # Chapter 1: Do Not Look
-@elo
-There is one rule about Endermen, and every child knows it: never look one in the eyes.
-Nobody ever asks the Endermen what they think of this rule.
-Elo thought it was awful. He was three metres tall, he was as black as midnight, and he had been trying to say hello to somebody for two hundred years.
-It always went the same way. He came up softly. He took a deep breath. He said "Hel—", and the person screamed, threw a boot, and ran away. Elo had a very large collection of boots. None of them matched.
-@boots
-So he talked to blocks. Endermen carry blocks around, and people wonder why. It is very simple. A block does not run away.
-Elo's favourite was a block of grass. It had one yellow flower on it. He called her Greta. "Good evening, Greta," he said every evening. Greta was a wonderful listener.
-"One day, Greta," said Elo, "somebody will say hello back. And then I will say: How are you? I have practised. How ARE you? HOW are you? Which do you like better?"
-Greta's flower moved a little in the wind. She liked the second one.
+> elo | 0: Hello! | -! AAAAAH! | *BONK!*
+> elo_v1 | 0: Another boot.
+
+> boots | 0: For two hundred years I say hello. | 0: I have four hundred boots. | 0: None of them match.
+
+> elo_v2 | 0: So I talk to Greta. | 0: She is a block of grass. | 0: A block does not run away.
+> elo_v3 | 0: How ARE you? HOW are you? | 0: Which do you like better, Greta? | 1? The second one.
+
 # Chapter 2: The Girl Behind the Pumpkin
-@pumpkin
-One night Elo stood in a field and practised. "How ARE you?" he said to the moon./"Fine, thanks," said a pumpkin. "And you?"
-Elo was so frightened that he teleported four times. Forest. Lake. Mountain. Field again. His heart banged like a door in a storm./The pumpkin was still there. It had legs.
-"Sorry," said the pumpkin. "I did not want to scare you. I wear this so that I do not look at you by mistake. My name is Mira. I am nine. Is that your flower?"
-Two hundred years he had practised. Two hundred years! And now all of the words fell out of his head like marbles out of a pocket./"Boots," said Elo.
-"Boots?" asked the pumpkin./"I mean hello," said Elo. "I mean how. I mean, this is Greta."/"Hello, Greta," said Mira, and she shook the flower very gently, as you shake a small hand.
-Elo had to sit down. It takes a while when you are three metres tall.
-Mira told him that she came from the lighthouse. Her father was a map maker. One year ago he had gone to draw the last white spot on the last map. He had not come back.
-She took a paper out of her jacket. It was a map of the whole world, and in the corner, where it was white, stood one word in her father's writing. The word was: END.
-Elo looked at it for a long time./"I know that place," he said. "I was born there."
+> elo_v4 | 0: How ARE you, moon? | -: Fine, thanks. And you?
+> pumpkin | 1! A TALKING PUMPKIN! | *POP! POP! POP!* | 0: You were gone four times. Are you all right?
+
+> pumpkin_v1 | 0: I wear this so that I do not look at you. | 0: I am Mira. I am nine. | 1? Say hello! SAY HELLO!
+> pumpkin_v2 | 1: Boots. | 0: Boots? | 1: I mean hello! I mean how! I mean, this is Greta!
+
+> pumpkin_v3 | 0: Hello, Greta! | 1? She said it. | 1? I have to sit down.
+> pumpkin_v4 | 0: My papa makes maps. He went to the END. | 0: He did not come back. | 1: I know that place.
+
+> pumpkin_v5 | 1: I was born there.
+
 # Chapter 3: Eleven Eyes
-@fortress
-To get to the End you need a portal, and the portal is under the ground, and it needs twelve eyes. "Eyes?" said Mira. "Real ones?"/"They are more like marbles," said Elo. "Marbles that look back."
-"First we need blaze powder," said Elo, "and that is in the Nether. It is very hot there, and everybody shouts." Mira packed. She packed a rope, seven sandwiches, and a woolly hat, because you never know.
-The Nether was very hot, and everybody shouted. A small piglin with big ears showed them the way to the fortress. "Eep," he said politely. They gave him a sandwich.
-@blaze
-On the tower lived a blaze. She was made of fire and bad moods./"WHAT DO YOU WANT?" she crackled./"We wanted to ask," said Mira from inside her pumpkin, "if you have some powder that you do not need."
-The blaze flickered. For four hundred years people had come up here with swords. Nobody had ever asked./"ASK AGAIN," she said./"Please may we have some powder?" said Mira. "Do you want a sandwich?"
-It was a cheese sandwich. In the hands of the blaze it turned into a toasted cheese sandwich. The blaze took a bite. Something happened in her face that had not happened for a long time.
-"THERE IS A BROOM BEHIND THE DOOR," she said. "SWEEP UP AS MUCH AS YOU WANT. AND COME AGAIN ON THURSDAY."
-@pearls
-Elo had pearls. Every Enderman has some. Mira mixed them with the powder, and one by one the green eyes opened and blinked at her. She counted them. Nine. Ten. Eleven.
-She counted again. She turned the bag inside out. There were eleven. They needed twelve.
+> pumpkin_v6 | 1: We need twelve eyes. | 0: REAL ones?! | 1: More like marbles that look back.
+> fortress | 0: Here it is hot, and everybody shouts. | 2! EEP! | 1: He shouts very politely. Sandwich?
+
+> blaze | 0! WHAT DO YOU WANT?! | 1: Do you have some powder that you do not need? | 0: ...
+> blaze_v1 | 0: Four hundred years. Nobody ever ASKED. | 0! ASK AGAIN! | 1: Please? And do you want a sandwich?
+
+> blaze_v2 | *SIZZLE!* | 1: Now it is a toasted cheese sandwich. | 0: Mmm.
+> blaze_v3 | 0! COME AGAIN ON THURSDAY!
+
+> pearls | 0: Nine. Ten. Eleven... | 1: We need twelve. | 0: One is missing!
+
+> pearls_v1 | 0: We will find one on the way. | 1: Do you know that? | 0: No. But it sounds good.
+
 # Chapter 4: Down
-@stairs
-"We will find one on the way," said Mira. People say that when they do not know what to do. It works surprisingly often.
-They threw one of the eyes into the air. It flew ahead over the hills like a green firefly, and they ran after it, the girl with the short legs and the Enderman with the long ones, until it sank into the ground beside a very old well.
-There were stairs. They went down, and down, and then they thought about it for a bit and went down some more. Water was dripping somewhere. It dripped as if it was counting.
-"Are you afraid?" asked Mira. Her voice came back from the walls. Afraid, fraid, raid./"Very," said Elo. "I am always afraid. People only do not see it, because I am so tall."
-@library
-They came through a library where the books had been waiting so long that they whispered. Mira stopped. On the dusty floor there were footprints. Big ones, with a hole in the left heel.
-"Papa," said Mira./She put her small boot in the big print. For a while she just stood there. Elo stood next to her and said nothing, and it was exactly the right thing to say.
-@silver
-Then the wall began to crawl. Silverfish! Hundreds of them came out of the stones, clicking and hissing. Mira climbed on Elo, and Elo climbed on a table, and the table would have liked to climb on something, too.
-"Wait," said Elo. "They are carrying something." The silverfish had a bag. They pushed it carefully over the floor, all together, like ants with a cake. On the bag stood a name, in a handwriting that Mira knew.
-In the bag were a pencil, a broken compass, and a letter. "For my Mira," she read. "If somebody finds this: I have gone through. I only had ONE eye left over, so I leave it here, for whoever comes after me."
-At the bottom of the bag something green was blinking.
+> stairs | *DRIP... DRIP...* | 0: Are you afraid? | 1: Always.
+> stairs_v1 | 1: People do not see it, because I am so tall.
+
+> stairs_v2 | 0! HELLO! | -! HELLO! HELLO! Hello... | 1: Even the echo says it better than me.
+
+> library | 0: Footprints! With a hole in the left heel! | 0: PAPA!
+> library_v1 | 1? She is sad. | 1? What do people say now? | 1? I just stand here.
+
+> library_v2 | 0: Thank you, Elo.
+
+> silver_s1 | 1! CLICK CLICK CLICK! | 0! SILVERFISH! I am on the table! | -! I am on YOU!
+> silver_s0 | 1: Click. Click. | -: Wait. They bring us a bag! | 1: Click!
+
+> library_v3 | 0: A letter from Papa! "I had ONE eye left over. It is for you." | 1: Number twelve!
+
 # Chapter 5: The Twelfth Eye
-@endportal
-The portal lay over a lake of lava, as quiet as a sleeping cat. Mira put in the eyes, one after another. Click. Click. Click. At the last one she stopped.
-"Elo," she said. "You ran away from there. Why?"
-Elo turned Greta around in his long hands. "Because of Her," he said at last. "The dragon. In the End nobody speaks. She does not allow it. I said hello once, when I was little. It was so loud in all the silence."
-"What happened?"/"She looked at me," said Elo. "That was all. But I have never been so small." And he was three metres tall when he said it.
-Mira took his hand. Her fingers went only around one of his./"We say it together this time," she said. "Hello is much easier with two."
-Click.
-@stars
-The portal opened. There was no bottom in it. There were only stars, and between the stars there was more night than she had ever seen in one place./"One," said Elo./"Two," said Mira./Greta said nothing. But she came too.
+> endportal | *CLICK! CLICK! CLICK!* | 0: Elo? Why did you run away from there? | 1: Because of HER.
+> endportal_v1 | 1: The dragon. She wants no noise. | 1: I said hello once. She LOOKED at me. | 1: I have never been so small.
+
+> endportal_v2 | 0: This time we say it together. | 0: Hello is much easier with two. | *CLICK!*
+> stars | 1! ONE! | 0! TWO! | 2? Three.
+
+> stars_v1 | *WHOOOOSH!*
+
 # Chapter 6: The Quiet Island
-@theend
-Yellow stones. Black towers. A sky like the inside of a closed eye. That was the End.
-And everywhere stood Endermen. There were hundreds and hundreds of them. They stood with their heads down, and nobody looked at anybody, and nobody made a sound.
-It was the loneliest crowd in the world.
-@crowd
-"Did they never talk?" whispered Mira. It sounded as if she had dropped a plate./Three hundred heads turned a little. Not towards her. A little away.
-"They used to sing," said Elo. "My grandmother told me about it. The whole island sang, and people heard it in the other worlds and thought it was the wind. Then She came. And nobody has sung since."
-Between two towers stood a small tent. It was patched with old maps. In front of it a man with a hole in his left boot was drawing in the dust with his finger, because he had no pencil.
-Mira had thought about this moment for a year. What she would say. How she would say it. She took off the pumpkin.
-@papa
-"You forgot your pencil," she said.
-Her father looked up. The world stood still, for the time that you need to believe something. Then there was no more space between them, only one big coat with four arms, and a year of tears that all wanted to come out of the door at once.
-And a hundred Endermen lifted their heads and looked. They could not help it. They had forgotten that there was such a sound.
+> theend | 0: So many! | 0: And nobody says a word. | 1: Shhh.
+> crowd | 0: ... | 1: ... | 2: ...
+
+> crowd_v1 | -: It is the loneliest crowd in the world.
+
+> theend_v1 | 1: They used to SING. My grandmother told me. | 0: Look! A tent made of maps! | 0? A hole in his left boot...
+> papa | 1: You forgot your pencil. | 0! MIRA! | 1! PAPA!
+
+> papa_v1 | 0: You came all this way? | 1: With eleven eyes and a sandwich. | 2? I am not needed any more.
+> crowd_v2 | 1: What is that sound? | 2: I think they are HAPPY. | 0: Oh. I forgot that one.
+
 # Chapter 7: Her
-@dragon
-Then a shadow fell over the island. The towers hummed. "Into the tent!" cried the father. "She hates noise. That is why I could not leave. The way home opens only when she lets you go. And she never lets anybody go."
-She came down from the dark like a mountain that had learned to fly. Black wings. Violet eyes. She landed, and the ground made a sound as if it wanted to say sorry.
-"WHO," said the dragon, "IS LAUGHING. AND CRYING. ON MY ISLAND?"
-Nobody moved. Mira felt Elo tremble next to her, from his knees all the way up, and there was a lot of way./"Hello is easier with two," she whispered. But her own mouth was as dry as sand.
-@hello
-And then Elo took a step forward. His head was very high up and very alone. He held Greta in front of him with both hands. The yellow flower was shaking.
-"Hel—" he said. His voice broke. Three hundred Endermen held their breath.
-"Hello," said Elo.
-It was not loud. But it was the first word on that island for a thousand years, and it walked from tower to tower and looked at everything.
-The dragon lowered her giant head. One violet eye came nearer, until it was as big as the moon in front of him. It is not allowed to look somebody in the eyes. Everybody knows that rule./Elo looked up. He looked her straight in the eye. "How are you?" he asked.
+> dragon | *WHOOOOM!* | 0! WHO IS LAUGHING ON MY ISLAND?! | 2? My knees. My knees are so far away.
+> dragon_v1 | 1: Hello is easier with two... | 1? But my mouth is dry as sand. | 2? Then I go first.
+
+> hello | 1: Hel... | 1: Hel... | 0: You can do it, Elo!
+> hello_v1 | 1! HELLO! | *HELLO! HELLO! Hello...*
+
+> eye | 1: How are you? | 0: ... | 0! WHAT DID YOU ASK ME?!
+
 # Chapter 8: What the Dragon Said
-@eye
-The dragon opened her mouth. There was fire in it. It glowed behind her teeth, and everybody waited for it./It did not come.
-"WHAT," she said slowly, "DID YOU ASK ME?"/"How are you," said Elo. "I have practised it for two hundred years. I hope I said it right."
-Something moved in the violet eye. It was deep down, like a fish under ice.
-"NOBODY ASKS THAT," said the dragon. "THEY COME WITH SWORDS. THEY COME WITH BOWS. THEY SHOUT. EVERY SOUND THAT I EVER HEARD HERE WAS THE BEGINNING OF A FIGHT." She breathed out, and it smelled of old thunder. "SO I WANTED IT TO BE QUIET."
-"And is it better now?" asked Mira. She had come and stood next to Elo. It just happened. Her feet had done it without asking her.
-The dragon was silent for a long time. Far away a star fell down and nobody heard it./"NO," she said at last, and suddenly her big voice was very small. "IT IS ONLY QUIET."
-Elo knew exactly what she meant. He thought of two hundred years and a hill of boots. He looked down at Greta. She was his best friend in the world. She was his only grass./And he held her out.
-"This is Greta," said Elo. "She is a very good listener. You can have her. Until you have somebody else."
-@gift
-The dragon took the block between two claws that could tear open the sky. She took it as carefully as you hold a breath. A flower. In the End, nothing ever grew.
-She smelled it. And then the Ender Dragon, the terror of all worlds, sneezed.
+> eye_v1 | 1: How are you. | 1: I practised it for two hundred years. | 0: NOBODY ASKS THAT.
+> eye_v2 | 0: THEY COME WITH SWORDS. THEY SHOUT. | 0: EVERY SOUND WAS A FIGHT. | 0: SO I WANTED IT QUIET.
+
+> eye_v3 | -: And is it better now? | 0: NO. | 0: It is only quiet.
+> eye_v4 | 1? I know that feeling. | 1? She has nobody. And I have Greta.
+
+> gift_s1 | 2: This is Greta. She is a good listener. | 2: You can have her. | 1: FOR ME?
+> gift_s0 | 1: Nothing ever grew here. | *SNIFF.* | 1! AH... AH...
+
+> gift_s0_v1 | 0: Oh no.
+
 # Chapter 9: The Song
-It was a purple sneeze. It blew off the father's hat. It blew off the tent. It was so surprising that Mira laughed. She could not stop herself. It burst out of her, bright as a bell.
-And an Enderman at the edge made a sound. "Krrk," he went. It was rusty, but it was a laugh. He was so shocked that he teleported. When he came back, three others were doing it, too.
-"Hello," said one of them to the one beside him. They had stood next to each other for a thousand years./"Hello," said the other one. "Nice weather."/"We do not have any weather," said the first one, and they laughed until they had to hold on to one another.
-@song
-Then the oldest one of all began to hum. It was very deep. She was as bent as an old tree, and she had kept that note warm in her chest for a thousand years. Elo knew her, although he had been so small. "Grandmother," he said.
-A second voice came in. Then ten. Then all of them. The towers hummed along. It sounded like the sea, and like coming home late and there is still a light in the window.
-The dragon laid down her head on the yellow stones. She closed her eyes. She put one wing around the block of grass, so that it would not be cold./"LOUDER, PLEASE," she said.
-And in the middle of the island, without a fight, without one single arrow, the way home opened, full of stars.
-@wayhome
+> gift_s0_v2 | *ATCHOOOOO!* | 0! HA HA HA! It was PURPLE! | 1: Excuse me.
+> crowd_v3 | 0: Krrk! | 1: Did you just LAUGH? | 2! KRRK! KRRK!
+
+> crowd_v4 | 1: Hello. | 0: Hello. Nice weather. | 1: We have no weather.
+> crowd_v5 | 2! KRRK KRRK KRRK!
+
+> song | 1: Hmmmmm... | 2: Hmmmmm... | -: Grandmother! She still knows the song!
+
+> song_v1 | 0! LA LAAA! | 1! LA LAAA! | 2! LA LAAA!
+> song_v2 | 3: I forgot the words. LA!
+
+> eye_v5 | 0: LOUDER, PLEASE. | *CLICK!* | 1: The way home is open!
+
 # Chapter 10: Hello
-"You will stay here now," said Mira. It was not really a question. "You have found your family."/"Yes," said Elo. He looked at the singing crowd. He looked at the gate. It is terribly hard to have two places where your heart lives.
-"YOU HAVE LONG LEGS," said the dragon without opening her eyes. "I SHALL LEAVE THE DOOR OPEN. SOMEBODY HAS TO BRING ME THE NEWS. AND MORE GRASS."
-@lighthouse
-So now there are two chairs in front of the lighthouse at the edge of the sea, and a third one that is very, very tall.
-The father drew the last map to the end. Where the white spot used to be, there is now an island, and tiny notes float over it. In the corner it does not say "Beware of the dragon". It says: "Say hello first."
-Elo gave back the boots. All of them. It took him a whole winter. He knocked at every door with a boot in his hand and said, "I think this is yours. How are you?" Some of them still screamed. But a baker asked him in for soup.
-@dragongarden
-And if you ever come to the End, you will find something that is in no old book. In the middle of the island there is a garden. It is only small. It has eleven kinds of flowers. A big black dragon lies around it like a fence, and she talks to every single one of them.
-On quiet nights, when the wind comes from nowhere and sounds a little like singing, go to the window. If you see somebody out there in the dark, very tall and very shy, with something green in his hands, then do not scream.
-You know what to say. You do not even have to practise.
-@window
+> wayhome | 2: You stay here now? | 0: Two places have my heart. That is hard. | 1: YOU HAVE LONG LEGS. VISIT BOTH.
+> wayhome_v1 | 1: BRING ME THE NEWS. | 1: AND MORE GRASS. | 3: And I bring back his map!
+
+> lighthouse | 1: The last map is ready. | 0: It does not say "Beware of the dragon". | 0: It says "Say hello first".
+> boots_v1 | 0: I bring back all the boots. | -: That one is mine! Come in for soup! | 0! SOUP!
+
+> dragongarden | 1: THIS ONE IS CALLED GRETA. | 1: THIS ONE IS GRETA TWO. | 0: And that one?
+> dragongarden_v1 | 1: KEVIN.
+
+> window | 0: Hello. | 0: How are you? | -: Fine, thanks! And you?
+
 THE END
+%elo 0.500,0.280 0.512,0.380
+%elo_v1 0.500,0.400 0.517,0.543
+%boots 0.308,0.270
+%elo_v2 0.500,0.326 0.486,0.442
+%elo_v3 0.510,0.420 0.490,0.581
+%elo_v4 0.500,0.359 0.515,0.487
+%pumpkin 0.320,0.540 0.656,0.270
+%pumpkin_v1 0.267,0.750 0.733,0.375
+%pumpkin_v2 0.695,0.628 0.305,0.314
+%pumpkin_v3 0.733,0.750 0.267,0.375
+%pumpkin_v4 0.285,0.692 0.715,0.346
+%pumpkin_v5 0.152,0.587 0.517,0.293
+%pumpkin_v6 0.733,0.750 0.267,0.375
+%fortress 0.320,0.270 0.584,0.530 0.812,0.620
+%blaze 0.326,0.320 0.728,0.490
+%blaze_v1 0.213,0.420 0.787,0.663
+%blaze_v2 0.734,0.372 0.266,0.570
+%blaze_v3 0.500,0.420 -
+%pearls 0.380,0.420 0.626,0.190
+%pearls_v1 0.324,0.600 0.676,0.271
+%stairs 0.368,0.520 0.572,0.200
+%stairs_v1 0.209,0.743 0.500,0.286
+%stairs_v2 0.619,0.605 0.381,0.233
+%library 0.224,0.540 0.716,0.280
+%library_v1 - 0.500,0.400
+%library_v2 0.623,0.465 0.051,0.163
+%silver_s1 0.580,0.070 0.400,0.780
+%silver_s0 0.780,0.070 0.600,0.780
+%library_v3 0.827,0.718 0.173,0.372
+%endportal 0.296,0.610 0.788,0.310
+%endportal_v1 - 0.554,0.420
+%endportal_v2 0.540,0.547 -
+%stars 0.404,0.360 0.620,0.270 0.500,0.120
+%stars_v1 0.500,0.420 0.809,0.291 0.637,0.077
+%theend 0.392,0.680 0.596,0.450
+%crowd 0.242,0.360 0.512,0.360 0.764,0.360
+%crowd_v1 0.489,0.420 0.874,0.420 -
+%theend_v1 0.354,0.749 0.646,0.420
+%papa 0.440,0.360 0.560,0.440 0.824,0.850
+%papa_v1 0.298,0.383 0.426,0.468 0.706,0.904
+%crowd_v2 0.803,0.419 0.490,0.419 0.197,0.419
+%dragon 0.584,0.280 0.206,0.650 0.824,0.410
+%dragon_v1 0.579,0.272 0.148,0.693 0.852,0.420
+%hello 0.248,0.550 0.500,0.250
+%hello_v1 0.140,0.786 0.500,0.357
+%eye 0.548,0.370 0.704,0.260
+%eye_v1 0.389,0.529 0.611,0.371
+%eye_v2 0.500,0.420 0.319,0.292
+%eye_v3 0.500,0.420 0.248,0.243
+%eye_v4 0.300,0.474 0.500,0.333
+%gift_s1 - 0.460,0.420 0.760,0.220
+%gift_s0 0.096,0.520 0.660,0.420 0.960,0.220
+%gift_s0_v1 0.137,0.420 0.943,0.277 -
+%gift_s0_v2 0.888,0.536 0.233,0.420 -
+%crowd_v3 0.834,0.420 0.488,0.420 0.166,0.420
+%crowd_v4 0.327,0.420 0.673,0.420 -
+%crowd_v5 0.067,0.391 0.361,0.391 0.635,0.391
+%song 0.056,0.380 0.344,0.420 0.656,0.410 0.944,0.420
+%song_v1 0.151,0.420 0.486,0.467 0.849,0.455 -
+%song_v2 - 0.879,0.420 0.516,0.408 0.181,0.420
+%eye_v5 0.415,0.402 0.585,0.283
+%wayhome 0.272,0.300 0.272,0.500 0.548,0.580 0.752,0.520
+%wayhome_v1 0.176,0.150 0.176,0.420 0.549,0.528 0.824,0.447
+%lighthouse 0.356,0.630 0.548,0.570 0.746,0.440
+%boots_v1 0.500,0.386
+%dragongarden 0.068,0.250 0.680,0.410
+%dragongarden_v1 - 0.500,0.420
+%window 0.620,0.360

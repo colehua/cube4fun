@@ -1,116 +1,211 @@
 = FIZZ DOES NOT GO BOOM | The creeper who was afraid of loud noises
 # Chapter 1: Ssssorry
-@fizz
-Every creeper can do one thing really well. It walks up to you on quiet feet. It says "Sssssss". And then it goes BOOM.
-Fizz could do the quiet feet. He could do the "Sssssss". He even did it with a nice melody. But when it was time for the BOOM, Fizz put his head under a bush.
-"It is so LOUD," he said from under the bush. "Have you never noticed? Somebody could get hurt. For example me."
-Fizz lived with his grandmother in a cave behind the birch forest. Granny Kaboom was the most famous creeper in the land. She had once blown up a mountain by accident, because of a sneeze.
-"The BOOM is in every creeper," said Granny Kaboom, and she knitted a sock. Creepers have four feet, so she was always knitting socks. "Yours is only shy."
-But Fizz knew the truth. He was not shy. He was scared. And tomorrow was the Big Boom Exam.
-@granny
+> fizz | 0: Hello! I am Fizz. | 0: Creepers go BOOM. | 0: I go "excuse me".
+> fizz_v1 | 0: It is so LOUD! | 0: Somebody could get hurt. | 0: For example me.
+
+> granny | 0: The BOOM is in every creeper. Yours is only shy. | 1: How many socks is that, Granny? | 0: We have four feet, dear.
+> granny_v1 | 0: I once blew up a mountain. | 1: On purpose? | 0: I sneezed.
+
+> granny_v2 | 0: Tomorrow is the Big Boom Exam! | 1? I am not shy. | 1? I am SCARED.
+
 # Chapter 2: The Big Boom Exam
-@exam
-The exam was held in an old crater. All the young creepers stood in a row. The teacher, Professor Dynamo, had no eyebrows left. That is how you could see that he was a good teacher.
-"Number one!" called the professor. A creeper called Rumble marched out, hissed, and went BOOM. A pile of gravel flew into the sky. "Very good! Ten points!"/Rumble walked back. Creepers in this story can do it again and again. It only makes them dizzy.
-"Number two!" BOOM. "Number three!" BOOM. Fizz held his ears. This is very hard for a creeper, because he has no hands and no ears. He did it anyway.
-"Number four! Fizz!"
-Fizz walked out on quiet feet. In front of him stood a small target made of hay. It had a painted face. The face looked friendly. That did not help.
-"Sssssss," said Fizz. Everybody leaned forward. "Sssssssssss." The professor held on to his hat. "Ssssssssssssss..."
-"...ssssorry," said Fizz to the hay. "I do not think I can do this to you."/And from somewhere inside him came a very small sound./Pip.
-It was not a BOOM. It was not even a pop. A single daisy flew out of his mouth and landed on Professor Dynamo's nose.
-@daisy
-There was a long silence. Then Rumble laughed so much that he exploded twice.
-"Zero points," said the professor, and he wrote it in his big book. He did not see it himself, but he left the daisy on his nose all day.
+> exam | 0! Number one! | *BOOM!* | 0! Very good! Ten points!
+> exam_v1 | 4: I am dizzy.
+
+> exam_v2 | 0! Number two! | *BOOM!* | 1? I want to hold my ears.
+> exam_v3 | 1? I have no hands. | 1? I have no ears!
+
+> exam_v4 | 0! Number four! Fizz! | 2: Hello. | 1: Oh no. It has a friendly face.
+> exam_v5 | 1: Sssssss... | 0: Yes! YES! | 1: ...ssssorry. I cannot do this to you.
+
+> daisy | *PIP!* | 0: Oops. A daisy. | 1: It is on my nose.
+> daisy_v1 | 2! HA HA HA! Ow!
+
+> daisy_v2 | 1: Zero points. | 0: Do you want me to take it off? | 1: No. It stays. It smells nice.
+
 # Chapter 3: Alone in the Woods
-@woods
-Fizz did not go home. How can you go home with zero points and a daisy? He walked into the forest until the trees did not know him any more.
-"I will live alone," he told a mushroom. "I will be a hermit. I will grow a beard." Then he remembered that creepers cannot grow beards, and that made it worse.
-Night came down like a blanket that somebody had left outside. Things rustled. Fizz was the scariest thing in this forest, but nobody had told him, so he was afraid of all the others.
-Crack! Something moved behind the tree./"Do not come nearer!" squeaked Fizz. "I am a creeper! I go BOOM! I have a certificate!" This was a lie, and also his voice broke in the middle.
-"Please don't," said the something. "I have had such a long day."
-@bones
-Out of the dark came a skeleton. He had a bow on his back, a bandage around his skull, and he was carrying his own left arm under his right one.
-"Rattles," he said, and bowed, and his head fell off. "One moment." He put it on again, backwards, and then the right way. "I am an archer. A terrible one. I have never hit anything. Yesterday I shot at the moon and missed."
-"You missed the MOON?" asked Fizz./"It moved," said Rattles, with dignity.
-Fizz looked at Rattles. Rattles looked at Fizz. It is a wonderful moment when two people find out that they are bad at things. It is like finding a second sock.
+> woods | 0: I will live alone. | 0: I will grow a beard. | 0: Creepers cannot grow beards.
+> woods_v1 | 0! This day gets WORSE!
+
+> woods_v2 | *CRACK!* | 0! Do not come nearer! I go BOOM! I have a CERTIFICATE! | -: Please do not. I had such a long day.
+
+> bones | 1: Rattles is my name. | *PLOP!* | 1: One moment. That was my head.
+> bones_v1 | 0: You are an archer? | 1: A terrible one. I shot at the moon and missed. | 0: You missed the MOON?
+
+> bones_v2 | 1: It moved.
+
+> bones_v3 | 0: I got zero points. | 1: I shot my own hat. | 0? He is bad at things.
+> bones_v4 | 0? Like ME!
+
 # Chapter 4: The Sheep Who Knew Everything
-Together they walked on. It was much less dark with two. By sunrise they had told each other all of their most embarrassing stories, and Rattles was winning.
-@sheep
-On a hill stood a sheep. She was chewing slowly and she looked at them as if they were late./"You two," said the sheep, "are the ones who are no good at anything."/"How do you know that?" asked Fizz./"I am a sheep," said the sheep. "People talk in front of us. Nobody thinks that we listen."
-Her name was Doctor Wool. She was not really a doctor. She had once eaten a doctor's hat, and she felt that it counted.
-"Listen," said Doctor Wool. "In the iron hills there is a pack of ravagers. Big as houses. Bad as toothache. Tonight they come down to the village of Pumpkin Hollow. They will trample everything flat."
-"Somebody must warn the village!" cried Fizz./"Yes," said the sheep. "Somebody." And she looked at him for such a long time that he had to look behind him.
-"Me? But they will run away! I am a creeper! Everybody runs away from creepers!"/"Then they will be running," said Doctor Wool. "That is a good start."
-Rattles put his arm around Fizz's shoulders. Then he picked it up again and put it on. "I will come with you," he said. "If you need somebody who misses, I am your man."
+> sheep_s0 | 2: You two are no good at anything. | 1: How do you know that? | 2: I am a sheep. People talk in front of us.
+> sheep_s0_v1 | 2: I am Doctor Wool. | 0: A real doctor? | 2: I ate a doctor's hat.
+
+> sheep_s0_v2 | 2: Ravagers come tonight! Big as houses! Bad as toothache! | 1: Somebody must warn the village! | 2: Yes. Somebody.
+> sheep_s0_v3 | 1: Why do you look at me? | 1! ME?! Everybody runs away from me! | 2: Then they are already running. Good start.
+
+> sheep_s0_v4 | 0: I come with you. | 0: If you need somebody who misses, I am your man.
+
 # Chapter 5: Pumpkin Hollow
-@hollow
-Pumpkin Hollow was the prettiest village you can imagine. It had a pumpkin on every roof, and round windows, and a baker whose bread could make a grown golem cry.
-"Good afternoon!" said Fizz politely at the gate./"CREEEEEPER!" screamed everybody. Doors slammed. Windows slammed. Somebody had no door, so he slammed a pumpkin.
-@bakerhide
-"I only want to warn you!" called Fizz. "Ravagers are coming! Tonight!"/"That is what a creeper WOULD say!" shouted the baker through the letter box./"Is it?" Fizz asked Rattles. "Do we say that?"
-Rattles had an idea. He wrote a letter, tied it to an arrow, and shot it at the big door of the town hall. It was a very good shot. It landed in a duck pond behind him.
-The duck read it. Nobody ever finds out how much ducks can read.
-"It is no use," said Fizz, and his head hung down so low that it almost touched his front feet. "They only see a BOOM with legs."/Then something pulled at his side. He turned around.
-@child
-It was a boy with a wooden sword and a cold. "Are you a real creeper?" he sniffed./"Yes," said Fizz. "But not a good one."/"My name is Timbo. I am not a good knight," said the boy. "I have only this sword, and I sneeze when I am brave."
-Fizz felt his tummy tickle. "Pip," he said by mistake. A daisy came out. Then a small blue one. They floated down on Timbo's head./The boy's mouth fell open. "Do that AGAIN," he breathed.
+> hollow | 0: Good afternoon! | -! CREEEEEPER! | *SLAM! SLAM!*
+> hollow_v1 | 1: Somebody slammed a pumpkin.
+
+> bakerhide | 0: I only want to warn you! | 1! That is what a creeper WOULD say! | 0: Do we say that?
+
+> hollow_v2 | 1: I send them a letter! With an arrow! | *SPLASH!* | 1: It is in the duck pond.
+> hollow_v3 | -: Quack. Nice handwriting.
+
+> hollow_v4 | 0: It is no use. | 0: They only see a BOOM with legs.
+
+> child | 1: Are you a real creeper? | 0: Yes. But not a good one. | 1: I am Timbo. I am not a good knight.
+> child_v1 | 1: I sneeze when I am brave. | 1! ATCHOO! | 0: Bless you. That was very brave.
+
+> child_v2 | *PIP! PIP!* | 0: Sorry! Flowers come out when I am embarrassed. | 1! Do that AGAIN!
+
 # Chapter 6: The Plan
-@plan
-In Timbo's shed there was a meeting. Those present: one knight with a cold, one archer who misses, one creeper who does not go boom, and one sheep, who had not been invited.
-"What are ravagers afraid of?" asked Fizz./"Nothing," said Doctor Wool. "I asked them once. They said: nothing. Then they ate the table."
-"What do they LIKE?" asked Timbo, and he blew his nose./Now that was a new question. Everybody looked at the sheep. The sheep chewed for a while.
-"Nobody has ever asked," she said slowly. "I heard that before they were angry, they lived in the flower valley. Then the valley burned. They have been stamping around ever since. If you ask me, they are not looking for a fight. They are looking for something, and they have forgotten what."
-It was very quiet in the shed./"Flowers," said Fizz./"Flowers," said Rattles./"Atchoo," said Timbo, who was feeling brave.
-"But I can only make ONE," said Fizz. "Pip. One daisy. Two if I am embarrassed. We need a whole valley!"/"Then," said the sheep, "you will need a bigger pip. You know what that is called, I think."
-Fizz knew. His four feet went cold in their socks./It was called a BOOM.
+> plan | 0: What are ravagers afraid of? | 3: Nothing. I asked them once. | 3: Then they ate the table.
+> plan_v1 | 2: And what do they LIKE? | 1: Good question. | 3: Nobody ever asked.
+
+> plan_v2 | 3: They lived in the flower valley. Then it burned. | 3: They look for something. They forgot what. | 0: Flowers!
+> plan_v3 | 1: Flowers! | 2! ATCHOO! | 3: He agrees.
+
+> plan_v4 | 0: But I can only make ONE! We need a whole VALLEY! | 3: Then you need a bigger pip.
+> plan_v5 | 3: You know what that is called. | 0? Oh no. | 0? A BOOM.
+
 # Chapter 7: The Boom Lesson
-@practice
-They practised behind the shed. "Think of something big!" said Rattles. Fizz thought of a whale. Pip. A daisy with a slightly fishy smell.
-"Think of something angry!" said Timbo. Fizz tried to be angry. He frowned so hard that he fell over. Pip. A thistle.
-The sun went down behind the pumpkins. The hills began to hum. Doom, doom, doom, went something far away, and the water in the duck pond made little rings.
-@grannycomes
-"You are holding the door shut," said a voice./On the path stood Granny Kaboom with a handbag and half a sock. "I have been looking for you all night, my little sparkler. I have blown up two bushes, I was so worried."
-"Granny!" Fizz ran to her. "I got zero points. And I am scared. And now I must go BOOM, and I cannot!"/"Of course you are scared," said Granny. "So am I. Every time."/Fizz stared at her. "YOU?"
-"My dear, it is a BOOM," said Granny Kaboom. "Only a fool is not scared of a boom. The trick is not to be not scared. The trick is to know what it is FOR."
-She put the sock on his fourth foot. It was finished now. It had little daisies on it./"I went boom for mountains," she said. "That was never you. Tell me, Fizz. What is yours for?"
+> practice | 0: Think of something big! | 1? A whale... | *PIP!*
+> practice_v1 | 2: This daisy smells of fish.
+
+> practice_v2 | 2: Think of something ANGRY! | 1: Grrr! | *THUD!*
+> practice_v3 | 0: He fell over.
+
+> grannycomes | 1: There you are, my little sparkler! | 1: I blew up two bushes. I was so worried! | 0! GRANNY!
+> grannycomes_v1 | 0: I must go BOOM, and I am SCARED! | 1: Of course. So am I. Every time. | 0: YOU?!
+
+> grannycomes_v2 | 1: Only a fool is not scared of a boom. | 1: The trick is to know what it is FOR. | 1: And put on your sock.
+> grannycomes_v3 | 1: Mine was for mountains. | 1: What is yours for? | 0? What is it for?
+
 # Chapter 8: The Ravagers
-@ravagers
-They came over the hill when the moon was up. Seven of them, grey as storms, with horns like broken ships. Fences went crack. A scarecrow fainted, and it was made of straw.
-The people of Pumpkin Hollow stood behind their windows and held each other's hands. The baker held his best bread. If the world was going to end, it would not end hungry.
-@brave
-And in the middle of the road, between the ravagers and the village, stood four small figures./"I am a knight!" shouted Timbo. "Atchoo! Atchoo! ATCHOO!" He had never been so brave in his life.
-Rattles lifted his bow. He aimed at the first ravager, very carefully. He missed. The arrow hit the bell in the tower, DONG, and bounced, and cut the rope of the big pumpkin net, and forty pumpkins rolled down the street.
-The ravagers slipped, they skated, they sat down. They were very surprised./"I MEANT to do that!" cried Rattles, and it was the happiest lie of his life.
-But the biggest one got up again. He had a scar over his eye and pumpkin on his horn. He snorted. He lowered his head. And then he ran, straight at the four of them, and the ground jumped with every step.
-"Now would be good," said the sheep.
-Fizz's knees shook. All eight of them; no, four; he could not count any more. He was more scared than in the exam and in the dark wood together./"What is it for?" he whispered. "What is it for?"
-He looked at Timbo, who sneezed and did not run. He looked at Rattles, who held his hand, although the hand had come off. He looked at the little round windows, full of faces./"Oh," said Fizz. "It is for THEM."
-And he walked forward, on quiet feet, and opened the door inside him as wide as it would go.
-"Sssssssssssssssssssss..."
+> ravagers | *DOOM! DOOM! DOOM!* | 0! GRRRRR! | 1! GRRRRR!
+> ravagers_v1 | 2: Did anybody bring a snack?
+
+> brave | 0! I am a KNIGHT! ATCHOO! | 3: He is VERY brave tonight.
+
+> brave_v1 | 1: I aim at the first one... | *DONG!* | 1: That was the bell.
+> brave_v2 | *RUMBLE!* | 1: Those were forty pumpkins.
+
+> ravagers_v2 | *SLIP! SLIDE! SPLAT!* | 1! WHO PUT PUMPKINS HERE?! | -! I MEANT TO DO THAT!
+
+> ravagers_v3 | 1! GRAAAAAH! | *DOOM! DOOM!* | -: The big one gets up.
+> brave_v3 | 3: Now would be good. | 2? What is it for? | 2? What is it for?
+
+> brave_v4 | 0: I am still here! ATCHOO! | 1: Me too. Hold my hand. It came off. | 2? Oh.
+> brave_v5 | 2? It is for THEM.
+
+> brave_v6 | 2: Sssssssss... | 3: Close your eyes, everybody.
+
 # Chapter 9: BOOM
-@boom
-BOOM.
-It was the biggest boom that anybody had ever heard. It knocked the stars crooked. In the crater, far away, Professor Dynamo sat up in bed and said "TEN POINTS!" and did not know why.
-But no wall fell. No window broke. Out of the BOOM came daisies. And poppies. And cornflowers, tulips, lilacs, roses. They shot up into the night like a fountain, and then, slowly, like coloured snow, they came down.
-@valley
-They fell on the roofs and on the road. They fell on the hills, and where they fell, they grew. In one minute the whole valley was in bloom, and the moon did not know where to look first.
-The big ravager had stopped. His nose was one step away from Fizz's nose. A small daisy sank down and landed exactly between his eyes.
-He breathed in. It was a long, long breath, as if he had been holding the last one for years./"Mmmmoooh?" said the ravager. In his language that means: Is this home?
-And the terrible beast lay down in the flowers, rolled on his back, and waved his feet in the air. One after the other the rest came too. Seven giants purred in the moonlight like seven tired kittens.
-Fizz opened one eye. Then the other. "Did it hurt anybody?" he asked./"Only my ears," said Timbo./"I have no ears," said Rattles. "It was magnificent."
-"Pip," said Fizz, and he fell over backwards into the tulips.
+> boom | *BOOOOOOOM!* | 0! AAAAAAH!
+> boom_v1 | 0: Nothing is broken? | 0: Are those... FLOWERS?!
+
+> valley | 0: Sniff... | 0: Sniff sniff... | 0: Mmmmoooh?
+> valley_v1 | 1: He asks: Is this home?
+
+> valley_v2 | 1: Yes. It is. | 0! MOOOOH! | *PURRRR!*
+> valley_v3 | 1: Seven giant kittens.
+
+> boom_v2 | 0: Did it hurt anybody? | -: Only my ears! | -: I have no ears. It was magnificent.
+
 # Chapter 10: Ten Points
-@party
-A door opened. Then another one. The baker came out on his tiptoes. He looked at the ravagers. He looked at the flowers. He looked at the small green creeper in the tulips.
-He went back into his house./He came out again with the best bread, broke it in two, and gave the bigger half to Fizz. And a grown golem, who was standing nearby, cried.
-They danced until the morning. Rattles danced with the duck, who had kept his letter. "Nice handwriting," said the duck. Rattles has never told anybody, because who would believe him?
-@ride
-The ravagers stayed. They are very good at pulling ploughs, and they only stamp on Tuesdays. If you visit Pumpkin Hollow, you may ride on the big one. His name is Buttercup. He chose it himself.
-A week later a letter came from the school. Fizz opened it with his teeth. It said: "Dear Fizz. I have looked in all my books. There is no word for what you did. So I have made a new page." Under it, in big letters: TEN POINTS, AND ONE DAISY. Professor Dynamo.
-@grannyend
-Granny Kaboom hung the letter over the fireplace, next to a picture of the mountain that was no longer there./"I always said it," she said. "It was only shy."
-"I was still scared," said Fizz. "The whole time. Until the end."/"I know," said Granny, and she began to knit. "That is why it is called brave. If you are not scared, it is only called Tuesday."
-And since then, when spring comes late and the hills are still brown, the people of Pumpkin Hollow go to the edge of the forest. They put down fresh bread and they wait.
-And after a while somebody comes along on quiet feet. In four socks. He says "Sssssss", with a nice melody.
-And nobody runs away.
+> party | 1: I shouted at you through the letter box. | 1: Here. The bigger half of my best bread. | 2: Thank you!
+> party_v1 | 0! ATCHOO! | 3: Will you dance with me? | 4: Only if you do not shoot.
+
+> party_v2 | 2: Pip!
+
+> ride_s1 | 1: His name is Buttercup. | 1: He chose it himself. | 0: MOOH.
+> grannyend | 0: A letter from your school! "Ten points, and one daisy." | 1! TEN?! | 0: I always said it. It was only shy.
+
+> grannyend_v1 | 1: I was still scared, Granny. The whole time. | 0: That is why it is called BRAVE.
+> grannyend_v2 | 0: If you are not scared, it is only called Tuesday. | 1: Granny? | 1: It IS Tuesday.
+
+> fizz_v2 | 0: Hello! It is only me! | -: Hello, Fizz! | -: Come in! The bread is warm!
+> fizz_v3 | *PIP!*
+
 THE END
+%fizz 0.488,0.350
+%fizz_v1 0.500,0.420
+%granny 0.290,0.420 0.788,0.540
+%granny_v1 0.172,0.420 0.828,0.578
+%granny_v2 0.790,0.420 0.210,0.560
+%exam 0.104,0.400 0.536,0.460 0.752,0.420 0.392,0.450 0.260,0.450
+%exam_v1 0.277,0.349 0.894,0.434 - 0.689,0.420 0.500,0.420
+%exam_v2 0.763,0.420 0.260,0.490 - 0.428,0.478 0.581,0.478
+%exam_v3 - 0.500,0.420 0.152,0.355 0.732,0.404 0.945,0.404
+%exam_v4 0.143,0.420 0.619,0.486 0.857,0.442 0.460,0.475 0.315,0.475
+%exam_v5 0.222,0.420 0.691,0.485 0.926,0.442 0.535,0.474 0.391,0.474
+%daisy 0.284,0.390 0.764,0.300 0.152,0.430
+%daisy_v1 0.549,0.363 - 0.360,0.420
+%daisy_v2 0.779,0.453 0.221,0.349 0.933,0.500
+%woods 0.536,0.460
+%woods_v1 0.500,0.420
+%woods_v2 0.500,0.420
+%bones 0.272,0.420 0.710,0.360
+%bones_v1 0.187,0.506 0.813,0.420
+%bones_v2 0.963,0.488 0.453,0.419
+%bones_v3 0.814,0.506 0.186,0.420
+%bones_v4 0.477,0.420 -
+%sheep_s0 0.186,0.420 0.306,0.500 0.702,0.320
+%sheep_s0_v1 0.168,0.541 0.322,0.644 0.832,0.412
+%sheep_s0_v2 0.870,0.488 0.730,0.581 0.270,0.372
+%sheep_s0_v3 0.985,0.572 0.802,0.694 0.198,0.420
+%sheep_s0_v4 0.238,0.420 0.392,0.523 0.900,0.292
+%hollow 0.416,0.640 0.632,0.560
+%hollow_v1 0.191,0.534 0.500,0.420
+%bakerhide 0.230,0.550 0.662,0.550
+%hollow_v2 0.751,0.581 0.500,0.488
+%hollow_v3 0.500,0.420 0.152,0.291
+%hollow_v4 0.500,0.538 0.777,0.436
+%child 0.284,0.360 0.728,0.360
+%child_v1 0.185,0.420 0.815,0.420
+%child_v2 0.758,0.419 0.242,0.419
+%plan 0.242,0.440 0.428,0.380 0.626,0.400 0.776,0.570
+%plan_v1 - 0.251,0.420 0.534,0.449 0.749,0.691
+%plan_v2 0.810,0.420 0.594,0.350 0.364,0.373 0.190,0.571
+%plan_v3 - 0.772,0.420 0.462,0.451 0.228,0.717
+%plan_v4 0.164,0.420 0.398,0.344 0.647,0.370 0.836,0.584
+%plan_v5 0.210,0.420 0.412,0.355 0.627,0.377 0.790,0.561
+%practice 0.212,0.430 0.464,0.470 0.740,0.450
+%practice_v1 - 0.106,0.449 0.500,0.420
+%practice_v2 0.953,0.397 0.660,0.443 0.340,0.420
+%practice_v3 0.500,0.420 0.094,0.485 -
+%grannycomes 0.320,0.430 0.608,0.310
+%grannycomes_v1 0.294,0.591 0.706,0.420
+%grannycomes_v2 0.835,0.500 0.500,0.360
+%grannycomes_v3 0.732,0.614 0.268,0.420
+%ravagers 0.308,0.500 0.752,0.500 0.476,0.500
+%ravagers_v1 0.260,0.420 0.894,0.420 0.500,0.420
+%brave 0.212,0.420 0.464,0.400 0.680,0.420 0.848,0.580
+%brave_v1 0.140,0.449 0.500,0.420 0.809,0.449 -
+%brave_v2 0.793,0.443 0.500,0.420 0.249,0.443 0.053,0.629
+%ravagers_v2 0.921,0.420 0.405,0.420 0.726,0.420
+%ravagers_v3 - 0.500,0.420 0.945,0.420
+%brave_v3 - 0.984,0.388 0.635,0.420 0.365,0.678
+%brave_v4 0.200,0.446 0.523,0.420 0.800,0.446 -
+%brave_v5 0.035,0.420 0.309,0.398 0.543,0.420 0.726,0.594
+%brave_v6 - 0.955,0.390 0.627,0.420 0.373,0.662
+%boom 0.512,0.550
+%boom_v1 0.500,0.420
+%valley 0.452,0.550 0.260,0.480
+%valley_v1 0.774,0.520 0.500,0.420
+%valley_v2 0.388,0.501 0.612,0.420
+%valley_v3 0.190,0.533 0.500,0.420
+%boom_v2 0.500,0.477
+%party 0.194,0.430 0.314,0.410 0.572,0.480 0.764,0.410 0.932,0.550
+%party_v1 0.130,0.431 0.251,0.411 0.509,0.481 0.701,0.411 0.870,0.551
+%party_v2 0.940,0.362 0.800,0.339 0.500,0.420 0.277,0.339 0.081,0.501
+%ride_s1 0.664,0.420 0.814,0.450
+%grannyend 0.320,0.470 0.572,0.570
+%grannyend_v1 0.320,0.420 0.680,0.563
+%grannyend_v2 0.647,0.420 0.353,0.536
+%fizz_v2 0.500,0.407
+%fizz_v3 0.500,0.420

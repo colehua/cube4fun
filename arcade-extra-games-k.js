@@ -17864,9 +17864,10 @@ precision mediump float;
         }
         function updateBee(m, dt, diff) {
             const w = WILD.bee;
-            if ((m.madT || 0) > 0) { // an angry bee stings once. Then it is tired
-                m.madT -= dt; const d = flyTo(m, player.x, player.z, 0.9, 4.2, dt);
-                if (d < 0.8 && Math.abs(player.y - m.y) < 3) { m.madT = 0; m.tired = 25; if (mode === 'survival' && diff.dmg > 0) damagePlayer(1, '🐝 OUCH! A bee stung you!', false, false, m); else addPopup('🐝 BZZZ! Leave our honey alone!', '#facc15'); }
+            if ((m.madT || 0) > 0) { // an angry bee stings once. Then it is tired. But when you punched a bee, the whole swarm stings again and again
+                m.madT -= dt; if (m.madT <= 0) m.swarm = false; const d = flyTo(m, player.x + (m.swarm ? Math.sin(m.colorVariant * 2 + elapsed) * 0.45 : 0), player.z + (m.swarm ? Math.cos(m.colorVariant * 2 + elapsed) * 0.45 : 0), 0.9, m.swarm ? 5.4 : 4.2, dt);
+                if (m.swarm && m.biteCd > 0) return;
+                if (d < 0.8 && Math.abs(player.y - m.y) < 3) { if (m.swarm) m.biteCd = 1.5; else { m.madT = 0; m.tired = 25; } if (mode === 'survival' && diff.dmg > 0) damagePlayer(1, '🐝 OUCH! A bee stung you!', false, false, m); else addPopup(m.swarm ? '🐝 BZZZ! BZZZ! Do not punch our sister!' : '🐝 BZZZ! Leave our honey alone!', '#facc15'); }
                 return;
             }
             m.tired = Math.max(0, (m.tired || 0) - dt); m.lookT = (m.lookT || 0) - dt;
@@ -17924,9 +17925,10 @@ precision mediump float;
                 m.gemT = 40; dropThing(Math.random() < 0.5 ? 'apple' : 'b_179', 1, m.x, m.y + 1, m.z, { keep: true, wait: 0.3 }); playCraftSfx('place'); addPopup('🌱 The Stumper shakes its leaves. A present!', '#86efac'); return true;
             }
             if (!(item && item.toolType) && m.friend) { handSwing = 1; addPopup(`${meta.icon} ${meta.cry}`, '#f9a8d4'); return true; } // you pat your friend
-            if (m.type === 'bee') angerBees(m.x, m.z); else if (m.type === 'bear') m.madT = 7;
+            if (m.type === 'bee') { const n = swarmBees(m); addPopup(n > 1 ? `🐝 BZZZZ! ALL ${n} BEES ARE ANGRY! RUN!` : '🐝 BZZZ! The bee is ANGRY!', '#ef4444'); announceStatus('🐝 You punched a bee! Now all the bees around you sting. Run away, or wait until they calm down.'); } else if (m.type === 'bear') m.madT = 7;
             return false; // a normal hit
         }
+        function swarmBees(hit) { let n = 0; for (const b of mobs) if (b === hit || (b.type === 'bee' && Math.hypot(b.x - player.x, b.z - player.z) < 24)) { b.madT = 15; b.swarm = true; b.tired = 0; b.flowerT = undefined; b.restT = 0; b.goX = undefined; n++; } return n; }
         function angerBees(x, z) { let n = 0; for (const b of mobs) if (b.type === 'bee' && !(b.tired > 0) && Math.hypot(b.x - x, b.z - z) < 14) { b.madT = 8; b.flowerT = undefined; n++; } return n; }
         function useHive(at) {
             const { x, y, z } = at; handSwing = 1;
