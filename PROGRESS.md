@@ -1,5 +1,6 @@
 # Summary
-- What changed (`games.html`, `verify-site.mjs`), **43 new plants in Plants vs Cubes**: 119 plants in all, and now every one of the 100 levels gives a new plant. All 43 are our own ideas with their own painted picture, power, info text and test
+- What changed (`cubecraft-books.js`, `media/books/`, `verify-site.mjs`), **five new funny comics and a different picture on every page**: Captain Puff, The Bee Team, Mudgrump and the Big Wash, Stumper Wants to Be Tall, The Donut from Space. The mystery comic has 173 new pictures. Nine books, full of word bubbles
+- Before (`games.html`, `verify-site.mjs`), **43 new plants in Plants vs Cubes**: 119 plants in all, and now every one of the 100 levels gives a new plant. All 43 are our own ideas with their own painted picture, power, info text and test
 - Before (`games.html`, `arcade-accounts.js`, `verify-site.mjs`), **Vase Smash in Plants vs Cubes**: new mode with 60 different levels. Smash vases: a free plant or a zombie. Three green vases show the plant inside, purple vases hide a Gigantaur (none in 1-10, one in 11-20, two in 21-30, and so on)
 - Before (`arcade-extra-games-w.js`, `games.html`, `verify-site.mjs`), **Cube Obby: 24 more stages, all new and hard (64 now)**: 3 new worlds (Candy Storm, Galaxy Road, Champion Sky), 15 new obstacles (snake bridge, swinging ships, fire cannons, beat blocks, lava tide, saws, red waves, flying trampolines, carousel, treadmills, pistons, falling floor, closing walls, danger ferry, crusher rink) and 9 mixes; a bot finishes every stage; who finished 40 goes on at 41
 - Before (`arcade-extra-games-y.js`, `arcade-extra-games-e.js`, `arcade-accounts.js`, `games.html`, `verify-site.mjs`), **Cube Smash Fest is a real 3D game now**: own block physics, tap to shoot, knock everything off the platform, 60 own levels in 5 worlds, jars, TNT, ice, steel, moving platforms, stars, bomb, triple and MEGA balls; a robot wins every level; the old flat game is removed; assumption: "Smash Fest" is the 3D cannon game, not the fighting arena
@@ -136,6 +137,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Five new comics (68 to 74 panels each) and 173 new pictures for the mystery comic (sw v229); no bubble covers a face; blocks 59 and 63 passed; BC rankings checked: no changes
 - 2026-12-24: 43 new plants, one for every level that had none (sw v228); block 50 checks the power of each one; quick blocks passed; BC rankings checked: no changes. Assumption: levels stay at 100, the 60 vase levels are the extra levels
 - 2026-12-24: Vase Smash mode (sw v227); a bot that cannot look into the vases wins all 60 levels; block 50 and quick blocks passed; BC rankings checked: no changes
 - 2026-12-24: Cube Obby: 24 new hard stages, 64 in all (sw v226); BC rankings checked: no changes

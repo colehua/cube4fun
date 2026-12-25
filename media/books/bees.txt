@@ -1,0 +1,182 @@
+= THE BEE TEAM | Who stole the honey?
+# Chapter 1: Three Bees and No Clue
+> hive | 0: We are the BEE TEAM! | 1! The best team in the forest! | 2: I just live here.
+
+> hive_0 | 0: I am Buzz. The boss. | 0: I have a plan for everything. | 0: Plan one: breakfast.
+> hive_1 | 1! IamZizi! Iamfast! | 1! Donejustfinisheditallwhatisnext?
+
+> hive_2 | 2: And I am Norbert. | 2: I am afraid of heights. | 2: I am a BEE.
+> hive_v1 | 0: Look down, Norbert! It is not that high! | 2! I LOOKED! | *THUD!*
+
+> hive_v2 | 1: He fainted. In the air.
+
+> empty | Next morning... | *GAAAASP!* | 1! THE HONEY!
+> empty_v1 | 0! IT IS GONE! | 2: Who ate my breakfast? And my lunch? And my 2031?
+
+> empty_0 | 0! This is a CRIME! | 0! Somebody put on some serious music!
+> empty_2 | 2: Hm hm hmmm... | 0: Not THAT serious.
+
+> empty_1 | 1! Iwilllookeverywhere! | *ZOOM! ZOOM! ZOOM!* | 1! Notthere! Notthere! I found a spoon!
+> empty_2_v1 | 2: I will look under this leaf. | 2: Nothing. I need a nap.
+
+# Chapter 2: The Sticky Trail
+> trail | 0! AHA! Honey drops! | 1! FOLLOW THEM! | 2: Can we follow them slowly?
+> trail_v1 | 3: I like that one.
+
+> trail_3 | 3: I saw everything. | 0! WHO WAS IT?! | 3: Weeeeeeell...
+> trail_3_v1 | 3: It... | 10 minutes later | 3: ...was...
+
+> trail_3_v2 | Lunch time | 3: ...dark.
+
+> trail_0 | 0! THAT IS ALL?! | 0! We waited until LUNCH!
+> trail_3_v3 | 3: And it snored. | 3: You left before the good part.
+
+> trail_1 | 1! Asnoringthief! WHO SNORES? | 1! Something BIG! Something with a BIG NOSE!
+> trail_2 | 2: Please do not say bear. | 2: Please do not say bear. | *CRACK!*
+
+> trail_2_v1 | 2: That was a bear stick.
+
+> bear | *GRRRRR...* | 1! HANDS UP, BEAR! | 0: Achoo.
+> bear_v1 | 2! HE HAS A POT! IT IS OUR HONEY!
+
+> bear_0 | 0: Dis is dot honey. Dis is TEA. | 0: I have a COLD. | *A-A-ACHOOOO!*
+> bear_1 | *WHOOSH!* | 1! I AM FLYING BACKWARDS! | 2: I am covered in bear.
+
+> bear_0_v1 | 0: I have dot smelled honey for a week. | 0: I have dot smelled ADYTHING.
+> bear_1_v1 | 1: A bear with no nose cannot find honey. | 1: He is innocent. | 1: And very wet.
+
+> bear_2 | 2! Getwellsoonbear! | 0: Thag you. | 0: You are dice bees.
+
+# Chapter 3: The Frog Choir
+> pond | *LA LA RIBBIT!* | 1! WELCOME TO OUR CONCERT! | 0! RIBBIT!
+> pond_v1 | 2! RIBBIT! | 3: Frogs. They have big mouths. Very suspicious.
+
+> pond_1 | 1: Honey? NEVER! It is bad for the VOICE! | 1! LAAAAAA-RIBBIT!
+> pond_0 | 0: We only eat flies. | 4: ... | 0: You look nice, by the way.
+
+> pond_4 | 4! WE ARE NOT FLIES! WE HAVE STRIPES! | 0: Stripy flies. Fancy!
+> pond_2 | 2: Psst. I heard the thief too. | 2: He sang in his sleep. | 2: Very badly.
+
+> pond_3 | 3: The thief snores AND sings. | 3? Somebody big. Somebody sleepy. Somebody with no taste in music. | 3: Hmm. WHO?
+> pond_4_v1 | -: Hm hm hmmm... | 4: Quiet, Norbert! We are THINKING!
+
+# Chapter 4: The Trap
+> night | 0: Tonight we hide here. | 1: Wecatchthethief! | 0: Where is Norbert?
+> night_v1 | 1: Hewenttobed. Hesaidheissotired.
+
+> night_0 | 0: Shhh. Somebody is coming. | *ZZZZZ...* | 0: He snores! It is HIM!
+> night_1 | *HM HM HMMM...* | 1! HESINGS! | 1: Verybadly.
+
+> sleep | *TA-DAAA!* | 1! NORBERT?! | 2! NORBERT?!?
+> sleep_v1 | 0: Zzzz... good evening, madam... zzzz...
+
+> sleep_0 | 0: Zzzz... two jars... for the poor cold bear... zzzz...
+> sleep_1 | 1: He is SLEEPWALKING. | 2: Sleepflying. | 1: And he is not afraid of heights!
+
+> sleep_2 | 2: Shouldwewakehim? | 1: You must NEVER wake a sleepwalker. | 1: They fall down.
+> sleep_0_v1 | *HONK!* | 1: That was a frog. | 0: Huh? Where am...
+
+> sleep_0_v2 | 0! WHY IS THE GROUND SO FAR AWAY?!
+
+> sleep_0_v3 | *THUD!* | 0: Ow. | 0: Why am I wearing a hat?
+> sleep_0_v4 | 0: Why am I STICKY?
+
+> sleep_1_v1 | 1: Norbert. Where did you take the honey? | 0: I thought it was a dream. A nice one.
+
+# Chapter 5: The Best Thief in the Forest
+> bear_v2 | 1: Every night Norbert brought you honey! | 0: He put it in by tea! | 0: I thought it was a FAIRY.
+> bear_v3 | 1: It was Norbert. | 0: A very round fairy.
+
+> bear_0_v2 | *SNIFF.* | 0! I can SMELL again! | 0: I smell... honey. And three bees. And one of them needs a bath.
+> pond_1_v1 | 1: He brought us some too! For our throats! | 1! LAAAA! | 1: You see? It does not help.
+
+> trail_3_v4 | 3: He also gave me a jar. | 3: I wanted to tell you. | 3: But you flew away.
+> trail_0_v1 | 0! You could have told us FASTER! | 3: No. I could not.
+
+> empty_2_v2 | 2: I am sorry. I gave away ALL our honey. | 2: I am the worst bee.
+> empty_0_v1 | 0: Norbert. You flew over the whole forest. At night. With heavy jars. | 0! You are the BRAVEST bee I know!
+
+> empty_2_v3 | 2: I did that? | 2: ME? | 2! HOW HIGH WAS IT?
+> empty_2_v4 | 1: Donottellhim!
+
+> empty_1_v1 | 1! Veryveryvery HIGH! | *THUD!* | 1: Oops.
+
+> feast | 3: New rule! Honey is for EVERYBODY! | 0! YUM! | 1! LAAAA!
+> feast_v1 | 3: To Norbert! | 5! Norbert! Norbert! | 2: Is it... starting... soon?
+
+> feast_0 | 0: I made you something. | 0: It is a very small ladder. For your bed.
+> feast_4 | 4: Now I can practise! | 4: One step up. | *THUD!*
+
+> feast_4_v1 | 4: Tomorrow two.
+
+> night_v2 | 0: Good night, Norbert! | *HM HM HMMM...* | 1: Hetookmypillow.
+
+THE END
+%hive 0.246,0.622 0.519,0.432 0.771,0.645
+%hive_0 0.5,0.571 - -
+%hive_1 0.032,0.869 0.5,0.571 0.929,0.901
+%hive_2 - - 0.5,0.571
+%hive_v1 0.183,0.616 0.399,0.403 0.767,0.684
+%hive_v2 0.274,0.665 0.632,0.433 0.811,0.641
+%empty 0.154,0.586 0.509,0.515 0.845,0.609
+%empty_v1 0.095,0.573 0.379,0.507 0.867,0.648
+%empty_0 0.5,0.571 - -
+%empty_2 - - 0.5,0.571
+%empty_1 - 0.5,0.571 -
+%empty_2_v1 - - 0.5,0.57
+%trail 0.191,0.598 0.464,0.526 0.704,0.581 0.889,0.729
+%trail_v1 0.135,0.58 0.405,0.517 0.714,0.601 0.958,0.845
+%trail_3 - - 0.021,0.21 0.5,0.566
+%trail_3_v1 - - 0.083,0.253 0.5,0.565
+%trail_3_v2 - - -0.017,0.148 0.5,0.566
+%trail_0 0.5,0.571 - - -
+%trail_3_v3 - - 0.152,0.32 0.5,0.573
+%trail_1 0.084,0.668 0.5,0.571 - -
+%trail_2 - 0.019,0.44 0.5,0.571 -
+%trail_2_v1 -0.026,0.538 0.15,0.446 0.5,0.57 -
+%bear 0.575,0.516 0.09,0.59 0.265,0.518
+%bear_v1 0.595,0.504 0.06,0.573 0.154,0.508
+%bear_0 0.5,0.558 - -
+%bear_1 - 0.5,0.57 0.964,0.299
+%bear_0_v1 0.5,0.556 - -
+%bear_1_v1 - 0.5,0.569 0.676,0.246
+%bear_2 - 0.347,0.648 0.5,0.57
+%pond 0.266,0.651 0.475,0.62 0.693,0.651 0.008,0.53 1.007,0.499
+%pond_v1 0.258,0.632 0.483,0.619 0.716,0.69 - -
+%pond_1 - 0.5,0.577 - - -
+%pond_0 0.5,0.574 - - - -
+%pond_4 - - - - 0.5,0.566
+%pond_2 - - 0.5,0.574 - -
+%pond_3 0.957,0.858 - - 0.5,0.566 -
+%pond_4_v1 - - 0.037,0.881 - 0.5,0.565
+%night 0.175,0.657 0.348,0.637
+%night_v1 0.107,0.644 0.242,0.639
+%night_0 0.5,0.568 0.989,0.518
+%night_1 0.202,0.599 0.5,0.568
+%sleep 0.5,0.573 0.208,0.606 0.792,0.606
+%sleep_v1 0.42,0.575 0.22,0.59 0.874,0.632
+%sleep_0 0.5,0.573 0.039,0.629 0.961,0.629
+%sleep_1 - 0.5,0.566 -
+%sleep_2 - - 0.5,0.566
+%sleep_0_v1 0.5,0.572 0.196,0.607 -
+%sleep_0_v2 0.5,0.573 - 0.796,0.599
+%sleep_0_v3 0.5,0.578 0.175,0.608 0.965,0.631
+%sleep_0_v4 0.5,0.569 - 0.891,0.614
+%sleep_1_v1 - 0.5,0.565 -
+%bear_v2 0.567,0.504 0.048,0.65 0.345,0.548
+%bear_v3 0.571,0.526 0.154,0.594 0.272,0.549
+%bear_0_v2 0.5,0.558 - 0.325,0.654
+%pond_1_v1 -0.006,0.61 0.5,0.576 - - -
+%trail_3_v4 - - - 0.5,0.561
+%trail_0_v1 0.5,0.57 - - -
+%empty_2_v2 - - 0.5,0.572
+%empty_0_v1 0.5,0.57 - -
+%empty_2_v3 - - 0.5,0.577
+%empty_2_v4 - - 0.5,0.567
+%empty_1_v1 0.094,0.64 0.5,0.57 -
+%feast 0.5,0.577 0.114,0.752 0.893,0.811 0.302,0.48 0.5,0.433 0.698,0.48
+%feast_v1 0.514,0.572 0.118,0.727 0.944,0.959 0.271,0.463 0.414,0.406 0.708,0.46
+%feast_0 0.5,0.555 - - 0.03,0.306 0.5,0.067 0.97,0.306
+%feast_4 0.5,0.755 - - 0.095,0.626 0.5,0.568 0.905,0.626
+%feast_4_v1 0.618,0.76 -0.011,1.001 - 0.226,0.604 0.5,0.567 -
+%night_v2 0.202,0.731 0.436,0.682

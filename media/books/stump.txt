@@ -1,0 +1,191 @@
+= STUMPER WANTS TO BE TALL | A very short story about a very short stump
+# Chapter 1: Too Short
+> forest | 0: I am Knot. I am a stump. | 0: Good morning, Dina! | 1: Who said that?
+> forest_v1 | 2: Down there! DOWN THERE!
+
+> forest_0 | 0: I am right HERE. | 0: I have a leaf and everything.
+> forest_1 | 1: Oh! Sorry, Knot. | 1: I sat on you yesterday. | 0: I know.
+
+> forest_1_v1 | 0: I was there.
+
+> forest_2 | 2: I am Echo. I repeat things. I repeat strings. | 2! HE IS A LUMP! HE IS A LUMP!
+> forest_0_v1 | 0! STUMP! With an S! | 2! STUMP WITH AN S! STUMPS!
+
+> forest_0_v2 | 0: Everybody here is tall. | 0: The trees are tall. | 0: The GRASS is tall.
+> measure | 2: Stand still! I am measuring! | 1: How much is it? | 2! ONE BANANA!
+
+> measure_v1 | 0: That is not even a number.
+
+> measure_0 | 0! I will be the TALLEST stump in the world! | 0! I will touch the MOON! | 0: Or at least a door handle.
+> measure_2 | 2! HE WILL TOUCH A SPOON! | 0: MOON. | 2! NOON!
+
+# Chapter 2: Plan One. Stilts.
+> stilts | *TA-DAAA!* | 0! LOOK! I am TALL! | 1: Wow! You are as high as my nose!
+> stilts_v1 | 2! NICE LEGS! NICE LEGS!
+
+> stilts_0 | 0: The air is so FRESH up here! | 0: I can see my house! | 0: It is a hole.
+> stilts_1 | 1: Can you walk? | 0: Of course I can... | *WOBBLE.*
+
+> stilts_1_v1 | 0: ...not.
+
+> stilts_0_v1 | *WOBBLE... WOBBLE...* | 0! WHOA! | 0! WHOOOA!
+> stilts_0_v2 | 0! WHOOOOOA!
+
+> stilts_2 | 2! TIMBERRRRR! | *CRASH!* | 2: That is what you say, yes?
+
+> measure_1 | 1: Are you hurt? | 0: Only my pride. | 1: Where is that?
+> measure_1_v1 | 0: Under the left leaf.
+
+> measure_v2 | 2: New measure! | 2! STILL ONE BANANA! | 0: Thank you, Echo.
+
+# Chapter 3: Plan Two. Water.
+> rain | 0: Plants grow in the rain. | 0: So I just wait. | 1: May I wait too? I am good at it.
+> rain_v1 | 2: I am wet. I am wet.
+
+> rain_0 | 1 hour | 0: Am I taller? | 2 hours
+> rain_0_v1 | 0: Am I taller NOW?
+
+> rain_1 | 1: You are longer. | 0! REALLY?! | 1: No. I just wanted to be nice.
+
+> rain_2 | *GLUG. GLUG.* | 2: The bucket is on his head. | 2: Should I say something?
+> rain_0_v2 | 0! It is DARK! | 0! I grew into SPACE! | *CLONK!*
+
+> rain_0_v3 | 0: It is a bucket.
+
+# Chapter 4: Plan Three. Do Not Try This.
+> rocket | 0: I am not small any more. | 0! I AM A ROCKET! | 1! WHERE DID YOU GET THOSE?!
+> rocket_v1 | 2! FIVE! FOUR! NINE! BANANA!
+
+> rocket_1 | 1: Knot, please! Come down! | 0: I am still ON the ground. | 1: Then STAY there!
+> rocket_2 | 2! LIFT OFF! | *FZZZZT...* | 2: Nothing.
+
+> rocket_2_v1 | *FZZZ...* | 2: Boring.
+
+> rocket_0 | 0: Maybe they are wet. | 0: From the ra... | *KA-WHOOOOOOSH!*
+> rocket_v2 | 0! AAAAAAAAAH! | 1! HE IS FLYING! | 2! HE TOUCHED THE SPOON!
+
+> tree | *DONK!* | 0: Hello, Dina. | 1: Knot? Why are you in a tree?
+> tree_v1 | 0: I wanted to be tall. | 0: Now I am. | 0: Please help me.
+
+> tree_0 | 0: You know what is up here? | 0: Nothing. | 0: And WIND.
+> tree_0_v1 | 0: And one very angry squirrel.
+
+> tree_1 | 1: What is the squirrel saying? | 0: I cannot repeat it.
+
+> tree_1_v1 | 1: Jump! I catch you! | 0: Promise? | 1: Promise!
+> tree_1_v2 | *BONK!*
+
+> measure_1_v2 | 1: I promised to CATCH. | 1: I did not say with what. | 1: It was my head.
+
+# Chapter 5: Just the Right Size
+> river | 0! HELP! THE WATER IS RISING! | 1! I CANNOT SWIM! | 2: I can. But slowly.
+> river_v1 | 3! HOLD ON!
+
+> river_0 | 0! My little brother is so SMALL! | 1! I am THREE! | 1: And a half.
+> river_4 | 4! I am too BIG! I will break the bank! | 4! The trees are too HEAVY!
+
+> river_3 | 3: They need something short. | 3: And strong. | 3: And flat on top.
+> river_3_v1 | 3? Wait a minute.
+
+> river_3_v2 | 3! THAT IS ME! | 3! THAT IS EXACTLY ME!
+
+> bridge | *SPLASH!* | 0! WALK OVER ME! | 1! Come on, Pip!
+> bridge_v1 | 2! HE IS A BRIDGE! | 3: What a lovely bridge. | 4! HE IS A FRIDGE!
+
+> bridge_0 | 0: That tickles. | 0: And that is a foot in my eye. | 0! KEEP GOING!
+> bridge_2 | 2: Thank you, Mister Bridge. | 0: Knot. | 2: Not a bridge?
+
+> bridge_2_v1 | 0: KNOT. It is my NAME.
+
+> bridge_3 | 3: Do not hurry for me. | 0: The water is COLD. | 3: I am running.
+> bridge_3_v1 | 0: Are you? | 3: This is it.
+
+> bridge_4 | 4! EVERYBODY IS SAFE! EVERYBODY IS SAFE! | 4: I got one right!
+
+> river_4_v1 | 4: Knot! You did it! | 4: No tree could do that! | 4: No DEER could do that!
+> river_3_v3 | 3: I am not too short. | 3: I am exactly one Knot tall. | 3: And very wet.
+
+> end | 0: Next to me. Not ON me. | 1: You are the best! | 5! HE IS A CHAMP! WITH A P!
+> end_v1 | 6: I am... nearly... there!
+
+> end_0 | 0: Look. | 0: I have a NEW leaf. | 0! I GREW!
+> end_5 | 5: New measure! | 5! ONE BANANA... AND ONE RAISIN! | *HOORAY!*
+
+> end_4 | 4: Knot? | 4: May I sit down? | 0: ...
+> end_4_v1 | 0: All right. But only because it is YOU.
+
+> end_0_v1 | *OOF!* | 0: Dina. | 0: What did you have for lunch?
+> end_0_v2 | 0: The FOREST?
+
+THE END
+%forest 0.454,0.675 0.2,0.529 0.687,0.531
+%forest_v1 0.415,0.685 0.196,0.513 0.68,0.527
+%forest_0 0.5,0.55 0.037,0.286 1.023,0.219
+%forest_1 - 0.5,0.55 -
+%forest_1_v1 - 0.5,0.549 -
+%forest_2 - - 0.5,0.57
+%forest_0_v1 0.5,0.549 0.157,0.311 -
+%forest_0_v2 0.5,0.551 - 0.919,0.274
+%measure 0.5,0.686 0.815,0.547 0.26,0.528
+%measure_v1 0.477,0.702 0.893,0.547 0.208,0.517
+%measure_0 0.5,0.55 - -
+%measure_2 1.036,0.95 - 0.5,0.57
+%stilts 0.5,0.523 0.251,0.66 0.717,0.443
+%stilts_v1 0.479,0.51 0.222,0.66 0.73,0.395
+%stilts_0 0.5,0.55 - -
+%stilts_1 - 0.5,0.55 -
+%stilts_1_v1 - 0.5,0.549 -
+%stilts_0_v1 0.5,0.549 0.01,0.818 -
+%stilts_0_v2 0.5,0.551 - 0.943,0.389
+%stilts_2 - - 0.5,0.568
+%measure_1 - 0.5,0.55 -
+%measure_1_v1 - 0.5,0.549 -
+%measure_v2 0.522,0.699 0.801,0.535 0.276,0.542
+%rain 0.5,0.668 0.772,0.743 0.244,0.588
+%rain_v1 0.477,0.681 0.739,0.829 0.191,0.578
+%rain_0 0.5,0.55 - -
+%rain_0_v1 0.5,0.549 - -0.045,0.345
+%rain_1 - 0.5,0.558 -
+%rain_2 - - 0.5,0.568
+%rain_0_v2 0.5,0.551 - -
+%rain_0_v3 0.5,0.561 1.038,0.694 0.051,0.398
+%rocket 0.5,0.636 0.206,0.566 0.814,0.519
+%rocket_v1 0.478,0.643 0.216,0.554 0.864,0.508
+%rocket_1 - 0.5,0.55 -
+%rocket_2 - - 0.5,0.568
+%rocket_2_v1 - - 0.5,0.567
+%rocket_0 0.5,0.55 - -
+%rocket_v2 0.521,0.644 0.146,0.58 0.824,0.513
+%tree 0.5,0.517 0.229,0.673
+%tree_v1 0.441,0.505 0.166,0.673
+%tree_0 0.5,0.54 -
+%tree_0_v1 0.5,0.537 -0.046,0.848
+%tree_1 - 0.5,0.55
+%tree_1_v1 - 0.5,0.549
+%tree_1_v2 - 0.5,0.551
+%measure_1_v2 - 0.5,0.551 -
+%river 0.219,0.676 0.126,0.675 0.115,0.76 0.795,0.632 0.888,0.529
+%river_v1 0.204,0.654 0.153,0.64 0.056,0.731 0.853,0.683 1.03,0.547
+%river_0 0.5,0.568 0.376,0.582 0.036,0.705 - -
+%river_4 - - - 0.231,1 0.5,0.546
+%river_3 - - - 0.5,0.55 0.634,0.36
+%river_3_v1 - - - 0.5,0.549 0.713,0.338
+%river_3_v2 - - - 0.5,0.551 0.56,0.359
+%bridge 0.707,0.678 0.409,0.534 0.286,0.546 0.589,0.558 0.794,0.369
+%bridge_v1 0.701,0.731 0.387,0.52 0.272,0.527 0.582,0.56 0.75,0.315
+%bridge_0 0.5,0.546 - - 0.257,0.311 -
+%bridge_2 - 0.971,0.549 0.5,0.555 - -
+%bridge_2_v1 - 0.744,0.582 0.5,0.553 - -
+%bridge_3 - 0.333,0.476 0.279,0.496 0.5,0.555 -
+%bridge_3_v1 - 0.444,0.468 0.427,0.486 0.5,0.553 -
+%bridge_4 0.37,1.045 - - 0.151,0.848 0.5,0.566
+%river_4_v1 - - - 0.127,0.949 0.5,0.544
+%river_3_v3 - - - 0.5,0.561 0.642,0.392
+%end 0.5,0.669 0.314,0.781 0.235,0.765 0.166,0.751 0.774,0.549 0.508,0.472 0.71,0.833
+%end_v1 0.478,0.682 0.254,0.789 0.208,0.76 0.17,0.736 0.831,0.548 0.47,0.452 0.636,0.936
+%end_0 0.5,0.555 0.075,0.783 - - - 0.516,0.115 -
+%end_5 0.479,1.094 - - - - 0.5,0.555 -
+%end_4 - - - - 0.5,0.55 - -
+%end_4_v1 - - - - 0.5,0.549 - -
+%end_0_v1 0.5,0.553 0.093,0.74 0.042,0.698 0.007,0.669 - 0.489,0.092 -
+%end_0_v2 0.5,0.555 0.113,0.85 - - 0.911,0.348 0.541,0.124 -

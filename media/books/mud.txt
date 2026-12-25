@@ -1,0 +1,184 @@
+= MUDGRUMP AND THE BIG WASH | The dirtiest hero of all time
+# Chapter 1: A Nice Dirty Day
+> swamp | 0: I am a MONSTER. | 1: No, you are not. | 2: You are a puddle with eyebrows.
+
+> swamp_0 | 0! GRRRR! | 0: Was that scary? | 0: Tell me the truth.
+> swamp_1 | 1: I have seen scarier soup.
+
+> swamp_0_v1 | 0: Today I will scare the TOWN! | 0: I practised in the mirror. | 0: The mirror got dirty.
+> swamp_2 | 2: Take a jumper. | 0: Monsters do not wear jum... | 0: Which colour?
+
+> town | *SPLODGE! SPLODGE!* | 0! GRAAAH! FEAR ME! | 1! AAAAH!
+> town_v1 | 2! MY CLEAN STREET!
+
+> town_2 | 2! I MOPPED THAT! | 2! TWICE!
+> town_0 | 0: They ran away! | 0: It worked! | 0? Why does it not feel nice?
+
+> town_1 | 1! HE TOUCHED MY SHOE! | 1! IT IS BROWN NOW! | 2: Your shoe was always brown.
+> town_v2 | 2! We need HELP! | 2! We need SOAP! | 0: What is soap?
+
+# Chapter 2: Professor Bubbles
+> prof | *POP! POP! POP!* | 0! I AM PROFESSOR BUBBLES! | 0! I WASH ANYTHING!
+> prof_v1 | 1! HOORAY! | 2: How much does it cost?
+
+> prof_0 | 0: It is FREE! | 0: I just LOVE it! | 0! I washed a FISH this morning!
+> prof_0_v1 | 0! It said NOTHING! It was so HAPPY!
+
+> prof_2 | 2: That is a strange robot. | 2: Can he do windows?
+
+> prof_0_v2 | 0! WINDOWS! DOORS! DOGS! | *SCRUB SCRUB!* | 0! Is this your GRANDPA? He is DUSTY!
+> prof_1 | 1: He washed my sandwich. | 1: It tastes of roses.
+
+> toomuch | Lunch time | *FOAM! FOAM! FOAM!* | 1! IT IS EVERYWHERE!
+> toomuch_v1 | 2! STOP! WE ARE CLEAN NOW! | 0! CLEAN IS NEVER CLEAN ENOUGH!
+
+> toomuch_1 | 1! I SLIPPED! | *WHEEEE!* | 1! I SLIPPED AGAIN!
+> toomuch_1_v1 | *WHEEEE!* | 1: This is quite fun. | *BONK!*
+
+> toomuch_2 | 2: I cannot find my house. | 2: I cannot find my FEET.
+
+> toomuch_0 | 0: ONE more spot. | 0: I can SMELL it. | *SNIFF SNIFF!*
+> toomuch_0_v1 | 0! MUD!
+
+# Chapter 3: The Bath
+> swamp_0_v2 | 0: Hello? | 0: Why does it smell of roses?
+> bath | *SPLASH!* | 0! LET ME OUT! | 1! HOLD STILL! BEHIND THE EARS!
+
+> bath_v1 | 0! I HAVE NO EARS!
+
+> bath_0 | 0! THAT TICKLES! | 0! HEE HEE! STOP! | 0! I am a MONSTER! HEE HEE!
+> bath_1 | 1! MORE FOAM! | 1! MORE WATER! | 1: Oh.
+
+> bath_1_v1 | 1: The water is getting very brown. And he is getting very SMALL.
+
+> tiny | *POP!* | 0: What happened? | 0: Why are you so BIG?
+> tiny_v1 | 1: I washed you. | 1: There was... not much inside.
+
+> tiny_0 | 0: I am a MINI monster. | 0! Grrr. | *SQUEAK!*
+> tiny_0_v1 | 0: Did I just SQUEAK?
+
+> tiny_1 | 1: You were ALL mud. | 1: I have washed away a whole PERSON. | 1? Maybe I wash too much.
+
+> tiny_0_v2 | 0: You think? | 0: You washed a SANDWICH.
+> tiny_1_v1 | 1: It was a dirty sandwich.
+
+> tiny_v2 | 0: I am cold. | 1: Here. A flannel. | 0: It has ducks on it.
+> tiny_v3 | 1: It is my best one. | 0: ... | 0: I like the ducks.
+
+# Chapter 4: The Flood
+> flood | 0! Rain plus soap makes... | *FWOOOOSH!* | 1! A FOAM WAVE!
+> flood_v1 | 2! THE TOWN IS SLIDING AWAY! | 0! I CANNOT STOP IT!
+
+> flood_1 | 1! I am on a DOOR! | 1! It is a very FAST door!
+> flood_2 | 2! There goes the baker! | 2! There goes the BAKERY! | 2: There goes lunch.
+
+> flood_0 | 0! I scrub and scrub! It gets MORE! | 0! Soap does not stop SOAP!
+> tiny_0_v3 | 0: You know what stops soap? | 0: DIRT.
+
+> tiny_0_v4 | 0: Put me back in the swamp. | 0! QUICK! | 0: And I keep the flannel.
+> swamp_2_v1 | *PLOP!* | 2: He is growing! | 1: He is REALLY growing!
+
+> swamp_2_v2 | 2: That is MY half of the swamp!
+
+> swamp_1_v1 | 1: Grub? | 1: How much mud did you eat? | -! ALL OF IT.
+
+> wall | *DOOOOOM!* | 0! STOP! | 0! NOBODY! SLIDES! AWAY!
+> wall_v1 | 1! GO, GRUB! | 2! YOU ARE SO DISGUSTING! WELL DONE!
+
+> wall_0 | 0! GRRRRRRRR! | *EEEEK!* | 0: It WORKED!
+> wall_1 | 1: A wall of mud! | 1: He is stopping the whole flood! | 1: With his TUMMY!
+
+> flood_1_v1 | 1: The door has stopped. | 1: Can we do it again?
+> flood_2_v1 | 2: He saved us. | 2: The dirty one. | 2! THREE CHEERS FOR THE DIRTY ONE!
+
+# Chapter 5: Just Right
+> party | *HIP HIP SPLODGE!* | 2! HOORAY FOR GRUB! | 0: They are not running away.
+> party_v1 | 1: You have something on your face. | 0: It is my FACE.
+
+> party_1 | 1: I found something out. | 1: A little dirt is all right. | *SPLAT!*
+> party_1_v1 | 1! IT IS ON ME! | 1: ... | 1: It is all right. It is all right. It is all right.
+
+> party_0 | 0: And I found something out too. | 0: Being scary is not so nice. | 0: Being HUGGED is nice.
+
+> party_2 | 2! GROUP HUG! | *SQUELCH!* | 2: My mum will scream.
+> party_3 | 3: Now THAT will be scary.
+
+> town_2_v1 | 2! LOOK AT YOUR SHOES! | *AAAAAAAH!*
+> town_0_v1 | 0: Wow. | 0: She is GOOD. | 0: Can she teach me?
+
+> tiny_v4 | Sunday | 1: Just the toes? | 0: Just ONE toe.
+> tiny_v5 | 0: And bring the ducks.
+
+> swamp_v1 | 1: You smell of roses. | 0: I do NOT. | 2: A bit.
+> swamp_v2 | 0! GRRRR! | 1: Ooh. That one was nearly scary.
+
+THE END
+%swamp 0.5,0.603 0.156,0.723 0.834,0.716
+%swamp_0 0.5,0.555 - -
+%swamp_1 - 0.5,0.57 -
+%swamp_0_v1 0.5,0.553 - -
+%swamp_2 - - 0.5,0.57
+%town 0.616,0.646 0.2,0.609 0.303,0.501
+%town_v1 0.61,0.668 0.226,0.592 0.279,0.485
+%town_2 - 0.387,0.726 0.5,0.546
+%town_0 0.5,0.55 - -
+%town_1 - 0.5,0.546 -
+%town_v2 0.637,0.644 0.124,0.637 0.297,0.5
+%prof 0.568,0.532 0.253,0.642 0.825,0.514
+%prof_v1 0.549,0.523 0.231,0.633 0.941,0.501
+%prof_0 0.5,0.555 - 0.897,0.52
+%prof_0_v1 0.5,0.553 0.016,0.718 -
+%prof_2 - - 0.5,0.546
+%prof_0_v2 0.5,0.555 - 0.768,0.513
+%prof_1 - 0.5,0.546 -
+%toomuch 0.758,0.565 0.167,0.665 0.426,0.523
+%toomuch_v1 0.777,0.575 0.108,0.653 0.347,0.513
+%toomuch_1 - 0.5,0.546 -
+%toomuch_1_v1 - 0.5,0.544 -
+%toomuch_2 - - 0.5,0.546
+%toomuch_0 0.5,0.55 - -
+%toomuch_0_v1 0.5,0.549 - -
+%swamp_0_v2 0.5,0.555 - -
+%bath 0.444,0.584 0.874,0.58
+%bath_v1 0.457,0.576 0.953,0.616
+%bath_0 0.5,0.546 -
+%bath_1 - 0.5,0.543
+%bath_1_v1 - 0.5,0.541
+%tiny 0.394,0.757 0.785,0.488
+%tiny_v1 0.327,0.772 0.847,0.474
+%tiny_0 0.5,0.532 -
+%tiny_0_v1 0.5,0.53 -
+%tiny_1 - 0.5,0.543
+%tiny_0_v2 0.5,0.533 -
+%tiny_1_v1 - 0.5,0.541
+%tiny_v2 0.45,0.807 0.779,0.472
+%tiny_v3 0.39,0.74 0.753,0.514
+%flood 0.701,0.574 0.257,0.576 0.456,0.503
+%flood_v1 0.755,0.584 0.237,0.56 0.47,0.486
+%flood_1 - 0.5,0.546 0.99,0.384
+%flood_2 - - 0.5,0.546
+%flood_0 0.5,0.546 - -
+%tiny_0_v3 0.5,0.546 -
+%tiny_0_v4 0.5,0.523 -
+%swamp_2_v1 - - 0.5,0.569
+%swamp_2_v2 - - 0.5,0.57
+%swamp_1_v1 - 0.5,0.569 -
+%wall 0.5,0.611 0.168,0.777 0.822,0.771
+%wall_v1 0.485,0.614 0.148,0.762 0.849,0.872
+%wall_0 0.5,0.568 -0.038,0.827 1.045,0.821
+%wall_1 - 0.5,0.571 -
+%flood_1_v1 - 0.5,0.544 -
+%flood_2_v1 - - 0.5,0.544
+%party 0.5,0.617 0.779,0.563 0.207,0.628 0.325,0.772 0.647,0.777
+%party_v1 0.513,0.618 0.838,0.573 0.187,0.614 0.241,0.78 0.542,0.852
+%party_1 - 0.5,0.546 - - -
+%party_1_v1 -0.017,0.659 0.5,0.544 - - -
+%party_0 0.5,0.555 - - - -
+%party_2 - - 0.5,0.546 - -
+%party_3 0.894,0.348 - 0.269,0.301 0.5,0.566 -
+%town_2_v1 - 0.479,0.717 0.5,0.544
+%town_0_v1 0.5,0.549 - -
+%tiny_v4 0.402,0.834 0.846,0.456
+%tiny_v5 0.339,0.748 0.794,0.508
+%swamp_v1 0.51,0.603 0.145,0.702 0.873,0.803
+%swamp_v2 0.49,0.601 0.12,0.808 0.849,0.694

@@ -1,0 +1,196 @@
+= THE DONUT FROM SPACE | Officer Dot's second case
+# Chapter 1: Something in the Sky
+> sky | 1: Look, Dot! The moon is PINK! | 0: And it has SPRINKLES. | 0: Bob. That is not the moon.
+
+> sky_0 | 0! It is a giant DONUT! | 0! From SPACE! | *BLUB!*
+> sky_0_v1 | 0: Sergeant says he saw it first.
+
+> sky_1 | 1: My whole life I dreamed of this. | *SNIFF.* | 1: It is so beautiful.
+
+> sky_v1 | *HMMMMMMM...* | 0: It is coming DOWN! | 1: Should we run away?
+> sky_v2 | 0: Yes! | 1: Then why are we running TO it?
+
+> land | *FWOOOOMP!* | 0! DO NOT PARK HERE! | 1: Mmm. Icing.
+> land_v1 | 2: GREETINGS! I AM ZORP! | 2: TAKE ME TO YOUR BAKER.
+
+> land_2 | 2: I COME IN PEACE. | 2: AND IN A HURRY. | 2: IS THERE A TOILET?
+> land_0 | 0! FINALLY somebody who understands me!
+
+# Chapter 2: Zorp
+> meet | 1! HANDS UP! | 0: WHICH ONES? | 1: All of them!
+> meet_v1 | 0: THAT IS ONLY TWO. I THOUGHT YOU WANTED MORE. | 2: Hello! I am Bob!
+
+> meet_1 | 1: You are under... | 1: Bob, what is the word for landing on a flower bed? | 2: Parking.
+> meet_0 | 0: THE FLOWERS SAID "OUCH". | 0: I SAID SORRY. | 0: THEY ARE FINE NOW. WE ARE FRIENDS.
+
+> meet_0_v1 | 0: ON MY PLANET WE HAVE NO DONUTS. | 0: ONLY SOUP. | 0: SOUP ON MONDAY. SOUP ON TUESDAY. SOUP ON... SOUPDAY.
+> meet_2 | 2! NO DONUTS?! | 2: I need to sit down.
+
+> meet_1_v1 | 1: But you came IN a donut. | 0: YES. WE SAW ONE IN A TELESCOPE. | 0: WE THOUGHT IT WAS A SPACESHIP.
+> meet_1_v2 | 0: SO WE BUILT ONE.
+
+> meet_0_v2 | 0: THEN I MET A BOOK. | 0: IT SAID: YOU CAN EAT THEM. | 0! EAT THEM! THE SPACESHIPS!
+
+> bite | Meanwhile... | *CHOMP!* | 1! TINY! NO!
+> bite_v1 | 0: Mmf? | 2! HE IS EATING MY ENGINE!
+
+> bite_0 | 0: It is a very good engine. | 0: A little bit crunchy. | *BURP!*
+> bite_0_v1 | 0: Is that light meant to go out?
+
+> bite_1 | 1! You ate a SPACESHIP! | 1: How MUCH of it? | 0: Only the part with the handle.
+
+> bite_2 | 2: THAT WAS THE STEERING WHEEL. | 2: AND THE BRAKES. | 2: AND MY LUNCH.
+> bite_v2 | 1: We are very sorry. | 0: I am not sorry. It had cream inside. | 2: THAT WAS OIL.
+
+# Chapter 3: At the Station
+> station | 1: Name? | 0: ZORP. | 1: Job?
+> station_v1 | 0: ZORP. | 1: Address? | 0: SECOND STAR ON THE LEFT. THE BLUE DOOR.
+
+> station_v2 | 2: Tea?
+
+> station_0 | 0: WHAT IS THIS HOT WET THING? | 2: Tea. | 0: IT IS SOUP.
+> station_0_v1 | 2: No, it is... | 2: Hm.
+
+> station_1 | 1: How do we fix your ship? | 0: I NEED ONE THOUSAND FRESH DONUTS. | 0: BY SUNRISE.
+> station_1_v1 | 0: OR I STAY HERE FOR EVER.
+
+> station_2 | 2! For EVER? | 2: He can sleep in my room! | 2: He can have the top bed!
+> station_0_v2 | 0: MY MOTHER WILL WORRY. | 0: SHE HAS EIGHT EYES. | 0: SHE CAN CRY A LOT.
+
+> station_1_v2 | 1? One thousand donuts. In one night. | 1? I only know six people who love donuts that much. | 1: Oh no.
+> station_v3 | *BLUB!* | 1: Yes, Sergeant. | 1! CALL THE CROOKS!
+
+# Chapter 4: One Thousand Donuts
+> bake | *CLANG! SIZZLE! PLOP!* | 0! FASTER! | 1: Slink the great thief. In an APRON.
+> bake_v1 | 2: It has flowers on it! | 3! Nine hundred to go!
+
+> bake_1 | 1: If anybody asks, I was never here. | 1: And I did not enjoy it. | 1: Pass the sprinkles.
+> bake_2 | 2: Four hundred and six. | *MUNCH.* | 2: Four hundred and five.
+
+> bake_2_v1 | *MUNCH.* | 2: Four hundred and four.
+
+> bake_3 | 3! STOP COUNTING BACKWARDS! | 2: But they are WARM! | 3! TINY! HANDS! BEHIND! YOUR! BACK!
+> bake_2_v2 | 2: All right. | *MUNCH.* | 3! HOW?!
+
+> bake_0 | 0: We have no more flour! | 0: We have no more sugar! | 0: We have a lot of soup.
+> station_0_v3 | 0: DO NOT EVEN THINK ABOUT IT.
+
+> king | 0! WHO IS MAKING DONUTS IN THE NIGHT?! | 2! Emergency, Your Majesty! | 1: YOUR ROBOT IS VERY SHINY.
+> king_v1 | 0: THANK YOU. I LIKE THIS ONE.
+
+> king_0 | 0: ONE THOUSAND? | 0: I HAVE A SECRET CUPBOARD. | 0: FOR SAD DAYS.
+> king_3 | 3! There are TWO thousand in there! | 0: THERE WERE MANY SAD DAYS.
+
+> king_1 | 1: I GIVE YOU A MEDAL. | *PLOP.* | 0: THIS IS A SPOON.
+> king_1_v1 | 1: ON MY PLANET IT IS THE HIGHEST MEDAL. | 1: BECAUSE OF THE SOUP.
+
+# Chapter 5: Lift-Off
+> ship | 0: LEFT DONUT. RIGHT DONUT. | 1: What does this button do? | 2! Do not press it, Dot!
+> ship_v1 | 1: I am the POLICE. I press what I want.
+
+> ship_1 | *CLICK.* | 1: Nothing happened. | *HONK! HONK! HOOOONK!*
+> ship_1_v1 | 1: That was the horn.
+
+> ship_2 | 2! I LOVE this ship! | 2! The seats are MARSHMALLOWS! | 2: One is missing. Sorry.
+
+> ship_0 | 0: COME WITH ME, BOB. | 0: SEE THE STARS. | 0: WE HAVE NINE KINDS OF SOUP.
+> ship_2_v1 | 2: Nine kinds! | 2: But who makes the tea here? | 2: And who asks for the toilet?
+
+> ship_2_v2 | 2: I stay. | 2: But I give you my recipe. | 2: The secret is love.
+> ship_2_v3 | 0: AND TEABAGS? | 2: And teabags.
+
+> bye | *HMMMMMM!* | 1: Goodbye, Zorp! | 2! Write to us!
+> bye_v1 | 3: Goodbye, engine. | 0: I WILL TELL MY PLANET ABOUT YOU. ESPECIALLY ABOUT HIM.
+
+> bye_0 | 0: LAST QUESTION. | 0: WHY IS THERE A HOLE IN THE MIDDLE?
+> bye_1 | 1: So that you can look through it. | 1: And find your friends.
+
+> bye_0_v1 | *SNIFF.* | 0: I HAVE SPACE DUST IN MY EYES. | 0: IN ALL THREE.
+> bye_2 | 2: Me too. | 2: And I have only two.
+
+> sky_v3 | One week later | *PLONK!* | 1: A parcel! From SPACE!
+> sky_v4 | 0: What is in it?
+
+> sky_1_v1 | 1: A letter. "Dear Bob. Everybody here loves donuts now. Here is a present from my mother." | 1: It is... | 1: It is soup.
+
+> station_v4 | *SLUUURP.* | 1: Hm. | 2: Hm!
+> station_v5 | 1: It tastes of... PINK ICING. | 2! WITH SPRINKLES!
+
+> sky_0_v2 | 0: Case closed, Bob. | 0: Aha number forty-two. | *BLUB!*
+> sky_0_v3 | 0: Sergeant wants to know what is for dinner. | 1: You will never guess.
+
+THE END
+%sky 0.27,0.664 0.53,0.775
+%sky_0 0.5,0.541 -
+%sky_0_v1 0.5,0.539 -
+%sky_1 - 0.5,0.546
+%sky_v1 0.164,0.674 0.407,0.818
+%sky_v2 0.344,0.698 0.646,0.811
+%land 0.051,0.693 0.911,0.618 0.5,0.656
+%land_v1 -0.031,0.68 0.929,0.665 0.39,0.674
+%land_2 - - 0.5,0.555
+%land_0 0.5,0.546 - -
+%meet 0.692,0.628 0.316,0.532 0.158,0.638
+%meet_v1 0.686,0.654 0.287,0.519 0.174,0.619
+%meet_1 - 0.5,0.541 0.241,0.722
+%meet_0 0.5,0.555 - -
+%meet_0_v1 0.5,0.553 - -
+%meet_2 - 1.039,0.125 0.5,0.546
+%meet_1_v1 - 0.5,0.539 0.334,0.697
+%meet_1_v2 - 0.5,0.542 0.147,0.751
+%meet_0_v2 0.5,0.555 - -
+%bite 0.291,0.584 0.065,0.662 0.779,0.667
+%bite_v1 0.25,0.574 0.036,0.642 0.74,0.725
+%bite_0 0.5,0.56 0.394,0.627 -
+%bite_0_v1 0.5,0.558 0.478,0.622 -
+%bite_1 - 0.5,0.546 -
+%bite_2 - - 0.5,0.551
+%bite_v2 0.304,0.606 0.016,0.747 0.849,0.664
+%station 0.672,0.616 0.33,0.513 0.067,0.631
+%station_v1 0.716,0.633 0.345,0.495 0.105,0.604
+%station_v2 0.655,0.6 0.289,0.508 -
+%station_0 0.5,0.551 - -
+%station_0_v1 0.5,0.549 - -
+%station_1 - 0.5,0.541 -
+%station_1_v1 - 0.5,0.539 0.083,0.726
+%station_2 - - 0.5,0.546
+%station_0_v2 0.5,0.551 - -
+%station_1_v2 - 0.5,0.542 -
+%station_v3 0.66,0.619 0.362,0.516 0.152,0.613
+%bake 0.316,0.49 0.5,0.611 0.696,0.55 0.945,0.52
+%bake_v1 0.34,0.468 0.525,0.61 0.765,0.551 -
+%bake_1 0.002,0.214 0.5,0.546 1.023,0.379 -
+%bake_2 - 0.077,0.707 0.5,0.56 0.961,0.485
+%bake_2_v1 - 0.121,0.677 0.5,0.558 1.029,0.473
+%bake_3 - - - 0.5,0.541
+%bake_2_v2 - 0.068,0.755 0.5,0.56 0.883,0.491
+%bake_0 0.5,0.546 1.039,0.931 - -
+%station_0_v3 0.5,0.561 - -
+%king 0.5,0.427 0.338,0.796 0.534,0.698 0.7,0.78
+%king_v1 0.531,0.402 0.211,0.823 0.406,0.723 0.631,0.848
+%king_0 0.5,0.582 - - -
+%king_3 - - - 0.5,0.546
+%king_1 - 0.5,0.546 - -
+%king_1_v1 - 0.5,0.544 - -
+%ship 0.5,0.636 0.205,0.516 0.791,0.638
+%ship_v1 0.466,0.645 0.196,0.498 0.849,0.68
+%ship_1 - 0.5,0.541 -
+%ship_1_v1 - 0.5,0.539 -
+%ship_2 - - 0.5,0.546
+%ship_0 0.5,0.551 - -
+%ship_2_v1 - - 0.5,0.544
+%ship_2_v2 - - 0.5,0.546
+%ship_2_v3 - - 0.5,0.557
+%bye 0.694,0.726 0.445,0.626 0.27,0.727 0.135,0.655
+%bye_v1 0.633,0.776 0.343,0.634 0.188,0.735 0.117,0.652
+%bye_0 0.5,0.551 - - -
+%bye_1 - 0.5,0.541 0.139,0.751 -0.002,0.576
+%bye_0_v1 0.5,0.549 - - -
+%bye_2 - - 0.5,0.546 0.266,0.416
+%sky_v3 0.276,0.67 0.48,0.77
+%sky_v4 0.235,0.688 0.63,0.845
+%sky_1_v1 -0.019,0.308 0.5,0.544
+%station_v4 0.695,0.61 0.265,0.489 -
+%station_v5 0.693,0.638 0.373,0.497 0.173,0.589
+%sky_0_v2 0.5,0.542 -
+%sky_0_v3 0.5,0.553 -

@@ -6,8 +6,13 @@
 // "%picture 0.5,0.6 ..." tells where the heads of person 0, 1, 2 ... are, so that a bubble points to the mouth of its speaker
 (function (global) {
     'use strict';
-    const doc = global.document, KEY = 'cube_craft_books', V = 3;
+    const doc = global.document, KEY = 'cube_craft_books', V = 4;
     const BOOKS = [
+        { id: 'puff', title: 'Captain Puff', about: 'The softest hero in the world. His super power: you can bounce on him.', color: '#be123c', cover: 'friend' },
+        { id: 'bees', title: 'The Bee Team', about: 'Who stole the honey? And who is snoring?', color: '#b45309', cover: 'hive' },
+        { id: 'mud', title: 'Mudgrump and the Big Wash', about: 'The dirtiest hero of all time against far too much soap.', color: '#5b3a1e', cover: 'party' },
+        { id: 'stump', title: 'Stumper Wants to Be Tall', about: 'Stilts, a bucket and two rockets. What can go wrong?', color: '#3f6212', cover: 'rocket' },
+        { id: 'space', title: 'The Donut from Space', about: 'Officer Dot and Bob meet Zorp. Somebody eats his spaceship.', color: '#86198f', cover: 'land' },
         { id: 'grunk', title: 'Grunk the Mighty', about: 'A small piglin becomes a mighty monster, and then he becomes nice.', color: '#7f1d1d', cover: 'throne' },
         { id: 'fizz', title: 'Fizz Does Not Go Boom', about: 'A creeper is afraid of loud noises.', color: '#166534', cover: 'fizz' },
         { id: 'elo', title: 'The Enderman Who Said Hello', about: 'Three worlds, one friend, and one block of grass.', color: '#4c1d95', cover: 'hello' },
