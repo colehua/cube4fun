@@ -1,5 +1,6 @@
 # Summary
-- What changed (`cube-fun51…`, `games.html`), **CubeTube episodes 81 to 85**: The Laziest Robot, The Trampoline to the Moon, The Train to the End of the World, Nobody Move! A Bee!, The Great Artist (sw v237)
+- What changed (`cube-fun56…`, `games.html`), **CubeTube episodes 86 to 90**: The Brave Knight and the Dragon, The Soup Bowl Ski Jump, The Biggest Present, The Statue That Moves, Do Not Push the Red Button (sw v238)
+- Before (`cube-fun51…`, `games.html`), **CubeTube episodes 81 to 85**: The Laziest Robot, The Trampoline to the Moon, The Train to the End of the World, Nobody Move! A Bee!, The Great Artist (sw v237)
 - Before (`cube-fun46…`, `games.html`), **CubeTube episodes 76 to 80**: Hic! The Hiccup Cube, The Weather Is Cancelled, The Sleepy Mirror, Too Many Balloons, Detective Cube and the Donut (sw v236)
 - Before (`cube-fun41…`, `games.html`), **CubeTube episodes 71 to 75**: Leo's Flying Pizza, The Family Photo, Fetch, Biscuit!, The Biggest Splash, Five More Minutes (sw v235)
 - Before (`cube-fun36…40-*`, `cube-real6-inside.mp4`, `games.html`), **CubeTube episodes 66–70**: The Vacuum Bus, Cube School, Captain Corner, The Warm-Up, Oops! The film about the inside of the cube has a cleaner picture (sw v234)
@@ -145,6 +146,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-25: CubeTube episodes 86 to 90 (sw v238). 9 checks passed, 0 failed. BC rankings checked: no changes
 - 2026-12-25: CubeTube episodes 81 to 85 (sw v237). 9 checks passed, 0 failed. BC rankings checked: no changes
 - 2026-12-25: CubeTube episodes 76 to 80 (sw v236). 9 checks passed, 0 failed. BC rankings checked: no changes
 - 2026-12-25: CubeTube episodes 71 to 75 (sw v235). 9 checks passed, 0 failed. BC rankings checked: no changes
