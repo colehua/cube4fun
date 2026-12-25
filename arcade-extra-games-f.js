@@ -4185,9 +4185,10 @@ if (!(carPic(c))) {
         canvas.style.touchAction = 'none';
         const W = canvas.width, H = canvas.height, BEST_KEY = 'cube_' + ID + '_best';
         let active = false, paused = false, raf = null, lastTs = 0;
-        let score = 0, best = readBestScore(BEST_KEY), side = -1, fury = 100, chopAnim = 0, shake = 0;
+        let score = 0, best = readBestScore(BEST_KEY), side = -1, fury = 100, chopAnim = 0, shake = 0, dizzy = 0; // dizzy: seconds you cannot do anything
+        const DIZZY = 3;
         let logs = [], flying = [], pops = [];
-        // 🌐 Race with friends (2 to 4 players): the same trunk for everybody, 30 seconds, most chops without a branch on the head wins
+        // 🌐 Race with friends (2 to 4 players): the same trunk for everybody, 30 seconds, the most wood wins; a branch on the head makes you dizzy for 3 seconds
         const RACE_TIME = 30, RACE_READY = 4, RACE_WAIT = 7, TEAMS = ['#38bdf8', '#fb7185', '#4ade80', '#c084fc'];
         let race = null, roll = Math.random; // race: { host, slot, at, list: [{ slot, name, n, dead, done }], over, win, overAt, tick }
         const raceClock = () => (performance.now() - race.at) / 1000 - RACE_READY; // below 0: get ready
@@ -4204,7 +4205,7 @@ if (!(carPic(c))) {
             const t = raceClock(), me = raceMe(); if (!me) return;
             me.n = score; if (!me.done && t >= RACE_TIME) { me.done = true; safeSfx('score'); if (!race.host) racePush(); }
             if (race.host && (race.list.every((x) => x.done) || t >= RACE_TIME + RACE_WAIT)) {
-                const alive = race.list.filter((x) => x.done && !x.dead), top = Math.max(1, ...alive.map((x) => x.n));
+                const alive = race.list.filter((x) => x.done), top = Math.max(1, ...alive.map((x) => x.n));
                 raceOver(alive.filter((x) => x.n === top).map((x) => x.slot)); racePush();
             }
         }
@@ -4214,25 +4215,25 @@ if (!(carPic(c))) {
         }
         function raceEnd() {
             const n = race.win.length, mine = race.win.includes(race.slot), name = n ? race.list.filter((x) => race.win.includes(x.slot)).map((x) => x.name).join(' & ') : '';
-            return !n ? ['🌲 THE TREE WINS!', 'Nobody chopped without an accident.', '#fb923c'] : n > 1 ? ['🤝 IT IS A TIE!', `${name}: ${race.list.find((x) => x.slot === race.win[0]).n} chops each`, '#fde047'] : [mine ? '👑 YOU WIN!' : `🏆 ${name} WINS!`, `${race.list.find((x) => x.slot === race.win[0]).n} chops in 30 seconds`, mine ? '#fde047' : '#fb923c'];
+            return !n ? ['🌲 THE TREE WINS!', 'Nobody chopped any wood.', '#fb923c'] : n > 1 ? ['🤝 IT IS A TIE!', `${name}: ${race.list.find((x) => x.slot === race.win[0]).n} chops each`, '#fde047'] : [mine ? '👑 YOU WIN!' : `🏆 ${name} WINS!`, `${race.list.find((x) => x.slot === race.win[0]).n} chops in 30 seconds`, mine ? '#fde047' : '#fb923c'];
         }
-        function raceHurt() {
-            const me = raceMe(); shake = 0.3; safeSfx('bonk'); if (!me || me.done) return;
-            me.dead = me.done = true; me.n = score; pops.push({ x: W / 2, y: H - 200, txt: '💥 BONK! You are out!', col: '#f87171', life: 1.6 }); racePush(); raceCheck();
+        function bonk() { // a branch on the head: 3 seconds of stars, no chopping
+            dizzy = DIZZY; shake = 0.35; chopAnim = 0; side = -side; safeSfx('bonk'); [420, 360, 300].forEach((f, k) => setTimeout(() => active && playTone(f, 0.14, 'sine', 0.08), 160 + k * 170));
+            pops.push({ x: W / 2, y: H - 200, txt: '💥 BONK! You are dizzy!', col: '#f87171', life: 1.6 }); if (race) { const me = raceMe(); me.n = score; me.dead = true; racePush(); } updateHud();
         }
         function drawRace() {
             const t = raceClock(), left = Math.max(0, Math.min(RACE_TIME, RACE_TIME - t)), me = raceMe(), text = (s, x, y, size, col, align = 'center') => { ctx.font = `900 ${size}px Outfit, sans-serif`; ctx.textAlign = align; ctx.lineWidth = size / 6; ctx.strokeStyle = 'rgba(2,6,23,0.85)'; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y); };
             ctx.save(); text(`⏱️ ${Math.ceil(left)}`, W - 92, 48, 44, left <= 5 && t > 0 ? '#f87171' : '#fff7ed');
-            const order = race.list.slice().sort((a, b) => a.dead - b.dead || b.n - a.n || a.slot - b.slot), top = Math.max(10, ...race.list.map((x) => x.n));
+            const order = race.list.slice().sort((a, b) => b.n - a.n || a.slot - b.slot), top = Math.max(10, ...race.list.map((x) => x.n));
             order.forEach((x, i) => { // everybody's wood, the best on top
                 const y = 14 + i * 46, mine = x.slot === race.slot; ctx.globalAlpha = 0.88; ctx.fillStyle = '#0b1020'; ctx.beginPath(); ctx.roundRect(12, y, 196, 40, 10); ctx.fill(); ctx.globalAlpha = 1;
-                ctx.fillStyle = TEAMS[x.slot % 4]; ctx.globalAlpha = x.dead ? 0.18 : 0.42; ctx.beginPath(); ctx.roundRect(12, y, Math.max(20, 196 * x.n / top), 40, 10); ctx.fill(); ctx.globalAlpha = 1;
+                ctx.fillStyle = TEAMS[x.slot % 4]; ctx.globalAlpha = x.dead ? 0.22 : 0.42; ctx.beginPath(); ctx.roundRect(12, y, Math.max(20, 196 * x.n / top), 40, 10); ctx.fill(); ctx.globalAlpha = 1;
                 if (mine) { ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(12, y, 196, 40, 10); ctx.stroke(); }
-                text(`${x.dead ? '💥' : '🪓'} ${mine ? 'YOU' : x.name}`, 20, y + 26, 15, x.dead ? '#94a3b8' : '#ffffff', 'left'); text(String(x.n), 200, y + 27, 19, x.dead ? '#94a3b8' : '#fde047', 'right');
+                text(`${x.dead ? '😵' : '🪓'} ${mine ? 'YOU' : x.name}`, 20, y + 26, 15, x.dead ? '#94a3b8' : '#ffffff', 'left'); text(String(x.n), 200, y + 27, 19, x.dead ? '#94a3b8' : '#fde047', 'right');
             });
-            if (t < 0) { const k = Math.ceil(-t); text(k > 3 ? 'READY?' : String(k), W / 2, H / 2 + 20, k > 3 ? 64 : 110, '#fde047'); text('30 seconds. Most wood wins. Do not touch a branch!', W / 2, H / 2 + 62, 18, '#ffffff'); }
+            if (t < 0) { const k = Math.ceil(-t); text(k > 3 ? 'READY?' : String(k), W / 2, H / 2 + 20, k > 3 ? 64 : 110, '#fde047'); text('30 seconds. Most wood wins. A branch makes you dizzy!', W / 2, H / 2 + 62, 18, '#ffffff'); }
             else if (t < 0.8) text('CHOP!', W / 2, H / 2 + 20, 90, '#4ade80');
-            else if (!race.over && me && me.done) { text(me.dead ? '💥 YOU ARE OUT' : '⏱️ TIME IS UP!', W / 2, H / 2, 46, me.dead ? '#f87171' : '#fde047'); text('Wait for your friends...', W / 2, H / 2 + 36, 20, '#ffffff'); }
+            else if (!race.over && me && me.done) { text('⏱️ TIME IS UP!', W / 2, H / 2, 46, '#fde047'); text('Wait for your friends...', W / 2, H / 2 + 36, 20, '#ffffff'); }
             ctx.restore();
         }
 
@@ -4249,36 +4250,26 @@ if (!(carPic(c))) {
             return { branch: r < 0.38 ? -1 : (r < 0.76 ? 1 : 0), col: roll() < 0.5 ? '#b45309' : '#92400e' };
         }
         function chop(dir) {
-            if (!active || paused || (race && (race.over || raceClock() < 0 || raceClock() >= RACE_TIME || raceMe()?.done !== false))) return;
+            if (!active || paused || dizzy > 0 || (race && (race.over || raceClock() < 0 || raceClock() >= RACE_TIME || raceMe()?.done !== false))) return;
             side = dir; chopAnim = 0.12;
-            if (logs[0].branch === side) {
-                if (race) { raceHurt(); return; }
-                active = false; shake = 0.3; best = saveBestScore(BEST_KEY, score, ID + '-best');
-                safeSfx('gameover'); draw('💥 BONKED BY BRANCH!', `Chops: ${score} • Best: ${best} • Tap to Retry!`, '#f87171');
-                return;
-            }
+            if (logs[0].branch === side) { bonk(); return; }
             const chopped = logs.shift();
             flying.push({ x: W / 2, y: H - 105, vx: -side * 420, vy: -140, rot: 0, vr: -side * 10, col: chopped.col });
             logs.push(makeLog(logs[logs.length - 1].branch));
             score++; fury = Math.min(100, fury + 11);
             playTone(260 + Math.min(340, score * 3), 0.06, 'square', 0.12);
-            if (logs[0].branch === side) {
-                if (race) { raceHurt(); return; }
-                active = false; shake = 0.3; best = saveBestScore(BEST_KEY, score, ID + '-best');
-                safeSfx('gameover'); draw('💥 BRANCH HIT YOU!', `Chops: ${score} • Best: ${best} • Tap to Retry!`, '#f87171');
-                return;
-            }
-            if (race) { raceMe().n = score; updateHud(); return; }
+            const ouch = logs[0].branch === side; // the next branch came down on your head
+            if (race) { raceMe().n = score; if (ouch) bonk(); else updateHud(); return; }
             if (score % 20 === 0) {
                 safeCoins(5, `Timber Chop ${score}!`, ID);
                 pops.push({ x: W / 2, y: H - 180, txt: `🔥 ${score} CHOPS! +5 💰`, col: '#fde047', life: 0.9 });
             }
             if (score > best) best = saveBestScore(BEST_KEY, score, ID + '-best');
-            updateHud();
+            if (ouch) bonk(); else updateHud();
         }
         function startGame() {
             safeAudio(); if (raf) cancelAnimationFrame(raf); pauseOthers(ID);
-            active = true; paused = false; score = 0; side = -1; fury = 100; chopAnim = 0; shake = 0;
+            active = true; paused = false; score = 0; side = -1; fury = 100; chopAnim = 0; shake = 0; dizzy = 0;
             logs = [{ branch: 0, col: '#b45309' }, { branch: 0, col: '#92400e' }];
             for (let i = 0; i < 8; i++) logs.push(makeLog(logs[logs.length - 1].branch));
             flying = []; pops = [];
@@ -4302,10 +4293,11 @@ if (!(carPic(c))) {
         function update(dt) {
             if (chopAnim > 0) chopAnim -= dt;
             if (shake > 0) shake -= dt;
+            if (dizzy > 0 && (dizzy = Math.max(0, dizzy - dt)) === 0) { playTone(660, 0.12, 'triangle', 0.12); if (race && raceMe()) { raceMe().dead = false; racePush(); } }
             if (race) { // in a race the bar on top is the time
                 const t = raceClock(), k = Math.ceil(-t); if (k !== race.tick && k >= 0 && k <= 3) { race.tick = k; playTone(k ? 520 : 880, k ? 0.12 : 0.3, 'square', 0.13); }
                 raceCheck(); fury = 100 * Math.max(0, Math.min(1, 1 - t / RACE_TIME));
-            } else fury -= (15 + Math.min(34, score * 0.25)) * dt;
+            } else fury -= (15 + Math.min(34, score * 0.25)) * dt * (dizzy > 0 ? 0.35 : 1); // the fury waits a little while you see stars
             if (fury <= 0 && !race) {
                 fury = 0; active = false; best = saveBestScore(BEST_KEY, score, ID + '-best');
                 safeSfx('gameover'); draw('⏱️ FURY RAN OUT!', `Chops: ${score} • Best: ${best} • Tap to Retry!`, '#fb923c');
@@ -4361,7 +4353,13 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
             ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.strokeRect(W / 2 - 140, 18, 280, 18);
             // Karate Cubie
             const px = W / 2 + side * 98 + (chopAnim > 0 ? -side * 22 : 0);
-            drawMiniCubie(ctx, px, H - 94, 48, { useSkin: true, body: '#ef4444', stickers: ['#ffffff', '#fde047', '#ef4444', '#1e293b'] });
+            ctx.save(); if (dizzy > 0) { ctx.translate(px, H - 70); ctx.rotate(Math.sin(performance.now() / 130) * 0.22); ctx.translate(-px, 70 - H); }
+            drawMiniCubie(ctx, px, H - 94, 48, { useSkin: true, body: '#ef4444', stickers: ['#ffffff', '#fde047', '#ef4444', '#1e293b'] }); ctx.restore();
+            if (dizzy > 0) { // stars go around the head, and a ring shows how long
+                const now = performance.now() / 1000; ctx.save(); ctx.textAlign = 'center'; ctx.font = '22px sans-serif'; for (let k = 0; k < 5; k++) { const a = now * 5 + k * Math.PI * 0.4; ctx.globalAlpha = Math.sin(a) > 0 ? 1 : 0.55; ctx.fillText(k % 2 ? '💫' : '⭐', px + Math.cos(a) * 44, H - 132 + Math.sin(a) * 11); } ctx.globalAlpha = 1;
+                ctx.font = '900 26px Outfit, sans-serif'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(2,6,23,0.85)'; const t = `😵 DIZZY ${Math.ceil(dizzy)}`; ctx.strokeText(t, px, H - 160); ctx.fillStyle = '#fde047'; ctx.fillText(t, px, H - 160);
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(px - 50, H - 152, 100, 7); ctx.fillStyle = '#facc15'; ctx.fillRect(px - 50, H - 152, 100 * dizzy / DIZZY, 7); ctx.restore();
+            }
             ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.font = '900 18px Outfit, sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('◀ TAP LEFT', 120, H - 24); ctx.fillText('TAP RIGHT ▶', W - 120, H - 24);
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.font = '900 18px Outfit, sans-serif'; ctx.fillText(pp.txt, pp.x, pp.y); }
@@ -4397,7 +4395,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
         if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
             global.CubeJoin.registerOnline2P(ID, {
                 title: '🥋 Timber Chop Race',
-                desc: '🪓 2 to 4 friends chop the same tree for 30 seconds. The most wood wins, but a branch on your head and you are out!',
+                desc: '🪓 2 to 4 friends chop the same tree for 30 seconds. The most wood wins. A branch on your head makes you dizzy for 3 seconds!',
                 allowMultiCount: true, allowLocal2P: false, allowSolo: true, soloLabel: '🥋 Play alone',
                 onStartMatch: raceStart,
                 onStopMatch() { race = null; roll = Math.random; active = false; if (raf) { cancelAnimationFrame(raf); raf = null; } renderIdle(); updateHud(); },
@@ -4418,7 +4416,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
         registerGame(ID, {
             start() { if (race) { raceAgain(); return; } startGame(); }, togglePause,
             stop() { active = false; paused = false; if (raf) { cancelAnimationFrame(raf); raf = null; } },
-            _test: { chop, state: () => ({ score, active, race, logs: logs.map((l) => l.branch) }) },
+            _test: { chop, state: () => ({ score, active, race, dizzy, side, logs: logs.map((l) => l.branch) }) },
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
