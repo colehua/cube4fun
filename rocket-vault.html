@@ -14,7 +14,8 @@
     <script src="mobile-bridge.js?v=1"></script>
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync22"></script>
+    <script src="arcade-face-net.js?v=1"></script>
+    <script src="arcade-accounts.js?v=sync23"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <script src="arcade-realism-fx.js?v=4"></script>
     <style>
@@ -1225,7 +1226,7 @@
                         <button id="vault-signin-submit" type="submit" class="vault-btn">🤳 Sign In</button>
                     </div>
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:2px;">
-                        <span style="font-size:0.78rem; color:#94a3b8;">Press Sign In to open the 🤳 Face Scanner — ignores background, haircuts &amp; mustache (matches permanent eye color, moles &amp; core face), then type your password. Both are required!</span>
+                        <span style="font-size:0.78rem; color:#94a3b8;">Press Sign In to open the 🤳 Face Scanner — it finds your face by itself, also with a new haircut or less light. Then type your password. Both are required!</span>
                         <button type="button" class="cmd-chip" onclick="openVaultChangePasswordFromSignIn()">🔑 Change Password</button>
                     </div>
                     <div id="vault-signin-hint" style="font-size:0.8rem; color:#fde68a; display:none;"></div>
@@ -2537,7 +2538,15 @@
             if (!v || typeof CubeAccounts === 'undefined') return;
             const isFace = vaultPhotoTarget === 'face-create' || vaultPhotoTarget === 'face-active';
             if (isFace) {
-                const res = CubeAccounts.captureVideoToFaceEnrollment(v, vaultCameraFacing !== 'environment');
+                if (snapVaultCamera.busy) return;
+                snapVaultCamera.busy = true;
+                const saveMsg = vaultPhotoTarget === 'face-active' ? 'vault-edit-face-msg' : 'vault-create-msg';
+                setVaultAcctMsg(saveMsg, '⏳ Getting the face scanner ready...', '');
+                let res;
+                try { res = await CubeAccounts.enrollVideoFaceAsync(v, vaultCameraFacing !== 'environment', null, (done, all, hint) => setVaultAcctMsg(saveMsg, hint || `🤳 Look ${done} of ${all}. Turn your head a little bit!`, '')); }
+                catch (_) { res = { ok: false, error: 'The camera stopped. Try again!' }; }
+                finally { snapVaultCamera.busy = false; }
+                if (!v.srcObject) return; // the player closed the camera
                 if (!res.ok) {
                     setVaultAcctMsg(vaultPhotoTarget === 'face-active' ? 'vault-edit-face-msg' : 'vault-create-msg', res.error, 'error');
                     return;
@@ -2775,6 +2784,13 @@
                     st.textContent = vaultPendingFace.mode === 'identify'
                         ? '🤳 Scanning your face to unlock your account...'
                         : '🤳 Scanning live... center your face inside the oval!';
+                }
+                if (window.CubeFaceNet) {
+                    const readyText = st ? st.textContent : '';
+                    if (st) st.textContent = '⏳ Getting the face scanner ready...';
+                    await window.CubeFaceNet.load();
+                    if (!vaultPendingFace || vaultFaceStream !== stream) return;
+                    if (st) st.textContent = readyText;
                 }
                 vaultFaceTimer = setInterval(() => runVaultFaceScanCheck(false), 360);
             } catch (err) {

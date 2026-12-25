@@ -747,6 +747,10 @@
         if (Array.isArray(obj.focus) && obj.focus.length === 64) {
             clean.focus = obj.focus.map(function (n) { return Number(n) ? 1 : 0; });
         }
+        // 🤳 128 numbers of the face network (arcade-face-net.js): much safer than the patterns above
+        if (Array.isArray(obj.net) && obj.net.length === 128 && obj.net.every(function (n) { return typeof n === 'number' && isFinite(n) && Math.abs(n) <= 1000; })) {
+            clean.net = obj.net.map(function (n) { return Math.round(n); });
+        }
         const out = JSON.stringify(clean);
         return out.length <= MAX_FACE_SIGNATURE_CHARS ? out : '';
     }
@@ -1522,7 +1526,67 @@
         if (!photoRes.ok) return photoRes;
         const sigRes = await extractFaceSignatureFromDataUrl(photoRes.dataUrl);
         if (!sigRes.ok) return sigRes;
+        const N = faceNet();
+        if (N && await N.load()) {
+            const img = await loadFaceImage(photoRes.dataUrl), seen = img ? await N.read(img, img.naturalWidth || img.width, img.naturalHeight || img.height, false) : { off: true };
+            if (seen.ok) { const sig = JSON.parse(sigRes.signature); sig.net = N.pack(seen.net); return { ok: true, dataUrl: photoRes.dataUrl, signature: sanitizeFaceSignature(sig) }; }
+            if (!seen.off) return { ok: false, error: seen.error };
+        }
         return { ok: true, dataUrl: photoRes.dataUrl, signature: sigRes.signature };
+    }
+
+    // ---- 🤳 The face network. Every function here gives null when it cannot be used; then the old patterns decide
+    const faceNet = function () { return global.CubeFaceNet || null; };
+    const facePhotoNets = Object.create(null); // saved picture -> its numbers (accounts from before the network)
+    async function faceNetOfAccount(faceSignature, facePhoto) {
+        const N = faceNet(), clean = sanitizeFaceSignature(faceSignature);
+        if (!N) return null;
+        if (clean) { const net = JSON.parse(clean).net; if (N.valid(net)) return N.unpack(net); }
+        const photo = sanitizeAvatarPhoto(facePhoto);
+        if (!photo) return null;
+        if (facePhotoNets[photo] === undefined) {
+            const img = await loadFaceImage(photo), seen = img ? await N.read(img, img.naturalWidth || img.width, img.naturalHeight || img.height, false) : { ok: false };
+            if (seen.off) return null;
+            facePhotoNets[photo] = seen.ok ? seen.net : null;
+        }
+        return facePhotoNets[photo];
+    }
+    function loadFaceImage(url) {
+        return new Promise(function (resolve) { const img = new Image(); img.onload = function () { resolve(img); }; img.onerror = function () { resolve(null); }; img.src = url; });
+    }
+    // Who is in the picture? list = accounts. { result } or { result, rest: accounts without a readable saved face } or null
+    async function faceNetMatch(source, w, h, mirror, list) {
+        const N = faceNet();
+        if (!N || !(await N.load())) return null;
+        const known = [], rest = [];
+        for (let i = 0; i < list.length; i++) { const net = await faceNetOfAccount(list[i].faceSignature, list[i].facePhoto); if (net) known.push({ account: list[i], net: net }); else rest.push(list[i]); }
+        if (!known.length) return null;
+        const live = await N.read(source, w, h, mirror);
+        if (live.off) return null;
+        const base = { ok: false, matched: false, ambiguous: false, score: 0, percent: 0, threshold: FACE_MATCH_THRESHOLD, account: null, error: '' };
+        if (!live.ok) return { result: Object.assign(base, { error: live.error }), rest: [] };
+        known.forEach(function (k) { k.far = N.distance(k.net, live.net); });
+        known.sort(function (a, b) { return a.far - b.far; });
+        const best = known[0], second = known[1], close = best.far <= N.LIMIT, ambiguous = Boolean(close && second && second.far <= N.LIMIT && second.far - best.far < 0.04);
+        return { rest: close ? [] : rest, result: Object.assign(base, { ok: true, matched: close && !ambiguous, ambiguous: ambiguous, score: close ? N.score(best.far) : Math.min(0.59, N.score(best.far)), percent: N.percent(best.far), account: close && !ambiguous ? best.account : null, bestCandidate: best.account,
+            error: ambiguous ? 'Two saved faces look almost the same. Type your account name first!' : '' }) };
+    }
+    // Saving a face: five looks in about two seconds make one good average. tell(done, all, hint) shows how far it is
+    async function enrollVideoFaceAsync(videoEl, mirror, focusGrid, tell) {
+        const N = faceNet(), LOOKS = 5, say = typeof tell === 'function' ? tell : function () {};
+        const basic = captureVideoToFaceEnrollment(videoEl, mirror, focusGrid);
+        if (!basic.ok || !N || !(await N.load())) return basic;
+        const looks = []; let photo = basic, hint = '', sure = 0;
+        for (let i = 0; i < 14 && looks.length < LOOKS; i++) {
+            if (!videoEl.videoWidth) return { ok: false, error: 'The camera stopped. Open it again!' };
+            const seen = await N.read(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false);
+            if (seen.off) return basic;
+            if (seen.ok) { looks.push(seen.net); if (seen.sure > sure) { const p = captureVideoToFaceEnrollment(videoEl, mirror, focusGrid); if (p.ok) { photo = p; sure = seen.sure; } } }
+            hint = seen.ok ? '' : seen.error; say(looks.length, LOOKS, hint); await N.later(160);
+        }
+        if (looks.length < 3) return { ok: false, error: hint || 'I could not see your face well. Try again with more light!' };
+        const sig = JSON.parse(photo.signature); sig.net = N.pack(N.average(looks));
+        return { ok: true, dataUrl: photo.dataUrl, signature: sanitizeFaceSignature(sig), looks: looks.length };
     }
 
     // Reference signature for matching: a current (v3) stored signature wins;
@@ -1566,6 +1630,8 @@
         if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
             return { ok: false, matched: false, score: 0, percent: 0, error: 'Camera is warming up...' };
         }
+        const byNet = await faceNetMatch(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false, [{ faceSignature: targetFaceSignature, facePhoto: targetFacePhoto }]);
+        if (byNet) return Object.assign(byNet.result, { account: null });
         const refSig = await resolveReferenceSignature(targetFaceSignature, targetFacePhoto);
         if (!refSig) {
             return { ok: false, matched: false, score: 0, percent: 0, error: 'No reference face picture saved on this account.' };
@@ -1582,7 +1648,15 @@
         return bestFaceComparison(refSig, liveSigs);
     }
 
+    async function faceNetMatchFile(file, list) {
+        if (!faceNet() || !(await faceNet().load())) return null;
+        const photo = await processImageFileToAvatar(file, 256), img = photo.ok ? await loadFaceImage(photo.dataUrl) : null;
+        return img ? faceNetMatch(img, img.naturalWidth || img.width, img.naturalHeight || img.height, false, list) : null;
+    }
+
     async function verifyImageFileFace(file, targetFaceSignature, targetFacePhoto) {
+        const byNet = await faceNetMatchFile(file, [{ faceSignature: targetFaceSignature, facePhoto: targetFacePhoto }]);
+        if (byNet) return Object.assign(byNet.result, { account: null });
         const refSig = await resolveReferenceSignature(targetFaceSignature, targetFacePhoto);
         if (!refSig) {
             return { ok: false, matched: false, score: 0, percent: 0, error: 'No reference face picture saved on this account.' };
@@ -1700,6 +1774,9 @@
         if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
             return { ok: false, matched: false, score: 0, percent: 0, account: null, error: 'Camera is warming up...' };
         }
+        const byNet = await faceNetMatch(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false, Array.isArray(candidates) ? candidates : []);
+        if (byNet && !byNet.rest.length) return byNet.result;
+        if (byNet) candidates = byNet.rest; // only accounts whose saved picture shows no clear face
         const ready = await resolveReadyFaceCandidates(candidates);
         if (ready.length === 0) {
             return { ok: false, matched: false, score: 0, percent: 0, account: null, error: 'No accounts with Face ID saved yet.' };
@@ -1722,6 +1799,9 @@
     }
 
     async function identifyImageFileFace(file, candidates) {
+        const byNet = await faceNetMatchFile(file, Array.isArray(candidates) ? candidates : []);
+        if (byNet && !byNet.rest.length) return byNet.result;
+        if (byNet) candidates = byNet.rest;
         const ready = await resolveReadyFaceCandidates(candidates);
         if (ready.length === 0) {
             return { ok: false, matched: false, score: 0, percent: 0, account: null, error: 'No accounts with Face ID saved yet.' };
@@ -4715,6 +4795,7 @@
         extractFaceSignatureFromCanvas: extractFaceSignatureFromCanvas,
         extractFaceSignatureFromDataUrl: extractFaceSignatureFromDataUrl,
         captureVideoToFaceEnrollment: captureVideoToFaceEnrollment,
+        enrollVideoFaceAsync: enrollVideoFaceAsync,
         processImageFileToFaceEnrollment: processImageFileToFaceEnrollment,
         compareFaceSignatures: compareFaceSignatures,
         describeFaceTraits: describeFaceTraits,

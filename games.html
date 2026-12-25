@@ -31,7 +31,8 @@
     <script src="mobile-bridge.js?v=1"></script>
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync22"></script>
+    <script src="arcade-face-net.js?v=1"></script>
+    <script src="arcade-accounts.js?v=sync23"></script>
     <script src="arcade-studio-fx.js?v=9"></script>
     <script src="arcade-props.js?v=5"></script>
     <script src="arcade-block3d.js?v=5"></script>
@@ -20572,7 +20573,19 @@
                 ? 'account-edit-photo-msg'
                 : (currentPhotoTarget === 'face-active' ? 'account-edit-face-msg' : 'account-create-msg');
             if (isFaceMode) {
-                const res = CubeAccounts.captureVideoToFaceEnrollment(video, cameraFacingMode !== 'environment', faceFocusGridFromEllipses());
+                if (faceEnrollBusy) return;
+                faceEnrollBusy = true;
+                const snapBtn = document.getElementById('btn-camera-snap-action');
+                if (snapBtn) snapBtn.disabled = true;
+                setAccountMsg(msgId, '⏳ Getting the face scanner ready...', '');
+                let res;
+                try {
+                    res = await CubeAccounts.enrollVideoFaceAsync(video, cameraFacingMode !== 'environment', faceFocusGridFromEllipses(), (done, all, hint) => {
+                        setAccountMsg(msgId, hint || `🤳 Look ${done} of ${all}. Turn your head a little bit!`, '');
+                    });
+                } catch (_) { res = { ok: false, error: 'The camera stopped. Try again!' }; }
+                finally { faceEnrollBusy = false; if (snapBtn) snapBtn.disabled = false; }
+                if (!activeCameraStream) return; // the player closed the camera
                 if (!res.ok) {
                     playSfx('bonk');
                     setAccountMsg(msgId, res.error, 'error');
@@ -20592,6 +20605,7 @@
         }
 
         let faceScanDismissedByUser = false;
+        let faceEnrollBusy = false;
 
         // LIVE FACE SCAN SIGN-IN VERIFIER
         function stopFaceScanStream() {
@@ -20911,6 +20925,13 @@
                     statusEl.textContent = pendingFaceSignIn.mode === 'identify'
                         ? '🤳 Scanning your face to unlock your account...'
                         : `🤳 Scanning live for "${pendingFaceSignIn.name}" — center your face inside the oval!`;
+                }
+                if (window.CubeFaceNet) {
+                    const readyText = statusEl ? statusEl.textContent : '';
+                    if (statusEl) statusEl.textContent = '⏳ Getting the face scanner ready...';
+                    await window.CubeFaceNet.load();
+                    if (!pendingFaceSignIn || faceScanStream !== stream) return;
+                    if (statusEl) statusEl.textContent = readyText;
                 }
                 faceScanTimer = setInterval(() => { runFaceScanCheckNow(false); }, 360);
             } catch (err) {

@@ -2735,9 +2735,9 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=97') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync22') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=97') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync23') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
-        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync22'), `${accPage} must stay synced on arcade-accounts.js?v=sync22`);
+        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync23'), `${accPage} must stay synced on arcade-accounts.js?v=sync23`);
     }
     const mpSlotSrc = fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8');
     assert.ok(mpSlotSrc.includes("slotSuffix ? ('__' + slotSuffix) : ''") && mpSlotSrc.includes('liveSlotDoc: true'), 'arcade-multiplayer.js must write Guest live updates to dedicated zero-contention per-slot Firestore docs');
@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v209"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v210"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -9193,6 +9193,33 @@ try { // 🪓 Timber Chop race: a host and two guests chop the same tree for 30 
     pass('Timber Chop race with Host / Join: 2 to 4 friends, the same tree, 30 seconds; the most wood without an accident wins');
 } catch (err) {
     fail('Timber Chop race', err);
+}
+
+try { // 🤳 Face Scan with the face network: the owner gets in, a stranger does not, and the old accounts work too
+    const pics = { a: 0, a2: 0.24, b: 1.4, c: 2.9, a3: 0.3 }, vec = (k) => Array.from({ length: 128 }, (_, i) => 0.1 * Math.sin(i * 1.7 + (k > 1 ? k * i : 0)) + (k < 1 && k > 0 ? k / Math.sqrt(128) * (i % 2 ? 1 : -1) : 0)); let faces = 1, big = 200, broken = false, loads = 0;
+    const boot = (net = true) => {
+        const { sandbox: sb } = makeBaseSandbox(null); const canvas = () => { const c = { width: 1, height: 1, toDataURL: () => 'data:image/jpeg;base64,AAAA', getContext: () => ({ save() {}, restore() {}, translate() {}, scale() {}, fillRect() {}, putImageData() {}, drawImage(s) { c.who = s.who; }, getImageData: (x, y, w, h) => { const d = new Uint8ClampedArray(w * h * 4); for (let i = 0; i < d.length; i++) d[i] = i % 4 === 3 ? 255 : 90 + ((i >> 2) * 37 % 97); return { data: d }; } }) }; return c; };
+        const create = sb.document.createElement; sb.document.createElement = (t) => t === 'canvas' ? canvas() : create.call(sb.document, t); sb.setTimeout = (f) => { queueMicrotask(f); return 1; };
+        sb.Image = class { set src(v) { this.who = /BBBB/.test(v) ? 'a' : 'none'; this.width = this.height = this.naturalWidth = this.naturalHeight = 128; queueMicrotask(() => this.onload()); } };
+        const one = { loadFromUri: async (u) => { loads++; assert.ok(fs.existsSync(path.join(ROOT, u, 'face-api.js'))); if (broken) throw new Error('offline'); } };
+        if (net) sb.faceapi = { tf: { setBackend: async (b) => b === 'cpu', ready: async () => {} }, nets: { tinyFaceDetector: one, faceLandmark68TinyNet: one, faceRecognitionNet: one }, TinyFaceDetectorOptions: class {}, detectAllFaces: (c) => ({ withFaceLandmarks: () => ({ withFaceDescriptors: async () => pics[c.who] === undefined ? [] : Array.from({ length: faces }, () => ({ detection: { score: 0.9, box: { width: big, height: big } }, descriptor: vec(pics[c.who]) })) }) }) };
+        const box = vm.createContext(sb); for (const f of net ? ['arcade-face-net.js', 'arcade-accounts.js'] : ['arcade-accounts.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), box, { filename: f }); return sb;
+    };
+    const sb = boot(), CA = sb.CubeAccounts, cam = (who) => ({ who, videoWidth: 480, videoHeight: 480 }), hints = []; const saved = await CA.enrollVideoFaceAsync(cam('a'), true, null, (d, n) => hints.push(d + '/' + n)); assert.ok(saved.ok, saved.error); assert.equal(hints.join(), '1/5,2/5,3/5,4/5,5/5');
+    const sig = JSON.parse(CA.sanitizeFaceSignature(saved.signature)); assert.equal(sig.net.length, 128, 'The 128 numbers are saved with the account'); assert.equal(sig.v, 4); assert.ok(saved.signature.length < 4096); assert.equal(JSON.parse(CA.sanitizeFaceSignature({ ...sig, net: [1, 2] })).net, undefined); assert.equal(JSON.parse(CA.sanitizeFaceSignature({ ...sig, net: sig.net.map(() => 'x') })).net, undefined);
+    const D = sb.CubeFaceNet.distance; assert.ok(D(vec(0), vec(0.24)) < 0.3 && D(vec(0), vec(1.4)) > 0.7); const check = (who) => CA.verifyLiveVideoFace(cam(who), saved.signature, '', true);
+    let r = await check('a2'); assert.ok(r.matched && r.score >= 0.68 && r.percent > 85, JSON.stringify(r)); for (const s of ['b', 'c']) { r = await check(s); assert.ok(r.ok && !r.matched && r.score < 0.6 && r.percent < 60, `A stranger stays out: ${JSON.stringify(r)}`); }
+    r = await check('wall'); assert.ok(!r.ok && /no face/.test(r.error)); faces = 2; r = await check('a'); assert.ok(!r.ok && /two faces/.test(r.error)); assert.equal((await CA.enrollVideoFaceAsync(cam('a'), true)).ok, false, 'Two people cannot save one face'); faces = 1; big = 40; r = await check('a'); assert.ok(!r.ok && /closer/.test(r.error)); big = 200; assert.equal((await CA.enrollVideoFaceAsync(cam('wall'), true)).ok, false);
+    // which account is it? An account from before has only its picture; that is enough
+    const other = await CA.enrollVideoFaceAsync(cam('b'), true), old = { id: 'old', name: 'Old', faceSignature: '', facePhoto: 'data:image/jpeg;base64,BBBB' }, list = [{ id: 'bea', name: 'Bea', faceSignature: other.signature, facePhoto: '' }, old]; r = await CA.identifyLiveVideoFace(cam('a2'), list, true); assert.equal(r.account.id, 'old'); r = await CA.identifyLiveVideoFace(cam('b'), list, true); assert.equal(r.account.id, 'bea'); r = await CA.identifyLiveVideoFace(cam('c'), list, true); assert.equal(r.account, null);
+    r = await CA.identifyLiveVideoFace(cam('a2'), [old, { id: 'twin', name: 'Twin', faceSignature: saved.signature }], true); assert.ok(r.ambiguous && !r.account, 'Two accounts with the same face: ask for the name'); assert.equal(loads, 3, 'The models load only once');
+    // without the network the old patterns still work
+    broken = true; const off = boot().CubeAccounts, plainFace = await off.enrollVideoFaceAsync(cam('a'), true); assert.ok(plainFace.ok && !JSON.parse(plainFace.signature).net); assert.ok((await off.verifyLiveVideoFace(cam('a'), plainFace.signature, '', true)).matched); assert.ok((await boot(false).CubeAccounts.enrollVideoFaceAsync(cam('a'), true)).ok);
+    for (const p of ['games.html', 'rocket-vault.html']) { const h = fs.readFileSync(path.join(ROOT, p), 'utf8'); assert.ok(h.includes('arcade-face-net.js?v=') && h.includes('enrollVideoFaceAsync(') && h.includes('CubeFaceNet.load()'), p); }
+    for (const m of ['tiny_face_detector', 'face_landmark_68_tiny', 'face_recognition']) { const list2 = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor/face', `${m}_model-weights_manifest.json`), 'utf8')); for (const g of list2) for (const f of g.paths) assert.ok(fs.statSync(path.join(ROOT, 'vendor/face', f)).size > 50000, f); } assert.ok(fs.existsSync(path.join(ROOT, 'vendor/face/LICENSE')));
+    pass('Face Scan: a face network finds the owner, keeps strangers out, gives clear hints, and reads the saved picture of old accounts');
+} catch (err) {
+    fail('Face Scan network', err);
 }
 
 try { // 🏠 game mode opens with a home screen: every game has a picture, and there is a search field
