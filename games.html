@@ -9050,6 +9050,14 @@
         }
         .pvz-rock-btn:hover { filter: brightness(1.08); }
         .pvz-rock-btn:active { transform: translateY(2px); }
+        /* The blue i on every plant: a round button inside its card. The see-through edge makes it easy to hit */
+        .pvz-i { position: absolute; z-index: 2; inset-block-end: -4px; inset-inline-end: -4px; display: grid; place-items: center; inline-size: 38px; block-size: 38px; cursor: pointer; border-radius: 50%; touch-action: manipulation; }
+        .pvz-i::before { content: 'i'; display: grid; place-items: center; inline-size: 24px; block-size: 24px; border-radius: 50%; border: 2px solid #ffffff; background: linear-gradient(180deg, #38bdf8, #0369a1); color: #ffffff; font: 900 italic 15px/1 Georgia, 'Times New Roman', serif; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4); }
+        .pvz-i:hover::before, .pvz-i:focus-visible::before { background: #0c4a6e; outline: 3px solid #fde047; }
+        .pvz-i:focus { outline: none; }
+        .pvz-almanac-card .pvz-almanac-desc { padding-inline: 14px 22px; }
+        .pvz-seed-card .pvz-i { inset-block: -6px auto; inset-inline-end: -6px; inline-size: 32px; block-size: 32px; }
+        .pvz-seed-card .pvz-i::before { inline-size: 19px; block-size: 19px; font-size: 12px; border-width: 1.5px; }
         /* Info card of a plant or a zombie */
         .pvz-info { position: relative; display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; border: 2.5px solid #15803d; background: linear-gradient(180deg, #fffbea 0%, #e2f7d5 100%); color: #1f3a17; font-family: 'Outfit', system-ui, sans-serif; line-height: 1.35; }
         .pvz-info[hidden] { display: none; }
@@ -11579,7 +11587,7 @@
                     <div>
                         <div class="pvz-slots-top" style="margin-bottom: 6px;">
                             <span id="pvz-almanac-count" class="pvz-slots-label">🌿 All Plants (2 / 74 Unlocked)</span>
-                            <span style="font-size: 0.78rem; color: #fde68a;">Tap a plant: it goes in or out, and you see its info</span>
+                            <span style="font-size: 0.78rem; color: #fde68a;">Tap a plant: it goes in or out. Tap the blue <b>i</b>: you see its info</span>
                             <button type="button" class="pvz-mini-btn" onclick="openPvzBook('zombies')">📖 Zombie info</button>
                         </div>
                         <div id="pvz-almanac-tabs" class="pvz-picker-modes pvz-scroll-row" role="group" aria-label="Kinds of plants"></div>
@@ -37201,7 +37209,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             cherry:        { id: 'cherry',        name: 'Cherry Bomb', cost: 150, cd: 12.5, hp: 999,  icon: '🍒', unlockLevel: 2,  desc: '3×3 KABOOM blast!', instant: true },
             potatomine:    { id: 'potatomine',    name: 'Spud Mine',   cost: 25,  cd: 8.5,  hp: 95,   icon: '🥔', unlockLevel: 3,  desc: 'Cheap buried bomb' },
             snowpea:       { id: 'snowpea',       name: 'Snow Pea',    cost: 175, cd: 4.5,  hp: 125,  icon: '❄️', unlockLevel: 3,  desc: 'Chills & cools fire' },
-            puffshroom:    { id: 'puffshroom',    name: 'Puff-Shroom', cost: 0,   cd: 3.6,  hp: 90,   icon: '🍄', unlockLevel: 4,  desc: 'Free! Fades after 30 s' },
+            puffshroom:    { id: 'puffshroom',    name: 'Puff-Shroom', cost: 0,   cd: 3.6,  hp: 90,   icon: '🍄', unlockLevel: 4,  desc: 'Free! Gone after 60 s' },
             repeater:      { id: 'repeater',      name: 'Repeater',    cost: 200, cd: 5.0,  hp: 125,  icon: '🔫', unlockLevel: 4,  desc: 'Double pea shots' },
             jalapeno:      { id: 'jalapeno',      name: 'Jalapeño',    cost: 125, cd: 14.0, hp: 999,  icon: '🌶️', unlockLevel: 5,  desc: 'Burns a row, melts its ice', instant: true },
             chomper:       { id: 'chomper',       name: 'Chomper',     cost: 150, cd: 6.5,  hp: 185,  icon: '🪻', unlockLevel: 5,  desc: 'Devours zombie whole!' },
@@ -37619,7 +37627,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         const PVZ_SUNFLOWER_EVERY = 24.0;
         const PVZ_SUNFLOWER_NIGHT = 30.0; // at night a sunflower gives only one sun in 30 seconds: take the Sun-Shroom
         const PVZ_SHROOM_GROWS = 15;      // a Sun-Shroom grows after 15 and after 30 seconds: 25, 50, 75 Sun
-        const PVZ_PUFF_LIFE = 30, PVZ_PUFF_FADE = 4; // a Puff-Shroom stays 30 seconds, then it slowly fades away
+        const PVZ_PUFF_LIFE = 60, PVZ_PUFF_BLINK = 7; // a Puff-Shroom stays 60 seconds. In the last seven it flickers, first slowly, then faster, and then it is gone
+        function pvzPuffLook(age) { // how clear it is: 1 = normal, 0.25 = nearly not there
+            const t = (age - (PVZ_PUFF_LIFE - PVZ_PUFF_BLINK)) / PVZ_PUFF_BLINK; if (!(t > 0)) return 1; if (t >= 1) return 0;
+            const turns = PVZ_PUFF_BLINK * (0.9 * t + 0.95 * t * t); // 0.9 flickers a second at first, 2.8 at the end: never so fast that it hurts the eyes
+            return 1 - (0.45 + 0.30 * t) * (0.5 - 0.5 * Math.cos(turns * Math.PI * 2));
+        }
         const PVZ_ZOMBOSS_LIFE = 5;       // Dr. Cube Zomboss: five times the health
         const PVZ_SUN_LIFE = 8.0;
         const PVZ_WAVE_CLEAR_SUN = 0;
@@ -38859,7 +38872,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         `<span class="pvz-seed-ico" aria-hidden="true">${pvzPlantPic(cfg)}</span>` +
                         `<span class="pvz-seed-name">${cfg.name}</span>` +
                         `<span class="pvz-seed-cost">${cfg.cost}</span>` +
-                        `<span class="pvz-seed-cd" id="pvz-cd-${cfg.id}"></span>` +
+                        `<span class="pvz-seed-cd" id="pvz-cd-${cfg.id}"></span>` + pvzInfoDot(cfg.id) +
                         `</button>`
                     );
                 } else {
@@ -39020,7 +39033,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             cherry: ['💥 Bomb, works at once', '1400', '3×3 tiles', 'Wait until many zombies stand together.'],
             potatomine: ['💥 Buried mine', '1400', 'Its own tile', 'It needs 4 seconds to get ready, so plant it early.'],
             snowpea: ['❄️ Shooter: ice peas', '34 per pea', 'Its own row', 'Makes zombies slow and cools the fire balls of the boss.'],
-            puffshroom: ['🟣 Shooter: spores', '26 per spore', '5 tiles in its row', 'Costs nothing! But it slowly fades away after 30 seconds.'],
+            puffshroom: ['🟣 Shooter: spores', '26 per spore', '5 tiles in its row', 'Costs nothing! But after 60 seconds it is gone. It flickers before that.'],
             repeater: ['🟢 Shooter: 2 peas', '32 + 30', 'Its own row', 'Twice as strong as a Peashooter.'],
             jalapeno: ['🌶️ Fire bomb, works at once', '1400', 'A whole row', 'Burns a full row. It melts the ice balls of the boss!'],
             chomper: ['🪻 Bites', 'Eats one whole zombie', 'The tile in front of it', 'It chews for 8 seconds. Protect it while it eats!'],
@@ -39137,6 +39150,15 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             if (!pvzFoundSet().has(kind)) return `<span class="pvz-info-pic pvz-info-zombie pvz-unknown" aria-hidden="true">${pvzZombiePic(kind)}</span><div class="pvz-info-text"><h2>❓ Not found yet</h2><p class="pvz-info-type">You have not met this zombie. It is still a secret!</p>` + pvzFacts([['📍 Look here', pvzFirstMeet(kind)]]) + '<p>💡 <strong>Tip:</strong> Play there. When this zombie walks onto your lawn, its page opens.</p></div>';
             return `<span class="pvz-info-pic pvz-info-zombie" aria-hidden="true">${pvzZombiePic(kind)}</span><div class="pvz-info-text"><h2>${z.label}</h2><p class="pvz-info-type">${does}</p>` +
                 pvzFacts([['❤️ Health', kind === 'zomboss' ? z.hp * PVZ_ZOMBOSS_LIFE : z.hp + (z.shieldHp ? ` + ${z.shieldHp} 🛡️` : '')], ['👟 Speed', pvzPace(z)], ['🦷 Bite', pvzBiteWord(z)], ['💰 Coins', z.reward], ['📍 First seen', pvzFirstMeet(kind)]]) + `<p>💡 <strong>Tip:</strong> ${beat}</p></div>`;
+        }
+        // ℹ️ The info button on a plant. In the chooser the card opens below; in a battle the book opens and the battle waits
+        const pvzInfoDot = (id) => `<span class="pvz-i" role="button" tabindex="0" aria-label="Info about ${PVZ_PLANTS[id].name}" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); event.preventDefault(); showPvzPlantInfo('${id}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.stopPropagation(); event.preventDefault(); showPvzPlantInfo('${id}'); }"></span>`;
+        function showPvzPlantInfo(id) {
+            if (!PVZ_PLANTS[id]) return false;
+            const chooser = document.getElementById('pvz-picker-dialog');
+            if (typeof playSfx === 'function') playSfx('click');
+            if (chooser && chooser.open) { pvzInfoPlant = id; renderPvzPlantInfo(); } else { openPvzBook('plants'); showPvzBookPage(id); }
+            return true;
         }
         // In the plant chooser: the card of the plant that was pressed last
         let pvzInfoPlant = null;
@@ -39274,7 +39296,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                             `<span class="slot-idx">${i + 1}</span><span class="slot-x" aria-hidden="true">✕</span>` +
                             `<span style="font-size:1.25rem;line-height:1;">${pvzPlantPic(cfg)}</span>` +
                             `<span style="font-size:0.72rem;font-weight:900;line-height:1.1;">${cfg.name}</span>` +
-                            `<span style="font-size:0.62rem;font-weight:800;color:#92400e;">${cfg.cost} ☀️</span>` +
+                            `<span style="font-size:0.62rem;font-weight:800;color:#92400e;">${cfg.cost} ☀️</span>` + pvzInfoDot(cfg.id) +
                             `</button>`
                         );
                     } else {
@@ -39310,7 +39332,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         `<span class="pvz-almanac-ico" aria-hidden="true">${pvzPlantPic(cfg)}</span>` +
                         `<span class="pvz-almanac-name">${cfg.name}</span>` +
                         `<span class="pvz-almanac-cost">${cfg.cost} ☀️</span>` +
-                        `<span class="pvz-almanac-desc">${cfg.desc}</span>` +
+                        `<span class="pvz-almanac-desc">${cfg.desc}</span>` + pvzInfoDot(id) +
                         `</button>`;
                 }).join('');
             }
@@ -40836,7 +40858,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         }
                     } else if (p.type === 'puffshroom') {
                         p.age = (p.age || 0) + step;
-                        p.fade = Math.min(1, 1 - (p.age - PVZ_PUFF_LIFE) / PVZ_PUFF_FADE); // 30 seconds, then it slowly disappears
+                        p.fade = pvzPuffLook(p.age);
                         if (p.fade <= 0) { pvzDestroyPlant(r, c, true); spawnPvzBurst(px, py + 8, '#d8b4fe', 8, 70); continue; }
                         p.timer -= pStep;
                         const maxRange = px + PVZ_CELL_W * 4.8;
@@ -42699,7 +42721,6 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     if (p.timer > 0 && p.timer < 0.3) m.pre = 1 - p.timer / 0.3;
                     if (p.timer > 0 && p.timer < 1.4) m.glow = 1 - p.timer / 1.4;
                     if (p.hasLilypad) lilypad(ctx, x, y, p, false);
-                    else if (type === 'puffshroom' && p.fade < 1) faint(ctx, p.fade, () => put(ctx, pvzRoofStage() ? 'pot' : 'soil:0', x, y + 26));
                     else if (pvzStage === 'roof' || pvzStage === 'zomboss' || pvzStage === 'space' || pvzStage === 'castle') put(ctx, 'pot', x, y + 26);
                     else put(ctx, type === 'potatomine' ? 'shade' : 'soil:' + (p.row * 2 + p.col) % 3, x, y + 26);
                     if (p.chillTimer > 0) put(ctx, 'frost', x, y + 26);
