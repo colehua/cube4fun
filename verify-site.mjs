@@ -2735,9 +2735,9 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=101') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync27') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=101') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync28') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
-        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync27'), `${accPage} must stay synced on arcade-accounts.js?v=1sync23`);
+        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync28'), `${accPage} must stay synced on arcade-accounts.js?v=1sync23`);
     }
     const mpSlotSrc = fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8');
     assert.ok(mpSlotSrc.includes("slotSuffix ? ('__' + slotSuffix) : ''") && mpSlotSrc.includes('liveSlotDoc: true'), 'arcade-multiplayer.js must write Guest live updates to dedicated zero-contention per-slot Firestore docs');
@@ -8872,7 +8872,44 @@ try {
         assert.ok(end.won, `The bot must be able to win level ${level} (it lost in wave ${end.wave})`);
         assert.equal(Number(game.store.cube_pvz_level), level + 1, `Winning level ${level} must save the next level`);
     }
-    pass('Plants vs Cubes: 76 plants with card, info, picture and working ability; Plant Food, gravestones, Flower Pots and boss balls; the tricks of 40 zombies, 4 new bosses and 4 new places; 100 valid levels, each harder than the last; old saves stay; a bot wins levels 1, 6, 10, 18, 20, 30, 40, 50, 57, 60, 66, 73 and 95');
+
+    // 6. Vase Smash: 60 different levels, and a bot that sees only the colours and the pictures of the vases can win each one
+    const vaseBot = `// the bot does not look into the vases: it only sees the colour and the picture
+function vasePlay(level, way = 0, secondsMax = 1500) {
+  pvzMode = 'vases'; pvzVaseLevel = level; pvzLevelComplete = false; beginPvzBattle();
+  let t = 0, think = 0, lost = 0; const hurt = pvzDamagePlant; pvzDamagePlant = (p, d) => { const k = hurt(p, d); if (k) lost++; return k; };
+  const tap = (r, c) => handlePvzLawnClick(pvzTileX(c), pvzTileY(r)), free = (r, c) => c >= 0 && c < PVZ_COLS && !pvzGrid[r][c] && !pvzVaseAt(r, c);
+  const put = (id, r, c) => { if (!(pvzHand[id] > 0) || !free(r, c)) return false; pvzSelectedPlant = id; const n = pvzHand[id]; tap(r, c); return pvzHand[id] < n; };
+  const guns = (r) => pvzGrid[r].filter((p) => p && ['peashooter', 'snowpea', 'boxer'].includes(p.type)).length;
+  const step = () => {
+    const zs = pvzZombies.filter((z) => z.hp > 0).sort((p, q) => p.x - q.x);
+    for (const z of zs) { const c = Math.floor((z.x - PVZ_LAWN_X) / PVZ_CELL_W), big = z.kind === 'garg', others = pvzHand.squash > pvzVases.filter((q) => q.look === 'purple').length + zs.filter((q) => q.kind === 'garg').length;
+      if ((big || (others && c <= 3) || c <= 1) && !pvzGrid[z.row].some((p) => p && p.type === 'squash') && (put('squash', z.row, c - 1) || put('squash', z.row, c))) return;
+      if (put('boxer', z.row, Math.min(c - 1, 3))) return; if (c <= 5 && !pvzGrid[z.row].some((p) => p && p.type === 'wallnut') && put('wallnut', z.row, c - 1)) return; }
+    const rows = [0, 1, 2, 3, 4].sort((p, q) => zs.filter((z) => z.row === q).length * 3 - guns(q) - (zs.filter((z) => z.row === p).length * 3 - guns(p)));
+    for (const id of ['snowpea', 'peashooter']) for (const r of rows) for (const c of [0, 1, 2, 3]) if (put(id, r, c)) return;
+    if (zs.length === 0 && pvzVases.length) { const o = pvzVases.map((q) => ({ q, s: (q.look === 'leaf' ? 100 : 0) + (q.look === 'purple' ? (pvzHand.squash ? 5 : -50) : 0) + q.col + guns(q.row) * 1.5 + (way ? (q.row * 7 * way + q.col * 5 + way * 3) % 11 / 3 : 0) })).sort((p, q) => q.s - p.s)[0].q; tap(o.row, o.col); }
+  };
+  while (pvzActive && t < secondsMax) { updatePvz(0.05); t += 0.05; think -= 0.05; if (pvzActive && think <= 0) { think = 0.5; step(); } }
+  pvzDamagePlant = hurt; return { won: pvzLevelComplete, left: pvzVases.length, lost, mowers: pvzMowers.filter((m) => m.state === 'ready').length, t: Math.round(t) };
+}
+`;
+    const vg = pvBoot({ cube_pvz_level: '5', cube_pvz_loadout: '["sunflower","cherry"]' }, pvBot + '\n' + vaseBot), plansSeen = new Set(), basicZ = ['basic', 'cone', 'bucket', 'flag', 'garg'], basicP = ['peashooter', 'snowpea', 'wallnut', 'squash', 'boxer'];
+    for (let n = 1; n <= 60; n++) {
+        const { list } = vg.run(`pvzVasePlan(${n})`), titans = Math.floor((n - 1) / 10), shown = list.filter((v) => v.look === 'leaf');
+        assert.equal(new Set(list.map((v) => `${v.row},${v.col}`)).size, list.length, `Vase level ${n}: one vase in a tile`);
+        assert.ok(list.every((v) => v.row >= 0 && v.row < 5 && v.col >= 2 && v.col < 9 && Boolean(v.plant) !== Boolean(v.zombie) && (!v.plant || basicP.includes(v.plant)) && (!v.zombie || basicZ.includes(v.zombie))), `Vase level ${n}: only basic plants and zombies`);
+        assert.ok(shown.length === 3 && shown.every((v) => v.plant), `Vase level ${n}: three vases show a plant and have one inside`);
+        assert.ok(list.filter((v) => v.zombie === 'garg').length === titans && list.every((v) => (v.look === 'purple') === (v.zombie === 'garg')), `Vase level ${n}: ${titans} Gigantaurs, all in purple vases`);
+        plansSeen.add(JSON.stringify(list.map((v) => [v.row, v.col, v.plant || v.zombie])));
+    }
+    assert.equal(plansSeen.size, 60, 'All vase levels must be different');
+    const lostVase = []; for (let n = 1; n <= 60; n++) if (![0, 1, 2].some((way) => { vg.dice.n = n + way * 31; return vg.run(`vasePlay(${n}, ${way})`).won; })) lostVase.push(n);
+    assert.deepEqual(lostVase, [], 'The bot must be able to win every vase level');
+    assert.equal(vg.store.cube_pvz_vase_best, '60', 'The highest open vase level is saved'); assert.equal(Number(vg.store.cube_pvz_level), 5, 'Vases do not change the levels of the other mode');
+    vg.run("pvzVaseLevel = 1; pvzLevelComplete = false; beginPvzBattle(); pvzHand = {}; pvzSelectedPlant = 'peashooter'; handlePvzLawnClick(pvzTileX(0), pvzTileY(0))"); assert.equal(vg.run('pvzGrid[0][0]'), null, 'Without a plant from a vase you cannot plant'); assert.equal(vg.run('pvzSun'), 0);
+    vg.run("setPvzModeFromPicker('levels')"); assert.ok(vg.run("!pvzActive && pvzLoadout.includes('sunflower') && pvzLoadout.includes('cherry')") && !vg.run('pvzVaseAt(0, 8)'), 'Back in the levels your own plants are there again');
+    pass('Plants vs Cubes: Vase Smash with 60 different levels, all won by a bot; 76 plants with card, info, picture and working ability; Plant Food, gravestones, Flower Pots and boss balls; the tricks of 40 zombies, 4 new bosses and 4 new places; 100 valid levels, each harder than the last; old saves stay; a bot wins levels 1, 6, 10, 18, 20, 30, 40, 50, 57, 60, 66, 73 and 95');
 } catch (err) {
     fail('Plants vs Cubes 100 levels and 74 plants check', err);
 }

@@ -122,6 +122,8 @@
         cube_tetris_best: '0',
         cube_racer_best: '0',
         cube_pvz_best: '0',
+        cube_pvz_vase_best: '0',
+        cube_pvz_vase_all_best: '0',
         cube_pvz_level: '1',
         cube_pvz_loadout: '',
         cube_garden_save: '', // Cube a Garden: beds, seeds, basket and garden coins

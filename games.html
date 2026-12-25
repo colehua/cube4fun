@@ -32,7 +32,7 @@
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-face-net.js?v=1"></script>
-    <script src="arcade-accounts.js?v=sync27"></script>
+    <script src="arcade-accounts.js?v=sync28"></script>
     <script src="arcade-studio-fx.js?v=10"></script>
     <script src="arcade-props.js?v=5"></script>
     <script src="arcade-block3d.js?v=5"></script>
@@ -8844,6 +8844,9 @@
             color: #ffffff;
             box-shadow: 0 0 12px rgba(74, 222, 128, 0.5);
         }
+        .vase-pick .pvz-slots-section, .vase-pick .pvz-slots-section + div { display: none; }
+        .pvz-mode-chip:disabled { opacity: 0.5; }
+        .pvz-mode-chip[data-pvz-mode="vases"][aria-pressed="true"] { background: linear-gradient(135deg, #a855f7, #b5622f); color: #fff; }
         .pvz-mode-chip[data-pvz-mode="zombotany2"][aria-pressed="true"] {
             background: linear-gradient(135deg, #ea580c, #b91c1c);
             box-shadow: 0 0 12px rgba(249, 115, 22, 0.55);
@@ -11560,7 +11563,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 860px; line-height: 1.45;">
-                    🌱 Picked plants stay on the <strong>left side</strong> • 🗺️ <strong>100 levels in 10 worlds</strong>, each a bit harder than the last (1 Boss every 10 levels!) • 🎁 Unlock all <strong>74 plants</strong> • 🍃 Glowing green zombies drop <strong>Plant Food</strong> • 📖 <strong>76 zombies</strong> in the Garden Book • 🫛 Press <strong>Plant/Zombie</strong> mode to face zombies with plant heads &amp; attacks!
+                    🌱 Picked plants stay on the <strong>left side</strong> • 🗺️ <strong>100 levels in 10 worlds</strong>, each a bit harder than the last (1 Boss every 10 levels!) • 🎁 Unlock all <strong>76 plants</strong> • 🏺 New: <strong>Vase Smash</strong> with 60 levels • 🍃 Glowing green zombies drop <strong>Plant Food</strong> • 📖 <strong>76 zombies</strong> in the Garden Book • 🫛 Press <strong>Plant/Zombie</strong> mode to face zombies with plant heads &amp; attacks!
                 </div>
             </div>
 
@@ -11577,6 +11580,7 @@
                     <div id="pvz-picker-modes" class="pvz-picker-modes" role="group" aria-label="Select Plants vs. Cubes game mode">
                         <button type="button" class="pvz-mode-chip" data-pvz-mode="levels" aria-pressed="true" onclick="setPvzModeFromPicker('levels')">🗺️ Campaign (Lv 1–100)</button>
                         <button type="button" class="pvz-mode-chip" data-pvz-mode="infinite" aria-pressed="false" onclick="setPvzModeFromPicker('infinite')">♾️ Infinite</button>
+                        <button type="button" class="pvz-mode-chip" data-pvz-mode="vases" aria-pressed="false" onclick="setPvzModeFromPicker('vases')">🏺 Vase Smash (60 levels)</button>
                         <button type="button" class="pvz-mode-chip" data-pvz-mode="zombotany1" aria-pressed="false" onclick="setPvzModeFromPicker('zombotany1')">🫛 Plant/Zombie 1 (Day)</button>
                         <button type="button" class="pvz-mode-chip" data-pvz-mode="zombotany2" aria-pressed="false" onclick="setPvzModeFromPicker('zombotany2')">🔥 Plant/Zombie 2 (Pool)</button>
                     </div>
@@ -11598,7 +11602,7 @@
                     </div>
                     <div>
                         <div class="pvz-slots-top" style="margin-bottom: 6px;">
-                            <span id="pvz-almanac-count" class="pvz-slots-label">🌿 All Plants (2 / 74 Unlocked)</span>
+                            <span id="pvz-almanac-count" class="pvz-slots-label">🌿 All Plants (2 / 76 Unlocked)</span>
                             <span style="font-size: 0.78rem; color: #fde68a;">Tap a plant: it goes in or out. Tap the blue <b>i</b>: you see its info</span>
                             <button type="button" class="pvz-mini-btn" onclick="openPvzBook('zombies')">📖 Zombie info</button>
                         </div>
@@ -22043,6 +22047,7 @@
             }
             if (typeof pvzBest !== 'undefined') {
                 pvzBest = parseInt(localStorage.getItem('cube_pvz_best') || '0', 10);
+                pvzVaseTop = Math.min(PVZ_VASE_LEVELS, Math.max(1, parseInt(localStorage.getItem('cube_pvz_vase_best') || '1', 10) || 1)); if (!pvzActive) pvzVaseLevel = pvzVaseTop;
                 const el = document.getElementById('pvz-best'); if (el) el.textContent = pvzBest;
             }
             if (typeof pvzLevelUnlocked !== 'undefined') {
@@ -37442,10 +37447,11 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         const PVZ_MODES = {
             levels:     { id: 'levels',     shortLabel: '🗺️ Levels',         title: '🗺️ Campaign (Levels 1–100)',         waves: null },
             infinite:   { id: 'infinite',   shortLabel: '♾️ Infinite',       title: '♾️ Infinite Survival',               waves: 999 },
+            vases:      { id: 'vases',      shortLabel: '🏺 Vase Smash',     title: '🏺 Vase Smash',                        waves: 1 },
             zombotany1: { id: 'zombotany1', shortLabel: '🫛 Plant/Zombie 1', title: '🫛 Plant/Zombie Mode 1 (Day)',        waves: 3 },
             zombotany2: { id: 'zombotany2', shortLabel: '🔥 Plant/Zombie 2', title: '🔥 Plant/Zombie Mode 2 (Water Pool)', waves: 3 }
         };
-        const PVZ_MODE_ORDER = ['levels', 'infinite', 'zombotany1', 'zombotany2'];
+        const PVZ_MODE_ORDER = ['levels', 'infinite', 'vases', 'zombotany1', 'zombotany2'];
 
         const PVZ_ZOMBIES = {
             basic:        { hp: 70,    speed: 11.8, dmg: 12, reward: 2,   label: 'Zombie Cube' },
@@ -37785,7 +37791,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         let pvzBest = parseInt(localStorage.getItem('cube_pvz_best') || '0', 10);
         // Always start in normal Levels mode — Plant/Zombie mode ONLY activates when you press Plant/Zombie!
         const _savedPvzMode = localStorage.getItem('cube_pvz_mode');
-        let pvzMode = (_savedPvzMode === 'infinite') ? 'infinite' : 'levels';
+        let pvzMode = (_savedPvzMode === 'infinite') ? 'infinite' : (_savedPvzMode === 'vases') ? 'vases' : 'levels';
         function isPvzPlantZombieMode() { return pvzMode === 'zombotany1' || pvzMode === 'zombotany2'; }
         let pvzLevelUnlocked = Math.min(PVZ_TOP_RANK, Math.max(1, parseInt(localStorage.getItem('cube_pvz_level') || '1', 10) || 1));
         let pvzLevel = Math.min(PVZ_MAX_LEVEL, pvzLevelUnlocked);
@@ -38817,7 +38823,45 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             return pvzLevelUnlocked;
         }
 
+        // ==========================================
+        // 🏺 VASE SMASH: tap a vase. Is there a plant inside, or a zombie? No Sun, no waves, all the time you need
+        // ==========================================
+        const PVZ_VASE_LEVELS = 60, PVZ_VASE_PLANTS = ['peashooter', 'snowpea', 'wallnut', 'squash', 'boxer'], PVZ_VASE_TITAN = 1500;
+        const PVZ_VASE_HELP = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 2, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 2, 0, 1, 1, 0, 0, 1, 0, 3, 4, 2, 2, 3, 0, 4, 3, 6, 0, 6]; // more plants for levels that would be too hard
+        let pvzVaseTop = Math.min(PVZ_VASE_LEVELS, Math.max(1, parseInt(localStorage.getItem('cube_pvz_vase_best') || '1', 10) || 1)), pvzVaseLevel = pvzVaseTop, pvzVases = [], pvzHand = {};
+        const pvzVaseMode = () => pvzMode === 'vases', pvzVaseTitans = (n) => Math.floor((n - 1) / 10), pvzVaseStage = (n) => ['day', 'autumn', 'candy'].map((k) => (PVZ_STAGES[k] ? k : 'day'))[Math.floor((n - 1) / 2) % 3];
+        const pvzCost = (cfg) => (pvzVaseMode() ? 0 : cfg.cost), pvzHas = (id) => !pvzVaseMode() || (pvzHand[id] || 0) > 0, pvzVaseAt = (row, col) => (pvzVaseMode() ? pvzVases.find((v) => v.row === row && v.col === col) : null);
+        function pvzVasePlan(n) { // what is in the vases of level n: always the same, so a level can be learned
+            let q = n * 7919 + 13; const rnd = () => { q = (Math.imul(q, 1103515245) + 12345) >>> 0; return q / 4294967296; }, pick = (l) => l[Math.floor(rnd() * l.length)], mix = (l) => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+            const titans = pvzVaseTitans(n), help = PVZ_VASE_HELP[n - 1] || 0, total = Math.min(30, 10 + Math.floor((n - 1) / 3.2) + help), bad = Math.min(total - 7, Math.round((total - help) * (0.42 + 0.08 * Math.min(1, n / 50)))), good = total - bad;
+            const show = mix(['peashooter', n % 3 === 0 ? 'boxer' : 'peashooter', n % 2 ? 'snowpea' : 'wallnut']), plants = [], zombies = Array(titans).fill('garg'); for (let i = 0; i < titans; i++) plants.push('squash'); while (plants.length < good - 3) plants.push(pick(n < 3 ? ['peashooter', 'peashooter', 'snowpea', 'squash'] : ['peashooter', 'peashooter', 'snowpea', 'snowpea', 'boxer', 'wallnut', 'squash'])); if (!plants.includes('squash')) plants[plants.length - 1] = 'squash';
+            while (zombies.length < bad) zombies.push(pick(n < 3 ? ['basic', 'basic', 'flag'] : n < 7 ? ['basic', 'basic', 'flag', 'cone'] : n < 25 ? ['basic', 'flag', 'cone', 'cone', 'bucket'] : ['basic', 'flag', 'cone', 'cone', 'bucket', 'bucket']));
+            const first = PVZ_COLS - Math.ceil((total - 3) / PVZ_ROWS) - 1, cells = []; for (let c = first + 1; c < PVZ_COLS; c++) for (let row = 0; row < PVZ_ROWS; row++) cells.push([row, c]); mix(cells); const list = mix([0, 1, 2, 3, 4]).slice(0, 3).map((row, i) => ({ row, col: first, plant: show[i], look: 'leaf' }));
+            for (const id of plants.slice(0, good - 3)) { const [row, col] = cells.pop(); list.push({ row, col, plant: id, look: 'clay' }); } for (const k of zombies) { const [row, col] = cells.pop(); list.push({ row, col, zombie: k, look: k === 'garg' ? 'purple' : 'clay' }); } return { n, titans, list: list.map((v) => ({ ...v, wob: rnd() * 6 })) };
+        }
+        function pvzSetVases() { pvzVases = pvzVaseMode() ? pvzVasePlan(pvzVaseLevel).list : []; pvzHand = {}; if (!pvzVaseMode()) return; pvzSun = 0; pvzFood = 0; pvzGraves = []; pvzWaveQueue = []; pvzWaveTotal = pvzVases.length; pvzWaveSpawned = 0; pvzSkySunTimer = Infinity; pvzPlaceTimer = Infinity; }
+        function pvzSmashVase(v) {
+            pvzVases.splice(pvzVases.indexOf(v), 1); pvzWaveSpawned++; const x = pvzTileX(v.col), y = pvzTileY(v.row); spawnPvzBurst(x, y, v.look === 'purple' ? '#a855f7' : '#c2703d', 18, 150); spawnPvzBurst(x, y - 8, '#fde68a', 8, 90); playSfx('bonk');
+            if (v.plant) { pvzHand[v.plant] = (pvzHand[v.plant] || 0) + 1; pvzSelectedPlant = v.plant; pvzShovelMode = false; pvzSay(x, y - 24, `${PVZ_PLANTS[v.plant].icon} ${PVZ_PLANTS[v.plant].name}!`, '#86efac', 1.4); playSfx('score'); }
+            else { const big = v.zombie === 'garg', z = spawnPvzZombie(v.zombie, v.row, x); z.isBoss = false; z.impThrown = true; if (big) { z.hp = z.maxHp = PVZ_VASE_TITAN; pvzShakeTimer = 0.5; pvzBannerText = '🟣 A GIGANTAUR!'; pvzBannerTimer = 1.8; playSfx('explosion'); } pvzSay(x, y - 30, big ? '🦍 GIGANTAUR!' : `🧟 ${PVZ_ZOMBIES[v.zombie].label}!`, '#fca5a5', 1.4); }
+            updatePvzHud();
+        }
+        function pvzVaseWon() {
+            const first = pvzVaseLevel >= pvzVaseTop && !(pvzVaseLevel === PVZ_VASE_LEVELS && localStorage.getItem('cube_pvz_vase_all_best') === '1'); pvzActive = false; pvzLevelComplete = true; if (pvzVaseLevel === PVZ_VASE_LEVELS) localStorage.setItem('cube_pvz_vase_all_best', '1');
+            if (pvzVaseLevel < PVZ_VASE_LEVELS && pvzVaseTop < pvzVaseLevel + 1) { pvzVaseTop = pvzVaseLevel + 1; localStorage.setItem('cube_pvz_vase_best', String(pvzVaseTop)); if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress(); }
+            const pay = addArcadeCoins(first ? 40 + pvzVaseLevel * 2 : 15, `Vase Smash Level ${pvzVaseLevel}!`, { source: 'pvz' }), end = pvzVaseLevel === PVZ_VASE_LEVELS; playSfx('fanfare'); if (typeof triggerConfetti === 'function') triggerConfetti(end ? 120 : 50); updatePvzHud(); const st = document.getElementById('pvz-status'); if (st) st.textContent = `🏺 Vase Smash level ${pvzVaseLevel} is done! +${pay} 💰`; drawPvzScene(end ? '🏺 ALL VASE LEVELS DONE!!' : `🏺 LEVEL ${pvzVaseLevel} DONE!`, `+${pay} 💰! Tap the lawn ${end ? 'to play it again' : `for level ${pvzVaseLevel + 1}`}`);
+        }
+        function pickPvzVaseLevel(n) { if (n > pvzVaseTop) { playSfx('bonk'); return; } pvzVaseLevel = n; playSfx('score'); updatePvzHud(); renderPvzPickerDialog(); }
+        function pvzVaseBrief() { const g = pvzVaseTitans(pvzVaseLevel); return `<div><strong>🏺 Tap a vase to smash it!</strong> Inside is a plant for you, or a zombie. No Sun needed: a plant from a vase is free.</div><div style="margin-top:4px;">🌿 The three vases with a plant picture have that plant inside. ${g ? `🟣 A purple vase has a <strong>Gigantaur</strong> inside: ${g} in this level.` : '🟣 From level 11 on, purple vases hide a Gigantaur.'} Smash all vases and beat all zombies. Take your time!</div><div class="pvz-picker-modes" style="margin-top:8px;">${Array.from({ length: PVZ_VASE_LEVELS }, (_, i) => `<button type="button" class="pvz-mode-chip" aria-pressed="${i + 1 === pvzVaseLevel}" ${i < pvzVaseTop ? '' : 'disabled '}onclick="pickPvzVaseLevel(${i + 1})">${i < pvzVaseTop ? i + 1 : '🔒'}</button>`).join('')}</div>`; }
+        function pvzDrawVase(ctx, v) {
+            const x = pvzTileX(v.col), y = pvzTileY(v.row) + 30, hot = pvzHoverCell && pvzHoverCell.row === v.row && pvzHoverCell.col === v.col, [a, b, c] = v.look === 'purple' ? ['#c084fc', '#7e22ce', '#3b0764'] : v.look === 'leaf' ? ['#86d38a', '#3f8f4d', '#1d4d2b'] : ['#e8a06a', '#b5622f', '#6b3416']; ctx.save(); ctx.translate(x, y); ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, 3, 27, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.rotate(Math.sin(pvzClock * 2.2 + v.wob) * (hot ? 0.09 : 0.018)); if (hot) ctx.scale(1.06, 1.06);
+            const g = ctx.createLinearGradient(-28, 0, 28, 0); g.addColorStop(0, b); g.addColorStop(0.32, a); g.addColorStop(0.7, b); g.addColorStop(1, c); ctx.fillStyle = g; ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.bezierCurveTo(-36, -18, -31, -46, -13, -52); ctx.lineTo(-13, -58); ctx.lineTo(13, -58); ctx.lineTo(13, -52); ctx.bezierCurveTo(31, -46, 36, -18, 14, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = b; ctx.beginPath(); ctx.ellipse(0, -58, 17, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, -58, 12, 3.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-20, -36); ctx.quadraticCurveTo(-23, -24, -16, -13); ctx.stroke();
+            if (v.look === 'leaf') { ctx.fillStyle = '#f7f4d9'; ctx.beginPath(); ctx.ellipse(0, -27, 18, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#1d4d2b'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.save(); ctx.translate(0, -26); ctx.scale(0.46, 0.46); drawPvzPlantSprite(ctx, v.plant, 0, 0, null); ctx.restore(); }
+            else { ctx.fillStyle = v.look === 'purple' ? '#f5d0fe' : '#ffe9c7'; ctx.font = '900 25px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center'; if (v.look === 'purple') { for (const e of [-1, 1]) { ctx.beginPath(); ctx.moveTo(e * 14, -36); ctx.lineTo(e * 4, -30); ctx.lineTo(e * 13, -26); ctx.closePath(); ctx.fill(); } ctx.beginPath(); ctx.moveTo(-12, -19); for (let i = 0; i <= 6; i++) ctx.lineTo(-12 + i * 4, i % 2 ? -13 : -19); ctx.lineTo(12, -19); ctx.closePath(); ctx.fill(); } else ctx.fillText('?', 0, -19); } ctx.restore();
+        }
         function pvzStageFor(mode, level, wave) {
+            if (mode === 'vases') return pvzVaseStage(pvzVaseLevel);
             if (mode === 'levels') return pvzLevelInfo(level).stage;
             if (mode === 'infinite') {
                 if (wave > 0 && wave % 10 === 0) return 'zomboss';
@@ -38844,6 +38888,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const cfg = PVZ_PLANTS[plantId];
             if (!cfg) return false;
             const stg = stageOverride || pvzStage;
+            if (pvzVaseMode()) return PVZ_VASE_PLANTS.includes(plantId);
             // Zero soft-lock guarantee: Lily Pad is always usable on Water Pool stages!
             if (plantId === 'lilypad' && stg === 'water') return true;
             if (plantId === 'sunshroom' && pvzDark(stg)) return true; // the same for the Sun-Shroom at night
@@ -38891,6 +38936,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         }
 
         function pvzDefaultLoadoutForStage(stage, mode) {
+            if (mode === 'vases') return [...PVZ_VASE_PLANTS];
             if (mode === 'levels') return pvzBestLoadout(pvzPickerPendingLevel !== null ? pvzPickerPendingLevel : pvzLevel);
             const unlocked = PVZ_PLANT_ORDER.filter(id => isPvzPlantUnlocked(id, stage));
             const picks = [];
@@ -38948,6 +38994,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         }
 
         function savePvzLoadoutToStorage() {
+            if (pvzVaseMode()) return; // the plants from the vases are not your own choice
             try {
                 localStorage.setItem('cube_pvz_loadout', JSON.stringify(pvzLoadout));
                 if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.saveActiveProgress === 'function') {
@@ -38957,6 +39004,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         }
 
         function loadPvzLoadoutFromStorage() {
+            if (pvzVaseMode()) { pvzLoadout = [...PVZ_VASE_PLANTS]; return; }
             let parsed = null;
             try {
                 const raw = localStorage.getItem('cube_pvz_loadout');
@@ -39037,7 +39085,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         `<span class="pvz-seed-slot-num">${i + 1}</span>` +
                         `<span class="pvz-seed-ico" aria-hidden="true">${pvzPlantPic(cfg)}</span>` +
                         `<span class="pvz-seed-name">${cfg.name}</span>` +
-                        `<span class="pvz-seed-cost">${cfg.cost}</span>` +
+                        (pvzVaseMode() ? `<span class="pvz-seed-cost" id="pvz-hand-${cfg.id}">×${pvzHand[cfg.id] || 0}</span>` : `<span class="pvz-seed-cost">${cfg.cost}</span>`) +
                         `<span class="pvz-seed-cd" id="pvz-cd-${cfg.id}"></span>` + pvzInfoDot(cfg.id) +
                         `</button>`
                     );
@@ -39056,6 +39104,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         }
 
         function pvzDifficulty() {
+            if (pvzVaseMode()) return 1 + pvzVaseLevel * 0.015;
             if (pvzMode === 'infinite') return 1 + (pvzWave - 1) * 0.30;
             if (pvzMode === 'zombotany1') return 1.0 + (pvzWave - 1) * 0.24;
             if (pvzMode === 'zombotany2') return 1.2 + (pvzWave - 1) * 0.28;
@@ -39063,6 +39112,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         }
 
         function pvzWavesForLevel(level) {
+            if (pvzVaseMode()) return 1;
             if (pvzMode === 'zombotany1' || pvzMode === 'zombotany2') return 3;
             if (pvzMode === 'infinite') return 999;
             return pvzLevelInfo(level).waves;
@@ -39081,6 +39131,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         }
 
         function pvzEffectiveCd(plantId) {
+            if (pvzVaseMode()) return 0;
             const cfg = PVZ_PLANTS[plantId];
             if (!cfg) return 3.2;
             if (plantId === 'puffshroom' && pvzDark(pvzStage)) return 1.8;
@@ -39097,9 +39148,9 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const lbEl = document.getElementById('pvz-level-best');
             const stagePill = document.getElementById('pvz-stage-pill');
 
-            if (sunEl) sunEl.textContent = String(pvzSun);
+            if (sunEl) sunEl.textContent = pvzVaseMode() ? `🏺${pvzVases.length}` : String(pvzSun);
             if (modeLabelEl) {
-                modeLabelEl.textContent = pvzMode === 'infinite' ? 'INFINITE WAVE'
+                modeLabelEl.textContent = pvzVaseMode() ? 'VASE LEVEL' : pvzMode === 'infinite' ? 'INFINITE WAVE'
                     : (pvzMode === 'zombotany1' ? 'PLANT/ZOMBIE 1'
                     : (pvzMode === 'zombotany2' ? 'PLANT/ZOMBIE 2' : 'LEVEL'));
             }
@@ -39112,7 +39163,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 pzBtn.textContent = pvzMode === 'zombotany2' ? '🔥 Plant/Zombie 2' : (pvzMode === 'zombotany1' ? '🫛 Plant/Zombie 1' : '🫛 Plant/Zombie');
             }
             if (waveEl) {
-                if (pvzMode === 'infinite') {
+                if (pvzVaseMode()) waveEl.textContent = `${pvzVaseLevel}/${PVZ_VASE_LEVELS}`;
+                else if (pvzMode === 'infinite') {
                     waveEl.textContent = pvzIsZombossWave() ? `${pvzWave} ☠️ZOMBOSS` : String(pvzWave);
                 } else if (pvzMode === 'zombotany1' || pvzMode === 'zombotany2') {
                     waveEl.textContent = `W${pvzWave}/${pvzLevelWaves}`;
@@ -39151,7 +39203,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 btn.setAttribute('aria-disabled', unlocked ? 'false' : 'true');
                 btn.classList.toggle('selected', isSelected);
                 btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-                btn.classList.toggle('unaffordable', unlocked && (pvzSun < cfg.cost || rem > 0.05));
+                btn.classList.toggle('unaffordable', unlocked && (pvzSun < pvzCost(cfg) || rem > 0.05 || !pvzHas(pid)));
+                if (pvzVaseMode()) { const n = document.getElementById('pvz-hand-' + pid); if (n) n.textContent = `×${pvzHand[pid] || 0}`; }
             });
 
             const shBtn = document.getElementById('btn-pvz-shovel');
@@ -39173,7 +39226,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const lvBtn = document.getElementById('btn-pvz-level');
             if (lvBtn) {
                 const isFinal = pvzMode === 'levels' && Boolean(pvzLevelInfo(pvzLevel).boss);
-                lvBtn.textContent = isFinal ? `☠️ Lv ${pvzLevel} BOSS` : `🗺️ Lv ${pvzLevel}/${PVZ_MAX_LEVEL}`;
+                lvBtn.textContent = pvzVaseMode() ? `🏺 Lv ${pvzVaseLevel}/${PVZ_VASE_LEVELS}` : isFinal ? `☠️ Lv ${pvzLevel} BOSS` : `🗺️ Lv ${pvzLevel}/${PVZ_MAX_LEVEL}`;
                 lvBtn.classList.toggle('zomboss-lv', isFinal);
                 lvBtn.style.opacity = pvzMode === 'levels' ? '1' : '0.65';
             }
@@ -39395,9 +39448,11 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const stInfo = PVZ_STAGES[targetStage] || PVZ_STAGES.day;
             const mInfo = PVZ_MODES[pvzMode] || PVZ_MODES.levels;
 
+            const pickDlg = document.getElementById('pvz-picker-dialog'); if (pickDlg && pickDlg.classList) pickDlg.classList.toggle('vase-pick', pvzVaseMode());
             const titleEl = document.getElementById('pvz-picker-title');
             if (titleEl) {
-                if (pvzMode === 'levels') {
+                if (pvzVaseMode()) titleEl.textContent = `🏺 Vase Smash: Level ${pvzVaseLevel}/${PVZ_VASE_LEVELS}`;
+                else if (pvzMode === 'levels') {
                     titleEl.textContent = `${pvzLevelInfo(targetLv).boss ? '☠️' : '🌱'} Level ${targetLv}/${PVZ_MAX_LEVEL}: ${pvzLevelInfo(targetLv).name}`;
                 } else {
                     titleEl.textContent = `🌱 ${mInfo.title} — Choose Your Plants!`;
@@ -39447,7 +39502,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 const unlockLine = nextLocked
                     ? ` • 🎁 Next unlock: <strong>${nextLocked.plant.icon} ${nextLocked.plant.name}</strong> (${nextLocked.how})`
                     : ` • 🌟 <strong>ALL ${PVZ_PLANT_ORDER.length} PLANTS UNLOCKED!</strong>`;
-                briefEl.innerHTML = `<div><strong>${stInfo.label}:</strong> ${stInfo.tip}</div><div style="margin-top:4px;">${scout}${unlockLine}</div>${warnHtml}`;
+                briefEl.innerHTML = pvzVaseMode() ? pvzVaseBrief() : `<div><strong>${stInfo.label}:</strong> ${stInfo.tip}</div><div style="margin-top:4px;">${scout}${unlockLine}</div>${warnHtml}`;
             }
 
             const countEl = document.getElementById('pvz-slots-count');
@@ -39510,10 +39565,10 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const rockBtn = document.getElementById('btn-pvz-lets-rock');
             if (rockBtn) {
                 if (pvzPickerForStart) {
-                    const lvTag = pvzMode === 'levels' ? `Level ${targetLv}` : mInfo.shortLabel;
+                    const lvTag = pvzVaseMode() ? `Vase Level ${pvzVaseLevel}` : pvzMode === 'levels' ? `Level ${targetLv}` : mInfo.shortLabel;
                     rockBtn.textContent = `🚀 LET'S ROCK! (Start ${lvTag})`;
                 } else {
-                    rockBtn.textContent = '✅ Save 7 Slots & Resume';
+                    rockBtn.textContent = pvzVaseMode() ? '▶ Go on' : '✅ Save 7 Slots & Resume';
                 }
             }
         }
@@ -39576,7 +39631,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
 
         function setPvzModeFromPicker(newMode) {
             if (!PVZ_MODES[newMode]) return;
-            pvzMode = newMode;
+            pvzMode = newMode; pvzActive = false; loadPvzLoadoutFromStorage();
             localStorage.setItem('cube_pvz_mode', pvzMode);
             if (pvzMode === 'levels') {
                 pvzLevel = Math.min(PVZ_MAX_LEVEL, pvzLevelUnlocked);
@@ -39787,7 +39842,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             if (level > Math.min(PVZ_MAX_LEVEL, pvzLevelUnlocked)) { playSfx('bonk'); return; }
             pvzMapPausedBattle = pvzMapFromPicker = false;
             closePvzLevelMap();
-            pvzMode = 'levels';
+            pvzMode = 'levels'; loadPvzLoadoutFromStorage();
             localStorage.setItem('cube_pvz_mode', 'levels');
             pvzLevel = level;
             choosePvzLevel();
@@ -39821,7 +39876,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         }
 
         // The map button: shows all levels
-        function cyclePvzLevel() { openPvzLevelMap(); }
+        function cyclePvzLevel() { if (pvzVaseMode()) openPvzPlantPicker({ forStart: !pvzActive }); else openPvzLevelMap(); }
         // Gets the level in pvzLevel ready and lets the player choose plants
         function choosePvzLevel() {
             pvzLevelComplete = false;
@@ -39844,7 +39899,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         }
 
         function applyPvzModeSelection(nextMode) {
-            pvzMode = PVZ_MODES[nextMode] ? nextMode : 'levels';
+            pvzMode = PVZ_MODES[nextMode] ? nextMode : 'levels'; loadPvzLoadoutFromStorage();
             localStorage.setItem('cube_pvz_mode', pvzMode);
             if (pvzMode === 'levels') pvzLevel = Math.min(PVZ_MAX_LEVEL, pvzLevelUnlocked);
             pvzLevelComplete = false;
@@ -40074,7 +40129,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
 
         // How much stronger zombies are than their table says: health, bites, steps. The first levels get the biggest part, the last ones are hard already.
         const PVZ_MIGHT = { bite: 1.4, walk: 1.06 };
-        const pvzMightHp = (kind) => (pvzMode !== 'levels' ? (kind === 'zomboss' ? 1.1 : 1.3) : pvzStage === 'zomboss' ? (pvzLevel > 10 ? 1 : 1.15) : pvzLevelMight(pvzLevel));
+        const pvzMightHp = (kind) => (pvzVaseMode() ? 1.15 : pvzMode !== 'levels' ? (kind === 'zomboss' ? 1.1 : 1.3) : pvzStage === 'zomboss' ? (pvzLevel > 10 ? 1 : 1.15) : pvzLevelMight(pvzLevel));
         function spawnPvzZombie(kind, rowOverride = null, xOverride = null, extra = null) {
             if (!isPvzPlantZombieMode() && PVZ_ZOMBIES[kind] && PVZ_ZOMBIES[kind].isPlantHead) {
                 kind = 'basic';
@@ -40196,6 +40251,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 const chosenLv = levelOverride !== null ? levelOverride : (pvzLevelComplete ? Math.min(PVZ_MAX_LEVEL, pvzLevel + 1) : pvzLevel);
                 pvzLevel = Math.min(PVZ_MAX_LEVEL, Math.max(1, chosenLv));
             }
+            if (pvzVaseMode() && pvzLevelComplete) pvzVaseLevel = Math.min(PVZ_VASE_LEVELS, pvzVaseLevel + 1);
             pvzLevelComplete = false;
             pvzStage = pvzStageFor(pvzMode, pvzLevel, 1);
             pvzLevelWaves = pvzWavesForLevel(pvzLevel);
@@ -40209,7 +40265,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 pvzMode === 'levels'
                     ? pvzLevelTitle(pvzLevel)
                     : `${mInfo.title} • ${stInfo.label}`,
-                'Choose your 7 Plants & press 🚀 LET\'S ROCK!'
+                pvzVaseMode() ? `Level ${pvzVaseLevel}: press 🚀 LET'S ROCK!` : 'Choose your 7 Plants & press 🚀 LET\'S ROCK!'
             );
             openPvzPlantPicker({ forStart: true, levelOverride: pvzMode === 'levels' ? pvzLevel : null });
         }
@@ -40273,11 +40329,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 : `${mInfo.shortLabel} • ${stInfo.label} — WAVE 1!`;
             pvzBannerTimer = isZombossStart ? 3.4 : 2.6;
             pvzNextWaveDelay = 0;
-            buildPvzWaveQueue(1);
+            if (pvzVaseMode()) { pvzBannerText = `🏺 VASE SMASH LEVEL ${pvzVaseLevel}: tap a vase!`; pvzSelectedPlant = 'peashooter'; } else buildPvzWaveQueue(1);
+            pvzSetVases();
 
             const st = document.getElementById('pvz-status');
             if (st) {
-                st.textContent = `${stInfo.label}: ${stInfo.tip}${pvzRule() ? ' ' + PVZ_RULES[pvzRule()].label : ''}`;
+                st.textContent = pvzVaseMode() ? '🏺 Tap a vase to smash it. Then tap the lawn to plant what you found!' : `${stInfo.label}: ${stInfo.tip}${pvzRule() ? ' ' + PVZ_RULES[pvzRule()].label : ''}`;
             }
             const pBtn = document.getElementById('btn-pvz-pause');
             if (pBtn) pBtn.textContent = '⏸️ Pause';
@@ -40321,7 +40378,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
 
         function handlePvzLawnClick(px, py) {
             if (!pvzActive) {
-                if (pvzLevelComplete && pvzMode === 'levels') {
+                if (pvzVaseMode()) { if (performance.now() - pvzLastTs < 900) return; if (pvzLevelComplete) pvzVaseLevel = Math.min(PVZ_VASE_LEVELS, pvzVaseLevel + 1); beginPvzBattle(); }
+                else if (pvzLevelComplete && pvzMode === 'levels') {
                     startPvzGame(Math.min(PVZ_MAX_LEVEL, pvzLevel + 1));
                 } else {
                     startPvzGame(pvzMode === 'levels' ? pvzLevel : null);
@@ -40336,6 +40394,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const row = Math.floor((py - PVZ_LAWN_Y) / PVZ_CELL_H);
             if (row < 0 || row >= PVZ_ROWS || col < 0 || col >= PVZ_COLS) return;
 
+            const vase = pvzVaseAt(row, col); if (vase) { pvzSmashVase(vase); return; }
             const existing = pvzGrid[row][col];
             const cx = PVZ_LAWN_X + col * PVZ_CELL_W + PVZ_CELL_W / 2;
             const cy = PVZ_LAWN_Y + row * PVZ_CELL_H + PVZ_CELL_H / 2;
@@ -40401,13 +40460,14 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 playSfx('bonk');
                 return;
             }
-            if (pvzSun < cfg.cost) {
+            if (!pvzHas(cfg.id)) { refuse(`🏺 No ${cfg.name} left. Smash a vase!`); return; }
+            if (pvzSun < pvzCost(cfg)) {
                 pvzPopups.push({ x: px, y: py - 10, text: `Need ${cfg.cost} ☀️`, color: '#fde047', life: 0.8, fromTap: true });
                 playSfx('bonk');
                 return;
             }
 
-            pvzSun -= cfg.cost;
+            pvzSun -= pvzCost(cfg); if (pvzVaseMode()) { pvzHand[cfg.id]--; if (!pvzHand[cfg.id]) { const more = PVZ_VASE_PLANTS.find((id) => pvzHand[id] > 0); if (more) pvzSelectedPlant = more; } }
             pvzCooldowns[cfg.id] = pvzEffectiveCd(cfg.id);
             if (cfg.isPot) {
                 pvzPots[row][col] = true;
@@ -40776,7 +40836,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 }
             } else if (pvzZombies.length === 0) {
                 const prevRank = pvzUnlockRank();
-                if (pvzMode === 'levels') {
+                if (pvzVaseMode()) { if (!pvzVases.length) { pvzVaseWon(); return; } }
+                else if (pvzMode === 'levels') {
                     if (pvzWave < pvzLevelWaves) {
                         if (PVZ_WAVE_CLEAR_SUN > 0) pvzSun = Math.min(PVZ_MAX_SUN, pvzSun + PVZ_WAVE_CLEAR_SUN);
                         const wCoins = addArcadeCoins(25, `PvZ Lv${pvzLevel} Wave ${pvzWave} Cleared!`, { source: 'pvz' });
@@ -41964,7 +42025,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         updatePvzHud();
                         const place = pvzMode === 'infinite'
                             ? `Infinite Wave ${pvzWave}`
-                            : (pvzMode === 'zombotany1' || pvzMode === 'zombotany2'
+                            : pvzVaseMode() ? `Vase Smash Level ${pvzVaseLevel}` : (pvzMode === 'zombotany1' || pvzMode === 'zombotany2'
                                 ? `${PVZ_MODES[pvzMode].shortLabel} Wave ${pvzWave}/${pvzLevelWaves}`
                                 : `Level ${pvzLevel}/${PVZ_MAX_LEVEL} (Wave ${pvzWave})`);
                         const st = document.getElementById('pvz-status');
@@ -45079,7 +45140,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
 
             // Hover tile preview (drawn on top of the mist when your tile is in there, so you can still plant)
             const drawHoverTile = () => {
-                if (!pvzActive || pvzPaused || !pvzHoverCell) return;
+                if (!pvzActive || pvzPaused || !pvzHoverCell || pvzVaseAt(pvzHoverCell.row, pvzHoverCell.col)) return;
                 const { row, col } = pvzHoverCell;
                 const gx = PVZ_LAWN_X + col * PVZ_CELL_W;
                 const gy = PVZ_LAWN_Y + row * PVZ_CELL_H;
@@ -45095,7 +45156,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                     PvzArt.put(ctx, 'foodleaf', gx + PVZ_CELL_W * 0.5, gy + 14 + Math.sin(pvzClock * 5) * 3, 0.9);
                     return;
                 }
-                const canPlace = canHeal || (!pvzShovelMode && !pvzGraveAt(row, col) && (selCfg && selCfg.isPot ? pvzNeedsPot(row, col) : !pvzNeedsPot(row, col)) && selCfg && isPvzPlantUnlocked(selCfg.id) &&
+                const canPlace = canHeal || (!pvzShovelMode && pvzHas(pvzSelectedPlant) && !pvzGraveAt(row, col) && (selCfg && selCfg.isPot ? pvzNeedsPot(row, col) : !pvzNeedsPot(row, col)) && selCfg && isPvzPlantUnlocked(selCfg.id) &&
                     ((!existing && (!pvzIsWaterRow(row) ? !selCfg.aquatic : (selCfg.aquatic || selCfg.instant))) ||
                      (existing && existing.type === 'lilypad' && !selCfg.isPad && !selCfg.sunk)));
                 ctx.fillStyle = pvzShovelMode ? 'rgba(214, 62, 44, 0.32)' : (canHeal ? 'rgba(126, 214, 110, 0.34)' : (canPlace ? 'rgba(255, 244, 178, 0.32)' : 'rgba(214, 62, 44, 0.22)'));
@@ -45127,6 +45188,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             // 5. Draw Plants & Zombies Row by Row
             let zombossRef = null;
             for (let r = 0; r < PVZ_ROWS; r++) {
+                for (const v of pvzVases) if (v.row === r) pvzDrawVase(ctx, v);
                 for (const g of pvzGraves) if (g.row === r) PvzArt.gravestone(ctx, g, PVZ_LAWN_Y + (r + 0.54) * PVZ_CELL_H + 20);
                 for (let c = 0; c < PVZ_COLS; c++) {
                     const p = pvzGrid[r] ? pvzGrid[r][c] : null;
@@ -45223,6 +45285,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             const unlockHint = nextLocked ? `  •  NEXT: ${nextLocked.plant.icon} ${nextLocked.plant.name}` : `  •  🌟 ALL ${PVZ_PLANT_ORDER.length} PLANTS!`;
             let barLabel = '', barLeft = 640;
             if (pvzMode === 'infinite') barLabel = `♾️ W${pvzWave} (${stInfo.label}) • ZAPPED: ${pvzDefeated}${unlockHint}`;
+            else if (pvzVaseMode()) barLabel = `🏺 VASE SMASH ${pvzVaseLevel}/${PVZ_VASE_LEVELS} • VASES LEFT: ${pvzVases.length} • ZAPPED: ${pvzDefeated}`;
             else if (pvzMode === 'zombotany1' || pvzMode === 'zombotany2') barLabel = `${PVZ_MODES[pvzMode].shortLabel} W${pvzWave}/${pvzLevelWaves} (${stInfo.label}) • ZAPPED: ${pvzDefeated}`;
             else if (pvzIsZombossWave()) barLabel = `☠️ LEVEL ${pvzLevel} BOSS: DR. CUBE ZOMBOSS • ZAPPED: ${pvzDefeated}`;
             else barLabel = `🗺️ LV ${pvzLevel}/${PVZ_MAX_LEVEL} W${pvzWave}/${pvzLevelWaves} (${stInfo.label}) • ZAPPED: ${pvzDefeated}${unlockHint}`;
@@ -45290,6 +45353,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             loadPvzLoadoutFromStorage();
             renderPvzSeedSlots();
             pvzGrid = Array.from({ length: PVZ_ROWS }, () => Array(PVZ_COLS).fill(null));
+            pvzVases = pvzVaseMode() ? pvzVasePlan(pvzVaseLevel).list.filter((v) => v.col > 5) : [];
             pvzGrid[1][0] = { type: 'sunflower', row: 1, col: 0, hp: 110, maxHp: 110, bobPhase: 0.4, recoil: 0 };
             pvzGrid[2][0] = { type: 'sunflower', row: 2, col: 0, hp: 110, maxHp: 110, hasLilypad: pvzIsWaterRow(2), bobPhase: 1.5, recoil: 0 };
             pvzGrid[1][2] = { type: 'peashooter', row: 1, col: 2, hp: 125, maxHp: 125, bobPhase: 0.8, recoil: 0 };
