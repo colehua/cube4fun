@@ -2735,9 +2735,9 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=101') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync26') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=101') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync27') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
-        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync26'), `${accPage} must stay synced on arcade-accounts.js?v=1sync23`);
+        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync27'), `${accPage} must stay synced on arcade-accounts.js?v=1sync23`);
     }
     const mpSlotSrc = fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8');
     assert.ok(mpSlotSrc.includes("slotSuffix ? ('__' + slotSuffix) : ''") && mpSlotSrc.includes('liveSlotDoc: true'), 'arcade-multiplayer.js must write Guest live updates to dedicated zero-contention per-slot Firestore docs');
@@ -9424,6 +9424,30 @@ try { // Bonk the Dummy (arcade-extra-games-x.js)
     pass(`Bonk the Dummy: 17 gadgets all reach the toy, at least 90 seconds a dummy (free gadgets: ${s} s), buying, saving, dragging, all pictures`);
 } catch (err) {
     console.error(err); fail('Bonk the Dummy check: ' + err.message);
+}
+
+try { // Cube Smash Fest (arcade-extra-games-y.js): block physics, 60 levels, a robot wins every one
+    const p = mini3dPage(['arcade-extra-games-y.js']), C = p.w.SmashFest, T = C._test; assert.equal(C.COUNT, 60); assert.equal(C.BALLS.length, 60); const need = [];
+    for (let n = 0; n < 60; n++) {
+        const W = C.open(n), all = W.bodies.filter((b) => b.piece), F = W.bodies.filter((b) => b.kind === 'floor' && !b.guard); assert.equal(new Set(all.map((b) => b.uid)).size, W.total); assert.ok(W.total >= 6 && W.total <= 40, `Level ${n + 1}: ${W.total} pieces`);
+        // Nobody shoots: every tower stands, also on the platforms that move
+        for (const b of all) b.sleep = false; for (let i = 0; i < 100; i++) C.step(W); assert.equal(W.lost, 0, `Level ${n + 1} (${W.L.name}) must stand by itself`); assert.ok(!W.events.length, `Level ${n + 1}: nothing breaks by itself`); assert.ok(all.every((b) => F.some((f) => b.p[1] > f.p[1])), `Level ${n + 1}: all pieces stay up`);
+        let r = null; for (let seed = 1; seed < 7; seed++) { r = C.robot(n, C.BALLS[n], seed); if (!r.left) break; } assert.equal(r.left, 0, `Level ${n + 1} (${W.L.name}) must be possible with ${C.BALLS[n]} balls`); need.push(r.used);
+    }
+    { const key = (n) => { const L = C.build(n); return JSON.stringify([L.list, L.floors]); }; assert.equal(new Set(Array.from({ length: 60 }, (_, n) => key(n))).size, 60, 'All levels are different'); }
+    // The page: a tap shoots, a level is won, stars, coins once, the next level; closed levels stay closed
+    const ui = p.els['smashfest-ui'], cv = p.els['canvas-smashfest'], run = (s) => { for (let i = 0; i < s * 30; i++) T.tick(1 / 30); }; assert.match(ui.innerHTML, /PLAY/); assert.equal(T.fire(0, 1, 0), false, 'No shot before the start'); p.reg.smashfest.start(); assert.ok(p.reg.smashfest.isActive() && T.cur === 0); T.draw();
+    const b0 = T.balls; cv.fire('pointerdown', { clientX: 390, clientY: 230 }); T.draw(); cv.fire('pointermove', { clientX: 390, clientY: 215 }); assert.equal(T.balls, b0, 'Aiming costs nothing'); cv.fire('pointerup', { clientX: 390, clientY: 215 }); assert.equal(T.balls, b0 - 1); run(2); assert.ok(C.left(T.W) < T.W.total, 'The shot hits the pyramid'); const clear = () => { for (const b of T.W.bodies) if (b.piece) { b.p[1] = -3; b.sleep = false; } run(1.5); };
+    clear(); assert.equal(T.state, 'won'); assert.equal(p.w.coins.join(), '15'); assert.equal(p.store.cube_smashfest_level_best, '2'); assert.equal(p.store.cube_smashfest_stars[0], '3'); assert.equal(T.bag.bomb, 2, 'Three stars give a gift'); T.order('to:7'); assert.equal(T.cur, 0, 'A closed level stays closed'); T.order('next'); assert.equal(T.cur, 1); T.order('to:0'); clear(); assert.equal(p.w.coins.join(), '15,3', 'The big reward comes once');
+    // Out of balls: lost, one more ball on the next try; bomb, triple and mega balls cost no ball
+    T.order('to:1'); T.balls = 1; assert.ok(T.fire(9, 3, 0)); run(9); assert.equal(T.state, 'lost'); T.order('again'); assert.equal(T.state + ',' + T.balls, `play,${C.BALLS[1] + 1}`); const n0 = T.balls; T.order('bomb'); assert.equal(T.power, 'bomb'); run(0.5); assert.ok(T.fire(0, 0.8, 0)); run(2); assert.equal(T.balls, n0); assert.equal(T.bag.bomb, 1 + (p.store.cube_smashfest_stars[0] === '3' ? 1 : 0)); T.order('triple'); assert.ok(T.fire(0, 0.8, 0)); assert.equal(T.W.bodies.filter((b) => b.kind === 'small').length, 3); run(1); T.meter = 3; T.order('mega'); assert.equal(T.power, '', 'MEGA must be full first'); T.meter = 25; T.order('mega'); assert.equal(T.power, 'mega'); assert.ok(T.fire(0, 0.8, 0)); assert.equal(T.balls, n0); run(1);
+    // Every level is painted with real numbers, before and after a shot
+    p.store.cube_smashfest_level_best = '60'; for (let n = 0; n < 60; n++) { T.load(n); T.draw(); T.balls = 5; T.fire(0, 0.9, 0); run(0.7); T.draw(); } assert.deepEqual(p.gone.bad, []); assert.ok(p.gone.draws > 1500); T.load(59); clear(); assert.equal(T.state, 'won'); assert.match(ui.innerHTML, /You smashed them all/); T.order('next'); assert.match(ui.innerHTML, /Choose a level/); T.order('close');
+    T.load(3); p.key('ArrowLeft'); T.draw(); const k0 = T.balls; p.key(' '); assert.equal(T.balls, k0 - 1, 'Space shoots'); p.key('p'); assert.ok(p.reg.smashfest.isPaused()); p.reg.smashfest.togglePause(); p.reg.smashfest.stop(); assert.ok(!p.reg.smashfest.isActive());
+    const html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); for (const id of ['panel-smashfest', 'smashfest-stage', 'canvas-smashfest', 'smashfest-ui', 'smashfest-status', 'smashfest-best', 'btn-smashfest-pause', 'btn-smashfest-start']) assert.equal(html.split(`id="${id}"`).length, 2, id); assert.ok(html.indexOf('arcade-mini3d.js') < html.indexOf('arcade-extra-games-y.js') && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes('./arcade-extra-games-y.js')); assert.ok(!fs.readFileSync(path.join(ROOT, 'arcade-extra-games-e.js'), 'utf8').includes("'smashfest'"), 'The old flat game is gone');
+    pass(`Cube Smash Fest: 60 levels stand by themselves, a robot clears every level (${Math.min(...need)} to ${Math.max(...need)} balls), stars, gifts, bomb, triple and mega balls, all pictures`);
+} catch (err) {
+    console.error(err); fail('Cube Smash Fest check: ' + err.message);
 }
 
 try { // Cube Obby (arcade-extra-games-w.js): 40 stages, a bot must finish every one; then the page

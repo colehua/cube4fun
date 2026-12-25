@@ -1,5 +1,6 @@
 # Summary
-- What changed (`arcade-extra-games-x.js`, `arcade-accounts.js`, `games.html`, `verify-site.mjs`), **New game Bonk the Dummy (202)**: a 3D toy full of cotton, 17 funny gadgets (4 free, 13 for arcade coins), long cotton bar (90 seconds or more), poke, drag and throw; bought gadgets are saved in the account; assumption: a toy instead of a person, because children play here; one old number in the garden check corrected (v223 went out with that check red, the game was fine)
+- What changed (`arcade-extra-games-y.js`, `arcade-extra-games-e.js`, `arcade-accounts.js`, `games.html`, `verify-site.mjs`), **Cube Smash Fest is a real 3D game now**: own block physics, tap to shoot, knock everything off the platform, 60 own levels in 5 worlds, jars, TNT, ice, steel, moving platforms, stars, bomb, triple and MEGA balls; a robot wins every level; the old flat game is removed; assumption: "Smash Fest" is the 3D cannon game, not the fighting arena
+- Before (`arcade-extra-games-x.js`, `arcade-accounts.js`, `games.html`, `verify-site.mjs`), **New game Bonk the Dummy (202)**: a 3D toy full of cotton, 17 funny gadgets (4 free, 13 for arcade coins), long cotton bar (90 seconds or more), poke, drag and throw; bought gadgets are saved in the account; assumption: a toy instead of a person, because children play here; one old number in the garden check corrected (v223 went out with that check red, the game was fine)
 - Before (`arcade-extra-games-u.js`, `arcade-extra-games-q.js`, `verify-site.mjs`), **Cube a Garden grows, Best Drawing bot draws worse**: the garden grows from 4 x 4 to 16 x 16 for garden coins (first step 1000, every step more expensive), button on the screen; old gardens keep every plant; the drawing bots have a shaky, crooked hand and get fewer stars
 - Before (`arcade-extra-games-w.js` new, `arcade-extra-games-a.js`, `arcade-mini3d.js`, `games.html`, `arcade-accounts.js`), **Cube Obby is a real 3D obstacle course now**: 40 different stages in 5 worlds with 22 kinds of obstacles (hammer bridge, crusher hall, laser tunnel, mega slide, rocket pads, bounce tower, giant wheel, zip lines, boulder hill, push tower, the giant cube, disco floor, danger lift ...); you never lose your stage; stage map; a bot finishes every stage in the test
 - Before (`arcade-extra-games-f.js`, `games.html`, `verify-site.mjs`), **Timber Chop: a branch on the head makes you dizzy**: for 3 seconds stars go around the head and you cannot do anything; then you go on. Alone and in the race with friends (before: game over); the friends see it too
@@ -132,6 +133,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Cube Smash Fest: new 3D game with 60 levels (sw v225); BC rankings checked: no changes
 - 2026-12-24: New game Bonk the Dummy (sw v224); garden check corrected; BC rankings checked: no changes
 - 2026-12-24: Cube a Garden: bigger garden from 1000 garden coins; Best Drawing: weaker bots (sw v223); BC rankings checked: no changes
 - 2026-12-24: Cube Obby: 40 crazy 3D stages (sw v222); BC rankings checked: no changes

@@ -32,8 +32,8 @@
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-face-net.js?v=1"></script>
-    <script src="arcade-accounts.js?v=sync26"></script>
-    <script src="arcade-studio-fx.js?v=9"></script>
+    <script src="arcade-accounts.js?v=sync27"></script>
+    <script src="arcade-studio-fx.js?v=10"></script>
     <script src="arcade-props.js?v=5"></script>
     <script src="arcade-block3d.js?v=5"></script>
     <script src="arcade-3d-fx.js?v=10"></script>
@@ -9319,7 +9319,7 @@
                     🐸 Cube Hopper <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">SUPER!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('smashfest')">
-                    💥 Smash Fest <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span>
+                    💥 Cube Smash Fest <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('cubecraft')">
                     ⛏️ CubeCraft 3D <span class="badge-best">best!</span> <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span>
@@ -9789,7 +9789,7 @@
                 <div class="games-picker-section">
                     <h3 class="games-picker-cat-title" style="color: #f97316;">💥 Smash Fest &amp; Physics Chaos</h3>
                     <div class="games-picker-grid">
-                        <button type="button" class="games-picker-item" data-game-search="smashfest smash fest cannon smash fest 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('smashfest')"><span>💥 Smash Fest Cannon</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="smashfest cube smash fest 3d cannon knock down physics blocks smash fest 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('smashfest')"><span>💥 Cube Smash Fest</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="cubecraft 3d minecraft voxel craft blocks build mine creative survival sandbox" onclick="pickGameFromDialog('cubecraft')"><span>⛏️ CubeCraft 3D</span><span class="badge-best">best!</span><span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="battle multiplayer 2p 3p 4p host join set code auto start arena fight pvp 3d" onclick="pickGameFromDialog('battle')"><span>⚔️ Battle... (2P–4P Multiplayer!)</span><span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P–4P!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="logbalance log balance minecraft blocks weight seesaw lava 2p bot countdown coop" onclick="pickGameFromDialog('logbalance')"><span>🪵 Log Balance (Minecraft 2P + Bot!)</span><span class="badge-best" style="background: linear-gradient(135deg, #b45309, #ea580c);">2P + BOT!</span></button>
@@ -13504,7 +13504,7 @@
 
 
             <!-- ============================================== -->
-            <!-- GAME 62: 💥 SMASH FEST CANNON -->
+            <!-- GAME 62: 💥 CUBE SMASH FEST (3D) -->
             <!-- ============================================== -->
             <div id="panel-mega200" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
@@ -14576,27 +14576,27 @@
 
             <div id="panel-smashfest" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">💥 Smash Fest Cannon <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span></h2>
+                    <h2 class="game-title-text">💥 Cube Smash Fest <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">NOW IN 3D!</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="smashfest-score">0</span></span>
-                        <span>STAGE: <span id="smashfest-stat2">1</span></span>
+                        <span>LEVEL: <span id="smashfest-stat2">1</span></span>
                         <span>BALLS: <span id="smashfest-stat3">--</span></span>
                         <span class="record-pill">🏆 BEST: <span id="smashfest-best">0</span></span>
                     </div>
                 </div>
                 <div id="smashfest-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #fb923c; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🎯 Drag to aim the Carnival Cannon with dotted trajectory & smash Glass Jars, Piñatas & TNT Barrels!
+                    💥 Tap, shoot, and knock everything off the platform! 60 levels in 5 worlds.
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">CARNIVAL CANNON • SMASH FEST</span>
+                                <span class="switch-bezel-label">3D CANNON • CUBE SMASH FEST</span>
                             </div>
                             <div class="switch-bezel-center">
                                 <button id="btn-smashfest-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('smashfest')" title="Pause / Resume (P)">⏸️ Pause</button>
-                                <button id="btn-smashfest-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('smashfest')" title="Start / Restart 💥 Smash Fest Cannon">
+                                <button id="btn-smashfest-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('smashfest')" title="Start, or go on with Cube Smash Fest">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -14609,12 +14609,15 @@
                             </div>
                         </div>
                         <div class="fs-canvas-fit">
-                            <canvas id="canvas-smashfest" class="arcade-canvas" width="720" height="480" title="💥 Smash Fest Cannon"></canvas>
+                            <div class="m3-stage" id="smashfest-stage">
+                                <canvas id="canvas-smashfest" width="780" height="480" tabindex="0" aria-label="Cube Smash Fest"></canvas>
+                                <div id="smashfest-ui" class="sf-ui"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    🖐️ Drag anywhere to aim & release to fire • Tap 1/2/3 or ammo chips to switch Iron / Split-3 / Bomb Balls!
+                    💥 <strong>Tap where the ball must fly</strong>, or hold, aim along the dots and let go • Everything must fall off the platform • Jars break, TNT explodes, ice slides, steel is heavy • Two balls left = 3 stars and a gift (💣 bomb or 🔱 triple) • Knock down 25 pieces for a 🌟 MEGA ball • If you fail, you get one more ball • Keys: arrows aim, Space shoots, 1 bomb, 2 triple, 3 mega, R again, M levels, P pause
                 </div>
             </div>
 
@@ -19509,7 +19512,7 @@
             { id: 'pirateship', label: '⛵ Pirate Sea Battle' },
             { id: 'snowboard', label: '⛷️ Alpine Downhill' },
             { id: 'mazeescape', label: '👹 Maze Escape' },
-            { id: 'smashfest', label: '💥 Smash Fest Cannon' },
+            { id: 'smashfest', label: '💥 Cube Smash Fest' },
             { id: 'brawl', label: '🥊 Cube Smash Arena' },
             { id: 'vampire', label: '🦇 Cube Survivors' },
             { id: 'angry', label: '🐦 Cube Slingshot' },
@@ -48627,7 +48630,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
     <script src="arcade-extra-games-b.js?v=20"></script>
     <script src="arcade-extra-games-c.js?v=22"></script>
     <script src="arcade-extra-games-d.js?v=28"></script>
-    <script src="arcade-extra-games-e.js?v=21"></script>
+    <script src="arcade-extra-games-e.js?v=22"></script>
     <script src="arcade-extra-games-f.js?v=24"></script>
     <script src="arcade-extra-games-g.js?v=19"></script>
     <script src="arcade-extra-games-h.js?v=21"></script>
@@ -48647,6 +48650,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
     <script src="arcade-mini3d.js?v=2"></script>
     <script src="arcade-extra-games-u.js?v=4"></script>
     <script src="arcade-extra-games-x.js?v=1"></script>
+    <script src="arcade-extra-games-y.js?v=1"></script>
     <script src="arcade-extra-games-w.js?v=1"></script>
     <script src="arcade-mega-200-catalog.js?v=3"></script>
     <script src="arcade-mega-200-engines-a.js?v=3"></script>

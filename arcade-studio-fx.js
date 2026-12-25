@@ -13,7 +13,7 @@
     // Which painted place stands behind which game (only where the game itself has a nearly black background)
     const PLACE = {
         space: 'runner space slither asteroids orbitsling gravity alien turret polarity td tank floorislava ufoabduct dodge circle obby mega200 stackjump',
-        castle: 'breaker bossrush wizard parking', arena: 'hockey pong soccer dodgeball smashfest brawl battle curling sumo', wood: 'billiards knife fruit darts burger sushi claw lemonade',
+        castle: 'breaker bossrush wizard parking', arena: 'hockey pong soccer dodgeball brawl battle curling sumo', wood: 'billiards knife fruit darts burger sushi claw lemonade',
         gym: 'dunk volleyball tennis bowling pentathlon ddakji', woods: 'ninja', none: 'mech coverrun', night: 'climb catch balloon flappy bmx boomerang farm railswitch heli archery draw', dungeon: 'bomber vampire zombie shadowmaze brawler digdug miner pacmaze mazeescape snakeio snake rope',
         lab: 'jetpack laser alchemylab sub pipes logbalance mygame', city: 'sniper skate holeio trainescape tower', stage: 'rhythm pinball plinko piano beatmaker glassbridge mingle clicker dalgona squidfinal redlight marbles', dojo: 'karate gladiator boxing whip',
         desk: 'tetris crush blocks memory mine connect4 battleship checkers mahjong sudoku nonogram wordle mintdetective untangle colorsort suika bubble stuff bestdrawing 2048 simon pairs'
