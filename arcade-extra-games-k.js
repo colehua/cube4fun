@@ -48,7 +48,7 @@
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;   // all block pictures lie on one sheet of 16 by 16 tiles, 64 pixels each
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 242; // 0..214: one painted material per block face, 215..237: other flavours of grass, sand, stone..., 238: Cube Portal, 239..241: Bee Hive
+    const ATLAS_TILES = 246; // 0..214: one painted material per block face, 215..237: other flavours of grass, sand, stone..., 238: Cube Portal, 239..241: Bee Hive, 242..245: Bee Nest
     const MAX_GOD_ORE_PER_WORLD = 10; // Super-duper rare rainbow God Ore: strictly ONLY 10 in one world!
     const BABY_GROW_SECONDS = 600; // 🍼 Babies (Mech + Animals) take 10 REAL minutes to grow up!
     const BREED_COOLDOWN_MS = 86400000; // 📅 After breeding a baby, the next baby is 1 REAL day later!
@@ -272,8 +272,12 @@
         { id: 192, item: 'b_192', name: 'Blackstone',        icon: '⬛', top: 212, side: 212, bot: 212, minTier: 1, toolType: 'pick', breakTime: 2.40, hardness: 'Medium', color: '#3f3a3a', tags: 'blackstone nether deltas dark stone building' },
         { id: 193, item: 'b_193', name: 'Soul Soil',         icon: '🟫', top: 213, side: 213, bot: 213, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#544033', tags: 'soul soil valley nether spooky faces' },
         { id: 194, item: 'b_194', name: 'Cube Portal', icon: '🧊', top: 238, side: 238, bot: 238, minTier: 0, toolType: 'none', breakTime: 0.65, hardness: 'Portal', color: '#38bdf8', transparent: true, emissive: true, nonSolid: true, tags: 'cube portal heaven rainbow trophy dimension warp' },
+        undefined, // 195 is the invisible wall of the Cube-a-Verse: it has no picture. Every block must stand at the place of its number
         { id: 196, item: 'b_196', name: 'Bee Hive', icon: '🐝', top: 241, side: 239, bot: 241, minTier: 0, toolType: 'axe', breakTime: 0.9, hardness: 'Easy', color: '#d9a441', tags: 'bee hive bees honey nest home box farm' },
-        { id: 197, item: 'b_196', name: 'Bee Hive (full of honey)', icon: '🍯', top: 241, side: 240, bot: 241, minTier: 0, toolType: 'axe', breakTime: 0.9, hardness: 'Easy', color: '#f5b52e', tags: 'bee hive honey full sweet' }
+        { id: 197, item: 'b_196', name: 'Bee Hive (full of honey)', icon: '🍯', top: 241, side: 240, bot: 241, minTier: 0, toolType: 'axe', breakTime: 0.9, hardness: 'Easy', color: '#f5b52e', tags: 'bee hive honey full sweet' },
+        // The wild nest hangs on a tree. Its door (244, 245) looks away from the trunk
+        { id: 198, item: 'b_198', name: 'Bee Nest', icon: '🐝', top: 242, side: 243, bot: 242, door: 244, minTier: 0, toolType: 'axe', breakTime: 0.6, hardness: 'Easy', color: '#e2a63a', tags: 'bee nest hive bees honey wild tree home' },
+        { id: 199, item: 'b_198', name: 'Bee Nest (full of honey)', icon: '🍯', top: 242, side: 243, bot: 242, door: 245, minTier: 0, toolType: 'axe', breakTime: 0.6, hardness: 'Easy', color: '#f5b52e', tags: 'bee nest honey full sweet' }
     ];
     const STAIR_BLOCK_IDS = new Set([184, 185, 186, 187, 188]); // 🪜 stair blocks (mesh + physics + placement orientation)
 
@@ -1415,6 +1419,17 @@
                 if (full) { const drip = 12 + 9 * Math.abs(Math.sin(x * 0.31 + 0.6)) + 6 * Math.abs(Math.sin(x * 0.13)); if (y < drip || (dy < 3 && dx < 10.5)) { dab(i, honey, 0.5 + 0.3 * Math.sin(x * 0.4) * (y / 30) + (y > drip - 3 ? 0.18 : 0)); H[i] = 2.2; } }
             }); light(0.75, 0.4, full ? 0.12 : 0);
         };
+        // A wild nest is made of soft rolls of wax, one on the other. door: 0 = a plain side, 1 = with the way in, 2 = honey runs out
+        const NEST = ramp('#8a5a16 #b87b22 #d99a30 #efbd55 #fbdc8c'), nestSide = (door) => {
+            const v = noise(48, 5, 611), f = noise(64, 64, 612), honey = ramp('#8a4a06 #d98a14 #ffb52e #ffd766 #fff3b8');
+            each((x, y, i) => {
+                const wave = 1.1 * Math.sin(x * 0.196 + Math.floor(y / 10.67) * 2.1), t = (((y + wave) / 10.67) % 1 + 1) % 1, roll = Math.sin(t * Math.PI); // six rolls
+                dab(i, NEST, 0.16 + 0.62 * roll + (v[i] - 0.5) * 0.22 + (f[i] - 0.5) * 0.12); H[i] = 0.4 + 2 * Math.sqrt(Math.max(0, roll));
+                const dx = (x - 31.5) / 11, dy = (y - 38) / 8.5, d = Math.hypot(dx, dy);
+                if (door && d < 1.32) { const rim = d > 1; dab(i, rim ? ramp('#6b3f0e #8f5a18 #b87b22') : ramp('#120903 #24130a #3a2010'), rim ? 0.55 + 0.3 * f[i] : 0.25 + 0.3 * Math.max(0, dy)); H[i] = rim ? 2.9 : 0; }
+                if (door === 2) { const long = 44 + 13 * Math.abs(Math.sin(x * 0.29 + 0.4)) - 9 * Math.abs(dx); if (Math.abs(dx) < 1.05 && y > 41 && y < long) { dab(i, honey, 0.62 + 0.25 * Math.sin(x * 0.5)); H[i] = 3.2; } }
+            }); light(0.8, 0.5, door === 2 ? 0.1 : 0);
+        }, nestTop = () => { const v = noise(24, 24, 613); each((x, y, i) => { const d = Math.hypot(x - 31.5, y - 31.5) + v[i] * 5, roll = Math.abs(Math.sin(d * 0.30)); dab(i, NEST, 0.18 + 0.55 * roll + v[i] * 0.12); H[i] = 0.5 + 1.6 * roll; }); light(0.8, 0.45); };
         const wood = (row, s, knots = 2) => () => { planks(row, s, knots); light(0.85, 0.35); };
         const trunk = (row, cx, cy, s, deep) => () => { bark(row, cx, cy, s, deep); light(0.85, 0.6); };
         const stump = (barkRow, woodRow, s, gap) => () => { trunkEnd(barkRow, woodRow, s, gap); light(0.8, 0.5); };
@@ -1649,7 +1664,7 @@
                 panel(7, 9, 56, 13, 1, 2.6, (x, y, i) => dab(i, rockRow, 0.62)); for (const x0 of [10, 38]) { panel(x0 - 1, 16, x0 + 16, 30, 2, 0.2, (x, y, i) => dab(i, INK, 0.3)); } panel(18, 40, 45, 54, 2, 0.1, (x, y, i) => dab(i, INK, 0.3)); for (let x = 22; x < 45; x += 6) panel(x, 41, x + 1, 53, 0, 1, (px, y, i) => dab(i, STEEL, 0.25)); light(0.7, 0.45);
                 for (const x0 of [15, 43]) for (let y = 19; y < 28; y++) for (let x = x0; x < x0 + 7; x++) dab(at(x, y), SPARKS, 0.62 - span(x - x0 - 3, y - 23) * 0.1);
             },
-            239: () => hiveSide(false), 240: () => hiveSide(true), 241: () => { planks(ramp('#7a5220 #a9772f #cf9a44 #e8bd6a #f8dc9a'), 3, 1); light(0.8, 0.35); },
+            239: () => hiveSide(false), 240: () => hiveSide(true), 241: () => { planks(ramp('#7a5220 #a9772f #cf9a44 #e8bd6a #f8dc9a'), 3, 1); light(0.8, 0.35); }, 242: nestTop, 243: () => nestSide(0), 244: () => nestSide(1), 245: () => nestSide(2),
             238: () => { // cube portal: a rainbow that turns, with see-through stickers in it
                 const big = hills(4, 4, 3, 96), fine = noise(32, 32, 97), rows = ['#7a0d2a #e02a4e #ff9db0', '#8a3a04 #f58a1f #ffd9a0', '#7d6a06 #f7d325 #fff6b8', '#0a5c2e #27c46a #b8ffd2', '#0a3f86 #2b8df2 #bfe2ff', '#3d1680 #8b4be8 #e2ccff'].map((c) => ramp(c));
                 each((x, y, i) => {
@@ -1755,7 +1770,7 @@
         const FLAVOURS = { 0: [215, 216, 217], 1: [218], 2: [219], 3: [220, 221], 6: [222], 8: [223, 224], 19: [225], 55: [226], 59: [227], 63: [228], 67: [229], 71: [230], 75: [231], 80: [232], 104: [233], 111: [234], 130: [235, 236], 137: [237] };
         const FLAVOUR_OF = {};
         for (const base of Object.keys(FLAVOURS)) FLAVOURS[base].forEach((t, k) => { FLAVOUR_OF[t] = [Number(base), k + 1]; });
-        const TILES = 242;
+        const TILES = 246;
 
         function paintPlain(tile, kind) {
             flavour = kind; dice = tile * 7919 + 13 + kind * 104729; endless = true;
@@ -3570,6 +3585,9 @@
              + smoothNoise(x * 0.21, z * 0.21, seed + 53) * 0.12;
     }
 
+    // 🐝 Where the door of a bee nest looks: away from the trunk that it hangs on
+    const FOUR_WAYS = [{ x: 0, z: 1 }, { x: 1, z: 0 }, { x: 0, z: -1 }, { x: -1, z: 0 }];
+    const nestDoor = (world, x, y, z) => FOUR_WAYS.find((w) => LOG_BLOCK_IDS.has(world.get(x - w.x, y, z - w.z))) || FOUR_WAYS[0];
     function getBiomeAt(wx, wz, seed) {
         // Guaranteed scenic rolling green hills & trees around spawn — build your own house!
         if (Math.abs(wx) < 22 && Math.abs(wz) < 22) return 'forest';
@@ -5400,7 +5418,16 @@
                 // the head
                 put([1, 2], [[0, 53.5, -0.3, 2.0, 2.0, 0], [0, 55.5, -0.2, 1.7, 1.7, 0.4], [0, 57.6, 0, 1.9, 1.9, 1]], { ...black, seg: 14, per: 4, bump: (p) => 0.14 * Math.sin(p[1] * 7) });
                 if (cube) {
-                    puzzle(2, [0, 62.4, 0], 4.9, { fine: true, leave: [1] }); heroPlate(2, [0, 62.4, 5.0], [4.3, 4.3, 0.12], { col: [0.02, 0.02, 0.03], skin: MAT.plain, shine: 1, cut: 0.05 }); both((s) => { heroPlate(2, [s * 1.9, 63.3, 5.18], [0.95, 1.05, 0.1], light({ turn: [0, 0, s * 0.12] })); heroPlate(2, [s * 1.9, 65.1, 5.18], [1.1, 0.16, 0.08], light({ turn: [0, 0, s * 0.20] })); }); for (let k = -3; k <= 3; k++) heroPlate(2, [k * 0.62, 60.3 + Math.abs(k) * 0.12, 5.18], [0.2, 0.34 + (k & 1) * 0.12, 0.08], light());
+                    puzzle(2, [0, 62.4, 0], 4.9, { fine: true, leave: [1] }); heroPlate(2, [0, 62.4, 5.0], [4.3, 4.3, 0.12], { col: [0.02, 0.02, 0.03], skin: MAT.plain, shine: 1, cut: 0.05 }); // the face: sharp eyes under a golden visor, a jewel, a big smirk of cube teeth and a golden beard
+                    both((s) => {
+                        heroPlate(2, [s * 2.05, 62.75, 5.20], [1.62, 0.80, 0.10], light({ turn: [0, 0, s * 0.24], top: [1.12, 1], shift: [s * 0.22, 0], cut: 0.04 })); heroPlate(2, [s * 2.05, 62.72, 5.32], [1.10, 0.42, 0.05], light({ col: [1, 1, 1], turn: [0, 0, s * 0.24], top: [1.1, 1], cut: 0.03 })); heroPlate(2, [s * 1.72, 62.62, 5.40], [0.40, 0.40, 0.06], { col: [0.03, 0.03, 0.05], skin: MAT.plain, shine: 1, cut: 0.06, turn: [0, 0, TAU / 8] }); heroPlate(2, [s * 1.72 + 0.14, 62.80, 5.48], [0.12, 0.12, 0.03], light({ col: [1, 1, 1], cut: 0 })); // eyes
+                        heroPlate(2, [s * 2.25, 64.35, 5.45], [2.35, 0.50, 0.42], trim({ turn: [0, 0, s * 0.30], top: [0.94, 0.6], cut: 0.12 })); heroPlate(2, [s * 2.35, 65.25, 5.30], [1.75, 0.16, 0.22], trim({ turn: [0, 0, s * 0.34], col: [0.95, 0.96, 0.98], cut: 0.05 })); heroPlate(2, [s * 4.55, 65.5, 5.0], [0.34, 1.9, 0.5], trim({ turn: [0, 0, s * -0.42], top: [0.1, 0.5], cut: 0.08 })); // the visor goes up into two points
+                        for (let k = 0; k < 3; k++) heroPlate(2, [s * (3.35 + k * 0.10), 61.15 - k * 0.52, 5.24], [0.62 - k * 0.13, 0.15, 0.09], { col: CUBE_COLOURS[s < 0 ? [2, 5, 1][k] : [3, 4, 0][k]], glow: 1, skin: MAT.plain, cut: 0.02, turn: [0, 0, s * 0.22] }); // coloured lights on the cheeks
+                        heroPlate(2, [s * 4.45, 60.2, 4.85], [0.42, 2.3, 0.55], trim({ turn: [0, 0, s * -0.14], top: [1, 0.8], cut: 0.12 })); heroPlate(2, [s * 2.55, 57.95, 5.0], [1.95, 0.36, 0.5], trim({ turn: [0, 0, s * 0.24], cut: 0.1 })); // golden jaw
+                    });
+                    heroPlate(2, [0, 63.55, 5.50], [0.42, 1.35, 0.42], trim({ top: [1.6, 0.8], cut: 0.1 })); heroPlate(2, [0, 65.15, 5.72], [0.78, 0.78, 0.26], { col: [0.98, 0.16, 0.34], glow: 0.7, shine: 1, skin: MAT.plain, cut: 0.16, turn: [0, 0, TAU / 8] }); heroPlate(2, [0, 65.15, 5.62], [1.02, 1.02, 0.2], trim({ cut: 0.1, turn: [0, 0, TAU / 8] })); // nose guard and jewel
+                    heroPlate(2, [0.25, 59.75, 5.17], [2.75, 0.92, 0.05], { col: [0.30, 0.05, 0.10], skin: MAT.plain, shine: 0.6, cut: 0.2, turn: [0, 0, 0.07] }); for (let k = 0; k < 8; k++) { const u = (k - 3.5) / 3.5, y = 59.55 + 0.62 * u * u + 0.20 * u; heroPlate(2, [0.25 + u * 2.42, y + 0.34, 5.26], [0.29, 0.30, 0.10], light({ col: [1, 1, 1], cut: 0.05, turn: [0, 0, u * 0.30 + 0.07] })); if (k > 0 && k < 7) heroPlate(2, [0.25 + u * 2.25, y - 0.32, 5.26], [0.25, 0.22, 0.10], light({ cut: 0.05, turn: [0, 0, u * 0.30 + 0.07] })); } // a smirk: one side is higher
+                    for (let k = -2; k <= 2; k++) { const long = [2.5, 1.7, 1.05][Math.abs(k)]; put(2, [[k * 0.92, 57.75 + Math.abs(k) * 0.16, 5.0, 0.50, 0.42], [k * 0.86, 57.6 - long * 0.55, 5.35, 0.42, 0.36], [k * 0.62, 57.6 - long, 5.15, 0.05, 0.05]], { ...bright, col: k & 1 ? [0.95, 0.96, 0.98] : TRIM, seg: 6, per: 3, skin: MAT.metal, size: 3 }); } // the beard
                     ringOf(2, [0, 67.9, 0], [0, 1, 0], 4.2, 0.5, { ...bright, col: TRIM }); for (let k = 0; k < 8; k++) { const q = k / 8 * TAU, tall = k % 2 ? 1.5 : 2.5; put(2, [[Math.sin(q) * 4.2, 67.8, Math.cos(q) * 4.2, 0.9, 0.5], [Math.sin(q) * 4.4, 67.8 + tall, Math.cos(q) * 4.4, 0.5, 0.35], [Math.sin(q) * 4.5, 68.4 + tall * 1.5, Math.cos(q) * 4.5, 0.002, 0.002]], { ...bright, col: TRIM, seg: 8, per: 2, skin: MAT.metal, size: 3 }); lump(2, [Math.sin(q) * 4.55, 68.0, Math.cos(q) * 4.55], [0.42, 0.42, 0.42], { col: CUBE_COLOURS[k % 6], skin: MAT.plain, shine: 1 }); }
                     puzzle(1, [0, 46.4, 7.2], 1.5, { n: 2, mixed: 4 }); both((s) => { for (let k = 0; k < 9; k++) { heroPlate(1, [s * 6.0 + (k % 3 - 1) * 1.75, 46.3 + Math.floor(k / 3) * 1.72, 6.35 - Math.floor(k / 3) * 0.22 - s * (k % 3 - 1) * 0.36], [0.78, 0.76, 0.14], { col: CUBE_COLOURS[(k * 7 + (s > 0 ? 2 : 0)) % 6], skin: MAT.plain, shine: 0.7, turn: [0, s * 0.16, 0], cut: 0.05 }); } for (let k = 0; k < 4; k++) { const c = CUBE_COLOURS[(k + (s > 0 ? 3 : 1)) % 6], o = { col: c, skin: MAT.plain, shine: 0.7, cut: 0.08 }; heroPlate(s < 0 ? 3 : 6, [s * 16.4 + (k & 1 ? 1.35 : -1.35), 54.0 - (k >> 1) * 2.3, 4.2 + (k >> 1) * 0.55], [1.1, 0.95, 0.2], o); heroPlate(s < 0 ? 10 : 13, [s * 6 + (k & 1 ? 1.5 : -1.5) * 0.9, 12.6 - (k >> 1) * 2.8, 3.72], [1.0, 1.1, 0.2], o); } });
                 } else { // the hero: a smooth face mask with breathing slits, sharp eyes, a red chin and a golden V on the brow
@@ -7094,6 +7121,12 @@
                 if (lx >= 0 && lx < CS && y >= 0 && y < CH && lz >= 0 && lz < CS) vox[lIdx(lx, y, lz)] = id;
             };
             const getL = (lx, y, lz) => (lx >= 0 && lx < CS && y >= 0 && y < CH && lz >= 0 && lz < CS) ? vox[lIdx(lx, y, lz)] : 0;
+            const nests = []; // 🐝 a bee nest hangs on the trunk, right under the leaves
+            const hangNest = (lx, y, lz, wx, wz, often) => {
+                if (hash2(wx, wz, seed + 1201) >= often) return;
+                const w = FOUR_WAYS[Math.floor(hash2(wx, wz, seed + 1202) * 4) % 4], x = lx + w.x, z = lz + w.z;
+                if (getL(x, y, z) === 0 && getL(x, y - 1, z) === 0) { setL(x, y, z, 198); nests.push([x, y, z, lIdx(lx, y, lz)]); }
+            };
 
             const baseX = cx * CS;
             const baseZ = cz * CS;
@@ -7498,6 +7531,7 @@
                                         if (getL(lx + dx, h + dy, lz + dz) === 0) setL(lx + dx, h + dy, lz + dz, 65);
                                     }
                                 }
+                                hangNest(lx, h + th - 2, lz, wx, wz, 0.14);
                             } else if (!onSpawnFoot && biome === 'jungle' && tr < 0.044 && topBlk === 1) {
                                 // Towering Jungle Tree (54 log + 56 leaves) + occasional Melon (131)!
                                 const th = 6 + (Math.abs(wx + wz) % 3);
@@ -7538,6 +7572,7 @@
                                         }
                                     }
                                 }
+                                hangNest(lx, h + th - 2, lz, wx, wz, biome === 'plains' ? 0.35 : biome === 'forest' ? 0.09 : 0);
                             }
                         }
                     }
@@ -7853,6 +7888,7 @@
                     if (val !== undefined && vox[idxVal] !== CubeLand.WALL) vox[idxVal] = val;
                 }
             }
+            for (const [x, y, z, trunk] of nests) if (getL(x, y, z) === 198 && !LOG_BLOCK_IDS.has(vox[trunk]) && !edits.has(eKey(baseX + x, y, baseZ + z))) setL(x, y, z, 0); // somebody cut this tree down
             chunks.set(cKey(cx, cz), chunk);
             const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
             for (const [dx, dz] of dirs) {
@@ -8294,7 +8330,7 @@
 
         function isMobFloorBlock(id) {
             // Never allow animals or hostiles to stand on Air(0), Logs(4,26), Leaves(5), Water(8), Cactus(19), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone/Lever/Plates(168..173), Open Trapdoor(175), Fire(176), Ladder(177), Oak Fence(178), Saplings(179..182), or Iron Bars(183)!
-            return id !== 0 && id !== CubeLand.WALL && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26 && id !== 30 && id !== 153 && id !== 194 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && id !== 178 && (id < 179 || id > 183);
+            return id !== 0 && id !== CubeLand.WALL && id !== 198 && id !== 199 && !LEAF_BLOCK_IDS.has(id) && !LOG_BLOCK_IDS.has(id) && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26 && id !== 30 && id !== 153 && id !== 194 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && id !== 178 && (id < 179 || id > 183);
         }
 
         function hasTreeDirectlyUnder(ix, floorY, iz) {
@@ -8796,6 +8832,7 @@
                         let tile = def[f.tex];
                         let pistonSideOriented = false;
                         if (isDoorBlk && f.tex === 'side') tile = doorTopHalf ? 186 : 185;
+                        else if (def.door && f.tex === 'side') { const way = nestDoor(world, wx, y, wz); if (way.x === nxDir && way.z === nzDir) tile = def.door; }
                         else if (pDir) {
                             const isFront = (nxDir === pDir.dx && nyDir === pDir.dy && nzDir === pDir.dz);
                             const isBack = (nxDir === -pDir.dx && nyDir === -pDir.dy && nzDir === -pDir.dz);
@@ -14321,7 +14358,7 @@ precision mediump float;
             for (let i = curH; i < diff.maxZombies; i++) {
                 const a = (i / Math.max(1, diff.maxZombies)) * Math.PI * 2 + Math.random() * 0.7;
                 const spot = world.findSafeMobSpot(player.x, player.z, 12, 22, a);
-                const hType = hostilePool[i % hostilePool.length];
+                let hType = hostilePool[i % hostilePool.length]; if (hType === 'mudgrump' && !livesAt(hType, landAt(spot.x, spot.z))) hType = 'zombie'; // it lives in the mud
                 mobs.push({ type: hType, x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: diff.hp, timer: 0, hurt: 0, fuse: 0, shootCd: 1.8, tpCd: 0 });
             }
         }
@@ -16498,7 +16535,7 @@ precision mediump float;
             const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, horse: 15, spider: 8, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, piglin_brute: 16, zombified_piglin: 9, blaze: 8, ghast: 10, magma_cube: 7, hoglin: 12, strider: 6, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
             const mHp = hpMap[mType] || (WILD[mType] ? WILD[mType].hp : 6);
             const spawnY = (mType === 'dragon') ? Math.max(sy + 12, player.y + 4) : (mType === 'ghast' ? Math.min(dimension === 'nether' ? 46 : CH - 6, sy + 5.5) : ((mType === 'wither' || mType === 'blaze' || mType === 'ghost') ? sy + 2.2 : sy));
-            const eggVar = (nextMobVariantCounter++) % 12;
+            const eggVar = coatAt(mType, landAt(sx, sz));
             const eggMob = {
                 type: mType, face: 'normal', tamed: false, angry: false, spawnedByEgg: true,
                 colorVariant: eggVar,
@@ -17834,22 +17871,66 @@ precision mediump float;
             deer: { hp: 6, speed: 1.3, shy: 5, food: ['apple', 'wheat'], drops: [['raw_meat', 1]] }, puffling: { hp: 6, speed: 0.7, fly: 0.35 }, gem_snail: { hp: 10, speed: 0.25, drops: [['emerald', 1]] }, lantern_moth: { hp: 3, speed: 1.6, fly: 1.5, food: ['honey_jar', 'b_30'] },
             stumper: { hp: 12, speed: 0.8, food: ['bone_meal'], drops: [['b_179', 2]] }, mudgrump: { hp: 7, speed: 1.5, drops: [['b_2', 2]] }
         };
+        // 🗺️ Every animal has its home. Nobody walks around in the wrong land
+        const HOMES = {
+            pig: ['forest', 'plains', 'swamp'], cow: ['forest', 'plains', 'cherry', 'mushroom'], sheep: ['forest', 'plains', 'cherry'], chicken: ['forest', 'plains', 'jungle', 'cherry'], wolf: ['forest', 'taiga', 'snow'], horse: ['plains', 'badlands'],
+            bee: ['forest', 'plains', 'cherry'], fox: ['forest', 'taiga', 'snow'], rabbit: ['forest', 'plains', 'cherry', 'desert', 'snow'], cat: ['forest', 'plains', 'jungle'], frog: ['swamp', 'jungle'], turtle: ['ocean', 'swamp'], goat: ['snow', 'badlands'],
+            bear: ['forest', 'taiga', 'snow'], parrot: ['jungle'], deer: ['forest', 'taiga'], puffling: ['cherry', 'mushroom'], gem_snail: ['badlands', 'desert', 'mushroom'], lantern_moth: ['swamp', 'mushroom', 'cherry'], stumper: ['forest', 'jungle'], mudgrump: ['swamp', 'jungle']
+        };
+        // The coat fits the land: only in the snow bears, foxes and rabbits are white
+        const COATS = { bear: { snow: 1, forest: 2, any: 0 }, fox: { snow: 1, any: 0 }, rabbit: { snow: 1, desert: 3, any: 0 }, goat: { badlands: 1, any: 0 } };
+        const landAt = (x, z) => world.getBiomeAt(Math.floor(x), Math.floor(z));
+        const livesAt = (type, land) => !HOMES[type] || HOMES[type].includes(land);
+        const coatAt = (type, land) => { const c = COATS[type]; return c ? (c[land] ?? c.any) : (nextMobVariantCounter++) % 12; };
+        const wildName = (m) => (m.type === 'bear' && ensureMobVariant(m) % 3 === 1 ? 'Polar Bear' : m.type === 'fox' && ensureMobVariant(m) % 3 === 1 ? 'Snow Fox' : ANIMAL_META[m.type].name);
+        const isHive = (id) => id >= 196 && id <= 199, isFullHive = (id) => id === 197 || id === 199;
         const HIVE_FULL = 3, HIVE_SEES = 12; // three loads of pollen fill a hive
         let hiveHoney = Object.create(null); // "x,y,z" -> loads
-        const wildAt = (type, x, y, z, more) => ({ type, face: 'normal', colorVariant: (nextMobVariantCounter++) % 12, tamed: false, x, y, z, yaw: Math.random() * 6.28, hp: WILD[type].hp, maxHp: WILD[type].hp, timer: 2, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0, ...more });
+        const wildAt = (type, x, y, z, more) => ({ type, face: 'normal', colorVariant: coatAt(type, landAt(x, z)), tamed: false, x, y, z, yaw: Math.random() * 6.28, hp: WILD[type].hp, maxHp: WILD[type].hp, timer: 2, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0, ...more });
         function findHive(x, y, z, far) {
             let best = null, bd = 1e9; const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
-            for (let dy = -5; dy <= 5; dy++) for (let dz = -far; dz <= far; dz++) for (let dx = -far; dx <= far; dx++) { const id = world.get(X + dx, Y + dy, Z + dz); if (id !== 196 && id !== 197) continue; const d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; best = { x: X + dx, y: Y + dy, z: Z + dz }; } }
+            for (let dy = -5; dy <= 5; dy++) for (let dz = -far; dz <= far; dz++) for (let dx = -far; dx <= far; dx++) { const id = world.get(X + dx, Y + dy, Z + dz); if (!isHive(id)) continue; const d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; best = { x: X + dx, y: Y + dy, z: Z + dz }; } }
             return best;
         }
-        // One hive with three bees, and four other animals. They live only in the normal world
+        // Hangs a nest on the nearest tree
+        function nestOnTree(px, pz) {
+            let best = null, bd = 1e9; const X = Math.floor(px), Z = Math.floor(pz);
+            for (let dz = -14; dz <= 14; dz++) for (let dx = -14; dx <= 14; dx++) {
+                const d = Math.hypot(dx, dz); if (d < 3 || d > 14.5 || d >= bd) continue; const x = X + dx, z = Z + dz, g = world.groundHeight(x + 0.5, z + 0.5); // next to a trunk?
+                for (const w of FOUR_WAYS) { if (!LOG_BLOCK_IDS.has(world.get(x - w.x, g + 1, z - w.z)) || !LOG_BLOCK_IDS.has(world.get(x - w.x, g, z - w.z))) continue; let y = 0; for (let k = g + 2; k < g + 8 && !y; k++) if (LEAF_BLOCK_IDS.has(world.get(x, k, z))) y = k - 1; if (y >= g + 1 && world.get(x, y, z) === 0 && LOG_BLOCK_IDS.has(world.get(x - w.x, y, z - w.z))) { best = { x, y, z }; bd = d; break; } }
+            }
+            if (best) world.set(best.x, best.y, best.z, 198); return best;
+        }
+        const addBees = (hive, more) => { for (let i = 0; i < 3; i++) mobs.push(wildAt('bee', hive.x + 0.5 + Math.sin(i * 2.1) * 1.5, world.groundHeight(hive.x + 0.5, hive.z + 1.5), hive.z + 0.5 + Math.cos(i * 2.1) * 1.5, { hive, ...more })); };
+        // Three bees at a nest, and four other animals of this land. They live only in the normal world
         function spawnWildLife(px, pz) {
             if (dimension !== 'overworld') return;
-            let hive = findHive(px, world.groundHeight(px, pz), pz, 14);
-            if (!hive) { const s = world.findSafeMobSpot(px, pz, 9, 13, 2.2), x = Math.floor(s.x), y = Math.round(s.y), z = Math.floor(s.z); if (y > 1 && y < CH - 2 && world.get(x, y, z) === 0 && Math.hypot(x + 0.5 - px, z + 0.5 - pz) > 4) { world.set(x, y, z, 196); hive = { x, y, z }; } }
-            if (hive) for (let i = 0; i < 3; i++) mobs.push(wildAt('bee', hive.x + 0.5 + Math.sin(i * 2.1) * 1.5, world.groundHeight(hive.x + 0.5, hive.z + 1.5), hive.z + 0.5 + Math.cos(i * 2.1) * 1.5, { hive }));
-            const pool = Object.keys(WILD).filter((t) => t !== 'bee' && t !== 'mudgrump');
-            for (let i = 0; i < 4; i++) { const type = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], s = world.findSafeMobSpot(px, pz, 8, 18, i * 1.57 + 0.8); mobs.push(wildAt(type, s.x, s.y, s.z)); }
+            const hive = findHive(px, world.groundHeight(px, pz), pz, 14) || (livesAt('bee', landAt(px, pz)) ? nestOnTree(px, pz) : null); if (hive) addBees(hive);
+            const used = new Set(['bee', 'mudgrump']);
+            for (let i = 0; i < 4; i++) { const s = world.findSafeMobSpot(px, pz, 8, 18, i * 1.57 + 0.8), land = landAt(s.x, s.z), pool = Object.keys(WILD).filter((t) => !used.has(t) && livesAt(t, land)); if (!pool.length) continue; const type = pool[Math.floor(Math.random() * pool.length)]; used.add(type); mobs.push(wildAt(type, s.x, s.y, s.z)); }
+        }
+        // You walk into another land: its animals appear. The ones far behind you go away, but never your friends or your farm
+        const HERD_NEAR = 9, ROAM_FAR = 72; let roamT = 0;
+        const isPet = (m) => Boolean(m.kept || m.friend || m.tamed || m.saddled || m.isBaby || m.sheared || m.horrorAnimal || m.trappedInCage || m.spawnedByEgg || m.viaPortal || m === player.ridingHorse);
+        function updateRoamers(dt) {
+            roamT -= dt; if (roamT > 0 || dimension !== 'overworld' || hauntedMode || isOnlineGuest()) return 0; roamT = 2.5;
+            const held = getHeldItemKey(); let near = 0;
+            for (let i = mobs.length - 1; i >= 0; i--) {
+                const m = mobs[i]; if (!HOMES[m.type] || m.type === 'mudgrump') continue; const d = Math.hypot(m.x - player.x, m.z - player.z);
+                if (m.roams && !isPet(m)) { if (d > ROAM_FAR) { mobs.splice(i, 1); continue; } if (d < 7 && (held === 'wheat' || held === 'b_178' || held === 'horse_bait' || (WILD[m.type] && WILD[m.type].food && WILD[m.type].food.includes(held)))) m.kept = true; } // you lead it or build a fence for it: it stays for ever
+                if (d < 48) near++;
+            }
+            if (near >= HERD_NEAR || mobs.length >= 34) return 0;
+            const s = world.findSafeMobSpot(player.x, player.z, 24, 38, Math.random() * 6.28); if (Math.hypot(s.x - player.x, s.z - player.z) < 20 || world.mobColumnGround(s.x, s.z) === null) return 0;
+            const land = landAt(s.x, s.z), here = (t) => mobs.reduce((n, m) => n + (m.type === t ? 1 : 0), 0), pool = Object.keys(HOMES).filter((t) => t !== 'mudgrump' && livesAt(t, land)).map((t) => [t, here(t) * 2 + Math.random() * 3]).sort((a, b) => a[1] - b[1]);
+            for (const [type] of pool) {
+                if (type === 'bee') { const hive = findHive(s.x, s.y, s.z, 10); if (!hive || mobs.some((m) => m.type === 'bee' && m.hive && m.hive.x === hive.x && m.hive.z === hive.z)) continue; addBees(hive, { roams: true }); return 3; }
+                if (WILD[type]) { mobs.push(wildAt(type, s.x, s.y, s.z, { roams: true })); return 1; }
+                const herd = type === 'wolf' || type === 'horse' ? 1 : 2, hp = type === 'wolf' ? 6 : type === 'horse' ? 15 : 3; let n = 0;
+                for (let k = 0; k < herd; k++) { const q = k ? world.findSafeMobSpot(s.x, s.z, 1.5, 4, Math.random() * 6.28) : s, v = (nextMobVariantCounter++) % 12; if (!livesAt(type, landAt(q.x, q.z))) continue; n++; mobs.push({ type, face: 'normal', colorVariant: v, coat: type === 'horse' ? HORSE_COATS[v % HORSE_COATS.length] : undefined, tamed: false, x: q.x, y: q.y, z: q.z, yaw: Math.random() * 6.28, hp, maxHp: hp, timer: 2, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0, roams: true }); }
+                return n;
+            }
+            return 0;
         }
         // Flies in a straight line to a place, always `high` above the ground. Gives the distance that is left
         function flyTo(m, x, z, high, speed, dt) {
@@ -17857,9 +17938,11 @@ precision mediump float;
             if (d > 0.05) { turnMob(m, Math.atan2(dx, dz), dt * 5); const step = Math.min(d, speed * dt); m.x += dx / d * step; m.z += dz / d * step; m.moving = true; }
             m.y += (world.groundHeight(m.x, m.z) - m.y) * Math.min(1, dt * 4); m.air = (m.air || 0) + (high - (m.air || 0)) * Math.min(1, dt * 2.5); return d;
         }
+        // An animal does not walk out of its own land. Your friends go everywhere with you
+        const staysHome = (m, x, z) => dimension !== 'overworld' || !HOMES[m.type] || m.friend || m.tamed || livesAt(m.type, landAt(x, z)) || !livesAt(m.type, landAt(m.x, m.z));
         function roamAir(m, dt, w, near, far, cx, cz) {
             if ((m.restT || 0) > 0) { m.restT -= dt; flyTo(m, m.x, m.z, w.fly * 0.7, 0, dt); return; }
-            if (!Number.isFinite(m.goX)) { const a = Math.random() * 6.28, d = near + Math.random() * (far - near); m.goX = cx + Math.sin(a) * d; m.goZ = cz + Math.cos(a) * d; }
+            if (!Number.isFinite(m.goX)) for (let k = 0; k < 5; k++) { const a = Math.random() * 6.28, d = near + Math.random() * (far - near); m.goX = cx + Math.sin(a) * d; m.goZ = cz + Math.cos(a) * d; if (staysHome(m, m.goX, m.goZ)) break; }
             if (flyTo(m, m.goX, m.goZ, w.fly + 0.4 * Math.sin(elapsed * 0.7 + m.goX), w.speed, dt) < 0.5) { m.goX = undefined; m.restT = 0.6 + Math.random() * 2.5; }
         }
         function updateBee(m, dt, diff) {
@@ -17871,11 +17954,13 @@ precision mediump float;
                 return;
             }
             m.tired = Math.max(0, (m.tired || 0) - dt); m.lookT = (m.lookT || 0) - dt;
-            if (m.lookT <= 0) { m.lookT = 7 + Math.random() * 4; const id = m.hive ? world.get(m.hive.x, m.hive.y, m.hive.z) : 0; if (id !== 196 && id !== 197) m.hive = findHive(m.x, m.y, m.z, HIVE_SEES); }
+            if (m.lookT <= 0) { m.lookT = 7 + Math.random() * 4; const id = m.hive ? world.get(m.hive.x, m.hive.y, m.hive.z) : 0; if (!isHive(id)) m.hive = findHive(m.x, m.y, m.z, HIVE_SEES); }
             const hv = m.hive;
             if (hv && (m.pollen || isNight)) { // home with the pollen, or to sleep
-                const d = flyTo(m, hv.x + 0.5 + Math.sin(m.colorVariant * 2) * 0.9, hv.z + 0.5 + Math.cos(m.colorVariant * 2) * 0.9, isNight && !m.pollen ? 0.2 : 0.6, w.speed, dt);
-                if (d < 0.4 && m.pollen) { m.pollen = false; m.restT = 1.5; const key = `${hv.x},${hv.y},${hv.z}`; if (world.get(hv.x, hv.y, hv.z) === 196) { hiveHoney[key] = (hiveHoney[key] || 0) + 1; if (hiveHoney[key] >= HIVE_FULL) { delete hiveHoney[key]; world.set(hv.x, hv.y, hv.z, 197); recordOnlineBlockEdit(hv.x, hv.y, hv.z, 197); if (Math.hypot(hv.x - player.x, hv.z - player.z) < 24) addPopup('🍯 The bee hive is FULL of honey!', '#fbbf24'); } } }
+                const nest = world.get(hv.x, hv.y, hv.z) >= 198, door = nest ? nestDoor(world, hv.x, hv.y, hv.z) : null, side = (m.colorVariant % 3 - 1) * 0.3; // in front of the door of the nest
+                const hx = nest ? hv.x + 0.5 + door.x * 0.95 + door.z * side : hv.x + 0.5 + Math.sin(m.colorVariant * 2) * 0.9, hz = nest ? hv.z + 0.5 + door.z * 0.95 + door.x * side : hv.z + 0.5 + Math.cos(m.colorVariant * 2) * 0.9;
+                const d = flyTo(m, hx, hz, nest && Math.hypot(hx - m.x, hz - m.z) < 5 ? Math.max(0.3, hv.y + 0.3 - world.groundHeight(hx, hz)) : isNight && !m.pollen ? 0.2 : 0.6, w.speed, dt);
+                if (d < 0.4 && m.pollen) { m.pollen = false; m.restT = 1.5; const key = `${hv.x},${hv.y},${hv.z}`; const id = world.get(hv.x, hv.y, hv.z); if (isHive(id) && !isFullHive(id)) { hiveHoney[key] = (hiveHoney[key] || 0) + 1; if (hiveHoney[key] >= HIVE_FULL) { delete hiveHoney[key]; world.set(hv.x, hv.y, hv.z, id + 1); recordOnlineBlockEdit(hv.x, hv.y, hv.z, id + 1); if (Math.hypot(hv.x - player.x, hv.z - player.z) < 24) addPopup(id === 198 ? '🍯 The bee nest is FULL of honey!' : '🍯 The bee hive is FULL of honey!', '#fbbf24'); } } }
                 return;
             }
             if (Number.isFinite(m.flowerT)) { m.flowerT -= dt; flyTo(m, m.x, m.z, 0.15, 0, dt); if (m.flowerT <= 0) { m.flowerT = undefined; m.pollen = true; } return; } // sits on a flower
@@ -17913,7 +17998,7 @@ precision mediump float;
             const w = WILD[m.type], meta = ANIMAL_META[m.type]; if (m.type === 'mudgrump') return false;
             if (m.type === 'puffling') { handSwing = 1; return bouncePuffling(m); }
             if (w.food && w.food.includes(held)) {
-                if (m.friend) { m.hp = m.maxHp || w.hp; addPopup(`${meta.icon} ${meta.cry} Yum!`, '#f9a8d4'); } else { m.friend = true; m.fleeTimer = 0; m.madT = 0; playCraftSfx('levelup'); addPopup(`❤️ ${meta.name} is your FRIEND now!`, '#f472b6'); announceStatus(`❤️ The ${meta.name} likes you. It follows you now!`); }
+                if (m.friend) { m.hp = m.maxHp || w.hp; addPopup(`${meta.icon} ${meta.cry} Yum!`, '#f9a8d4'); } else { m.friend = true; m.fleeTimer = 0; m.madT = 0; playCraftSfx('levelup'); addPopup(`❤️ ${wildName(m)} is your FRIEND now!`, '#f472b6'); announceStatus(`❤️ The ${wildName(m)} likes you. It follows you now!`); }
                 consumeItem(held, 1); m.eating = 1.2; spawnBreakParticles('#f472b6', 10); handSwing = 1; syncHUD(); return true;
             }
             if (m.type === 'gem_snail' && item && item.toolType === 'pick') {
@@ -17932,8 +18017,8 @@ precision mediump float;
         function angerBees(x, z) { let n = 0; for (const b of mobs) if (b.type === 'bee' && !(b.tired > 0) && Math.hypot(b.x - x, b.z - z) < 14) { b.madT = 8; b.flowerT = undefined; n++; } return n; }
         function useHive(at) {
             const { x, y, z } = at; handSwing = 1;
-            if (world.get(x, y, z) !== 197) { const n = hiveHoney[`${x},${y},${z}`] || 0; addPopup(`🐝 Honey: ${n} of ${HIVE_FULL}. The bees are busy!`, '#fbbf24'); return true; }
-            const comb = getHeldItemKey() === 'shears'; world.set(x, y, z, 196); recordOnlineBlockEdit(x, y, z, 196); addItem(comb ? 'b_136' : 'honey_jar', 2); playCraftSfx('levelup'); spawnBreakParticles('#fbbf24', 16);
+            const full = world.get(x, y, z); if (!isFullHive(full)) { const n = hiveHoney[`${x},${y},${z}`] || 0; addPopup(`🐝 Honey: ${n} of ${HIVE_FULL}. The bees are busy!`, '#fbbf24'); return true; }
+            const comb = getHeldItemKey() === 'shears'; world.set(x, y, z, full - 1); recordOnlineBlockEdit(x, y, z, full - 1); addItem(comb ? 'b_136' : 'honey_jar', 2); playCraftSfx('levelup'); spawnBreakParticles('#fbbf24', 16);
             let smoke = false; for (let dy = -2; dy <= 2; dy++) for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) { const id = world.get(x + dx, y + dy, z + dz); if (id === 30 || id === 176) smoke = true; }
             addPopup(comb ? '🐝 +2 Honeycomb!' : '🍯 +2 Honey Jars!', '#fbbf24'); if (smoke) announceStatus('🍯 Honey! The smoke of the fire keeps the bees calm.'); else if (angerBees(x, z)) { addPopup('🐝 BZZZ! The bees are ANGRY! Run!', '#ef4444'); announceStatus('🐝 The bees are angry! Next time put a Torch near the hive. Smoke keeps them calm.'); }
             syncHUD(); return true;
@@ -24536,7 +24621,7 @@ precision mediump float;
             }
             // 2b. Tapping / Right-clicking a Crafting Table opens the 3×3 Crafting Table dialog!
             // 2c. A 📚 Bookshelf: tap it with an empty hand to read a story
-            if (hit && (hit.hit.id === 197 || (hit.hit.id === 196 && !(heldIt && heldIt.blockId)))) return useHive(hit.hit);
+            if (hit && isHive(hit.hit.id) && (isFullHive(hit.hit.id) || !(heldIt && heldIt.blockId))) return useHive(hit.hit);
             if (hit && hit.hit.id === 127 && global.CubeCraftBooks && !(getHeldItemKey() && ITEMS[getHeldItemKey()] && ITEMS[getHeldItemKey()].blockId)) return openStoryBooks();
             if (hit && hit.hit.id === 17) {
                 openCraftDialog('table', { x: hit.hit.x, y: hit.hit.y, z: hit.hit.z });
@@ -24927,7 +25012,7 @@ precision mediump float;
         }
         // The next place lies mostly ahead, so animals really travel; one that got stuck may turn any way
         function placeAround(m, near, far) {
-            return world.findSafeMobSpot(m.x, m.z, near, far, Math.PI / 2 - (m.yaw || 0) + (Math.random() - 0.5) * (m.fencedIn ? 6.2 : 2.6));
+            for (let k = 0; ; k++) { const s = world.findSafeMobSpot(m.x, m.z, near, far, Math.PI / 2 - (m.yaw || 0) + (Math.random() - 0.5) * (m.fencedIn || k ? 6.2 : 2.6)); if (k > 3 || staysHome(m, s.x, s.z)) return s; }
         }
 
         const HORROR_BITE = { cow: 3, horse: 3, pig: 2.5, villager: 2.5, sheep: 2 };
@@ -25082,6 +25167,7 @@ precision mediump float;
                 updateDoorKnock(dt); // 🚪 knock... knock... (Haunted Mode door event)
             }
             updateKingStatus(dt);
+            updateRoamers(dt);
 
             try {
             for (let mi = mobs.length - 1; mi >= 0; mi--) {
