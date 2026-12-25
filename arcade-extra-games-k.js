@@ -48,7 +48,7 @@
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;   // all block pictures lie on one sheet of 16 by 16 tiles, 64 pixels each
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 239; // 0..214: one painted material per block face, 215..237: other flavours of grass, sand, stone..., 238: Cube Portal
+    const ATLAS_TILES = 242; // 0..214: one painted material per block face, 215..237: other flavours of grass, sand, stone..., 238: Cube Portal, 239..241: Bee Hive
     const MAX_GOD_ORE_PER_WORLD = 10; // Super-duper rare rainbow God Ore: strictly ONLY 10 in one world!
     const BABY_GROW_SECONDS = 600; // 🍼 Babies (Mech + Animals) take 10 REAL minutes to grow up!
     const BREED_COOLDOWN_MS = 86400000; // 📅 After breeding a baby, the next baby is 1 REAL day later!
@@ -271,7 +271,9 @@
         { id: 191, item: 'b_191', name: 'Basalt',            icon: '⬛', top: 214, side: 203, bot: 214, minTier: 1, toolType: 'pick', breakTime: 1.80, hardness: 'Medium', color: '#5a554f', tags: 'basalt nether deltas volcanic pillar stone' },
         { id: 192, item: 'b_192', name: 'Blackstone',        icon: '⬛', top: 212, side: 212, bot: 212, minTier: 1, toolType: 'pick', breakTime: 2.40, hardness: 'Medium', color: '#3f3a3a', tags: 'blackstone nether deltas dark stone building' },
         { id: 193, item: 'b_193', name: 'Soul Soil',         icon: '🟫', top: 213, side: 213, bot: 213, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#544033', tags: 'soul soil valley nether spooky faces' },
-        { id: 194, item: 'b_194', name: 'Cube Portal', icon: '🧊', top: 238, side: 238, bot: 238, minTier: 0, toolType: 'none', breakTime: 0.65, hardness: 'Portal', color: '#38bdf8', transparent: true, emissive: true, nonSolid: true, tags: 'cube portal heaven rainbow trophy dimension warp' }
+        { id: 194, item: 'b_194', name: 'Cube Portal', icon: '🧊', top: 238, side: 238, bot: 238, minTier: 0, toolType: 'none', breakTime: 0.65, hardness: 'Portal', color: '#38bdf8', transparent: true, emissive: true, nonSolid: true, tags: 'cube portal heaven rainbow trophy dimension warp' },
+        { id: 196, item: 'b_196', name: 'Bee Hive', icon: '🐝', top: 241, side: 239, bot: 241, minTier: 0, toolType: 'axe', breakTime: 0.9, hardness: 'Easy', color: '#d9a441', tags: 'bee hive bees honey nest home box farm' },
+        { id: 197, item: 'b_196', name: 'Bee Hive (full of honey)', icon: '🍯', top: 241, side: 240, bot: 241, minTier: 0, toolType: 'axe', breakTime: 0.9, hardness: 'Easy', color: '#f5b52e', tags: 'bee hive honey full sweet' }
     ];
     const STAIR_BLOCK_IDS = new Set([184, 185, 186, 187, 188]); // 🪜 stair blocks (mesh + physics + placement orientation)
 
@@ -344,6 +346,7 @@
         lemonade: { name: 'Lemonade', icon: '🍋', food: 2, hunger: 3, parkOnly: true, color: '#fde047', tags: 'lemonade drink lemon park cube-a-verse food eat hunger' },
         popcorn: { name: 'Popcorn', icon: '🍿', food: 2, hunger: 4, parkOnly: true, color: '#fef08a', tags: 'popcorn snack park cube-a-verse food eat hunger' },
         donut: { name: 'Donut', icon: '🍩', food: 2.5, hunger: 4, parkOnly: true, color: '#ec4899', tags: 'donut sweet cake park cube-a-verse food eat hunger' },
+        honey_jar:    { name: 'Honey Jar',       icon: '🍯', food: 3, hunger: 4, color: '#f59e0b', tags: 'honey jar bee sweet food heal eat hive' },
         melon_slice:  { name: 'Melon Slice',     icon: '🍉', food: 1.5, hunger: 2, color: '#ef4444', tags: 'melon fruit food eat hunger' },
         bow:          { name: 'Hunter Bow',      icon: '🏹', toolType: 'bow', tier: 2, speed: 1.0, dmg: 6, color: '#b45309', tags: 'bow shoot arrow ranged weapon' },
         arrow:        { name: 'Arrows',          icon: '➶', color: '#cbd5e1', tags: 'arrow ammo bow shoot' },
@@ -408,6 +411,21 @@
         egg_chicken:         { name: 'Chicken Spawn Egg',         icon: '🥚', spawnMob: 'chicken',         color: '#fde047', tags: 'spawn egg chicken animal mob' },
         egg_wolf:            { name: 'Wolf Spawn Egg',            icon: '🥚', spawnMob: 'wolf',            color: '#cbd5e1', tags: 'spawn egg wolf dog pet mob' },
         egg_horse:           { name: 'Horse Spawn Egg',           icon: '🐴', spawnMob: 'horse',           color: '#b45309', tags: 'spawn egg horse mount ride saddle steed animal mob' },
+        egg_bee: { name: 'Bee Spawn Egg', icon: '🥚', spawnMob: 'bee', color: '#facc15', tags: 'spawn egg bee animal wild creature mob friend' },
+        egg_fox: { name: 'Fox Spawn Egg', icon: '🥚', spawnMob: 'fox', color: '#f97316', tags: 'spawn egg fox animal wild creature mob friend' },
+        egg_rabbit: { name: 'Rabbit Spawn Egg', icon: '🥚', spawnMob: 'rabbit', color: '#b08968', tags: 'spawn egg rabbit animal wild creature mob friend' },
+        egg_cat: { name: 'Cat Spawn Egg', icon: '🥚', spawnMob: 'cat', color: '#fb923c', tags: 'spawn egg cat animal wild creature mob friend' },
+        egg_frog: { name: 'Frog Spawn Egg', icon: '🥚', spawnMob: 'frog', color: '#4ade80', tags: 'spawn egg frog animal wild creature mob friend' },
+        egg_turtle: { name: 'Turtle Spawn Egg', icon: '🥚', spawnMob: 'turtle', color: '#84a35a', tags: 'spawn egg turtle animal wild creature mob friend' },
+        egg_goat: { name: 'Goat Spawn Egg', icon: '🥚', spawnMob: 'goat', color: '#e7e5e4', tags: 'spawn egg goat animal wild creature mob friend' },
+        egg_bear: { name: 'Bear Spawn Egg', icon: '🥚', spawnMob: 'bear', color: '#78503a', tags: 'spawn egg bear animal wild creature mob friend' },
+        egg_parrot: { name: 'Parrot Spawn Egg', icon: '🥚', spawnMob: 'parrot', color: '#ef4444', tags: 'spawn egg parrot animal wild creature mob friend' },
+        egg_deer: { name: 'Deer Spawn Egg', icon: '🥚', spawnMob: 'deer', color: '#b87333', tags: 'spawn egg deer animal wild creature mob friend' },
+        egg_puffling: { name: 'Puffling Spawn Egg', icon: '🥚', spawnMob: 'puffling', color: '#fbcfe8', tags: 'spawn egg puffling animal wild creature mob friend' },
+        egg_gem_snail: { name: 'Gem Snail Spawn Egg', icon: '🥚', spawnMob: 'gem_snail', color: '#a78bfa', tags: 'spawn egg gem snail animal wild creature mob friend' },
+        egg_lantern_moth: { name: 'Lantern Moth Spawn Egg', icon: '🥚', spawnMob: 'lantern_moth', color: '#fde68a', tags: 'spawn egg lantern moth animal wild creature mob friend' },
+        egg_stumper: { name: 'Stumper Spawn Egg', icon: '🥚', spawnMob: 'stumper', color: '#8b5e34', tags: 'spawn egg stumper animal wild creature mob friend' },
+        egg_mudgrump: { name: 'Mudgrump Spawn Egg', icon: '🥚', spawnMob: 'mudgrump', color: '#6b4a2f', tags: 'spawn egg mudgrump animal wild creature mob friend' },
         egg_zombie:          { name: 'Zombie Spawn Egg',          icon: '🥚', spawnMob: 'zombie',          color: '#22c55e', tags: 'spawn egg zombie monster hostile mob' },
         egg_skeleton:        { name: 'Skeleton Spawn Egg',        icon: '🥚', spawnMob: 'skeleton',        color: '#e2e8f0', tags: 'spawn egg skeleton bone arrow mob' },
         egg_creeper:         { name: 'Creeper Spawn Egg',         icon: '🥚', spawnMob: 'creeper',         color: '#16a34a', tags: 'spawn egg creeper boom monster mob' },
@@ -519,6 +537,7 @@
         { id: 'potion_invis',      out: 'potion_invis',      qty: 1, cost: { golden_apple: 1, eye_ender: 1 },  grid: ['','','','🍏','👁️','','','',''], tip: '🧪👻 Invisibility: mobs cannot hit you for 45s!' },
         { id: 'piston',      out: 'b_157',         qty: 1, cost: { b_6: 3, b_14: 4, iron: 1 }, grid: ['🧱','🧱','🧱','🪨','⚙️','🪨','🪨','','🪨'], tip: 'Faces ANY of 6 sides toward you! Power with Lever, Redstone, Pressure Plate, or tap to PUSH up to 12 blocks!' },
         { id: 'sticky_piston', out: 'b_158',       qty: 1, cost: { b_157: 1, b_5: 2 },      grid: ['','🌿','','','🔩','','','🌿',''], tip: '6-Way Sticky Piston PUSHES and PULLS blocks back with Redstone or tap!' },
+        { id: 'bee_hive',    out: 'b_196',         qty: 1, cost: { b_6: 6, b_136: 1 },   grid: ['🧱','🧱','🧱','','🐝','','🧱','🧱','🧱'], tip: 'A home for bees! They fill it with honey. Tap a full hive for Honey Jars, or use Shears for Honeycomb.' },
         { id: 'lever',       out: 'b_170',         qty: 1, cost: { b_14: 1, stick: 1 },     grid: ['','','','','🥢','','','🪨',''], tip: 'Tap to flip ON/OFF — powers Redstone Dust, Pistons, Doors, Trapdoors & TNT!' },
         { id: 'pressure_plate', out: 'b_172',      qty: 1, cost: { b_6: 2 },                grid: ['','','','','','','🧱','🧱',''], tip: 'Step on it (player or mob!) to send Redstone power to Doors, Trapdoors & Pistons!' },
         { id: 'trapdoor',    out: 'b_174',         qty: 2, cost: { b_6: 6 },                grid: ['','','','🧱','🧱','🧱','🧱','🧱','🧱'], tip: 'Solid wooden floor hatch! Tap or power with Redstone/Pressure Plate to swing OPEN!' },
@@ -1389,6 +1408,13 @@
         // 38..53: wool in all 16 colours
         ['#e9ecec', '#ee7a1c', '#b8479f', '#42a6cf', '#f3c332', '#72b32c', '#e994ac', '#454b4f', '#929a9a', '#1b8f97', '#7a3aa8', '#39419c', '#74492c', '#55701f', '#a52c27', '#1c1d22'].forEach((hex, k) => { PAINT[38 + k] = () => wool(hex); });
 
+        const hiveSide = (full) => { // boards, a dark door for the bees, and honey that runs down when the hive is full
+            planks(ramp('#7a5220 #a9772f #cf9a44 #e8bd6a #f8dc9a'), 3, 0); const honey = ramp('#8a4a06 #d98a14 #ffb52e #ffd766 #fff3b8');
+            each((x, y, i) => {
+                const dx = Math.abs(x - 31.5), dy = Math.abs(y - 41); if (dx < 13 && dy < 5) { const rim = dx > 10.5 || dy > 3; dab(i, rim ? ramp('#5a3a14 #7a5220 #9a6c2c') : ramp('#0d0703 #1c1008 #2b190c'), rim ? 0.6 : 0.3); H[i] = rim ? 1.8 : 0; }
+                if (full) { const drip = 12 + 9 * Math.abs(Math.sin(x * 0.31 + 0.6)) + 6 * Math.abs(Math.sin(x * 0.13)); if (y < drip || (dy < 3 && dx < 10.5)) { dab(i, honey, 0.5 + 0.3 * Math.sin(x * 0.4) * (y / 30) + (y > drip - 3 ? 0.18 : 0)); H[i] = 2.2; } }
+            }); light(0.75, 0.4, full ? 0.12 : 0);
+        };
         const wood = (row, s, knots = 2) => () => { planks(row, s, knots); light(0.85, 0.35); };
         const trunk = (row, cx, cy, s, deep) => () => { bark(row, cx, cy, s, deep); light(0.85, 0.6); };
         const stump = (barkRow, woodRow, s, gap) => () => { trunkEnd(barkRow, woodRow, s, gap); light(0.8, 0.5); };
@@ -1623,6 +1649,7 @@
                 panel(7, 9, 56, 13, 1, 2.6, (x, y, i) => dab(i, rockRow, 0.62)); for (const x0 of [10, 38]) { panel(x0 - 1, 16, x0 + 16, 30, 2, 0.2, (x, y, i) => dab(i, INK, 0.3)); } panel(18, 40, 45, 54, 2, 0.1, (x, y, i) => dab(i, INK, 0.3)); for (let x = 22; x < 45; x += 6) panel(x, 41, x + 1, 53, 0, 1, (px, y, i) => dab(i, STEEL, 0.25)); light(0.7, 0.45);
                 for (const x0 of [15, 43]) for (let y = 19; y < 28; y++) for (let x = x0; x < x0 + 7; x++) dab(at(x, y), SPARKS, 0.62 - span(x - x0 - 3, y - 23) * 0.1);
             },
+            239: () => hiveSide(false), 240: () => hiveSide(true), 241: () => { planks(ramp('#7a5220 #a9772f #cf9a44 #e8bd6a #f8dc9a'), 3, 1); light(0.8, 0.35); },
             238: () => { // cube portal: a rainbow that turns, with see-through stickers in it
                 const big = hills(4, 4, 3, 96), fine = noise(32, 32, 97), rows = ['#7a0d2a #e02a4e #ff9db0', '#8a3a04 #f58a1f #ffd9a0', '#7d6a06 #f7d325 #fff6b8', '#0a5c2e #27c46a #b8ffd2', '#0a3f86 #2b8df2 #bfe2ff', '#3d1680 #8b4be8 #e2ccff'].map((c) => ramp(c));
                 each((x, y, i) => {
@@ -1728,7 +1755,7 @@
         const FLAVOURS = { 0: [215, 216, 217], 1: [218], 2: [219], 3: [220, 221], 6: [222], 8: [223, 224], 19: [225], 55: [226], 59: [227], 63: [228], 67: [229], 71: [230], 75: [231], 80: [232], 104: [233], 111: [234], 130: [235, 236], 137: [237] };
         const FLAVOUR_OF = {};
         for (const base of Object.keys(FLAVOURS)) FLAVOURS[base].forEach((t, k) => { FLAVOUR_OF[t] = [Number(base), k + 1]; });
-        const TILES = 239;
+        const TILES = 242;
 
         function paintPlain(tile, kind) {
             flavour = kind; dice = tile * 7919 + 13 + kind * 104729; endless = true;
@@ -2586,6 +2613,32 @@
             '....BBB.................'
         ],
         // 🍗 CROWN JEWEL #2: HD 24x24 FRESH RAW CHICKEN LEG (DRUMSTICK — 14-color glossy raw poultry & twin-knuckle bone!)
+        honey_jar: [
+            '........................',
+            '........................',
+            '.......oooooooooo.......',
+            '......ollllwwwwllo......',
+            '......ollllllllllo......',
+            '.......oooooooooo.......',
+            '.......ohsmmmmmmo.......',
+            '......ohssmmmmmmmo......',
+            '.....ohssmmmmmmmmdo.....',
+            '.....ohsmmmmmmmmddo.....',
+            '.....ohsmmmmmmmmddo.....',
+            '.....ohsmmmmmmmmddo.....',
+            '.....ohsmmmmmmmmddo.....',
+            '.....ohmmmwwwwmmddo.....',
+            '.....ohmmwwwwwwmddo.....',
+            '.....ohmmwwwwwwmddo.....',
+            '.....ohmmmwwwwmmddo.....',
+            '.....ohmmmmmmmmmddo.....',
+            '.....ohmmmmmmmmmddo.....',
+            '.....ohmmmmmmmmmddo.....',
+            '......ommmmmmmdddo......',
+            '.......oooooooooo.......',
+            '........................',
+            '........................'
+        ],
         raw_chicken: [
             '........................',
             '.............ooooo......',
@@ -3107,6 +3160,21 @@
         egg_chicken:         { b: '#f8fafc', h: '#ffffff', s: '#ef4444', d: '#cbd5e1' },
         egg_wolf:            { b: '#cbd5e1', h: '#f1f5f9', s: '#a16207', d: '#64748b' },
         egg_horse:           { b: '#92400e', h: '#d97706', s: '#fef3c7', d: '#451a03' },
+        egg_bee: { b: '#facc15', h: '#ffffff', s: '#3f2a14', d: '#3f2a14' },
+        egg_fox: { b: '#f97316', h: '#ffffff', s: '#fff7ed', d: '#fff7ed' },
+        egg_rabbit: { b: '#b08968', h: '#ffffff', s: '#fef3c7', d: '#fef3c7' },
+        egg_cat: { b: '#fb923c', h: '#ffffff', s: '#fff7ed', d: '#fff7ed' },
+        egg_frog: { b: '#4ade80', h: '#ffffff', s: '#166534', d: '#166534' },
+        egg_turtle: { b: '#84a35a', h: '#ffffff', s: '#4d3b1c', d: '#4d3b1c' },
+        egg_goat: { b: '#e7e5e4', h: '#ffffff', s: '#78716c', d: '#78716c' },
+        egg_bear: { b: '#78503a', h: '#ffffff', s: '#a8896c', d: '#a8896c' },
+        egg_parrot: { b: '#ef4444', h: '#ffffff', s: '#2563eb', d: '#2563eb' },
+        egg_deer: { b: '#b87333', h: '#ffffff', s: '#fde8c8', d: '#fde8c8' },
+        egg_puffling: { b: '#fbcfe8', h: '#ffffff', s: '#93c5fd', d: '#93c5fd' },
+        egg_gem_snail: { b: '#a78bfa', h: '#ffffff', s: '#64748b', d: '#64748b' },
+        egg_lantern_moth: { b: '#fde68a', h: '#ffffff', s: '#7c3aed', d: '#7c3aed' },
+        egg_stumper: { b: '#8b5e34', h: '#ffffff', s: '#4ade80', d: '#4ade80' },
+        egg_mudgrump: { b: '#6b4a2f', h: '#ffffff', s: '#facc15', d: '#facc15' },
         egg_zombie:          { b: '#0d9488', h: '#2dd4bf', s: '#4ade80', d: '#115e59' },
         egg_skeleton:        { b: '#e2e8f0', h: '#ffffff', s: '#64748b', d: '#94a3b8' },
         egg_creeper:         { b: '#22c55e', h: '#86efac', s: '#0f172a', d: '#15803d' },
@@ -3217,6 +3285,7 @@
         if (itemKey === 'lemonade') return { grid: PIXEL_GRIDS.lemonade, pal: { o: '#5c4708', R: '#f5c211', L: '#fff08a', g: '#ffffff', r: '#e63946', w: '#ffffff', c: '#e8fbff', C: '#b5dbe8', q: '#d8f2fa', i: '#fffbe0', h: '#fff39a', y: '#ffe04a', Y: '#f2c21c' } };
         if (itemKey === 'popcorn') return { grid: PIXEL_GRIDS.popcorn, pal: { o: '#54170f', g: '#ffffff', h: '#fff6d6', y: '#fce9a6', Y: '#ecc863', r: '#e63232', R: '#b81f24', w: '#ffffff', W: '#d9d5e0' } };
         if (itemKey === 'donut') return { grid: PIXEL_GRIDS.donut, pal: { o: '#4a1c12', g: '#ffe1f0', p: '#ff86bb', P: '#ea5f9d', m: '#e2a55a', r: '#b87732', '1': '#ffe14a', '2': '#4cc9f0', '3': '#ffffff' } };
+        if (itemKey === 'honey_jar') return { grid: PIXEL_GRIDS.honey_jar, pal: { o: '#5a3410', l: '#c99a5b', w: '#e8c48d', h: '#ffd257', m: '#f5a51b', d: '#c9740c', s: '#fff3c0' } };
         if (itemKey === 'melon_slice') return { grid: PIXEL_GRIDS.melon, pal: { o: '#14532d', G: '#16a34a', d: '#15803d', l: '#86efac', p: '#dcfce7', r: '#ef4444', h: '#fb7185', g: '#fecdd3', k: '#1c1917' } };
         if (itemKey === 'spider_potion') return { grid: PIXEL_GRIDS.potion, pal: { o: '#1e1b4b', c: '#78350f', C: '#a16207', b: '#d97706', G: '#7dd3fc', g: '#e0f2fe', p: '#a855f7', h: '#f5d0fe', d: '#6b21a8', w: '#ffffff' } };
         if (itemKey === 'horror_potion') return { grid: PIXEL_GRIDS.potion, pal: { o: '#1c0508', c: '#451a03', C: '#78350f', b: '#b45309', G: '#94a3b8', g: '#e2e8f0', p: '#dc2626', h: '#fca5a5', d: '#7f1d1d', w: '#ffffff' } };
@@ -5586,6 +5655,85 @@
                 if (look === 3) { for (let k = 0; k < 7; k++) { const c = BRIGHT[k]; put(1, [[0.03 * (k % 2 ? 1 : -1), 0.98 - k * 0.055, 0.30 - k * 0.030, 0.03, 0.05], [0.10 * (k % 2 ? 1 : -1), 0.90 - k * 0.06, 0.20 - k * 0.030, 0.035, 0.05], [0.13 * (k % 2 ? 1 : -1), 0.76 - k * 0.05, 0.16 - k * 0.02, 0.003, 0.003]], { col: c, skin: T.long, size: 0.2, seg: 8, per: 3 }); put(2, [[(k - 3) * 0.012, 0.56, -0.23, 0.02, 0.02], [(k - 3) * 0.028, 0.58, -0.38, 0.026, 0.026], [(k - 3) * 0.040, 0.32, -0.48, 0.022, 0.022], [(k - 3) * 0.046, 0.18, -0.44, 0.002, 0.002]], { col: c, skin: T.long, size: 0.2, seg: 6, per: 3 }); } put(1, [[0, 0.94, 0.44, 0.032, 0.032], [0, 1.08, 0.49, 0.020, 0.020], [0, 1.24, 0.545, 0.001, 0.001]], { col: [1, 0.86, 0.45], shine: 1, skin: MAT.plain, seg: 8, per: 5, bump: (p, n) => 0.004 * Math.sin(p[1] * 90 + Math.atan2(p[0], p[2] - 0.5) * 2) }); }
             }
         });
+
+        // ---- 🐝 wild animals and CubeCraft's own creatures. One builder for everything with four legs; the look decides the coat
+        // joints: body 0, head 1, legs 2-5 (front left, front right, back left, back right), tail 6, ears or horns 7 8
+        const beast = (o) => rig([[-1, [0, o.leg + o.fat, 0]], [0, [0, o.neck[0], o.neck[1]]], ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([s, f]) => [0, [s * o.fat * 0.62, o.leg + o.fat * 0.35, f * o.long * 0.62]]), [0, [0, o.leg + o.fat * 1.2, -o.long * 0.95]], [1, [-o.face * 0.5, o.neck[0] + o.face, o.neck[1] + o.face * 0.4]], [1, [o.face * 0.5, o.neck[0] + o.face, o.neck[1] + o.face * 0.4]]], {
+            breeds: o.coats.length, reach: 1.7, gait: { swing: 0, lift: 0, stride: o.stride || 0.8, bob: 0 },
+            move(rot, a, slide) {
+                const t = a.time || 0, st = (a.walk || 0) * TAU, go = a.go || 0, jump = o.jump ? 1 : 0;
+                for (let k = 0; k < 4; k++) rot(2 + k, (jump ? (k < 2 ? -0.5 : 0.7) * Math.sin(st) : Math.sin(st + (k === 0 || k === 3 ? 0 : Math.PI)) * 0.55) * go);
+                slide(0, 0, (jump ? o.jump * Math.max(0, Math.sin(st)) : 0.02 * Math.abs(Math.sin(st))) * go, 0); rot(1, (a.nod || 0) * 0.5 + 0.55 * (a.graze || 0) + 0.04 * Math.sin(t * 1.3), (a.look || 0) * 0.7); rot(6, 0.12 * Math.sin(t * 2), 0.35 * Math.sin(t * 3.2)); rot(7, 0, 0, -0.10 * Math.max(0, Math.sin(t * 2.3)) - 0.06 * go * Math.sin(st)); rot(8, 0, 0, 0.10 * Math.max(0, Math.sin(t * 1.9)) + 0.06 * go * Math.sin(st));
+            },
+            build(look) {
+                const [A, B, D] = o.coats[Number(look) || 0], F = o.fat, L = o.long, Y = o.leg + F, [hy, hz] = o.neck, H = o.face, fur = { skin: o.bald ? MAT.plain : T.fur, size: 0.4 };
+                put(0, [[0, Y, -L, 0.01, 0.01], [0, Y, -L * 0.88, F * 0.72, F * 0.72], [0, Y, -L * 0.3, F, F * 0.98], [0, Y, L * 0.4, F * 0.96, F], [0, Y + F * 0.1, L * 0.88, F * 0.66, F * 0.72], [0, Y + F * 0.1, L, 0.01, 0.01]], { ...fur, seg: 16, per: 2, col: (q) => q[1] < Y - F * 0.45 ? B : o.mark ? o.mark(q, A, B, D, Y, F, L) : A });
+                put([0, 1], [[0, Y + F * 0.1, L * 0.6, F * 0.55, F * 0.55, 0], [0, lerp(Y, hy, 0.6), lerp(L * 0.7, hz, 0.6), H * 0.62, H * 0.66, 0.6], [0, hy, hz, H * 0.6, H * 0.6, 1]], { ...fur, seg: 12, per: 2, col: A });
+                lump(1, [0, hy + H * 0.35, hz + H * 0.45], [H * 0.95, H * 0.88, H], { ...fur, seg: 16, steps: 10, col: (q) => q[1] < hy ? B : A });
+                put(1, [[0, hy + H * 0.12, hz + H * 1.0, H * 0.5, H * 0.42], [0, hy + H * 0.05, hz + H * (1 + o.nose * 0.7), H * 0.36, H * 0.30], [0, hy + H * 0.05, hz + H * (1 + o.nose), 0.004, 0.004]], { ...fur, seg: 12, per: 2, col: o.muzzle || B });
+                lump(1, [0, hy + H * 0.2, hz + H * (1 + o.nose * 0.92)], [H * 0.16, H * 0.12, H * 0.11], { skin: MAT.plain, col: D, seg: 9, steps: 5, shine: 0.8 });
+                both((s, i) => {
+                    lump(1, [s * H * 0.52, hy + H * 0.56, hz + H * 1.12], [H * 0.19, H * 0.23, H * 0.12], { skin: MAT.plain, col: [0.04, 0.03, 0.04], seg: 11, steps: 6, shine: 1 }); lump(1, [s * H * 0.47, hy + H * 0.65, hz + H * 1.22], [H * 0.06, H * 0.07, H * 0.03], glowing([1, 1, 1], { seg: 6, steps: 3 }));
+                    const e = 7 + i, x = s * H * 0.58, y = hy + H * 0.95, z = hz + H * 0.35;
+                    if (o.ears === 'point') { put(e, [[x, y - H * 0.1, z, H * 0.34, H * 0.13], [x * 1.12, y + H * 0.4, z, H * 0.22, H * 0.10], [x * 1.2, y + H * 0.85, z, 0.003, 0.003]], { ...fur, col: A, per: 2 }); put(e, [[x, y + H * 0.05, z + H * 0.12, H * 0.18, 0.01], [x * 1.14, y + H * 0.6, z + H * 0.06, 0.003, 0.003]], { skin: MAT.plain, col: [0.98, 0.72, 0.72] }); }
+                    if (o.ears === 'long') { put(e, [[x * 0.6, y - H * 0.1, z, H * 0.16, H * 0.12], [x * 0.75, y + H * 0.9, z - H * 0.1, H * 0.25, H * 0.11], [x * 0.85, y + H * 1.9, z - H * 0.25, 0.004, 0.004]], { ...fur, col: A, per: 3 }); put(e, [[x * 0.62, y + H * 0.2, z + H * 0.1, H * 0.07, 0.01], [x * 0.78, y + H * 1.0, z + H * 0.02, H * 0.12, 0.012], [x * 0.84, y + H * 1.6, z - H * 0.12, 0.003, 0.003]], { skin: MAT.plain, col: [0.98, 0.70, 0.72] }); }
+                    if (o.ears === 'round') lump(e, [x * 1.05, y + H * 0.05, z], [H * 0.32, H * 0.32, H * 0.16], { ...fur, col: A, seg: 12 });
+                    if (o.ears === 'horns' || o.ears === 'antlers') { put(e, [[s * H * 0.95, y - H * 0.3, z, H * 0.10, H * 0.06], [s * H * 1.35, y - H * 0.4, z, H * 0.20, H * 0.07], [s * H * 1.7, y - H * 0.55, z, 0.003, 0.003]], { ...fur, col: A }); const horn = o.ears === 'horns'; spike(e, horn ? [[x * 0.7, y - H * 0.1, z], [x * 0.9, y + H * 0.6, z - H * 0.3], [x * 1.1, y + H * 0.7, z - H * 1.0]] : [[x * 0.6, y - H * 0.1, z], [x * 1.4, y + H * 0.8, z - H * 0.2], [x * 1.8, y + H * 1.9, z + H * 0.1]], H * 0.17, { col: [0.62, 0.50, 0.36], per: 3 }); if (!horn) for (const [u, v] of [[1.35, 0.75], [1.62, 1.3]]) spike(e, [[x * u, y + H * v, z - H * 0.1], [x * (u + 0.1), y + H * (v + 0.55), z + H * 0.5]], H * 0.11, { col: [0.62, 0.50, 0.36] }); }
+                    if (o.ears === 'frog') { lump(1, [s * H * 0.55, hy + H * 1.05, hz + H * 0.55], [H * 0.34, H * 0.34, H * 0.34], { ...fur, col: A, seg: 12 }); lump(1, [s * H * 0.58, hy + H * 1.1, hz + H * 0.80], [H * 0.17, H * 0.23, H * 0.11], { skin: MAT.plain, col: [0.03, 0.03, 0.03], shine: 1 }); }
+                });
+                [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([s, f], k) => { const x = s * F * 0.62, z = f * L * 0.62, w = F * o.thick; put(2 + k, [[x, o.leg + F * 0.5, z, w * 1.2, w * 1.35], [x, o.leg * 0.5, z, w * 0.9, w], [x, 0.03, z + 0.01, w * 0.95, w * 1.15], [x, 0, z + 0.01, 0.003, 0.003]], { ...fur, seg: 10, per: 2, col: (q) => q[1] < o.leg * (o.socks || 0) ? D : A }); });
+                const ty = o.leg + F * 1.2, tz = -L * 0.92;
+                if (o.tail === 'bush') put(6, [[0, ty, tz, F * 0.18, F * 0.18], [0, ty + F * 0.1, tz - F * 0.8, F * 0.48, F * 0.48], [0, ty + F * 0.3, tz - F * 1.7, F * 0.42, F * 0.42], [0, ty + F * 0.4, tz - F * 2.3, 0.004, 0.004]], { ...fur, seg: 12, per: 3, col: (q) => q[2] < tz - F * 1.6 ? B : A });
+                else if (o.tail === 'long') put(6, [[0, ty, tz, F * 0.16, F * 0.16], [0, ty + F * 0.3, tz - F, F * 0.15, F * 0.15], [0, ty + F * 1.3, tz - F * 1.5, F * 0.15, F * 0.15], [0, ty + F * 2.1, tz - F * 1.3, 0.004, 0.004]], { ...fur, seg: 9, per: 4, col: A });
+                else if (o.tail) lump(6, [0, ty, tz - F * 0.12], [F * o.tail, F * o.tail, F * o.tail], { ...fur, col: B, seg: 11 });
+                if (o.more) o.more(look, [A, B, D]);
+            }
+        });
+        const K0 = [0.10, 0.08, 0.08], CREAM = [0.98, 0.94, 0.86];
+        SPECIES.fox = beast({ long: 0.36, fat: 0.155, leg: 0.24, thick: 0.34, neck: [0.60, 0.40], face: 0.135, nose: 1.0, ears: 'point', tail: 'bush', socks: 0.62, coats: [[[0.93, 0.45, 0.13], CREAM, K0], [[0.93, 0.95, 1.0], [1, 1, 1], [0.30, 0.32, 0.40]], [[0.36, 0.33, 0.37], [0.62, 0.60, 0.64], K0]] });
+        SPECIES.rabbit = beast({ long: 0.18, fat: 0.115, leg: 0.09, thick: 0.40, neck: [0.27, 0.15], face: 0.095, nose: 0.35, ears: 'long', tail: 0.45, jump: 0.22, stride: 0.9, coats: [[[0.62, 0.46, 0.32], CREAM, [0.85, 0.45, 0.48]], [[0.96, 0.95, 0.94], [1, 1, 1], [0.95, 0.55, 0.60]], [[0.30, 0.28, 0.30], [0.75, 0.73, 0.72], [0.80, 0.45, 0.50]], [[0.88, 0.68, 0.40], CREAM, [0.85, 0.45, 0.48]]] });
+        SPECIES.cat = beast({ long: 0.27, fat: 0.105, leg: 0.19, thick: 0.34, neck: [0.42, 0.27], face: 0.115, nose: 0.28, ears: 'point', tail: 'long', coats: [[[0.93, 0.58, 0.24], CREAM, [0.95, 0.50, 0.52]], [[0.20, 0.19, 0.22], [0.95, 0.95, 0.95], [0.95, 0.55, 0.58]], [[0.60, 0.61, 0.66], [0.92, 0.92, 0.94], [0.95, 0.55, 0.58]], [[0.97, 0.95, 0.92], [1, 1, 1], [0.95, 0.60, 0.62]]], mark: (q, A, B, D, Y, F) => Math.sin(q[2] * 48) > 0.55 && q[1] > Y ? mix3(A, [0.15, 0.10, 0.08], 0.35) : A });
+        SPECIES.goat = beast({ long: 0.42, fat: 0.21, leg: 0.42, thick: 0.27, neck: [0.98, 0.50], face: 0.145, nose: 0.9, ears: 'horns', tail: 0.35, socks: 0.12, stride: 1.0, coats: [[[0.94, 0.92, 0.88], [1, 1, 0.97], [0.30, 0.25, 0.24]], [[0.60, 0.45, 0.33], [0.90, 0.85, 0.78], [0.20, 0.16, 0.15]]], more(look, [A]) { put(1, [[0, 0.93, 0.72, 0.05, 0.04], [0, 0.82, 0.73, 0.03, 0.03], [0, 0.72, 0.72, 0.003, 0.003]], { skin: T.long, size: 0.2, col: A }); } });
+        SPECIES.bear = beast({ long: 0.62, fat: 0.40, leg: 0.42, thick: 0.38, neck: [1.05, 0.72], face: 0.27, nose: 0.62, ears: 'round', tail: 0.2, stride: 1.4, coats: [[[0.43, 0.28, 0.18], [0.56, 0.40, 0.28], K0], [[0.96, 0.96, 0.94], [1, 1, 1], K0], [[0.22, 0.20, 0.21], [0.62, 0.48, 0.36], K0]] });
+        SPECIES.deer = beast({ long: 0.46, fat: 0.20, leg: 0.62, thick: 0.23, neck: [1.28, 0.58], face: 0.145, nose: 0.95, ears: 'antlers', tail: 0.4, socks: 0.10, stride: 1.2, coats: [[[0.70, 0.45, 0.25], CREAM, [0.14, 0.10, 0.09]], [[0.52, 0.36, 0.25], CREAM, [0.14, 0.10, 0.09]]], mark: (q, A, B, D, Y) => q[1] > Y + 0.02 && Math.sin(q[2] * 31) * Math.sin(q[0] * 37 + 1.2) > 0.62 ? CREAM : A });
+        SPECIES.frog = beast({ long: 0.15, fat: 0.115, leg: 0.05, thick: 0.40, neck: [0.17, 0.08], face: 0.125, nose: 0.12, ears: 'frog', bald: true, jump: 0.42, stride: 1.1, coats: [[[0.36, 0.72, 0.24], [0.92, 0.94, 0.66], [0.20, 0.42, 0.14]], [[0.96, 0.55, 0.16], [1, 0.90, 0.68], [0.55, 0.26, 0.08]], [[0.22, 0.52, 0.88], [0.80, 0.92, 1], [0.10, 0.24, 0.50]]] });
+        SPECIES.turtle = beast({ long: 0.30, fat: 0.17, leg: 0.05, thick: 0.40, neck: [0.24, 0.36], face: 0.095, nose: 0.3, tail: 0.18, bald: true, stride: 0.5, coats: [[[0.42, 0.66, 0.34], [0.86, 0.84, 0.56], K0], [[0.36, 0.60, 0.62], [0.86, 0.86, 0.70], K0]], more(look) { const S = [[0.36, 0.30, 0.16], [0.16, 0.36, 0.42]][Number(look) || 0], S2 = mix3(S, [1, 0.95, 0.6], 0.35); lump(0, [0, 0.25, -0.02], [0.27, 0.19, 0.34], { skin: MAT.plain, shine: 0.5, seg: 18, steps: 12, col: (q) => Math.abs(Math.sin(q[0] * 15 + 1.57)) < 0.22 || Math.abs(Math.sin(q[2] * 13)) < 0.2 ? S2 : S }); } });
+        // the Bear-sized friend of the woods: a tree stump that grew legs. Our own creature
+        SPECIES.stumper = rig([[-1, [0, 0.5, 0]], [0, [0, 0.95, 0]], [0, [-0.18, 0.32, 0]], [0, [0.18, 0.32, 0]], [0, [-0.34, 0.72, 0]], [0, [0.34, 0.72, 0]]], { reach: 1.8, breeds: 3, gait: { swing: 0, lift: 0, stride: 0.8, bob: 0 },
+            move(rot, a, slide) { const st = (a.walk || 0) * TAU, go = a.go || 0, t = a.time || 0; rot(2, Math.sin(st) * 0.6 * go); rot(3, -Math.sin(st) * 0.6 * go); rot(4, -Math.sin(st) * 0.5 * go, 0, -0.1 * Math.sin(t * 1.4)); rot(5, Math.sin(st) * 0.5 * go, 0, 0.1 * Math.sin(t * 1.4)); rot(0, 0, 0, 0.07 * Math.sin(st) * go); rot(1, 0, 0, 0.08 * Math.sin(t * 1.7)); slide(0, 0, 0.03 * Math.abs(Math.sin(st)) * go, 0); },
+            build(look) { const wood = [[0.44, 0.30, 0.18], [0.88, 0.86, 0.80], [0.34, 0.22, 0.16]][Number(look) || 0], leaf = [[0.32, 0.66, 0.24], [0.66, 0.80, 0.28], [0.98, 0.62, 0.78]][Number(look) || 0], bark = { skin: MAT.plain, size: 0.4, seg: 14, per: 2, col: (q) => Math.sin(Math.atan2(q[0], q[2]) * 11 + q[1] * 5) > 0.5 ? mix3(wood, [0.1, 0.06, 0.04], 0.35) : wood };
+                put(0, [[0, 0.24, 0, 0.02, 0.02], [0, 0.27, 0, 0.32, 0.32], [0, 0.6, 0, 0.29, 0.29], [0, 0.94, 0, 0.33, 0.33], [0, 0.97, 0, 0.29, 0.29]], bark); put(0, [[0, 0.965, 0, 0.29, 0.29], [0, 0.985, 0, 0.27, 0.27], [0, 0.99, 0, 0.01, 0.01]], { skin: MAT.plain, seg: 14, col: (q) => Math.sin(Math.hypot(q[0], q[2]) * 90) > 0 ? [0.93, 0.76, 0.50] : [0.80, 0.60, 0.36] });
+                both((s, i) => { lump(0, [s * 0.12, 0.70, 0.29], [0.065, 0.08, 0.03], { skin: MAT.plain, col: [1, 0.98, 0.9], seg: 12 }); lump(0, [s * 0.11, 0.69, 0.315], [0.033, 0.045, 0.02], { skin: MAT.plain, col: [0.05, 0.04, 0.03], shine: 1 }); put(2 + i, [[s * 0.17, 0.34, 0, 0.09, 0.09], [s * 0.18, 0.12, 0, 0.08, 0.08], [s * 0.18, 0.02, 0.04, 0.11, 0.14], [s * 0.18, 0, 0.04, 0.004, 0.004]], bark); limb([4 + i], [[s * 0.30, 0.74, 0, 0.06, 0], [s * 0.46, 0.60, 0.04, 0.05, 0], [s * 0.52, 0.42, 0.10, 0.045, 0], [s * 0.54, 0.34, 0.14, 0.004, 0]], { ...bark, seg: 8 }); lump(4 + i, [s * 0.44, 0.68, 0.03], [0.07, 0.035, 0.06], { skin: MAT.plain, col: leaf }); });
+                put(0, [[-0.10, 0.55, 0.30, 0.004, 0.004], [0, 0.515, 0.315, 0.022, 0.022], [0.10, 0.55, 0.30, 0.004, 0.004]], { skin: MAT.plain, col: [0.12, 0.06, 0.05], side: [0, 1, 0], per: 3 }); limb([1], [[0.06, 0.97, 0, 0.03, 0], [0.08, 1.14, 0, 0.022, 0], [0.05, 1.26, 0, 0.004, 0]], { ...bark, seg: 7 }); for (const [x, y, z] of [[0.17, 1.24, 0.02], [-0.03, 1.29, 0.05], [0.07, 1.33, -0.07]]) lump(1, [x, y, z], [0.11, 0.06, 0.10], { skin: MAT.plain, col: leaf, seg: 10 }); } });
+        // a snail with a house of rock; crystals grow on it
+        SPECIES.gem_snail = rig([[-1, [0, 0.1, 0]], [0, [0, 0.18, 0.3]], [0, [0, 0.3, -0.05]]], { reach: 1.4, breeds: 4, gait: { swing: 0, lift: 0, stride: 0.5, bob: 0 },
+            move(rot, a) { const t = a.time || 0, st = (a.walk || 0) * TAU; rot(1, 0.08 * Math.sin(t * 1.1) + (a.graze || 0) * 0.3, (a.look || 0) * 0.6); rot(2, 0.05 * Math.sin(st), 0, 0.05 * Math.sin(st * 0.5)); },
+            build(look) { const slime = [[0.98, 0.80, 0.56], [0.72, 0.90, 0.78], [0.86, 0.76, 0.96], [0.98, 0.74, 0.76]][Number(look) || 0], gem = [[1, 0.35, 0.42], [0.25, 0.92, 0.50], [0.72, 0.40, 1], [0.30, 0.82, 1]][Number(look) || 0], soft = { skin: MAT.plain, col: slime, shine: 0.7, seg: 14, per: 3 };
+                put([0, 1], [[0, 0.06, -0.52, 0.01, 0.01, 0], [0, 0.07, -0.3, 0.12, 0.06, 0], [0, 0.09, 0.1, 0.17, 0.09, 0], [0, 0.16, 0.34, 0.13, 0.11, 0.7], [0, 0.32, 0.45, 0.12, 0.12, 1], [0, 0.40, 0.50, 0.01, 0.01, 1]], soft);
+                both((s) => { limb([1], [[s * 0.06, 0.36, 0.46, 0.025, 0], [s * 0.09, 0.50, 0.52, 0.02, 0], [s * 0.10, 0.58, 0.54, 0.02, 0]], { ...soft, seg: 8 }); lump(1, [s * 0.10, 0.62, 0.55], [0.055, 0.06, 0.05], { skin: MAT.plain, col: [1, 1, 1] }); lump(1, [s * 0.10, 0.62, 0.595], [0.026, 0.034, 0.014], { skin: MAT.plain, col: [0.05, 0.04, 0.05], shine: 1 }); });
+                put(1, [[-0.05, 0.29, 0.555, 0.003, 0.003], [0, 0.27, 0.575, 0.010, 0.010], [0.05, 0.29, 0.555, 0.003, 0.003]], { skin: MAT.plain, col: [0.45, 0.16, 0.18], side: [0, 1, 0] });
+                lump(2, [0, 0.36, -0.10], [0.25, 0.29, 0.31], { skin: MAT.plain, seg: 16, steps: 10, col: (q) => mix3([0.42, 0.42, 0.46], [0.66, 0.66, 0.70], noise3(q, 0.06, 77)), bump: (q) => 0.03 * noise3(q, 0.14, 78) }); for (const [x, y, z, l] of [[0, 0.62, -0.10, 0.24], [0.15, 0.55, -0.02, 0.17], [-0.15, 0.56, -0.12, 0.19], [0.06, 0.55, -0.28, 0.16], [-0.07, 0.57, 0.06, 0.14]]) put(2, [[x, y - 0.06, z, l * 0.24, l * 0.24], [x * 1.3, y + l * 0.6, z * 1.1, l * 0.22, l * 0.22], [x * 1.5, y + l, z * 1.15, 0.003, 0.003]], glowing(gem, { seg: 6, glow: 0.65 })); } });
+        // a round puff of cloud with a small face. You can jump on it like on a trampoline
+        SPECIES.puffling = rig([[-1, [0, 0.4, 0]], [0, [0, 0.2, 0]]], { reach: 1.4, breeds: 4, gait: { swing: 0, lift: 0, stride: 1, bob: 0 }, move(rot, a, slide) { const t = a.time || 0; slide(0, 0, 0.09 * Math.sin(t * 1.6), 0); rot(0, 0.06 * Math.sin(t), 0, 0.09 * Math.sin(t * 1.2)); rot(1, 0.35 * Math.sin(t * 2.4)); },
+            build(look) { const c = [[0.97, 0.98, 1], [1, 0.84, 0.92], [0.80, 0.91, 1], [1, 0.95, 0.76]][Number(look) || 0], puff = { skin: MAT.plain, col: (q) => mix3([c[0] * 0.80, c[1] * 0.83, c[2] * 0.92], c, clamp01((q[1] - 0.12) / 0.3)), glow: 0.22, seg: 14, steps: 8 }; lump(0, [0, 0.42, 0], [0.30, 0.26, 0.28], puff); for (let k = 0; k < 9; k++) { const v = k / 9 * TAU; lump(0, [Math.cos(v) * 0.23, 0.36 + 0.10 * Math.sin(k * 2.3), Math.sin(v) * 0.20], [0.15, 0.14, 0.15], puff); }
+                both((s) => { lump(0, [s * 0.10, 0.44, 0.315], [0.034, 0.048, 0.022], { skin: MAT.plain, col: [0.12, 0.12, 0.22], shine: 1 }); lump(0, [s * 0.18, 0.37, 0.30], [0.045, 0.026, 0.02], { skin: MAT.plain, col: [1, 0.62, 0.70] }); }); put(0, [[-0.04, 0.375, 0.335, 0.003, 0.003], [0, 0.355, 0.345, 0.012, 0.012], [0.04, 0.375, 0.335, 0.003, 0.003]], { skin: MAT.plain, col: [0.45, 0.15, 0.25], side: [0, 1, 0] }); for (const x of [-0.12, 0, 0.12]) limb([1], [[x, 0.2, 0, 0.035, 0], [x * 1.3, 0.06, 0.03, 0.02, 0], [x * 1.1, -0.06, 0, 0.003, 0]], { skin: MAT.plain, col: c, seg: 7 }); } });
+        // Wings: joints 2 3 (left, right). The bee, the parrot and the Lantern Moth beat them
+        const flier = (o) => rig([[-1, [0, 0.3, 0]], [0, [0, 0.36, 0.14]], [0, [-0.07, 0.40, 0]], [0, [0.07, 0.40, 0]], [0, [0, 0.28, -0.2]]], { reach: 1.5, breeds: o.breeds, gait: { swing: 0, lift: 0, stride: 1, bob: 0 }, move(rot, a, slide) { const t = a.time || 0, f = Math.sin(t * o.beat); rot(2, 0, 0, -o.up - o.wide * f); rot(3, 0, 0, o.up + o.wide * f); slide(0, 0, 0.04 * Math.sin(t * 2.6), 0); rot(0, o.lean || 0, 0, 0.06 * Math.sin(t * 1.9)); rot(1, 0.08 * Math.sin(t * 1.4), 0.25 * Math.sin(t * 0.9)); rot(4, 0.10 * Math.sin(t * 3)); }, build: o.build });
+        SPECIES.bee = flier({ breeds: 2, beat: 46, up: 0.35, wide: 0.45, build(look) { const full = look === 'pollen' || look === 1, Y0 = [1, 0.78, 0.16], N0 = [0.20, 0.12, 0.08], fuzz = { skin: T.fur, size: 0.3, seg: 16, per: 3 };
+            put(0, [[0, 0.30, -0.27, 0.004, 0.004], [0, 0.30, -0.22, 0.09, 0.09], [0, 0.31, -0.08, 0.155, 0.15], [0, 0.32, 0.08, 0.15, 0.145], [0, 0.32, 0.17, 0.10, 0.10], [0, 0.32, 0.2, 0.004, 0.004]], { ...fuzz, col: (q) => Math.sin(q[2] * 42 + 0.4) > 0.15 ? N0 : Y0 }); spike(0, [[0, 0.30, -0.25], [0, 0.29, -0.34]], 0.02, { col: N0 });
+            lump(1, [0, 0.34, 0.24], [0.115, 0.11, 0.10], { ...fuzz, col: Y0, steps: 8 }); both((s, i) => { lump(1, [s * 0.062, 0.355, 0.318], [0.034, 0.046, 0.022], { skin: MAT.plain, col: [0.04, 0.03, 0.04], shine: 1 }); lump(1, [s * 0.055, 0.375, 0.336], [0.010, 0.012, 0.006], glowing([1, 1, 1], { seg: 6, steps: 3 })); limb([1], [[s * 0.04, 0.43, 0.27, 0.010, 0], [s * 0.07, 0.51, 0.31, 0.008, 0], [s * 0.09, 0.53, 0.36, 0.014, 0]], { skin: MAT.plain, col: N0, seg: 6 });
+                put(2 + i, [[s * 0.05, 0.44, 0, 0.03, 0.006], [s * 0.17, 0.46, -0.03, 0.10, 0.007], [s * 0.31, 0.47, -0.05, 0.085, 0.006], [s * 0.38, 0.47, -0.05, 0.003, 0.003]], { skin: MAT.plain, col: [0.86, 0.94, 1], glow: 0.25, side: [0, 0, 1], seg: 10, per: 3 }); for (const z of [-0.08, 0, 0.08]) limb([0], [[s * 0.07, 0.20, z, 0.014, 0], [s * 0.09, 0.13, z, 0.010, 0], [s * 0.08, 0.10, z + 0.02, 0.004, 0]], { skin: MAT.plain, col: N0, seg: 6 }); if (full) lump(0, [s * 0.10, 0.14, -0.08], [0.045, 0.045, 0.055], { skin: MAT.plain, col: [1, 0.92, 0.35], glow: 0.3 }); }); put(1, [[-0.03, 0.305, 0.335, 0.002, 0.002], [0, 0.292, 0.345, 0.007, 0.007], [0.03, 0.305, 0.335, 0.002, 0.002]], { skin: MAT.plain, col: N0, side: [0, 1, 0] }); } });
+        SPECIES.parrot = flier({ breeds: 4, beat: 14, up: 0.15, wide: 0.65, lean: -0.25, build(look) { const [A, B, D] = [[[0.90, 0.16, 0.16], [1, 0.80, 0.16], [0.16, 0.40, 0.90]], [[0.18, 0.68, 0.28], [0.98, 0.86, 0.26], [0.90, 0.26, 0.20]], [[0.16, 0.50, 0.94], [1, 0.82, 0.22], [0.12, 0.26, 0.62]], [[0.98, 0.98, 0.96], [1, 0.88, 0.40], [0.80, 0.82, 0.86]]][Number(look) || 0], f = { skin: MAT.plain, seg: 14, per: 3 };
+            put(0, [[0, 0.24, -0.24, 0.004, 0.004], [0, 0.26, -0.18, 0.06, 0.06], [0, 0.29, -0.02, 0.10, 0.11], [0, 0.34, 0.10, 0.085, 0.09], [0, 0.38, 0.15, 0.004, 0.004]], { ...f, col: (q) => q[1] < 0.24 ? B : A }); lump(1, [0, 0.43, 0.17], [0.085, 0.088, 0.09], { ...f, steps: 8, col: A }); spike(1, [[0, 0.44, 0.24], [0, 0.43, 0.31], [0, 0.37, 0.32]], 0.036, { col: [0.22, 0.20, 0.20], per: 3 }); for (const k of [-1, 0, 1]) spike(1, [[k * 0.02, 0.50, 0.15], [k * 0.04, 0.60, 0.08]], 0.02, { col: B });
+            both((s, i) => { lump(1, [s * 0.062, 0.452, 0.21], [0.026, 0.028, 0.02], { skin: MAT.plain, col: [1, 1, 1] }); lump(1, [s * 0.068, 0.452, 0.222], [0.013, 0.016, 0.012], { skin: MAT.plain, col: [0.03, 0.03, 0.03], shine: 1 }); put(2 + i, [[s * 0.06, 0.38, 0.02, 0.05, 0.02], [s * 0.22, 0.39, 0, 0.10, 0.014], [s * 0.40, 0.39, -0.05, 0.085, 0.010], [s * 0.52, 0.39, -0.10, 0.004, 0.004]], { ...f, side: [0, 0, 1], col: (q) => Math.abs(q[0]) > 0.36 ? D : Math.abs(q[0]) > 0.24 ? B : A }); limb([0], [[s * 0.04, 0.20, 0, 0.014, 0], [s * 0.04, 0.12, 0.01, 0.010, 0], [s * 0.04, 0.10, 0.05, 0.004, 0]], { skin: MAT.plain, col: [0.45, 0.40, 0.38], seg: 6 }); put(4, [[s * 0.02, 0.25, -0.18, 0.03, 0.012], [s * 0.035, 0.22, -0.40, 0.035, 0.010], [s * 0.04, 0.20, -0.55, 0.003, 0.003]], { ...f, col: i ? D : A }); }); } });
+        SPECIES.lantern_moth = flier({ breeds: 3, beat: 9, up: 0.25, wide: 0.7, build(look) { const g = [[1, 0.78, 0.30], [0.40, 1, 0.75], [0.72, 0.60, 1]][Number(look) || 0], W = [0.93, 0.86, 0.76], fuzz = { skin: T.fur, size: 0.3, seg: 12, per: 3 };
+            put(0, [[0, 0.30, 0.17, 0.004, 0.004], [0, 0.32, 0.10, 0.085, 0.085], [0, 0.31, -0.02, 0.07, 0.07], [0, 0.29, -0.09, 0.045, 0.045]], { ...fuzz, col: W }); lump(0, [0, 0.27, -0.19], [0.085, 0.085, 0.125], glowing(g, { seg: 14, steps: 8 })); lump(1, [0, 0.36, 0.19], [0.08, 0.075, 0.07], { ...fuzz, col: W });
+            both((s, i) => { lump(1, [s * 0.05, 0.37, 0.245], [0.030, 0.038, 0.018], { skin: MAT.plain, col: [0.08, 0.06, 0.12], shine: 1 }); put(1, [[s * 0.03, 0.42, 0.20, 0.008, 0.008], [s * 0.09, 0.53, 0.25, 0.026, 0.008], [s * 0.14, 0.60, 0.30, 0.002, 0.002]], { skin: MAT.plain, col: g, per: 3 }); put(2 + i, [[s * 0.05, 0.38, 0.03, 0.06, 0.008], [s * 0.24, 0.42, 0.05, 0.20, 0.009], [s * 0.44, 0.44, 0.04, 0.20, 0.007], [s * 0.56, 0.45, 0.02, 0.004, 0.004]], { skin: MAT.plain, side: [0, 0, 1], seg: 12, per: 3, glow: 0.35, col: (q) => { const e = Math.hypot(Math.abs(q[0]) - 0.36, q[2] - 0.05); return e < 0.05 ? [0.15, 0.10, 0.22] : e < 0.09 ? g : mix3(W, g, 0.25); } }); }); } });
+        // a lump of mud that wakes up at night. It only makes you dirty and slow
+        SPECIES.mudgrump = rig([[-1, [0, 0, 0]], [0, [0, 0.55, 0]], [0, [-0.36, 0.5, 0.1]], [0, [0.36, 0.5, 0.1]]], { reach: 2, breeds: 2, gait: { swing: 0, lift: 0, stride: 1, bob: 0 }, move(rot, a, slide) { const t = a.time || 0, st = (a.walk || 0) * TAU, go = a.go || 0; slide(0, 0, 0.14 * Math.max(0, Math.sin(st)) * go, 0); rot(0, 0.08 * Math.sin(st) * go, 0, 0.05 * Math.sin(t * 1.5)); rot(1, 0.05 * Math.sin(t * 2), (a.look || 0) * 0.5); rot(2, -0.9 * (a.rage || 0) - 0.5 * (a.hit || 0), 0, 0.15 * Math.sin(t * 2)); rot(3, -0.9 * (a.rage || 0) - 0.5 * (a.hit || 0), 0, -0.15 * Math.sin(t * 2)); },
+            build(look) { const M = look === 1 ? [0.36, 0.40, 0.24] : [0.42, 0.29, 0.19], mud = { skin: MAT.plain, shine: 0.6, seg: 18, per: 3, col: (q) => mix3(M, [M[0] * 0.55, M[1] * 0.55, M[2] * 0.55], noise3(q, 0.13, 91)), bump: (q) => 0.05 * noise3(q, 0.20, 92) };
+                put([0, 1], [[0, 0, 0, 0.01, 0.01, 0], [0, 0.03, 0, 0.50, 0.46, 0], [0, 0.30, 0, 0.44, 0.40, 0], [0, 0.70, 0, 0.34, 0.32, 0.8], [0, 0.98, 0, 0.20, 0.19, 1], [0.03, 1.06, 0, 0.01, 0.01, 1]], mud); both((s, i) => { lump(1, [s * 0.13, 0.78, 0.28], [0.075, 0.08, 0.04], glowing([1, 0.90, 0.40], { seg: 12 })); lump(1, [s * 0.11, 0.77, 0.315], [0.030, 0.040, 0.014], { skin: MAT.plain, col: [0.08, 0.05, 0.03] }); put(1, [[s * 0.04, 0.84, 0.33, 0.02, 0.02], [s * 0.21, 0.92, 0.27, 0.03, 0.03]], { ...mud, bump: null, seg: 8 }); limb([2 + i], [[s * 0.34, 0.52, 0.08, 0.11, 0], [s * 0.50, 0.40, 0.18, 0.09, 0], [s * 0.54, 0.26, 0.28, 0.13, 0], [s * 0.54, 0.16, 0.32, 0.01, 0]], { ...mud, bump: null }); });
+                put(1, [[-0.14, 0.58, 0.31, 0.004, 0.004], [0, 0.62, 0.345, 0.03, 0.03], [0.14, 0.58, 0.31, 0.004, 0.004]], { skin: MAT.plain, col: [0.14, 0.08, 0.06], side: [0, 1, 0], per: 3 }); limb([1], [[-0.06, 1.0, 0, 0.012, 0], [-0.09, 1.16, 0, 0.010, 0], [-0.03, 1.24, 0, 0.004, 0]], { skin: MAT.plain, col: [0.34, 0.62, 0.22], seg: 6 }); for (const s of [-1, 1]) lump(1, [-0.05 + s * 0.05, 1.25, 0], [0.055, 0.02, 0.04], { skin: MAT.plain, col: [0.40, 0.72, 0.26] }); } });
 
         // ---- buildings. They never move, so one bone is enough
         const still = (reach, build, more) => rig([[-1, [0, 0, 0]]], { reach, move() {}, build, ...more });
@@ -9258,7 +9406,7 @@
         }
         // Monsters: when they are angry, when they strike, and the small things that only they do
         function monsterMood(m, species, a, size, near, ease) {
-            const reach = Math.max(2.6, AnimalKit.SPECIES[species].reach * size * 0.75), calmKind = species === 'villager' || species === 'strider' || (species === 'enderman' && !m.provoked) || (species === 'spider' && m.tamed) || (species === 'piglin' && !m.provoked);
+            const reach = Math.max(2.6, AnimalKit.SPECIES[species].reach * size * 0.75), calmKind = species === 'villager' || species === 'strider' || (WILD[species] && species !== 'mudgrump') || (species === 'enderman' && !m.provoked) || (species === 'spider' && m.tamed) || (species === 'piglin' && !m.provoked);
             const hunts = !calmKind && !(mode === 'creative' && CREATIVE_STEALTH_TYPES.has(m.type)) && difficulty !== 'peaceful';
             const mad = species === 'godzilla' ? (m.jawOpen || 0) : species === 'ghast' ? ((m.firingT || 0) > 0 ? 1 : 0) : m.doorFrozen ? (m.type === 'pale_lady' && near < 9 ? 1 : 0) : (hunts && near < reach + 6) || m.provoked || (isNightmare(m.type) && near < 8) ? 1 : 0;
             a.green = Boolean(m.villagerZombie);
@@ -9298,6 +9446,7 @@
                     const power = (m.laserActiveT || 0) > 0 ? 1 : (m.chargeT || 0) > 0 ? 1 - m.chargeT / 1.65 : 0; // the back lights up from the tail to the head
                     return { species: 'godzilla', look: 0, scale: (m.height || 68) / 70, worn: power > 0 ? 'lit' + Math.max(1, Math.min(5, Math.ceil(power * 5))) : '' };
                 }
+                case 'bee': return { species: 'bee', look: m.pollen ? 1 : 0 };
                 case 'kraken': return { species: 'kraken', look: 0 };
                 default: return { species: AnimalKit.SPECIES[m.type] ? m.type : 'zombie', look: m.horrorAnimal ? 'horror' : look };
             }
@@ -11130,7 +11279,7 @@ precision mediump float;
                     const mType = ITEMS[a1].spawnMob;
                     const sx = Number(a2) || player.x, sy = Number(a3) || player.y, sz = Number(a4) || player.z;
                     const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, spider: 8, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, piglin_brute: 16, zombified_piglin: 9, blaze: 8, ghast: 10, magma_cube: 7, hoglin: 12, strider: 6, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
-                    const mHp = hpMap[mType] || 6;
+                    const mHp = hpMap[mType] || (WILD[mType] ? WILD[mType].hp : 6);
                     mobs.push({
                         _nid: nextMobNetId++, type: mType, face: 'normal', tamed: false, angry: false, spawnedByEgg: true,
                         x: sx, y: sy, z: sz, hoverBaseY: sy, yaw: 0, hp: mHp, maxHp: mHp,
@@ -12814,7 +12963,7 @@ precision mediump float;
         }
 
         function isHostileMob(m) {
-            return m && (isNightmare(m.type) || m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wither_skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'piglin_brute' || m.type === 'zombified_piglin' || m.type === 'blaze' || m.type === 'ghast' || m.type === 'magma_cube' || m.type === 'hoglin' || m.type === 'wither' || m.type === 'warden' || m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'chicken_jockey' || m.type === 'godzilla' || m.type === 'kraken' || m.type === 'door_watcher');
+            return m && (isNightmare(m.type) || m.type === 'mudgrump' || m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wither_skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'piglin_brute' || m.type === 'zombified_piglin' || m.type === 'blaze' || m.type === 'ghast' || m.type === 'magma_cube' || m.type === 'hoglin' || m.type === 'wither' || m.type === 'warden' || m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'chicken_jockey' || m.type === 'godzilla' || m.type === 'kraken' || m.type === 'door_watcher');
         }
 
         function clearKrakenWrap(grantImmunity = false) {
@@ -14140,7 +14289,7 @@ precision mediump float;
             if (dimension !== 'overworld') return;
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
             const allowHostiles = isNight && mode === 'survival' && diff.maxZombies > 0;
-            const isNightSurfaceHostile = (m) => m && !m.spawnedByEgg && !m.villagerZombie && !(m.hauntedMob && hauntedMode) && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton');
+            const isNightSurfaceHostile = (m) => m && !m.spawnedByEgg && !m.villagerZombie && !(m.hauntedMob && hauntedMode) && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'mudgrump');
             const prevH = mobs.filter(isNightSurfaceHostile).length;
 
             if (!allowHostiles) {
@@ -14168,7 +14317,7 @@ precision mediump float;
                 return;
             }
             // Endermen ONLY spawn in The End (never randomly in Overworld!)
-            const hostilePool = ['skeleton', 'creeper', 'zombie', 'skeleton', 'creeper'];
+            const hostilePool = ['skeleton', 'creeper', 'zombie', 'mudgrump', 'skeleton', 'creeper'];
             for (let i = curH; i < diff.maxZombies; i++) {
                 const a = (i / Math.max(1, diff.maxZombies)) * Math.PI * 2 + Math.random() * 0.7;
                 const spot = world.findSafeMobSpot(player.x, player.z, 12, 22, a);
@@ -16347,7 +16496,7 @@ precision mediump float;
                 sy = world.groundHeight(sx, sz);
             }
             const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, horse: 15, spider: 8, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, piglin_brute: 16, zombified_piglin: 9, blaze: 8, ghast: 10, magma_cube: 7, hoglin: 12, strider: 6, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
-            const mHp = hpMap[mType] || 6;
+            const mHp = hpMap[mType] || (WILD[mType] ? WILD[mType].hp : 6);
             const spawnY = (mType === 'dragon') ? Math.max(sy + 12, player.y + 4) : (mType === 'ghast' ? Math.min(dimension === 'nether' ? 46 : CH - 6, sy + 5.5) : ((mType === 'wither' || mType === 'blaze' || mType === 'ghost') ? sy + 2.2 : sy));
             const eggVar = (nextMobVariantCounter++) % 12;
             const eggMob = {
@@ -17677,6 +17826,117 @@ precision mediump float;
             return m.colorVariant;
         }
 
+        // 🐝🦊 WILD ANIMALS and CubeCraft's own creatures. fly = how high it flies; food = what makes it your friend
+        const WILD = {
+            bee: { hp: 3, speed: 2.4, fly: 1.3 }, fox: { hp: 5, speed: 1.6, shy: 4, food: ['raw_chicken', 'cooked_chicken', 'apple', 'honey_jar'] }, rabbit: { hp: 3, speed: 1.7, shy: 4, food: ['apple', 'wheat', 'melon_slice'], drops: [['raw_meat', 1]] },
+            cat: { hp: 5, speed: 1.3, shy: 3, food: ['raw_chicken', 'cooked_chicken', 'raw_mutton', 'raw_meat'] }, frog: { hp: 3, speed: 1.2, food: ['honey_jar', 'melon_slice'] }, turtle: { hp: 8, speed: 0.4, food: ['melon_slice', 'apple', 'wheat'] },
+            goat: { hp: 6, speed: 1.0, food: ['wheat', 'apple'], drops: [['raw_mutton', 1]] }, bear: { hp: 14, speed: 0.9, food: ['honey_jar', 'apple'], drops: [['raw_meat', 2]] }, parrot: { hp: 3, speed: 2.8, fly: 2.6, food: ['wheat', 'melon_slice', 'apple'] },
+            deer: { hp: 6, speed: 1.3, shy: 5, food: ['apple', 'wheat'], drops: [['raw_meat', 1]] }, puffling: { hp: 6, speed: 0.7, fly: 0.35 }, gem_snail: { hp: 10, speed: 0.25, drops: [['emerald', 1]] }, lantern_moth: { hp: 3, speed: 1.6, fly: 1.5, food: ['honey_jar', 'b_30'] },
+            stumper: { hp: 12, speed: 0.8, food: ['bone_meal'], drops: [['b_179', 2]] }, mudgrump: { hp: 7, speed: 1.5, drops: [['b_2', 2]] }
+        };
+        const HIVE_FULL = 3, HIVE_SEES = 12; // three loads of pollen fill a hive
+        let hiveHoney = Object.create(null); // "x,y,z" -> loads
+        const wildAt = (type, x, y, z, more) => ({ type, face: 'normal', colorVariant: (nextMobVariantCounter++) % 12, tamed: false, x, y, z, yaw: Math.random() * 6.28, hp: WILD[type].hp, maxHp: WILD[type].hp, timer: 2, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0, ...more });
+        function findHive(x, y, z, far) {
+            let best = null, bd = 1e9; const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+            for (let dy = -5; dy <= 5; dy++) for (let dz = -far; dz <= far; dz++) for (let dx = -far; dx <= far; dx++) { const id = world.get(X + dx, Y + dy, Z + dz); if (id !== 196 && id !== 197) continue; const d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; best = { x: X + dx, y: Y + dy, z: Z + dz }; } }
+            return best;
+        }
+        // One hive with three bees, and four other animals. They live only in the normal world
+        function spawnWildLife(px, pz) {
+            if (dimension !== 'overworld') return;
+            let hive = findHive(px, world.groundHeight(px, pz), pz, 14);
+            if (!hive) { const s = world.findSafeMobSpot(px, pz, 9, 13, 2.2), x = Math.floor(s.x), y = Math.round(s.y), z = Math.floor(s.z); if (y > 1 && y < CH - 2 && world.get(x, y, z) === 0 && Math.hypot(x + 0.5 - px, z + 0.5 - pz) > 4) { world.set(x, y, z, 196); hive = { x, y, z }; } }
+            if (hive) for (let i = 0; i < 3; i++) mobs.push(wildAt('bee', hive.x + 0.5 + Math.sin(i * 2.1) * 1.5, world.groundHeight(hive.x + 0.5, hive.z + 1.5), hive.z + 0.5 + Math.cos(i * 2.1) * 1.5, { hive }));
+            const pool = Object.keys(WILD).filter((t) => t !== 'bee' && t !== 'mudgrump');
+            for (let i = 0; i < 4; i++) { const type = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], s = world.findSafeMobSpot(px, pz, 8, 18, i * 1.57 + 0.8); mobs.push(wildAt(type, s.x, s.y, s.z)); }
+        }
+        // Flies in a straight line to a place, always `high` above the ground. Gives the distance that is left
+        function flyTo(m, x, z, high, speed, dt) {
+            const dx = x - m.x, dz = z - m.z, d = Math.hypot(dx, dz);
+            if (d > 0.05) { turnMob(m, Math.atan2(dx, dz), dt * 5); const step = Math.min(d, speed * dt); m.x += dx / d * step; m.z += dz / d * step; m.moving = true; }
+            m.y += (world.groundHeight(m.x, m.z) - m.y) * Math.min(1, dt * 4); m.air = (m.air || 0) + (high - (m.air || 0)) * Math.min(1, dt * 2.5); return d;
+        }
+        function roamAir(m, dt, w, near, far, cx, cz) {
+            if ((m.restT || 0) > 0) { m.restT -= dt; flyTo(m, m.x, m.z, w.fly * 0.7, 0, dt); return; }
+            if (!Number.isFinite(m.goX)) { const a = Math.random() * 6.28, d = near + Math.random() * (far - near); m.goX = cx + Math.sin(a) * d; m.goZ = cz + Math.cos(a) * d; }
+            if (flyTo(m, m.goX, m.goZ, w.fly + 0.4 * Math.sin(elapsed * 0.7 + m.goX), w.speed, dt) < 0.5) { m.goX = undefined; m.restT = 0.6 + Math.random() * 2.5; }
+        }
+        function updateBee(m, dt, diff) {
+            const w = WILD.bee;
+            if ((m.madT || 0) > 0) { // an angry bee stings once. Then it is tired
+                m.madT -= dt; const d = flyTo(m, player.x, player.z, 0.9, 4.2, dt);
+                if (d < 0.8 && Math.abs(player.y - m.y) < 3) { m.madT = 0; m.tired = 25; if (mode === 'survival' && diff.dmg > 0) damagePlayer(1, '🐝 OUCH! A bee stung you!', false, false, m); else addPopup('🐝 BZZZ! Leave our honey alone!', '#facc15'); }
+                return;
+            }
+            m.tired = Math.max(0, (m.tired || 0) - dt); m.lookT = (m.lookT || 0) - dt;
+            if (m.lookT <= 0) { m.lookT = 7 + Math.random() * 4; const id = m.hive ? world.get(m.hive.x, m.hive.y, m.hive.z) : 0; if (id !== 196 && id !== 197) m.hive = findHive(m.x, m.y, m.z, HIVE_SEES); }
+            const hv = m.hive;
+            if (hv && (m.pollen || isNight)) { // home with the pollen, or to sleep
+                const d = flyTo(m, hv.x + 0.5 + Math.sin(m.colorVariant * 2) * 0.9, hv.z + 0.5 + Math.cos(m.colorVariant * 2) * 0.9, isNight && !m.pollen ? 0.2 : 0.6, w.speed, dt);
+                if (d < 0.4 && m.pollen) { m.pollen = false; m.restT = 1.5; const key = `${hv.x},${hv.y},${hv.z}`; if (world.get(hv.x, hv.y, hv.z) === 196) { hiveHoney[key] = (hiveHoney[key] || 0) + 1; if (hiveHoney[key] >= HIVE_FULL) { delete hiveHoney[key]; world.set(hv.x, hv.y, hv.z, 197); recordOnlineBlockEdit(hv.x, hv.y, hv.z, 197); if (Math.hypot(hv.x - player.x, hv.z - player.z) < 24) addPopup('🍯 The bee hive is FULL of honey!', '#fbbf24'); } } }
+                return;
+            }
+            if (Number.isFinite(m.flowerT)) { m.flowerT -= dt; flyTo(m, m.x, m.z, 0.15, 0, dt); if (m.flowerT <= 0) { m.flowerT = undefined; m.pollen = true; } return; } // sits on a flower
+            const going = Number.isFinite(m.goX); roamAir(m, dt, w, 2, 8, hv ? hv.x : m.x, hv ? hv.z : m.z);
+            if (going && !Number.isFinite(m.goX) && world.get(Math.floor(m.x), Math.floor(world.groundHeight(m.x, m.z)) - 1, Math.floor(m.z)) === 1) { m.restT = 0; m.flowerT = 3; } // a flower in the grass
+        }
+        function updateWild(m, dt, diff) {
+            const w = WILD[m.type], px = player.x - m.x, pz = player.z - m.z, far = Math.hypot(px, pz); m.moving = false; m.gemT = Math.max(0, (m.gemT || 0) - dt);
+            if (w.fly) m.hopY = 0;
+            if (m.type === 'bee') updateBee(m, dt, diff);
+            else if (m.type === 'mudgrump') { // it hops to you and makes you muddy
+                if (active && far < 18 && mode === 'survival' && diff.dmg > 0) {
+                    turnMob(m, Math.atan2(px, pz), dt * 5); if (far > 1.5) { const s = Math.min(w.speed, diff.speed || w.speed) * dt, nx = m.x + px / far * s, nz = m.z + pz / far * s, ny = world.mobStepY(nx, nz, m.y); if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; m.moving = true; } }
+                    else if (!(m.biteCd > 0) && Math.abs(player.y - m.y) < 2) { m.biteCd = 2.2; damagePlayer(diff.dmg, '🟤 SPLAT! Mud in your face!', false, false, m); spawnBreakParticles('#6b4a2f', 18); }
+                } else wanderToPlaces(m, dt, 0.7, () => placeAround(m, 4, 12));
+            } else if (m.madT > 0) { m.madT -= dt; if (far < 1.7) { if (!(m.biteCd > 0)) { m.biteCd = 1.6; if (mode === 'survival') damagePlayer(diff.dmg, '🐻 The bear is angry!', false, false, m); } } else { m.wanderX = player.x; m.wanderZ = player.z; m.wanderT = 2; m.restT = 0; m.detours = m.detours || 0; m.detourT = m.detourT || 0; m.detour = m.detour || 0; wanderToPlaces(m, dt, 2.6, () => ({ x: player.x, z: player.z })); }
+            } else if (m.friend && far > 3.2) { // a friend walks behind you
+                if (far > 22) { const s = world.findSafeMobSpot(player.x, player.z, 1.5, 4, Math.random() * 6.28); m.x = s.x; m.y = s.y; m.z = s.z; m.wanderX = undefined; }
+                else if (w.fly) flyTo(m, player.x, player.z, w.fly, 3.6, dt); else { m.restT = 0; if (!(m.goT > 0)) { m.goT = 0.8; m.wanderX = undefined; } m.goT -= dt; wanderToPlaces(m, dt, Math.min(4, 1.2 + far * 0.35), () => ({ x: player.x, z: player.z })); }
+            } else if (m.friend) { if (w.fly) flyTo(m, m.x, m.z, w.fly, 0, dt); }
+            else if (w.fly) roamAir(m, dt, w, 3, 9, m.x, m.z);
+            else {
+                if (w.shy && far < w.shy && !(m.fleeTimer > 0) && !WILD[m.type].food.includes(getHeldItemKey())) { m.fleeTimer = 1.4; m.yaw = Math.atan2(-px, -pz) + (Math.random() - 0.5) * 0.7; } // shy animals run away, but not from their favourite food
+                if (m.fleeTimer > 0) { const s = w.speed * 2.3 * dt, nx = m.x + Math.sin(m.yaw) * s, nz = m.z + Math.cos(m.yaw) * s, ny = world.mobStepY(nx, nz, m.y); if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; m.moving = true; } else m.yaw += 2.1; }
+                else wanderToPlaces(m, dt, w.speed, () => placeAround(m, 4, 13));
+            }
+            if (w.fly) { m.hopY = m.air || 0; m.hopVy = 0; }
+            // Puffling: land on it and fly up again
+            if (m.type === 'puffling' && active && !flyMode && player.vy < -1 && far < 0.8 && player.y - m.y - m.hopY > 0.2 && player.y - m.y - m.hopY < 1.3) bouncePuffling(m);
+        }
+        function bouncePuffling(m) { player.vy = 12.5; player.y += 0.05; player.softUntil = elapsed + 5; m.hurt = 0; // no hard landing after it
+            playCraftSfx('jump'); spawnBreakParticles('#fbcfe8', 14); addPopup('☁️ BOIIING!', '#fbcfe8'); return true; }
+        // You tap one of them. true = something nice happened, and nobody gets hurt
+        function touchWild(m, held, item) {
+            const w = WILD[m.type], meta = ANIMAL_META[m.type]; if (m.type === 'mudgrump') return false;
+            if (m.type === 'puffling') { handSwing = 1; return bouncePuffling(m); }
+            if (w.food && w.food.includes(held)) {
+                if (m.friend) { m.hp = m.maxHp || w.hp; addPopup(`${meta.icon} ${meta.cry} Yum!`, '#f9a8d4'); } else { m.friend = true; m.fleeTimer = 0; m.madT = 0; playCraftSfx('levelup'); addPopup(`❤️ ${meta.name} is your FRIEND now!`, '#f472b6'); announceStatus(`❤️ The ${meta.name} likes you. It follows you now!`); }
+                consumeItem(held, 1); m.eating = 1.2; spawnBreakParticles('#f472b6', 10); handSwing = 1; syncHUD(); return true;
+            }
+            if (m.type === 'gem_snail' && item && item.toolType === 'pick') {
+                handSwing = 1; if (m.gemT > 0) { addPopup('🐌 New crystals grow. Wait a little!', '#c4b5fd'); return true; }
+                m.gemT = 60; const gem = Math.random() < 0.2 ? 'diamond' : 'emerald'; dropThing(gem, 1, m.x, m.y + 0.6, m.z, { keep: true, wait: 0.3 }); playCraftSfx('mine'); spawnBreakParticles('#a78bfa', 16); addPopup('💎 The Gem Snail gives you a crystal!', '#c4b5fd'); return true;
+            }
+            if (m.type === 'stumper' && !(item && item.toolType)) {
+                handSwing = 1; if (m.gemT > 0) { addPopup('🪵 Hee hee! That tickles!', '#bbf7d0'); return true; }
+                m.gemT = 40; dropThing(Math.random() < 0.5 ? 'apple' : 'b_179', 1, m.x, m.y + 1, m.z, { keep: true, wait: 0.3 }); playCraftSfx('place'); addPopup('🌱 The Stumper shakes its leaves. A present!', '#86efac'); return true;
+            }
+            if (!(item && item.toolType) && m.friend) { handSwing = 1; addPopup(`${meta.icon} ${meta.cry}`, '#f9a8d4'); return true; } // you pat your friend
+            if (m.type === 'bee') angerBees(m.x, m.z); else if (m.type === 'bear') m.madT = 7;
+            return false; // a normal hit
+        }
+        function angerBees(x, z) { let n = 0; for (const b of mobs) if (b.type === 'bee' && !(b.tired > 0) && Math.hypot(b.x - x, b.z - z) < 14) { b.madT = 8; b.flowerT = undefined; n++; } return n; }
+        function useHive(at) {
+            const { x, y, z } = at; handSwing = 1;
+            if (world.get(x, y, z) !== 197) { const n = hiveHoney[`${x},${y},${z}`] || 0; addPopup(`🐝 Honey: ${n} of ${HIVE_FULL}. The bees are busy!`, '#fbbf24'); return true; }
+            const comb = getHeldItemKey() === 'shears'; world.set(x, y, z, 196); recordOnlineBlockEdit(x, y, z, 196); addItem(comb ? 'b_136' : 'honey_jar', 2); playCraftSfx('levelup'); spawnBreakParticles('#fbbf24', 16);
+            let smoke = false; for (let dy = -2; dy <= 2; dy++) for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) { const id = world.get(x + dx, y + dy, z + dz); if (id === 30 || id === 176) smoke = true; }
+            addPopup(comb ? '🐝 +2 Honeycomb!' : '🍯 +2 Honey Jars!', '#fbbf24'); if (smoke) announceStatus('🍯 Honey! The smoke of the fire keeps the bees calm.'); else if (angerBees(x, z)) { addPopup('🐝 BZZZ! The bees are ANGRY! Run!', '#ef4444'); announceStatus('🐝 The bees are angry! Next time put a Torch near the hive. Smoke keeps them calm.'); }
+            syncHUD(); return true;
+        }
+
         function spawnMobsAround(px, pz) {
             if (isOnlineGuest()) return;
             mobs = [];
@@ -17692,6 +17952,7 @@ precision mediump float;
                 const lookSpawn = Math.atan2(px - spot.x, pz - spot.z);
                 mobs.push({ type: animalTypes[i], face, colorVariant: (nextMobVariantCounter++) % 12, tamed: false, x: spot.x, y: spot.y, z: spot.z, yaw: lookSpawn, hp: animalTypes[i] === 'wolf' ? 6 : 3, timer: 2.2 + (i % 3), hurt: 0, biteCd: 0 });
             }
+            spawnWildLife(px, pz);
             syncNightZombies(false);
         }
 
@@ -21746,6 +22007,21 @@ precision mediump float;
             chicken:  { icon: '🐔', name: 'Chicken',  cry: 'BAWK!',  col: '#facc15', rad: 0.72, cy: 0.45 },
             wolf:     { icon: '🐺', name: 'Wolf',     cry: 'WOOF!',  col: '#cbd5e1', rad: 0.82, cy: 0.52 },
             horse:    { icon: '🐴', name: 'Horse',    cry: 'NEIGH!', col: '#b45309', rad: 1.05, cy: 1.05 },
+            bee: { icon: '🐝', name: 'Bee', cry: 'BZZZ!', col: '#facc15', rad: 0.55, cy: 0.34 },
+            fox: { icon: '🦊', name: 'Fox', cry: 'YIP!', col: '#f97316', rad: 0.75, cy: 0.5 },
+            rabbit: { icon: '🐰', name: 'Rabbit', cry: 'SNIFF!', col: '#b08968', rad: 0.6, cy: 0.3 },
+            cat: { icon: '🐱', name: 'Cat', cry: 'MEOW!', col: '#fb923c', rad: 0.65, cy: 0.4 },
+            frog: { icon: '🐸', name: 'Frog', cry: 'RIBBIT!', col: '#4ade80', rad: 0.55, cy: 0.2 },
+            turtle: { icon: '🐢', name: 'Turtle', cry: '...HELLO!', col: '#84a35a', rad: 0.65, cy: 0.25 },
+            goat: { icon: '🐐', name: 'Goat', cry: 'MEEEH!', col: '#e7e5e4', rad: 0.85, cy: 0.75 },
+            bear: { icon: '🐻', name: 'Bear', cry: 'GROWL!', col: '#78503a', rad: 1.1, cy: 0.9 },
+            parrot: { icon: '🦜', name: 'Parrot', cry: 'HELLO! HELLO!', col: '#ef4444', rad: 0.6, cy: 0.35 },
+            deer: { icon: '🦌', name: 'Deer', cry: 'SNORT!', col: '#b87333', rad: 0.95, cy: 1.0 },
+            puffling: { icon: '☁️', name: 'Puffling', cry: 'POOF!', col: '#fbcfe8', rad: 0.8, cy: 0.4 },
+            gem_snail: { icon: '🐌', name: 'Gem Snail', cry: 'SLUUURP!', col: '#a78bfa', rad: 0.7, cy: 0.4 },
+            lantern_moth: { icon: '🦋', name: 'Lantern Moth', cry: 'FLUTTER!', col: '#fde68a', rad: 0.7, cy: 0.4 },
+            stumper: { icon: '🪵', name: 'Stumper', cry: 'CREAK!', col: '#8b5e34', rad: 0.85, cy: 0.75 },
+            mudgrump: { icon: '🟤', name: 'Mudgrump', cry: 'GRUMBLE!', col: '#6b4a2f', rad: 0.9, cy: 0.7 },
             spider:   { icon: '🕷️', name: 'Spider',   cry: 'HISS!',  col: '#334155', rad: 0.95, cy: 0.55 },
             horror_spider: { icon: '🕷️', name: 'Horror Spider Mother', cry: 'SKREEE!!', col: '#7c3aed', rad: 22.0, cy: 24.0 },
             villager: { icon: '🧑‍🌾', name: 'Villager', cry: 'HMMMM!', col: '#92400e', rad: 0.82, cy: 1.05 },
@@ -22001,6 +22277,10 @@ precision mediump float;
                 H_API.safeCoins(2, 'Sheep Harvested!', 'cubecraft', true);
                 if (!m.sheared) loot('wool', 2);
                 loot('raw_mutton', 2);
+                orbs(3);
+            } else if (WILD[m.type]) {
+                H_API.safeCoins(2, `${meta.name} said goodbye!`, 'cubecraft', true);
+                for (const [item, n] of WILD[m.type].drops || []) loot(item, n);
                 orbs(3);
             } else if (m.type === 'pig') {
                 H_API.safeCoins(2, 'Pig Harvested!', 'cubecraft', true);
@@ -22602,6 +22882,7 @@ precision mediump float;
             if (m.type === 'kraken' && krakenWrappedBy === m) struggleKrakenWrap(1);
             const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
             // 🌾🐮 MINECRAFT COW BREEDING: holding Wheat (or Wheat Crop) and tapping a farm animal FEEDS it — NEVER hits!
+            if (WILD[m.type] && touchWild(m, heldK, heldIt)) return true;
             if (getHeldItemKey() === 'shears' && m.type === 'sheep') return shearSheep(m);
             if (isHoldingWheat() && BREEDABLE_ANIMALS.has(m.type)) {
                 return tryFeedWheatToMob(m);
@@ -24166,6 +24447,8 @@ precision mediump float;
                 const wHit = findMobOnRay(aimRay, 6.2);
                 if (wHit && BREEDABLE_ANIMALS.has(wHit.mob.type)) return tryFeedWheatToMob(wHit.mob);
             }
+            const wHit = findMobOnRay(aimRay, 6.2, (mm) => Boolean(WILD[mm.type]) && mm.type !== 'mudgrump');
+            if (wHit && touchWild(wHit.mob, heldK, heldIt)) return true;
             // 0aaa2. ✂️ Holding Shears & tapping a Sheep takes its Wool (it never hurts)
             if (heldK === 'shears') {
                 const sHit = findMobOnRay(aimRay, 6.2, (mm) => mm.type === 'sheep');
@@ -24251,6 +24534,7 @@ precision mediump float;
             }
             // 2b. Tapping / Right-clicking a Crafting Table opens the 3×3 Crafting Table dialog!
             // 2c. A 📚 Bookshelf: tap it with an empty hand to read a story
+            if (hit && (hit.hit.id === 197 || (hit.hit.id === 196 && !(heldIt && heldIt.blockId)))) return useHive(hit.hit);
             if (hit && hit.hit.id === 127 && global.CubeCraftBooks && !(getHeldItemKey() && ITEMS[getHeldItemKey()] && ITEMS[getHeldItemKey()].blockId)) return openStoryBooks();
             if (hit && hit.hit.id === 17) {
                 openCraftDialog('table', { x: hit.hit.x, y: hit.hit.y, z: hit.hit.z });
@@ -25601,6 +25885,8 @@ precision mediump float;
                         const tr2 = 2.5 + Math.random() * 8.5; // roam the whole village, not just one corner!
                         return { x: hx2 + Math.sin(ta) * tr2, z: hz2 + Math.cos(ta) * tr2 };
                     });
+                } else if (WILD[m.type]) {
+                    updateWild(m, dt, diff);
                 } else if (m.type === 'sheep' || m.type === 'pig' || m.type === 'cow' || m.type === 'chicken' || m.type === 'wolf') {
                     if (m.horrorAnimal && stalkAsHorror(m, dt, diff)) continue;
                     if (m.type === 'sheep' && (runsAway(m, dt, 4.3) || sheepEatsGrass(m, dt))) continue;
@@ -26832,7 +27118,7 @@ precision mediump float;
                             break;
                         }
                         // Authentic Minecraft Fall Damage (> 3.0 blocks fallen in Survival, 0 in Water/Fly/Creative/God Mode!)
-                        if (!flyMode && !inWater && !godMode && mode === 'survival' && dimension !== 'cube' && dropDist > 3.0) {
+                        if (!flyMode && !inWater && !godMode && mode === 'survival' && dimension !== 'cube' && dropDist > 3.0 && !(elapsed < player.softUntil)) {
                             const fallDmg = Math.min(MAX_HEARTS, Math.round((dropDist - 3.0) * 0.5 * 2) / 2);
                             if (fallDmg >= 0.5) damagePlayer(fallDmg, '⬇️ FALL DAMAGE!');
                         }
