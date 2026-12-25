@@ -39,7 +39,7 @@
     <script src="arcade-realism-fx.js?v=4"></script>
     <script src="arcade-multiplayer.js?v=9"></script>
     <script src="arcade-likes-history.js?v=3"></script>
-    <script src="game-home.js?v=1"></script>
+    <script src="game-home.js?v=2"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
         @media (prefers-reduced-motion: no-preference) {
@@ -9301,6 +9301,7 @@
         <!-- SINGLE-ROW SCROLLABLE GAME SWITCHER TABS + ALL-GAMES PICKER -->
         <div class="game-tabs-shell">
             <button id="btn-game-home" type="button" onclick="GameHome.show()" title="Back to all games">🏠 All Games</button>
+            <button id="btn-game-books" type="button" onclick="CubeCraftBooks.open()" title="Four funny story books">📚 Books</button>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(-260)" aria-label="Scroll games left" title="Scroll games left">‹</button>
             <div id="arcade-game-tabs" class="game-tabs" role="tablist" aria-label="Cube Arcade Games">
                 <button type="button" role="tab" aria-selected="true" class="game-tab-btn active" onclick="switchGame('runner')">
@@ -18721,6 +18722,13 @@
                     gain.connect(ctx.destination);
                     osc.start(now);
                     osc.stop(now + 0.13);
+                } else if (type === 'baa') { // a sheep: a shaky, nasal voice
+                    const o = ctx.createOscillator(), shake = ctx.createOscillator(), deep = ctx.createGain(), nose = ctx.createBiquadFilter(), g = ctx.createGain();
+                    o.type = 'sawtooth'; o.frequency.setValueAtTime(330, now); o.frequency.linearRampToValueAtTime(265, now + 0.55);
+                    shake.frequency.value = 9; deep.gain.value = 26; shake.connect(deep); deep.connect(o.frequency);
+                    nose.type = 'bandpass'; nose.frequency.value = 1150; nose.Q.value = 1.6;
+                    g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.16, now + 0.05); g.gain.setValueAtTime(0.16, now + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+                    o.connect(nose); nose.connect(g); g.connect(ctx.destination); o.start(now); shake.start(now); o.stop(now + 0.62); shake.stop(now + 0.62);
                 } else if (type === 'bonk') {
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
@@ -37248,6 +37256,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             copycat:     { id: 'copycat',     name: 'Copy Catnip',    cost: 150, cd: 22.0, hp: 999,  icon: '🐈', unlockLevel: 94, desc: 'Turns into its best neighbour', fuse: 1.1 },
             cubeflower:  { id: 'cubeflower',  name: 'Cube Flower',    cost: 400, cd: 11.0, hp: 220,  icon: '🧩', unlockLevel: 97, desc: '6 colours = 6 powers in turn' }
         });
+        // 🐑 What a plant is while the spell of a Wizard Cube lasts. Hidden, so no list, card or seed packet shows it.
+        Object.defineProperty(PVZ_PLANTS, 'sheep', { enumerable: false, value: { id: 'sheep', name: 'Sheep', cost: 0, cd: 0, hp: 100, icon: '🐑', unlockLevel: 1, instant: true, desc: 'Beat the Wizard Cube and it is a plant again' } });
         const PVZ_PLANT_ORDER = Object.keys(PVZ_PLANTS).sort((a, b) => PVZ_PLANTS[a].unlockLevel - PVZ_PLANTS[b].unlockLevel);
         // Pages of the plant chooser
         const PVZ_TABS = {
@@ -37801,6 +37811,22 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             if (kind === 'ink' && pvzRoofed(p.row, p.col)) { pvzSay(pvzTileX(p.col), pvzTileY(p.row) - 30, '☂️ DRY!', '#bbf7d0', 0.8); return false; }
             p.numb = Math.max(p.numb || 0, seconds); p.numbKind = kind;
             return true;
+        }
+        // 🐑 A Wizard Cube turns one plant into a sheep every 3 seconds. A sheep does nothing. The plant comes back when that wizard is gone.
+        const PVZ_SHEEP_EVERY = 3;
+        function pvzSheepSpell(z) {
+            const list = pvzGrid.flat().filter((p) => p && p.type !== 'sheep' && p.type !== 'lilypad' && !PVZ_PLANTS[p.type].instant && !PVZ_PLANTS[p.type].fuse && !(p.squashAnim > 0));
+            if (!list.length) return false;
+            const p = list[Math.floor(Math.random() * list.length)], x = pvzTileX(p.col), y = pvzTileY(p.row);
+            p.was = p.type; p.type = 'sheep'; p.sheepBy = z; p.recoil = 1;
+            pvzFlash('ray', 0.5, { x: z.x - 30, y: z.y - 22, tx: x, ty: y, c: 'd46bff' }); spawnPvzBurst(x, y, '#e879f9', 14, 130);
+            pvzSay(x, y - 34, '🐑 BAAA!', '#f5d0fe', 1); playSfx('baa');
+            return true;
+        }
+        function pvzUnsheep(p) {
+            const x = pvzTileX(p.col), y = pvzTileY(p.row);
+            p.type = p.was; p.was = p.sheepBy = null; p.recoil = 1;
+            pvzFlash('ring', 0.6, { x, y, c: '86efac', r: 1.3 }); spawnPvzBurst(x, y, '#86efac', 12, 120);
         }
         // Your friends walk to the right and fight; a zombie in front of them stops and fights back
         function pvzJoin(kind, row, x, hp, more) {
@@ -39055,7 +39081,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         const PVZ_BOOK_Z = {
             basic: ['Walks slowly and bites.', 'Every plant can beat it.'], cone: ['A cone protects its head.', 'Two shooters in one row.'], bucket: ['A metal bucket makes it very tough.', 'Magnet Moss steals the bucket.'], flag: ['Brings the big wave.', 'Have your bombs ready when you see it.'],
             sprinter: ['Jumps over the first plant with a pole.', 'A cheap plant in front makes it jump early.'], imp: ['Small and fast.', 'One Peashooter is enough.'], baseball: ['Throws baseballs at your plants.', 'Mirror Mint throws them back.'], shield: ['Hides behind a riot shield.', 'Lobbers and poison go past the shield.'],
-            football: ['Fast and very strong.', 'Snow Pea and a Tall-Nut.'], wizard: ['Makes others faster and calls Imps.', 'Beat it first!'],
+            football: ['Fast and very strong.', 'Snow Pea and a Tall-Nut.'], wizard: ['Turns a plant into a sheep every 3 seconds. Makes others faster and calls Imps.', 'Beat it first! Then all its sheep are plants again.'],
             z_peashooter: ['Has a pea head and shoots back.', 'A Wall-Nut catches the peas.'], z_wallnut: ['Its nut head is a thick wall.', 'Lobbers and fire.'], z_snowpea: ['Its ice peas freeze your plants.', 'A fire plant melts the ice.'], z_gatling: ['Shoots four peas at once.', 'Use a bomb.'], z_tallnut: ['The thickest head of all.', 'Chomper or Cherry Bomb.'], z_squash: ['Jumps on a plant and squashes it.', 'Give it a cheap plant.'], z_jalapeno: ['Burns a whole row after some time.', 'Beat it quickly!'],
             parka: ['A warm coat: cold does nothing.', 'Use fire, not ice.'], balloon: ['Flies over your plants.', 'Cactus Archer or many peas pop it.'], mummy: ['Stands up one more time.', 'A bomb beats it for good.'], nurse: ['Heals the others.', 'Beat it first.'], ghost: ['Floats through the first plant.', 'Keep two rows of plants.'], jelly: ['Splits into two little ones.', 'Splash damage.'], minijelly: ['Comes out of a Jelly Cube.', 'Any shooter.'], astro: ['Hops into another row.', 'Guard all rows.'],
             boss_yeti: ['BOSS. Throws three big snowballs. Cold does nothing.', 'Fire plants never freeze.'], boss_pharaoh: ['BOSS. Calls mummies and makes all faster.', 'Splash and bombs.'],
@@ -40102,7 +40128,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const refuse = (text, color = '#fde047') => { pvzPopups.push({ x: cx, y: cy - 12, text, color, life: 1.1, fromTap: true }); playSfx('bonk'); };
             if (pvzFoodMode) {
                 if (!existing) { refuse('🍃 Tap a plant!', '#86efac'); return; }
-                if (!pvzFeed(existing)) { refuse('🍃 It is not hungry!', '#86efac'); return; }
+                if (!pvzFeed(existing)) { refuse(existing && existing.type === 'sheep' ? '🐑 Beat the Wizard Cube first!' : '🍃 It is not hungry!', '#86efac'); return; }
                 pvzFood--; pvzFoodMode = false;
                 updatePvzHud();
                 return;
@@ -40663,6 +40689,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 for (let c = 0; c < PVZ_COLS; c++) {
                     const p = pvzGrid[r][c];
                     if (!p) continue;
+                    if (p.type === 'sheep' && !(p.sheepBy.hp > 0 && pvzZombies.includes(p.sheepBy))) pvzUnsheep(p);
                     if (p.beat > 0) p.beat -= step;
                     const isSunPlant = PVZ_SUN_PLANTS.includes(p.type), pStep = step * (p.beat > 0 && !isSunPlant ? 1.4 : 1) * (p.boost > 0 && !isSunPlant ? PVZ_BOOST : 1);
                     if (p.boost > 0) p.boost -= step;
@@ -40673,6 +40700,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     const py = PVZ_LAWN_Y + r * PVZ_CELL_H + PVZ_CELL_H * 0.48;
                     if (p.glide) p.glide = Math.abs(p.glide) < 2 ? 0 : p.glide * Math.max(0, 1 - step * 7);
                     if (pvzThaw(p, px, py, step)) continue; // frozen: it does nothing
+                    if (p.type === 'sheep') continue; // it eats grass and waits for you
                     if (p.numb > 0) { p.numb = Math.max(0, p.numb - step); continue; } // ink in the eyes or too scared
 
                     if (p.type === 'lilypad' || p.type === 'wallnut' || p.type === 'tallnut') {
@@ -41591,6 +41619,11 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     }
                 }
 
+                // Wizard Cube: a sheep every 3 seconds, as soon as it stands on the lawn
+                if (z.kind === 'wizard' && z.hp > 0 && z.x < 880) {
+                    z.sheepTimer = (z.sheepTimer ?? PVZ_SHEEP_EVERY) - step * chillMult;
+                    if (z.sheepTimer <= 0) { z.sheepTimer += PVZ_SHEEP_EVERY; pvzSheepSpell(z); }
+                }
                 // Wizard Cube haste aura + Imp summons
                 if (z.kind === 'wizard' && z.x > PVZ_LAWN_X + 140 && z.x < 860) {
                     z.castTimer -= step * chillMult;
@@ -42613,7 +42646,16 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 },
                 starfruit(ctx, p, m) { const s = 1 + m.pre * 0.07 + m.rec * 0.14 + m.b * 0.01, r = m.lean * 2 + Math.sin(m.t * 0.5) * 0.06 + m.rec * 0.3; put(ctx, 'star.stem' + m.ice, 0, 0, 1, 1, m.lean); if (m.pre > 0) faint(ctx, m.pre * 0.7, () => put(ctx, 'glow:ffe97a', m.lean * 30, -31, 1.1)); put(ctx, 'star' + m.ice, m.lean * 30, -31 + m.b * 0.6, s, s, r); if (m.shut) put(ctx, 'star.shut', m.lean * 30, -31, s, s, r); },
                 melonpult: catapult(''), wintermelon: catapult('ice'),
-                lilypad() {}
+                lilypad() {},
+                sheep(ctx, p, m) { // it chews, looks around and hops a little
+                    const hop = Math.max(0, Math.sin(m.t * 0.7 + p.col)) ** 8 * 7, eat = Math.sin(m.t * 0.35 + p.col * 2) > 0.45, chew = eat ? Math.abs(Math.sin(m.now * 7)) * 1.6 : 0, pop = 1 + m.rec * 0.22;
+                    for (const [x, d] of [[-11, 0], [-4, 1], [5, 0], [11, 1]]) put(ctx, 'sheep.leg' + m.ice, x, -9 - hop, 1, 1, hop ? (d ? 0.3 : -0.3) : 0);
+                    put(ctx, 'sheep.tail' + m.ice, -19, -23 - hop, pop, pop, Math.sin(m.now * 6) * 0.2);
+                    put(ctx, 'sheep.wool' + m.ice, 0, -21 - hop, pop * (1 + m.b * 0.015), pop * (1 - m.b * 0.015));
+                    put(ctx, 'sheep.head' + m.ice, 15, (eat ? -19 : -28) - hop + chew, pop, pop, (eat ? 0.45 : 0) + m.lean);
+                    if (m.shut) put(ctx, 'sheep.shut' + m.ice, 15, (eat ? -19 : -28) - hop + chew, pop, pop, (eat ? 0.45 : 0) + m.lean);
+                    if (m.real) for (let i = 0; i < 3; i++) { const u = (m.now * 0.5 + i / 3 + p.col * 0.13) % 1; faint(ctx, Math.sin(u * PI) * 0.8, () => put(ctx, 'glow:e07bff', Math.sin(i * 2.4 + m.now) * 22, -10 - u * 42, 0.16)); } // the spell
+                }
             };
             const CALM = { hp: 1, maxHp: 1, timer: 0.35, armed: true, recoil: 0, bobPhase: 0, row: 0, col: 0 }; // plant without a place in the garden
             const wet = (p) => Math.sin(pvzClock * 1.7 + p.col * 0.9 + p.row * 1.6); // floating on the pool
@@ -42661,6 +42703,21 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 ctx.restore();
             }
             Object.assign(PAINT, {
+                'sheep.leg': [-5, -2, 5, 11, (g) => { tube(g, [0, 0, 0, 5, 0, 8], 4.6, 4, '#3b3036'); ball(g, 0.6, 8.4, 2.9, 1.9, '#1d171b', null, 0.6); }],
+                'sheep.tail': [-8, -7, 7, 7, (g) => { for (const [x, y, k] of [[-3, 1, 4], [1, -2, 4], [1, 2, 3.6]]) ball(g, x, y, k, k, '#f1ebdf', null, 0.35); }],
+                'sheep.wool': [-27, -21, 27, 19, (g) => { // many curls, the dark ones below first
+                    const curls = []; for (let i = 0; i < 46; i++) { const a = i * 2.39996, d = Math.sqrt((i + 0.5) / 46); curls.push([Math.cos(a) * d * 17.5, Math.sin(a) * d * 10.5]); }
+                    soft(g, 0, 1, 23, 16, '#b9ad9b', 0.9);
+                    for (const [x, y] of curls.sort((a, b) => b[1] - a[1])) { const k = 4.7 + rnd(0, 1.5); ball(g, x, y, k, k * 0.94, dim('#fffbf1', clamp((y + 9) * 0.011)), null, 0.3); stroke(g, (q) => q.arc(x + 0.4, y + 0.3, k * 0.45, 0.4, 4.4), 'rgba(140,122,100,0.38)', 0.9); }
+                }],
+                'sheep.head': [-14, -16, 15, 14, (g) => {
+                    for (const s of [-1, 1]) leaf(g, s * 5, -4, 10, 4.6, s < 0 ? PI - 0.35 : 0.35, '#4a3c42', { bend: 0.2 });
+                    ball(g, 1, 0.5, 7.4, 9.4, '#54454b', null, 0.7); ball(g, 2, 6, 5.4, 4.6, '#7a666c', null, 0.4);
+                    for (const [x, y, k] of [[-5, -8, 4], [0, -10.5, 4.6], [5, -8.4, 4], [0, -7, 4]]) ball(g, x, y, k, k * 0.9, '#fbf6ea', null, 0.35);
+                    eye(g, -2.4, -1.4, 3, 0.4, 0.1, '#54454b', 0.1); eye(g, 5, -1.4, 3, 0.4, 0.1, '#54454b', 0.1);
+                    for (const x of [0.4, 3.8]) soft(g, x, 4.6, 1.1, 0.8, '#1d1317', 0.95); smile(g, 2.1, 7, 2.6, 1.4, '#22161b', 1);
+                }],
+                'sheep.shut': [-8, -6, 11, 4, (g) => { for (const x of [-2.4, 5]) { ball(g, x, -1.4, 3.3, 3.3, '#54454b', null, 0.3); stroke(g, [x - 2.4, -1, x, 0.4, x + 2.4, -1], '#22161b', 1.1); } }],
                 glow: [-34, -34, 34, 34, (g, c) => soft(g, 0, 0, 33, 33, '#' + c, 0.95)],
                 shade: [-30, -12, 30, 12, (g) => soft(g, 0, 0, 29, 10, '#08140a', 0.8)]
             });
