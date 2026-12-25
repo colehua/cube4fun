@@ -1,5 +1,6 @@
 # Summary
-- What changed (`games.html`, `arcade-accounts.js`, `verify-site.mjs`), **Vase Smash in Plants vs Cubes**: new mode with 60 different levels. Smash vases: a free plant or a zombie. Three green vases show the plant inside, purple vases hide a Gigantaur (none in 1-10, one in 11-20, two in 21-30, and so on)
+- What changed (`games.html`, `verify-site.mjs`), **43 new plants in Plants vs Cubes**: 119 plants in all, and now every one of the 100 levels gives a new plant. All 43 are our own ideas with their own painted picture, power, info text and test
+- Before (`games.html`, `arcade-accounts.js`, `verify-site.mjs`), **Vase Smash in Plants vs Cubes**: new mode with 60 different levels. Smash vases: a free plant or a zombie. Three green vases show the plant inside, purple vases hide a Gigantaur (none in 1-10, one in 11-20, two in 21-30, and so on)
 - Before (`arcade-extra-games-w.js`, `games.html`, `verify-site.mjs`), **Cube Obby: 24 more stages, all new and hard (64 now)**: 3 new worlds (Candy Storm, Galaxy Road, Champion Sky), 15 new obstacles (snake bridge, swinging ships, fire cannons, beat blocks, lava tide, saws, red waves, flying trampolines, carousel, treadmills, pistons, falling floor, closing walls, danger ferry, crusher rink) and 9 mixes; a bot finishes every stage; who finished 40 goes on at 41
 - Before (`arcade-extra-games-y.js`, `arcade-extra-games-e.js`, `arcade-accounts.js`, `games.html`, `verify-site.mjs`), **Cube Smash Fest is a real 3D game now**: own block physics, tap to shoot, knock everything off the platform, 60 own levels in 5 worlds, jars, TNT, ice, steel, moving platforms, stars, bomb, triple and MEGA balls; a robot wins every level; the old flat game is removed; assumption: "Smash Fest" is the 3D cannon game, not the fighting arena
 - Before (`arcade-extra-games-x.js`, `arcade-accounts.js`, `games.html`, `verify-site.mjs`), **New game Bonk the Dummy (202)**: a 3D toy full of cotton, 17 funny gadgets (4 free, 13 for arcade coins), long cotton bar (90 seconds or more), poke, drag and throw; bought gadgets are saved in the account; assumption: a toy instead of a person, because children play here; one old number in the garden check corrected (v223 went out with that check red, the game was fine)
@@ -135,6 +136,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: 43 new plants, one for every level that had none (sw v228); block 50 checks the power of each one; quick blocks passed; BC rankings checked: no changes. Assumption: levels stay at 100, the 60 vase levels are the extra levels
 - 2026-12-24: Vase Smash mode (sw v227); a bot that cannot look into the vases wins all 60 levels; block 50 and quick blocks passed; BC rankings checked: no changes
 - 2026-12-24: Cube Obby: 24 new hard stages, 64 in all (sw v226); BC rankings checked: no changes
 - 2026-12-24: Cube Smash Fest: new 3D game with 60 levels (sw v225); BC rankings checked: no changes
