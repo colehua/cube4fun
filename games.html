@@ -32,14 +32,14 @@
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-face-net.js?v=1"></script>
-    <script src="arcade-accounts.js?v=sync25"></script>
+    <script src="arcade-accounts.js?v=sync26"></script>
     <script src="arcade-studio-fx.js?v=9"></script>
     <script src="arcade-props.js?v=5"></script>
     <script src="arcade-block3d.js?v=5"></script>
     <script src="arcade-3d-fx.js?v=10"></script>
     <script src="arcade-realism-fx.js?v=4"></script>
     <script src="arcade-multiplayer.js?v=9"></script>
-    <script src="arcade-likes-history.js?v=4"></script>
+    <script src="arcade-likes-history.js?v=5"></script>
     <script src="game-home.js?v=2"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
@@ -9684,6 +9684,9 @@
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('cubegarden')">
                     🌱 Cube a Garden <span class="badge-best badge-new-auto" data-added-date="2026-12-24" data-added-time="22:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('bonkdummy')">
+                    🧸 Bonk the Dummy <span class="badge-best badge-new-auto" data-added-date="2026-12-24" data-added-time="23:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mintdetective')">
                     ⚖️ Mint Detective <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:10:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
@@ -9765,6 +9768,7 @@
                 <div class="games-picker-section">
                     <h3 class="games-picker-cat-title" style="color: #4ade80;">🌱 Brand-New 3D Games <span class="badge-best badge-new-auto" data-added-date="2026-12-24" data-added-time="22:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></h3>
                     <div class="games-picker-grid">
+                        <button type="button" class="games-picker-item" data-game-id="bonkdummy" data-added-date="2026-12-24" data-added-time="23:00:00" data-game-search="bonkdummy bonk the dummy toy cotton stuffed ragdoll funny gadgets pie slime rocket tickle giggle 3d" onclick="pickGameFromDialog('bonkdummy')"><span>🧸 Bonk the Dummy</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #f472b6, #facc15);" data-added-date="2026-12-24" data-added-time="23:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
                         <button type="button" class="games-picker-item" data-game-id="cubegarden" data-added-date="2026-12-24" data-added-time="22:30:00" data-game-search="cubegarden cube a garden grow plants seeds farm water harvest sell coins 3d weather rainbow pumpkin carrot shop" onclick="pickGameFromDialog('cubegarden')"><span>🌱 Cube a Garden</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #22c55e, #facc15);" data-added-date="2026-12-24" data-added-time="22:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
                     </div>
                 </div>
@@ -9984,7 +9988,7 @@
                     <div class="lh-empty-icon" aria-hidden="true">❤️</div>
                     <div class="lh-empty-title">No liked games yet!</div>
                     <p class="lh-empty-desc">Press the Like button inside any game to save your favorites here.</p>
-                    <button type="button" class="lh-browse-btn" onclick="document.getElementById('liked-games-dialog').close(); openGamesPickerDialog();">☰ Browse All 201 Games</button>
+                    <button type="button" class="lh-browse-btn" onclick="document.getElementById('liked-games-dialog').close(); openGamesPickerDialog();">☰ Browse All 202 Games</button>
                 </div>
             </div>
         </dialog>
@@ -17260,6 +17264,55 @@
                 </div>
             </div>
 
+            <!-- GAME 202: 🧸 BONK THE DUMMY -->
+            <!-- ============================================== -->
+            <div id="panel-bonkdummy" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🧸 Bonk the Dummy <span class="badge-best badge-new-auto" data-added-date="2026-12-24" data-added-time="23:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>DUMMY: <span id="bonkdummy-score">1</span></span>
+                        <span>COTTON: <span id="bonkdummy-stat2">100%</span></span>
+                        <span>GADGETS: <span id="bonkdummy-stat3">4/17</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="bonkdummy-best">0</span></span>
+                    </div>
+                </div>
+                <div id="bonkdummy-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #f9a8d4; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🧸 A toy full of cotton that loves nonsense. Poke it, throw it, cover it in pie!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">3D COTTON TOY • BONK THE DUMMY</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bonkdummy-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('bonkdummy')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-bonkdummy-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('bonkdummy')" title="Start / Restart 🧸 Bonk the Dummy">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <div class="m3-stage" id="bonkdummy-stage">
+                                <canvas id="canvas-bonkdummy" width="780" height="480" tabindex="0" aria-label="Bonk the Dummy"></canvas>
+                                <div id="bonkdummy-ui" class="bd-ui"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🧸 <strong>Tap the dummy</strong> to poke it, hold and drag to throw it around • Tap a gadget to use it • Mix your gadgets: the same one again and again is boring • 13 crazy gadgets to unlock with coins 💰 (tap twice to buy, they stay yours) • Every new dummy has more cotton inside • It is only a toy: it giggles • Keys: 1–9 gadgets, Space surprise, P pause
+                </div>
+            </div>
+
             <!-- GAME 200: 🪃 BOOMERANG BLITZ (BOOMERANG) -->
             <!-- ============================================== -->
             <div id="panel-boomerang" class="game-panel">
@@ -19511,6 +19564,7 @@
             { id: 'alchemylab', label: '⚗️ Alchemy Lab' },
             { id: 'mintdetective', label: '⚖️ Mint Detective' },
             { id: 'cubegarden', label: '🌱 Cube a Garden' },
+            { id: 'bonkdummy', label: '🧸 Bonk the Dummy' },
             { id: 'untangle', label: '🕸️ Untangle' },
             { id: 'boomerang', label: '🪃 Boomerang Blitz' },
             { id: 'mahjong', label: '🀄 Tile Match Zen' },
@@ -48592,6 +48646,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
     <script src="arcade-extra-games-t.js?v=2"></script>
     <script src="arcade-mini3d.js?v=2"></script>
     <script src="arcade-extra-games-u.js?v=4"></script>
+    <script src="arcade-extra-games-x.js?v=1"></script>
     <script src="arcade-extra-games-w.js?v=1"></script>
     <script src="arcade-mega-200-catalog.js?v=3"></script>
     <script src="arcade-mega-200-engines-a.js?v=3"></script>

@@ -136,6 +136,8 @@
         cube_obby_best: '0',
         cube_obby_stage_best: '0', // the last stage that is open
         cube_obby_win_best: '0',
+        cube_bonk_own: '', // Bonk the Dummy: the gadgets that were bought
+        cube_bonk_level_best: '0', // the dummy that waits for you
         cube_slither_best: '0',
         cube_redlight_best: '0',
         cube_tank_best: '0',
@@ -221,6 +223,7 @@
         cube_alchemylab_best: '0',
         cube_mintdetective_best: '0',
         cube_untangle_best: '0',
+        cube_bonkdummy_best: '0',
         cube_cubegarden_best: '0',
         cube_boomerang_best: '0',
         cube_mahjong_best: '0',
@@ -3271,7 +3274,7 @@
                 const lf = parseFloat(l[k] || '0') || 0;
                 const cf = parseFloat(c[k] || '0') || 0;
                 merged[k] = Math.max(lf, cf).toFixed(2);
-            } else if (k === 'cube_pvz_zombies') { // every zombie found on any device
+            } else if (k === 'cube_pvz_zombies' || k === 'cube_bonk_own') { // every zombie found, every gadget bought on any device
                 merged[k] = [...new Set(`${l[k] || ''},${c[k] || ''}`.split(',').filter(Boolean))].join(',');
             } else if (k === 'cube_pvz_loadout') {
                 merged[k] = l[k] || c[k] || '';
