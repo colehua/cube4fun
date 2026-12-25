@@ -5,7 +5,7 @@
 // Range streams & cross-origin APIs (Firebase, WCA, YouTube, Fonts).
 // =========================================================================
 
-const CACHE_NAME = 'cube4fun-app-v206';
+const CACHE_NAME = 'cube4fun-app-v207';
 
 const APP_SHELL_URLS = [
     './',
@@ -51,6 +51,7 @@ const APP_SHELL_URLS = [
     './arcade-multiplayer.js',
     './arcade-likes-history.js',
     './game-home.js',
+    './cubecraft-books.js',
     './arcade-extra-games-a.js',
     './arcade-extra-games-b.js',
     './arcade-extra-games-c.js',
@@ -138,7 +139,7 @@ self.addEventListener('fetch', (event) => {
     if (path.endsWith('.mp4') || path.endsWith('.pptx') || path.endsWith('.webm')) return;
 
     const isNavigation = req.mode === 'navigate' || path.endsWith('.html') || path.endsWith('/');
-    const isCodeAsset = path.endsWith('.js') || path.endsWith('.css') || path.endsWith('.webmanifest') || path.endsWith('.json') || path.endsWith('.vtt');
+    const isCodeAsset = path.endsWith('.js') || path.endsWith('.css') || path.endsWith('.webmanifest') || path.endsWith('.json') || path.endsWith('.txt') || path.endsWith('.vtt');
 
     if (isNavigation || isCodeAsset) {
         // Network-First: fresh updates immediately when online, seamless cached app when offline

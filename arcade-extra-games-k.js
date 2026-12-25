@@ -14121,6 +14121,11 @@ precision mediump float;
             }
             return say(`🤔 Unknown command “${raw}” — type “help” to see everything the Code button can do!`);
         }
+        function openStoryBooks() {
+            mineBtnHeld = jumpBtnHeld = false; tapPending = null; directMinePending = null; Object.keys(keys).forEach((k) => { keys[k] = false; });
+            if (document.pointerLockElement === glCanvas && document.exitPointerLock) document.exitPointerLock();
+            return global.CubeCraftBooks.open();
+        }
         function openCodeDialog() {
             const dlg = document.getElementById('cubecraft-code-dialog');
             if (dlg && !dlg.open && typeof dlg.showModal === 'function') { try { dlg.showModal(); } catch (_) {} }
@@ -24245,6 +24250,8 @@ precision mediump float;
                 return openChestAt(hit.hit.x, hit.hit.y, hit.hit.z);
             }
             // 2b. Tapping / Right-clicking a Crafting Table opens the 3×3 Crafting Table dialog!
+            // 2c. A 📚 Bookshelf: tap it with an empty hand to read a story
+            if (hit && hit.hit.id === 127 && global.CubeCraftBooks && !(getHeldItemKey() && ITEMS[getHeldItemKey()] && ITEMS[getHeldItemKey()].blockId)) return openStoryBooks();
             if (hit && hit.hit.id === 17) {
                 openCraftDialog('table', { x: hit.hit.x, y: hit.hit.y, z: hit.hit.z });
                 return true;
@@ -26241,6 +26248,7 @@ precision mediump float;
             }
             if (paused) return;
             if (craftDlgEl && craftDlgEl.open) return;
+            if (global.CubeCraftBooks && global.CubeCraftBooks.isOpen()) return; // 📚 the world waits while you read
             if (worldsDlgEl && worldsDlgEl.open) return;
             if (skinsDlgEl && skinsDlgEl.open) return;
             if (giveDlgEl && giveDlgEl.open) return;

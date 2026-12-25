@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=96') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync22') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=97') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync22') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync22'), `${accPage} must stay synced on arcade-accounts.js?v=sync22`);
     }
@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v206"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v207"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -9135,6 +9135,33 @@ try { // Stay in the Circle: 29 challenges, 8 maps, every one works and can be s
     pass('Stay in the Circle: 29 different challenges on 8 maps, each one can be survived; hearts, push, jump, winning and the next round work');
 } catch (err) {
     fail('Stay in the Circle', err);
+}
+
+try { // 📚 the story books of CubeCraft: about 100 pages each, and you turn a page with a swipe
+    let clock = 0; const store = new Map(), all = [];
+    class El { constructor(tag) { this.tagName = tag; this.kids = []; this.on = {}; this.style = { setProperty() {} }; this.clientWidth = 600; this.scrollTop = 0; this.cls = new Set(); this.classList = { add: (c) => this.cls.add(c) }; this.attr = {}; all.push(this); }
+        set className(v) { this.cls = new Set(v.split(' ')); } get className() { return [...this.cls].join(' '); } append(...k) { this.kids.push(...k); } replaceChildren(...k) { this.kids = k; } setAttribute(k, v) { this.attr[k] = v; } addEventListener(t, f) { (this.on[t] ??= []).push(f); } fire(t, ev = {}) { for (const f of this.on[t] || []) f({ target: this, preventDefault() {}, stopPropagation() {}, type: t, ...ev }); }
+        showModal() { this.open = true; } close() { this.open = false; this.fire('close'); } setPointerCapture() {} getBoundingClientRect() { return { left: 0, width: 600 }; } closest(s) { return s === 'button' ? (this.tagName === 'button' ? this : null) : null; } find(c) { if (this.cls.has(c)) return this; for (const k of this.kids) { const f = k instanceof El && k.find(c); if (f) return f; } return null; } get words() { return (this.textContent || '') + this.kids.map((k) => (k instanceof El ? k.words : '')).join(' '); } }
+    const win = { document: { createElement: (t) => new El(t), head: new El('head'), body: new El('body'), activeElement: null }, localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }, performance: { now: () => (clock += 40) }, requestAnimationFrame: (f) => f(), fetch: async (u) => ({ ok: true, text: async () => fs.readFileSync(path.join(ROOT, u.split('?')[0]), 'utf8') }) }; win.window = win;
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'cubecraft-books.js'), 'utf8'), win); const B = win.CubeCraftBooks, st = () => B._state(); assert.equal(B.BOOKS.length, 4); let pics = 0;
+    for (const b of B.BOOKS) {
+        const raw = fs.readFileSync(path.join(ROOT, 'media/books', `${b.id}.txt`), 'utf8'), list = B._parse(raw); assert.ok(list.length >= 100 && list.length <= 145, `${b.id}: ${list.length} pages`); assert.equal(list[0].kind, 'cover'); assert.equal(list[list.length - 1].kind, 'end'); assert.ok(list.filter((p) => p.kind === 'chapter').length >= 8);
+        for (const p of list) { if (p.kind === 'picture') { pics++; const s = fs.statSync(path.join(ROOT, 'media/books', `${b.id}-${p.name}.webp`)).size; assert.ok(s > 3000 && s < 90000, `${b.id}-${p.name}: ${s}`); } if (p.kind === 'text') { assert.ok(p.parts.length && p.parts.join(' ').length < 620, `${b.id}: a page is too long`); assert.ok(!/undefined|[@#|]/.test(p.parts.join(' '))); } } assert.ok(fs.existsSync(path.join(ROOT, 'media/books', `${b.id}-${b.cover}.webp`)));
+    }
+    assert.ok(pics >= 80, `${pics} pictures`);
+    B.open(); const dlg = win.document.body.kids[0]; assert.ok(B.isOpen() && dlg.words.includes('Grunk the Mighty') && dlg.words.includes('Start to read')); await B._read('grunk'); const n = st().count; assert.equal(st().at, 0); assert.equal(B._turn(-1), false, 'Nothing before the first page');
+    // swipe left = next, swipe right = back, a short pull = the page falls back
+    const stage = () => dlg.find('cb-stage'), swipe = (from, to, slow) => { stage().fire('pointerdown', { pointerId: 1, clientX: from, clientY: 200 }); for (let k = 1; k <= 4; k++) stage().fire('pointermove', { pointerId: 1, clientX: from + (to - from) * k / 4, clientY: 203 }); if (slow) clock += 900; stage().fire('pointerup', { pointerId: 1, clientX: to, clientY: 203 }); };
+    swipe(500, 120, true); assert.equal(st().at, 1); swipe(500, 440, false); assert.equal(st().at, 2, 'A quick flick'); swipe(500, 430, true); assert.equal(st().at, 2, 'It falls back'); swipe(100, 520, true); assert.equal(st().at, 1); stage().fire('pointerdown', { pointerId: 2, clientX: 560, clientY: 9 }); stage().fire('pointerup', { pointerId: 2, clientX: 560, clientY: 9 }); assert.equal(st().at, 2, 'A tap at the side'); dlg.fire('keydown', { key: 'ArrowRight' }); assert.equal(st().at, 3); dlg.fire('keydown', { key: 'ArrowLeft' }); assert.equal(st().at, 2);
+    while (st().at < n - 1) { const was = st().at; assert.equal(B._turn(1), true); assert.equal(st().at, was + 1); assert.equal(st().busy, false); } assert.ok(dlg.words.includes('The End')); assert.equal(B._turn(1), false); B._turn(-1);
+    // the place is saved; Escape goes back to the shelf first
+    dlg.fire('cancel'); assert.ok(B.isOpen() && dlg.words.includes(`Go on at page ${n - 1}`)); await B._read('grunk'); assert.equal(st().at, n - 2); B.close(); assert.equal(B.isOpen(), false); store.set('cube_craft_books', '{"fizz":99999}'); B.open(); await B._read('fizz'); assert.equal(st().at, st().count - 1); win.fetch = async () => ({ ok: false }); await B._read('elo'); assert.ok(dlg.words.includes('Check the internet')); B.close();
+    // in the game: the button, the bookshelf, and the world waits
+    const page = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), k = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8'); assert.ok(page.includes('onclick="CubeCraftBooks.open()"') && /<script src="cubecraft-books\.js\?v=\d+">/.test(page)); assert.ok(k.includes('hit.hit.id === 127 && global.CubeCraftBooks')); assert.ok(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'./cubecraft-books.js'"));
+    const { run, sandbox, CC } = bootCraft(); CC.makeWorld('Read', 'survival', 'peaceful'); run("mode = 'survival'; paused = false; active = true"); let opened = 0; sandbox.CubeCraftBooks = { open: () => { opened++; return true; }, isOpen: () => opened > 0 }; run('keys.KeyW = true; openStoryBooks()'); assert.equal(opened, 1); assert.equal(run('keys.KeyW'), false); const z = run('player.x + player.z + player.y'); run('keys.KeyW = true; for (let i = 0; i < 20; i++) update(0.05)'); assert.equal(run('player.x + player.z + player.y'), z, 'The world waits while you read'); run('keys.KeyW = false');
+    pass(`CubeCraft books: four stories with ${pics} pictures, more than 100 pages each; swipe, buttons and keys turn the pages, and your place is saved`);
+} catch (err) {
+    fail('CubeCraft books', err);
 }
 
 try { // 🏠 game mode opens with a home screen: every game has a picture, and there is a search field
