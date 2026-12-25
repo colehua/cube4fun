@@ -124,6 +124,7 @@
         cube_pvz_best: '0',
         cube_pvz_level: '1',
         cube_pvz_loadout: '',
+        cube_garden_save: '', // Cube a Garden: beds, seeds, basket and garden coins
         cube_pvz_zombies: '',
         cube_crush_best: '0',
         cube_jump_best: '0',
@@ -218,6 +219,7 @@
         cube_alchemylab_best: '0',
         cube_mintdetective_best: '0',
         cube_untangle_best: '0',
+        cube_cubegarden_best: '0',
         cube_boomerang_best: '0',
         cube_mahjong_best: '0',
         cube_sudoku_best: '0',
@@ -3271,6 +3273,9 @@
                 merged[k] = [...new Set(`${l[k] || ''},${c[k] || ''}`.split(',').filter(Boolean))].join(',');
             } else if (k === 'cube_pvz_loadout') {
                 merged[k] = l[k] || c[k] || '';
+            } else if (k === 'cube_garden_save') { // the garden that was played last; things bought with arcade coins are never lost
+                const open = (s) => { try { const o = JSON.parse(s || 'null'); return o && typeof o === 'object' ? o : null; } catch (_) { return null; } }, lg = open(l[k]), cg = open(c[k]);
+                if (lg && cg) { const best = (Number(lg.t) || 0) >= (Number(cg.t) || 0) ? lg : cg; merged[k] = JSON.stringify({ ...best, own: { ...(lg.own || {}), ...(cg.own || {}) } }); } else merged[k] = lg ? l[k] : cg ? c[k] : '';
             } else if (k === 'cube_vault_finder_claimed' || k === 'cube_vault_cole_claimed' || k === 'cube_cubecraft_op_owned' || k === 'cube_cubecraft_realistic_owned' || k === 'cube_cubecraft_starter_owned') {
                 merged[k] = (l[k] === '1' || c[k] === '1') ? '1' : null;
             } else if (k === 'cube_vault_daily_date') {
