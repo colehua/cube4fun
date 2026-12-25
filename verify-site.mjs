@@ -8614,8 +8614,8 @@ try {
 
     // 1. Every plant: data, card, tab, picture, price
     const plants = run('PVZ_PLANTS'), order = run('PVZ_PLANT_ORDER'), tabs = run('PVZ_TABS');
-    assert.equal(Object.keys(plants).length, 74);
-    assert.equal(order.length, 74, 'There must be 74 plants');
+    assert.equal(Object.keys(plants).length, 76);
+    assert.equal(order.length, 76, 'There must be 76 plants');
     const oldPlants = { sunflower: 1, peashooter: 1, wallnut: 2, cherry: 2, potatomine: 3, snowpea: 3, puffshroom: 4, repeater: 4, jalapeno: 5, chomper: 5, lilypad: 6, cattail: 6, firepea: 7, tallnut: 7, squash: 8, starfruit: 8, threepeater: 9, twinsunflower: 9, melonpult: 10, wintermelon: 10, gatling: 11, iceshroom: 8, flowerpot: 9 };
     for (const [id, level] of Object.entries(oldPlants)) assert.equal(plants[id].unlockLevel, level, `${id} must keep its old unlock level`);
     const inTabs = new Set(Object.keys(tabs).filter((t) => t !== 'all').flatMap((t) => [...tabs[t].ids]));
@@ -8683,6 +8683,8 @@ try {
         egg: ["put('egg', 1, 1, { timer: 0.1 }); const a = foe('cone', 1, 420); go(1); const n = pvzFriends.length; go(4); return n === 1 && a.hp < 850;"],
         evergreen: ["put('evergreen', 1, 2); const p = put('peashooter', 1, 3); go(0.2); pvzDamagePlant(p, 9999); go(1); const gone = !pvzGrid[1][3]; go(6); return gone && pvzGrid[1][3].type === 'peashooter';"],
         hypno: ["put('hypno', 1, 4); foe('cone', 1, 505); go(1.5); return !pvzGrid[1][4] && pvzZombies.length === 0 && pvzFriends.length === 1 && pvzFriends[0].charmed === true;"],
+        boxer: ["const p = put('boxer', 2, 4), x = pvzTileX(4); const a = foe('cone', 2, x + 60, { speed: 0 }); go(1); const front = a.hp < 850; a.x = 800; const b = foe('cone', 2, x - 60, { speed: 0 }); go(1); const behind = b.hp < 850 && a.hp > 700; const c = foe('cone', 2, x + 200, { speed: 0 }); go(1); const far = c.hp === 900; pvzZombies = []; const ring = [-1, 0, 1].flatMap((r) => [-1, 0, 1].filter((q) => r || q).map((q) => foe('basic', 2 + r, x + q * 84, { speed: 0 }))), out = foe('basic', 4, x, { speed: 0 }); pvzFeed(p); return front && behind && far && ring.length === 8 && ring.every((z) => z.hp <= 0) && out.hp === 900;"],
+        portal: ["put('portal', 1, 1); const l = [foe('cone', 0, 200), foe('bucket', 1, 400), foe('garg', 2, 300), foe('miner', 3, 500), foe('balloon', 4, 250), foe('boss_king', 3, 420)]; go(1); return l.every((z) => z.x > 850 && pvzZombies.includes(z)) && !pvzGrid[1][1];"],
         twister: ["put('twister', 1, 1); const a = foe('cone', 1, 300), b = foe('cone', 2, 300); go(3); return a.x > 780 && b.x < 310 && !pvzGrid[1][1];"],
         frostfir: ["put('frostfir', 2, 4); const a = foe('cone', 1, 600), b = foe('cone', 4, 600); go(3); return a.x > b.x + 6 && a.hp < 900;"],
         storm: ["put('storm', 2, 1); const a = foe('cone', 0, 600), b = foe('cone', 4, 605); go(3); return a.hp <= 780 && b.hp <= 780;"],
@@ -8746,11 +8748,11 @@ try {
         thief: ["const a = foe('thief', 1, 600, { actTimer: 0.05 }); pvzSuns.push({ x: 600, y: a.y, targetY: a.y, vy: 0, value: 50, life: 9, collecting: false }); go(0.2); const gone = !pvzSuns.length && a.loot === 50; a.hp = 0; go(0.1); return gone && pvzSuns[0].value === 50;"],
         cowboy: ["const p = put('wallnut', 1, 4); foe('cowboy', 1, 760, { actTimer: 0.05 }); go(0.1); const two = pvzZombieShots.length === 2; go(2.5); return two && p.maxHp - p.hp === 28;"],
         statue: ["const a = foe('statue', 1, 700); pvzPeas.push({ row: 1, x: 660, y: pvzTileY(1) - 8, vx: 300, dmg: 100 }); go(0.4); return a.hp >= 850 && a.hp < 900 && pvzLobbed(a) === 2;"],
-        granny: ["const a = foe('granny', 1, 700, { actTimer: 0.05 }); a.hp = 300; go(0.1); return a.hp > 390;"],
+        granny: ["const a = foe('granny', 1, 700, { actTimer: 0.05 }); a.hp = 300; go(0.1); return a.hp > 312 && a.hp < 316;"],
         golden: ["foe('golden', 1, 700, { food: false }).hp = 0; go(0.1); return pvzSuns.length === 2;"],
         pumpkin: ["return foe('pumpkin', 1, 700).shieldHp > 0;"],
         witch: ["put('wallnut', 1, 6); const a = foe('witch', 1, 700); go(9); const over = a.flying && a.x < 600; a.hp = 200; go(0.1); return over && !a.flying;"],
-        vampire: ["put('wallnut', 1, 4); const a = foe('vampire', 1, 480); a.hp = 300; go(2); return a.hp > 390;"],
+        vampire: ["put('wallnut', 1, 4); const a = foe('vampire', 1, 480); a.hp = 300; go(2); return a.hp > 310 && a.hp < 320;"],
         clown: ["const p = put('peashooter', 1, 4), a = foe('clown', 1, 520); a.hp = 0; go(0.1); return p.numb > 0;"],
         disco: ["foe('disco', 2, 700, { actTimer: 0.05 }); go(0.2); return pvzZombies.filter((z) => z.kind === 'dancer').map((z) => z.row).sort().join() === '1,3';"],
         dancer: ["return foe('dancer', 1, 700).speed > 0;"],
@@ -8778,6 +8780,13 @@ try {
     assert.equal(crash('day', 'peashooter', '{ shield: 9999 }'), 'true,true,true,true,true,true,true', 'A bubble does not save a plant from the crash');
     assert.equal(act('water', "const r = [0, 1, 2, 3, 4].find((k) => pvzIsWaterRow(k)); put('peashooter', r, 5, { hasLilypad: true, lilyHp: 130, timer: 99 }); const a = foe('football', r, 620); go(2); const left = pvzGrid[r][5] && pvzGrid[r][5].type; return [a.crashed, left].join();"), 'true,lilypad', 'The crash ends the plant on the lily pad');
     assert.equal(act('day', "const a = foe('football', 1, 800); go(4); const far = a.x; const b = foe('basic', 3, 800); go(4); return !a.crashed && far < 480 && b.x > 700;"), true, 'With no plant in its way the All-Star Cube keeps running');
+    // ❤️ Health doubles after every boss level (10, 20, 30); after that a Gigantaur more in every world, and in each world one level full of them
+    const life = (L) => run(`(() => { const keep = pvzLevel; pvzMode = 'levels'; pvzLevel = ${L}; const z = spawnPvzZombie('basic', 1); pvzLevel = keep; pvzZombies = []; return z.maxHp; })()`), base = life(1);
+    for (const [L, k] of [[9, 1], [11, 2], [19, 2], [21, 4], [29, 4], [31, 8], [39, 8], [41, 8], [77, 8], [99, 8]]) assert.ok(Math.abs(life(L) / base - k) < k * 0.02, `Level ${L}: a zombie must have ${k} times the health of level 1 (${life(L) / base})`);
+    const parade = (L) => run(`(() => { pvzMode = 'levels'; pvzLevel = ${L}; let n = 0, all = 0; for (let w = 1; w <= pvzLevelInfo(${L}).waves; w++) { pvzWave = w; buildPvzWaveQueue(w); n += pvzWaveQueue.filter((q) => q.kind === 'garg').length; all += pvzWaveQueue.filter((q) => q.kind !== 'flag').length; } return [n, all].join(); })()`).split(',').map(Number);
+    for (const [L, n] of [[5, 0], [39, 0], [41, 1], [53, 2], [64, 3], [77, 4], [83, 5], [99, 6]]) assert.equal(parade(L)[0], n, `Level ${L} must have ${n} Gigantaurs`); for (const L of [42, 52, 62, 72, 82, 92]) { const [n, all] = parade(L); assert.ok(n >= 9 && n / all > 0.7, `Level ${L} must be full of Gigantaurs (${n} of ${all})`); }
+    // One bomb is not enough for a Gigantaur, it throws its Imp, and the second bomb beats it
+    for (const [one, two] of [['cherry', 'jalapeno'], ['cherry', 'cherry'], ['jalapeno', 'cherry']]) assert.equal(act('day', `const g = spawnPvzZombie('garg', 1); g.x = 700; put('${one}', 1, 6); go(1); const hurt = g.hp > 0 && g.hp < g.maxHp / 2; go(1); const imp = g.impThrown && pvzZombies.some((z) => z.kind === 'imp'); put('${two}', 1, 6); go(1); return [g.maxHp, hurt, imp, pvzZombies.includes(g)].join();`), '2600,true,true,false', `${one} and ${two} must beat a Gigantaur`);
     // The balls of the boss roll over plants AND zombies
     for (const sub of ['fire', 'ice']) assert.equal(act('zomboss', `put('wallnut', 1, 4); const a = foe('football', 1, 560), b = foe('basic', 2, 560), c = foe('garg', 1, 620, { hp: 5000, maxHp: 5000, speed: 0 }); pvzBossHazards.push({ type: 'boulder', sub: '${sub}', row: 1, x: 700, speed: 92, hp: 2, maxHp: 2, rot: 0 }); go(3.4); return [pvzZombies.includes(a), pvzZombies.includes(b), c.hp < 5000 && c.hp > 0, !!pvzGrid[1][4]].join();`), 'false,true,true,false', `The ${sub} ball must crush everybody in its row`);
     assert.equal(act('zomboss', "pvzBossHazards.push({ type: 'boulder', sub: 'fire', row: 1, x: 700, speed: 92, hp: 2, maxHp: 2, rot: 0 }, { type: 'boulder', sub: 'ice', row: 2, x: 700, speed: 92, hp: 2, maxHp: 2, rot: 0 }); put('iceshroom', 4, 1, { timer: 0.05 }); go(0.2); const fire = pvzBossHazards.map((h) => h.sub).join(); put('jalapeno', 2, 1, { timer: 0.05 }); go(0.2); return fire + '/' + pvzBossHazards.length;"), 'ice/0', 'Ice-Shroom must put out the fire ball, Jalapeño must melt the ice ball');
@@ -8832,7 +8841,7 @@ try {
         for (const [kind, n] of L.mix) assert.ok(zombies[kind] && !zombies[kind].isPlantHead && n > 0, `Level ${L.level}: unknown zombie ${kind}`);
         const plan = run(`pvzPlan(${L.level})`);
         plan.difficulty *= run(`pvzMode = 'levels'; pvzLevel = ${L.level}; pvzMightHp('basic')`); // with the extra strength of the zombies
-        assert.ok(plan.difficulty > before && plan.scale > 0.5 && plan.scale < 5, `Level ${L.level} must be harder than the one before (${plan.difficulty.toFixed(2)} after ${before.toFixed(2)})`);
+        assert.ok(plan.difficulty > before && plan.scale > 0.5 && plan.scale < 12, `Level ${L.level} must be harder than the one before (${plan.difficulty.toFixed(2)} after ${before.toFixed(2)})`);
         before = plan.difficulty;
         const pick = run(`pvzLevelUnlocked = ${L.level}; pvzBestLoadout(${L.level})`);
         assert.ok(pick.length <= 7 && new Set(pick).size === pick.length && pick.every((id) => plants[id].unlockLevel <= L.level || id === 'lilypad' || (id === 'flowerpot' && L.level === 9)), `Level ${L.level}: the automatic choice may use only plants that the player has`);
@@ -8860,7 +8869,7 @@ try {
         assert.ok(end.won, `The bot must be able to win level ${level} (it lost in wave ${end.wave})`);
         assert.equal(Number(game.store.cube_pvz_level), level + 1, `Winning level ${level} must save the next level`);
     }
-    pass('Plants vs Cubes: 74 plants with card, info, picture and working ability; Plant Food, gravestones, Flower Pots and boss balls; the tricks of 40 zombies, 4 new bosses and 4 new places; 100 valid levels, each harder than the last; old saves stay; a bot wins levels 1, 6, 10, 18, 20, 30, 40, 50, 57, 60, 66, 73 and 95');
+    pass('Plants vs Cubes: 76 plants with card, info, picture and working ability; Plant Food, gravestones, Flower Pots and boss balls; the tricks of 40 zombies, 4 new bosses and 4 new places; 100 valid levels, each harder than the last; old saves stay; a bot wins levels 1, 6, 10, 18, 20, 30, 40, 50, 57, 60, 66, 73 and 95');
 } catch (err) {
     fail('Plants vs Cubes 100 levels and 74 plants check', err);
 }

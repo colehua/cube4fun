@@ -11503,7 +11503,7 @@
                     </div>
                 </div>
                 <div id="pvz-status" role="status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #86efac; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🌻 100 levels, 74 plants, 76 zombies, 10 worlds! Pick your 7 Plants, win levels and unlock more — press 🫛 Plant/Zombie mode for plant-headed zombies!
+                    🌻 100 levels, 76 plants, 76 zombies, 10 worlds! Pick your 7 Plants, win levels and unlock more — press 🫛 Plant/Zombie mode for plant-headed zombies!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -37338,6 +37338,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             egg:         { id: 'egg',         name: 'Dino Eggplant',  cost: 250, cd: 9.0,  hp: 200,  icon: '🍆', unlockLevel: 81, desc: 'Little dinos hatch and fight' },
             evergreen:   { id: 'evergreen',   name: 'Evergreen',      cost: 150, cd: 10.0, hp: 240,  icon: '🌲', unlockLevel: 83, desc: 'Eaten plants near it grow back' },
             hypno:       { id: 'hypno',       name: 'Hypno Orchid',   cost: 125, cd: 11.0, hp: 90,   icon: '🌀', unlockLevel: 85, desc: 'Who bites it becomes a friend' },
+            boxer:       { id: 'boxer',       name: 'Boxing Beet',    cost: 150, cd: 5.0,  hp: 340,  icon: '🥊', unlockLevel: 18, desc: 'Punches in front and behind' },
+            portal:      { id: 'portal',      name: 'Portal Poppy',   cost: 225, cd: 45.0, hp: 999,  icon: '🌀', unlockLevel: 20, desc: 'Sends ALL zombies back to the start', instant: true, fuse: 0.9 },
             twister:     { id: 'twister',     name: 'Twister Tulip',  cost: 175, cd: 21.0, hp: 999,  icon: '🌪️', unlockLevel: 87, desc: 'Carries a row back to the start', instant: true, fuse: 0.6 },
             frostfir:    { id: 'frostfir',    name: 'Frost Fir',      cost: 200, cd: 9.0,  hp: 260,  icon: '🎄', unlockLevel: 89, desc: 'Cold air slows 3 rows' },
             storm:       { id: 'storm',       name: 'Storm Willow',   cost: 325, cd: 9.0,  hp: 170,  icon: '🌩️', unlockLevel: 91, desc: 'Lightning on a full column' },
@@ -37351,10 +37353,10 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         const PVZ_TABS = {
             all:   { label: '🌿 All', ids: PVZ_PLANT_ORDER },
             sun:   { label: '☀️ Sun', ids: ['sunflower', 'sunshroom', 'twinsunflower', 'lantern', 'moonbell', 'goldrose'] },
-            shoot: { label: '🟢 Shooters', ids: ['peashooter', 'snowpea', 'puffshroom', 'repeater', 'firepea', 'starfruit', 'threepeater', 'gatling', 'cattail', 'bamboo', 'boomer', 'venom', 'zap', 'splash', 'dragon', 'gourd', 'laser', 'clam', 'bee', 'berry', 'cactus', 'storm', 'cubeflower'] },
+            shoot: { label: '🟢 Shooters', ids: ['peashooter', 'snowpea', 'puffshroom', 'repeater', 'firepea', 'starfruit', 'threepeater', 'gatling', 'cattail', 'bamboo', 'boomer', 'venom', 'zap', 'splash', 'dragon', 'gourd', 'laser', 'clam', 'bee', 'berry', 'cactus', 'storm', 'cubeflower', 'boxer'] },
             lob:   { label: '🍉 Lobbers', ids: ['cornlob', 'melonpult', 'wintermelon', 'honey', 'pine', 'oak', 'banana', 'lavalily', 'popcorn'] },
             wall:  { label: '🛡️ Walls & Helpers', ids: ['wallnut', 'tallnut', 'thistle', 'aloe', 'bubble', 'drum', 'stump', 'magnet', 'blower', 'lilypad', 'flowerpot', 'phoenix', 'mirror', 'umbrella', 'prism', 'evergreen', 'egg', 'frostfir', 'copycat'] },
-            boom:  { label: '💥 Bombs & Traps', ids: ['cherry', 'jalapeno', 'iceshroom', 'potatomine', 'squash', 'chomper', 'prickle', 'frostmine', 'kelp', 'clover', 'ghostpepper', 'plum', 'starfall', 'thyme', 'bouncer', 'hypno', 'twister'] }
+            boom:  { label: '💥 Bombs & Traps', ids: ['cherry', 'jalapeno', 'iceshroom', 'potatomine', 'squash', 'chomper', 'prickle', 'frostmine', 'kelp', 'clover', 'ghostpepper', 'plum', 'starfall', 'thyme', 'bouncer', 'hypno', 'twister', 'portal'] }
         };
         const PVZ_SUN_PLANTS = ['sunflower', 'sunshroom', 'twinsunflower', 'moonbell', 'goldrose', 'lantern'];
 
@@ -37477,7 +37479,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         // Special rules: what the player reads, and how much harder the rule makes a level (used by the difficulty curve)
         const PVZ_RULES = {
             rich:    { label: '💰 Rich start: begin with 400 Sun!', weight: 0.95 },
-            bank:    { label: '🏦 Sun bank: start with 2500 Sun, but NO new Sun comes. Leave Sun plants at home!', weight: 1 },
+            bank:    { label: '🏦 Sun bank: start with a LOT of Sun, but NO new Sun comes. Leave Sun plants at home!', weight: 1 },
             rush:    { label: '💨 Rush hour: every zombie walks faster!', weight: 1.15 },
             tiny:    { label: '🐜 Tiny troop: twice as many zombies, but small and weak!', weight: 1.05 },
             giant:   { label: '🏋️ Big league: fewer zombies, but each one is huge!', weight: 1.05 },
@@ -37485,7 +37487,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             seeds:   { label: '🌱 Fast seeds: every plant is ready again in half the time!', weight: 0.95 },
             cloudy:  { label: '☁️ Cloudy: no Sun falls from the sky!', weight: 1.05 },
             double:  { label: '🌞 Double Sun: every Sun is worth twice as much, but the zombies are tougher!', weight: 1.2 },
-            bubbly:  { label: '🫧 Bubble bath: every zombie wears a soap bubble shield!', weight: 1 }
+            bubbly:  { label: '🫧 Bubble bath: every zombie wears a soap bubble shield!', weight: 1 },
+            titans:  { label: '🦍 FULL OF GIGANTAURS! Two bombs (Cherry Bomb, Jalapeño...) beat one. You start with 1000 Sun!', weight: 1.1 }
         };
         // The new kinds visit these levels (kind + shares); the difficulty curve counts them like all the others
         const PVZ_GUESTS = {
@@ -37493,12 +37496,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             11: 'snowman2', 12: 'iceblock2', 13: 'skeleton2', 14: 'skater2', 15: 'rocket1', 16: 'iceblock2', 17: 'news2', 18: 'thief1', 19: 'iceblock2 snowman1', 20: 'snowman2',
             21: 'cowboy2', 22: 'statue1', 23: 'parasol2', 24: 'news2', 25: 'granny2', 26: 'thief2', 27: 'golden1 cowboy2', 28: 'statue2', 29: 'cowboy2 skater1', 30: 'statue2',
             31: 'pumpkin2', 32: 'witch2', 33: 'vampire2', 34: 'skeleton2 witch1', 35: 'pumpkin2', 36: 'scarecrow2', 37: 'witch2', 38: 'vampire2', 39: 'pumpkin2 skeleton2', 40: 'vampire2 scarecrow1',
-            41: 'clown2', 42: 'chef2', 43: 'disco1', 44: 'clown2', 45: 'skater2 pogo1', 46: 'chef2', 47: 'disco1 drummer1', 48: 'golden1 clown1', 49: 'chef2 drummer1', 50: 'disco1 clown2',
-            51: 'robot2', 52: 'rocket2', 53: 'witch1 robot1', 54: 'robot2', 55: 'rocket2', 56: 'robot1 thief1', 57: 'rocket2', 58: 'robot2', 59: 'rocket2 robot1',
-            61: 'thief1', 62: 'parasol1', 63: 'chef1', 64: 'clown1', 65: 'golden1', 66: 'skeleton2', 67: 'statue1', 68: 'vampire1', 69: 'skater1', 70: 'drummer1',
-            71: 'chief2', 72: 'lumber2', 73: 'chief2', 74: 'robot1', 75: 'chief2', 76: 'skater1', 77: 'golden1', 78: 'chief1 pogo1', 79: 'chief2 rocket1', 80: 'chief2',
-            81: 'lumber2', 82: 'pogo2', 83: 'drummer2', 84: 'lumber1', 85: 'viking2', 86: 'scarecrow2', 87: 'granny1', 88: 'cowboy2', 89: 'viking2', 90: 'drummer1 lumber1',
-            91: 'samurai2', 92: 'ninja2', 93: 'viking2', 94: 'samurai1 ninja1', 95: 'samurai2', 96: 'vampire2 statue1', 97: 'ninja1', 98: 'pumpkin1 golden1', 99: 'samurai2 ninja1 disco1', 100: 'samurai1 ninja1 viking1'
+            41: 'clown2', 43: 'disco1', 44: 'clown2', 45: 'skater2 pogo1', 46: 'chef2', 47: 'disco1 drummer1', 48: 'golden1 clown1', 49: 'chef2 drummer1', 50: 'disco1 clown2',
+            51: 'robot2', 53: 'witch1 robot1', 54: 'robot2', 55: 'rocket2', 56: 'robot1 thief1', 57: 'rocket2', 58: 'robot2', 59: 'rocket2 robot1',
+            61: 'thief1', 63: 'chef1', 64: 'clown1', 65: 'golden1', 66: 'skeleton2', 67: 'statue1', 68: 'vampire1', 69: 'skater1', 70: 'drummer1',
+            71: 'chief2', 73: 'chief2', 74: 'robot1', 75: 'chief2', 76: 'skater1', 77: 'golden1', 78: 'chief1 pogo1', 79: 'chief2 rocket1', 80: 'chief2',
+            81: 'lumber2', 83: 'drummer2', 84: 'lumber1', 85: 'viking2', 86: 'scarecrow2', 87: 'granny1', 88: 'cowboy2', 89: 'viking2', 90: 'drummer1 lumber1',
+            91: 'samurai2', 93: 'viking2', 94: 'samurai1 ninja1', 95: 'samurai2', 96: 'vampire2 statue1', 97: 'ninja1', 98: 'pumpkin1 golden1', 99: 'samurai2 ninja1 disco1', 100: 'samurai1 ninja1 viking1'
         };
         // [name, place, waves, zombie mix (kind + how many shares), rule, boss of the last wave]
         const PVZ_LEVELS = [
@@ -37547,7 +37550,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             ['NECRO-CUBE OVERLORD', 'haunted', 4, 'ghost5 bucket4 mummy3 wizard1', '', 'boss_necro'],
 
             ['Sugar Street', 'candy', 4, 'cone2 jelly4 bucket4 imp1'],
-            ['Jelly Jam', 'candy', 4, 'jelly6 bucket3 balloon2 shield1'],
+            ['Giant Sweet Tooth', 'candy', 3, 'garg9 jelly1', 'titans'],
             ['Big Sweet Tooth', 'candy', 4, 'jelly4 bucket4 football2', 'giant'],
             ['Lemonade Lake', 'water', 4, 'jelly4 bucket4 balloon3 nurse1'],
             ['Sugar Rush', 'candy', 4, 'jelly4 sprinter3 football2 bucket3', 'rush'],
@@ -37558,7 +37561,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             ['MECHA-CRUSHER', 'candy', 4, 'jelly4 bucket4 football3 shield2 nurse1', '', 'boss_mecha'],
 
             ['Lift-Off', 'space', 4, 'astro4 bucket4 cone2 balloon1'],
-            ['Moon Walk', 'space', 4, 'astro5 football2 bucket3 jelly2'],
+            ['Giant Steps', 'space', 3, 'garg9 astro1', 'titans'],
             ['Dark Side', 'night', 4, 'astro4 ghost3 bucket4 football2'],
             ['Star Fog', 'fog', 4, 'astro4 mummy3 bucket4 wizard1 football2'],
             ['Meteor Mice', 'space', 4, 'astro4 imp3 bucket3 jelly3', 'tiny'],
@@ -37569,7 +37572,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             ['ZOMBOSS RETURNS', 'zomboss', 1, 'cone1', '', 'zomboss'],
 
             ['Splashdown', 'reef', 4, 'diver4 cone2 bucket4 balloon1'],
-            ['Crab Walk', 'reef', 4, 'crab5 diver2 bucket3 football1'],
+            ['Wet Giants', 'reef', 3, 'garg9 crab1', 'titans'],
             ['Ink Attack', 'reef', 4, 'octo4 crab2 bucket4 jelly2'],
             ['Bubble Party', 'reef', 4, 'diver3 crab3 bucket3 imp3', 'bubbly'],
             ['Treasure Bay', 'water', 4, 'diver4 crab3 bucket3 octo1 football1'],
@@ -37580,7 +37583,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             ['CAPTAIN KRAKEN', 'reef', 4, 'diver4 crab3 octo2 bucket4', '', 'boss_kraken'],
 
             ['Hot Feet', 'volcano', 4, 'lava4 bucket4 cone2 crab1'],
-            ['Tunnel Trouble', 'volcano', 4, 'miner4 lava3 bucket4'],
+            ['Earthquake', 'volcano', 3, 'garg9 miner1', 'titans'],
             ['Boom Barrels', 'volcano', 4, 'bomber4 lava3 bucket3 miner1'],
             ['Smoky Sky', 'volcano', 4, 'lava4 miner2 football2 bucket3', 'cloudy'],
             ['Ash Cloud', 'fog', 4, 'lava4 bomber2 miner2 bucket3'],
@@ -37591,7 +37594,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             ['MAGMA KING', 'volcano', 4, 'lava5 miner2 bomber2 bucket4', '', 'boss_magma'],
 
             ['Jurassic Lawn', 'jungle', 4, 'dino3 bucket4 cone2 balloon1'],
-            ['Egg Rain', 'jungle', 4, 'ptero4 dino2 bucket4'],
+            ['Jungle Stomp', 'jungle', 3, 'garg9 dino1', 'titans'],
             ['Drum Circle', 'jungle', 4, 'shaman3 dino3 bucket4 mummy2'],
             ['Double Sunshine', 'jungle', 4, 'dino4 ptero2 lava2 bucket3', 'double'],
             ['Jungle River', 'water', 4, 'diver3 ptero3 dino3 bucket3 shaman1'],
@@ -37602,7 +37605,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             ['REX THE ROBBER', 'jungle', 4, 'dino4 ptero3 shaman2 bucket4', '', 'boss_trex'],
 
             ['Drawbridge', 'castle', 4, 'knight4 bucket4 cone2 imp1'],
-            ['Fools and Tricks', 'castle', 4, 'jester4 knight3 bucket4'],
+            ['Giants at the Gate', 'castle', 3, 'garg9 knight1', 'titans'],
             ['Cannon Hall', 'castle', 4, 'cannon3 knight3 bucket4 jester1'],
             ['Moat Monsters', 'water', 4, 'knight3 diver3 crab2 octo2 bucket3'],
             ['Knights in Suds', 'castle', 4, 'knight4 jester3 football3 bucket2', 'bubbly'],
@@ -37629,7 +37632,18 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         const pvzRule = () => (pvzMode === 'levels' ? pvzLevelInfo(pvzLevel).rule : '');
         // Length and size of one wave
         const pvzStep = (level, wave) => 1 + Math.min(8, level - 1) * 0.28 + Math.max(0, level - 9) * 0.07 + (wave - 1) * 0.22;
+        // ❤️ After every boss level the zombies have twice as much health: levels 1-10 x1, 11-20 x2, 21-30 x4, 31-40 x8. More than that nobody could beat.
+        // So from level 41 on their health stays, and every world brings one more Gigantaur into its levels instead. Tougher zombies come in smaller groups: that keeps every level possible.
+        const PVZ_TIER_TOP = 3, PVZ_BASE_LIFE = 1.57, PVZ_TITAN_LIFE = 2600;
+        const pvzTier = (level) => Math.min(PVZ_TIER_TOP, Math.floor((level - 1) / 10)), pvzTitans = (level) => (pvzLevelInfo(level).stage === 'zomboss' || pvzLevelInfo(level).rule === 'titans' || level <= 40 ? 0 : Math.min(6, Math.floor((level - 31) / 10)));
+        const pvzLifeStep = () => (pvzMode === 'levels' ? 2 ** pvzTier(pvzLevel) : 1); // healing does not double
+        const pvzBankSun = (level) => 2500 + 1000 * pvzTier(level); // tougher zombies, more Sun at the start
+        const pvzLevelMight = (level) => 1.7 - 0.01 * (Math.min(60, level) - 1);
+        function pvzTierText(level) { const t = pvzTier(level), n = pvzTitans(level); return [t ? `❤️ Zombies have ×${2 ** t} health` : '', n ? `🦍 ${n} Gigantaur${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' • '); }
         function pvzWaveShape(level, wave) {
+            const s = pvzWaveBase(level, wave), plan = pvzPlan(level); return plan.groups ? { ...plan.groups[wave - 1] } : s;
+        }
+        function pvzWaveBase(level, wave) {
             const d = pvzStep(level, wave), rule = pvzLevelInfo(level).rule, crowd = rule === 'tiny' ? 2 : rule === 'giant' ? 0.6 : 1;
             return {
                 regular: Math.round(Math.min(18, 4 + d * 1.3) * crowd), huge: Math.round(Math.min(12, 3 + d * 0.9) * crowd),
@@ -37641,20 +37655,23 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         function pvzPlan(level) {
             if (pvzPlans[level]) return pvzPlans[level];
             const L = pvzLevelInfo(level), shares = L.mix.reduce((n, m) => n + m[1], 0), life = (kind) => PVZ_ZOMBIES[kind].hp * (L.rule === 'bubbly' ? 1 + PVZ_SUDS : 1) + (PVZ_ZOMBIES[kind].shieldHp || 0) + (PVZ_ZOMBIES[kind].extraHp || 0);
-            const average = L.mix.reduce((n, [kind, k]) => n + life(kind) * k, 0) / shares;
+            const average = L.mix.reduce((n, [kind, k]) => n + (kind === 'garg' ? 0 : life(kind)) * k, 0) / shares, titanShare = L.mix.reduce((n, [kind, k]) => n + (kind === 'garg' ? k : 0), 0) / shares;
             let health = 0, time = 0;
-            for (let w = 1; w <= L.waves; w++) { const s = pvzWaveShape(level, w); health += (s.regular + s.huge) * average + life('flag'); time += s.regular * s.gap + (s.huge + 1) * s.hugeGap; }
+            for (let w = 1; w <= L.waves; w++) { const s = pvzWaveBase(level, w); health += (s.regular + s.huge) * (average || life('garg')) + life('flag'); time += s.regular * s.gap + (s.huge + 1) * s.hugeGap; }
             // Sun per second: 8 Sunflowers, plus the sky where it is light; a bank is spent over the level but is worth more because it is there at once
-            const sun = L.rule === 'bank' ? 2500 / time * 1.7 : (8 * 50 / 24 + (pvzDark(L.stage) || L.rule === 'cloudy' ? 0 : 50 / 11)) * (L.rule === 'double' ? 2 : 1), weight = (L.rule ? PVZ_RULES[L.rule].weight : 1) * (level > 60 ? (L.rule === 'bank' ? 1.45 : 1) * (L.stage === 'fog' ? 1.15 : 1) : 1); // late tricks hurt more without new Sun or in the mist
+            const sun = L.rule === 'bank' ? 2500 / time * 1.7 : (8 * 50 / 24 + (pvzDark(L.stage) || L.rule === 'cloudy' ? 0 : 50 / 11)) * (L.rule === 'double' ? 2 : 1), weight = (L.rule ? PVZ_RULES[L.rule].weight : 1) * (level > 60 ? (L.rule === 'bank' ? 1.45 : 1) * (L.stage === 'fog' ? 1.15 : 1) : 1) * (level > 85 ? 1.3 : 1) * (level > 60 && L.rule === 'nomower' ? 1.35 : 1); // late tricks hurt more without new Sun or in the mist
             const goal = PVZ_CURVE(level) * sun / weight, plan = { sun, time, goal, scale: 1, bossScale: 1 };
             if (L.boss === 'zomboss') { // robots he drops all the time + his own health
                 plan.scale = 1 + (level - 10) * 0.012;
                 plan.bossScale = Math.max(0.5, (goal - 45 * plan.scale) * PVZ_BOSS_TIME(level) / PVZ_ZOMBIES.zomboss.hp);
                 plan.pressure = 45 * plan.scale + PVZ_ZOMBIES.zomboss.hp * plan.bossScale / PVZ_BOSS_TIME(level);
             } else {
-                if (L.boss) health += life(L.boss);
-                plan.scale = plan.bossScale = goal * time / health;
-                plan.pressure = health * plan.scale / time;
+                if (L.boss) plan.bossScale = goal * time / (health + life(L.boss));
+                const might = pvzLevelMight(level), scale = plan.scale = PVZ_BASE_LIFE * 2 ** pvzTier(level) / might, one = average * scale + titanShare * PVZ_TITAN_LIFE / might, extra = L.boss ? life(L.boss) * plan.bossScale : 0, titans = pvzTitans(level);
+                // How many of them: as much health in the same time as the curve wants; then the breaks between them make it exact
+                const crowd = Math.max(0.05, (goal * time - extra - titans * PVZ_TITAN_LIFE / might - L.waves * life('flag') * scale) / Math.max(1, (health - L.waves * life('flag')) / (average || life('garg')) * one)); let sum = extra + titans * PVZ_TITAN_LIFE / might, t2 = 0;
+                plan.groups = Array.from({ length: L.waves }, (_, w) => { const s = pvzWaveBase(level, w + 1); s.regular = Math.max(2, Math.round(s.regular * Math.min(1.5, crowd))); s.huge = Math.max(2, Math.round(s.huge * Math.min(1.5, crowd))); s.titans = Math.floor((titans + w) / L.waves); sum += (s.regular + s.huge) * one + life('flag') * scale; t2 += s.regular * s.gap + (s.huge + 1 + s.titans) * s.hugeGap; return s; });
+                const slow = sum / goal / t2; for (const s of plan.groups) { s.gap *= slow; s.hugeGap *= slow; } plan.time = sum / goal; plan.pressure = goal;
             }
             plan.difficulty = plan.pressure * weight / sun;
             return (pvzPlans[level] = plan);
@@ -38193,6 +38210,18 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 if (pvzSprout(a.id, a.r, a.c, 0.7)) { p.recoil = 1; pvzFlash('heal', 0.9, { x: pvzTileX(a.c), y: pvzTileY(a.r) }); pvzSay(pvzTileX(a.c), pvzTileY(a.r) - 28, '🌲 BACK AGAIN!', '#86efac', 1); playSfx('upgrade'); }
             },
             hypno() {}, // works when a zombie bites it: see pvzCharm()
+            // Boxing Beet: two gloves. It hits who stands in front of it, and who has walked past it
+            boxer(p, x, y, dt) {
+                const reach = PVZ_CELL_W * 1.45, near = pvzInRow(p.row, x - reach, x + reach).filter((z) => !z.flying); p.timer -= dt; if (p.timer > 0 || !near.length) { if (p.timer < 0) p.timer = 0; return; }
+                p.hits = (p.hits || 0) + 1; p.timer = 0.36; p.recoil = 1; const z = near.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a)), side = z.x >= x ? 1 : -1; p.side = side;
+                for (const q of near) if ((q.x >= x ? 1 : -1) === side && Math.abs(q.x - z.x) < 26) pvzHit(q, 34, true); pvzFlash('pow', 0.22, { x: x + side * Math.min(66, Math.abs(z.x - x)), y: y - 14 }); if (p.hits % 3 === 0) playSfx('bonk');
+            },
+            // Portal Poppy: a purple door of light. ALL zombies are back at the start
+            portal(p, x, y) {
+                pvzFlash('portal', 1.4, { x, y }); pvzShakeTimer = Math.max(pvzShakeTimer, 0.3); let n = 0;
+                for (const z of pvzZombies) { if (z.hp <= 0 || z.kind === 'zomboss' || z.x < PVZ_LAWN_X - 60) continue; pvzFlash('portal', 0.8, { x: z.x, y: z.y }); z.dig = false; z.air = 0; if (z.kind === 'rocket') z.flying = false; z.pushLeft = 0; z.vaultAnim = 0; z.squashLeap = 0; z.flyTimer = 0; z.x = 868 + (n++ % 5) * 6; pvzHold(z, 1.2, false); pvzFlash('portal', 0.8, { x: z.x, y: z.y }); }
+                pvzSay(x, y - 30, n ? '🌀 BACK TO THE START!' : '🌀 NOBODY HERE!', '#d8b4fe', 1.4); playSfx('upgrade');
+            },
             twister(p, x, y) {
                 pvzFlash('twister', 1.3, { x, y, row: p.row }); pvzSay(x, y - 30, '🌪️ WHOOOSH!', '#e2e8f0', 1.2); playSfx('explosion');
                 pvzFogClearTimers[p.row] = Math.max(pvzFogClearTimers[p.row], 4);
@@ -38354,6 +38383,10 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 shout('MEGA MAGNET!');
             } else if (id === 'blower') { for (const z of list) { pvzPush(z, 220); pvzHit(z, 40, true); } pvzFogClearTimers.fill(6); shout('HURRICANE!'); }
             else if (id === 'drum') { for (const q of pvzGrid.flat()) if (q) q.beat = 12; shout('DRUM PARTY!'); }
+            else if (id === 'boxer') { // a storm of punches at all eight tiles around it
+                for (const z of pvzAround(p.row, x, 1.6, 1)) { pvzHit(z, 900, true); if (!z.isBoss) pvzPush(z, 60); } for (let r = -1; r <= 1; r++) for (let c = -1; c <= 1; c++) if ((r || c) && pvzGrid[p.row + r]) pvzFlash('pow', 0.35 + (r + c + 2) * 0.12, { x: x + c * PVZ_CELL_W, y: y + r * PVZ_CELL_H - 8, big: 1 });
+                p.frenzy = 1.4; pvzShakeTimer = Math.max(pvzShakeTimer, 0.35); shout('PUNCH STORM!');
+            }
             else if (id === 'egg') { for (let i = 0; i < 4; i++) pvzJoin('dino', (p.row + i) % PVZ_ROWS, x + 26, 320, { from: p, dmg: 70 }); shout('DINO TEAM!'); }
             else if (id === 'puffshroom') { for (const q of pvzGrid.flat()) if (q && q.type === 'puffshroom') { q.age = 0; q.fade = 1; q.boost = PVZ_BOOST_TIME; q.fed = 1; } shout('ALL PUFF-SHROOMS!'); }
             else { p.boost = PVZ_BOOST_TIME; p.timer = 0; shout('TURBO!'); }
@@ -38427,7 +38460,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 pvzSay(z.x, z.y - 44, '💰 MY SUN NOW!', '#fde047', 0.9); playSfx('bonk');
             },
             scarecrow(z) { const p = pvzPlantsBefore(z, 300).sort((a, b) => b.col - a.col)[0]; z.actTimer = p ? 7 : 1; if (p) { pvzNumb(p, 2, 'fear'); pvzSay(z.x, z.y - 44, '🌾 BOO!', '#fde68a', 0.8); } },
-            granny(z) { z.actTimer = 6; if (z.hp >= z.maxHp) return; z.hp = Math.min(z.maxHp, z.hp + z.maxHp * 0.12); pvzFlash('heal', 0.7, { x: z.x, y: z.y - 10 }); pvzSay(z.x, z.y - 44, '🍪 COOKIE TIME!', '#fecdd3', 0.8); },
+            granny(z) { z.actTimer = 6; if (z.hp >= z.maxHp) return; z.hp = Math.min(z.maxHp, z.hp + z.maxHp * 0.12 / pvzLifeStep()); pvzFlash('heal', 0.7, { x: z.x, y: z.y - 10 }); pvzSay(z.x, z.y - 44, '🍪 COOKIE TIME!', '#fecdd3', 0.8); },
             drummer(z) { const list = pvzRowMates(z, 190); z.actTimer = list.length ? 6 : 1; for (const q of list) q.hasteTimer = Math.max(q.hasteTimer, 2.6); if (list.length) { pvzSay(z.x, z.y - 44, '🥁 FASTER!', '#fdba74', 0.8); playSfx('bonk'); } },
             ninja(z) {
                 z.actTimer = 5;
@@ -38441,7 +38474,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         // Bites: how hard, and what else happens
         const pvzBite = (z, p) => (z.kind === 'news' && z.angry ? PVZ_RAGE_BITE : z.kind === 'lumber' && (PVZ_NUTS.includes(p.type) || p.type === 'oak' || p.type === 'stump') ? 3 : 1);
         function pvzAfterBite(z, p, step) {
-            if (z.kind === 'vampire') z.hp = Math.min(z.maxHp, z.hp + z.maxHp * 0.07 * step);
+            if (z.kind === 'vampire') z.hp = Math.min(z.maxHp, z.hp + z.maxHp * 0.07 / pvzLifeStep() * step);
             if (z.kind === 'snowman' && !(z.nip > pvzClock)) { z.nip = pvzClock + 9; pvzFreeze(p); }
         }
         // What a beaten zombie leaves behind
@@ -38624,7 +38657,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             } else if (z.kind === 'nurse') {
                 z.actTimer = 5;
                 const hurt = pvzZombies.filter((q) => q !== z && q.hp > 0 && !q.isBoss && q.hp < q.maxHp && Math.abs(q.row - z.row) <= 1 && Math.abs(q.x - z.x) < 170);
-                for (const q of hurt) { q.hp = Math.min(q.maxHp, q.hp + q.maxHp * 0.15); pvzFlash('heal', 0.7, { x: q.x, y: q.y - 10 }); }
+                for (const q of hurt) { q.hp = Math.min(q.maxHp, q.hp + q.maxHp * 0.15 / pvzLifeStep()); pvzFlash('heal', 0.7, { x: q.x, y: q.y - 10 }); }
                 if (hurt.length) pvzSay(z.x, z.y - 42, '💊 HEAL!', '#fda4af', 0.8);
             } else if (z.kind === 'boss_yeti') {
                 z.actTimer = 6.5;
@@ -39167,6 +39200,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             egg: ['🥚 Calls helpers', '62 per second', 'Its own row', 'Little dinos hatch and fight for you.'],
             evergreen: ['🌲 Helper: regrows', '—', '3×3 tiles', 'Eaten neighbours grow back after 5 seconds.'],
             hypno: ['🌀 Trap', '—', 'Its own tile', 'The zombie that bites it fights for you.'],
+            boxer: ['🥊 Boxer', '34 a punch, 3 punches a second', '1 tile in front and 1 behind', 'Put a wall in front of it. It also hits zombies that have walked past.'],
+            portal: ['🌀 Teleport, works at once', '—', 'The whole garden', 'ALL zombies go back to the start. Only Dr. Cube Zomboss stays.'],
             twister: ['🌪️ Wind bomb, works at once', '60', 'A whole row', 'Carries a row of zombies back to the start.'],
             frostfir: ['❄️ Cold air', '10 per second', '3 rows', 'Slows everybody in front of it.'],
             storm: ['🌩️ Lightning', '125', 'A column', 'Looks for the biggest crowd.'],
@@ -39179,7 +39214,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             if (c.instant || c.fuse || c.isPot) return 'Does not eat Plant Food: its power works at once.';
             if (id === 'sunshroom') return 'Gives 225 Sun and is fully grown at once.';
             if (PVZ_FOOD_SUN[id]) return `Gives ${PVZ_FOOD_SUN[id]} Sun at once.`;
-            return ({ potatomine: 'Is ready at once and plants 2 more mines.', squash: 'Squashes the 2 strongest zombies and stays.', chomper: 'Eats the 3 nearest zombies.', kelp: 'Pulls 3 swimming zombies down.', frostmine: 'Freezes the whole garden for 5 seconds.', ghostpepper: 'A huge BOO hits 3 rows.', prickle: 'Spikes hit the whole row and hold it.', bouncer: 'Throws the whole row back and works 12 more times.',
+            return ({ boxer: 'A storm of punches hits all 8 tiles around it.', potatomine: 'Is ready at once and plants 2 more mines.', squash: 'Squashes the 2 strongest zombies and stays.', chomper: 'Eats the 3 nearest zombies.', kelp: 'Pulls 3 swimming zombies down.', frostmine: 'Freezes the whole garden for 5 seconds.', ghostpepper: 'A huge BOO hits 3 rows.', prickle: 'Spikes hit the whole row and hold it.', bouncer: 'Throws the whole row back and works 12 more times.',
                 hypno: 'The strongest normal zombie becomes your friend.', lilypad: 'Makes 4 more Lily Pads.', magnet: 'Steals all metal in the garden.', blower: 'Blows all zombies back.', drum: 'All plants are faster for 12 seconds.', egg: '4 dinos hatch at once.', puffshroom: 'All Puff-Shrooms are new again and shoot very fast.' })[id]
                 || (PVZ_ARMOR.includes(id) ? (PVZ_NUTS.includes(id) ? 'Full health and super armor.' : 'Super armor, and it heals its neighbours.') : 'Works 7 times faster for 3 seconds.');
         };
@@ -39329,6 +39364,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     const L = pvzLevelInfo(targetLv);
                     scout = L.boss === 'zomboss' ? '☠️ <strong>BOSS: DR. CUBE ZOMBOSS</strong> + Fireballs, Iceballs & Mega-Cubes!'
                         : '🧟 ' + [...L.mix].sort((a, b) => b[1] - a[1]).map(([kind]) => PVZ_ZOMBIES[kind].label).join(', ') + (L.boss ? ` + <strong>${PVZ_ZOMBIES[L.boss].bossTitle}</strong>` : '');
+                    if (pvzTierText(targetLv)) scout += `<br><strong>${pvzTierText(targetLv)}</strong>`;
                     if (L.rule) scout += `<br><strong>${PVZ_RULES[L.rule].label}</strong>`;
                 } else if (pvzMode === 'infinite') {
                     scout = '♾️ Endless normal waves (no plant zombies) • 1 Boss Zombie every 10 waves (Wave 10, 20, 30...)!';
@@ -39656,6 +39692,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         `<span class="pvz-map-name">${L.name}</span>` +
                         `<span class="pvz-map-info">${stage.label}${L.boss ? ' • BOSS' : ` • ${L.waves} waves`}</span>` +
                         `<span class="pvz-map-info" title="How hard this level is">${'🔥'.repeat(stars)}</span>` +
+                        (pvzTierText(L.level) ? `<span class="pvz-map-info">${pvzTierText(L.level)}</span>` : '') +
                         (L.rule ? `<span class="pvz-map-rule">${PVZ_RULES[L.rule].label}</span>` : '') +
                         (gifts.length ? `<span class="pvz-map-info">${done ? '🎁 Won:' : '🎁 Win:'} ${gifts.map(id => `${PVZ_PLANTS[id].icon} ${PVZ_PLANTS[id].name}`).join(', ')}</span>` : '') +
                         `</button>`;
@@ -39848,6 +39885,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 else kind = pickPvzZombieKind(diff, true);
                 q.push({ kind, huge: true });
             }
+            for (let i = 0; i < ((shape && shape.titans) || 0); i++) q.push({ kind: 'garg', huge: true, announceTitan: i === 0 }); // a Gigantaur comes last
             const bosses = pvzBossesForWave();
             for (let b = 0; b < bosses.length; b++) {
                 const bKind = bosses[b];
@@ -39975,7 +40013,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
 
         // How much stronger zombies are than their table says: health, bites, steps. The first levels get the biggest part, the last ones are hard already.
         const PVZ_MIGHT = { bite: 1.4, walk: 1.06 };
-        const pvzMightHp = (kind) => (pvzMode !== 'levels' ? (kind === 'zomboss' ? 1.1 : 1.3) : pvzStage === 'zomboss' ? (pvzLevel > 10 ? 1 : 1.15) : 1.7 - 0.01 * (Math.min(60, pvzLevel) - 1));
+        const pvzMightHp = (kind) => (pvzMode !== 'levels' ? (kind === 'zomboss' ? 1.1 : 1.3) : pvzStage === 'zomboss' ? (pvzLevel > 10 ? 1 : 1.15) : pvzLevelMight(pvzLevel));
         function spawnPvzZombie(kind, rowOverride = null, xOverride = null, extra = null) {
             if (!isPvzPlantZombieMode() && PVZ_ZOMBIES[kind] && PVZ_ZOMBIES[kind].isPlantHead) {
                 kind = 'basic';
@@ -39997,7 +40035,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             } else {
                 hpScale = Math.min(PVZ_HP_SCALE_CAP, 1 + (diff - 1) * 0.09);
             }
-            const maxHp = Math.round(cfg.hp * hpScale * pvzMightHp(kind) * (kind === 'zomboss' ? PVZ_ZOMBOSS_LIFE : 1));
+            const maxHp = plan && kind === 'garg' ? PVZ_TITAN_LIFE : Math.round(cfg.hp * hpScale * pvzMightHp(kind) * (kind === 'zomboss' ? PVZ_ZOMBOSS_LIFE : 1));
             const suds = rule === 'bubbly' && !cfg.isBoss;
             const shieldMax = (cfg.shieldHp ? Math.round(cfg.shieldHp * (plan ? plan.scale : Math.min(1.6, 1 + (diff - 1) * 0.08)) * pvzMightHp(kind)) : 0) + (suds ? Math.round(maxHp * PVZ_SUDS) : 0);
             const z = {
@@ -40135,7 +40173,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             if (pvzLoadout.length === 0) pvzLoadout = pvzDefaultLoadoutForStage(pvzStage, pvzMode);
             renderPvzSeedSlots();
             const isZombossStart = pvzIsZombossWave();
-            pvzSun = isZombossStart ? PVZ_ZOMBOSS_START_SUN : pvzRule() === 'bank' ? 2500 : pvzRule() === 'rich' ? 400 : PVZ_START_SUN;
+            pvzSun = isZombossStart ? PVZ_ZOMBOSS_START_SUN : pvzRule() === 'bank' ? pvzBankSun(pvzLevel) : pvzRule() === 'rich' ? 400 : pvzRule() === 'titans' ? 1000 : PVZ_START_SUN;
             pvzDefeated = 0;
             pvzShovelMode = false;
             pvzSelectedPlant = pvzDark(pvzStage) && pvzLoadout.includes('sunshroom') ? 'sunshroom' : pvzLoadout.includes('sunflower') ? 'sunflower' : (pvzLoadout[0] || 'peashooter');
@@ -40642,6 +40680,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         pvzBannerTimer = 3.4;
                         pvzShakeTimer = 0.55;
                         playSfx('explosion');
+                    } else if (next.announceTitan) {
+                        pvzBannerText = '🦍 A GIGANTAUR IS COMING! Two bombs beat it!'; pvzBannerTimer = 3.0; pvzShakeTimer = 0.35; playSfx('explosion');
                     } else if (next.announce) {
                         pvzBannerText = (pvzMode === 'zombotany1' || pvzMode === 'zombotany2')
                             ? '🚩 HUGE PLANT-ZOMBIE STRIKE APPROACHING!!'
@@ -42634,7 +42674,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             }
             // Last coat for plants, zombies and pots: a bright rim on the side of the light, a deep shade on the other side, warm and cold light over all
             const COATED = new Set(('sun.stem sun.ring sun.face twin.stem pea.stem pea.head tri.stem nut spud.body cherry pepper puff iceshroom chomp.stem chomp.maw chomp.top chomp.low cat.tail cat.body squash star.stem star melon.leaves melon.arm melon.fruit melon.body sunshroom prickle corn.body lantern.stem lantern.bell aloe bamboo honey.body frostmine ' +
-                'blower.stem blower.head stump.body boomer.head clover magnet.moss magnet.horse venom.body kelp.arm kelp.head zap.stem zap.head thistle splash bubble.body drum.body moon.stem moon.bell dragon.stem dragon.top dragon.jaw gourd.body plum rose.stem rose.head laser.head starfall pine.body pine.crown oak.trunk oak.crown thyme clam.low clam.top bee.stem bee.head banana mirror.stem mirror.head ' +
+                'blower.stem blower.head stump.body boomer.head clover magnet.moss magnet.horse venom.body kelp.arm kelp.head zap.stem zap.head thistle splash bubble.body drum.body moon.stem moon.bell dragon.stem dragon.top dragon.jaw gourd.body plum rose.stem rose.head laser.head starfall pine.body pine.crown oak.trunk oak.crown thyme boxer boxer.glove portal.stem portal.head clam.low clam.top bee.stem bee.head banana mirror.stem mirror.head ' +
                 'berry.stem berry.head bouncer umbrella lavalily phoenix.wings phoenix popcorn.tub popcorn.top prism.head cactus egg evergreen hypno.body twister.head frostfir storm.trunk storm.crown copycat.tail copycat cube.petals cube.head pot pad gravestone zed.head zed.hat zed.body zed.leg zed.arm').split(' '));
             function coat(m, w, h) {
                 const rim = (dx, dy, color) => { // the part of the picture that a moved copy does not cover
@@ -44471,6 +44511,8 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 dazzle(ctx, f, u, left) { faint(ctx, left, () => { form(ctx, flat([f.x, f.y - 5, f.tx, f.ty - 24, f.tx, f.ty + 20, f.x, f.y + 5]), 'rgba(255,252,214,0.55)', null); put(ctx, 'glow:fffbe0', f.tx, f.ty, 1.1); }); },
                 ray(ctx, f, u, left) { faint(ctx, left * 1.4, () => { stroke(ctx, flat([f.x, f.y, f.tx, f.ty]), '#' + f.c + '88', 9 * left + 2); stroke(ctx, flat([f.x, f.y, f.tx, f.ty]), '#ffffff', 2.4); put(ctx, 'glow:' + f.c, f.tx, f.ty, 0.8 + u * 0.5); }); },
                 slip(ctx, f, u, left) { faint(ctx, left, () => put(ctx, 'shot.peel', f.x + u * 40, f.y - Math.sin(u * PI) * 44, 1, 1, u * 9)); },
+                pow(ctx, f, u, left) { faint(ctx, Math.min(1, left * 2), () => { const n = 9, k = (f.big ? 30 : 17) * (0.6 + u * 0.7), p = []; for (let i = 0; i < n * 2; i++) { const a = i / n * PI + 0.2, q = i % 2 ? k * 0.55 : k; p.push(f.x + Math.cos(a) * q, f.y + Math.sin(a) * q); } form(ctx, flat(p), '#fff3a8', '#f08a1e', null, 2.2); }); },
+                portal(ctx, f, u, left) { faint(ctx, Math.min(1, left * 2), () => { put(ctx, 'glow:b46af0', f.x, f.y, 0.7 + Math.sin(u * PI) * 0.6); for (let i = 0; i < 4; i++) { const k = (12 + i * 8) * (0.4 + Math.sin(u * PI) * 0.8); stroke(ctx, (q) => q.ellipse(f.x, f.y, k * 0.72, k, 0, u * 12 + i * 1.4, u * 12 + i * 1.4 + 3.8), ['#7dd3fc', '#a78bfa', '#e879f9', '#ffffff'][i], 2.6); } }); },
                 twister(ctx, f, u, left) { const x = f.x + u * 760; faint(ctx, Math.min(1, left * 3), () => { for (let i = 0; i < 9; i++) { const t = i / 8, w = 0.35 + t * 1.15; put(ctx, 'smoke:dfeaf2', x + Math.sin(pvzClock * 11 + i * 0.9) * 13 * t, f.y + 34 - t * 96, w, w * 0.4, 0); stroke(ctx, (q) => q.ellipse(x + Math.sin(pvzClock * 11 + i * 0.9) * 13 * t, f.y + 34 - t * 96, 26 * w, 7 * w, 0, pvzClock * 13 + i, pvzClock * 13 + i + 3.6), 'rgba(120,150,178,0.8)', 2); } }); },
                 chill(ctx, f, u, left) { faint(ctx, left * 0.8, () => { for (let i = 0; i < 8; i++) put(ctx, 'smoke:dff3fc', f.x - 130 + i * 38 + Math.sin(i + u * 3) * 8, f.y - 60 + (i * 53 % 150) - u * 10, 1 + u * 0.5, 0.6); }); },
                 strike(ctx, f, u, left) { faint(ctx, left * 1.8, () => { for (const [w, c] of [[13, 'rgba(170,130,255,0.5)'], [5, '#fff2a0'], [2, '#ffffff']]) stroke(ctx, (q) => { q.moveTo(f.x, 0); for (let i = 1; i < 12; i++) q.lineTo(f.x + (i % 2 ? 1 : -1) * (6 + (i * 7 + (pvzClock * 30 | 0)) % 13), i * 42); }, c, w); for (const y of f.rows) put(ctx, 'glow:d8c0ff', f.x, y, 1.1); }); },
@@ -44488,7 +44530,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 berry: ['#5a6cc8', [-1.6, -4, 4.6], [8, -4, 4]], bouncer: ['#f08a3a', [-6, -9, 4], [6, -9, 4]], umbrella: ['#8fc45a', [-4.6, -13, 4], [4.6, -13, 4]], lavalily: ['#7a2a1e', [-5, -21, 4.4], [5, -21, 4.4]],
                 phoenix: ['#f0762a', [-3, -35, 4.6], [7, -35, 4.2]], popcorn: ['#e8e2d6', [-5.4, -17, 4.2], [5.4, -17, 4.2]], prism: ['#b9c8f0', [-4.4, 2, 3.7], [4.4, 2, 3.7]], cactus: ['#5f9a4a', [-3.6, -32, 4.2], [5.4, -32, 4]],
                 egg: ['#6f3f8c', [-4.4, -27, 4.4], [5.4, -27, 4.4]], evergreen: ['#3f8a4a', [-5, -20, 4.2], [5, -20, 4.2]], hypno: ['#c85ab0', [-4.4, -11, 3.4], [4.4, -11, 3.4]], twister: ['#7fb0d8', [-4.6, 0, 4], [5, 0, 4]],
-                frostfir: ['#a9d4e8', [-5, -19, 4.2], [5, -19, 4.2]], storm: ['#7a6a5c', [-4.6, -16, 4], [4.6, -16, 4]], copycat: ['#a58ad0', [-5, -27, 4.4], [5.4, -27, 4.4]], cubeflower: ['#e9edf2', [-5, 0, 4.2], [5.6, 0, 4.2]]
+                frostfir: ['#a9d4e8', [-5, -19, 4.2], [5, -19, 4.2]], storm: ['#7a6a5c', [-4.6, -16, 4], [4.6, -16, 4]], copycat: ['#a58ad0', [-5, -27, 4.4], [5.4, -27, 4.4]], cubeflower: ['#e9edf2', [-5, 0, 4.2], [5.6, 0, 4.2]], boxer: ['#a8325e', [-5.4, -25, 4.8], [6, -25, 4.8]], portal: ['#6b3fd0', [-5, -1, 4], [5.4, -1, 4]]
             });
             // One half of a shell: ribs that spread out from the hinge, pale rim
             const shell = (g, up, c) => {
@@ -44634,6 +44676,17 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 }],
                 'hypno.disc': [-16, -16, 16, 16, (g) => { ball(g, 0, 0, 13.6, 13.6, '#fff4fd', null, 1.2); g.save(); g.beginPath(); g.arc(0, 0, 13, 0, TAU); g.clip(); for (const k of [0, PI]) stroke(g, (q) => { for (let i = 0; i <= 60; i++) { const t = i / 60, a = t * 11 + k, r = t * 14.6; q[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } }, k ? '#7a2ab0' : '#e0409a', 2.6); g.restore(); shine(g, -5, -6, 4, 2, 0.6); }],
                 // Twister Tulip
+                // Boxing Beet: a round beetroot with a head band and two gloves on springs
+                boxer: [-30, -66, 30, 8, (g) => {
+                    const c = '#a8325e'; soft(g, 1, 4, 22, 5, '#0a160a', 0.5); for (const [a, l] of [[-2.15, 24], [-1.75, 29], [-1.35, 28], [-0.95, 23]]) leaf(g, Math.cos(a) * 4, -38, l, 6, a, '#4f9a3e', { bend: a < -1.57 ? 0.3 : -0.3, vein: '#c2456e' });
+                    form(g, [0, 6, -9, 2, -20, -8, -21, -24, -13, -38, 0, -42, 13, -38, 21, -24, 20, -8, 9, 2], rad(g, -7, -30, 1, 1, -18, 30, [lit(c, 0.55), lit(c, 0.18), c, dim(c, 0.5)]), dim(c, 0.82), (q) => { for (const y of [-12, -6, -1]) stroke(q, [-17, y, 0, y + 3, 17, y], fade(dim(c, 0.55), 0.5), 1); specks(q, 40, 0, -18, 20, 22, '#ffd0de', 0.35, 0.3, 0.8); }, 1.1);
+                    form(g, [-20, -34, -8, -38, 8, -38, 20, -34, 20, -28.6, 8, -32, -8, -32, -20, -28.6], lin(g, -20, 0, 20, 0, ['#f5f7fa', '#ffffff', '#c3ccd6']), '#5a6472', (q) => { form(q, flat([-3, -38, 3, -38, 3, -31, -3, -31]), '#2f7de0', null); }, 0.9);
+                    looks(g, 'boxer', 0.7, 0.05, 0.3, '#3a1020'); brow(g, -11, -31, -2, -28, c, 2.6); brow(g, 11, -31, 3, -28, c, 2.6); smile(g, 1, -15, 5.4, 2.6, '#3a0f1e', 1.7); blush(g, 0.4, -18, 11);
+                }],
+                'boxer.glove': [-14, -13, 15, 13, (g) => { form(g, box(-12, -5.4, 8, 10.8, 1.6), lin(g, 0, -5, 0, 6, ['#ffffff', '#c9d2dc']), '#5a6472', null, 0.9); form(g, [-6, -8, 2, -11, 11, -7, 13, 0, 11, 7, 2, 10, -6, 7], rad(g, 0, -5, 0, 2, 0, 15, ['#7ab8ff', '#2f7de0', '#123f8c']), '#0b2450', (q) => { form(q, oval(-1, -5.6, 5, 3.4, 0.3), '#4a94ee', '#123f8c', null, 0.8); }, 1.1); soft(g, 4, -6, 4, 2, '#ffffff', 0.6); }],
+                // Portal Poppy: a night-blue flower with a slowly turning door of light behind it
+                'portal.stem': [-26, -36, 26, 7, (g) => { rosette(g, '#3f7f86', 20, 6); tube(g, [0, 0, -3, -11, 3, -22, 0, -33], 5, 3.8, '#4c8f8a'); leaf(g, 0, -13, 17, 5, -0.3, '#4fa39a', { bend: -0.4 }); leaf(g, 0, -18, 15, 4.6, PI + 0.3, '#4fa39a', { bend: 0.4 }); }],
+                'portal.head': [-24, -24, 24, 24, (g) => { for (let k = 0; k < 2; k++) for (let i = 0; i < 7; i++) { const a = (i + k * 0.5) / 7 * TAU, c = k ? '#a06bf0' : '#5b35b8'; petal(g, Math.cos(a) * 8, Math.sin(a) * 8, 14 - k * 3.4, 6.4, a, c, k ? '#e6d4ff' : '#8fb0ff', dim(c, 0.4)); } ball(g, 0, 0, 11.4, 11, '#6b3fd0', (q) => specks(q, 26, 0, 0, 11, 11, '#f4eaff', 0.7, 0.3, 0.8)); looks(g, 'portal', 0.3, 0.05, 0.12, '#22e0d0'); smile(g, 0.3, 4.6, 3.4, 2, '#1c0f46', 1.3); blush(g, 0.3, 3, 8.4, '#e88af0'); }],
                 'twister.funnel': [-26, -34, 26, 8, (g) => { soft(g, 0, 2, 22, 5, '#5a6a7a', 0.5); for (let i = 0; i < 8; i++) { const t = i / 7, y = 1 - t * 28, w = 6 + t * 14; form(g, oval(Math.sin(i * 1.4) * 2, y, w, 3.4 + t * 1.6), lin(g, -w, 0, w, 0, ['rgba(250,253,255,0.9)', 'rgba(178,204,226,0.85)', 'rgba(108,140,172,0.85)']), 'rgba(80,110,142,0.7)', null, 0.9); } leaf(g, -5, -3, 18, 4.4, PI - 0.1, '#6fa64a', { bend: 0.5 }); leaf(g, 6, -5, 18, 4.4, -0.2, '#6fa64a', { bend: -0.6 }); }],
                 'twister.head': [-28, -32, 28, 22, (g) => { const c = '#7fb0d8'; for (const [a, l, w] of [[-2.2, 27, 9], [-0.94, 27, 9], [-1.57, 29, 9.6]]) petal(g, Math.cos(a) * 3, 7 + Math.sin(a) * 4, l, w, a, dim(c, 0.12), '#eef8ff', '#34608f'); form(g, [-17, -15, -17, -15, -18, 2, -11, 14, 0, 17, 11, 14, 18, 2, 17, -15, 17, -15, 8, -7, 0, -14, 0, -14, -8, -7], rad(g, -6, -4, 0, 0, 2, 22, ['#f2faff', '#b4d6f0', c, '#3f6c9c']), '#244668', (q) => { for (const k of [0, 1, 2]) stroke(q, [-20, 9 - k * 7, -4, 14 - k * 7, 12, 8 - k * 7, 20, 0 - k * 7], 'rgba(255,255,255,0.55)', 1.6); }, 1.1); looks(g, 'twister', 0.4, 0, 0.1, '#24507a'); angry(g, 'twister', '#2f5a86', 1.8); form(g, oval(0.6, 8, 3.2, 3), '#1c3a5a', '#122a44', null, 0.8); }],
                 // Frost Fir
@@ -44684,6 +44737,12 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 egg(ctx, p, m) { const near = m.real && p.timer < 1.5 ? Math.sin(m.now * 30) * 0.03 : 0; ctx.save(); ctx.rotate(near); simple('egg', 'egg', 0.05)(ctx, p, m); ctx.restore(); },
                 evergreen(ctx, p, m) { if (m.rec > 0) faint(ctx, m.rec, () => put(ctx, 'glow:a8f07a', 0, -30, 1.7)); simple('evergreen', 'evergreen', 0.05)(ctx, p, m); },
                 hypno(ctx, p, m) { simple('hypno', 'hypno.body', 0.05)(ctx, p, m); put(ctx, 'hypno.disc', m.lean * 27, -38, 1 + m.b * 0.02, undefined, m.now * 2.4); },
+                boxer(ctx, p, m) {
+                    const wild = m.real && p.frenzy > 0, side = p.side || 1, hit = m.rec, arm = (s, out, a) => { const x0 = s * 17, x1 = s * (24 + out * 34), y1 = -19 + Math.sin(a) * out * 30; stroke(ctx, (q) => { q.moveTo(x0, -16); for (let i = 1; i <= 8; i++) q.lineTo(x0 + (x1 - x0) * i / 8, -16 + (y1 + 16) * i / 8 + (i % 2 ? 3 : -3)); }, '#7a8794', 2.4); put(ctx, 'boxer.glove' + m.ice, x1, y1, s, 1, 0); };
+                    if (wild) { p.frenzy -= 0.016; for (let i = 0; i < 6; i++) { const a = m.now * 26 + i * 1.05; put(ctx, 'boxer.glove', Math.cos(a) * 58, -20 + Math.sin(a) * 50, Math.cos(a) < 0 ? -0.9 : 0.9, 0.9); } }
+                    arm(-side, 0.06 + m.b * 0.03, 0); simple('boxer', 'boxer', 0.05)(ctx, p, m); arm(side, hit * 0.95 + 0.06 - m.b * 0.03, (p.hits || 0) % 2 ? 0.25 : -0.2);
+                },
+                portal(ctx, p, m) { const all = PVZ_PLANTS.portal.fuse, u = m.real ? clamp(1 - p.timer / all) : 0; faint(ctx, 0.5 + u * 0.5, () => { put(ctx, 'glow:b46af0', 0, -34, 1 + u * 1.2); for (let i = 0; i < 3; i++) stroke(ctx, (q) => q.ellipse(0, -34, (25 + i * 5) * (1 + u * 0.8), (25 + i * 5) * (1 + u * 0.8), 0, m.now * (2 + u * 14) + i * 2, m.now * (2 + u * 14) + i * 2 + 3.4), ['#7dd3fc', '#c084fc', '#f0abfc'][i], 2.4); }); headed('portal', 'portal.stem', 'portal.head', -34)(ctx, p, m); },
                 twister(ctx, p, m) { const all = PVZ_PLANTS.twister.fuse, u = m.real ? clamp(1 - p.timer / all) : 0; put(ctx, 'twister.funnel' + m.ice, Math.sin(m.now * (4 + u * 30)) * 2, 0, 1 + u * 0.5, 1 + u * 0.2); put(ctx, 'twister.head' + (u > 0.5 && Math.sin(u * 40) > 0.3 ? '~hit' : m.ice), Math.sin(m.now * 5) * 1.5, -39 - u * 8, 1 + u * 0.25, undefined, u * 9 + Math.sin(m.t * 0.7) * 0.08); if (m.shut && !u) put(ctx, 'new.shut:twister', Math.sin(m.now * 5) * 1.5, -39); },
                 frostfir(ctx, p, m) { faint(ctx, 0.35 + m.rec * 0.5, () => put(ctx, 'glow:bfeaff', 0, -28, 1.5)); simple('frostfir', 'frostfir', 0.05)(ctx, p, m); if (m.real) for (let i = 0; i < 4; i++) { const u = (m.now * 0.3 + i / 4) % 1; faint(ctx, Math.sin(u * PI) * 0.9, () => put(ctx, 'glow:ffffff', -24 + i * 16 + Math.sin(m.now + i) * 4, -52 + u * 50, 0.08)); } },
                 storm(ctx, p, m) { put(ctx, 'storm.trunk' + m.ice, 0, 0, 1, 1 - m.b * 0.008); if (m.shut) put(ctx, 'new.shut:storm', 0, 0); if (m.pre > 0 || m.rec > 0) faint(ctx, Math.max(m.pre, m.rec), () => put(ctx, 'glow:c8b0ff', 0, -46, 1.6)); put(ctx, 'storm.crown' + (m.rec > 0.5 ? '~hit' : m.ice), m.lean * 40, -44 + m.b * 0.8, 1 + m.b * 0.012, 1, m.lean * 1.4); },
@@ -44692,7 +44751,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             });
             Object.assign(FRAME, {
                 clam: [1.04, -1, -6], bee: [0.88, 0, 6], banana: [0.92, 0, 8], mirror: [0.9, 0, 9], berry: [0.92, -1, 8], bouncer: [1.02, 0, -16], umbrella: [0.88, 0, 10], lavalily: [1, 0, 2], phoenix: [0.86, -1, 7], popcorn: [0.94, 0, 6], prism: [0.86, 0, 9], cactus: [0.94, 0, 5],
-                egg: [0.94, 0, 5], evergreen: [0.86, 0, 11], hypno: [0.92, 0, 8], twister: [0.86, 0, 10], frostfir: [0.82, 0, 13], storm: [0.84, 0, 11], copycat: [1, 0, 1], cubeflower: [0.8, 0, 12]
+                egg: [0.94, 0, 5], evergreen: [0.86, 0, 11], hypno: [0.92, 0, 8], twister: [0.86, 0, 10], frostfir: [0.82, 0, 13], storm: [0.84, 0, 11], copycat: [1, 0, 1], cubeflower: [0.8, 0, 12], boxer: [0.94, 0, 5], portal: [0.92, 0, 7]
             });
 
             // ==================== The 28 newest zombies, plant food and gravestones ====================
