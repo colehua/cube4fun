@@ -3581,6 +3581,7 @@
             ['CANDY', [0.62, 0.24, 0.86], [1.0, 0.86, 0.95], 'cotton_candy'], ['DRINKS', [0.08, 0.60, 0.80], [0.96, 1.0, 1.0], 'lemonade'], ['TOYS', [0.10, 0.62, 0.28], [1.0, 0.90, 0.25], 'b_20'], ['HATS', [0.16, 0.26, 0.70], [0.96, 0.80, 0.24], 'gold_helmet'], ['POPCORN', [0.86, 0.10, 0.14], [1.0, 1.0, 1.0], 'popcorn'], ['DONUTS', [0.95, 0.42, 0.62], [0.52, 0.28, 0.14], 'donut']
         ].map(([name, main, second, gift], i) => { const s = i % 2 ? 1 : -1, x = i > 7 ? s * 22 : s * 13, z = i > 7 ? 4 : -24 - (i >> 1) * 11; return { name, main, second, gift, x, z, yaw: s < 0 ? Math.PI / 2 : -Math.PI / 2 }; });
         // ---- 🔒 the prison for the sneaky crooks: nine cells behind bars. Its door looks to the west (+z of its own map)
+        const BANK = { x: -102, z: -28, yaw: Math.PI / 2, lift: [0, -5.4] }; // the bank: a door at +z (local), counters, and the elevator at the back
         const PRISON = { x: 98, z: -28, yaw: -Math.PI / 2, cells: Array.from({ length: 9 }, (_, k) => [(k - 4) * 2.5, -5]), old: [1, 4, 7], crook: [0, 2, 3, 5, 6, 8] };
         const toWorld = (o, lx, lz) => { const s = Math.sin(o.yaw), c = Math.cos(o.yaw); return [o.x + lx * c + lz * s, o.z - lx * s + lz * c]; };
 
@@ -3721,6 +3722,8 @@
             if (Math.abs(r - RAIL) <= 4) return Math.abs(r - RAIL) > 3 ? 36 : QUARTZ;
             for (const s of SHOPS) if (Math.abs(x - s.x) <= 6 && Math.abs(z - s.z) <= 7) return chess ? QUARTZ : 39;
             if (Math.abs(x - PRISON.x + 2) <= 10 && Math.abs(z - PRISON.z) <= 13) return x > 90 ? (chess ? 98 : 97) : chess ? QUARTZ : WHITE; // the prison and the place in front of it
+            if (x >= -113 && x <= -87 && Math.abs(z - BANK.z) <= 11) return x < -94 && Math.abs(z - BANK.z) <= 8 ? (chess ? QUARTZ : WHITE) : chess ? 114 : 108; // the bank and its golden place
+            if (x >= -90 && x <= -86 && z < -39 && z > -88) return x === -90 || x === -86 ? QUARTZ : chess ? 108 : WHITE; // the way to the bank
             if (x >= 86 && x <= 90 && z < -28 && z > -88) return x === 86 || x === 90 ? QUARTZ : chess ? BLUE : WHITE; // the way to the prison
             return 0;
         }
@@ -3749,6 +3752,8 @@
             }
             const jx = Math.abs(z - PRISON.z), jz = PRISON.x - x;
             if (jx <= 12 && Math.abs(jz) <= 7 && jz < 7 && (h === 6 || (h < 6 && (jx === 12 || jz === -7 || jz === -3 || (jz === 6 && (jx > 1 || h > 3)))))) return true;
+            const bx = Math.abs(z - BANK.z), bz = x - BANK.x;
+            if (bx <= 9 && Math.abs(bz) <= 7 && (h === 7 || (h < 7 && (bx === 9 || bz === -7 || (bz === 5 && (bx > 1 || h > 4)) || (h === 0 && bz === -1 && bx > 2 && bx < 8) || (bz === 7 && (bx === 3 || bx === 8)))))) return true;
             const f = Math.hypot(x - HUB[0], z - HUB[1]);
             if (f < 7.6 && f > 6.2 && h === 0) return true; // the edge of the fountain
             if (h < 9 && ((Math.abs(x) === 19 && Math.abs(z + 16) <= 1))) return true; // the feet of the welcome sign
@@ -3844,7 +3849,7 @@
         const GOLD = [[90, 40], [270, 40], [30, 60], [60, 100], [120, 100], [150, 60], [172, 118], [188, 118], [210, 60], [240, 100], [330, 60], [12, 128]].map(([d, r]) => polar(d, r).map(Math.round));
         // Where a sneaky crook can hide: behind the statues, the shops, the feet of the sign and the castle
         const HIDES = [...STATUES.map(([, x, z]) => { const l = Math.hypot(x - HUB[0], z - HUB[1]); return [x + (x - HUB[0]) / l * 7, z + (z - HUB[1]) / l * 7]; }), ...SHOPS.map((s) => [...toWorld(s, 0, -6.4), s.gift]), [-21.5, -19], [21.5, -19], [-37, -196], [37, -196], [-37, -212], [37, -212], polar(45, 109), polar(135, 109), polar(225, 109)].filter(([x, z]) => Math.hypot(x - HUB[0], z - HUB[1]) < RAIL - 5 && !wallAt(Math.floor(x + 0.5), FLOOR, Math.floor(z + 0.5)));
-        return { PRISON, ZONES, Z, TRACKS, BALLOON, MONOSTOP, HOUSE, HALL, PROM, MONO, OUTER, LANDR, lineOf, lineAt, gapOf, toLocal, bulkAt, treeBlock, jumbo, jumboLift, shipY, shipSwing, paradeAt, KING_WAY, HIDES, trail, HUB, R, FLOOR, RAIL, LANDS, CASTLE, GOD, STATUES, SHOPS, RIDES, CROWD, PETS, GOLD, KNOTS, polar, toWorld, floorAt, wallAt, coasterLine, coasterAt, trainAngle, dropHeight, cupAt, flyLift, wheelYaw, wheelR, wheelY, pick };
+        return { BANK, PRISON, ZONES, Z, TRACKS, BALLOON, MONOSTOP, HOUSE, HALL, PROM, MONO, OUTER, LANDR, lineOf, lineAt, gapOf, toLocal, bulkAt, treeBlock, jumbo, jumboLift, shipY, shipSwing, paradeAt, KING_WAY, HIDES, trail, HUB, R, FLOOR, RAIL, LANDS, CASTLE, GOD, STATUES, SHOPS, RIDES, CROWD, PETS, GOLD, KNOTS, polar, toWorld, floorAt, wallAt, coasterLine, coasterAt, trainAngle, dropHeight, cupAt, flyLift, wheelYaw, wheelR, wheelY, pick };
     })();
 
     // =====================================================================
@@ -5640,6 +5645,41 @@
             flag(0, 0, 9.0, 6.2, 4.2, [0.20, 0.42, 0.95]);
         });
 
+        // ---- 🏦 the Cube Bank: look 0 = a temple of white stone and gold, look 1 = what stands in the vault. Origin = the middle, the door looks to +z
+        SPECIES.cube_bank = still(17, (look) => {
+            const steel = { col: [0.66, 0.70, 0.78], skin: MAT.metal, size: 3, shine: 0.95 }, dark = { col: [0.20, 0.22, 0.28], skin: MAT.metal, size: 3, shine: 0.6 }, GREEN = { col: [0.06, 0.36, 0.24], skin: MAT.plain, shine: 0.5, cut: 0.08 }, wood = { col: [0.42, 0.25, 0.14], skin: MAT.blanket, size: 2, shine: 0.3 };
+            const box = (x0, x1, y0, y1, z0, z1, o) => plate(0, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2], o);
+            const bars = (x, y, z, n, wide = 0.42) => { for (let row = 0; row < n; row++) for (let k = 0; k < n - row; k++) plate(0, [x + (k - (n - row - 1) / 2) * wide * 1.12, y + 0.11 + row * 0.22, z], [wide * 0.5, 0.10, 0.62], { ...RIM_GOLD, cut: 0.05 }); }; // a pile of gold bars
+            const coins = (x, y, z, n) => { for (let k = 0; k < n; k++) drum(0, x + 0.03 * Math.sin(k * 2.1), z + 0.03 * Math.cos(k * 1.7), 0.17, y + k * 0.06, y + k * 0.06 + 0.05, { ...RIM_GOLD, seg: 12 }); };
+            if (look === 1) { // the vault: x = left and right, -z = the way in
+                box(-2.2, 2.2, 0, 4.6, 0.30, 0.50, dark); for (const s of [-1, 1]) { box(s < 0 ? -1.5 : 0.04, s < 0 ? -0.04 : 1.5, 0.05, 3.6, 0.20, 0.32, steel); box(s * 1.7 - 0.14, s * 1.7 + 0.14, 0, 3.9, 0.12, 0.36, RIM_GOLD); } box(-1.85, 1.85, 3.66, 3.95, 0.12, 0.36, RIM_GOLD); textOn(0, 'UP', 0, 4.25, 0.24, 0.07, [[0.4, 1, 0.6]], {}); // the doors of the elevator
+                for (const w of [9, 13, 17, 21, 24.5, 28.5, 32, 33.1]) for (const s of [-1, 1]) box(s * 3.44 - 0.07, s * 3.44 + 0.07, 0, 6, -w - 0.16, -w + 0.16, dark); // the rails of the lasers
+                for (const w of [6, 35]) for (let k = -5; k < 6; k++) plate(0, [k * 0.62, 0.02, -w], [0.22, 0.015, 0.16], { col: k & 1 ? [0.1, 0.1, 0.1] : [1, 0.82, 0.1], skin: MAT.plain, turn: [0, 0.5, 0] });
+                // the round door of the vault, wide open
+                ringOf(0, [0, 2.6, -35.0], [0, 0, 1], 3.35, 0.42, { ...steel, parts: 40, seg: 10 }); for (let k = 0; k < 16; k++) { const g = k * TAU / 16; lump(0, [Math.sin(g) * 3.35, 2.6 + Math.cos(g) * 3.35, -34.62], [0.13, 0.13, 0.10], { ...RIM_GOLD, seg: 8, steps: 5 }); }
+                // gold everywhere at the end of the hall
+                for (const s of [-1, 0, 1]) bars(s * 2.1, 0, -58.6, 5); for (const s of [-1, 1]) for (let k = 0; k < 5; k++) coins(s * (4.2 + k * 0.42), 0, -58.8 + (k % 2) * 0.35, 4 + (k * 5) % 9); puzzle(0, [0, 2.3, -58.7], 0.75, { mixed: 0, turn: [0, 0.6, 0], fine: true });
+                for (const s of [-1, 1]) { bars(s * 7, 0, -36.8, 4); bars(s * 13, 0, -36.8, 3); }
+                plate(0, [0, 5.2, -59.4], [5.4, 0.55, 0.08], { ...GREEN }); textOn(0, 'THE VAULT', 0, 5.2, -59.28, 0.13, [[1, 0.90, 0.45]]); return;
+            }
+            box(-10.4, 10.4, 0, 0.06, -7.8, 8.9, { ...IVORY, col: [0.90, 0.89, 0.86] }); for (let k = 0; k < 6; k++) for (const s of [-1, 1]) { box(s < 0 ? -9.5 : 8.5, s < 0 ? -8.5 : 9.5, 0, 7, -7.4 + k * 2.05, -7.4 + (k + 1) * 2.05, { ...IVORY, cut: 0.05 }); if (k < 5) { box(s * 9.56 - 0.05, s * 9.56 + 0.05, 2.2, 5.2, -6.3 + k * 2.2, -5.1 + k * 2.2, { col: [0.60, 0.86, 1], glow: 0.8, skin: MAT.plain }); box(s * 9.6 - 0.07, s * 9.6 + 0.07, 5.2, 5.45, -6.45 + k * 2.2, -4.95 + k * 2.2, RIM_GOLD); } }
+            for (let k = 0; k < 8; k++) box(-9.5 + k * 2.375, -9.5 + (k + 1) * 2.375, 0, 7, -7.5, -6.9, { ...IVORY, cut: 0.05 });
+            for (const s of [-1, 1]) { box(s < 0 ? -9.5 : 1.6, s < 0 ? -1.6 : 9.5, 0, 7, 4.6, 5.3, { ...IVORY, cut: 0.05 }); box(s * 5.4 - 1.5, s * 5.4 + 1.5, 1.6, 4.6, 5.28, 5.36, { col: [0.60, 0.86, 1], glow: 0.7, skin: MAT.plain }); for (let q = -3; q < 4; q++) rod(0, [s * 5.4 + q * 0.44, 1.6, 5.42], [s * 5.4 + q * 0.44, 4.6, 5.42], 0.045, { ...RIM_GOLD, seg: 6 }); for (const y of [1.5, 4.7]) box(s * 5.4 - 1.7, s * 5.4 + 1.7, y - 0.1, y + 0.1, 5.25, 5.5, RIM_GOLD); box(s * 1.66 - 0.16, s * 1.66 + 0.16, 0, 4.9, 4.5, 5.5, RIM_GOLD); plate(0, [s * 2.75, 2.35, 6.1], [0.07, 2.3, 0.95], { ...GREEN, turn: [0, s * 0.45, 0] }); }
+            box(-1.6, 1.6, 4.9, 7, 4.6, 5.3, { ...IVORY, cut: 0.05 });
+            // the columns, the roof and the golden cube
+            for (const x of [-8.2, -3, 3, 8.2]) { box(x - 0.95, x + 0.95, 0, 0.45, 6.55, 8.45, { ...IVORY, cut: 0.05 }); drum(0, x, 7.5, 0.66, 0.45, 6.2, { seg: 22, per: 8 }, 0.56); for (let k = 0; k < 10; k++) { const g = k * TAU / 10; rod(0, [x + Math.sin(g) * 0.64, 0.6, 7.5 + Math.cos(g) * 0.64], [x + Math.sin(g) * 0.55, 6.1, 7.5 + Math.cos(g) * 0.55], 0.05, { ...IVORY, seg: 5 }); } ringOf(0, [x, 6.2, 7.5], [0, 1, 0], 0.62, 0.12, { ...RIM_GOLD, parts: 20, seg: 7 }); box(x - 0.9, x + 0.9, 6.35, 6.95, 6.6, 8.4, { ...IVORY, cut: 0.05 }); }
+            box(-10, 10, 7, 7.5, -7.9, 8.8, { ...IVORY, cut: 0.05 }); box(-10.1, 10.1, 7.5, 7.7, -8, 8.95, RIM_GOLD); box(-9.7, 9.7, 7.7, 9.3, 7.5, 8.5, { ...GREEN }); textOn(0, 'CUBE BANK', 0, 8.5, 8.58, 0.20, [[1, 0.90, 0.45]]);
+            for (let k = 0; k < 9; k++) { const w = 9.8 * (1 - k / 9) + 0.3; box(-w, w, 9.3 + k * 0.42, 9.3 + (k + 1) * 0.42, 7.0 + k * 0.02, 8.7, { ...IVORY, cut: 0.03 }); } for (const s of [-1, 1]) rod(0, [s * 10.2, 9.3, 8.5], [0, 13.4, 8.5], 0.17, { ...RIM_GOLD, seg: 8 });
+            box(-7, 7, 7.7, 9.0, -6.5, 6.5, { ...IVORY, cut: 0.05 }); drum(0, 0, -0.5, 4.6, 9.0, 10.4, { seg: 28, per: 6 }); put(0, [[0, 10.4, -0.5, 4.5, 4.5], [0, 11.6, -0.5, 4.1, 4.1], [0, 12.8, -0.5, 3.0, 3.0], [0, 13.6, -0.5, 1.5, 1.5], [0, 13.9, -0.5, 0.001, 0.001]], { ...RIM_GOLD, seg: 28 }); puzzle(0, [0, 15.6, -0.5], 1.35, { mixed: 0, turn: [0, 0.6, 0], fine: true }); ringOf(0, [0, 11.1, 8.75], [0, 0, 1], 0.95, 0.16, { ...RIM_GOLD, parts: 24, seg: 8 }); puzzle(0, [0, 11.1, 8.8], 0.55, { mixed: 1 });
+            for (const s of [-1, 1]) flag(0, s * 9, 7.7, 7.5, 3.6, [0.08, 0.62, 0.36]);
+            // inside: a red carpet, two counters with glass, piles of gold, the elevator, lamps
+            box(-8.5, 8.5, 0.06, 0.10, -6.9, 4.6, { col: (p) => (Math.floor(p[0] + 50) + Math.floor(p[2] + 50) & 1 ? [0.94, 0.92, 0.86] : [0.30, 0.46, 0.38]), skin: MAT.plain, shine: 0.5, cut: 0.01 }); box(-1.1, 1.1, 0.10, 0.13, -6.2, 8.9, { col: [0.72, 0.08, 0.12], skin: T.cloth, size: 1, shine: 0 }); box(-8.5, 8.5, 6.92, 6.98, -6.9, 4.6, { col: [0.94, 0.90, 0.78], skin: MAT.plain, glow: 0.25 });
+            box(-8.5, 8.5, 0.1, 6.9, -6.92, -6.86, { col: [0.93, 0.89, 0.78], skin: MAT.plain, glow: 0.18 }); for (const s of [-1, 1]) box(s < 0 ? -8.5 : 8.44, s < 0 ? -8.44 : 8.5, 0.1, 6.9, -6.9, 4.6, { col: [0.93, 0.89, 0.78], skin: MAT.plain, glow: 0.18 });
+            for (const s of [-1, 1]) { box(s * 5 - 2.4, s * 5 + 2.4, 0.1, 1.1, -1.4, -0.6, { ...wood, cut: 0.05 }); box(s * 5 - 2.5, s * 5 + 2.5, 1.1, 1.22, -1.55, -0.45, { ...GREEN }); for (let q = 0; q < 6; q++) rod(0, [s * 5 - 2.3 + q * 0.92, 1.22, -1.0], [s * 5 - 2.3 + q * 0.92, 2.7, -1.0], 0.04, { ...RIM_GOLD, seg: 6 }); box(s * 5 - 2.4, s * 5 + 2.4, 2.66, 2.78, -1.08, -0.92, RIM_GOLD); coins(s * 5 + 1.6, 1.22, -0.8, 7); coins(s * 5 + 1.2, 1.22, -0.75, 4); bars(s * 7.2, 0.1, -5.6, 4); bars(s * 4.6, 0.1, -6.0, 3); puzzle(0, [s * 5 - 1.6, 1.44, -0.8], 0.20, { mixed: s + 2 }); for (const z of [-4, 1.5]) { rod(0, [s * 4.6, 5.6, z], [s * 4.6, 6.9, z], 0.04, RIM_GOLD); lump(0, [s * 4.6, 5.4, z], [0.34, 0.28, 0.34], GLOWLAMP); } }
+            for (const s of [-1, 1]) { box(s < 0 ? -1.5 : 0.04, s < 0 ? -0.04 : 1.5, 0.12, 3.6, -6.86, -6.66, steel); box(s * 1.72 - 0.16, s * 1.72 + 0.16, 0.1, 3.9, -6.9, -6.5, RIM_GOLD); } box(-1.9, 1.9, 3.66, 3.98, -6.9, -6.5, RIM_GOLD); box(-1.6, 1.6, 4.2, 5.2, -6.86, -6.7, GREEN); textOn(0, 'VAULT', 0, 4.7, -6.62, 0.09, [[1, 0.90, 0.45]]); lump(0, [2.3, 1.5, -6.72], [0.10, 0.10, 0.05], glowing([0.4, 1, 0.5], { seg: 10, steps: 6 }));
+        });
+
+
         // ---- the Cube Castle: white stone, blue roofs, gold, coloured glass. Origin = its middle, the gate looks to +z
         SPECIES.cube_castle = still(120, (look) => {
             const BLUE = [0.16, 0.30, 0.78], PURPLE = [0.44, 0.20, 0.72], PINK = [0.96, 0.62, 0.78], wall = (x0, x1, y0, y1, z0, z1) => { const w = Math.max(1, Math.round(Math.max(x1 - x0, z1 - z0) / 7)), h = Math.max(1, Math.round((y1 - y0) / 7)), wide = x1 - x0 > z1 - z0; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const a = wide ? [lerp(x0, x1, i / w), lerp(x0, x1, (i + 1) / w), z0, z1] : [x0, x1, lerp(z0, z1, i / w), lerp(z0, z1, (i + 1) / w)], b = [lerp(y0, y1, j / h), lerp(y0, y1, (j + 1) / h)]; plate(0, [(a[0] + a[1]) / 2, (b[0] + b[1]) / 2, (a[2] + a[3]) / 2], [(a[1] - a[0]) / 2, (b[1] - b[0]) / 2, (a[3] - a[2]) / 2], IVORY); } };
@@ -6077,7 +6117,22 @@
     // -------------------------------------------------------------------------
     const CubeLand = (() => {
         const GROUND = 40, WALL = 195, QUARTZ = 114, LAMP = 126, P = CubePark, CHESTS = [[-10, 41, -208], [10, 41, -208], [146, 65, 63]];
+        // 🏦 The vault deep under the bank: elevator (w 0 to 5), laser hall (w 6 to 35), and 1000 chests (w 38 to 57). a = left and right, w = the way in
+        const VAULT = { floor: 14, top: 21, x: P.BANK.x, z: P.BANK.z, hall: 36, end: 59, wide: 15, slim: 3, racks: [-15, -10, -9, -4, -3, 3, 4, 9, 10, 15] };
+        const inVault = (x, y, z) => { const w = VAULT.z - Math.floor(z), a = Math.floor(x) - VAULT.x; return y >= VAULT.floor - 1 && y < VAULT.top + 1.01 && Math.abs(a) <= VAULT.wide + 1 && w >= -1 && w <= VAULT.end + 1; };
+        const isBankChest = (x, y, z) => { const w = VAULT.z - z; return y > VAULT.floor && y < VAULT.floor + 6 && w >= 38 && w <= 57 && VAULT.racks.includes(x - VAULT.x); };
+        function vaultBlock(x, y, z) { // 0 = air
+            const a = x - VAULT.x, w = VAULT.z - z, b = Math.abs(a), big = w >= VAULT.hall, side = big ? VAULT.wide : VAULT.slim;
+            if (!inVault(x, y, z) || y < VAULT.floor || y > VAULT.top) return 0;
+            if (b > side + 1 && w !== VAULT.hall - 1) return 0;
+            const rim = b > side || w < 0 || w > VAULT.end || (w === VAULT.hall - 1 && b > VAULT.slim);
+            if (y === VAULT.floor) return rim ? 144 : big ? (b <= 1 ? 108 : (a + w) & 1 ? 114 : 90) : w < 6 ? 114 : b === 3 ? 144 : (a + w) & 1 ? 105 : 80;
+            if (y === VAULT.top) return !rim && (big ? w % 4 === 2 && [0, 7, 12].includes(b) : w % 4 === 2 && b === 2) ? LAMP : 105;
+            if (rim) return big ? (y === VAULT.top - 1 ? 108 : (y - VAULT.floor === 3 && w % 5 === 2) ? LAMP : 105) : y === VAULT.floor + 1 ? 144 : y === VAULT.top - 1 ? 144 : 105;
+            return isBankChest(x, y, z) ? 29 : 0;
+        }
         function build(baseX, baseZ, size, put) {
+            if (baseX <= VAULT.x + 16 && baseX + size > VAULT.x - 16 && baseZ <= VAULT.z + 1 && baseZ + size > VAULT.z - VAULT.end - 1) for (let z = baseZ; z < baseZ + size; z++) for (let x = baseX; x < baseX + size; x++) for (let y = VAULT.floor; y <= VAULT.top; y++) { const id = vaultBlock(x, y, z); if (id) put(x, y, z, id); }
             for (let z = baseZ; z < baseZ + size; z++) for (let x = baseX; x < baseX + size; x++) {
                 if (Math.hypot(x - P.HUB[0], z - P.HUB[1]) > P.R) continue; // the open sky
                 put(x, 35, z, 21);
@@ -6098,7 +6153,7 @@
                     for (const [cx, cy, cz] of CHESTS) if (x === cx && z === cz) put(x, cy, z, 29);
                     continue;
                 }
-                const near = (Math.abs(x) < 39 && z > -228 && z < -174) || (Math.abs(x) < 30 && z > -66 && z < 12) || Math.hypot(x, z - P.HUB[1]) < 9 || (Math.abs(x - P.PRISON.x) < 9 && Math.abs(z - P.PRISON.z) < 14);
+                const near = (Math.abs(x) < 39 && z > -228 && z < -174) || (Math.abs(x) < 30 && z > -66 && z < 12) || Math.hypot(x, z - P.HUB[1]) < 9 || (Math.abs(x - P.PRISON.x) < 9 && Math.abs(z - P.PRISON.z) < 14) || (Math.abs(x - P.BANK.x) < 9 && Math.abs(z - P.BANK.z) < 11);
                 if (near) for (let y = 41; y < 82; y++) if (P.wallAt(x, y, z)) put(x, y, z, WALL);
                 if (z === 13 && x >= -1 && x <= 2) for (let y = 41; y <= 45; y++) put(x, y, z, x === -1 || x === 2 || y === 41 || y === 45 ? 20 : 194); // the way home, right behind you
                 if (z === 13 && (x === -3 || x === 4)) for (let y = 41; y <= 46; y++) put(x, y, z, y === 46 ? LAMP : QUARTZ);
@@ -6108,7 +6163,7 @@
         // A save from before the park: keep what you built, but nothing inside its walls and no holes
         const keeps = (x, y, z, id) => id !== 0 && y > GROUND && Math.hypot(x - P.HUB[0], z - P.HUB[1]) <= P.R && !P.wallAt(x, y, z) && !P.treeBlock(x, y, z) && Math.hypot(x - 0.5, z - 8) > 6 && !P.STATUES.some(([, sx, sz]) => Math.abs(x - sx) < 8 && Math.abs(z - sz) < 8);
         const inOldPark = (x, y, z) => Math.hypot(x - P.HUB[0], z - P.HUB[1]) <= 149; // the park was smaller before
-        return { build, keeps, inOldPark, GROUND, WALL, ARRIVAL: { x: 0.5, y: 41.001, z: 8.5 }, CHESTS };
+        return { VAULT, inVault, isBankChest, vaultBlock, build, keeps, inOldPark, GROUND, WALL, ARRIVAL: { x: 0.5, y: 41.001, z: 8.5 }, CHESTS };
     })();
 
     function createInfiniteWorld(seedVal, dim = 'overworld') {
@@ -7907,6 +7962,7 @@
             const cx = floorDiv(wx, CS), cz = floorDiv(wz, CS);
             const ch = getChunk(cx, cz, true);
             const lx = mod(wx, CS), lz = mod(wz, CS);
+            if (dimension === 'cube' && wy < 36 && CubeLand.inVault(wx, wy, wz)) return false; // nobody breaks or builds in the vault of the bank
             if (ch.vox[(wy * CS + lz) * CS + lx] === CubeLand.WALL) return false; // a wall of the Cube-a-Verse
             ch.vox[(wy * CS + lz) * CS + lx] = id;
             ch.dirty = true;
@@ -9120,7 +9176,7 @@
             return body;
         }
         // 🧱 Blocky Mode: everybody who lives here is built from blocks (buildings, rides and fire stay as they are)
-        const NOT_ALIVE = /^(ride_|coaster_|park_|mech_fire|ray|blast|flying|cube_(castle|shop|prison|sign|island|fountain|statue))/;
+        const NOT_ALIVE = /^(ride_|coaster_|park_|mech_fire|ray|blast|flying|cube_(castle|shop|prison|bank|sign|island|fountain|statue))/;
         const isBlocky = (species, look) => blockyMode && !NOT_ALIVE.test(species) && !String(look).startsWith('far') && look !== 'shield';
         let blockJob = null; // the body that is cut into blocks now
         // What it wears (saddle, collar, door) is cut together with the body, so it is never hidden in the blocks
@@ -12260,7 +12316,9 @@ precision mediump float;
                 sharedThingIds.add(e[0]);
                 if (onlineRole === 'host') sharedThings.push({ at: elapsed, event: e }); // pass it on to the other guests
                 const [, kind, gid, dim, a, b, c, d] = e;
-                if (kind === 'take') {
+                if (kind === 'bankalarm') { bank.on = true; if (gid) addPopup('🚨 THE LASERS OF THE BANK ARE ON!', '#f87171'); }
+                else if (kind === 'jailfree') { if (Number(gid) === onlineSlot && bank.cell >= 0) bankRelease(String(dim || 'Your friend').slice(0, 24)); }
+                else if (kind === 'take') {
                     for (const list of Object.values(thingsOf)) { const i = list.findIndex((t) => t.gid && t.gid === gid); if (i >= 0) list.splice(i, 1); }
                 } else if (!Object.prototype.hasOwnProperty.call(thingsOf, dim)) continue;
                 else if (kind === 'toss') { // [id, 'toss', gid, dimension, item, how many, x, y, z, vx, vy, vz]
@@ -12381,7 +12439,7 @@ precision mediump float;
             }
         }
         function damagePlayer(rawDmg, msg, ignoreArmor = false, isPvp = false, attackerMob = null) {
-            if (rawDmg <= 0 || gameOver) return;
+            if (rawDmg <= 0 || gameOver || bank.cell >= 0) return; // safe behind bars
             const aggressor = attackerMob || currentUpdatingMob;
             if (!isPvp && aggressor && mobs.includes(aggressor) && !(aggressor.type === 'wolf' && aggressor.tamed)) {
                 lastMobAttackedPlayer = aggressor;
@@ -12521,6 +12579,7 @@ precision mediump float;
             parkRide = parkSpot = null;
             const dest = (targetDim === 'nether' || targetDim === 'end' || targetDim === 'cube') ? targetDim : 'overworld';
             if (dest === dimension) return false;
+            if (dimension === 'cube' && (bank.cell >= 0 || bank.alarm > 0) && !isOnlineGuest()) { addPopup('👮 YOU CANNOT LEAVE NOW!', '#60a5fa'); announceStatus('👮 "Stay here!" You cannot leave the Cube-a-Verse while the police have you.'); portalCooldown = 2.6; return false; }
             const prevDim = dimension;
             if (prevDim === 'overworld') {
                 overworldReturnPos = { x: player.x, y: player.y, z: player.z };
@@ -14706,6 +14765,8 @@ precision mediump float;
                 slots[3] = { id: 'b_16', qty: 8 };
                 slots[4] = { id: 'golden_apple', qty: 2 };
                 slots[5] = { id: 'b_162', qty: 1 };
+            } else if (dimension === 'cube' && CubeLand.isBankChest(x, y, z)) {
+                slots.fill(null).forEach((_, i) => { slots[i] = { id: 'b_113', qty: 64 }; }); // 🏦 full of netherite
             } else if (dimension === 'cube' && CubeLand.CHESTS.some(([cx, cy, cz]) => cx === x && cy === y && cz === z)) {
                 // 🧊 Treasure of the Cube Palace: enough trophies for a second Cube Portal!
                 const mine = x < 0 ? [['b_20', 10], ['diamond', 8], ['golden_apple', 3], ['b_11', 16], ['b_134', 8]] : [['gold', 16], ['b_112', 4], ['iron', 16], ['steak', 12], ['b_126', 12]];
@@ -14741,6 +14802,7 @@ precision mediump float;
             s.qty -= taken;
             if (s.qty <= 0) slots[slotIdx] = null;
             addItem(itemId, taken);
+            if (dimension === 'cube' && CubeLand.isBankChest(x, y, z)) bankStole(itemId, taken);
             // Put taken chest items right into the chosen bottom Hotbar square (works in BOTH Survival & Creative!)
             const hotbar = activeHotbarList();
             const bag = activeBagList();
@@ -14990,6 +15052,7 @@ precision mediump float;
                 if (isHorseCageChest(x, y, z)) titleEl.textContent = '🐴📦 Horse Rescue Chest';
                 else if (isInHauntedCastle(x, y, z)) titleEl.textContent = '🏰📦 Haunted Castle Chest';
                 else if (dimension === 'nether') titleEl.textContent = '🔥📦 Nether Fortress Chest';
+                else if (dimension === 'cube' && CubeLand.isBankChest(x, y, z)) titleEl.textContent = '🏦📦 Bank Chest: Netherite';
                 else if (dimension === 'cube' && CubeLand.CHESTS.some(([cx, cy, cz]) => cx === x && cy === y && cz === z)) titleEl.textContent = '🧊📦 Cube Palace Treasure';
                 else titleEl.textContent = '📦 Storage Chest';
             }
@@ -15641,6 +15704,7 @@ precision mediump float;
                         const idx = rowOff + (bx - bx0);
                         const id = vox[idx];
                         if (id === 0 || id === 8 || id === 153 || id === 194 || id === 154 || id === 155 || id === 156 || id === 163) continue;
+                        if (by < 36 && inBankVault(bx, by, bz)) continue;
                         if (id === 21) {
                             touchedBedrock = true;
                             if (!breakBedrock) continue;
@@ -16030,6 +16094,7 @@ precision mediump float;
         }
 
         function toggleRideMech(forceState, targetMech = null) {
+            if (forceState !== false && !ridingMech && (bank.cell >= 0 || inBankVault(player.x, player.y, player.z))) { addPopup('🤖 THE MECH IS TOO BIG FOR THIS ROOM!', '#fde047'); return false; }
             const rideable = getRideableMechs();
             if (!godMode || rideable.length === 0) {
                 ridingMech = false;
@@ -18830,6 +18895,7 @@ precision mediump float;
                 godOreFoundCount,
                 rainbowChestOpened,
                 chests: chestStore,
+                bank: { on: bank.on, cell: bank.cell, mined: Math.floor(bank.mined), loot: Object.assign({}, bank.loot) },
                 spawners: Array.from(spawnerConfig).filter(([, c]) => c.chosen).slice(-300).map(([k, c]) => [k, c.mobType]),
                 animalBreedReadyAt,
                 mechBreedReadyAt,
@@ -18973,6 +19039,7 @@ precision mediump float;
                 }
             }
             openChestPos = null;
+            resetBank(d.bank);
             spawnerConfig.clear();
             if (Array.isArray(d.spawners)) {
                 for (const row of d.spawners) if (Array.isArray(row) && SPAWNER_MOBS.includes(row[1])) spawnerConfig.set(String(row[0]), { mobType: row[1], timer: 2.5, chosen: true });
@@ -22680,6 +22747,7 @@ precision mediump float;
             const { x, y, z, id } = hit;
             const def = BLOCKS[id];
             if (!def) return;
+            if (inBankVault(x, y, z)) { addPopup('🏦 THE BANK IS TOO STRONG!', '#94a3b8'); miningProgress = 0; return; }
             if ((y === 0 || def.indestructible) && mode !== 'creative') {
                 addPopup('⬛ Bedrock is unbreakable!', '#94a3b8');
                 announceStatus('⬛ You hit Bedrock at the bottom of the world — it cannot be broken!');
@@ -23071,6 +23139,7 @@ precision mediump float;
 
         // Progressive timed mining — NEVER instant in Survival OR Creative, NEVER mines with food or God Ore!
         function stepProgressiveMining(dt) {
+            if (bank.cell >= 0) { clearMiningCracks(); bankDig(dt); return; } // ⛏️ in jail you mine the bars
             if (isHoldingFood() || isHoldingGodOre()) {
                 clearMiningCracks();
                 return;
@@ -23082,6 +23151,7 @@ precision mediump float;
             const hit = targetHit.hit;
             const def = BLOCKS[hit.id];
             if (!def) { clearMiningCracks(); return; }
+            if (inBankVault(hit.x, hit.y, hit.z)) { clearMiningCracks(); if (Math.random() < dt * 2) addPopup(hit.id === 29 ? '📦 TAP THE CHEST TO OPEN IT!' : '🏦 THE BANK IS TOO STRONG!', '#94a3b8'); return; }
             if ((hit.y === 0 || def.indestructible) && mode !== 'creative') {
                 clearMiningCracks();
                 if (Math.random() < dt * 2.5) addPopup('⬛ Bedrock is unbreakable!', '#94a3b8');
@@ -24292,6 +24362,7 @@ precision mediump float;
             }
             let { x, y, z } = hit.prev;
             if (y <= 0 || y >= CH - 1) return false;
+            if (inBankVault(x, y, z) || bank.cell >= 0) { addPopup(bank.cell >= 0 ? '🔒 YOU CANNOT BUILD IN JAIL!' : '🏦 YOU CANNOT BUILD IN THE BANK!', '#facc15'); return false; }
             // 🚪 Oak Doors are TWO blocks tall like in Minecraft — fit into a 2-high doorframe whether tapping floor or lintel!
             if (heldIt.blockId === 166) {
                 if ((y + 1 >= CH - 1 || world.get(x, y + 1, z) !== 0) && y > 1 && world.get(x, y - 1, z) === 0) {
@@ -27096,7 +27167,7 @@ precision mediump float;
         const PARK_ICONS = { cube_bread: '🍞', pizza_slice: '🍕', ice_cream: '🍦', cube_burger: '🍔', cotton_candy: '🍭', lemonade: '🍋', b_20: '🏆', gold_helmet: '👑', popcorn: '🍿', donut: '🍩' };
         // Only hot food is cooked. Everything else is ready at once; how the seller hands it to you:
         const PARK_READY = { ice_cream: ['🍦 The seller scoops', 'ENJOY IT COLD!'], cotton_candy: ['🍭 The candy seller picks', 'SO SWEET!'], lemonade: ['🥤 The seller pours', 'FRESH AND COOL!'], b_20: ['🧸 The toy seller takes from the shelf', 'HAVE FUN!'], gold_helmet: ['🎩 The hat seller finds', 'IT FITS YOU!'] };
-        const PARK_WORDS = ['Did you see the Cube Prison next to the big wheel? The crooks are inside!', 'Welcome to the Cube-a-Verse!', 'Did you see the Cube God behind the castle?', 'The middle of each side of a 3x3 never moves. Try it!', 'I solved my first cube today!', 'The roller coaster is SO fast!', 'White is always opposite yellow on a cube.', 'My favourite snack is cotton candy.', 'A 3x3 cube has 43 quintillion mixes!', 'Look for the 12 golden cubes. They fly around the park!', 'Did you meet the mech on the throne?', 'You can ride everything here for free!', 'Step on a green pad and jump to the sky!', 'First the cross, then the corners. That is how I learn.', 'The Cloud Express drives around the whole island.', 'I want to be a speed cuber one day!', 'The Sky Drop Tower tickles in my tummy!', 'Every five minutes the Cube King walks around the park. He looks if everything is OK.', 'Psst! Six sneaky crooks hide in this park. Look behind the shops and the statues!', 'The crooks wear cloaks in the colours of the ground. You have to look very well!'];
+        const PARK_WORDS = ['The Cube Bank has 1000 chests of netherite. Do not steal them!', 'I saw red lasers in the vault of the bank. You can jump over some of them.', 'Did you see the Cube Prison next to the big wheel? The crooks are inside!', 'Welcome to the Cube-a-Verse!', 'Did you see the Cube God behind the castle?', 'The middle of each side of a 3x3 never moves. Try it!', 'I solved my first cube today!', 'The roller coaster is SO fast!', 'White is always opposite yellow on a cube.', 'My favourite snack is cotton candy.', 'A 3x3 cube has 43 quintillion mixes!', 'Look for the 12 golden cubes. They fly around the park!', 'Did you meet the mech on the throne?', 'You can ride everything here for free!', 'Step on a green pad and jump to the sky!', 'First the cross, then the corners. That is how I learn.', 'The Cloud Express drives around the whole island.', 'I want to be a speed cuber one day!', 'The Sky Drop Tower tickles in my tummy!', 'Every five minutes the Cube King walks around the park. He looks if everything is OK.', 'Psst! Six sneaky crooks hide in this park. Look behind the shops and the statues!', 'The crooks wear cloaks in the colours of the ground. You have to look very well!'];
         const parkClock = (id) => elapsed + (parkShift[id] || 0);
         const parkDay = () => new Date().toDateString();
         let parkBook = null; // what you found today: golden cubes and ride stamps
@@ -27181,7 +27252,7 @@ precision mediump float;
         }
         // 🔒 The prison. A caught crook sits in its own cell until the next round of the King; three old rascals are always there
         const JAIL_WORDS = ['I only wanted ONE donut. Or nine.', 'I am not a crook! I am a... tree. Yes. A tree.', 'Psst! Do you have a spoon? I dig a tunnel. Slowly.', 'The bed is nice here. Do not tell the police!', 'They gave me a cube. I solved one side! In four days.', 'I took the pizza. The pizza was worth it.', 'Next time I hide BEHIND the statue, not IN FRONT of it.', 'Can you ask the chef for some cotton candy? For... a friend.', 'I promise to be good! From tomorrow on. Maybe.', 'My cloak was invisible! Everybody saw it, but it was invisible.', 'The Cube King says I must say sorry 100 times. I am at 7.', 'I counted the bars. There are too many.'];
-        const jailed = () => [...crooks.filter((c) => c.caught).map((c) => ({ id: c.id, cell: CubePark.PRISON.crook[c.id], since: c.jail || -99 })), ...CubePark.PRISON.old.map((cell, i) => ({ id: 6 + i, cell, since: -99, old: true }))];
+        const jailed = () => [...crooks.filter((c) => c.caught).map((c) => ({ id: c.id, cell: CubePark.PRISON.crook[c.id], since: c.jail || -99 })), ...CubePark.PRISON.old.map((cell, i) => ({ id: 6 + i, cell, since: -99, old: true }))].filter((j) => !bankCellTaken(j.cell));
         const jailPlace = (j) => { const [lx, lz] = CubePark.PRISON.cells[j.cell], t = elapsed + j.id * 5.3, walks = j.id % 3 === 0, side = walks ? Math.sin(t * 0.55) * 0.72 : j.id % 3 === 1 ? 0 : 0.35; return { lx: lx + side, lz: lz + (walks ? 0.8 : j.id % 3 === 1 ? 1.45 : 1.0), go: walks ? Math.min(1, Math.abs(Math.cos(t * 0.55)) * 1.6) : 0, turn: walks ? (Math.cos(t * 0.55) > 0 ? 1 : -1) * Math.PI / 2 * Math.min(1, Math.abs(Math.cos(t * 0.55)) * 2.4) : 0, t }; };
         function drawPrison(big, me) {
             const P = CubePark, J = P.PRISON, G = 41, far = me(J.x, J.z); if (far > 170) return;
@@ -27189,7 +27260,8 @@ precision mediump float;
             if (far > 60) return;
             const put = (kind, look, lx, lz, turn, size, a) => { const [x, z] = P.toWorld(J, lx, lz); drawParkPerson(kind, look, x + 0.5, G, z + 0.5, J.yaw + turn, size, a, Math.min(far, me(x, z))); };
             for (const j of jailed()) { const p = jailPlace(j), said = elapsed - (jailTalk[j.id] || -99) < 3, sad = j.id % 3 === 1; put('cube_sneak', j.id % 4, p.lx, p.lz, said ? 0 : p.turn, 1.25, { time: p.t, walk: (p.t * 0.9) % 1000, go: said ? 0 : p.go, hold: sad ? 1 : 0, wave: said ? 1 : 0, nod: sad ? 0.15 : 0, look: 0.4 * Math.sin(p.t * 0.7), breath: Math.sin(p.t * 1.4) }); }
-            put('cube_police', 0, 8.2, 4.2, Math.PI, 1.05, { time: elapsed, breath: Math.sin(elapsed), wave: far < 14 && Math.sin(elapsed * 0.5) > 0.4 ? 1 : 0 }); // at the desk
+            const naps = guardSleeps() && bankPals().length > 0; if (naps) for (let k = 0; k < 3; k++) { const [zx, zz] = P.toWorld(J, 8.2, 4.0), u = (elapsed * 0.5 + k / 3) % 1; pushBox(null, zx + 0.5 + 0.3 * Math.sin(u * 5), G + 2.2 + u, zz + 0.5, 0.10 + u * 0.08, 0.10 + u * 0.08, 0.10, [0.75, 0.9, 1]); }
+            put('cube_police', 0, 8.2, 4.2, Math.PI, 1.05, { time: elapsed, breath: Math.sin(elapsed * (naps ? 0.6 : 1)), nod: naps ? 0.55 : 0, wave: !naps && far < 14 && Math.sin(elapsed * 0.5) > 0.4 ? 1 : 0 }); // at the desk
             for (const s of [-1, 1]) put('cube_police', 0, s * 3.6, 7.6, 0, 1.12, { time: elapsed + s, breath: Math.sin(elapsed + s), wave: s > 0 && far < 16 ? 1 : 0 }); // the guards at the door
         }
         const jailTalk = {}; let jailSeen = false;
@@ -27203,6 +27275,162 @@ precision mediump float;
             const y = 41 + king.y + 60 * king.size, x = king.x + Math.sin(king.yaw) * 3, z = king.z + Math.cos(king.yaw) * 3;
             for (let k = 0; k < 40; k++) { const t = k / 39, w = 0.12 + 0.5 * t * (1 - age); pushBox(null, x + (b.x - x) * t - w / 2, y + (41.3 - y) * t, z + (b.z - z) * t - w / 2, w, w, w, [0.35, 0.95, 1]); }
             for (let k = 0; k < 20; k++) { const a = k * 2.4, r = age * 3; pushBox(null, b.x + Math.sin(a) * r, 41.2 + (k % 5) * 0.4 + age * 2, b.z + Math.cos(a) * r, 0.16, 0.16, 0.16, [1, 0.85, 0.3]); }
+        }
+
+        // ---- 🏦 The Cube Bank: 1000 chests of netherite deep under the park. The first thief is always caught, and then the lasers stay on.
+        // Whoever comes through the lasers without touching them can steal in secret. Jail: mine the bars for five minutes, or a friend steals the keys
+        const JAIL_TIME = 300, JAIL_ORDER = [4, 1, 7, 2, 6, 0, 8, 3, 5]; // which cell a player gets
+        const bank = { on: false, cell: -1, mined: 0, digging: false, dugAt: -1, loot: {}, alarm: 0, siren: 0, sneaked: false, keys: false, w: 0, a: 0, share: 0, told: false, beep: 0 };
+        const inBankVault = (x, y, z) => dimension === 'cube' && y < 36 && CubeLand.inVault(x, y, z);
+        function resetBank(saved) {
+            Object.assign(bank, { on: false, cell: -1, mined: 0, digging: false, dugAt: -1, loot: {}, alarm: 0, sneaked: false, keys: false, told: false });
+            if (!saved || typeof saved !== 'object') return;
+            bank.on = Boolean(saved.on); const c = Math.floor(Number(saved.cell));
+            if (c >= 0 && c < 9) { bank.cell = c; bank.mined = Math.max(0, Math.min(JAIL_TIME - 1, Number(saved.mined) || 0)); }
+            for (const [id, n] of Object.entries(saved.loot || {})) if (ITEMS[id] && n > 0 && Number.isFinite(n)) bank.loot[id] = Math.floor(n);
+        }
+        const bankAt = () => [player.x - 0.5 - CubeLand.VAULT.x, CubeLand.VAULT.z - (player.z - 0.5)]; // where you are in the vault: [left and right, the way in]
+        const guardSleeps = () => elapsed % 12 < 7;
+        const bankTime = () => { const s = Math.max(0, Math.ceil(JAIL_TIME - bank.mined)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+        // Friends who sit in a cell now: we see it from the place where they are
+        function bankPals() {
+            const out = []; if (!onlineActive || dimension !== 'cube') return out;
+            for (const [slot, r] of Object.entries(remotePlayers)) {
+                if (!r || Number(slot) === onlineSlot || !(Math.abs((r.ty ?? r.y) - 41) < 1.5)) continue;
+                const [lx, lz] = CubePark.toLocal(CubePark.PRISON, (r.tx ?? r.x) - 0.5, (r.tz ?? r.z) - 0.5); if (lz < -7 || lz > -3 || Math.abs(lx) > 11.3) continue;
+                out.push({ slot: Number(slot), name: String(r.name || 'YOUR FRIEND').slice(0, 24), cell: Math.max(0, Math.min(8, Math.round(lx / 2.5) + 4)) });
+            }
+            return out;
+        }
+        const bankCellTaken = (cell) => cell === bank.cell || bankPals().some((o) => o.cell === cell);
+        // The lasers at the time t: [from a, to a, height, way in, standing]. Every gate can be passed
+        function bankLasers(t) {
+            const out = [], fence = (a0, a1, w) => { for (let h = 0.3; h < 5.8; h += 0.6) out.push([a0, a1, h, w]); };
+            out.push([-3.5, 3.5, 0.35, 9]);                                            // 1: jump over it
+            out.push([3.2 * Math.sin(t * 0.8), 0, 0, 13, true]);                       // 2: a standing beam goes from side to side
+            if (t % 4.4 < 2.2) fence(-3.5, 3.5, 17);                                   // 3: on and off
+            fence(-3.5, 0.7, 21); fence(-0.7, 3.5, 24.5);                              // 4: around the corner
+            out.push([-3.5, 3.5, 1.65 + 1.5 * Math.sin(t * 1.1), 28.5]);               // 5: up and down: walk under it
+            out.push([-3.5, 3.5, 0.35, 32], [-3.5, 3.5, 0.35, 33.1]);                  // 6: one long jump over two
+            return out;
+        }
+        function laserTouches(a, up, w, t) {
+            for (const [a0, a1, h, lw, stands] of bankLasers(t)) {
+                if (Math.abs(w - lw) > 0.32) continue;
+                if (stands ? Math.abs(a - a0) < 0.32 : a + 0.3 > a0 && a - 0.3 < a1 && h > up - 0.02 && h < up + 1.8) return true;
+            }
+            return false;
+        }
+        function bankStole(id, n) {
+            if (bank.cell >= 0) return; bank.loot[id] = (bank.loot[id] || 0) + n;
+            if (bank.on && bank.sneaked) { if (!bank.told) { bank.told = true; addPopup('🤫 NOBODY SAW YOU!', '#4ade80'); announceStatus('🤫 You came through the lasers, so nobody knows that you are here. Now go back to the elevator, and do not touch a laser!'); } return; }
+            if (bank.alarm > 0) return;
+            bank.alarm = 4; bank.siren = 0; if (!bank.on) { bank.on = true; shareThing(['bankalarm', 1]); }
+            addPopup('🚨 ALARM! SOMEBODY STEALS FROM THE BANK!', '#f87171'); announceStatus('🚨 The alarm rings! The police are on their way to the vault...');
+        }
+        function bankJail(words) {
+            const dlg = document.getElementById('cubecraft-chest-dialog'); if (dlg && dlg.open && typeof dlg.close === 'function') dlg.close(); openChestPos = null;
+            if (ridingMech) toggleRideMech(false); parkRide = null; player.ridingHorse = null; player.ridingSpider = null;
+            for (const id of Object.keys(bank.loot)) { const n = mode === 'creative' ? bank.loot[id] : Math.min(bank.loot[id], inv[id] || 0); if (n > 0) { consumeItem(id, n); bank.loot[id] = n; } else delete bank.loot[id]; } // the police keep it until you are out
+            const taken = bankPals().map((o) => o.cell), slot = onlineActive ? Math.max(0, onlineSlot) : 0, order = JAIL_ORDER.slice(slot % 9).concat(JAIL_ORDER.slice(0, slot % 9));
+            Object.assign(bank, { cell: order.find((c) => !taken.includes(c)) ?? order[0], mined: 0, digging: false, alarm: 0, sneaked: false, keys: false, told: false });
+            bankSit(true); player.yaw = CubePark.PRISON.yaw + Math.PI; player.pitch = 0; clearMiningCracks(); parkSpot = null; parkLookCd = 0; playCraftSfx('siren'); syncHUD();
+            addPopup('👮 "GOT YOU! OFF TO JAIL!"', '#60a5fa'); announceStatus(`👮 ${words} You are in the Cube Prison. Mine the bars for 5 minutes: hold the mine button, or press the green button once. A friend online can also steal the keys and free you.`);
+        }
+        function bankSit(first) { // you stay in the cell
+            const J = CubePark.PRISON, [cx] = J.cells[bank.cell]; let [lx, lz] = CubePark.toLocal(J, player.x - 0.5, player.z - 0.5);
+            if (first || Math.abs(lx - cx) > 2 || lz > -2 || lz < -8 || Math.abs(player.y - 41) > 3) { lx = cx + 0.35; lz = -4.6; }
+            lx = Math.max(cx - 0.8, Math.min(cx + 0.8, lx)); lz = Math.max(-5.3, Math.min(-3.9, lz)); const [x, z] = CubePark.toWorld(J, lx, lz);
+            player.x = x + 0.5; player.z = z + 0.5; if (first || player.y < 41 || player.y > 42.8) { player.y = 41.001; player.vy = 0; } fallPeakY = player.y; flyMode = false;
+        }
+        function bankDig(dt) {
+            if (bank.cell < 0 || bank.dugAt === elapsed) return; bank.dugAt = elapsed;
+            const was = bank.mined; bank.mined += dt; handSwing = Math.max(handSwing, 0.35 + 0.55 * Math.abs(Math.sin(elapsed * 12)));
+            if (Math.floor(was * 2.5) !== Math.floor(bank.mined * 2.5)) { playCraftSfx('hit'); if (Math.floor(bank.mined * 2.5) % 3 === 0) spawnBreakParticles('#e2e8f0', 4); }
+            const m = Math.floor(bank.mined / 60); if (m > Math.floor(was / 60) && m < 5) { addPopup(`⛏️ ${m} OF 5 MINUTES!`, '#facc15'); announceStatus(`⛏️ The bars get thinner! ${5 - m} more minute${m === 4 ? '' : 's'}.`); }
+            if (bank.mined >= JAIL_TIME) bankRelease('');
+        }
+        function bankLootBack() {
+            let n = 0; for (const [id, q] of Object.entries(bank.loot)) { addItem(id, q); n += q; } bank.loot = {}; return n;
+        }
+        function bankRelease(friend) {
+            const J = CubePark.PRISON, [x, z] = CubePark.toWorld(J, J.cells[Math.max(0, bank.cell)][0], -1.2), here = dimension === 'cube', n = bankLootBack();
+            Object.assign(bank, { cell: -1, mined: 0, digging: false, alarm: 0 }); if (here) { Object.assign(player, { x: x + 0.5, y: 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; }
+            parkSpot = null; parkLookCd = 0; playCraftSfx('levelup'); spawnBreakParticles('#e2e8f0', 26); awardXP(30); syncHUD();
+            addPopup(friend ? `🔓 ${friend.toUpperCase()} FREED YOU!` : '⛏️ YOU ARE FREE!', '#4ade80'); announceStatus(`${friend ? `🗝️ ${friend} opened your cell with the keys!` : '⛏️ CLANG! The bars break and you are free!'} ${n ? `You get everything back that you stole: ${n} blocks of netherite!` : ''}`);
+        }
+        function bankAway() { // you are not in the Cube-a-Verse
+            bank.alarm = 0; bank.keys = false; bank.sneaked = false; if (bank.cell < 0) { bank.loot = {}; return; }
+            if (isOnlineGuest()) { bankRelease(''); return; } // the host took everybody to another land
+            if (gameOver || !active) return;
+            travelToDimension('cube'); if (dimension === 'cube') { bankSit(true); addPopup('👮 BACK TO YOUR CELL!', '#60a5fa'); announceStatus(`👮 "You still have ${bankTime()} minutes to mine!" You are back in the Cube Prison.`); }
+        }
+        function stepBank(dt) {
+            if (onlineActive && onlineRole === 'host' && bank.on && (bank.share -= dt) <= 0) { bank.share = 15; shareThing(['bankalarm', 0]); } // for friends who come later
+            if (bank.cell >= 0) { player.ridingHorse = null; parkRide = null; bankSit(false); if (bank.digging) bankDig(dt); return; }
+            if (bank.alarm > 0) {
+                bank.alarm -= dt; bank.siren -= dt; if (bank.siren <= 0) { bank.siren = 1.3; playCraftSfx('siren'); }
+                if (bank.alarm <= 0) { bankJail('The police caught you in the vault!'); return; }
+            }
+            if (!inBankVault(player.x, player.y, player.z)) { bank.w = 0; return; }
+            flyMode = false; const [a, w] = bankAt(), jump = bank.w > 0 && Math.abs(w - bank.w) > 1.6; // a teleport does not help
+            if (bank.on) {
+                if (bank.w > 0 && bank.w < 35 && w >= 35 && !jump) { bank.sneaked = true; addPopup('😎 YOU ARE THROUGH THE LASERS!', '#4ade80'); playCraftSfx('levelup'); announceStatus('😎 No laser touched you! Take what you can carry, and go back the same way.'); }
+                if (laserTouches(a, player.y - CubeLand.VAULT.floor - 1, w, elapsed) || (jump && Math.min(w, bank.w) < 33 && Math.max(w, bank.w) > 9)) { hurtFlash = 0.4; bankJail('You touched a laser!'); return; }
+            }
+            bank.w = w; bank.a = a;
+        }
+        function bankSpot() {
+            if (bank.cell >= 0) return { kind: 'bankdig', text: bank.digging ? `⛏️ MINING THE BARS... ${bankTime()} LEFT (X = REST)` : `⛏️ MINE THE BARS: ${bankTime()} LEFT (X)` };
+            if (inBankVault(player.x, player.y, player.z)) return bankAt()[1] < 3.6 ? { kind: 'bankup', text: '🛗 TAKE THE ELEVATOR UP (X)' } : null;
+            if (Math.abs(player.y - 41.4) > 3.2) return null;
+            const x = player.x - 0.5, z = player.z - 0.5, [bx, bz] = CubePark.toLocal(CubePark.BANK, x, z);
+            if (Math.abs(bx) < 2.2 && bz < -3.4 && bz > -7) return { kind: 'bankdown', text: '🛗 ELEVATOR DOWN TO THE VAULT (X)' };
+            const pals = bankPals(); if (!pals.length) return null;
+            const [lx, lz] = CubePark.toLocal(CubePark.PRISON, x, z);
+            if (lz > -3 && lz < 0.6) { const who = pals.find((o) => Math.abs(CubePark.PRISON.cells[o.cell][0] - lx) < 1.25); if (who) return { kind: 'bankfree', who, text: bank.keys ? `🔓 FREE ${who.name.toUpperCase()} (X)` : `🔒 ${who.name.toUpperCase()} NEEDS THE KEYS: THEY HANG NEXT TO THE DOOR` }; }
+            if (!bank.keys && Math.hypot(lx - 5.6, lz - 4.4) < 2.1) return { kind: 'bankkeys', text: guardSleeps() ? '🗝️ THE GUARD SLEEPS: STEAL THE KEYS (X)' : '👮 THE GUARD LOOKS AT YOU... WAIT!' };
+            return null;
+        }
+        function bankLift(down) {
+            const V = CubeLand.VAULT, [x, z] = down ? [V.x, V.z - 1.6] : CubePark.toWorld(CubePark.BANK, 0, -2.6);
+            Object.assign(player, { x: x + 0.5, y: down ? V.floor + 1.001 : 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0, yaw: down ? 0 : CubePark.BANK.yaw + Math.PI, pitch: 0 }); fallPeakY = player.y; flyMode = false; bank.w = down ? 1.6 : 0; bank.sneaked = false; bank.told = false; clearMiningCracks(); playCraftSfx('pop');
+        }
+        function useBankSpot(spot) {
+            if (spot.kind === 'bankdig') { bank.digging = !bank.digging; playCraftSfx('hit'); if (bank.digging) announceStatus(`⛏️ You mine the bars. ${bankTime()} minutes to go. Your work is saved.`); }
+            else if (spot.kind === 'bankdown') {
+                bankLift(true); addPopup('🏦 THE VAULT: 1000 CHESTS OF NETHERITE', '#facc15');
+                announceStatus(bank.on ? '🚨 The lasers are on! You can pass every one of them: jump, walk under, or wait. If you touch one, you go to jail.' : '🏦 Deep under the park: 1000 chests full of netherite. It is very quiet here. But if you steal, the police will get you!');
+            } else if (spot.kind === 'bankup') {
+                if (bank.alarm > 0) { addPopup('🚨 THE ELEVATOR IS LOCKED!', '#f87171'); return; }
+                const n = Object.values(bank.loot).reduce((s, q) => s + q, 0); bankLift(false); bank.loot = {};
+                if (n) { awardXP(60); playCraftSfx('levelup'); addPopup('😎💰 THE PERFECT ROBBERY!', '#4ade80'); announceStatus(`😎💰 You came out with ${n} blocks of netherite, and nobody saw you!`); }
+            } else if (spot.kind === 'bankkeys') {
+                if (!guardSleeps()) { addPopup('👮 "HANDS OFF MY KEYS!"', '#60a5fa'); announceStatus('👮 The guard is awake. Wait until the guard sleeps, then take the keys.'); return; }
+                bank.keys = true; playCraftSfx('pop'); addPopup('🗝️ YOU HAVE THE KEYS!', '#facc15'); announceStatus('🗝️ Quick! Go to the cell of your friend and open it.');
+            } else if (spot.kind === 'bankfree') {
+                if (!bank.keys) { announceStatus('🔒 The keys hang on the board next to the door. Take them when the guard sleeps.'); return; }
+                bank.keys = false; shareThing(['jailfree', spot.who.slot, getMyOnlineName()]); playCraftSfx('levelup'); awardXP(30); addPopup(`🔓 YOU FREED ${spot.who.name.toUpperCase()}!`, '#4ade80'); announceStatus(`🔓 You opened the cell. ${spot.who.name} is free!`);
+            }
+        }
+        function drawBank(big, me) {
+            const P = CubePark, B = P.BANK, G = 41, far = me(B.x, B.z); if (far > 190) return;
+            big('cube_bank', 0, B.x, G, B.z, B.yaw, { time: elapsed }, 15, 18); if (far > 60) return;
+            const put = (kind, look, lx, lz, turn, size, a) => { const [x, z] = P.toWorld(B, lx, lz); drawParkPerson(kind, look, x + 0.5, G, z + 0.5, B.yaw + turn, size, a, Math.min(far, me(x, z))); };
+            for (const s of [-1, 1]) { put('cube_adult', s < 0 ? 1 : 4, s * 5, -2.4, 0, 1.08, { time: elapsed + s, breath: Math.sin(elapsed + s), wave: far < 12 && Math.sin(elapsed * 0.6 + s) > 0.5 ? 1 : 0 }); put('cube_police', 0, s * 5.5, 7.6, 0, 1.12, { time: elapsed + s, breath: Math.sin(elapsed + s) }); }
+            put('cube_adult', 3, 5.2, 0.7, Math.PI, 1.05, { time: elapsed, hold: 1, breath: Math.sin(elapsed * 1.2) });
+        }
+        function drawVault() {
+            const V = CubeLand.VAULT, G = V.floor + 1, X = V.x + 0.5, Z = V.z + 0.5, t = elapsed; showBody('cube_bank', 1, { x: X, y: G, z: Z, yaw: 0, scale: 1 }, { time: t }, 1);
+            const red = bank.alarm > 0 && Math.floor(t * 4) & 1, seen = (w, r = 1) => parkSees(X, G, Z - w, 4 * r, 6);
+            for (const w of [9, 13, 17, 21, 24.5, 28.5, 32, 33.1]) if (seen(w)) for (const s of [-1, 1]) pushBox(null, X + s * 3.46 - 0.06, G + 5.2, Z - w - 0.12, 0.12, 0.24, 0.24, bank.on ? [1, 0.15, 0.1] : [0.2, 1, 0.35]); // red = on, green = off
+            if (red) for (let w = 2; w < 58; w += 8) pushBox(null, X - 0.3, G + 5.75, Z - w, 0.6, 0.2, 0.6, [1, 0.1, 0.1]);
+            if (!bank.on) return;
+            for (const [a0, a1, h, w, stands] of bankLasers(t)) for (const [r, c] of [[0.03, [1, 0.85, 0.8]], [0.055, [1, 0.08, 0.06]]]) {
+                if (!seen(w)) continue;
+                if (stands) { for (const q of [-r, r]) pushBox(null, X + a0 - 0.02 + q, G, Z - w - 0.02, 0.04, 6, 0.04, c); pushBox(null, X + a0 - 0.14, G + 5.85, Z - w - 0.14, 0.28, 0.15, 0.28, [0.2, 0.2, 0.24]); pushBox(null, X + a0 - 0.14, G, Z - w - 0.14, 0.28, 0.05, 0.28, [0.2, 0.2, 0.24]); }
+                else for (const q of [-r, r]) pushBox(null, X + a0, G + h - 0.02 + q, Z - w - 0.02, a1 - a0, 0.04, 0.04, c);
+            }
         }
 
         // ---- 🚓 The police of the Cube-a-Verse: when you see a crook, call them (button or key Y). A helicopter comes, an officer slides down the rope and takes the bad guy away
@@ -27291,10 +27519,11 @@ precision mediump float;
             }
         }
         function stepPark(dt) {
-            if (dimension !== 'cube') { parkLookCd -= dt; if (parkLookCd <= 0) { parkLookCd = 0.4; leaveParkFood(); } parkRide = null; if (parkSpot) { parkSpot = null; syncHUD(); } return; }
+            if (dimension !== 'cube') { bankAway(); if (dimension !== 'cube') { parkLookCd -= dt; if (parkLookCd <= 0) { parkLookCd = 0.4; leaveParkFood(); } parkRide = null; if (parkSpot) { parkSpot = null; syncHUD(); } return; } }
+            stepBank(dt);
             const inside = (o, room) => { const dx = o.x - CubePark.HUB[0], dz = o.z - CubePark.HUB[1], r = Math.hypot(dx, dz), R = CubePark.R - room; if (r > R) { o.x = CubePark.HUB[0] + dx / r * R; o.z = CubePark.HUB[1] + dz / r * R; } };
             inside(player, 2.5); if (riddenMech) inside(riddenMech, 14); for (const m of mobs) inside(m, 4);
-            if (player.y < 37) { Object.assign(player, CubeLand.ARRIVAL, { vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; }
+            if (player.y < 37 && !inBankVault(player.x, player.y, player.z)) { Object.assign(player, CubeLand.ARRIVAL, { vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; }
             stepKing(dt); stepCrooks(dt); stepParkFolk(dt);
             const book = parkPass();
             if (Math.abs(player.y - 41.6) < 3) CubePark.GOLD.forEach(([x, z], i) => {
@@ -27326,7 +27555,9 @@ precision mediump float;
             const ready = PARK_READY[shop.gift]; announceStatus((ready ? `${ready[0]} one ${what} for you. ${ready[1]}` : `👨‍🍳 The ${what} is ready. Enjoy!`) + (ITEMS[shop.gift].parkOnly ? ` You have ${inv[shop.gift]} now. Eat it here: it stays in the Cube-a-Verse.` : ''));
         }
         function findParkSpot() {
-            if (parkRide || riddenMech || player.ridingHorse || player.ridingSpider || Math.abs(player.y - 41.4) > 3.2) return null;
+            if (parkRide || riddenMech || player.ridingHorse || player.ridingSpider) return null;
+            const money = bankSpot(); if (money || bank.cell >= 0) return money;
+            if (Math.abs(player.y - 41.4) > 3.2) return null;
             const x = player.x - 0.5, z = player.z - 0.5;
             for (const c of crooks) if (!c.caught && !c.held && Math.hypot(c.x - x, c.z - z) < 2.8) return { kind: 'crook', who: c, text: '🕵️ CATCH THE SNEAKY CROOK (X)' };
             const cell = jailSpot(x, z); if (cell) return cell;
@@ -27347,6 +27578,7 @@ precision mediump float;
         function useParkSpot() {
             const spot = parkSpot; if (!spot) return false;
             if (spot.kind === 'ride') return boardParkRide(spot.ride);
+            if (spot.kind.startsWith('bank')) { useBankSpot(spot); parkLookCd = 0; syncHUD(); return true; }
             if (spot.kind === 'shop') {
                 const { shop } = spot, what = parkFoodName(shop);
                 if (PARK_READY[shop.gift]) { if (elapsed - (parkTook[shop.name] || -9) < 2 && elapsed >= parkTook[shop.name]) return true; parkTook[shop.name] = elapsed; giveParkFood(shop); return true; }
@@ -27423,6 +27655,7 @@ precision mediump float;
             if (far < 16 && y < 41.3) pushGroundShadow(x, y + 0.02, z, yaw, 0.26 * size * (kind === 'cube_kid' ? 0.9 : 1.15), 0.24 * size);
         }
         function drawCubeAVerse() {
+            if (inBankVault(player.x, player.y, player.z)) { drawVault(); return; } // deep under the park you see only the vault
             const G = 41, P = CubePark, me = (x, z) => Math.hypot(x + 0.5 - player.x, z + 0.5 - player.z), at = (x, y, z, yaw = 0, scale = 1) => ({ x: x + 0.5, y, z: z + 0.5, yaw, scale }), t0 = elapsed, still = { time: t0 };
             if (!parkFolk.size) stepParkFolk(0);
             const big = (species, look, x, y, z, yaw, a, r, up, see = 999) => { if (me(x, z) < see && parkSees(x + 0.5, y, z + 0.5, r, up)) showBody(species, look, at(x, y, z, yaw), a, 1); };
@@ -27448,7 +27681,7 @@ precision mediump float;
                 if (king.s >= 0) pushGroundShadow(king.x, G + 0.03, king.z, king.yaw, 13 * king.size, 9 * king.size);
             } else for (const [x, z, w, h, c] of [[-30, -182, 9, 30, 5], [30, -182, 9, 30, 5], [-30, -220, 9, 30, 2], [30, -220, 9, 30, 2], [0, -215, 34, 40, 0]]) pushBox(null, x - w / 2, G, z - (w > 20 ? 2 : w / 2), w, h, w > 20 ? 3 : w, STICKER[c]); // a graphics driver without smooth models
             drawOuterPark(big, me);
-            drawPrison(big, me); drawCrooks();
+            drawPrison(big, me); drawBank(big, me); drawCrooks();
             // visitors, pets, dancers, guards, chefs and customers
             for (const [p, f] of parkFolk) {
                 const pet = !p.kind, hip = pet ? 0.62 : p.kind === 'cube_kid' ? 0.43 : 0.80, love = pet && t0 - (f.love || -9) < 3 ? 1 : 0, stride = hip * 1.55 * p.size * (p.speed > 2 ? 1.55 : 1);
@@ -32109,7 +32342,7 @@ announceStatus({
                         if (world.seed !== st.seed) {
                             releaseWorldVBOs(world);
                             guestWorldName = `${(st.players && st.players['0'] && st.players['0'].name) || 'Friend'}'s World`;
-                            clearThings(); chestStore = {}; homePos = null; overworldReturnPos = null; // these belong to your own world
+                            clearThings(); chestStore = {}; resetBank(); homePos = null; overworldReturnPos = null; // these belong to your own world
                             dimension = 'overworld';
                             worlds = { overworld: createInfiniteWorld(st.seed, 'overworld'), nether: null, end: null };
                             world = worlds.overworld;

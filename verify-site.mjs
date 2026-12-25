@@ -2735,9 +2735,9 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=95') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync21') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=96') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync22') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
-        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync21'), `${accPage} must stay synced on arcade-accounts.js?v=sync20`);
+        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync22'), `${accPage} must stay synced on arcade-accounts.js?v=sync22`);
     }
     const mpSlotSrc = fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8');
     assert.ok(mpSlotSrc.includes("slotSuffix ? ('__' + slotSuffix) : ''") && mpSlotSrc.includes('liveSlotDoc: true'), 'arcade-multiplayer.js must write Guest live updates to dedicated zero-contention per-slot Firestore docs');
@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v205"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v206"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -8229,6 +8229,54 @@ try { // 🔒 the prison of the Cube-a-Verse
     fail('CubeCraft prison', err);
 }
 
+try { // 🏦 the bank: 1000 chests, the alarm, the lasers, the jail and a friend with the keys
+    const { run, CC } = bootCraft(); CC.makeWorld('Bank', 'survival', 'peaceful'); run("travelToDimension('cube'); mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false; king.clock = 0; difficulty = 'peaceful'");
+    const P = run('player'), park = run('CubePark'), V = run('CubeLand.VAULT'), H = run('world'), B = park.BANK, up = run('update'), step = (n, dt = 0.05) => { for (let i = 0; i < n; i++) up(dt); }, spot = () => run('parkSpot && parkSpot.kind'), bank = run('bank');
+    const go = (o, lx, lz) => { const [x, z] = park.toWorld(o, lx, lz); Object.assign(P, { x: x + 0.5, y: 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0 }); step(5); };
+    // the building: nobody walks through it, you can walk in, and the counters are solid
+    const m = run('AnimalKit').build('cube_bank', 0); assert.ok(m.verts > 15000 && m.verts < 65000, `${m.verts} corners`); assert.ok(run('AnimalKit').build('cube_bank', 1).verts < 65000);
+    const free = (x, z) => { const [lx, lz] = park.toLocal(B, x, z); return Math.abs(lx) > 10.5 || lz > 9 || lz < -8; }; for (const p of park.CROWD.concat(park.PETS)) for (let s = 0; s < p.way.len; s += 2) { const [x, z] = p.way.at(s); assert.ok(free(x, z), 'No visitor walks through the bank'); } for (let s = 0; s < park.KING_WAY.len; s += 2) { const [x, z] = park.KING_WAY.at(s); assert.ok(free(x, z), 'nor does the King'); } for (const h of park.HIDES) assert.ok(free(h[0], h[1]));
+    for (let lz = 11; lz > -7; lz--) { const [x, z] = park.toWorld(B, 0, lz); for (const h of [0, 1, 2]) assert.ok(!park.wallAt(Math.round(x), 41 + h, Math.round(z)), `The way to the elevator is free at ${lz}`); }
+    // the vault: closed, bright, exactly 1000 chests, and you can reach every one
+    let chests = 0, holes = 0; const at = (x, y, z) => { H.getChunk(Math.floor(x / 16), Math.floor(z / 16), true); return H.get(x, y, z); };
+    for (let x = V.x - 18; x <= V.x + 18; x++) for (let z = V.z - 63; z <= V.z + 4; z++) for (let y = V.floor; y <= V.top; y++) { const id = at(x, y, z); assert.equal(id, run('CubeLand').vaultBlock(x, y, z)); if (id === 29) { chests++; assert.ok(run('CubeLand').isBankChest(x, y, z)); assert.ok([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => at(x + dx, y, z + dz) === 0), 'A chest that you can touch'); } }
+    assert.equal(chests, 1000, `${chests} chests`);
+    const seen = new Set(), todo = [[V.x, V.floor + 1, V.z - 2]]; while (todo.length) { const [x, y, z] = todo.pop(), k = `${x},${y},${z}`; if (seen.has(k)) continue; seen.add(k); assert.ok(run('CubeLand').inVault(x, y, z), 'No hole in the walls'); for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) if (at(x + dx, y + dy, z + dz) === 0) todo.push([x + dx, y + dy, z + dz]); } assert.ok(seen.size > 3000 && !holes);
+    // nobody can break it, build in it or blow it up
+    assert.equal(H.set(V.x + 3, V.floor + 1, V.z - 40, 0), false); assert.equal(H.set(V.x, V.floor + 1, V.z - 40, 1), false); assert.equal(H.set(V.x, V.floor, V.z - 40, 0), false);
+    // the elevator
+    go(B, 0, -5); assert.equal(spot(), 'bankdown'); run('useParkSpot()'); step(10); assert.ok(Math.abs(P.y - V.floor - 1) < 0.1, `You stand in the vault (${P.y})`); assert.equal(spot(), 'bankup'); run('useParkSpot()'); step(5); assert.ok(Math.abs(P.y - 41) < 0.1); assert.equal(bank.cell, -1);
+    // the first thief: no lasers yet, alarm, jail, and the police keep the money
+    go(B, 0, -5); run('useParkSpot()'); assert.equal(bank.on, false); const chest = [V.x + 4, V.floor + 2, V.z - 45], walk = (n) => { run('keys.KeyW = true'); step(n); run('keys.KeyW = false'); }; walk(140); assert.ok(run('bankAt()')[1] > 34 && bank.cell < 0, 'Without lasers you just walk in');
+    const slots = run('ensureChestSlots')(...chest); assert.ok(slots.length === 27 && slots.every((s) => s.id === 'b_113' && s.qty === 64), 'Full of netherite'); run('openChestAt')(...chest); assert.equal(run('takeFromChest')(...chest, 0, 64), 64); run('takeFromChest')(...chest, 1, 10); assert.equal(run('inv.b_113'), 74); assert.ok(bank.on && bank.alarm > 0); run("travelToDimension('overworld')"); assert.equal(run('dimension'), 'cube', 'You cannot run away'); step(90);
+    assert.ok(bank.cell >= 0, 'Caught'); assert.equal(run('inv.b_113 || 0'), 0); assert.equal(bank.loot.b_113, 74); assert.equal(spot(), 'bankdig');
+    const inCell = () => { const [lx, lz] = park.toLocal(park.PRISON, P.x - 0.5, P.z - 0.5), c = park.PRISON.cells[bank.cell]; return Math.abs(lx - c[0]) < 1.2 && lz > -5.8 && lz < -3.2 && Math.abs(P.y - 41) < 2; };
+    for (const yaw of [0, 1.6, 3.1, 4.7]) { P.yaw = yaw; run('keys.Space = true'); walk(40); run('keys.Space = false'); assert.ok(inCell(), 'You stay in the cell'); } run("travelToDimension('overworld'); damagePlayer(100, 'x', true)"); assert.equal(run('dimension'), 'cube'); assert.ok(run('hearts') > 5); assert.ok(run('jailed()').every((j) => j.cell !== bank.cell), 'The cell is yours alone');
+    // five minutes of work, not less; it is saved, and a new start of the world does not free you
+    step(10); assert.equal(run('bank.mined'), 0); run('useParkSpot()'); step(100, 0.1); assert.ok(Math.abs(bank.mined - 10) < 0.2, `${bank.mined}`); run('useParkSpot()'); step(20); assert.ok(bank.mined < 10.3, 'You rest');
+    const save = run('JSON.parse(JSON.stringify(snapshotCurrentWorld()))'); assert.equal(save.bank.cell, bank.cell); run('resetBank()'); assert.equal(bank.cell, -1); run('resetBank')(save.bank); assert.ok(bank.cell === save.bank.cell && bank.mined >= 9 && bank.loot.b_113 === 74 && bank.on); for (const bad of [{ cell: 99, loot: { nope: 5, b_113: -3 } }, 'x', { cell: 'a' }]) { run('resetBank')(bad); assert.ok(bank.cell === -1 && !Object.keys(bank.loot).length); } run('resetBank')(save.bank);
+    let t = 0; run('stepPark(0.05); useParkSpot()'); while (bank.cell >= 0 && t < 400) { step(10, 0.1); t++; } assert.ok(Math.abs(t - 290) <= 2, `Five minutes together (${t + 10} s)`); assert.equal(run('inv.b_113'), 74, 'Free, and the money is yours'); step(10); assert.ok(!inCell || Math.abs(park.toLocal(park.PRISON, P.x - 0.5, P.z - 0.5)[1] + 1.2) < 0.2, 'You stand in front of the bars'); assert.ok(run("Boolean(travelToDimension('overworld'))")); run("travelToDimension('cube')");
+    // the lasers are on now: a robot player passes all of them with real steps and jumps
+    const way = () => run('bankAt()'), stop = () => { for (const k of ['KeyW', 'KeyA', 'KeyD', 'KeyS', 'Space']) run(`keys.${k} = false`); }, beam = (w) => run('bankLasers(elapsed)').filter((l) => l[3] === w);
+    const until = (test, what) => { for (let i = 0; i < 600; i++) { if (test()) { stop(); return; } step(1, 0.025); assert.equal(bank.cell, -1, `Touched a laser: ${what}, at ${way().map((v) => v.toFixed(2))}`); } assert.fail(`Stuck: ${what}, at ${way().map((v) => v.toFixed(2))}`); }, ahead = (w, what) => { run('keys.KeyW = true'); until(() => way()[1] >= w, what); }, aside = (a, what) => { const right = a > way()[0]; run(`keys.${right ? 'KeyD' : 'KeyA'} = true`); until(() => (right ? way()[0] >= a : way()[0] <= a), what); }, jump = (from, to, what) => { ahead(from, what); run('keys.KeyW = keys.Space = true'); step(3, 0.025); run('keys.Space = false'); ahead(to, what); };
+    const pass1 = () => {
+        P.yaw = 0; jump(7.4, 10.2, 'the low beam'); aside(-1.6, 'side'); ahead(11.8, 'before the standing beam'); let old = beam(13)[0][0]; until(() => { const now = beam(13)[0][0], ok = now > 0.4 && now > old; old = now; return ok; }, 'wait'); ahead(14, 'the standing beam'); ahead(15.8, 'before the blinking wall');
+        until(() => beam(17).length > 0, 'wait'); until(() => !beam(17).length, 'wait'); ahead(18.2, 'the blinking wall'); aside(2.4, 'to the right'); ahead(22.2, 'the first half wall'); aside(-2.4, 'to the left'); ahead(25.6, 'the second half wall'); ahead(27.3, 'before the moving beam'); old = 9;
+        until(() => { const now = beam(28.5)[0][2], ok = now > 2.1 && now > old; old = now; return ok; }, 'wait'); ahead(29.6, 'under the moving beam'); jump(30.7, 36, 'the long jump over two beams');
+    };
+    go(B, 0, -5); run('useParkSpot()'); step(4); pass1(); assert.ok(bank.sneaked, 'Through all lasers without touching one'); run('takeFromChest')(...chest, 2, 64); step(200); assert.equal(bank.cell, -1, 'Nobody saw it'); assert.equal(run('inv.b_113'), 138);
+    // one touch, and you are in jail; a teleport does not help
+    P.yaw = Math.PI; run('keys.KeyW = true'); for (let i = 0; i < 400 && bank.cell < 0; i++) step(1); stop(); assert.ok(bank.cell >= 0, 'Touched: jail'); assert.equal(bank.loot.b_113, 64, 'Only the new money is held'); run("bankRelease('')"); assert.equal(run('inv.b_113'), 138); go(B, 0, -5); run('useParkSpot()'); step(3); P.z = V.z - 40; step(2); assert.ok(bank.cell >= 0); run("bankRelease('')");
+    // 🗝️ online: you sit in a cell, and a friend steals the keys while the guard sleeps
+    run("onlineActive = true; onlineRole = 'host'; onlineSlot = 0; onlineRoster = [{ slot: 0, name: 'Ann' }, { slot: 1, name: 'Bo' }]"); const cell = park.PRISON.cells[1], [fx, fz] = park.toWorld(park.PRISON, cell[0], -4.6); run('remotePlayers')['1'] = { x: fx + 0.5, y: 41, z: fz + 0.5, tx: fx + 0.5, ty: 41, tz: fz + 0.5, name: 'Bo', avatar: 'x' };
+    const look = () => { run('parkLookCd = 0; stepPark(0.01)'); return spot(); }; assert.equal(run('bankPals()').map((o) => `${o.slot}:${o.cell}`).join(), '1:1'); go(park.PRISON, cell[0], -1.5); assert.equal(look(), 'bankfree'); run('useParkSpot()'); assert.ok(!run('freshThings()').some((e) => e[1] === 'jailfree'), 'Not without keys');
+    go(park.PRISON, 5.6, 4.3); run('elapsed = 129'); assert.equal(look(), 'bankkeys'); run('useParkSpot()'); assert.equal(bank.keys, false, 'The guard is awake'); run('elapsed = 133'); look(); run('useParkSpot()'); assert.equal(bank.keys, true); go(park.PRISON, cell[0], -1.5); look(); run('useParkSpot()'); const ev = run('freshThings()').find((e) => e[1] === 'jailfree'); assert.ok(ev && ev[2] === 1 && ev[3] === 'Ann' && !bank.keys, 'The message goes to the friend');
+    run("delete remotePlayers['1']; onlineRole = 'guest'; onlineSlot = 1; sharedThingIds.clear(); bank.loot = { b_113: 5 }; bankJail('x')"); bank.loot.b_113 = 5; const had = run('inv.b_113 || 0'); run('receiveThings')([['z1', 'jailfree', 0, 'Ann']]); assert.ok(bank.cell >= 0, 'Not for me'); run('receiveThings')([['z2', 'jailfree', 1, 'Ann']]); assert.equal(bank.cell, -1); assert.equal(run('inv.b_113'), had + 5, 'Free with all the money'); run("bank.on = false"); run('receiveThings')([['z3', 'bankalarm', 1]]); assert.equal(bank.on, true, 'The lasers are on for everybody');
+    pass('CubeCraft: the Cube Bank has 1000 chests of netherite; the first thief goes to jail for five minutes, every laser can be passed, and a friend can steal the keys');
+} catch (err) {
+    fail('CubeCraft bank', err);
+}
+
 try { // the police, and the food of the park
     const { run, reg, CC } = bootCraft(); void reg;
     CC.makeWorld('Police', 'survival', 'normal'); run("mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false; dimension = 'overworld'");
@@ -8730,9 +8778,14 @@ try {
     assert.ok(run("(() => { let n = 0; for (const L of [3, 12, 35, 77]) { pvzLevel = L; pvzMode = 'levels'; beginPvzBattle(L); buildPvzWaveQueue(1); n += pvzWaveQueue.filter((q) => q.food).length === 1; } return n; })()") === 4, 'Every wave needs one green zombie');
     // The book knows every plant and every zombie
     for (const id of order) { run(`pvzInfoPlant = '${id}'; renderPvzPlantInfo()`); const card = pv.els['pvz-plant-info'].innerHTML; assert.ok(card.includes(plants[id].name) && card.includes('Damage') && card.includes('Plant Food') && !card.includes('undefined'), `${id}: its info card is not complete`); }
-    run("openPvzBook('zombies')");
+    // 🧟 the zombie button: found and not found, and it remembers
+    run("pvzFound = null; localStorage.setItem('cube_pvz_zombies', ''); pvzLevelUnlocked = 1; pvzLevel = 1; pvzMode = 'levels'; openPvzBook('zombies')"); const zGrid = () => pv.els['pvz-book-grid'].innerHTML, hidden = () => zGrid().split('???').length - 1;
+    assert.equal(hidden(), kinds.length, 'A new player has found nobody'); assert.ok(pv.els['pvz-book-tabs'].innerHTML.includes(`0 of ${kinds.length} found`)); run("showPvzBookPage('cone')"); assert.ok(pv.els['pvz-book-info'].innerHTML.includes('Not found yet') && !pv.els['pvz-book-info'].innerHTML.includes('Conehead') && pv.els['pvz-book-info'].innerHTML.includes(run("pvzFirstMeet('cone')")));
+    run("beginPvzBattle(1); spawnPvzZombie('cone', 1); renderPvzBook()"); assert.ok(!run("pvzFoundSet().has('garg')") && run("pvzFoundSet().has('cone')")); assert.ok(zGrid().includes('Conehead') && zGrid().includes('✅ Found (') && pv.els['pvz-book-info'].innerHTML.includes('Conehead')); run('pvzFound = null; renderPvzBook()'); assert.ok(zGrid().includes('Conehead'), 'It is saved');
+    run("pvzFound = null; localStorage.setItem('cube_pvz_zombies', ''); pvzLevelUnlocked = 11; renderPvzBook()"); assert.ok(run('pvzFoundSet().size') >= 5 && run("pvzFoundSet().has('zomboss')") && hidden() > 5, 'Old wins count, too'); assert.ok(pvHtml.includes("onclick=\"openPvzBook('zombies')\" title=\"All zombies"), 'The button');
+    run('for (const k of Object.keys(PVZ_ZOMBIES)) pvzMeetZombie(k)'); run("openPvzBook('zombies')"); assert.equal(hidden(), 0); assert.ok(!zGrid().includes('Not found yet'));
     for (const k of kinds) { run(`showPvzBookPage('${k}')`); const card = pv.els['pvz-book-info'].innerHTML; assert.ok(card.includes(run('PVZ_ZOMBIES')[k].label) && card.includes('First seen') && card.includes('Tip') && !card.includes('undefined'), `${k}: its page in the book is not complete`); assert.ok(pv.els['pvz-book-grid'].innerHTML.includes(`showPvzBookPage('${k}')`)); assert.ok(new RegExp(`[\\s,{]${k}(:|\\()`).test(pvCode.slice(pvCode.indexOf('const PvzArt'))) || run('PVZ_ZOMBIES')[k].isPlantHead, `${k} needs its own look`); }
-    assert.ok(pv.els['pvz-book-tabs'].innerHTML.includes(`Zombies (${kinds.length})`));
+    assert.ok(pv.els['pvz-book-tabs'].innerHTML.includes(`Zombies (${kinds.length} of ${kinds.length} found)`));
     const modern = [...run('PVZ_LEVELS')].slice(60), known = new Set([...run('PVZ_LEVELS')].slice(0, 60).flatMap((L) => [...L.mix].map((m) => m[0]).concat(L.boss || [])));
     const fresh = new Set(modern.flatMap((L) => [...L.mix].map((m) => m[0]).concat(L.boss || [])).filter((k) => !known.has(k) && !guests[k]));
     assert.deepEqual([...fresh].sort(), Object.keys(tricks).filter((k) => run('PVZ_ZOMBIES')[k]).sort(), 'Every new zombie needs a check of its trick and stays out of the old levels');
@@ -9085,6 +9138,7 @@ try { // Stay in the Circle: 29 challenges, 8 maps, every one works and can be s
 }
 
 try { // 🏠 game mode opens with a home screen: every game has a picture, and there is a search field
+    { const play = fs.readFileSync(path.join(ROOT, 'play.html'), 'utf8'); assert.ok(play.includes('grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);') && play.includes('repeat(6, minmax(0, 1fr))') && !/repeat\(6, 1fr\)/.test(play), 'play.html: the columns may not grow, or the 3D cube moves to the right'); }
     const page = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), code = fs.readFileSync(path.join(ROOT, 'game-home.js'), 'utf8');
     class El { constructor(tag, text = '') { this.tagName = tag.toUpperCase(); this.kids = []; this.attr = {}; this.style = {}; this.text = text; this.cls = new Set(); this.parent = null; const c = this.cls; this.classList = { add: (x) => c.add(x), remove: (x) => c.delete(x), contains: (x) => c.has(x) }; }
         set className(v) { this.cls.clear(); String(v).split(/\s+/).filter(Boolean).forEach((x) => this.cls.add(x)); } get className() { return [...this.cls].join(' '); }

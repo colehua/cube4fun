@@ -124,6 +124,7 @@
         cube_pvz_best: '0',
         cube_pvz_level: '1',
         cube_pvz_loadout: '',
+        cube_pvz_zombies: '',
         cube_crush_best: '0',
         cube_jump_best: '0',
         cube_golf_best: '0',
@@ -3186,6 +3187,8 @@
                 const lf = parseFloat(l[k] || '0') || 0;
                 const cf = parseFloat(c[k] || '0') || 0;
                 merged[k] = Math.max(lf, cf).toFixed(2);
+            } else if (k === 'cube_pvz_zombies') { // every zombie found on any device
+                merged[k] = [...new Set(`${l[k] || ''},${c[k] || ''}`.split(',').filter(Boolean))].join(',');
             } else if (k === 'cube_pvz_loadout') {
                 merged[k] = l[k] || c[k] || '';
             } else if (k === 'cube_vault_finder_claimed' || k === 'cube_vault_cole_claimed' || k === 'cube_cubecraft_op_owned' || k === 'cube_cubecraft_realistic_owned' || k === 'cube_cubecraft_starter_owned') {

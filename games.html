@@ -31,7 +31,7 @@
     <script src="mobile-bridge.js?v=1"></script>
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync21"></script>
+    <script src="arcade-accounts.js?v=sync22"></script>
     <script src="arcade-studio-fx.js?v=9"></script>
     <script src="arcade-props.js?v=5"></script>
     <script src="arcade-block3d.js?v=5"></script>
@@ -9069,6 +9069,9 @@
         .pvz-book-top { flex-shrink: 0; display: grid; gap: 8px; padding: 10px 12px; background: rgba(0, 0, 0, 0.22); }
         .pvz-zombie-ico { font-size: 2.1rem; }
         .pvz-zombie-ico .pvz-pic { inline-size: 64px; block-size: 64px; line-height: 64px; }
+        .pvz-book-part { grid-column: 1 / -1; margin: 4px 2px 0; font-size: 1rem; color: #fef9c3; }
+        .pvz-unknown { filter: brightness(0) opacity(0.6); display: inline-block; }
+        .pvz-tool-btn.pvz-new-zombie::after { content: ' ✨'; }
         .pvz-boss-card { border-color: #b91c1c; background: linear-gradient(180deg, #fee2e2 0%, #fdba74 100%); color: #7f1d1d; }
         .pvz-tool-btn#btn-pvz-food.food-ready { border-color: #86efac; background: linear-gradient(180deg, #22c55e 0%, #15803d 100%); box-shadow: 0 0 12px rgba(74, 222, 128, 0.85); }
         .pvz-tool-btn#btn-pvz-food[aria-pressed="true"] { border-color: #fde047; box-shadow: 0 0 0 2px #fde047, 0 0 14px rgba(74, 222, 128, 0.9); }
@@ -11521,6 +11524,7 @@
                                     <button id="btn-pvz-shovel" type="button" class="pvz-tool-btn" onclick="togglePvzShovel()" aria-pressed="false" title="Dig up a plant (S)">🪓 Shovel</button>
                                     <button id="btn-pvz-food" type="button" class="pvz-tool-btn" onclick="togglePvzFood()" aria-pressed="false" aria-label="Plant Food" title="Plant Food (F): tap a plant for its super power">🍃 0/3</button>
                                     <button id="btn-pvz-book" type="button" class="pvz-tool-btn" onclick="openPvzBook()" title="Garden Book: all plants and all zombies">📖 Book</button>
+                                    <button id="btn-pvz-zombies" type="button" class="pvz-tool-btn" onclick="openPvzBook('zombies')" title="All zombies: which ones have you found?">🧟 Zombie</button>
                                     <button id="btn-pvz-fast" type="button" class="pvz-tool-btn" onclick="togglePvzFast()" aria-pressed="false" title="Toggle 2× Fast-Forward">⚡ 2×</button>
                                     <button id="btn-pvz-level" type="button" class="pvz-tool-btn" onclick="cyclePvzLevel()" title="Level map: choose one of the 100 levels">🗺️ Lv 1/100</button>
                                     <button id="btn-pvz-plantzombie" type="button" class="pvz-tool-btn" onclick="togglePlantZombieMode()" aria-pressed="false" title="Play Plant/Zombie Mode (Zombies with Plant Heads &amp; Attacks!)">🫛 Plant/Zombie</button>
@@ -21888,6 +21892,7 @@
                 const maxLv = typeof PVZ_MAX_LEVEL !== 'undefined' ? PVZ_MAX_LEVEL : 10;
                 pvzLevelUnlocked = Math.min(maxRank, Math.max(1, parseInt(localStorage.getItem('cube_pvz_level') || '1', 10) || 1));
                 if (!pvzActive) pvzLevel = Math.min(maxLv, pvzLevelUnlocked);
+                if (typeof pvzFound !== 'undefined') pvzFound = null; // read the zombies of this account
                 if (typeof loadPvzLoadoutFromStorage === 'function') loadPvzLoadoutFromStorage();
                 const lbEl = document.getElementById('pvz-level-best'); if (lbEl) lbEl.textContent = Math.min(maxLv, pvzLevelUnlocked);
                 if (typeof renderPvzSeedSlots === 'function') renderPvzSeedSlots();
@@ -39081,6 +39086,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         };
         function pvzZombieInfoHtml(kind) {
             const z = PVZ_ZOMBIES[kind], [does, beat] = PVZ_BOOK_Z[kind];
+            if (!pvzFoundSet().has(kind)) return `<span class="pvz-info-pic pvz-info-zombie pvz-unknown" aria-hidden="true">${pvzZombiePic(kind)}</span><div class="pvz-info-text"><h2>❓ Not found yet</h2><p class="pvz-info-type">You have not met this zombie. It is still a secret!</p>` + pvzFacts([['📍 Look here', pvzFirstMeet(kind)]]) + '<p>💡 <strong>Tip:</strong> Play there. When this zombie walks onto your lawn, its page opens.</p></div>';
             return `<span class="pvz-info-pic pvz-info-zombie" aria-hidden="true">${pvzZombiePic(kind)}</span><div class="pvz-info-text"><h2>${z.label}</h2><p class="pvz-info-type">${does}</p>` +
                 pvzFacts([['❤️ Health', kind === 'zomboss' ? z.hp * PVZ_ZOMBOSS_LIFE : z.hp + (z.shieldHp ? ` + ${z.shieldHp} 🛡️` : '')], ['👟 Speed', pvzPace(z)], ['🦷 Bite', pvzBiteWord(z)], ['💰 Coins', z.reward], ['📍 First seen', pvzFirstMeet(kind)]]) + `<p>💡 <strong>Tip:</strong> ${beat}</p></div>`;
         }
@@ -39093,14 +39099,31 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             el.innerHTML = pvzInfoPlant ? pvzPlantInfoHtml(pvzInfoPlant) + '<button type="button" class="pvz-picker-close" onclick="closePvzPlantInfo()" aria-label="Close plant info">✕</button>' : '';
         }
         function closePvzPlantInfo() { pvzInfoPlant = null; renderPvzPlantInfo(); }
+        // 🧟 The zombies that you have found: a zombie counts as soon as it walks onto your lawn
+        const PVZ_FOUND_KEY = 'cube_pvz_zombies';
+        let pvzFound = null;
+        function pvzFoundSet() {
+            if (pvzFound) return pvzFound;
+            pvzFound = new Set();
+            try { for (const k of String(localStorage.getItem(PVZ_FOUND_KEY) || '').split(',')) if (Object.hasOwn(PVZ_ZOMBIES, k)) pvzFound.add(k); } catch (_) {}
+            for (const L of PVZ_LEVELS) if (L.level < pvzLevelUnlocked) { for (const m of L.mix) if (Object.hasOwn(PVZ_ZOMBIES, m[0])) pvzFound.add(m[0]); if (L.boss) pvzFound.add(L.boss); } // levels that you won before this book existed
+            return pvzFound;
+        }
+        function pvzMeetZombie(kind) {
+            const found = pvzFoundSet();
+            if (found.has(kind) || !Object.hasOwn(PVZ_ZOMBIES, kind)) return;
+            found.add(kind);
+            try { localStorage.setItem(PVZ_FOUND_KEY, [...found].join(',')); } catch (_) {}
+            const btn = document.getElementById('btn-pvz-zombies'); if (btn) btn.classList.add('pvz-new-zombie');
+        }
         // The book itself
         let pvzBookTab = 'zombies', pvzBookPlant = 'sunflower', pvzBookZombie = 'basic', pvzBookPausedBattle = false;
         function renderPvzBook() {
-            const plants = pvzBookTab === 'plants', tabs = document.getElementById('pvz-book-tabs'), info = document.getElementById('pvz-book-info'), grid = document.getElementById('pvz-book-grid'), kinds = Object.keys(PVZ_ZOMBIES);
-            if (tabs) tabs.innerHTML = [['plants', `🌱 Plants (${PVZ_PLANT_ORDER.length})`], ['zombies', `🧟 Zombies (${kinds.length})`]].map(([t, label]) => `<button type="button" class="pvz-mode-chip" aria-pressed="${t === pvzBookTab}" onclick="setPvzBookTab('${t}')">${label}</button>`).join('');
+            const plants = pvzBookTab === 'plants', tabs = document.getElementById('pvz-book-tabs'), info = document.getElementById('pvz-book-info'), grid = document.getElementById('pvz-book-grid'), found = pvzFoundSet(), all = Object.keys(PVZ_ZOMBIES), kinds = all.filter((k) => found.has(k)).concat(all.filter((k) => !found.has(k)));
+            if (tabs) tabs.innerHTML = [['plants', `🌱 Plants (${PVZ_PLANT_ORDER.length})`], ['zombies', `🧟 Zombies (${found.size} of ${kinds.length} found)`]].map(([t, label]) => `<button type="button" class="pvz-mode-chip" aria-pressed="${t === pvzBookTab}" onclick="setPvzBookTab('${t}')">${label}</button>`).join('');
             if (info) info.innerHTML = plants ? pvzPlantInfoHtml(pvzBookPlant) : pvzZombieInfoHtml(pvzBookZombie);
             const card = (id, name, pic, on, boss) => `<button type="button" class="pvz-almanac-card${on ? ' in-loadout' : ''}${boss ? ' pvz-boss-card' : ''}" aria-pressed="${on}" onclick="showPvzBookPage('${id}')"><span class="pvz-almanac-ico${plants ? '' : ' pvz-zombie-ico'}" aria-hidden="true">${pic}</span><span class="pvz-almanac-name">${name}</span></button>`;
-            if (grid) grid.innerHTML = plants ? PVZ_PLANT_ORDER.map((id) => card(id, PVZ_PLANTS[id].name, pvzPlantPic(PVZ_PLANTS[id]), id === pvzBookPlant)).join('') : kinds.map((k) => card(k, PVZ_ZOMBIES[k].label, pvzZombiePic(k), k === pvzBookZombie, PVZ_ZOMBIES[k].isBoss)).join('');
+            if (grid) grid.innerHTML = plants ? PVZ_PLANT_ORDER.map((id) => card(id, PVZ_PLANTS[id].name, pvzPlantPic(PVZ_PLANTS[id]), id === pvzBookPlant)).join('') : [[`✅ Found (${found.size})`, kinds.slice(0, found.size)], [`❓ Not found yet (${kinds.length - found.size})`, kinds.slice(found.size)]].filter(([, list]) => list.length).map(([title, list]) => `<h2 class="pvz-book-part">${title}</h2>` + list.map((k) => (found.has(k) ? card(k, PVZ_ZOMBIES[k].label, pvzZombiePic(k), k === pvzBookZombie, PVZ_ZOMBIES[k].isBoss) : card(k, '???', `<span class="pvz-unknown">${pvzZombiePic(k)}</span>`, k === pvzBookZombie, false))).join('')).join('');
         }
         function setPvzBookTab(tab) { pvzBookTab = tab === 'plants' ? 'plants' : 'zombies'; playSfx('score'); renderPvzBook(); const b = document.getElementById('pvz-book-body'); if (b) b.scrollTop = 0; }
         function showPvzBookPage(id) { if (pvzBookTab === 'plants') { if (PVZ_PLANTS[id]) pvzBookPlant = id; } else if (PVZ_ZOMBIES[id]) pvzBookZombie = id; playSfx('score'); renderPvzBook(); }
@@ -39108,6 +39131,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const dlg = document.getElementById('pvz-book-dialog');
             if (!dlg) return;
             pvzBookTab = tab === 'plants' ? 'plants' : 'zombies';
+            const zBtn = document.getElementById('btn-pvz-zombies'); if (zBtn && pvzBookTab === 'zombies') zBtn.classList.remove('pvz-new-zombie');
             pvzBookPausedBattle = pvzActive && !pvzPaused;
             if (pvzBookPausedBattle) pvzPaused = true;
             renderPvzBook();
@@ -39889,6 +39913,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 zbLeanType: ''
             };
             if (extra) Object.assign(z, extra);
+            pvzMeetZombie(kind);
             pvzZombies.push(z);
             return z;
         }
@@ -48309,7 +48334,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
     <script src="arcade-extra-games-h.js?v=21"></script>
     <script src="arcade-extra-games-i.js?v=26"></script>
     <script src="arcade-extra-games-j.js?v=4"></script>
-    <script src="arcade-extra-games-k.js?v=95"></script>
+    <script src="arcade-extra-games-k.js?v=96"></script>
     <script src="arcade-extra-games-l.js?v=12"></script>
     <script src="arcade-extra-games-m.js?v=5"></script>
     <script src="arcade-extra-games-n.js?v=17"></script>

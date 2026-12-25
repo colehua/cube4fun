@@ -131,15 +131,28 @@
 
         .play-grid {
             display: grid;
-            grid-template-columns: 1.1fr 1fr;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
             gap: 25px;
             align-items: flex-start;
         }
 
         @media (max-width: 768px) {
             .play-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
+        }
+        /* a phone is narrow: nothing may push the page to the right */
+        @media (max-width: 1000px) {
+            .play-grid .btn-group { gap: 5px; }
+            .play-grid .btn-move { padding: 10px 2px; min-width: 0; }
+        }
+        @media (max-width: 600px) {
+            .container { padding-inline: 12px; }
+            .container .card { padding: 20px 12px; }
+            .container h1.main-title { font-size: clamp(2rem, 10.5vw, 3.4rem); overflow-wrap: anywhere; }
+            .container .nav-buttons { justify-content: center; gap: 10px; }
+            .container .btn-action-main { padding-inline: 8px; min-width: 0; }
+            .container .playground-tabs { flex-wrap: wrap; justify-content: center; }
         }
 
         /* 3D SCENE & CUBE */
@@ -252,7 +265,7 @@
         /* CONTROLS */
         .btn-group {
             display: grid;
-            grid-template-columns: repeat(6, 1fr);
+            grid-template-columns: repeat(6, minmax(0, 1fr));
             gap: 6px;
             margin-bottom: 12px;
         }
@@ -667,21 +680,21 @@
                 <!-- Slice Tab Content -->
                 <div id="content-slice" class="move-content-tab">
                     <div style="font-weight: bold; color: #555; margin-bottom: 5px;">Slice turns (Clockwise):</div>
-                    <div class="btn-group" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="btn-group" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
                         <button class="btn-move" title="M (Middle): Turn slice between L and R downwards (with L)" onclick="playMove('M')">M</button>
                         <button class="btn-move" title="E (Equator): Turn slice between U and D rightwards (with D)" onclick="playMove('E')">E</button>
                         <button class="btn-move" title="S (Standing): Turn slice between F and B Clockwise (with F)" onclick="playMove('S')">S</button>
                     </div>
 
                     <div style="font-weight: bold; color: #555; margin-bottom: 5px;">Slice turns (Prime):</div>
-                    <div class="btn-group btn-prime" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="btn-group btn-prime" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
                         <button class="btn-move btn-prime" title="M': Turn slice between L and R upwards (with R)" onclick="playMove('M\'')">M'</button>
                         <button class="btn-move btn-prime" title="E': Turn slice between U and D leftwards (with U)" onclick="playMove('E\'')">E'</button>
                         <button class="btn-move btn-prime" title="S': Turn slice between F and B Counter-Clockwise" onclick="playMove('S\'')">S'</button>
                     </div>
 
                     <div style="font-weight: bold; color: #555; margin-bottom: 5px;">Slice Double turns (180°):</div>
-                    <div class="btn-group" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="btn-group" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
                         <button class="btn-move" style="background-color: var(--cyan-blob);" title="M2: Turn middle slice 180 degrees" onclick="playMove('M2')">M2</button>
                         <button class="btn-move" style="background-color: var(--cyan-blob);" title="E2: Turn equator slice 180 degrees" onclick="playMove('E2')">E2</button>
                         <button class="btn-move" style="background-color: var(--cyan-blob);" title="S2: Turn standing slice 180 degrees" onclick="playMove('S2')">S2</button>
