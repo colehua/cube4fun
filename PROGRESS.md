@@ -1,5 +1,6 @@
 # Summary
-- What changed (`cube-fun36…40-*`, `cube-real6-inside.mp4`, `games.html`), **CubeTube episodes 66–70**: The Vacuum Bus, Cube School, Captain Corner, The Warm-Up, Oops! The film about the inside of the cube has a cleaner picture (sw v234)
+- What changed (`cube-fun41…`, `games.html`), **CubeTube episodes 71 to 75**: Leo's Flying Pizza, The Family Photo, Fetch, Biscuit!, The Biggest Splash, Five More Minutes (sw v235)
+- Before (`cube-fun36…40-*`, `cube-real6-inside.mp4`, `games.html`), **CubeTube episodes 66–70**: The Vacuum Bus, Cube School, Captain Corner, The Warm-Up, Oops! The film about the inside of the cube has a cleaner picture (sw v234)
 - Before (`games.html`, `cube-fun31-*` to `cube-fun35-*`), **CubeTube episodes 61-65**: The Cube Dentist, Who Did That in the Elevator?, A Little Off the Top, The Square Ghost and The Fish That Goes Fishing
 - Before (`games.html`, `cube-fun28-*` to `cube-fun30-*`), **CubeTube episodes 58-60**: The Visitor (a flying saucer solves a cube), Birthday Cake (a chocolate cube hides in it) and The Cube Band. The end of episode 57 is better: the title no longer covers the last joke
 - Before (`games.html`, `cube-fun21` to `cube-fun27`), **CubeTube ep51–57**: goalkeeper, magic hat, snow cube, counting sheep, great race, white cube, cube storm. Funny short films with voices and sound
@@ -142,6 +143,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-25: CubeTube episodes 71 to 75 (sw v235). 9 checks passed, 0 failed. BC rankings checked: no changes
 - 2026-12-25: CubeTube episodes 66-70 and a cleaner film about the inside of the cube (sw v234). 9 checks passed, 0 failed. BC rankings checked: no changes
 - 2026-12-25: CubeTube episodes 61-65 added (sw v233). The changed episode 57 has its own cache number. Site tests: 9 passed, 0 failed
 - 2026-12-25: CubeTube episodes 58-60 added, end of episode 57 corrected (sw v232). Site tests: 9 passed, 0 failed. BC rankings checked: no changes
