@@ -6587,7 +6587,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v208"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v209"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v150');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -9167,6 +9167,32 @@ try { // 📚 the story books of CubeCraft: about 100 pages each, and you turn a
     pass(`CubeCraft books: four stories with ${pics} pictures, more than 100 pages each; swipe, buttons and keys turn the pages, and your place is saved`);
 } catch (err) {
     fail('CubeCraft books', err);
+}
+
+try { // 🪓 Timber Chop race: a host and two guests chop the same tree for 30 seconds; the most wood without an accident wins
+    const phones = [], roster = ['Ana', 'Ben', 'Coco'].map((name, slot) => ({ slot, name })), coins = [0, 0, 0], tick = { t: 1000 };
+    for (let i = 0; i < 3; i++) {
+        const { sandbox: sb, getEl } = makeBaseSandbox('karate'), cv = getEl('canvas-karate'); cv.width = 720; cv.height = 480; let raf = null, ad = null, again = 0;
+        sb.performance = { now: () => tick.t }; sb.requestAnimationFrame = (f) => { raf = f; return 1; }; sb.cancelAnimationFrame = () => { raf = null; }; sb.addArcadeCoins = (n) => { coins[i] += n; return n; };
+        sb.CubeJoin = { registerOnline2P: (id, x) => { if (id === 'karate') ad = x; }, pushNow() {}, rematch: () => { again++; } }; const box = vm.createContext(sb);
+        for (const f of ['arcade-extra-games-a.js', 'arcade-extra-games-f.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), box, { filename: f });
+        const G = sb.ExtraArcadeGames.registry.karate; phones.push({ ad, G, S: () => G._test.state(), frame: () => { const f = raf; raf = null; if (f) f(tick.t); }, again: () => again });
+    }
+    const [host, ben, coco] = phones; assert.ok(host.ad.allowMultiCount && !host.ad.allowLocal2P);
+    const begin = (id) => phones.forEach((p, slot) => p.ad.onStartMatch({ role: slot ? 'guest' : 'host', mySlot: slot, matchId: id, roster })), sync = (gone) => { phones.slice(1).forEach((p, i) => { if (p !== gone) host.ad.applyGuestInput(JSON.parse(JSON.stringify(p.ad.packGuestInput())), i + 1); }); const s = JSON.parse(JSON.stringify(host.ad.packHostState())); phones.slice(1).forEach((p) => p !== gone && p.ad.applyHostState(s)); };
+    const run = (seconds, every, gone) => { for (let k = 0; k < seconds * 20; k++) { tick.t += 50; phones.forEach((p, i) => { if (p === gone) return; if (every[i] && k % every[i] === 0) p.G._test.chop(-(p.S().logs[0] || p.S().logs[1] || 1)); p.frame(); }); if (k % 5 === 0) sync(gone); } sync(gone); };
+    begin('m1'); assert.equal(host.S().logs.join(), ben.S().logs.join(), 'Everybody gets the same tree'); assert.equal(host.S().logs.join(), coco.S().logs.join()); run(3.8, [2, 2, 2]); assert.equal(host.S().score, 0, 'Nobody can start too early'); host.G.togglePause(); assert.equal(host.G.isPaused(), false, 'A race cannot be paused');
+    run(15, [8, 4, 16]); assert.ok(ben.S().score > host.S().score && host.S().score > coco.S().score && coco.S().score > 5, phones.map((p) => p.S().score).join()); assert.equal(coco.S().race.list.map((x) => x.n > 0).join(), 'true,true,true', 'Everybody sees the wood of the others');
+    { const l = ben.S().logs, to = l.find((b) => b) || 1; for (let k = 0; k < 12 && !ben.S().race.list[1].dead; k++) ben.G._test.chop(to); } const was = ben.S().score; assert.equal(ben.S().race.list[1].dead, true, 'A branch on the head'); ben.G._test.chop(1); ben.G._test.chop(-1); assert.equal(ben.S().score, was, 'Out is out'); assert.equal(host.S().race.over, false);
+    run(15.4, [8, 0, 16]); const end = host.S().score; run(1, [1, 0, 1]); assert.ok(host.S().race.over && host.S().score <= end, 'After 30 seconds nobody can chop'); for (const p of phones) assert.equal(p.S().race.win.join(), '0', 'Most wood of those who are not out'); assert.ok(was > 0 && coins[0] === 25 && !coins[1] && !coins[2], coins.join());
+    host.G.start(); assert.equal(host.again(), 0, 'No new race by accident'); run(2, [0, 0, 0]); host.G.start(); assert.equal(host.again(), 1);
+    begin('m2'); run(4.1, [0, 0, 0]); run(5, [6, 6, 6]); for (const p of phones) for (let k = 0; k < 40; k++) p.G._test.chop(1); run(0.5, [0, 0, 0]); assert.ok(phones.every((p) => p.S().race.over && !p.S().race.win.length), 'All are out: the tree wins, at once');
+    begin('m3'); run(4.05, [0, 0, 0]); run(30.5, [8, 8, 0]); assert.equal(ben.S().race.win.join(), '0,1', 'The same wood is a tie');
+    begin('m4'); run(4.05, [0, 0, 0]); run(10, [8, 4, 8]); run(29, [8, 4, 8], ben); assert.equal(host.S().race.win.join(), '0,2', 'A friend who left does not stop the race');
+    for (const p of phones) p.ad.onStopMatch(); host.ad.onSolo(); assert.ok(host.S().active && !host.S().race); host.G.togglePause(); assert.equal(host.G.isPaused(), true); host.G.togglePause(); for (let k = 0; k < 200; k++) { tick.t += 50; host.frame(); } assert.equal(host.S().active, false, 'Alone the fury bar still runs out');
+    pass('Timber Chop race with Host / Join: 2 to 4 friends, the same tree, 30 seconds; the most wood without an accident wins');
+} catch (err) {
+    fail('Timber Chop race', err);
 }
 
 try { // 🏠 game mode opens with a home screen: every game has a picture, and there is a search field
