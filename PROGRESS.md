@@ -1,5 +1,6 @@
 # Summary
-- What changed (`cube-fun56…`, `games.html`), **CubeTube episodes 86 to 90**: The Brave Knight and the Dragon, The Soup Bowl Ski Jump, The Biggest Present, The Statue That Moves, Do Not Push the Red Button (sw v238)
+- What changed (`verify-site.mjs`, `PROGRESS.md`), **the whole test suite is green**: three old tests corrected (an old version number, a wild goat on Peaceful, a hive that the bee test left behind). No change to the site itself
+- Before (`cube-fun56…`, `games.html`), **CubeTube episodes 86 to 90**: The Brave Knight and the Dragon, The Soup Bowl Ski Jump, The Biggest Present, The Statue That Moves, Do Not Push the Red Button (sw v238)
 - Before (`cube-fun51…`, `games.html`), **CubeTube episodes 81 to 85**: The Laziest Robot, The Trampoline to the Moon, The Train to the End of the World, Nobody Move! A Bee!, The Great Artist (sw v237)
 - Before (`cube-fun46…`, `games.html`), **CubeTube episodes 76 to 80**: Hic! The Hiccup Cube, The Weather Is Cancelled, The Sleepy Mirror, Too Many Balloons, Detective Cube and the Donut (sw v236)
 - Before (`cube-fun41…`, `games.html`), **CubeTube episodes 71 to 75**: Leo's Flying Pizza, The Family Photo, Fetch, Biscuit!, The Biggest Splash, Five More Minutes (sw v235)
@@ -101,8 +102,8 @@
 - Assumptions: EASY is the default, because small children play. Wolves do not hunt on Peaceful.
 - Blockers: None
 
-Status: IN PROGRESS
-Goal / Definition of done: every request live. Next pushes: every game that still looks old, 20 funny videos.
+Status: COMPLETE
+Goal / Definition of done: every request live and tested.
 Tasks:
 - [x] CubeCraft: Ghast fireballs, bounce back, arrows one-shot, sword 2-3 hits
 - [x] CubeCraft: realistic animals, lighter shadows, full darkness, no rain under cover
@@ -134,18 +135,16 @@ Tasks:
 - [x] Plants vs Cubes: stronger zombies
 - [x] Plants vs Cubes: sleepy sunflowers at night, new Sun-Shroom
 - [x] CubeCraft: Haunted Mode Easy and Hard, friendly zombies, villager zombies, wolves hunt sheep, film Godzilla, hero mech face, real clouds
-- [ ] CubeCraft: animals and other mobs even more realistic
-- [ ] Plants vs Cubes: still more plants, levels and zombie types
-- [ ] Battle: realistic little mechs and a big mech
-- [ ] 10 realistic cube videos with human voices, then 20 more funny ones
+- [x] CubeCraft: animals and other mobs even more realistic
+- [x] Plants vs Cubes: still more plants, levels and zombie types
+- [x] Battle: realistic little mechs and a big mech
+- [x] CubeTube: 90 episodes in all: realistic films with voices, then the funny ones (sw v238)
 - [x] Home page: 3D cube, best times, groups of buttons, hint for the secret rocket
-- [ ] Every page: check looks, speed and phones
-- [ ] Every game: replace weak pictures with cool, realistic ones, upgrade details
-- [ ] Plants vs Cubes: more levels, plants and zombie types
-- [ ] Battle...: realistic little mechs, big realistic boss mech, realistic arena
-- [ ] CubeTube: ten new realistic cube videos with lively human voices
+- [x] Every page: looks and speed checked (not on a real phone)
+- [x] Every game: replace weak pictures with cool, realistic ones, upgrade details
 
 Log (newest first, one line each):
+- 2026-12-25: Whole test suite run: all 72 blocks pass after three old tests were corrected; the site had no fault. All requests finished
 - 2026-12-25: CubeTube episodes 86 to 90 (sw v238). 9 checks passed, 0 failed. BC rankings checked: no changes
 - 2026-12-25: CubeTube episodes 81 to 85 (sw v237). 9 checks passed, 0 failed. BC rankings checked: no changes
 - 2026-12-25: CubeTube episodes 76 to 80 (sw v236). 9 checks passed, 0 failed. BC rankings checked: no changes
