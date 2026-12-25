@@ -1,117 +1,350 @@
-= THE GREAT CUBE-A-VERSE MYSTERY | Six sneaky crooks, one stolen crown, and far too many donuts
+= THE GREAT CUBE-A-VERSE MYSTERY | A comic with six sneaky crooks, one stolen crown and far too many donuts
 # Chapter 1: Something Is Missing
-@castle
-Everything was perfect in the Cube-a-Verse. The roller coaster roared. The popcorn popped. The parade was only four minutes late, which for a parade is early.
-Then a scream came from the castle. It was not a normal scream. It was a royal one. It had an echo and a little trumpet at the end.
-"MY CROWN!" boomed the Cube King, who was a robot and as high as a church. "MY CROWN HAS BEEN STOLEN! AND IT WAS MY TUESDAY CROWN!"/"It is Wednesday, Your Majesty," said a guard./"THEN I HAVE BEEN WEARING THE WRONG ONE ALL DAY!" screamed the King, even louder.
-@king
-There was only one person who could solve this case. Unfortunately, he was on holiday. So they called Officer Dot.
-Officer Dot was new. She was so new that there was still a price tag on her cap. She was the smallest officer of the Cube Police, and she had three things: a notebook, a whistle, and a goldfish called Sergeant.
-@dot
-"Case number one!" she said, and her pencil trembled with joy. "The crown was on this pillow? And what is this?" She bent down. She put on her glasses. On the royal pillow lay a crumb.
-Officer Dot smelled the crumb. She licked the crumb. The guards looked away./"Donut," she said darkly. "Pink icing. With sprinkles."
+
+> castle | Welcome to the Cube-a-Verse! | 1: What a nice, quiet day! | 0: Nothing EVER goes wrong here.
+> castle~2 | This is Biscuit. Biscuit knows better. | 2? Three... two... one...
+
+> castle~0 | *AAAAAAH!* | 0! What was THAT?!
+> castle~1 | 1: A scream! With an echo! And a little trumpet at the end!
+
+> king | The scream came from the Cube King. | 0! MY CROWN! SOMEBODY HAS STOLEN MY TUESDAY CROWN!
+
+> king~1 | 1: Um. It is Wednesday, Your Majesty.
+> king~0 | 0: ... | 0! THEN I WORE THE WRONG HAT ALL DAY!
+
+> king~1 | 1: You are wearing a crown RIGHT NOW, Sire.
+> king~0 | 0! THIS IS MY CRYING CROWN! | *BOO HOO!*
+
+> king | 0! CALL OUR BEST DETECTIVE! | 1: On holiday. | 0! OUR SECOND BEST! | 1: Also on holiday. | 0: WHO IS LEFT?
+
+> dot~0 | *TA-DAAA!* | 0! Officer Dot! Reporting for duty!
+> dot | She was so new that the price tag was still on her cap. | 0: It was on SALE.
+
+> dot | She had a notebook, a whistle, and a goldfish. | 0: Meet my partner. His name is Sergeant.
+> dot~0 | *BLUB.* | 0: He says he will crack this case. He says that a lot.
+
+> dot~0 | On the royal pillow lay one tiny crumb. | 0: A clue! I will use SCIENCE!
+> dot~0 | *LICK!* | 0: Donut. Pink icing. With sprinkles. | 0: And a bit of pillow.
+
 # Chapter 2: Six Shadows
-@hide
-Now I must tell you something that Officer Dot did not know yet. Behind the hat shop, under an old blanket, sat the Six.
-They were the sneakiest crooks in the whole Cube-a-Verse. There was Slink, the boss. There was Creak, whose knees made a noise. There was Mumble. There was Twice, who said everything twice. There was Tiny, who was enormous. And there was Bob.
-Nobody knew why Bob was a crook. He had come to ask for the way to the toilet, three years ago, and he was too polite to leave.
-"What a night!" whispered Slink. "The perfect crime! And now, my shadows, show me the crown."/Creak looked at Mumble. Mumble looked at Tiny./"I thought you had it," said Creak./"I thought you had it, had it," said Twice.
-"Let me get this right," said Slink very slowly. "We climbed up the tower. We crawled past forty guards. We hung on a rope over a sleeping robot. And we came home with WHAT?"
-Tiny took his giant hand from behind his back. He was holding a box./"They were next to the crown," he said. "And they smelled so good."
-@donuts
-Slink looked into the box. She closed it again. She put her face into her cloak and made a sound like a kettle./"Mmmf mmf," said Mumble./"He says they are really good," said Bob.
-"But if WE do not have the crown," said Creak, and her knee went kriiik, "then who does?"
+
+> hide | Meanwhile, behind the burger shop... | 1: Psst! Are we all here? | 2: Yes! | 3: Mmf! | 5: Yes! Yes! | 4: Yes. | 0: Hello!
+
+> hide~1 | Slink. The boss. | 1: I am as silent as a shadow. | *SQUEAK!* | 1: That was my SHOE.
+> hide~2 | Creak. Her knees make noises. | 2: They do NOT! | *KRIIIK!*
+
+> hide~3 | Mumble. Nobody has ever understood him. | 3: Mmf mmf mmmf!
+> hide~5 | Twice. Says everything two times. | 5: Do not! Do not!
+
+> hide~4 | Tiny. The name is a joke. | 4: I do not get the joke.
+> hide~0 | And Bob. | 0: I only came to ask for the toilet. That was three years ago.
+
+> hide | 1: The perfect crime! Now show me the CROWN! | 2: I thought Mumble had it. | 3: Mmf?! | 5: Not me! Not me!
+
+> hide~1 | 1! We climbed a TOWER! We crawled past FORTY GUARDS! We hung over a SLEEPING KING!
+> hide~1 | 1! And we came home with WHAT?!
+
+> donuts~4 | 4: Well... these were next to the crown. | 4: And they smelled SO good.
+> donuts | *TA-DAAA!* | 1! DONUTS?!
+
+> donuts~1 | 1? Stay calm. You are a master criminal. | *TEAKETTLE NOISE!*
+> donuts~3 | 3: Mmmf mmf! | 0: He says they are really good.
+
+> donuts~2 | *KRIIIK!* | 2: Wait. If WE do not have the crown...
+> donuts | 2! ...then WHO DOES?! | *DUN DUN DUUUN!*
+
 # Chapter 3: On the Trail
-@trail
-Officer Dot followed the crumbs. They led out of the castle, over the red carpet, and once around the fountain, because Tiny had been dizzy.
-"Aha!" said Dot at every crumb, and she wrote it down. After forty crumbs, her notebook said "Aha" forty times. Sergeant, the goldfish, swam in his glass and thought about it.
-She asked the baker. "Have you seen anything suspicious?"/"A bush bought two rolls this morning," said the baker. "It paid with a button."
-She asked the pizza man. "A blanket with twelve feet ran past here," he said. "I thought it was the new fashion."
-@crowdshop
-She asked the donut lady, who wept. "Every night somebody takes a box from me!" she sobbed. "And they always leave a little note." Dot unfolded it. On it stood: Sorry. Very tasty. Bob.
-"Hmm," said Officer Dot. "The thief is very clever. He wants us to THINK that his name is Bob."
-Behind her a bush sneezed./"Bless you," said Dot, without turning round./"Thank you," said the bush./It took her nine steps. Then she stood still. Then she turned around very slowly.
-The bush was running.
+
+> trail | Officer Dot followed the crumbs. | 0: Aha! | 0: Aha! | 0: Aha! | *CRUNCH!* | 0: Oops. That one was a clue.
+> trail~0 | 0: I have written "Aha" forty times. This is going REALLY well.
+
+> trail~1 | Biscuit wanted to help. | *MUNCH MUNCH!* | 0! Stop eating the EVIDENCE!
+> trail~1 | *BURP!* | 1? Tasty evidence.
+
+> crowdshop~0 | 0: A bush came by. It bought two rolls. | 0: It paid with a button.
+> crowdshop~1 | 1: A bush. With money. | 1: Did it look suspicious?
+
+> crowdshop~0 | 0: It had twelve feet! | 0: And it said "excuse me".
+> crowdshop~1 | 1! Then it is a POLITE bush! The worst kind!
+
+> crowdshop | 0: Every night a box of donuts is gone! And there is always a note!
+> crowdshop~1 | The note said: "Sorry. Very tasty. Bob." | 1: Hmm. The thief wants us to THINK that his name is Bob.
+
+> trail | *ACHOO!* | 0: Bless you. | The bush: "Thank you."
+> trail~0 | One step. Two steps. Three steps... | 0: What a nice bush.
+
+> trail~0 | 0: ... | 0? Bushes do not have noses.
+> chase~0 | 0! STOP THAT BUSH! | *TWEEEET!*
+
 # Chapter 4: The Chase
-@chase
-"STOP! IN THE NAME OF THE CUBE!" cried Officer Dot, and she blew her whistle with all her strength. It was a dog whistle. Eleven cube puppies came running from all over the park.
-The bush ran through the candy shop. It came out pink. It ran through the hat shop. It came out with a top hat. It jumped on the carousel, went round four times, and got off again exactly where it had got on, right in front of Dot.
-"Good morning," said the bush./"Good morning," said Dot. And the bush was off again.
-@coaster
-It leaped into the roller coaster. Dot leaped into the car behind it, with a whistle in her mouth and a goldfish in her arm. Up they went. Tak, tak, tak, tak. At the top there was time for a short conversation.
-"Are you arresting me?" the bush called back./"Yes!" called Dot./"All right!" called the bush. "I just wanted to kn—" And then they went down.
-AAAAAAAAAAAAAAAAAAAAAAAH, said the bush, the officer, and, for the first time in his life, the goldfish.
-Down at the bottom all the leaves had blown away. In the car sat a small crook in a grey cloak, with his hair standing up and a crumb on his chin./"Again?" he asked with shining eyes./"What is your name?" asked Dot sternly./"Bob," said Bob.
+
+> chase | *ZOOOOM!* | 0! STOP! IN THE NAME OF THE CUBE!
+
+> chase~0 | Dot blew her whistle. It was a DOG whistle. | *TWEEEEEET!*
+> chase~2 | Eleven puppies heard it. | 2! WOOF! | 1! WOOF! | 3! IS IT DINNER?!
+
+> chase | The bush ran through the candy shop. It came out pink. | *SPLAT!* | It ran through the hat shop. It came out in a top hat. | *PLOP!*
+> chase~0 | 0! It is getting FANCIER!
+
+> chase~3 | 3! WOOF! Why are we running? | 4! WOOF! Nobody knows!
+> chase | The bush jumped on the carousel. Round and round it went. It got off right in front of Dot. | *OOPS!*
+
+> chase~0 | 0: Good morning. | The bush: "Good morning."
+> chase | 0! WAIT A MINUTE! | *ZOOOOM!*
+
+> coaster | Then the bush jumped into the roller coaster! | *TAK! TAK! TAK!* | 1! You are under arrest! | 0: All right! Can we finish the ride first?
+
+> coaster~1 | 1: Is this thing very high? | *TAK. TAK. TAK.*
+> coaster~0 | 0: Only until we go d...
+
+> coaster | *WHOOOOOSH!* | 0! AAAAAAAAH! | 1! AAAAAAAAAAH! | Sergeant: "BLUUUUUUUB!"
+
+> coaster~0 | All the leaves blew away. | 0! AGAIN! AGAIN! AGAIN!
+> coaster~1 | 1: What is your NAME, you villain? | 0: Bob.
+
+> coaster~1 | 1: ... | 1? So the note was TRUE.
+> coaster~1 | 1! I am a GENIUS!
+
 # Chapter 5: Bob Talks
-@interrogate
-In the police station Officer Dot switched on the big lamp. She had seen that in a film. "Where is the crown?" she asked in her deepest voice, which was not deep./"I do not know," said Bob. "Could you turn the lamp a bit? It is shining on your fish."
-"We will be here all night!" growled Dot./"Oh, nice," said Bob. "Shall I make tea?"
-He made very good tea. After the second cup he told her everything. The tower. The rope. The donuts. The toilet, three years ago. "We never had the crown," he said. "When we came, the pillow was empty. Only the box was there."
-@tea
-Dot put down her cup. If the crooks did not have the crown, and the King did not have the crown, then there was somebody else. Somebody who had been there BEFORE the crooks. Her neck tickled. That is where detectives get their best ideas.
-"Bob," she said. "Who would steal a crown and leave the donuts?"/They looked at one another. They thought of all the people in the park. It was impossible. Nobody would leave the donuts.
-"Somebody who does not eat," said Bob./Both of them turned their heads and looked out of the window, at the castle.
+
+> interrogate | 1! WHERE IS THE CROWN?! | 0: I do not know. Is your fish all right? The lamp is in his eyes.
+
+> interrogate~1 | 1! I ask the questions here! | 1: ...Is he all right? | *BLUB.* | 1: He is fine.
+> interrogate~0 | 0: You have a lovely police station. Did you choose the colours?
+
+> interrogate~1 | 1! TALK! We will be here ALL NIGHT!
+> interrogate~0 | 0: Oh, how nice! Shall I make tea?
+
+> tea | Bob made VERY good tea. | 1: This is the best tea of my life. | 0: The secret is love. | 0: And teabags.
+
+> tea~0 | 0: We climbed in. The pillow was EMPTY. Only the donuts were there. | 0: We are very bad crooks. But we are very good at donuts.
+> tea~1 | 1! *GASP!* So somebody was there BEFORE you!
+
+> tea~1 | 1: Bob. Think. Who steals a crown... and LEAVES the donuts?
+> tea~0 | 0! Nobody! Nobody leaves the donuts!
+
+> tea | 1: Somebody who does not like donuts? | 0: That is not a thing. | 1: Somebody who does not EAT!
+
+> tea~0 | 0! A GHOST!
+> tea~1 | 1! A ROBOT! | 0: Oh. Yes. That is better.
+
 # Chapter 6: The Tunnel
-@prison
-Bob had to go to prison, of course. Rules are rules. Dot carried his bag for him. "It is only until we have solved it," she said. "The beds are good. I tested them all."
-But the other five had seen everything through a hole in a fence./"They have caught Bob," said Creak. Kriiik./"Good!" said Slink. "One less to share with."/Nobody spoke. The wind blew a paper cup over the ground.
-"He always gives me the last donut," said Tiny./"Mmf," said Mumble, and wiped his eye./"He knitted me a cap, a cap," said Twice.
-Slink pulled her cloak around her. She looked at the stars and said a word that is not in this book. "Fetch the spoons," she said.
-@spoons
-They dug all night. They dug with five spoons and one fork, because Twice had taken the wrong drawer, the wrong drawer. They dug under the train. They dug under the big wheel. They dug, by mistake, into the wardrobe of the parade, and said sorry to forty costumes, and dug on.
-At four in the morning Slink's spoon hit something. Tok. It did not sound like stone. It sounded like a box./"Treasure!" breathed Creak.
-It was not treasure. It was a door, down here, deep under the castle. And behind the door, somebody was crying.
+
+> prison | But rules are rules. | 1: Sorry, Bob. Prison. | 0: It is all right. Is there a bed? | 1: I tested them ALL. Take number three.
+
+> prison~0 | 0: Will you visit me? | 1: I am the GUARD, Bob.
+> prison~2 | 2! BYE, BOB! HAVE FUN IN PRISON!
+
+> hide~1 | The other five saw everything. | 1: They caught Bob. Good! One less to share with! | 1: ...
+> hide~4 | 4: He always gave me the last donut. | *SNIFF.*
+
+> hide~3 | 3: Mmmmf... | *HOOOONK!* | He blew his nose. Two streets away, a car answered.
+> hide~5 | 5: He knitted me a cap! A cap! | 5: One cap! He said it twice for me!
+
+> hide~1 | 1? Do not cry. You are a master criminal. | *SNIFF!* | 1! I have DUST in my eye!
+> hide | 1! Fetch the SPOONS! We are breaking him out! | 4! YAAAY! | 2! YAAAY! | 5! YAAAY! YAAAY!
+
+> spoons | *SCRATCH! SCRATCH!* | 1: Dig faster! | 0: Somebody brought a FORK! | 4: It was the wrong drawer! The wrong drawer!
+
+> spoons~3 | Tiny dug the most. | 3: I found a worm. | 3: I named him Kevin.
+> spoons~2 | 2: Are we going the right way? | *KRIIIK!* | 2: My knee says left.
+
+> spoons~1 | 1! NEVER listen to a knee! | They listened to the knee.
+> spoons | *TOK!* | 1: That is not stone. | 2! TREASURE! | 3: Kevin found a door.
+
+> spoons~1 | Behind the door, somebody was crying. | *BOO HOO...* | 1: Everybody be scary. On three.
+> spoons~2 | 2: One. Two. | *KRIIIK!* | 2: Sorry.
+
 # Chapter 7: The One Under the Castle
-@cellar
-Slink pushed the door open with one finger. Behind it was a small room full of screws. In the middle sat a robot. It was about as high as a chair, it was made from left-over parts, and on its head, down to its shoulders, sat the Tuesday crown.
-"Do not hurt me," it squeaked. "I only wanted to see how it feels."
-"Who are you?" asked Slink. She had wanted to say it in a dangerous way. It came out quite softly./"I am Bolt," said the little robot. "The King built me when he was bored. He was going to finish me on the next day. That was four hundred and six days ago. I think he forgot."
-@bolt
-"I went up to tell him," said Bolt. "But he was sleeping. And the crown was so shiny. And I thought: when I wear it, he will see me." Two drops of oil ran down over his cheeks. "Then I could not see any more. It is much too big. I walked down the wrong stairs."
-Five crooks stood in the room and did not know where to look. It is hard to be a villain when somebody small is crying. There is no lesson for it at crook school.
-"Mmmf," said Mumble. He knelt down and opened his sack. There was one donut in it. It was his last one./"Robots do not eat," said Bolt./"Mmf mmf mmmf," said Mumble./"He says it is not for eating," said Creak. "It is for holding."
-Bolt held the donut. After a while he stopped crying. Donuts are good at that.
-Tiny scratched his head. "Now we HAVE the crown, boss," he said. "We could just go."
-Everybody looked at Slink. Slink looked at the crown. It was worth a hundred thousand gold. She had dreamed of it since she was six years old. And beneath it were two round eyes, which looked at her as if she was somebody nice.
-"Oh, BOTHER," said Slink.
+
+> cellar | *CREEEEAK!* | 0: Please do not hurt me! | The Tuesday crown! On a very small robot!
+
+> cellar~0 | 0: I am Bolt. I only wanted to see how it feels. | 0: It feels heavy. And dark.
+> bolt | 2: Who made you, little one? | 0: The King. When he was bored.
+
+> bolt~0 | 0: He wanted to finish me "tomorrow". | 0: That was four hundred and six days ago.
+> bolt~2 | 2: Oh. | 2? Do NOT get dust in your eye.
+
+> cellar~0 | 0: I thought: when I wear his crown, he will SEE me. | 0: But then I could not see HIM. It fell over my eyes.
+> cellar | *BONK!* | 0: And then I found the stairs. | 0: With my face.
+
+> bolt~4 | 4: Boss? Now we have the crown. We could just... go. | *CRICKET. CRICKET.*
+> bolt~2 | 2? A hundred thousand gold. I have dreamed of it since I was six.
+
+> bolt | Mumble gave Bolt his very last donut. | 0: But robots do not eat. | 4: He says it is not for eating. It is for HOLDING.
+
+> bolt~0 | Bolt held the donut. Donuts are good at that. | 0: It is soft. | 0: Are you the good guys?
+> bolt~2 | 2: Us? HA! We are the most DANGEROUS... | 2: ... | 2! Oh, BOTHER. Yes. Fine. We are.
+
+> bolt~3 | 3: So we give the crown BACK? | *KRIIIK!* | 3: Even my knee is surprised.
+> bolt~2 | 2! First we get Bob! Then we do the most illegal thing EVER! Something GOOD!
+
 # Chapter 8: The Wrong Kind of Break-In
-@breakin
-At sunrise Officer Dot sat in the prison and played cards with Bob. Sergeant was winning. Then the floor made a noise like a hiccup, a stone popped up, and out of the hole came a spoon.
-After the spoon came Slink, Creak, Twice and Mumble. Then nothing for a while, and then, with a loud plop, Tiny, and half of the floor./"STOP!" shouted Dot. "Nobody breaks out of my prison!"/"We are breaking IN," said Slink with great dignity. "Look at the direction."
-"You came for me?" said Bob. His lip shook./"We were in the area," said Slink./"She cried, she cried," said Twice./"I had SOIL in my EYE!"
-And then a sixth head came out of the hole. It had a crown on it. Officer Dot dropped all of her cards.
-@heist
-Slink told her the whole story. It was the first time that she had ever told a police officer the truth. It felt strange, like shoes on the wrong feet. Dot wrote everything down. Only once did she write "Aha". She wrote it very small, and a drop fell on it.
-"There is just one problem," said Dot. "In one hour the King will read out his new law. No crown means no more fun. He will close the park. All of it. For ever."/"Then we give it back to him," said Slink./"You are the six most wanted crooks of the Cube-a-Verse," said Dot. "The guards will catch you before you have said good morning."
-Slink smiled. It was a slow, wide, beautiful, crooked smile./"Officer," she said. "Have you ever been part of a heist?"
+
+> interrogate~1 | In prison, Dot and Bob played cards. Sergeant was winning. | *BLUB!* | 1! AGAIN?! That fish is CHEATING!
+> interrogate~0 | *RUMBLE... RUMBLE...* | 0: Was that your tummy? | 1: I thought it was YOURS.
+
+> breakin | *KA-POP!* | 0! NOBODY MOVE! WE HAVE SPOONS! | 3! STOP! Nobody breaks OUT of my prison!
+
+> breakin~0 | 0: We are not breaking out. | 0! We are breaking IN! Look at the direction!
+> breakin~3 | 3: Oh. | 3: Is that allowed? | 3: Sergeant, look it up!
+
+> breakin~2 | 2: You came... for ME? | *SNIFF!*
+> breakin~0 | 0: We were in the area. | 1: She cried. | 0! I had SOIL in my EYE!
+
+> breakin | *POP!* | One more head came out of the hole. | 0: Officer, this is Bolt. | 3! THE CROWN!!!
+> breakin~3 | 3! AHA! AHA! AHAAAA! | She fainted. Then she wrote it down.
+
+> heist | They told her everything. | 6: I am very sorry. | 5: Oh, you little toaster. | *SNIFF!* | 5: Now I have dust in MY eye.
+
+> heist~5 | 5! But in ONE HOUR the King reads his new law! No crown, no fun! He will CLOSE THE PARK!
+> heist~4 | 4! NO MORE DONUTS?! | *THUD!* | That was Tiny.
+
+> heist~1 | 1: Then we put the crown BACK. Before he sees it. | 1: Officer... have you ever been in a HEIST?
+> heist~5 | 5? Say no. Say no. Say no. | 5! YES! YES! YES!
+
 # Chapter 9: The Great Un-Stealing
-@plan
-"It has never been done before," whispered Slink. They all bent over the map. "We break into the castle, past forty guards, past the King. And we steal NOTHING. We put something BACK."
-"That is so illegal that it is legal," breathed Dot. Her cap was crooked, and she had never been so happy.
-Eleven o'clock. Twice walked up to the gate and told the guards a joke. He told it twice. The guards laughed the second time.
-Two minutes past eleven. Creak crept across the attic. Kriiik, went her knee. "What was that?" asked a guard./"Mice," said Bob, who was serving him tea./"With knees?" said the guard. But it was really good tea.
-@rope
-Four minutes past eleven. Tiny held the rope. On the rope hung Mumble. On Mumble hung Slink, and Slink held Bolt, and Bolt held the crown, and under them on the throne sat the King, sad and gigantic, with a law in his hand.
-"DEAR PEOPLE," said the King. The whole park stood in the hall and was as quiet as snow. "SOMEBODY HAS TAKEN MY CROWN. SO I DO NOT TRUST ANYBODY ANY MORE. THEREFORE, FROM TODAY ON..."
-A donut crumb fell from Mumble's beard. It fell, and fell, and landed on the King's nose. Tik.
-The King looked up.
-Eight eyes looked down. "Good morning," said Mumble. It was the first word that anybody had ever understood from him, and with that he let go of the rope.
+
+> plan | 1: We break in. We pass forty guards. And we steal... NOTHING! | 4: That is so illegal that it is LEGAL!
+
+> plan~1 | 1: Twice tells the guards a joke. Bob makes tea. Tiny holds the rope.
+> plan~2 | 2: And what do I do? | 1: You do NOT bend your knees. | *KRIIIK!* | 2: Starting now.
+
+> king~1 | Eleven o'clock. The gate. | Twice: "Why did the cube go to school?" | 1: Why?
+> king~1 | Twice: "To get to the other SIDE! The other SIDE!" | 1! HA HA HA! He said it TWICE!
+
+> plan~2 | In the attic... | *KRIIIK! KRIIIK!* | 2? Quiet, knee! Quiet!
+> king~1 | 1: What was that? | Bob: "Mice. More tea?" | 1: Mice with KNEES? | 1: ...Yes please. Two sugars.
+
+> rope | Over the throne hung Mumble. On Mumble hung Slink. On Slink hung Bolt. | 1: Do not look down. | 2: I looked down.
+
+> king~0 | 0! DEAR PEOPLE! SOMEBODY TOOK MY CROWN! SO I TRUST NOBODY! | 0! FROM TODAY ON, THE PARK IS...
+> rope~0 | A crumb sat in Mumble's beard. | *WOBBLE...* | 0? Oh no.
+
+> rope | It fell. | And fell. | And fell. | 1! NOOOOO!
+> king~0 | *TIK!* | 0: WHY IS IT SNOWING DONUT?
+
+> king~0 | The King looked UP. | 0: ...
+> rope~0 | 0: Good morning! | 1! MUMBLE! You can TALK?! | He was so surprised that he let go of the rope.
+
 # Chapter 10: Tuesday
-@fall
-They fell on the King. They fell quite softly, because they fell on Tiny, who had come down first, out of friendship./"CROOKS!" thundered the King. "GUARDS! ALL FORTY OF YOU!"
-"WAIT!" A whistle blew. Eleven puppies came running into the hall. And in front of all the spears stood the smallest officer of the Cube Police, with a goldfish in her arm and a price tag on her cap.
-"Your Majesty," said Officer Dot. Her voice was shaking, but it kept on walking. "I have solved the case. The crown was not stolen. It was only looking for somebody. And so was he." She stepped aside.
-@meet
-There stood Bolt. He took the crown off his head with both hands and held it up. He only came up to the King's little toe./"You forgot to finish me," he said. "It does not matter. I only wanted to say good morning."
-You could hear the popcorn stop popping.
-The King did not say anything. He got down from the throne. He knelt down, and then he lay down flat on his tummy, all ten tons of him, until his big eyes were at the same height as the small ones.
-"I WROTE IT DOWN," he said very quietly. "I WROTE: FINISH BOLT. AND THEN I PUT THE PAPER IN MY TUESDAY CROWN, SO THAT I WOULD NOT FORGET IT."/Bolt turned the crown over. Inside, a little yellow and folded very small, there was a piece of paper.
-@family
-"I HAVE LOST THE MOST IMPORTANT THING IN MY WHOLE CASTLE," said the King, "AND I DID NOT EVEN NOTICE. AND YOU SIX HAVE FOUND IT." He sniffed. It sounded like a train in a tunnel. "WHAT DO YOU WANT FOR A REWARD? GOLD? A TOWER?"
-The Six put their heads together. There was a lot of whispering, and some mumbling./"We would like to have a key," said Slink. "To the donut shop. And we want to PAY for them. It is just that we always get hungry at night."
-So that is how it was. The park stayed open. Bolt got two new arms and a seat on the throne that is just as high as the big one. On Tuesdays he wears the crown. It still slides down to his shoulders. Nobody says a word.
-@end
-And the crooks? They still sneak. They cannot help it, they are really good at it. They hide behind the statues and giggle. The King goes looking for them every five minutes. And when he catches them, they have to go to prison, where the beds are good and somebody has always just made tea.
-Officer Dot got a medal and a second goldfish. She has cut off the price tag. She keeps it in her notebook, on the last page, under the last Aha.
-And if you walk through the Cube-a-Verse, and you hear something go kriiik behind you, and nobody is there, then do not worry./Just hold on to your donut.
+
+> rope~1 | 1! AAAAAAAAAH! | *WHEEEEEE!*
+> king~0 | *KA-BLONK!* | 0! CROOKS! CROOKS ON MY HEAD! GUARDS! ALL FORTY OF YOU!
+
+> fall~11 | 11! GET THEM! | 12! CHARGE! | 13: Who has my other boot?
+> fall~1 | *TWEEEEEET!* | 1! WAAAAAIT!
+
+> fall | *WOOF! WOOF! WOOF!* | 1! NOBODY TOUCHES MY CROOKS! | 0! PUPPIES?! WHO BROUGHT PUPPIES?!
+
+> fall~4 | 4! IS IT DINNER NOW?!
+> fall~1 | 1: Your Majesty. My knees shake. But I have solved the case. | *BLUB!* | 1: WE have solved the case.
+
+> fall~1 | 1: Nobody stole your crown. It was looking for somebody. | 1: And so was HE.
+> meet | 1: Good morning. You forgot to finish me. | *GASP!*
+
+> meet~1 | 1: It does not matter. I only wanted to say hello. | 1: Here is your crown. It is a bit wet. I cried in it.
+> meet~0 | 0: ... | You could hear the popcorn stop popping.
+
+> meet~0 | 0: I WROTE IT DOWN. "FINISH BOLT!" | 0: I PUT THE PAPER IN MY TUESDAY CROWN. SO THAT I WOULD NOT FORGET.
+> meet~1 | Bolt turned the crown over. Out fell a little yellow paper. | 1! It is TRUE! | 1: You also wrote "buy milk".
+
+> meet | 0: I LOST THE MOST IMPORTANT THING IN MY CASTLE. AND IT WAS NOT THE CROWN. | *HUG!* | *CLONK!*
+
+> family~0 | 0! I have ARMS! NEW ARMS! | 0! They go UP!
+> family~1 | *SOB! HOOOONK!* | 1! IT IS OIL! I HAVE OIL IN MY EYE!
+
+> family | 1! CROOKS! CHOOSE A REWARD! GOLD? A TOWER? A BOAT? | 3: A key. | 7: To the donut shop! The donut shop! | 2: And we want to PAY.
+
+> family~6 | 6: Kevin wants a donut too. | *WIGGLE!*
+> family~4 | *KRIIIK!* | 4: And my knee says thank you.
+
+> end | So the park stayed open. The crooks still sneak. They are just too good at it. | 0: Hee hee! | 1: Shh! Shh! | 2: I can SEE you!
+
+> end~2 | 2: Case closed! Aha number forty-one! | *BLUB!* | 2: Yes, Sergeant. You may have a medal.
+> end~0 | 0: Officer? One question. After three years... | 0: Where IS the toilet?
+
 THE END
+%bolt 0.533,0.604 0.143,0.582 0.273,0.597 0.738,0.594 0.822,0.509 0.557,0.559
+%bolt~0 0.5,0.546 - -0.031,0.535 0.901,0.532 0.982,0.417 0.546,0.514
+%bolt~2 - 0.449,0.525 0.5,0.546 - - -
+%bolt~3 -0.024,0.622 - - 0.5,0.546 0.478,0.426 -0.049,0.535
+%bolt~4 - - - 0.493,0.85 0.5,0.56 -
+%breakin 0.375,0.742 0.524,0.797 0.173,0.592 0.8,0.503
+%breakin~0 0.5,0.546 0.869,0.673 0.206,0.369 -
+%breakin~2 - - 0.5,0.546 -
+%breakin~3 - - - 0.5,0.541
+%castle 0.331,0.874 0.44,0.771 0.569,0.952 0.697,0.861
+%castle~0 0.5,0.546 0.157,0.014 - -
+%castle~1 0.879,0.936 0.5,0.546 0.364,0.837 0.037,0.717
+%castle~2 -0.048,0.367 0.21,0.072 0.5,0.546 -
+%cellar 0.5,0.541
+%cellar~0 0.5,0.546
+%chase 0.409,0.541 0.297,0.681 0.152,0.723 0.127,0.674 0.268,0.713 0.223,0.667 0.076,0.704
+%chase~0 0.5,0.541 0.464,0.803 0.186,0.805 0.341,0.71 0.302,0.861 0.437,0.737 0.216,0.738
+%chase~2 - - 0.5,0.543 0.657,0.507 0.956,0.591 0.888,0.518 0.478,0.514
+%chase~3 - - - 0.5,0.543 - 0.954,0.592 0.048,0.572
+%coaster 0.682,0.514 0.314,0.571
+%coaster~0 0.5,0.543 -
+%coaster~1 - 0.5,0.54
+%crowdshop 0.421,0.55 0.65,0.58
+%crowdshop~0 0.5,0.546 -
+%crowdshop~1 - 0.5,0.541
+%donuts 0.219,0.569 0.367,0.558 0.5,0.569 0.633,0.558 0.786,0.503
+%donuts~1 0.127,0.548 0.5,0.546 0.911,0.562 - -
+%donuts~2 - 0.2,0.539 0.5,0.546 0.8,0.539 -
+%donuts~3 - - 0.089,0.562 0.5,0.546 0.881,0.374
+%donuts~4 - - - 0.23,0.685 0.5,0.56
+%dot 0.412,0.436
+%dot~0 0.5,0.541
+%end 0.531,0.717 0.793,0.716 0.279,0.677
+%end~0 0.5,0.546 - -
+%end~2 - - 0.5,0.541
+%fall 0.5,0.51 0.5,0.697 0.173,0.838 0.243,0.852 0.36,0.838 0.45,0.852 0.548,0.838 0.656,0.852 0.736,0.838 0.862,0.852 0.211,0.671 0.259,0.675 0.293,0.677 0.789,0.671 0.741,0.675 0.707,0.677
+%fall~1 0.535,0.175 0.5,0.541 - - 0.197,0.839 0.378,0.921 0.624,0.852 0.916,0.941 - - -0.047,0.458 0.097,0.463 0.185,0.467 - 0.992,0.462 0.899,0.466
+%fall~11 - - - - - - - - - - - 0.5,0.548 0.749,0.533 - - -
+%fall~4 - - - -0.048,0.568 0.5,0.546 - - - - - 0.063,0.14 0.231,0.242 0.32,0.296 - - -
+%family 0.654,0.573 0.398,0.462 0.122,0.765 0.243,0.774 0.394,0.765 0.531,0.774 0.665,0.709 0.82,0.774
+%family~0 0.5,0.543 - - - - - - -
+%family~1 - 0.5,0.582 - - - - - -
+%family~4 - 0.482,0.111 - 0.064,0.55 0.5,0.546 0.977,0.56 - -
+%family~6 0.506,0.361 0.094,0.197 - - - 0.173,0.713 0.5,0.56 0.806,0.684
+%heist 0.261,0.578 0.374,0.561 0.5,0.555 0.626,0.561 0.743,0.52 0.253,0.542 0.69,0.67
+%heist~1 0.15,0.55 0.5,0.546 0.916,0.552 - - - -
+%heist~4 - - - 0.25,0.688 0.5,0.56 - 0.642,0.941
+%heist~5 0.77,0.685 1.034,0.723 - - - 0.5,0.541 -
+%hide 0.158,0.632 0.319,0.623 0.432,0.65 0.56,0.628 0.707,0.567 0.801,0.631
+%hide~0 0.5,0.546 0.865,0.561 - - - -
+%hide~1 -0.029,0.528 0.5,0.543 1.032,0.636 - - -
+%hide~2 - 0.246,0.503 0.5,0.54 0.804,0.517 - -
+%hide~3 - - - 0.5,0.541 - -
+%hide~4 - - - 0.252,0.681 0.5,0.56 0.651,0.666
+%hide~5 - - - - - 0.5,0.54
+%interrogate 0.365,0.614 0.656,0.506
+%interrogate~0 0.5,0.546 -
+%interrogate~1 - 0.5,0.541
+%king 0.5,0.552 0.723,0.727
+%king~0 0.5,0.582 -
+%king~1 - 0.5,0.546
+%meet 0.512,0.433 0.453,0.734
+%meet~0 0.5,0.582 -
+%meet~1 0.524,0.03 0.5,0.543
+%plan 0.271,0.562 0.416,0.562 0.56,0.562 0.708,0.505 0.113,0.514
+%plan~1 0.126,0.541 0.5,0.546 0.944,0.551 - -
+%plan~2 - 0.065,0.549 0.5,0.546 0.892,0.386 -
+%prison 0.433,0.873 0.565,0.779 0.253,0.82
+%prison~0 0.5,0.543 - 0.481,0.498
+%prison~2 - - 0.5,0.546
+%rope 0.5,0.384 0.503,0.499 0.507,0.6 0.099,0.835 0.202,0.736 0.33,0.735 0.438,0.841 0.554,0.735 0.675,0.736 0.783,0.835 0.912,0.736
+%rope~0 0.5,0.546 - - - - - - - - - -
+%rope~1 - 0.5,0.546 - - - - - - - - -
+%spoons 0.232,0.637 0.381,0.624 0.5,0.637 0.62,0.57 0.768,0.637
+%spoons~1 0.117,0.536 0.5,0.546 0.605,0.663 - -
+%spoons~2 0.161,0.522 0.432,0.524 0.5,0.546 - -
+%spoons~3 - 0.165,0.64 0.151,0.693 0.5,0.561 0.744,0.83
+%tea 0.355,0.617 0.644,0.507
+%tea~0 0.5,0.546 -
+%tea~1 - 0.5,0.541
+%trail 0.367,0.543 0.589,0.745
+%trail~0 0.5,0.541 -
+%trail~1 - 0.5,0.546
