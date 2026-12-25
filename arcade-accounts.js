@@ -134,6 +134,8 @@
         cube_archery_best: '0',
         cube_circle_best: '0',
         cube_obby_best: '0',
+        cube_obby_stage_best: '0', // the last stage that is open
+        cube_obby_win_best: '0',
         cube_slither_best: '0',
         cube_redlight_best: '0',
         cube_tank_best: '0',

@@ -2735,9 +2735,9 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=101') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync24') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=101') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync25') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
-        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync24'), `${accPage} must stay synced on arcade-accounts.js?v=1sync23`);
+        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync25'), `${accPage} must stay synced on arcade-accounts.js?v=1sync23`);
     }
     const mpSlotSrc = fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8');
     assert.ok(mpSlotSrc.includes("slotSuffix ? ('__' + slotSuffix) : ''") && mpSlotSrc.includes('liveSlotDoc: true'), 'arcade-multiplayer.js must write Guest live updates to dedicated zero-contention per-slot Firestore docs');
@@ -6811,7 +6811,7 @@ try {
     }
     const packCSrcNow = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-c.js'), 'utf8');
     assert.ok(!packCSrcNow.includes('initTugwarGame'), 'Pack C must not contain the deleted Tug of War engine');
-    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=22') && upHtml.includes('arcade-extra-games-a.js?v=34'), 'cache-busters must be bumped for Pack A/C changes');
+    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=22') && upHtml.includes('arcade-extra-games-a.js?v=35'), 'cache-busters must be bumped for Pack A/C changes');
 
     // Behavioral: Rush doubles coin rewards; XP Scholar multiplies XP (extracted real functions)
     {
@@ -9394,8 +9394,26 @@ try { // Cube a Garden (arcade-extra-games-u.js)
     fail('Cube a Garden check', err);
 }
 
+try { // Cube Obby (arcade-extra-games-w.js): 40 stages, a bot must finish every one; then the page
+    const p = mini3dPage(['arcade-extra-games-w.js']), O = p.w.CubeObby, T = O._test; assert.equal(O.COUNT, 40); assert.equal(new Set(O.LIST.map((l) => l.k)).size, Object.keys(O.KINDS).length, 'Every obstacle is used'); assert.ok(Object.keys(O.KINDS).length >= 22);
+    for (let n = 0; n < 40; n++) { const S = O.stageAt(n), r = O.solve(S, n * 1.7); assert.ok(r.time > 2 && r.time < 45, `Stage ${n + 1} (${S.name}) must be possible: ${JSON.stringify(r)}`); if (n) { const q = O.stageAt(n - 1).end; assert.ok(Math.abs(q.x - S.start.x) + Math.abs(q.y - S.start.y) < 1e-9 && Math.abs(q.z - 2 - S.start.z) < 1e-9, 'The end of a stage is the start of the next one'); assert.ok(S.k !== O.stageAt(n - 1).k, 'Two stages in a row are different'); } }
+    // Standing still at a start is safe, for a whole minute, in every stage; walking off the edge is a fall
+    for (let n = 0; n < 40; n++) { const S = O.stageAt(n), a = O.spawn(S); for (let t = 0; t < 60; t += O.STEP) O.step(S, a, t, O.STEP, 0, 0, false, true); assert.ok(!a.dead && !a.done && Math.abs(a.y - S.start.y) < 0.01, `Stage ${n + 1}: the checkpoint is safe`); for (let t = 0; t < 12 && !a.dead; t += O.STEP) O.step(S, a, t, O.STEP, 1, 0, false, true); assert.match(a.dead, /fell/, `Stage ${n + 1}`); }
+    // The page: start, walk, jump, fall, come back, next stage, coins only once, map, skip
+    const run = (s) => { for (let i = 0; i < s * 20; i++) T.tick(0.05); }, S0 = O.stageAt(0), ui = p.els['obby-ui']; p.reg.obby.start(); assert.ok(p.reg.obby.isActive() && T.cur === 0); p.key('w'); run(0.4); assert.ok(T.p.z < S0.start.z - 1.2, 'W walks forward'); p.key('w', true); run(0.5); const y = T.p.y; p.key(' '); run(0.15); assert.ok(T.p.y > y + 0.6, 'Space jumps'); p.key(' ', true); run(1);
+    p.key('d'); run(3); p.key('d', true); run(2); assert.ok(T.falls >= 1); assert.ok(Math.hypot(T.p.x - S0.start.x, T.p.z - S0.start.z) < 3 && T.cur === 0, 'Back at the checkpoint');
+    const goal = () => { const S = O.stageAt(T.cur); Object.assign(T.p, { x: S.end.x, y: S.end.y + 0.2, z: S.end.z - 2, vx: 0, vy: 0, vz: 0, on: -1, dead: '', zip: -1 }); run(0.3); }; goal(); assert.equal(T.cur, 1); assert.equal(p.w.coins.join(), '20'); assert.equal(p.store.cube_obby_stage_best, '2'); T.order('to:0'); assert.equal(T.cur, 0); goal(); assert.equal(p.w.coins.join(), '20,3', 'A stage pays only once'); T.order('to:7'); assert.equal(T.cur, 1, 'A closed stage stays closed');
+    p.w.wallet = 4000; T.order('skip'); T.order('skip'); assert.equal(T.cur, 1); p.w.wallet = 12000; T.order('skip'); assert.equal(p.w.wallet, 12000, 'The first tap only asks'); T.order('skip'); assert.equal(T.cur + ',' + p.w.wallet, '2,7000'); T.order('map'); assert.match(ui.innerHTML, /Choose a stage/); const z = T.p.z; p.key('w'); run(1); assert.equal(T.p.z, z, 'The map stops the game'); p.key('w', true); T.order('close');
+    // Every stage is painted with real numbers; the last stage ends the obby
+    p.store.cube_obby_stage_best = '40'; for (let n = 0; n < 40; n++) { T.enter(n, true); for (const w of O.stageAt(n).way.filter((_, i) => i % 3 === 0)) { Object.assign(T.p, { x: w.x, y: w.y, z: w.z }); run(0.1); T.draw(); } } assert.deepEqual(p.gone.bad, []); assert.ok(p.gone.draws > 4000); T.enter(39, true); goal(); assert.ok(T.won && !p.reg.obby.isActive() && /You finished all 40/.test(ui.innerHTML)); assert.ok(p.w.coins.includes(1000)); p.reg.obby.start(); assert.equal(T.cur, 0, 'After the end: from the start'); T.enter(39, true); goal(); assert.equal(p.w.coins.filter((c) => c === 1000).length, 1, 'The big prize only once');
+    p.reg.obby.start(); p.reg.obby.togglePause(); assert.ok(p.reg.obby.isPaused()); p.reg.obby.togglePause(); p.reg.obby.stop(); assert.ok(!p.reg.obby.isActive()); const html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); for (const id of ['panel-obby', 'obby-view', 'canvas-obby', 'obby-ui', 'obby-status', 'obby-best', 'btn-obby-pause', 'btn-obby-start']) assert.equal(html.split(`id="${id}"`).length, 2, id); assert.ok(html.indexOf('arcade-mini3d.js') < html.indexOf('arcade-extra-games-w.js') && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes('./arcade-extra-games-w.js'));
+    pass('Cube Obby: 40 different stages with 22 obstacles, a bot finishes every stage, safe checkpoints, map, skip, coins only once, all pictures');
+} catch (err) {
+    fail('Cube Obby', err);
+}
+
 try { // Games in 3D (arcade-block3d.js): every scene paints with real numbers, a tap on the floor goes to the right place
-    const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), html = read('games.html'), GAMES = { d: ['jetski'], e: ['sumo'], f: ['dodgeball', 'tennis', 'boxing', 'skate', 'bmx', 'surf'], g: ['gladiator', 'brawler', 'mech'], m: ['trainescape', 'floorislava'], s: ['railswitch', 'polarity', 'orbitsling', 'alchemylab'], i: ['gravity', 'stackjump', 'snakeio', 'draw', 'claw'], l: ['coverrun'], p: ['stuff'], a: ['obby'], h: ['battleship', 'memory', 'mahjong'], c: ['squidfinal', 'mingle', 'pentathlon', 'ddakji', 'dalgona', 'glassbridge'] }, MOVING = ['pentathlon', 'ddakji', 'glassbridge', 'mech', 'trainescape', 'coverrun', 'stuff', 'obby', 'polarity', 'orbitsling', 'alchemylab', 'gravity', 'stackjump', 'draw', 'claw'];
+    const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), html = read('games.html'), GAMES = { d: ['jetski'], e: ['sumo'], f: ['dodgeball', 'tennis', 'boxing', 'skate', 'bmx', 'surf'], g: ['gladiator', 'brawler', 'mech'], m: ['trainescape', 'floorislava'], s: ['railswitch', 'polarity', 'orbitsling', 'alchemylab'], i: ['gravity', 'stackjump', 'snakeio', 'draw', 'claw'], l: ['coverrun'], p: ['stuff'], h: ['battleship', 'memory', 'mahjong'], c: ['squidfinal', 'mingle', 'pentathlon', 'ddakji', 'dalgona', 'glassbridge'] }, MOVING = ['pentathlon', 'ddakji', 'glassbridge', 'mech', 'trainescape', 'coverrun', 'stuff', 'polarity', 'orbitsling', 'alchemylab', 'gravity', 'stackjump', 'draw', 'claw'];
     assert.ok(/arcade-block3d\.js\?v=\d+/.test(html) && html.indexOf('arcade-block3d.js') < html.indexOf('arcade-extra-games-d.js'), 'The 3D part loads before the games'); assert.ok(read('sw.js').includes("'./arcade-block3d.js'"));
     for (const [file, ids] of Object.entries(GAMES)) for (const id of ids) {
         const { sandbox: sb, getEl } = makeBaseSandbox(id); let raf = null, now = 1000, depth = 0, count = 0; const on = {}, win = {}, size = new RegExp(`id="canvas-${id}"[^>]*width="(\\d+)" height="(\\d+)"`).exec(html), grad = { addColorStop() {} };
@@ -9409,7 +9427,7 @@ try { // Games in 3D (arcade-block3d.js): every scene paints with real numbers, 
         reg.start(); let rounds = 0; for (let i = 0; i < 210; i++) { now += 33; if (!raf) { reg.start(); rounds++; } const f = raf; raf = null; if (f) f(now); assert.equal(depth, 0, `${id}: save and restore`); assert.equal(main.globalAlpha, 1, `${id}: clear picture`); if (i % 9 === 0) { const k = KEYS[Math.floor(M.random() * 6)]; fire(win.keydown, { key: k[0], code: k[1] }); } if (i % 9 === 6) for (const k of KEYS) fire(win.keyup, { key: k[0], code: k[1] }); if (i % 50 === 20) fire(on.pointerdown, { x: M.random() * W, y: M.random() * H }); if (i % 50 === 24) fire(on.pointermove, { x: M.random() * W, y: M.random() * H }); if (i % 50 === 30) { fire(on.pointerup, { x: 300, y: 200 }); fire(win.pointerup, { x: 300, y: 200 }); } }
         assert.ok(count > 30000 && rounds < 20, `${id}: ${count} ${rounds}`); reg.stop();
     }
-    pass('Games in 3D: 34 games paint every frame with real numbers, taps go to the right place');
+    pass('Games in 3D: 33 games paint every frame with real numbers, taps go to the right place');
 } catch (err) {
     fail('Games in 3D', err);
 }

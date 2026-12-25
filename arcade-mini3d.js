@@ -188,5 +188,37 @@ body.switch-fullscreen-mode .m3-stage{width:100%!important;height:100%!important
         S.label = (paused, id) => { const b = document.getElementById(`btn-${id}-pause`); if (b) { b.classList.toggle('paused', Boolean(paused)); b.textContent = paused ? '▶ Resume' : '⏸️ Pause'; } };
         return S;
     }
-    global.Mini3D = { builder, camera, lineFrom, project, place, painter, stage, hex, norm, clamp, mix, CUBE, TAU, shaders: { VS, FS, SKY_VS, SKY_FS } };
+    // ---- Walking controls for a game with a person in it: left thumb stick, look around, jump button, keys
+    const CONTROL_CSS = `.m3-jump{position:absolute;right:14px;bottom:18px;width:84px;height:84px;border-radius:50%;z-index:3;color:#fff;font-weight:800;font-size:16px;border:3px solid rgba(255,255,255,.75);background:rgba(14,116,190,.7);touch-action:none!important;user-select:none;-webkit-user-select:none;display:none}.m3-touch .m3-jump{display:block}.m3-jump[hidden]{display:none!important}.m3-jump:active{transform:scale(.93)}
+.m3-stick{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.5);pointer-events:none;z-index:2}.m3-stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.8)}.m3-stick[hidden]{display:none}`;
+    // o: box, canvas, at(e) -> [0..1, 0..1], live() -> is the game running, mine(e) -> is this key press for the game, tap(x, y), key(k, e) -> true if used, up(k)
+    function controls(o) {
+        const { box, canvas } = o, C = { yaw: 0, pitch: 0.42, held: {}, stick: null, look: null, touch: false, jump: false, low: 0.02, high: 1.35 }; if (!controls.styled && document.head) { const s = document.createElement('style'); s.textContent = CONTROL_CSS; document.head.appendChild(s); controls.styled = true; }
+        const part = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; e.hidden = true; e.innerHTML = html; if (box.appendChild) box.appendChild(e); return e; }, btn = part('button', 'm3-jump', '⤴<br>JUMP'), ring = part('div', 'm3-stick', '<i></i>'); btn.type = 'button'; C.button = btn;
+        const knob = (x, y) => { const i = ring.firstElementChild; if (i && i.style) i.style.transform = `translate(${(x * 40).toFixed(0)}px,${(y * 40).toFixed(0)}px)`; }, find = (e) => (C.stick && C.stick.id === e.pointerId ? C.stick : C.look && C.look.id === e.pointerId ? C.look : null);
+        btn.addEventListener('pointerdown', (e) => { if (e.preventDefault) e.preventDefault(); if (o.live()) { C.jump = true; C.held.jump = 1; } }); for (const w of ['pointerup', 'pointercancel', 'pointerleave']) btn.addEventListener(w, () => { delete C.held.jump; });
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!o.live()) return; if (e.pointerType === 'touch' && !C.touch) { C.touch = true; if (box.classList) box.classList.add('m3-touch'); } try { canvas.setPointerCapture(e.pointerId); } catch (_) {} const [x, y] = o.at(e), p = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: 0, dx: 0, dy: 0, tx: x, ty: y };
+            if (e.pointerType === 'touch' && !C.stick && x < 0.45 && y > 0.3) { C.stick = p; const b = box.getBoundingClientRect(); ring.style.left = `${e.clientX - b.left}px`; ring.style.top = `${e.clientY - b.top}px`; knob(0, 0); ring.hidden = false; } else if (!C.look) C.look = p;
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            const p = find(e); if (!p || !o.live()) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.moved = Math.max(p.moved, Math.hypot(e.clientX - p.x0, e.clientY - p.y0));
+            if (p === C.stick) { const X = e.clientX - p.x0, Y = e.clientY - p.y0, k = Math.max(44, Math.hypot(X, Y)); p.dx = X / k; p.dy = Y / k; knob(p.dx, p.dy); return; } p.x = e.clientX; p.y = e.clientY; if (p.moved > 5) { C.yaw -= dx * 0.0065; C.pitch = clamp(C.pitch + dy * 0.005, C.low, C.high); }
+        });
+        const lift = (e, no) => { const p = find(e); if (!p) return; if (p === C.stick) { C.stick = null; ring.hidden = true; } else C.look = null; if (!no && p.moved < 9 && o.tap && o.live()) o.tap(p.tx, p.ty); };
+        canvas.addEventListener('pointerup', (e) => lift(e)); canvas.addEventListener('pointercancel', (e) => lift(e, true)); canvas.addEventListener('lostpointercapture', (e) => lift(e, true));
+        document.addEventListener('keydown', (e) => {
+            if (!o.mine(e) || e.ctrlKey || e.metaKey || e.altKey) return; const k = String(e.key || '').toLowerCase(); if (o.key && o.key(k, e)) { e.preventDefault(); return; } if (!o.live() || (e.target && e.target.tagName === 'BUTTON' && (k === ' ' || k === 'enter'))) return;
+            if (/^(arrow(left|right|up|down)|[wasdqe])$/.test(k)) { e.preventDefault(); C.held[k] = 1; } else if (k === ' ') { e.preventDefault(); if (!e.repeat) C.jump = true; C.held.jump = 1; }
+        });
+        document.addEventListener('keyup', (e) => { const k = String(e.key || '').toLowerCase(); delete C.held[k]; if (k === ' ') delete C.held.jump; if (o.up) o.up(k); });
+        C.free = () => { C.held = {}; C.stick = null; C.look = null; C.jump = false; ring.hidden = true; }; C.show = (on) => { btn.hidden = !on; }; if (global.addEventListener) global.addEventListener('blur', C.free);
+        // where to walk in the world: [x, z], length 0 to 1. Also turns the picture with Q and E
+        C.walk = (dt) => {
+            const h = C.held; let f = (h.w || h.arrowup ? 1 : 0) - (h.s || h.arrowdown ? 1 : 0), q = (h.d || h.arrowright ? 1 : 0) - (h.a || h.arrowleft ? 1 : 0); if (C.stick) { f = -C.stick.dy; q = C.stick.dx; } C.yaw += ((h.q ? 1 : 0) - (h.e ? 1 : 0)) * dt * 2;
+            const len = Math.hypot(f, q); if (len < 0.12) return [0, 0]; const k = Math.min(1, len) / len, s = Math.sin(C.yaw), c = Math.cos(C.yaw); return [(-s * f + c * q) * k, (-c * f - s * q) * k];
+        };
+        return C;
+    }
+    global.Mini3D = { builder, camera, lineFrom, project, place, painter, stage, controls, hex, norm, clamp, mix, CUBE, TAU, shaders: { VS, FS, SKY_VS, SKY_FS } };
 })(typeof window !== 'undefined' ? window : globalThis);
