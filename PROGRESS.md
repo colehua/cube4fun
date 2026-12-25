@@ -1,5 +1,6 @@
 # Summary
-- What changed (`games.html`), **Plants vs Cubes: info button on every plant, Puff-Shroom flickers**: a round blue i on every plant card (chooser, 7 slots, seed cards in a battle) opens its info page; a battle waits while you read. The Puff-Shroom stays 60 seconds and flickers faster and faster in the last seven.
+- What changed (`arcade-extra-games-k.js`), **Save a crook**: the keys in the Cube Prison are there for everybody now. When the guard sleeps you take them, open one cell, and the crook runs away and leaves 1 gold. The King catches it again later.
+- Before (`games.html`), **Plants vs Cubes: info button on every plant, Puff-Shroom flickers**: a round blue i on every plant card (chooser, 7 slots, seed cards in a battle) opens its info page; a battle waits while you read. The Puff-Shroom stays 60 seconds and flickers faster and faster in the last seven.
 - Before (`arcade-extra-games-k.js`), **Cube-a-Verse repaired, animals at home, nests on trees, new King face**: the invisible wall block 195 had no place in the block list since v211, so the castle, statues, shops, bank and prison glass looked like wooden Bee Hives. Every block stands at its own number again, with a test. Each animal lives in its own land (polar bears only in snow), and new lands bring new animals. Bee nests hang on tree trunks.
 - Before (`cubecraft-books.js`, `media/books/`, `arcade-extra-games-k.js`), **Comics with bubbles in the picture, thinking clouds, angry bee swarm**: the narrator is gone except for a few short time notes. Every bubble stands inside the picture beside its speaker, thoughts are clouds with puffs. Grunk, Fizz and Elo are rewritten as comics, and every panel has its own shot. Punch one bee and all bees within 24 blocks sting for 15 seconds.
 - Before (`cubecraft-books.js`, `media/books/`), **Story books as comics**: every story page now has words next to a picture; what people say is in word bubbles, the rest in yellow boxes. The Great Cube-a-Verse Mystery is a full comic: 101 pages, 156 panels, 257 bubbles with tails to the speaker, sound words.
@@ -123,6 +124,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: CubeCraft: set a crook free with the keys of the guard (sw v216). BC rankings checked today: no changes.
 - 2026-12-24: Plants vs Cubes: info buttons and Puff-Shroom flicker (sw v215). BC rankings checked today: no changes.
 - 2026-12-24: Cube-a-Verse: no more wood on castle, statues and glass; animal homes, tree nests, new King face (sw v214). BC rankings checked today: no changes.
 - 2026-12-24: Comics: bubbles beside the speaker, clouds, 784 bubbles in 388 panels; bee swarm (sw v213). Still open: own pictures for every page of the Mystery book, five new comics. BC rankings checked today: no changes.

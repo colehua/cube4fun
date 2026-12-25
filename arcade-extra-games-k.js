@@ -27571,7 +27571,7 @@ precision mediump float;
             const K = king, way = CubePark.KING_WAY, ease = (r) => Math.min(1, dt * r);
             K.clock += dt;
             if (K.s < 0 && K.clock >= KING_EVERY) {
-                K.clock %= KING_EVERY; K.s = 0; K.caught = 0; playCraftSfx('levelup');
+                K.clock %= KING_EVERY; K.s = 0; K.caught = 0; freedOld.clear(); playCraftSfx('levelup');
                 const back = crooks.filter((c) => c.caught); for (const c of back) { const far = CubePark.HIDES.filter(([x, z]) => Math.hypot(x - player.x, z - player.z) > 45), [x, z] = far[Math.floor(Math.random() * far.length)]; Object.assign(c, { caught: false, state: 'hide', stay: 6 + Math.random() * 10, x, z }); }
                 addPopup('🤖👑 THE CUBE KING LEAVES THE CASTLE!', '#facc15'); announceStatus('🤖👑 The Cube King walks around the whole park now. He looks if everything is OK, and he looks for sneaky crooks!' + (back.length ? ` Oh no: ${back.length} ${back.length > 1 ? 'crooks' : 'crook'} dug a tunnel with a spoon and left the prison!` : ''));
             }
@@ -27633,8 +27633,9 @@ precision mediump float;
             }
         }
         // 🔒 The prison. A caught crook sits in its own cell until the next round of the King; three old rascals are always there
-        const JAIL_WORDS = ['I only wanted ONE donut. Or nine.', 'I am not a crook! I am a... tree. Yes. A tree.', 'Psst! Do you have a spoon? I dig a tunnel. Slowly.', 'The bed is nice here. Do not tell the police!', 'They gave me a cube. I solved one side! In four days.', 'I took the pizza. The pizza was worth it.', 'Next time I hide BEHIND the statue, not IN FRONT of it.', 'Can you ask the chef for some cotton candy? For... a friend.', 'I promise to be good! From tomorrow on. Maybe.', 'My cloak was invisible! Everybody saw it, but it was invisible.', 'The Cube King says I must say sorry 100 times. I am at 7.', 'I counted the bars. There are too many.'];
-        const jailed = () => [...crooks.filter((c) => c.caught).map((c) => ({ id: c.id, cell: CubePark.PRISON.crook[c.id], since: c.jail || -99 })), ...CubePark.PRISON.old.map((cell, i) => ({ id: 6 + i, cell, since: -99, old: true }))].filter((j) => !bankCellTaken(j.cell));
+        const JAIL_WORDS = ['I only wanted ONE donut. Or nine.', 'Psst! The guard sleeps sometimes. The keys hang next to the door...', 'I am not a crook! I am a... tree. Yes. A tree.', 'Psst! Do you have a spoon? I dig a tunnel. Slowly.', 'The bed is nice here. Do not tell the police!', 'They gave me a cube. I solved one side! In four days.', 'I took the pizza. The pizza was worth it.', 'Next time I hide BEHIND the statue, not IN FRONT of it.', 'Can you ask the chef for some cotton candy? For... a friend.', 'I promise to be good! From tomorrow on. Maybe.', 'My cloak was invisible! Everybody saw it, but it was invisible.', 'The Cube King says I must say sorry 100 times. I am at 7.', 'I counted the bars. There are too many.'];
+        const freedOld = new Set(); // the old rascals that you set free. The King brings them back on his next round
+        const jailed = () => [...crooks.filter((c) => c.caught).map((c) => ({ id: c.id, cell: CubePark.PRISON.crook[c.id], since: c.jail || -99 })), ...CubePark.PRISON.old.map((cell, i) => ({ id: 6 + i, cell, since: -99, old: true }))].filter((j) => !bankCellTaken(j.cell) && !freedOld.has(j.id));
         const jailPlace = (j) => { const [lx, lz] = CubePark.PRISON.cells[j.cell], t = elapsed + j.id * 5.3, walks = j.id % 3 === 0, side = walks ? Math.sin(t * 0.55) * 0.72 : j.id % 3 === 1 ? 0 : 0.35; return { lx: lx + side, lz: lz + (walks ? 0.8 : j.id % 3 === 1 ? 1.45 : 1.0), go: walks ? Math.min(1, Math.abs(Math.cos(t * 0.55)) * 1.6) : 0, turn: walks ? (Math.cos(t * 0.55) > 0 ? 1 : -1) * Math.PI / 2 * Math.min(1, Math.abs(Math.cos(t * 0.55)) * 2.4) : 0, t }; };
         function drawPrison(big, me) {
             const P = CubePark, J = P.PRISON, G = 41, far = me(J.x, J.z); if (far > 170) return;
@@ -27642,14 +27643,23 @@ precision mediump float;
             if (far > 60) return;
             const put = (kind, look, lx, lz, turn, size, a) => { const [x, z] = P.toWorld(J, lx, lz); drawParkPerson(kind, look, x + 0.5, G, z + 0.5, J.yaw + turn, size, a, Math.min(far, me(x, z))); };
             for (const j of jailed()) { const p = jailPlace(j), said = elapsed - (jailTalk[j.id] || -99) < 3, sad = j.id % 3 === 1; put('cube_sneak', j.id % 4, p.lx, p.lz, said ? 0 : p.turn, 1.25, { time: p.t, walk: (p.t * 0.9) % 1000, go: said ? 0 : p.go, hold: sad ? 1 : 0, wave: said ? 1 : 0, nod: sad ? 0.15 : 0, look: 0.4 * Math.sin(p.t * 0.7), breath: Math.sin(p.t * 1.4) }); }
-            const naps = guardSleeps() && bankPals().length > 0; if (naps) for (let k = 0; k < 3; k++) { const [zx, zz] = P.toWorld(J, 8.2, 4.0), u = (elapsed * 0.5 + k / 3) % 1; pushBox(null, zx + 0.5 + 0.3 * Math.sin(u * 5), G + 2.2 + u, zz + 0.5, 0.10 + u * 0.08, 0.10 + u * 0.08, 0.10, [0.75, 0.9, 1]); }
+            const naps = guardSleeps(); if (naps) for (let k = 0; k < 3; k++) { const [zx, zz] = P.toWorld(J, 8.2, 4.0), u = (elapsed * 0.5 + k / 3) % 1; pushBox(null, zx + 0.5 + 0.3 * Math.sin(u * 5), G + 2.2 + u, zz + 0.5, 0.10 + u * 0.08, 0.10 + u * 0.08, 0.10, [0.75, 0.9, 1]); }
             put('cube_police', 0, 8.2, 4.2, Math.PI, 1.05, { time: elapsed, breath: Math.sin(elapsed * (naps ? 0.6 : 1)), nod: naps ? 0.55 : 0, wave: !naps && far < 14 && Math.sin(elapsed * 0.5) > 0.4 ? 1 : 0 }); // at the desk
             for (const s of [-1, 1]) put('cube_police', 0, s * 3.6, 7.6, 0, 1.12, { time: elapsed + s, breath: Math.sin(elapsed + s), wave: s > 0 && far < 16 ? 1 : 0 }); // the guards at the door
         }
         const jailTalk = {}; let jailSeen = false;
         function jailSpot(x, z) { // who sits behind the bars in front of you
             const [lx, lz] = CubePark.toLocal(CubePark.PRISON, x, z); if (lz < -3 || lz > 0.6 || Math.abs(lx) > 11.6) return null;
-            const j = jailed().find((o) => Math.abs(CubePark.PRISON.cells[o.cell][0] - lx) < 1.25); return j ? { kind: 'jail', who: j, text: '🔒 TALK TO THE CROOK (X)' } : null;
+            const j = jailed().find((o) => Math.abs(CubePark.PRISON.cells[o.cell][0] - lx) < 1.25); return !j ? null : bank.keys ? { kind: 'jailopen', who: j, text: '🔓 SET THE CROOK FREE (X)' } : { kind: 'jail', who: j, text: '🔒 TALK TO THE CROOK (X)' };
+        }
+        // With the keys of the guard you open one cell. The crook runs out of the door, and leaves you a present
+        const THANKS = ['Thank you! I stay away from the donuts. For one hour.', 'You are my hero! Here, I found this. Really! Found it!', 'Freedom! It smells like popcorn!', 'I will never forget you! What was your name?', 'Quick, before the King comes back!'];
+        function freeCrook(j) {
+            if (!bank.keys || !j || !jailed().some((o) => o.id === j.id)) return false; bank.keys = false;
+            const c = j.old ? null : crooks.find((o) => o.id === j.id), [x, z] = CubePark.toWorld(CubePark.PRISON, 0, 11);
+            if (c) { Object.assign(c, { caught: false, held: false, x, z, yaw: CubePark.PRISON.yaw, low: 0, go: 1, far: 999 }); crookGoes(c, true); c.t = 6; } else freedOld.add(j.id);
+            const line = THANKS[Math.floor(Math.random() * THANKS.length)]; addItem('gold', 1); awardXP(12); syncHUD(); playCraftSfx('levelup'); spawnBreakParticles('#facc15', 18);
+            addPopup('🔓 YOU SET A CROOK FREE! +1 GOLD', '#4ade80'); announceStatus(`🔓 "${line}" The crook runs out of the prison and leaves you 1 gold. The Cube King catches it again one day!`); return true;
         }
         function drawCrooks() {
             for (const c of crooks) if (!c.caught && c.far < 120) drawParkPerson('cube_sneak', c.id % 4, c.x + 0.5, 41 - 0.20 * c.low + (c.lift || 0), c.z + 0.5, c.yaw + (c.go < 0.2 ? 0.35 * Math.sin(elapsed * 0.6 + c.id) : 0), 0.86, { time: elapsed + c.id, walk: c.walk % 1000, go: c.go, run: c.state === 'run' ? 1 : 0, sit: 0.55 * c.low * (1 - c.go), pitch: 0.30 * (1 - c.low * 0.5), nod: -0.2, breath: Math.sin(elapsed * 1.4 + c.id), cheer: c.held ? 1 : 0 }, c.far);
@@ -27768,7 +27778,7 @@ precision mediump float;
             if (Math.abs(player.y - 41.4) > 3.2) return null;
             const x = player.x - 0.5, z = player.z - 0.5, [bx, bz] = CubePark.toLocal(CubePark.BANK, x, z);
             if (Math.abs(bx) < 2.2 && bz < -3.4 && bz > -7) return { kind: 'bankdown', text: '🛗 ELEVATOR DOWN TO THE VAULT (X)' };
-            const pals = bankPals(); if (!pals.length) return null;
+            const pals = bankPals();
             const [lx, lz] = CubePark.toLocal(CubePark.PRISON, x, z);
             if (lz > -3 && lz < 0.6) { const who = pals.find((o) => Math.abs(CubePark.PRISON.cells[o.cell][0] - lx) < 1.25); if (who) return { kind: 'bankfree', who, text: bank.keys ? `🔓 FREE ${who.name.toUpperCase()} (X)` : `🔒 ${who.name.toUpperCase()} NEEDS THE KEYS: THEY HANG NEXT TO THE DOOR` }; }
             if (!bank.keys && Math.hypot(lx - 5.6, lz - 4.4) < 2.1) return { kind: 'bankkeys', text: guardSleeps() ? '🗝️ THE GUARD SLEEPS: STEAL THE KEYS (X)' : '👮 THE GUARD LOOKS AT YOU... WAIT!' };
@@ -27789,7 +27799,7 @@ precision mediump float;
                 if (n) { awardXP(60); playCraftSfx('levelup'); addPopup('😎💰 THE PERFECT ROBBERY!', '#4ade80'); announceStatus(`😎💰 You came out with ${n} blocks of netherite, and nobody saw you!`); }
             } else if (spot.kind === 'bankkeys') {
                 if (!guardSleeps()) { addPopup('👮 "HANDS OFF MY KEYS!"', '#60a5fa'); announceStatus('👮 The guard is awake. Wait until the guard sleeps, then take the keys.'); return; }
-                bank.keys = true; playCraftSfx('pop'); addPopup('🗝️ YOU HAVE THE KEYS!', '#facc15'); announceStatus('🗝️ Quick! Go to the cell of your friend and open it.');
+                bank.keys = true; playCraftSfx('pop'); addPopup('🗝️ YOU HAVE THE KEYS!', '#facc15'); announceStatus(bankPals().length ? '🗝️ Quick! Go to the cell of your friend and open it.' : '🗝️ Quick! Go to the cell of a crook. The keys open one cell.');
             } else if (spot.kind === 'bankfree') {
                 if (!bank.keys) { announceStatus('🔒 The keys hang on the board next to the door. Take them when the guard sleeps.'); return; }
                 bank.keys = false; shareThing(['jailfree', spot.who.slot, getMyOnlineName()]); playCraftSfx('levelup'); awardXP(30); addPopup(`🔓 YOU FREED ${spot.who.name.toUpperCase()}!`, '#4ade80'); announceStatus(`🔓 You opened the cell. ${spot.who.name} is free!`);
@@ -27971,6 +27981,7 @@ precision mediump float;
                 const line = PARK_WORDS[Math.floor(Math.random() * PARK_WORDS.length)]; parkTalkAt = elapsed; addPopup(`💬 "${line}"`, '#ffffff'); announceStatus(`💬 A cube friend says: "${line}"`); playCraftSfx('pop');
             } else if (spot.kind === 'pet') { const f = parkFolk.get(spot.who); if (f) f.love = elapsed; addPopup('💗 It likes you!', '#f472b6'); announceStatus('🐾💗 The cube pet hops with joy!'); playCraftSfx('heart'); }
             else if (spot.kind === 'crook') catchCrook(spot.who, true);
+            else if (spot.kind === 'jailopen') freeCrook(spot.who);
             else if (spot.kind === 'jail') { const line = JAIL_WORDS[Math.floor(Math.random() * JAIL_WORDS.length)]; jailTalk[spot.who.id] = elapsed; addPopup(`🔒 "${line}"`, '#cbd5e1'); announceStatus(`🔒 The crook behind the bars says: "${line}"`); playCraftSfx('pop'); }
             else if (spot.kind === 'mech') { parkCheer = elapsed; const out = king.s >= 0; addPopup(out ? '🤖👑 "IS EVERYTHING OK HERE?"' : '🤖👑 "WELCOME, YOUNG CUBER!"', '#38bdf8'); announceStatus(out ? '🤖👑 The Cube King bends down to you: "Hello, young cuber! I look for sneaky crooks. Have you seen one?"' : '🤖👑 The Cube King nods from the throne: "Welcome to my castle, young cuber! Look into the two chests."'); playCraftSfx('levelup'); }
             parkLookCd = 0; syncHUD();
