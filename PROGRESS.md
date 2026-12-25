@@ -1,5 +1,6 @@
 # Summary
-- What changed (`games.html`, `cube-fun21` to `cube-fun27`), **CubeTube ep51–57**: goalkeeper, magic hat, snow cube, counting sheep, great race, white cube, cube storm. Funny short films with voices and sound
+- What changed (`games.html`, `cube-fun28-*` to `cube-fun30-*`), **CubeTube episodes 58-60**: The Visitor (a flying saucer solves a cube), Birthday Cake (a chocolate cube hides in it) and The Cube Band. The end of episode 57 is better: the title no longer covers the last joke
+- Before (`games.html`, `cube-fun21` to `cube-fun27`), **CubeTube ep51–57**: goalkeeper, magic hat, snow cube, counting sheep, great race, white cube, cube storm. Funny short films with voices and sound
 - Before (`arcade-extra-games-v.js`), **Gobblox Escape**, game 203: a 3D maze that is new every time. Find 3 golden cube keys, open the gate, run away from Gobblox. Speed coil, jump coil, portal maker, balloon; Easy, Normal and Hard; 5 looks
 - Before (`cubecraft-books.js`, `media/books/`, `verify-site.mjs`), **five new funny comics and a different picture on every page**: Captain Puff, The Bee Team, Mudgrump and the Big Wash, Stumper Wants to Be Tall, The Donut from Space. The mystery comic has 173 new pictures. Nine books, full of word bubbles
 - Before (`games.html`, `verify-site.mjs`), **43 new plants in Plants vs Cubes**: 119 plants in all, and now every one of the 100 levels gives a new plant. All 43 are our own ideas with their own painted picture, power, info text and test
@@ -139,6 +140,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-25: CubeTube episodes 58-60 added, end of episode 57 corrected (sw v232). Site tests: 9 passed, 0 failed. BC rankings checked: no changes
 - 2026-12-24: Seven new CubeTube films ep51-57 (sw v231); video blocks 24, 27 and 56 passed; the next films are being rendered
 - 2026-12-24: New 3D game Gobblox Escape (sw v230): 1,500 mazes checked, a bot finished every maze it tried alone; own characters and art; not tested on a real phone; BC rankings checked: no changes
 - 2026-12-24: Five new comics (68 to 74 panels each) and 173 new pictures for the mystery comic (sw v229); no bubble covers a face; blocks 59 and 63 passed; BC rankings checked: no changes
