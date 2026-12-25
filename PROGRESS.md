@@ -102,6 +102,8 @@
 - Assumptions: EASY is the default, because small children play. Wolves do not hunt on Peaceful.
 - Blockers: None
 
+- [ ] i need you to keep AI session live and check every two hours to see the previously done tasks and review them if they can be improved and you can take one task every two hours. keep this running and I will only mark this done manually. if you have nothing to do, still maintain a log file in this repo and have the timestamp then I will know you just do nothing but a log entry please record this.
+
 Status: COMPLETE
 Goal / Definition of done: every request live and tested.
 Tasks:
