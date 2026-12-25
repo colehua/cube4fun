@@ -37334,7 +37334,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             imp:          { hp: 62,    speed: 19.5, dmg: 12, reward: 3,   label: 'Imp Cube' },
             baseball:     { hp: 145,   speed: 13.0, dmg: 15, reward: 6,   label: 'Baseball Zombie' },
             shield:       { hp: 120,   speed: 11.2, dmg: 15, reward: 7,   label: 'Riot Shield Cube', shieldHp: 165 },
-            football:     { hp: 350,   speed: 16.5, dmg: 19, reward: 9,   label: 'All-Star Cube' },
+            football:     { hp: 420,   speed: 11.8, dmg: 19, reward: 9,   label: 'All-Star Cube' },
             wizard:       { hp: 185,   speed: 11.0, dmg: 14, reward: 9,   label: 'Wizard Cube' },
             // Plant Zombie Mode 1 & 2: Zombies with PvZ 1 Plant Heads & Plant Attacks!
             z_peashooter: { hp: 115,   speed: 11.5, dmg: 13, reward: 6,   label: 'Peashooter Zombie', isPlantHead: true },
@@ -37494,7 +37494,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             ['Sugar Rush', 'candy', 4, 'jelly4 sprinter3 football2 bucket3', 'rush'],
             ['Cotton Clouds', 'fog', 4, 'jelly4 balloon3 bucket4 wizard1 ghost2'],
             ['Gingerbread Roof', 'roof', 4, 'jelly4 bucket3 football3 shield2 nurse1'],
-            ['Candy Bank', 'candy', 4, 'jelly4 bucket4 football2 mummy2', 'bank'],
+            ['Candy Bank', 'candy', 4, 'jelly4 bucket4 football1 mummy3', 'bank'],
             ['Brain Freeze', 'candy', 5, 'jelly4 parka3 football3 nurse2 bucket3'],
             ['MECHA-CRUSHER', 'candy', 4, 'jelly4 bucket4 football3 shield2 nurse1', '', 'boss_mecha'],
 
@@ -37761,8 +37761,11 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const dealt = Math.round(dmg * (z.kind === 'zomboss' && z.zbLeanTimer > 0 ? 1.35 : 1) * 10) / 10;
             if (z.shieldHp > 0 && !through) z.shieldHp = Math.max(0, z.shieldHp - dealt); else z.hp -= dealt;
             z.hitFlash = 0.12;
-            if (!z.armorLost && (z.kind === 'cone' || z.kind === 'bucket' || z.kind === 'football') && z.hp <= Math.min(110, z.maxHp * 0.4)) z.armorLost = true;
+            if (!z.armorLost && (z.kind === 'cone' || z.kind === 'bucket' || z.kind === 'football') && z.hp <= pvzBareHp(z, Math.min(110, z.maxHp * 0.4))) z.armorLost = true;
         }
+        // The armour of the All-Star Cube: with it he is 6 times as strong as a Zombie Cube. When it breaks, one normal zombie is left
+        const PVZ_STAR_ARMOUR = 6;
+        const pvzBareHp = (z, other) => (z.kind === 'football' ? z.maxHp / PVZ_STAR_ARMOUR : other);
         // Stand still: frozen (ice) or dizzy. Big bosses only for a moment, Dr. Cube Zomboss just gets cold.
         function pvzHold(z, seconds, ice) {
             if (z.kind === 'zomboss') { if (ice) z.chillTimer = Math.max(z.chillTimer, 2.5); return; }
@@ -37948,7 +37951,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 const z = pvzAim(p, dt, 7, () => pvzFirst(pvzZombies.filter((q) => pvzSeen(q) && Math.abs(q.row - p.row) <= 1 && Math.abs(q.x - x) < PVZ_CELL_W * 5.2 && (q.shieldHp > 0 || ((q.kind === 'bucket' || q.kind === 'football') && !q.armorLost)))));
                 if (!z) return;
                 if (z.shieldHp > 0) z.shieldHp = z.isBoss ? Math.max(0, z.shieldHp - 200) : 0;
-                else { z.armorLost = true; z.hp = Math.min(z.hp, Math.max(40, z.maxHp * 0.42)); }
+                else { z.armorLost = true; z.hp = Math.min(z.hp, pvzBareHp(z, Math.max(40, z.maxHp * 0.42))); }
                 z.hitFlash = 0.2; pvzFlash('steal', 0.6, { x: z.x, y: z.y - 26, tx: x, ty: y - 16 }); pvzSay(z.x, z.y - 40, '🧲 YOINK!', '#fca5a5');
             },
             venom(p, x, y, dt) { if (pvzAim(p, dt, 1.5, () => pvzFirst(pvzInRow(p.row, x - 10, 895)))) pvzShoot('venom', p.row, x + 22, y - 10, 400, 12); },
@@ -38288,7 +38291,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 for (const c of [p.col + 1, p.col - 1, p.col, p.col + 2, p.col - 2, p.col + 3]) for (const r of [2, 3]) if (n && c >= 0 && c < PVZ_COLS && pvzIsWaterRow(r) && !pvzGrid[r][c]) { pvzGrid[r][c] = pvzSeedling('lilypad', r, c, 0, true); n--; }
                 shout('LILY PARTY!');
             } else if (id === 'magnet') {
-                for (const z of list) if (z.shieldHp > 0) { z.shieldHp = z.isBoss ? Math.max(0, z.shieldHp - 400) : 0; z.hitFlash = 0.2; } else if ((z.kind === 'bucket' || z.kind === 'football') && !z.armorLost) { z.armorLost = true; z.hp = Math.min(z.hp, Math.max(40, z.maxHp * 0.42)); }
+                for (const z of list) if (z.shieldHp > 0) { z.shieldHp = z.isBoss ? Math.max(0, z.shieldHp - 400) : 0; z.hitFlash = 0.2; } else if ((z.kind === 'bucket' || z.kind === 'football') && !z.armorLost) { z.armorLost = true; z.hp = Math.min(z.hp, pvzBareHp(z, Math.max(40, z.maxHp * 0.42))); }
                 shout('MEGA MAGNET!');
             } else if (id === 'blower') { for (const z of list) { pvzPush(z, 220); pvzHit(z, 40, true); } pvzFogClearTimers.fill(6); shout('HURRICANE!'); }
             else if (id === 'drum') { for (const q of pvzGrid.flat()) if (q) q.beat = 12; shout('DRUM PARTY!'); }
@@ -38325,11 +38328,21 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         // Straight shots and lobbed shots are not the same for everybody
         const pvzStraight = (z) => (z.kind === 'statue' ? 0.5 : 1);
         const pvzLobbed = (z) => (z.kind === 'statue' ? 2 : z.kind === 'parasol' ? 0.25 : 1);
+        // 📰 Without its newspaper the Newspaper Cube runs and eats as fast as lightning. 🏈 The All-Star Cube runs until he crashes into a plant
+        const PVZ_RAGE_RUN = 8, PVZ_RAGE_BITE = 10, PVZ_STAR_RUN = 7, PVZ_STAR_GAP = 4; // seconds that the next zombie waits after a runner
+        const pvzRunning = (z) => (z.kind === 'news' && z.angry) || (z.kind === 'football' && !z.crashed);
+        // The crash: this plant is gone, no matter which one. Bombs go off at once. Then he only walks
+        function pvzCrash(z, p) {
+            const x = pvzTileX(p.col), y = pvzTileY(p.row), cfg = PVZ_PLANTS[p.type];
+            z.crashed = true; z.speed /= PVZ_STAR_RUN; z.chewing = 0.3;
+            if ((cfg.instant || cfg.fuse) && p.type !== 'sheep' && p.type !== 'copycat') { p.timer = 0; p.chillTimer = 0; } else pvzDestroyPlant(p.row, p.col, true);
+            pvzHold(z, 0.8, false); pvzShakeTimer = Math.max(pvzShakeTimer, 0.3); PvzArt.burst('dirt', x, y + 14); spawnPvzBurst(x, y, '#86efac', 20, 190); pvzSay(z.x, z.y - 50, '🏈 CRASH!!', '#fca5a5', 1); playSfx('explosion');
+        }
         // Every step
         function pvzHabit(z, step) {
             if (PVZ_COLD_PROOF.includes(z.kind)) { z.chillTimer = 0; z.slowTimer = 0; if (z.holdIce) z.holdTimer = 0; }
             if (z.kind === 'robot') { z.poison = 0; z.poisonTimer = 0; }
-            if (z.kind === 'news' && !z.angry && !(z.shieldHp > 0)) { z.angry = true; z.speed *= 1.9; pvzHold(z, 0.7, false); pvzSay(z.x, z.y - 44, '📰 MY NEWSPAPER!!', '#fca5a5', 1); playSfx('bonk'); }
+            if (z.kind === 'news' && !z.angry && !(z.shieldHp > 0)) { z.angry = true; z.speed *= PVZ_RAGE_RUN; pvzHold(z, 0.7, false); pvzSay(z.x, z.y - 44, '📰 MY NEWSPAPER!!', '#fca5a5', 1); spawnPvzBurst(z.x - 14, z.y - 4, '#fbf8ec', 14, 150); playSfx('bonk'); }
             if (z.kind === 'rocket') {
                 if (!z.launched && z.x < 760) { z.launched = true; z.air = 2.8; z.flying = true; pvzSay(z.x, z.y - 46, '🚀 LIFT-OFF!', '#fdba74', 0.9); playSfx('jump'); }
                 if (z.air > 0) { z.air -= step; z.x -= 62 * step; if (z.air <= 0 || !z.flying) { z.air = 0; z.flying = false; spawnPvzBurst(z.x, z.y + 10, '#e5e7eb', 10, 120); } }
@@ -38367,7 +38380,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         };
         const PVZ_TRICK_START = { chef: 2, cowboy: 2, disco: 3, thief: 1, scarecrow: 3, granny: 5, drummer: 2.5, ninja: 3 };
         // Bites: how hard, and what else happens
-        const pvzBite = (z, p) => (z.kind === 'lumber' && (PVZ_NUTS.includes(p.type) || p.type === 'oak' || p.type === 'stump') ? 3 : 1);
+        const pvzBite = (z, p) => (z.kind === 'news' && z.angry ? PVZ_RAGE_BITE : z.kind === 'lumber' && (PVZ_NUTS.includes(p.type) || p.type === 'oak' || p.type === 'stump') ? 3 : 1);
         function pvzAfterBite(z, p, step) {
             if (z.kind === 'vampire') z.hp = Math.min(z.maxHp, z.hp + z.maxHp * 0.07 * step);
             if (z.kind === 'snowman' && !(z.nip > pvzClock)) { z.nip = pvzClock + 9; pvzFreeze(p); }
@@ -39115,7 +39128,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         const PVZ_BOOK_Z = {
             basic: ['Walks slowly and bites.', 'Every plant can beat it.'], cone: ['A cone protects its head.', 'Two shooters in one row.'], bucket: ['A metal bucket makes it very tough.', 'Magnet Moss steals the bucket.'], flag: ['Brings the big wave.', 'Have your bombs ready when you see it.'],
             sprinter: ['Jumps over the first plant with a pole.', 'A cheap plant in front makes it jump early.'], imp: ['Small and fast.', 'One Peashooter is enough.'], baseball: ['Throws baseballs at your plants.', 'Mirror Mint throws them back.'], shield: ['Hides behind a riot shield.', 'Lobbers and poison go past the shield.'],
-            football: ['Fast and very strong.', 'Snow Pea and a Tall-Nut.'], wizard: ['Turns a plant into a sheep every 3 seconds. Makes others faster and calls Imps.', 'Beat it first! Then all its sheep are plants again.'],
+            football: ['His armour makes him 6 times as strong as a Zombie Cube. He runs until he crashes into a plant. That plant is gone, no matter which one! Then he only walks.', 'Put a cheap plant in front. Magnet plants pull his armour off.'], wizard: ['Turns a plant into a sheep every 3 seconds. Makes others faster and calls Imps.', 'Beat it first! Then all its sheep are plants again.'],
             z_peashooter: ['Has a pea head and shoots back.', 'A Wall-Nut catches the peas.'], z_wallnut: ['Its nut head is a thick wall.', 'Lobbers and fire.'], z_snowpea: ['Its ice peas freeze your plants.', 'A fire plant melts the ice.'], z_gatling: ['Shoots four peas at once.', 'Use a bomb.'], z_tallnut: ['The thickest head of all.', 'Chomper or Cherry Bomb.'], z_squash: ['Jumps on a plant and squashes it.', 'Give it a cheap plant.'], z_jalapeno: ['Burns a whole row after some time.', 'Beat it quickly!'],
             parka: ['A warm coat: cold does nothing.', 'Use fire, not ice.'], balloon: ['Flies over your plants.', 'Cactus Archer or many peas pop it.'], mummy: ['Stands up one more time.', 'A bomb beats it for good.'], nurse: ['Heals the others.', 'Beat it first.'], ghost: ['Floats through the first plant.', 'Keep two rows of plants.'], jelly: ['Splits into two little ones.', 'Splash damage.'], minijelly: ['Comes out of a Jelly Cube.', 'Any shooter.'], astro: ['Hops into another row.', 'Guard all rows.'],
             boss_yeti: ['BOSS. Throws three big snowballs. Cold does nothing.', 'Fire plants never freeze.'], boss_pharaoh: ['BOSS. Calls mummies and makes all faster.', 'Splash and bombs.'],
@@ -39123,7 +39136,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             shaman: ['Calls beaten zombies back.', 'Beat it first.'], knight: ['Gives golden shields to others.', 'Magnet Moss.'], jester: ['Catches your shots and throws some back.', 'Lobbers, or shoot when it rests.'], cannon: ['Shoots Imps far into your garden.', 'Pine Mortar or Jalapeño.'],
             boss_kraken: ['BOSS. Tentacles and black ink.', 'Umbrella Leaf.'], boss_magma: ['BOSS. Lava balls and rows of lava.', 'Ice hurts it twice as much.'], boss_trex: ['BOSS. Its roar scares your plants.', 'Walls do not help: it eats them. Shoot fast!'], boss_king: ['BOSS. Turns your garden like a puzzle cube and calls knights.', 'Strong plants in every row.'],
             garg: ['BOSS. Smashes plants and throws an Imp.', 'Two Cherry Bombs.'], boss_warlord: ['BOSS. Blows a horn: everybody runs.', 'Break its golden shield first.'], boss_necro: ['BOSS. Shoots magic and calls zombies from the ground.', 'Keep the front free.'], boss_mecha: ['BOSS. A saw and rockets.', 'Umbrella Leaf against the rockets.'], zomboss: ['THE BIG BOSS. Rolls fire balls and ice balls, drops cubes and zombies. His balls also crush his own zombies!', 'Ice-Shroom puts out fire balls. Jalapeño melts ice balls. Save your Plant Food!'],
-            news: ['Reads behind its newspaper. Without it, it gets angry and runs!', 'Snow Pea keeps it slow.'], skeleton: ['Falls apart and stands up one more time.', 'Bombs beat it at once.'], skater: ['Very fast on its skateboard.', 'The first plant makes it fall off.'], parasol: ['Lobbed shots bounce off its umbrella.', 'Use straight shooters.'], lumber: ['Chops walls three times faster.', 'Do not use nuts, shoot it early.'], scarecrow: ['BOO! Scares one plant for a moment.', 'Keep more than one shooter.'], chef: ['Throws cream pies: the plant cannot see.', 'Mirror Mint sends pies back.'],
+            news: ['Reads behind its newspaper. Without it, it rages: it runs and eats as fast as lightning!', 'Have many shooters ready before the paper breaks. Ice slows it down.'], skeleton: ['Falls apart and stands up one more time.', 'Bombs beat it at once.'], skater: ['Very fast on its skateboard.', 'The first plant makes it fall off.'], parasol: ['Lobbed shots bounce off its umbrella.', 'Use straight shooters.'], lumber: ['Chops walls three times faster.', 'Do not use nuts, shoot it early.'], scarecrow: ['BOO! Scares one plant for a moment.', 'Keep more than one shooter.'], chef: ['Throws cream pies: the plant cannot see.', 'Mirror Mint sends pies back.'],
             pogo: ['Hops over plants, up to three times.', 'It cannot hop over a Tall-Nut.'], snowman: ['Its bite is ice cold.', 'It melts: fire hurts it twice as much.'], iceblock: ['Comes inside a block of ice. Cold does nothing.', 'Fire breaks the ice very fast.'], rocket: ['Flies over your first plants with a jetpack.', 'Cactus Archer, or guards at the back.'], thief: ['Steals Suns from the lawn.', 'Collect fast! You get all Sun back when you beat it.'], cowboy: ['Shoots corks, two at once.', 'A wall in front.'], statue: ['Made of stone: straight shots do only half.', 'Lobbers hit it twice as hard.'],
             granny: ['Slow, but cookies heal her.', 'Hit her hard and fast.'], golden: ['Runs away with gold.', 'Beat it: 40 coins and 2 Suns!'], pumpkin: ['Wears a thick pumpkin.', 'Lobbers and poison.'], witch: ['Flies over your plants on a broom.', 'Hit her and she lands.'], vampire: ['Gets healthy when it bites.', 'Do not let it reach a plant.'], clown: ['One last joke: plants near it laugh and stop.', 'Beat it far away.'], disco: ['Calls two dancers.', 'Beat it first.'], dancer: ['Dances with the Disco Cube.', 'Any shooter.'],
             drummer: ['Its drum makes the others faster.', 'Beat it first.'], robot: ['Made of metal: no cold, no poison.', 'Lightning, bombs and peas.'], chief: ['Fire hardly hurts it.', 'Use ice and peas.'], viking: ['Bites twice as hard.', 'Snow Pea and many shooters.'], samurai: ['Cuts every third shot in the air.', 'Lobbers and bombs.'], ninja: ['ZIP! Dashes forward on free grass.', 'It stops in front of plants.']
@@ -39133,8 +39146,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const L = PVZ_LEVELS.find((l) => l.boss === kind || (l.boss !== 'zomboss' && l.mix.some((m) => m[0] === kind)));
             return PVZ_MEET[kind] || (L ? `Level ${L.level}: ${L.name}` : PVZ_ZOMBIES[kind].isPlantHead ? '🫛 Plant/Zombie mode' : 'Boss battles');
         }
-        const pvzPace = (z) => (z.speed === 0 ? 'Stands still' : z.speed < 10 ? 'Slow' : z.speed < 12.5 ? 'Normal' : z.speed < 16 ? 'Fast' : 'Very fast');
-        const pvzBiteWord = (z) => (z.dmg === 0 ? 'Smashes plants' : z.dmg < 13 ? 'Light' : z.dmg < 17 ? 'Normal' : z.dmg < 22 ? 'Strong' : 'Very strong');
+        const pvzPace = (z) => (z === PVZ_ZOMBIES.football ? 'Runs until he crashes, then normal' : z === PVZ_ZOMBIES.news ? 'Slow, then lightning fast' : z.speed === 0 ? 'Stands still' : z.speed < 10 ? 'Slow' : z.speed < 12.5 ? 'Normal' : z.speed < 16 ? 'Fast' : 'Very fast');
+        const pvzBiteWord = (z) => (z === PVZ_ZOMBIES.news ? 'Normal, then lightning fast' : z.dmg === 0 ? 'Smashes plants' : z.dmg < 13 ? 'Light' : z.dmg < 17 ? 'Normal' : z.dmg < 22 ? 'Strong' : 'Very strong');
         const pvzFacts = (list) => `<dl class="pvz-facts">${list.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
         function pvzPlantInfoHtml(id) {
             const c = PVZ_PLANTS[id], [type, dmg, reach, tip] = PVZ_BOOK[id], open = isPvzPlantUnlocked(id);
@@ -39748,6 +39761,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 return;
             }
             const shape = pvzMode === 'levels' ? pvzWaveShape(pvzLevel, waveNum) : null, bag = shape ? pvzBag(pvzLevel, shape.regular + shape.huge) : null;
+            if (bag && waveNum <= 2) bag.sort((a, b) => (b === 'football') - (a === 'football')); // time to plant first: in the first two waves the runners come last
             const regularCount = shape ? shape.regular : (pvzMode === 'zombotany1' || pvzMode === 'zombotany2')
                 ? Math.min(10, Math.round(4 + diff * 1.1))
                 : Math.min(12, Math.round(4 + diff * 1.3));
@@ -39936,7 +39950,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 maxHp,
                 shieldHp: shieldMax,
                 shieldMax,
-                speed: kind === 'zomboss' ? 0 : (cfg.speed + Math.min(3.5, (diff - 1) * 0.42) + later * 0.03) * (rule === 'rush' ? 1.2 : 1) * PVZ_MIGHT.walk,
+                speed: kind === 'zomboss' ? 0 : (cfg.speed + Math.min(3.5, (diff - 1) * 0.42) + later * 0.03) * (rule === 'rush' ? 1.2 : 1) * (kind === 'football' ? PVZ_STAR_RUN : 1) * PVZ_MIGHT.walk,
                 dmg: Math.round(cfg.dmg * Math.min(1.35, 1 + (diff - 1) * 0.05) * (1 + later * 0.012) * PVZ_MIGHT.bite),
                 reward: cfg.reward,
                 isBoss: !!cfg.isBoss,
@@ -40598,6 +40612,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         : (next.huge
                             ? Math.max(1.4, 2.6 - diff * 0.12)
                             : Math.max(2.7, 6.0 - diff * 0.30));
+                    if (next.kind === 'football') pvzSpawnTimer += PVZ_STAR_GAP;
                 }
             } else if (pvzZombies.length === 0) {
                 const prevRank = pvzUnlockRank();
@@ -41129,7 +41144,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                             z.hitFlash = 0.14;
                             if (pea.ice) z.chillTimer = z.kind === 'zomboss' ? 2.2 : 4.5;
                             if (pea.fire) z.chillTimer = 0;
-                            if (!z.armorLost && (z.kind === 'cone' || z.kind === 'bucket' || z.kind === 'football') && prevHp > 110 && z.hp <= 110) {
+                            if (!z.armorLost && (z.kind === 'cone' || z.kind === 'bucket' || z.kind === 'football') && prevHp > pvzBareHp(z, 110) && z.hp <= pvzBareHp(z, 110)) {
                                 z.armorLost = true;
                                 const aCol = z.kind === 'cone' ? '#f97316' : (z.kind === 'football' ? '#dc2626' : '#cbd5e1');
                                 spawnPvzBurst(z.x, z.y - 26, aCol, 12, 160);
@@ -41691,7 +41706,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 const col = Math.floor((z.x - 16 - PVZ_LAWN_X) / PVZ_CELL_W);
                 let blockingPlant = null;
                 if (col >= 0 && col < PVZ_COLS) {
-                    const cand = pvzGrid[z.row][col];
+                    const cand = pvzGrid[z.row][col], gap = z.x - pvzTileX(col);
+                    if (cand && z.kind === 'football' && !z.crashed && gap < 32 && gap > -18 && !(cand.squashAnim > 0)) { pvzCrash(z, cand); hudDirty = true; continue; }
                     if (cand && !z.flying && !pvzSafe(cand) && !(cand.type === 'potatomine' && cand.armed) && !(cand.type === 'squash' && cand.squashAnim > 0)) {
                         const plantCx = PVZ_LAWN_X + col * PVZ_CELL_W + PVZ_CELL_W * 0.5;
                         const reach = z.isBoss ? 44 : 32;
@@ -41762,7 +41778,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     z.smashTimer = 0;
                     const swimSlow = pvzIsWaterRow(z.row) ? 0.84 : 1.0;
                     z.x -= z.speed * chillMult * swimSlow * step;
-                    z.stepPhase += step * 5.2 * chillMult;
+                    z.stepPhase += step * (pvzRunning(z) ? 17 : 5.2) * chillMult;
                 }
 
                 // Check House / Lawnmower Line
@@ -43078,6 +43094,13 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 if (!swim) put(ctx, 'shade', 1, 27 + (lift * 0.35 + hover * 0.6) / size, 0.84 - lift * 0.004);
                 const extra = { now, step, stride, bite, tint, swim, f, reach: Math.sin(step * 1.6) * 0.14 - bite * 0.25 };
                 if (BEHIND[k]) BEHIND[k](ctx, z, extra);
+                const runs = pvzRunning(z) && !(z.holdTimer > 0) && !swim; // leans forward, kicks up dust, the angry one glows red
+                if (runs) {
+                    for (let i = 0; i < 4; i++) { const t = (now * 3 + i / 4) % 1; ctx.fillStyle = `rgba(214,190,150,${(0.55 * (1 - t)).toFixed(2)})`; ctx.beginPath(); ctx.arc(12 + t * 40, 25 - t * 9 - (i % 2) * 3, 3 + t * 6, 0, TAU); ctx.fill(); }
+                    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const o = (now * 9 + i * 0.37) % 1; ctx.beginPath(); ctx.moveTo(22 + o * 16, -26 + i * 16); ctx.lineTo(40 + o * 22, -26 + i * 16); ctx.stroke(); }
+                    ctx.rotate(-0.17);
+                }
+                if (k === 'news' && z.angry) faint(ctx, 0.55 + Math.sin(now * 16) * 0.25, () => put(ctx, 'glow:ff3b1f', 0, -12, 1.5, 1.7));
                 // Far leg and arm lie in the shade of the body
                 const hip = Math.abs(Math.cos(step)) * -1.2, body = -stride * 0.03;
                 if (!swim && !robe && k !== 'boss_mecha') put(ctx, 'zed.leg:' + kind + '~far', 5, 12.6 + Math.max(0, -Math.cos(step)) * -1.6, 1, 1, lift ? 0.5 : -stride * 0.36);

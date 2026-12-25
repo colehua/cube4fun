@@ -1,5 +1,6 @@
 # Summary
-- What changed (`arcade-extra-games-k.js`), **Save a crook**: the keys in the Cube Prison are there for everybody now. When the guard sleeps you take them, open one cell, and the crook runs away and leaves 1 gold. The King catches it again later.
+- What changed (`games.html`, `verify-site.mjs`), **Plants vs Cubes, Newspaper Cube and All-Star Cube**: without its paper the Newspaper Cube runs 8 times and eats 10 times as fast; the All-Star Cube has 6 times the health of a normal zombie, runs until he crashes into a plant, ends that plant no matter which one, then walks. In the first two waves of a level runners come last, the next zombie waits 4 s after a runner, level 48 has fewer runners. Verified: crash against every plant, speeds, health; the bot played all 100 levels before and after
+- Before (`arcade-extra-games-k.js`), **Save a crook**: the keys in the Cube Prison are there for everybody now. When the guard sleeps you take them, open one cell, and the crook runs away and leaves 1 gold. The King catches it again later.
 - Before (`games.html`), **Plants vs Cubes: info button on every plant, Puff-Shroom flickers**: a round blue i on every plant card (chooser, 7 slots, seed cards in a battle) opens its info page; a battle waits while you read. The Puff-Shroom stays 60 seconds and flickers faster and faster in the last seven.
 - Before (`arcade-extra-games-k.js`), **Cube-a-Verse repaired, animals at home, nests on trees, new King face**: the invisible wall block 195 had no place in the block list since v211, so the castle, statues, shops, bank and prison glass looked like wooden Bee Hives. Every block stands at its own number again, with a test. Each animal lives in its own land (polar bears only in snow), and new lands bring new animals. Bee nests hang on tree trunks.
 - Before (`cubecraft-books.js`, `media/books/`, `arcade-extra-games-k.js`), **Comics with bubbles in the picture, thinking clouds, angry bee swarm**: the narrator is gone except for a few short time notes. Every bubble stands inside the picture beside its speaker, thoughts are clouds with puffs. Grunk, Fizz and Elo are rewritten as comics, and every panel has its own shot. Punch one bee and all bees within 24 blocks sting for 15 seconds.
@@ -124,6 +125,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-24: Plants vs Cubes: raging Newspaper Cube and crashing All-Star Cube (sw v217); BC rankings checked: no changes
 - 2026-12-24: CubeCraft: set a crook free with the keys of the guard (sw v216). BC rankings checked today: no changes.
 - 2026-12-24: Plants vs Cubes: info buttons and Puff-Shroom flicker (sw v215). BC rankings checked today: no changes.
 - 2026-12-24: Cube-a-Verse: no more wood on castle, statues and glass; animal homes, tree nests, new King face (sw v214). BC rankings checked today: no changes.
