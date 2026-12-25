@@ -1,5 +1,6 @@
 # Summary
-- What changed (`games.html`, `cube-fun28-*` to `cube-fun30-*`), **CubeTube episodes 58-60**: The Visitor (a flying saucer solves a cube), Birthday Cake (a chocolate cube hides in it) and The Cube Band. The end of episode 57 is better: the title no longer covers the last joke
+- What changed (`games.html`, `cube-fun31-*` to `cube-fun35-*`), **CubeTube episodes 61-65**: The Cube Dentist, Who Did That in the Elevator?, A Little Off the Top, The Square Ghost and The Fish That Goes Fishing
+- Before (`games.html`, `cube-fun28-*` to `cube-fun30-*`), **CubeTube episodes 58-60**: The Visitor (a flying saucer solves a cube), Birthday Cake (a chocolate cube hides in it) and The Cube Band. The end of episode 57 is better: the title no longer covers the last joke
 - Before (`games.html`, `cube-fun21` to `cube-fun27`), **CubeTube ep51–57**: goalkeeper, magic hat, snow cube, counting sheep, great race, white cube, cube storm. Funny short films with voices and sound
 - Before (`arcade-extra-games-v.js`), **Gobblox Escape**, game 203: a 3D maze that is new every time. Find 3 golden cube keys, open the gate, run away from Gobblox. Speed coil, jump coil, portal maker, balloon; Easy, Normal and Hard; 5 looks
 - Before (`cubecraft-books.js`, `media/books/`, `verify-site.mjs`), **five new funny comics and a different picture on every page**: Captain Puff, The Bee Team, Mudgrump and the Big Wash, Stumper Wants to Be Tall, The Donut from Space. The mystery comic has 173 new pictures. Nine books, full of word bubbles
@@ -140,6 +141,7 @@ Tasks:
 - [ ] CubeTube: ten new realistic cube videos with lively human voices
 
 Log (newest first, one line each):
+- 2026-12-25: CubeTube episodes 61-65 added (sw v233). The changed episode 57 has its own cache number. Site tests: 9 passed, 0 failed
 - 2026-12-25: CubeTube episodes 58-60 added, end of episode 57 corrected (sw v232). Site tests: 9 passed, 0 failed. BC rankings checked: no changes
 - 2026-12-24: Seven new CubeTube films ep51-57 (sw v231); video blocks 24, 27 and 56 passed; the next films are being rendered
 - 2026-12-24: New 3D game Gobblox Escape (sw v230): 1,500 mazes checked, a bot finished every maze it tried alone; own characters and art; not tested on a real phone; BC rankings checked: no changes
