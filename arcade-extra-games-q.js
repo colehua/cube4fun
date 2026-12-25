@@ -157,6 +157,15 @@
         function myPlayer() { return players[meIdx] || players[0]; }
         function sinkFor(lv) { return lv; } // Level 1 sinks 1, Level 2 sinks 2, ...
 
+        // The bots are kids too: a shaky hand, parts that sit a bit wrong, a line too short, sometimes a wrong colour or a forgotten part
+        function kidHand(strokes, quality, seed) {
+            const rng = mulberry32(seed ^ 0x5bd1e995), bad = clamp(1.15 - quality, 0.3, 1), some = (a) => (rng() - 0.5) * 2 * a * bad, cols = ['#ef4444', '#3b82f6', '#22c55e', '#f97316', '#ec4899', '#a855f7'], lean = some(0.09), out = [];
+            strokes.forEach((s, n) => {
+                if (n > 1 && strokes.length > 5 && rng() < 0.16 * bad) return; // forgotten
+                const cx = s.pts.reduce((a, p) => a + p[0], 0) / s.pts.length, cy = s.pts.reduce((a, p) => a + p[1], 0) / s.pts.length, dx = some(15), dy = some(12), turn = some(0.2) + lean, sx = 1 + some(0.17), sy = 1 + some(0.17), w1 = rng() * 6, w2 = rng() * 6, c = Math.cos(turn), q = Math.sin(turn), end = s.pts.length > 9 && rng() < 0.4 * bad ? Math.ceil(s.pts.length * 0.9) : s.pts.length;
+                out.push({ col: rng() < 0.12 * bad ? cols[Math.floor(rng() * cols.length)] : s.col, size: s.size, pts: s.pts.slice(0, end).map((p, i) => { const x = (p[0] - cx) * sx, y = (p[1] - cy) * sy; return [Math.round(clamp(cx + x * c - y * q + dx + Math.sin(i * 1.1 + w1) * 4.5 * bad, 6, PAPER_W - 6)), Math.round(clamp(cy + x * q + y * c + dy + Math.cos(i * 0.9 + w2) * 4.5 * bad, 6, PAPER_H - 6))]; }) });
+            }); return out;
+        }
         // ---------------- 🤖 Bot drawing generator (procedural kid doodles) ----------------
         function genBotDrawing(pr, quality, seed) {
             const rng = mulberry32(seed);
@@ -615,7 +624,7 @@
                 name, avatar, kind, idx,
                 color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
                 layers: BASE_LAYERS, totalStars: 0, roundStars: 0, beforeStarsLayers: BASE_LAYERS, preSinkLayers: BASE_LAYERS,
-                alive: true, drawing: [], quality: kind === 'bot' ? 0.35 + Math.random() * 0.6 : 0.6,
+                alive: true, drawing: [], quality: kind === 'bot' ? 0.2 + Math.random() * 0.45 : 0.6,
                 voteAt: 0, votedDone: false
             };
         }
@@ -642,8 +651,8 @@
                 p.roundStars = 0;
                 p.votedDone = false;
                 if (p.kind === 'bot') {
-                    p.quality = clamp(p.quality + (Math.random() - 0.5) * 0.15, 0.3, 0.97);
-                    p.drawing = genBotDrawing(prompt, p.quality, (Math.random() * 4294967296) >>> 0);
+                    p.quality = clamp(p.quality + (Math.random() - 0.5) * 0.15, 0.15, 0.7);
+                    const seed = (Math.random() * 4294967296) >>> 0; p.drawing = kidHand(genBotDrawing(prompt, p.quality, seed), p.quality, seed);
                 }
             }
             drawOrder = players.filter(p => p.alive).map(p => p.idx);
@@ -2392,6 +2401,7 @@
             winnerIdx, winnerName: winnerIdx >= 0 && players[winnerIdx] ? players[winnerIdx].name : '',
             mode3d: is3D(),
             _testStep(dt) { update(dt); draw(); },
+            _testBotDrawing: (pr, quality, seed) => [genBotDrawing(pr, quality, seed), kidHand(genBotDrawing(pr, quality, seed), quality, seed)],
             _testStartBot(count) { startMatch('bot', count); draw(); },
             _testStartLocal(count) { startMatch('local', count); draw(); },
             _testClickCanvas(x, y) { handleCanvasPointerDown({ x, y }, 1); },
