@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "id": "comp-OttawaSpring2027",
+   "iso": "2026-12-26T16:26:49.000Z",
+   "until": "2027-05-08",
+   "title": "📍 Ottawa Spring 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Ottawa Spring 2027 in Ottawa, Ontario, May 8, 2027. Events: 3x3, 2x2, 3x3 One-Handed, Pyraminx, Skewb. Places: 190. Sign-up opens on January 12, 2027.",
+   "url": "https://www.worldcubeassociation.org/competitions/OttawaSpring2027",
+   "link": "See the competition"
+  },
+  {
    "id": "comp-SaskatoonWinter2027",
    "iso": "2026-12-26T12:51:52.000Z",
    "until": "2027-02-06",
