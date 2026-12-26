@@ -1,6 +1,30 @@
 {
  "items": [
   {
+   "id": "comp-SaskatoonWinter2027",
+   "iso": "2026-12-26T12:51:52.000Z",
+   "until": "2027-02-06",
+   "title": "📍 Saskatoon Winter 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Saskatoon Winter 2027 in Saskatoon, Saskatchewan, Feb 6, 2027. Events: 3x3, 4x4, 6x6, 3x3 One-Handed, Megaminx, Pyraminx. Places: 55. Sign-up opens on December 31, 2026.",
+   "url": "https://www.worldcubeassociation.org/competitions/SaskatoonWinter2027",
+   "link": "See the competition"
+  },
+  {
+   "id": "comp-CalgaryNxN2027",
+   "iso": "2026-12-26T12:48:41.000Z",
+   "until": "2027-04-25",
+   "title": "📍 Calgary NxN 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Calgary NxN 2027 in Calgary, Alberta, Apr 24 – 25, 2027. Events: 3x3, 2x2, 4x4, 5x5, 6x6, 7x7. Places: 100. Sign-up opens on January 10, 2027.",
+   "url": "https://www.worldcubeassociation.org/competitions/CalgaryNxN2027",
+   "link": "See the competition"
+  },
+  {
    "id": "comp-ClockingOutCalgary2027",
    "iso": "2026-12-22T08:18:42.000Z",
    "title": "📍 Clocking Out Calgary 2027 is coming!",
@@ -55,7 +79,7 @@
    "category": "community",
    "badge": "NEW COMPETITION IN BC",
    "author": "World Cube Association",
-   "text": "A new official competition: Please Be Solved UBC 2027 in Vancouver, British Columbia, Jan 23, 2027. Events: 3x3 Blindfolded, 4x4 Blindfolded, 5x5 Blindfolded, 3x3 Multi-Blind. Places: 25. Sign-up opens on December 22, 2026.",
+   "text": "A new official competition: Please Be Solved UBC 2027 in Vancouver, British Columbia, Jan 23, 2027. Events: 3x3 Blindfolded, 3x3 Fewest Moves, 4x4 Blindfolded, 5x5 Blindfolded, 3x3 Multi-Blind. Places: 25. Sign-up opens on December 22, 2026.",
    "url": "https://www.worldcubeassociation.org/competitions/PleaseBeSolvedUBC2027",
    "link": "See the competition",
    "until": "2027-01-23"
