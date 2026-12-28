@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "id": "comp-CanadianChampionship2027",
+   "iso": "2026-12-28T00:03:04.000Z",
+   "until": "2027-08-29",
+   "title": "📍 Canadian Championship 2027 is coming!",
+   "category": "community",
+   "badge": "NEW COMPETITION IN CANADA",
+   "author": "World Cube Association",
+   "text": "A new official competition: Canadian Championship 2027 in Edmonton, Alberta, Aug 26 – 29, 2027. Events: 3x3, 2x2, 4x4, 5x5, 6x6, 7x7, 3x3 Blindfolded, 3x3 One-Handed, Megaminx, Pyraminx, Skewb, Square-1, 4x4 Blindfolded, 5x5 Blindfolded, 3x3 Multi-Blind, Face-Turning Octahedron. Places: 400. Sign-up opens on March 6, 2027.",
+   "url": "https://www.worldcubeassociation.org/competitions/CanadianChampionship2027",
+   "link": "See the competition"
+  },
+  {
    "id": "comp-OttawaSpring2027",
    "iso": "2026-12-26T16:26:49.000Z",
    "until": "2027-05-08",
