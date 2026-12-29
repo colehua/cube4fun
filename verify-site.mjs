@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=105') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync30') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=106') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync30') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync30'), `${accPage} must stay synced on arcade-accounts.js?v=1sync23`);
     }
@@ -4804,9 +4804,10 @@ try {
     assert.equal(h0.active, true, 'Cube Hole.io must start');
     assert.equal(h0.mode3d, true, 'Hole.io state must report 3D Mode ON');
     assert.ok(h0.props > 100, `Hole.io must seed the full blocky city in 3D (got ${h0.props} props)`);
-    for (let s = 0; s < 30; s++) reg._testStep(1 / 60);
-    const h1 = sandbox.__getHoleioState();
-    assert.ok(h1.timeLeft < h0.timeLeft, 'Hole.io 3D loop must tick the 60-second timer');
+    // the camera first shows the whole super tower (the clock waits), then it comes down to the hole
+    assert.equal(h0.far, 1, 'You see the whole tower'); for (let s = 0; s < 60; s++) reg._testStep(1 / 60); assert.equal(sandbox.__getHoleioState().timeLeft, h0.timeLeft); for (let s = 0; s < 120; s++) reg._testStep(1 / 60);
+    const h1 = sandbox.__getHoleioState(); assert.equal(h1.far, 0);
+    assert.ok(h1.timeLeft < h0.timeLeft && h1.timeLeft > h0.timeLeft - 0.7, 'Hole.io 3D loop must tick the 60-second timer');
     assert.equal(h1.mode3d, true, 'Hole.io must stay in 3D while playing');
     // the city is ordered: cars drive in their lane, houses stand on the blocks; what fits into the hole falls in, what is too big stays
     const city = reg._testHole(700, 700, 22), offRoad = (v) => Math.abs(((v + 110) % 220) - 110); assert.equal(city.props.length + city.falling.length >= 178, true); for (const pr of city.props) { assert.ok([pr.x, pr.y].every((v) => Number.isFinite(v) && v >= 0 && v <= 1400)); if (pr.kind === 'car') assert.ok(Math.abs(offRoad(pr.lane === 'x' ? pr.y : pr.x) - 12) < 0.01, 'A car must stay in its lane'); if (pr.kind === 'house' || pr.kind === 'tower') assert.ok(offRoad(pr.x) > 24 && offRoad(pr.y) > 24, 'A house must not stand on a street'); }
@@ -4819,17 +4820,17 @@ try {
     assert.ok(spots.size >= 3, 'The tower is not always at the same place');
     const state = () => sandbox.__getHoleioState(), walk = (n, dt = 1 / 60) => { for (let i = 0; i < n && state().active; i++) reg._testStep(dt); };
     for (const view of [true, false]) {
-        reg._testSet3D(view); reg.start(); const C = reg._testHole(700, 700, 22), m = C.props.find((q) => q.need), clock0 = state().timeLeft; assert.equal(state().zoom, 1);
+        reg._testSet3D(view); reg.start(); const C = reg._testHole(700, 700, 22), m = C.props.find((q) => q.need), clock0 = state().timeLeft; assert.equal(state().zoom, 1); C.ride = 9; assert.equal(state().far, 0);
         reg._testHole(m.x, m.y, 90); walk(1); assert.ok(C.props.includes(m) && !state().town && state().holeR < 119, 'Too small for the super tower'); C.props.splice(0, C.props.length, ...C.props.filter((q) => q.need || Math.hypot(q.x - m.x, q.y - m.y) > 300));
         reg._testHole(m.x + 100, m.y, 121); walk(1); assert.ok(C.props.includes(m), 'You must get under it'); reg._testHole(m.x + 20, m.y, 121); const score0 = state().score; walk(1); assert.ok(!C.props.includes(m) && C.falling.some((f) => f.p === m) && state().town, 'The super tower falls'); assert.ok(state().score >= score0 + 2000); assert.ok(state().timeLeft > clock0 + 8, '10 seconds more');
-        const wait0 = state().timeLeft; let last = state().holeR; for (let i = 0; i < 230; i++) { reg._testStep(1 / 60); assert.ok(state().holeR >= last && Number.isFinite(state().holeR)); last = state().holeR; } assert.ok(Math.abs(state().timeLeft - wait0) < 0.02, 'The clock waits while the hole grows'); assert.equal(Math.round(state().holeR), 700, 'As big as the town'); assert.ok(state().zoom < 0.4, 'You see the whole town'); assert.ok(C.falling.every((f) => f.p !== m)); walk(30); assert.ok(state().timeLeft < wait0, 'Now the clock runs again');
+        const wait0 = state().timeLeft; let last = state().holeR, seen = 0; for (let i = 0; i < 338; i++) { reg._testStep(1 / 60); seen = Math.max(seen, state().far); assert.ok(state().holeR >= last && Number.isFinite(state().holeR)); last = state().holeR; } assert.ok(seen === 1 && state().far < 0.01, 'The camera shows the whole tower while it falls'); assert.ok(Math.abs(state().timeLeft - wait0) < 0.02, 'The clock waits while the hole grows'); assert.equal(Math.round(state().holeR), 700, 'As big as the town'); assert.ok(state().zoom < 0.4, 'You see the whole town'); assert.ok(C.falling.every((f) => f.p !== m)); walk(30); assert.ok(state().timeLeft < wait0, 'Now the clock runs again');
         for (const [x, y] of [[350, 350], [1050, 350], [350, 1050], [1050, 1050]]) { reg._testHole(x, y, 700); walk(3); } assert.equal(state().props, 0, 'Everything fits into the giant hole'); const end = state().timeLeft, points = state().score; walk(60); assert.equal(state().active, false, 'Nothing left: you win'); assert.ok(state().score > points + (end - 2) * 50, 'Points for the time that is left'); assert.match(sandbox.document.getElementById('holeio-status').textContent, /whole town/);
     }
     { // a slow player who only eats the next thing gets there in time; without moving the time runs out
         reg._testSet3D(true); reg.start(); let T = reg._testHole(700, 700, 22), at = 0, target = null; const st = reg._testStick(); for (let i = 0; i < 60 * 20 && !state().town && state().active; i++) { const h = T.hole, eat = T.props.filter((q) => (q.need ? h.r >= q.need : q.r < h.r * 0.92)); if (!target || !T.props.includes(target) || i % 12 === 0) target = eat.sort((a, b) => (b.need ? 1e9 : 0) - (a.need ? 1e9 : 0) || Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0]; const a = target ? Math.atan2(target.y - h.y, target.x - h.x) : 0; st.x = target ? Math.cos(a) * 0.7 : 0; st.y = target ? Math.sin(a) * 0.7 : 0; reg._testStep(1 / 20); at += 1 / 20; } assert.ok(state().town && at > 15 && at < 56, `The super tower must be possible, but not too easy (${at.toFixed(1)} s)`); st.x = st.y = 0; reg.stop();
-        reg.start(); T = reg._testHole(5, 5, 5); walk(61 * 20, 1 / 20); assert.equal(state().active, false, 'After 60 seconds it is over'); assert.match(sandbox.document.getElementById('holeio-status').textContent, /Next time/);
+        reg.start(); T = reg._testHole(5, 5, 5); walk(63 * 20, 1 / 20); assert.equal(state().active, false, 'After 60 seconds it is over'); assert.match(sandbox.document.getElementById('holeio-status').textContent, /Next time/);
     }
-    { const png = fs.readFileSync(path.join(ROOT, 'super-tower.png')); assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, '300x920'); assert.ok(png.length < 200000 && /super-tower\.png\?v=\d+/.test(src) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'./super-tower.png'")); }
+    { const png = fs.readFileSync(path.join(ROOT, 'super-tower.png')); assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, '240x3456', 'The tower is 30 steps high: 500 floors'); assert.ok(/h: 2926 \}/.test(src) && png.length < 500000 && /super-tower\.png\?v=\d+/.test(src) && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'./super-tower.png'")); }
     pass('Cube Hole.io (#189b): 🧊 3D tilted city with 3D props + black-hole pit, 2D/3D toggle & 60s timer verified; the super tower needs SIZE 120 and makes the hole as big as the town');
 } catch (err) {
     fail('Cube Hole.io 3D VM smoke test', err);
@@ -6682,7 +6683,7 @@ try {
     assert.ok(suikaHtml.includes('id="btn-suika-shake"') && suikaHtml.includes('onclick="shakeSuika()"'), 'Suika side Shake button must exist in games.html');
     assert.ok(suikaHtml.includes('id="btn-suika-delete"') && suikaHtml.includes('onclick="toggleDeleteSuika()"'), 'Suika side Delete button must exist in games.html');
     assert.ok(suikaHtml.includes('suika-side-rail') && suikaHtml.includes('12x12x12'), 'Suika side rail + 12x12x12 max copy must be in games.html');
-    assert.ok(suikaHtml.includes('arcade-extra-games-d.js?v=29'), 'games.html must load arcade-extra-games-d.js?v=29');
+    assert.ok(suikaHtml.includes('arcade-extra-games-d.js?v=30'), 'games.html must load arcade-extra-games-d.js?v=30');
 
     const packDSuika = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-d.js'), 'utf8');
     const { sandbox: skSb, getEl: skGet } = makeBaseSandbox('suika');
@@ -7115,7 +7116,6 @@ try {
         'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .maze-diff-bar',
         'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .upgrade-tray',
         'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-toolbar',
-        'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-mine',
         'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-mech-cockpit-dock'
     ]) {
         assert.ok(ghFs.includes(sel), `games.html clean full-screen CSS must hide ${sel} when Controls switch is OFF`);
@@ -7123,6 +7123,7 @@ try {
     // Essential movement & jump buttons MUST stay visible even when Controls switch is turned OFF!
     assert.ok(!ghFs.includes('body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-dpad'), 'Forwards/Back/Left/Right D-Pad (.cc-dpad) must STAY VISIBLE when Controls switch is turned OFF');
     assert.ok(!ghFs.includes('body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-jump'), 'Jump button (.cc-overlay-jump) must STAY VISIBLE when Controls switch is turned OFF');
+    assert.ok(!ghFs.includes('body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-down') && /id="btn-cc-overlay-down"[^>]*setFlyDownHold\(true\)[^>]*>🛬 FLY DOWN</.test(ghFs), 'FLY DOWN stands beside FLY UP, also when the Controls switch is OFF'); assert.ok(!/cc-overlay-mine/.test(ghFs), 'No MINE button beside the JUMP button');
     assert.ok(!ghFs.includes('body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-dismount'), 'Emergency Get Off Spider button must never be hidden in clean full screen');
     assert.ok(gm2Fs.includes('id="gm2-fs-controls-dock"') && gm2Fs.includes('id="btn-gm2-fs-controls"') && gm2Fs.includes('body.gm2-fullscreen:not(.gm2-fs-controls-shown) .gm2-hud') && gm2Fs.includes('game-mode2-engine.js?v=9'), 'game-mode2.html must expose the Controls switch starting ON');
     assert.ok(gm3Fs.includes('id="gm3-fs-controls-dock"') && gm3Fs.includes('id="btn-gm3-fs-controls"') && gm3Fs.includes('body.gm3-bigscreen:not(.gm3-fs-controls-shown) .gm3-hud') && gm3Fs.includes('game-mode3-engine.js?v=6'), 'game-mode3.html must expose the Controls switch starting ON');
@@ -10079,7 +10080,7 @@ try { // 🕹️ The round move stick of Gobblox Escape for every game: the help
     // CubeCraft: you choose between 1. the little arrows and 2. the stick; the device remembers it
     const craft = (kept) => { const on = {}; let ring = null; const b = bootCraft((sb) => { if (kept) sb.localStorage.setItem('cube_cc_walk', kept); sb.document.getElementById('canvas-cubecraft').parentElement = makeEl('stage'); sb.addEventListener = (k, f) => (on[k] ||= []).push(f); const real = makeStick(on); sb.ExtraArcadeGames.helpers.moveStick = (o) => { const st = real({ ...o, box: node(0, 0, 780, 480), canvas: node(0, 0, 780, 480) }); ring = st.ring; return st; }; }); return { ...b, on, ring, send: (k, e) => { for (const f of on[k] || []) f({ ...e, type: k }); } }; };
     const c = craft(), { run, CC, sandbox: sb } = c, st = run('walkStick'), pad = sb.document.getElementById('cc-dpad'), P = run('player'); assert.ok(st && run('walkKind') === 'arrows' && c.ring.hidden && !pad.hidden, 'The little arrows are the first choice');
-    run("mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false; difficulty = 'peaceful'"); assert.equal(CC.setControls('stick'), 'stick'); assert.ok(!c.ring.hidden && pad.hidden && sb.localStorage.getItem('cube_cc_walk') === 'stick'); assert.match(sb.document.getElementById('btn-cc-walk').textContent, /Stick/);
+    run("mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false; difficulty = 'peaceful'"); assert.equal(CC.setControls('stick'), 'stick'); assert.ok(!c.ring.hidden && pad.hidden && sb.localStorage.getItem('cube_cc_walk') === 'stick'); assert.match(sb.document.getElementById('btn-cc-walk').innerHTML, /Stick/);
     run('mobs.length = 0'); { const G = run('world'); for (let i = -14; i <= 14; i++) for (let k = -14; k <= 14; k++) { G.set(i, 119, k, 3); for (let y = 120; y < 128; y++) G.set(i, y, k, 0); } }
     const home = [0.5, 0.5], walk = (pull) => { Object.assign(run('player'), { x: 0.5, y: 120.001, z: 0.5, vx: 0, vy: 0, vz: 0, grounded: true, yaw: 0, pitch: 0 }); run('fallPeakY = player.y; mobs.length = 0; animalQueue.length = 0'); run('Object.keys(keys).forEach((k) => { keys[k] = false; })'); if (pull) { assert.ok(run('walkStick').takes(at(9, 200, 330))); run('onCanvasPointerDown')({ ...at(9, 200, 330), x: 200, y: 330, button: 0 }); c.send('pointermove', at(9, 200 + pull[0] * 44, 330 + pull[1] * 44)); } for (let i = 0; i < 12; i++) run('update(0.05)'); const d = [P.x - home[0], P.z - home[1]]; if (pull) c.send('pointerup', at(9, 200 + pull[0] * 44, 330 + pull[1] * 44)); return d; };
     const fwd = walk([0, -1]), slow = walk([0, -0.5]), right = walk([1, 0]), back = walk([0, 1]), none = walk(null); assert.ok(fwd[1] < -2 && Math.abs(fwd[0]) < 0.05, `Pull up = walk forward (${fwd})`); assert.ok(slow[1] < -0.8 && slow[1] > fwd[1] * 0.7, `A half pull = slow steps (${slow})`); assert.ok(right[0] > 2 && Math.abs(right[1]) < 0.05, `Pull right = go right (${right})`); assert.ok(back[1] > 2); assert.ok(Math.hypot(...none) < 0.05, 'Let go = stand still');
@@ -10088,7 +10089,7 @@ try { // 🕹️ The round move stick of Gobblox Escape for every game: the help
         let hits = 0; const was = run('attackMobByRay'); run('(f) => { attackMobByRay = f; }')((ray) => { hits++; return true; }); run('onCanvasPointerDown')({ ...at(11, 200, 330), x: 200, y: 330, button: 0 }); assert.ok(st.held && hits === 0); clock.t += 90; c.send('pointerup', at(11, 201, 330)); assert.ok(!st.held && hits === 1, 'A short touch hits'); assert.ok(!run('mineBtnHeld') && !run('lookDrag.active'), 'and nothing stays pressed'); run('(f) => { attackMobByRay = f; }')(was);
     }
     run('togglePause()'); assert.ok(!st.takes(at(12, 200, 330)), 'Not while the game waits'); run('togglePause()'); assert.equal(CC.setControls('arrows'), 'arrows'); assert.ok(c.ring.hidden && !pad.hidden && sb.localStorage.getItem('cube_cc_walk') === 'arrows'); assert.equal(CC.setControls('nonsense'), 'arrows'); assert.ok(craft('stick').run("walkKind === 'stick' && !walkStick.ring.hidden"), 'The device remembers the stick');
-    { const html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); assert.ok(/\.move-stick \{/.test(html) && /id="btn-cc-overlay-walk"[^>]*CubeCraftActions\.openControls\(\)/.test(html) && html.includes('id="cubecraft-walk-dialog"')); const cards = [...html.matchAll(/data-cc-walk="(\w+)"/g)].map((m) => m[1]); assert.deepEqual(cards, ['arrows', 'stick'], 'First the little arrows, second the stick'); }
+    { const html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); assert.ok(/\.move-stick \{/.test(html) && /id="btn-cc-hotbar-inv"[^\n]*\n\s*<button id="btn-cc-toss"[^\n]*\n\s*<button id="btn-cc-walk"[^>]*CubeCraftActions\.openControls\(\)/.test(html) && html.includes('id="cubecraft-walk-dialog"')); const cards = [...html.matchAll(/data-cc-walk="(\w+)"/g)].map((m) => m[1]); assert.deepEqual(cards, ['arrows', 'stick'], 'First the little arrows, second the stick'); }
     pass('Move stick: it comes to the finger, half pull = slow, a short touch still taps; it steers Cube Hole.io and CubeCraft, where you choose between arrows and stick');
 } catch (err) {
     fail('Move stick', err);

@@ -30554,7 +30554,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 hctx.save();
                 const modeTag = mechLaserCutMode ? 'Touch/Click: 👁️ LASER RUINS' : (riddenMech.bladeMode ? 'Click/B: ⚔️ Hyper Blade' : 'Click/B: ⚡ Hyper Beam');
                 const swTag = getRideableMechs().length > 1 ? ' • 🔄 ]: Switch Mech' : '';
-                const pTxt = `🎮 ${getMechDisplayName(riddenMech)} • ${modeTag} • N: ${opMode ? '10¹⁸×' : '100,000×'} Nuke • 🚀 FLYING / ⬇️ DOWN${swTag} • X: Exit`;
+                const pTxt = `🎮 ${getMechDisplayName(riddenMech)} • ${modeTag} • N: ${opMode ? '10¹⁸×' : '100,000×'} Nuke • 🚀 FLYING / 🛬 FLY DOWN${swTag} • X: Exit`;
                 hctx.font = '800 10.5px Outfit, sans-serif';
                 const pw = Math.min(W - 20, Math.ceil(hctx.measureText(pTxt).width) + 22);
                 const px = Math.max(10, Math.round(W / 2 - pw / 2));
@@ -31388,7 +31388,7 @@ announceStatus({
                     addPopup('🥾 FLY OFF', '#cbd5e1');
                 }
                 syncHUD();
-                announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold 🕊️ FLY UP / Space to rise, ⬇️ DOWN / Shift to descend, double-click Jump to land!' : '🥾 Fly Mode OFF!');
+                announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold 🛫 FLY UP / Space to rise, 🛬 FLY DOWN / Shift to go down, double-click Jump to land!' : '🥾 Fly Mode OFF!');
             },
             toggleBossBars() { return toggleBossBarsVisibility(); },
             openControls: () => openWalkDialog(),
@@ -31909,7 +31909,7 @@ announceStatus({
             if (dpadEl) dpadEl.hidden = walkKind === 'stick'; if (walkStick) walkStick.show(walkKind === 'stick');
             if (save) { try { localStorage.setItem(WALK_KEY, walkKind); } catch (_) {} }
             document.querySelectorAll('[data-cc-walk]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ccWalk === walkKind)));
-            const b = document.getElementById('btn-cc-walk'); if (b) b.textContent = walkKind === 'stick' ? '🎮 Controls: 🕹️ Stick' : '🎮 Controls: ◀▲▶ Arrows';
+            const b = document.getElementById('btn-cc-walk'); if (b) b.innerHTML = walkKind === 'stick' ? '🕹️ <span class="cc-walk-word">Stick</span>' : '🎮 <span class="cc-walk-word">Arrows</span>'; // beside Bag and Toss
             return walkKind;
         }
         function openWalkDialog() {
