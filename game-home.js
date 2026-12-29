@@ -2,7 +2,7 @@
 // The list comes from the game picker and the game catalog in the page, so a new game shows up here by itself.
 (function (global) {
     'use strict';
-    const doc = global.document, V = '2';
+    const doc = global.document, V = '2', NEWER = { hopper: 3 }; // NEWER: pictures that changed after the others
     const POPULAR = ['cubecraft', 'pvz', 'battle', 'holeio', 'slither', 'runner', 'cinema', 'obby', 'circle', 'crush', 'hopper', 'rope', 'golf', 'parking', 'mazeescape', 'suika', 'tetris', 'racer'];
     const CHIPS = [ // short names for the groups; the words are looked for in the group titles
         ['all', '🎮 All', null], ['action', '💥 Action', /smash|boss|action|shooter/i], ['sports', '🏆 Sports', /sport|racing|aim/i], ['puzzle', '🧩 Puzzle', /puzzle|brain|board|speedcubing/i],
@@ -101,7 +101,7 @@
     function app(g, liked) {
         const b = el('button', 'gh-app'); b.type = 'button'; b.setAttribute('data-home-game', g.id); b.setAttribute('aria-label', `Play ${g.name}`); b.onclick = () => open(g.id);
         const p = el('span', 'gh-pic'), hue = [...g.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7); p.style.background = `linear-gradient(145deg, hsl(${hue} 82% 58%), hsl(${(hue + 48) % 360} 78% 34%))`;
-        p.append(el('b', '', g.icon)); if (g.pic) { const img = el('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.onerror = () => img.remove(); img.src = g.id === 'cinema' ? 'cube-fun17-temple-run-poster.jpg' : `media/games/${g.id}.webp?v=${V}`; p.append(img); } else p.classList.add('gh-icon');
+        p.append(el('b', '', g.icon)); if (g.pic) { const img = el('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.onerror = () => img.remove(); img.src = g.id === 'cinema' ? 'cube-fun17-temple-run-poster.jpg' : `media/games/${g.id}.webp?v=${NEWER[g.id] || V}`; p.append(img); } else p.classList.add('gh-icon');
         if (g.fresh) p.append(el('span', 'gh-tag', 'NEW')); if (liked) p.append(el('span', 'gh-tag heart', '❤️'));
         b.append(p, el('span', 'gh-name', g.name)); return b;
     }
