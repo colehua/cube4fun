@@ -149,6 +149,7 @@ Tasks:
 - [x] Every game: replace weak pictures with cool, realistic ones, upgrade details
 
 Log (newest first, one line each):
+- 2026-12-28: Checked the red mark on commit 95ea98d: its website build was cancelled because the next push came one minute later; that commit also had an old number (9 books, now 10) in the home screen test, corrected in 1375d33. Full suite 80 of 80 green, live files equal the repository. BC rankings checked: no changes
 - 2026-12-28: New story book Turbo the Turtle, 120 pages (sw v245)
 - 2026-12-28: Speedway to drive yourself, walking over one block, pillow fort beside the castle (sw v244). BC rankings checked: no changes
 - 2026-12-28: Pillow fort, solid park, Zomboss as last level, books over 100 pages, algorithm pictures and arrows, bottom colour button, master sound switch (sw v243)
