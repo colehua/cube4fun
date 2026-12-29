@@ -9202,7 +9202,7 @@ try { // the big 3D cube of the home page
     const glFake = new Proxy({}, { get: (t, k) => (k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : /^[A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });
     node('home-cube').parentElement = node('stage');
     const win = { addEventListener() {}, devicePixelRatio: 1, matchMedia: () => ({ matches: false }) };
-    vm.runInNewContext(src, { window: win, document: { readyState: 'complete', hidden: false, getElementById: node, addEventListener() {}, createElement: () => ({ style: {}, on: {}, attr: {}, addEventListener(k, f) { this.on[k] = f; }, setAttribute(k, v) { this.attr[k] = v; }, animate: () => ({}), remove() {} }) }, requestAnimationFrame: (f) => frames.push(f), fetch: () => new Promise(() => {}), Date, Math, console, Float32Array, Uint16Array }, { filename: 'home-cube.js' });
+    vm.runInNewContext(src, { window: win, document: { readyState: 'complete', hidden: false, getElementById: node, addEventListener() {}, createElement: () => ({ style: {}, on: {}, attr: {}, kids: [], fills: [], appendChild(k) { this.kids.push(k); }, getContext() { const e = this; return { fillStyle: '', fillRect() { e.fills.push(this.fillStyle); }, createLinearGradient: () => ({ addColorStop() {} }) }; }, addEventListener(k, f) { this.on[k] = f; }, setAttribute(k, v) { this.attr[k] = v; }, animate: () => ({}), remove() {} }) }, requestAnimationFrame: (f) => frames.push(f), fetch: () => new Promise(() => {}), Date, Math, console, Float32Array, Uint16Array }, { filename: 'home-cube.js' });
     const H = win.HomeCube, go = (n) => { for (let q = 0; q < n && frames.length; q++) frames.shift()(clock += 16); };
     assert.equal(nodes.broken, undefined); const P = H.puzzle; assert.equal(P.stickers().length, 54); assert.ok(P.solved());
     for (let axis = 0; axis < 3; axis++) for (const layer of [-1, 0, 1]) { const q = H.createPuzzle(); q.turn(axis, layer, 1); assert.ok(!q.solved()); assert.equal(new Set(q.pieces.map((c) => c.pos.join())).size, 26, 'No two pieces in one place'); q.turn(axis, layer, -1); assert.ok(q.solved()); for (let k = 0; k < 4; k++) q.turn(axis, layer, -1); assert.ok(q.solved(), 'Four turns bring a layer back'); }
@@ -9223,6 +9223,16 @@ try { // the big 3D cube of the home page
     { // 🎨 the button for the colour at the bottom: every colour, from every colour, also after a middle layer moved
         const shelf = node('home-cube-colours'), dots = shelf.kids, names = ['red', 'orange', 'white', 'yellow', 'green', 'blue']; go(400); assert.equal(dots.length, 6); assert.equal(shelf.hidden, true); node('home-cube-down').on.click(); assert.equal(shelf.hidden, false, 'The button opens the six colours'); assert.equal(node('home-cube-down').attr['aria-expanded'], 'true');
         const low = () => { const v = H.state().view, all = P.pieces.filter((p) => p.home.filter(Boolean).length === 1).map((p) => [p.pos.reduce((n, c, k) => n + c * v[k * 3 + 1], 0), p.home]).sort((a, b) => a[0] - b[0]); const h = all[0][1], axis = h.findIndex(Boolean); return [names[axis * 2 + (h[axis] < 0 ? 1 : 0)], all[0][0]]; };
+        { // the buttons show the true colours: painted on a picture, and no dark mode (of the site or of the browser) may change them
+            const seen = dots.map((d) => d.kids[0].fills[0].match(/\d+/g).map(Number)), true_ = { red: (r, g, b) => r > 200 && g < 80 && b < 90, orange: (r, g, b) => r > 240 && g > 110 && g < 180 && b < 80, white: (r, g, b) => Math.min(r, g, b) > 240, yellow: (r, g, b) => r > 240 && g > 215 && b < 80, green: (r, g, b) => g > 160 && r < 80 && b < 140, blue: (r, g, b) => b > 190 && r < 80 && g < 140 };
+            names.forEach((n, k) => { assert.ok(true_[n](...seen[k]), `The ${n} button must be ${n}, not rgb(${seen[k]})`); assert.equal(dots[k].style.background, `rgb(${seen[k]})`); });
+            const css = fs.readFileSync(path.join(ROOT, 'theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)], only = rules.find((r) => /color-scheme: only light/.test(r[2]))[1].split(',').map((x) => x.trim());
+            for (const c of ['.home-hero', '.home-dot', '.sticker', '.sticker-3d', '.pattern-sticker-3d', '.swatch-btn', '.case-pic']) assert.ok(only.includes(c), `The browser may not repaint ${c}`);
+            const parts = (x) => { const out = ['']; let deep = 0; for (const ch of x) { if (ch === '(') deep++; if (ch === ')') deep--; if (ch === ',' && !deep) out.push(''); else out[out.length - 1] += ch; } return out.map((y) => y.trim()); };
+            let hard = 0; for (const [, who, what] of rules) if (/background/.test(what)) for (const one of parts(who)) { if (/^body\.dark-mode button(:|$)/.test(one)) { hard++; assert.ok(one.includes('.home-dot') && one.includes('.swatch-btn'), 'The dark mode must leave the colour buttons alone: ' + one); } if (/^body\.dark-mode \[style/.test(one)) { hard++; for (const c of ['.sticker', '.sticker-3d', '.pattern-sticker-3d', '.home-dot']) assert.ok(one.includes(c), `The dark mode must leave ${c} alone: ${one}`); } }
+            assert.ok(hard >= 11, 'The dark rules must be found'); assert.ok(/content="dark"\]\) \{[^}]*color-scheme: only dark/.test(css), 'A dark page is not painted dark twice');
+            for (const page of ['secret.html', 'rocket-vault.html']) assert.ok(/:root \{\s*color-scheme: only dark/.test(fs.readFileSync(path.join(ROOT, page), 'utf8')), `${page} is dark already: the browser may not repaint it`);
+        }
         const all = () => { for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) for (const k of [a, b]) { const stickers = JSON.stringify(P.stickers()); dots[k].on.click(); go(90); const [name, deep] = low(); assert.equal(name, names[k], `${names[k]} goes to the bottom`); assert.ok(deep < -0.8, `${name} is really down (${deep})`); assert.equal(dots.filter((d) => d.attr['aria-pressed'] === 'true').length, 1); assert.equal(JSON.stringify(P.stickers()), stickers, 'Only the view turns'); const v = H.state().view; assert.ok(v.every(Number.isFinite) && Math.abs(Math.hypot(v[0], v[1], v[2]) - 1) < 1e-9); } };
         all(); P.turn(0, 0, 1); all(); P.turn(0, 0, -1); drag(6, 10, 6, 40); assert.ok(dots.every((d) => d.attr['aria-pressed'] === 'false'), 'After a turn by hand no colour is marked'); go(400); assert.equal(H.state().goal, null);
     }
@@ -9264,7 +9274,7 @@ try { // the realistic models of the arcade games: one picture with all of them,
 
 try { // the realistic cube of the Virtual Cube Playground
     const html = fs.readFileSync(path.join(ROOT, 'play.html'), 'utf8'), inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((c) => c.includes('function rotateLayerCW'));
-    assert.ok(html.indexOf('home-cube.js?v=4') < html.indexOf('play-cube.js?v=3') && html.indexOf('play-cube.js?v=3') < html.indexOf('function rotateLayerCW'), 'The cube files must load before the page script');
+    assert.ok(html.indexOf('home-cube.js?v=5') < html.indexOf('play-cube.js?v=3') && html.indexOf('play-cube.js?v=3') < html.indexOf('function rotateLayerCW'), 'The cube files must load before the page script');
     const world = (with3d) => {
         const nodes = {}, frames = [], doc = {}; let clock = 0;
         const fakeGl = new Proxy({}, { get: (t, k) => (k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : /^[A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });
@@ -9322,7 +9332,7 @@ try { // the guide: pictures of the pieces and the film with sound
 }
 try { // the realistic cube videos: scrambles in the timer, algorithms
     const timer = fs.readFileSync(path.join(ROOT, 'timer.html'), 'utf8'), algs = fs.readFileSync(path.join(ROOT, 'algorithms.html'), 'utf8');
-    for (const [name, h, id] of [['timer.html', timer, 'scramble-video'], ['algorithms.html', algs, 'alg-video']]) { const at = ['home-cube.js?v=4', 'play-cube.js?v=3', 'cube-video.js?v=1'].map((f) => h.indexOf(f)); assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2] && h.includes(`id="${id}"`), `${name} must load the cube video`); }
+    for (const [name, h, id] of [['timer.html', timer, 'scramble-video'], ['algorithms.html', algs, 'alg-video']]) { const at = ['home-cube.js?v=5', 'play-cube.js?v=3', 'cube-video.js?v=1'].map((f) => h.indexOf(f)); assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2] && h.includes(`id="${id}"`), `${name} must load the cube video`); }
     assert.ok(!/Green on Bottom/i.test(timer), 'White on top means green in front, never on the bottom');
     const frames = [], waits = []; let clock = 0;
     const fakeGl = new Proxy({}, { get: (t, k) => (k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : /^[A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });

@@ -308,6 +308,14 @@
         button('home-cube-mix', () => { stopDemo(); if (queue.length || turn) return; playing = true; moves = 0; push(randomMoves(22), true, 'mix'); tell('🔀 Mixed! Can you solve it? The clock starts with your first turn.'); });
         // 🎨 which colour is at the bottom? The button opens six colours
         const NAMES = ['red', 'orange', 'white', 'yellow', 'green', 'blue'], open = document.getElementById('home-cube-down'), shelf = document.getElementById('home-cube-colours'), dots = [];
+        // the colour is a small painted picture of a sticker: a dark mode (of this site or of the browser) can never change it
+        function paintSticker(rgb) {
+            const p = document.createElement('canvas'); p.width = p.height = 96; p.setAttribute('aria-hidden', 'true');
+            const x = p.getContext('2d'); if (!x || !x.createLinearGradient) return p;
+            x.fillStyle = 'rgb(' + rgb + ')'; x.fillRect(0, 0, 96, 96);
+            const light = x.createLinearGradient(0, 0, 0, 96); light.addColorStop(0, 'rgba(255,255,255,0.42)'); light.addColorStop(0.36, 'rgba(255,255,255,0.08)'); light.addColorStop(0.6, 'rgba(0,0,0,0)'); light.addColorStop(1, 'rgba(0,0,0,0.13)');
+            x.fillStyle = light; x.fillRect(0, 0, 96, 96); return p;
+        }
         function mark(k) { dots.forEach((d, i) => d.setAttribute('aria-pressed', String(i === k))); }
         function bottom(k) {
             stopDemo(); spin = fall = 0; grab = null;
@@ -315,7 +323,11 @@
             goal = { from: view.slice(), to: standOn(view, piece.pos), t: 0 }; mark(k); tell('🎨 The ' + NAMES[k] + ' side is at the bottom now.'); wake();
         }
         if (open && shelf) {
-            NAMES.forEach((name, k) => { const d = document.createElement('button'); d.type = 'button'; d.className = 'home-dot'; d.title = name; d.setAttribute('aria-label', 'Put ' + name + ' at the bottom'); d.setAttribute('aria-pressed', 'false'); d.style.background = 'rgb(' + COLOURS[k].map((v) => Math.round(255 * Math.pow(v, 0.45))) + ')'; d.addEventListener('click', () => { if (turn || queue.some((q) => q.who !== 'demo')) return; bottom(k); }); dots.push(d); shelf.appendChild(d); });
+            NAMES.forEach((name, k) => {
+                const d = document.createElement('button'), rgb = COLOURS[k].map((v) => Math.round(255 * Math.pow(v, 0.45)));
+                d.type = 'button'; d.className = 'home-dot'; d.title = name; d.setAttribute('aria-label', 'Put ' + name + ' at the bottom'); d.setAttribute('aria-pressed', 'false'); d.style.background = 'rgb(' + rgb + ')'; d.appendChild(paintSticker(rgb));
+                d.addEventListener('click', () => { if (turn || queue.some((q) => q.who !== 'demo')) return; bottom(k); }); dots.push(d); shelf.appendChild(d);
+            });
             open.addEventListener('click', () => { shelf.hidden = !shelf.hidden; open.setAttribute('aria-expanded', String(!shelf.hidden)); if (!shelf.hidden) tell('🎨 Which colour do you want at the bottom?'); });
         }
         button('home-cube-solve', () => {

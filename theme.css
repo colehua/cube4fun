@@ -40,10 +40,27 @@
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
+    color-scheme: only dark; /* the page is dark already: the browser must not paint it over again */
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
     color-scheme: light;
+}
+
+/* TRUE CUBE COLOURS: a sticker shows its real colour in every mode.
+   A browser with an automatic dark mode turns light colours around (white became black, yellow became brown). "only" forbids that. */
+.home-hero,
+.home-dot,
+.sticker,
+.sticker-3d,
+.pattern-sticker-3d,
+.solver-3d-sticker,
+.net-sticker,
+.swatch-btn,
+.case-pic,
+.true-colour {
+    color-scheme: only light;
+    forced-color-adjust: none;
 }
 
 html {
@@ -361,7 +378,7 @@ body.dark-mode .tab-btn,
 body.dark-mode .filter-btn,
 body.dark-mode .reset-btn,
 body.dark-mode .alg-btn-copy,
-body.dark-mode button:not(#theme-toggle):not(.install-app-btn):not(.floating-theme-toggle):not(.admin-login-link):not(.secret-red-dot):not(#secret-portal-button):not(#secret-red-dot-btn):not(.swatch-btn):not(.btn-camera-scanner-top):not(.btn-scanner-action) {
+body.dark-mode button:not(#theme-toggle):not(.install-app-btn):not(.floating-theme-toggle):not(.admin-login-link):not(.secret-red-dot):not(#secret-portal-button):not(#secret-red-dot-btn):not(.swatch-btn):not(:where(.home-dot)):not(.btn-camera-scanner-top):not(.btn-scanner-action) {
     background: #111827 !important;
     background-color: #111827 !important;
     color: #f8fafc !important;
@@ -657,17 +674,17 @@ body.dark-mode .footer-col.info-col p {
     color: #cbd5e1 !important;
 }
 
-/* 12. Catch-all for inline light elements */
-body.dark-mode [style*="background: white"],
-body.dark-mode [style*="background: #ffffff"],
-body.dark-mode [style*="background-color: white"],
-body.dark-mode [style*="background-color: #ffffff"],
-body.dark-mode [style*="background-color:#ffffff"],
-body.dark-mode [style*="background:#ffffff"],
-body.dark-mode [style*="background: rgb(255, 255, 255)"],
-body.dark-mode [style*="background-color: rgb(255, 255, 255)"],
-body.dark-mode [style*="background: #fff"],
-body.dark-mode [style*="background-color: #fff"] {
+/* 12. Catch-all for inline light elements (white stickers of a cube stay white) */
+body.dark-mode [style*="background: white"]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background: #ffffff"]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background-color: white"]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background-color: #ffffff"]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background-color:#ffffff"]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background:#ffffff"]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background: rgb(255, 255, 255)"]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background-color: rgb(255, 255, 255)"]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background: #fff"]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background-color: #fff"]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)) {
     background: #0d131f !important;
     background-color: #0d131f !important;
     border-color: #1e293b !important;
@@ -1228,17 +1245,17 @@ body.dark-mode #one-vs-one-section [style*="background: #fef3c7" i],
 body.dark-mode #one-vs-one-section [style*="background: #eff6ff" i],
 body.dark-mode #one-vs-one-section [style*="background: #faf5ff" i],
 body.dark-mode #one-vs-one-section [style*="background-color: #f8fafc" i],
-body.dark-mode [style*="background: #fafafa" i],
-body.dark-mode [style*="background: #fff9e6" i],
-body.dark-mode [style*="background: #fff0f0" i],
-body.dark-mode [style*="background: #f8fafc" i],
-body.dark-mode [style*="background: #f1f5f9" i],
-body.dark-mode [style*="background: #e2e8f0" i],
-body.dark-mode [style*="background-color: #f8fafc" i],
-body.dark-mode [style*="background-color: #fafafa" i],
-body.dark-mode [style*="background-color: #e2e8f0" i],
-body.dark-mode [style*="background-color: #fff0f0" i],
-body.dark-mode [style*="background: rgb(226, 232, 240)" i] {
+body.dark-mode [style*="background: #fafafa" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background: #fff9e6" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background: #fff0f0" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background: #f8fafc" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background: #f1f5f9" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background: #e2e8f0" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background-color: #f8fafc" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background-color: #fafafa" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background-color: #e2e8f0" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background-color: #fff0f0" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background: rgb(226, 232, 240)" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)) {
     background: #111827 !important;
     background-color: #111827 !important;
     border-color: #334155 !important;
@@ -1285,10 +1302,10 @@ body.dark-mode [style*="color: #dc2626" i] {
 }
 
 /* Preserve dark text on intentionally bright yellow buttons in dark mode */
-body.dark-mode [style*="background-color: #faed27" i],
-body.dark-mode [style*="background: #faed27" i],
-body.dark-mode [style*="background-color: #ffd25a" i],
-body.dark-mode [style*="background: #ffd25a" i] {
+body.dark-mode [style*="background-color: #faed27" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background: #faed27" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background-color: #ffd25a" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)),
+body.dark-mode [style*="background: #ffd25a" i]:not(:where(.sticker, .sticker-3d, .pattern-sticker-3d, .home-dot, .true-colour)) {
     color: #111827 !important;
 }
 
