@@ -18721,10 +18721,13 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const ovJumpBtn = document.getElementById('btn-cc-overlay-jump');
             if (ovJumpBtn) {
                 const flyingNow = ridingMech ? Boolean(activeTm && activeTm.flying) : ((mode === 'creative' || godMode || opMode) && flyMode);
+                const arrow = flyingNow || Boolean(ridingMech); // flying: just an arrow up and an arrow down
                 ovJumpBtn.classList.toggle('is-flying', flyingNow);
-                ovJumpBtn.textContent = flyingNow ? '🛫 FLY UP' : (ridingMech ? '🚀 FLY UP' : '⬆️ JUMP');
+                ovJumpBtn.classList.toggle('is-arrow', arrow);
+                ovJumpBtn.textContent = arrow ? '' : '⬆️ JUMP';
+                ovJumpBtn.setAttribute('aria-label', arrow ? 'Fly up' : 'Jump');
                 ovJumpBtn.title = flyingNow
-                    ? 'Hold to Fly Up'
+                    ? 'Hold to fly up (Space) • Double-click to land!'
                     : (ridingMech ? 'Press to engage Mech Flight and Fly Up!' : ((mode === 'creative' || godMode || opMode) ? 'Jump (Space) • Double-click to Fly!' : 'Jump (Space)'));
             }
             const ovMechFlyBtn = document.getElementById('btn-cc-overlay-mech-fly');
@@ -30554,7 +30557,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 hctx.save();
                 const modeTag = mechLaserCutMode ? 'Touch/Click: 👁️ LASER RUINS' : (riddenMech.bladeMode ? 'Click/B: ⚔️ Hyper Blade' : 'Click/B: ⚡ Hyper Beam');
                 const swTag = getRideableMechs().length > 1 ? ' • 🔄 ]: Switch Mech' : '';
-                const pTxt = `🎮 ${getMechDisplayName(riddenMech)} • ${modeTag} • N: ${opMode ? '10¹⁸×' : '100,000×'} Nuke • 🚀 FLYING / 🛬 FLY DOWN${swTag} • X: Exit`;
+                const pTxt = `🎮 ${getMechDisplayName(riddenMech)} • ${modeTag} • N: ${opMode ? '10¹⁸×' : '100,000×'} Nuke • 🚀 FLYING / ⬇️ DOWN${swTag} • X: Exit`;
                 hctx.font = '800 10.5px Outfit, sans-serif';
                 const pw = Math.min(W - 20, Math.ceil(hctx.measureText(pTxt).width) + 22);
                 const px = Math.max(10, Math.round(W / 2 - pw / 2));
@@ -31388,7 +31391,7 @@ announceStatus({
                     addPopup('🥾 FLY OFF', '#cbd5e1');
                 }
                 syncHUD();
-                announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold 🛫 FLY UP / Space to rise, 🛬 FLY DOWN / Shift to go down, double-click Jump to land!' : '🥾 Fly Mode OFF!');
+                announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold ⬆️ or Space to go up, ⬇️ or Shift to go down. Press ⬆️ two times to land!' : '🥾 Fly Mode OFF!');
             },
             toggleBossBars() { return toggleBossBarsVisibility(); },
             openControls: () => openWalkDialog(),
