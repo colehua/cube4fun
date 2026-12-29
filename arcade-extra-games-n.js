@@ -2400,7 +2400,7 @@
                 syncNameInputsFromAccount(false);
                 setElText('battle-status', '⚔️ Battle... 3D! 2P / 3P / 4P Auto-Start Rooms • 7 shots to KO • Normal, Hard & Insane Boss Mode!');
                 syncLobbyUI();
-                draw();
+                if (isPanelActive('battle')) draw();
             },
             selectPlayerCount(n) {
                 selectedPlayerCount = sanitizePlayerCount(n);

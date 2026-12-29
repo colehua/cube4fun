@@ -1840,6 +1840,49 @@
             height: auto;
             display: block;
         }
+        /* 🕹️ The round move stick of Gobblox Escape, for other games (moveStick in arcade-extra-games-a.js) */
+        .move-stick {
+            position: absolute;
+            left: max(12px, env(safe-area-inset-left, 0px));
+            bottom: max(12px, env(safe-area-inset-bottom, 0px));
+            width: 104px;
+            height: 104px;
+            box-sizing: border-box;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            border: 3px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 0 0 2px rgba(2, 6, 23, 0.28), inset 0 0 18px rgba(2, 6, 23, 0.3);
+            z-index: 5;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            cursor: pointer;
+        }
+        .move-stick i {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 46px;
+            height: 46px;
+            margin: -23px 0 0 -23px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 2px 8px rgba(2, 6, 23, 0.45);
+            pointer-events: none;
+        }
+        .move-stick.held i { background: rgba(255, 255, 255, 0.95); }
+        .move-stick[hidden] { display: none; }
+        /* with a mouse you see it only while you pull, like in Gobblox Escape */
+        @media (hover: hover) and (pointer: fine) {
+            .move-stick:not(.always):not(.held) { opacity: 0; pointer-events: none; }
+        }
+        #panel-holeio .fs-canvas-fit { position: relative; }
+        body.switch-fullscreen-mode #panel-holeio .fs-canvas-fit { touch-action: none; }
+        /* A game is never higher than the window: you see all of it, with the buttons above it */
+        body:not(.switch-fullscreen-mode) .fs-canvas-fit > canvas.arcade-canvas {
+            max-width: min(100%, max(240px, calc((100dvh - 78px) * var(--fs-ar, 1.5238))));
+        }
         body.switch-fullscreen-mode .fs-canvas-fit,
         body.switch-fullscreen-mode .runner-canvas-container,
         body.switch-fullscreen-mode .flappy-canvas-wrap,
@@ -3899,6 +3942,60 @@
             -webkit-touch-callout: none;
             transition: background 0.08s ease, border-color 0.08s ease, transform 0.08s ease;
         }
+        .cc-dpad[hidden] { display: none !important; }
+        /* 🎮 small button above the arrows or the stick: choose how you walk */
+        .cc-overlay-walk {
+            position: absolute;
+            left: calc(max(12px, env(safe-area-inset-left, 0px)) + 106px); /* the free corner of the arrows; the round stick does not reach it either */
+            bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 106px);
+            z-index: 5;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 50%;
+            border: 2px solid rgba(203, 213, 225, 0.84);
+            background: rgba(15, 23, 42, 0.74);
+            font-size: 1rem;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .cc-overlay-walk:active { transform: scale(0.94); }
+        .cc-overlay-walk:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+        .cc-stage-wrap:has(.cc-mech-cockpit-dock:not([hidden])) .cc-overlay-walk { display: none; }
+        @container cc-stage (inline-size < 460px) {
+            .cc-overlay-walk { left: calc(max(4px, env(safe-area-inset-left, 0px)) + 94px); bottom: calc(max(6px, env(safe-area-inset-bottom, 0px)) + 92px); width: 30px; height: 30px; font-size: 0.86rem; }
+        }
+        .cc-walk-dialog { width: min(560px, calc(100vw - 24px)); }
+        .cc-walk-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; overflow-y: auto; }
+        .cc-walk-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 10px;
+            border-radius: 16px;
+            border: 3px solid #475569;
+            background: #1e293b;
+            color: #f8fafc;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.92rem;
+            line-height: 1.35;
+            text-align: center;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .cc-walk-card strong { font-family: 'DynaPuff', 'Outfit', sans-serif; font-size: 1.12rem; }
+        .cc-walk-card small { font-size: 0.84rem; color: #cbd5e1; }
+        .cc-walk-card[aria-pressed="true"] { border-color: #4ade80; background: #14532d; }
+        .cc-walk-card[aria-pressed="true"] strong::after { content: ' ✅'; }
+        .cc-walk-card:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+        .cc-walk-pic { position: relative; display: grid; grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(3, 34px); gap: 3px; padding: 8px; border-radius: 14px; background: linear-gradient(#7dd3fc 0 52%, #65a30d 52%); }
+        .cc-walk-pic i { display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 2px solid rgba(203, 213, 225, 0.9); background: rgba(15, 23, 42, 0.8); font-style: normal; }
+        .cc-walk-pic i:nth-child(1) { grid-area: 1 / 2; } .cc-walk-pic i:nth-child(2) { grid-area: 2 / 1; } .cc-walk-pic i:nth-child(3) { grid-area: 2 / 3; } .cc-walk-pic i:nth-child(4) { grid-area: 3 / 2; }
+        .cc-walk-pic b { grid-area: 1 / 1 / 4 / 4; border-radius: 50%; background: radial-gradient(circle at 66% 34%, #ffffff 0 22%, rgba(255, 255, 255, 0.28) 23%); border: 3px solid rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 2px rgba(2, 6, 23, 0.28); }
         .cc-dpad-up { grid-column: 2; grid-row: 1; }
         .cc-dpad-left { grid-column: 1; grid-row: 2; }
         .cc-dpad-right { grid-column: 3; grid-row: 2; }
@@ -4009,6 +4106,7 @@
         .cc-overlay-dismount[hidden] { display: none !important; }
         .cc-overlay-dismount:active { transform: translateX(-50%) scale(0.95); }
         .cc-overlay-dismount:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+        .cc-overlay-second { bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 82px); border-color: #7dd3fc; background: linear-gradient(135deg, rgba(3, 105, 161, 0.95), rgba(8, 145, 178, 0.95)); } /* the second thing that you can do here */
         .cc-overlay-police {
             position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 92px); z-index: 15;
             min-inline-size: 184px; min-block-size: 42px; padding: 8px 18px; border-radius: 999px; border: 2px solid #93c5fd;
@@ -4291,12 +4389,15 @@
                 border-radius: 9px !important;
             }
             .cc-overlay-dismount {
+                left: calc(50% + 24px) !important; /* next to the arrow buttons, not on them */
+                max-inline-size: 56% !important;
                 bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 44px) !important;
                 min-inline-size: 0 !important;
                 min-block-size: 25px !important;
                 padding: 3px 10px !important;
                 font-size: 0.6rem !important;
             }
+            .cc-overlay-second { bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 78px) !important; }
         }
         /* 👻 HAUNTED MODE overlay: dark, dirty edges like an old horror film (steady layer, never blocks taps!) */
         #cc-haunted-overlay {
@@ -8386,7 +8487,7 @@
             width: 100%;
             min-width: 0;
             min-height: 0;
-            flex: 1 1 0;
+            flex: 1 1 auto; /* with 0 here the whole lawn has no height in the small view */
             background: #1a1008;
             overflow: hidden;
         }
@@ -13153,7 +13254,7 @@
                     </div>
                 </div>
                 <div id="holeio-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #c084fc; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🕳️ Steer your growing Black Hole across the blocky city! Swallow cones → cars → trees → skyscrapers in 60s!
+                    🕳️ Swallow cones → cars → trees → skyscrapers! At SIZE 120 eat the 🏙️ SUPER TOWER and get as big as the town!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -13182,7 +13283,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    🖐️ Drag finger or WASD/Arrows to steer • Yellow-outlined blocks are ready to swallow • 🧊 <strong>3D: ON</strong> toggle for a tilted 3D city!
+                    🕹️ Put a finger down and pull the stick, or use WASD / arrows • Yellow-outlined blocks are ready to swallow • 🏙️ <strong>Super tower:</strong> you need SIZE 120. It gives 10 seconds more and makes your hole as big as the town. Eat everything that is left and you win! • 🧊 <strong>3D: ON</strong> toggle for a tilted 3D city!
                 </div>
             </div>
 
@@ -13629,6 +13730,7 @@
                         <button id="btn-cc-starter" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.buyStartingTools()" title="🧰 STARTING TOOLS (Costs 1,000,000 💰 coins ONCE — synced to your account!): Iron Sword/Pickaxe/Axe, Bow + Arrows, 32 Torches, Crafting Table, 32 Planks, Steak, Bread & Apples — auto-granted in EVERY new world you make!">🧰 Starting Tools (1,000,000 💰)</button>
                         <button id="btn-cc-home" type="button" class="cc-tool-btn" onclick="CubeCraftActions.goHome()" title="Warp safely back to your Bed or Spawn Hills (H)">🏠 Home</button>
                         <button id="btn-cc-bossbars" type="button" class="cc-tool-btn cc-bossbars-toggle" data-on-text="❤️ Boss Bars: ON" data-off-text="🚫 Boss Bars: OFF" aria-pressed="true" onclick="CubeCraftActions.toggleBossBars()" title="Show or hide the boss health bars at the top of the screen">❤️ Boss Bars: ON</button>
+                        <button id="btn-cc-walk" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openControls()" title="Choose how you walk with your finger: little arrows, or the round stick like in Gobblox Escape">🎮 Controls: ◀▲▶ Arrows</button>
                     </div>
                     <span role="separator" aria-orientation="vertical"></span>
                     <div role="group" aria-label="Worlds and Save">
@@ -13680,11 +13782,13 @@
                                     <button id="btn-cc-right" type="button" class="cc-dpad-btn cc-dpad-right" data-dir="right" data-pressed="false" aria-label="Move right" title="Right (D)"><span aria-hidden="true">▶</span></button>
                                     <button id="btn-cc-back" type="button" class="cc-dpad-btn cc-dpad-down" data-dir="back" data-pressed="false" aria-label="Move backward" title="Backward (S)"><span aria-hidden="true">▼</span></button>
                                 </div>
+                                <button id="btn-cc-overlay-walk" type="button" class="cc-overlay-walk" oncontextmenu="return false" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); CubeCraftActions.openControls()" title="Choose your controls: little arrows or the round stick" aria-label="Choose your controls">🎮</button>
                                 <button id="btn-cc-overlay-mine" type="button" class="cc-overlay-mine" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setMineHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setMineHold(false)" onpointerleave="CubeCraftActions.setMineHold(false)" onpointercancel="CubeCraftActions.setMineHold(false)" onclick="event.stopPropagation();" title="Hold or Tap to Mine (Hold Block / M)">⛏️ MINE</button>
                                 <button id="btn-cc-overlay-bossbars" type="button" class="cc-overlay-bossbars cc-bossbars-toggle" data-on-text="❤️ Bars: ON" data-off-text="🚫 Bars: OFF" aria-pressed="true" oncontextmenu="return false" onclick="event.stopPropagation(); CubeCraftActions.toggleBossBars()" title="Show or hide the strong monster health bars at the top!">❤️ Bars: ON</button>
                                 <button id="btn-cc-overlay-mech-fly" type="button" class="cc-overlay-mech-fly" hidden aria-pressed="false" oncontextmenu="return false" onclick="event.stopPropagation(); CubeCraftActions.toggleMechFly()" title="Flying Button inside Mech: press to Fly ON/OFF (V / F)!">🚀 FLYING</button>
                                 <button id="btn-cc-overlay-down" type="button" class="cc-overlay-down" hidden oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setFlyDownHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setFlyDownHold(false)" onpointerleave="CubeCraftActions.setFlyDownHold(false)" onpointercancel="CubeCraftActions.setFlyDownHold(false)" onclick="event.stopPropagation();" title="Hold to Fly Down (Shift / C)">⬇️ DOWN</button>
                                 <button id="btn-cc-overlay-police" type="button" class="cc-overlay-police" hidden oncontextmenu="return false" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); CubeCraftActions.callPolice()" title="You see a bad guy: call the police (Y)">📞 CALL THE POLICE (Y)</button>
+                                <button id="btn-cc-overlay-second" type="button" class="cc-overlay-dismount cc-overlay-second" hidden oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.secondSpot()" onclick="event.stopPropagation(); CubeCraftActions.secondSpot()" title="The second thing that you can do here (Z)">🦶 GO INTO THE TOILET (Z)</button>
                                 <button id="btn-cc-overlay-dismount" type="button" class="cc-overlay-dismount" hidden oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.dismountSpider()" onclick="event.stopPropagation(); CubeCraftActions.dismountSpider()" title="Get off the Spider right now (X / Shift / C / Esc)">🕷️🚪 GET OFF SPIDER (X)</button>
                                 <button id="btn-cc-overlay-jump" type="button" class="cc-overlay-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setJumpHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="event.stopPropagation(); CubeCraftActions.jump()" title="Jump (Space) • Double-click to Fly in Creative!">⬆️ JUMP</button>
                                 <div id="cc-mech-cockpit-dock" class="cc-mech-cockpit-dock" hidden role="toolbar" focusgroup="toolbar wrap" aria-label="Titan Mech Attack and Pilot Controls" aria-controls="canvas-cubecraft" oncontextmenu="return false">
@@ -13787,6 +13891,26 @@
                             <div class="cc-craft-sec-label">🎒 Your Food, Blocks &amp; Items (Tap 1, 5, or All to Give!)</div>
                             <div id="cc-give-items" class="cc-give-items-grid"></div>
                         </div>
+                    </div>
+                </dialog>
+                <dialog id="cubecraft-walk-dialog" class="cc-craft-dialog cc-walk-dialog" closedby="any" aria-labelledby="cc-walk-title">
+                    <div class="cc-craft-header">
+                        <h1 id="cc-walk-title">🎮 How do you want to walk?</h1>
+                        <form method="dialog">
+                            <button type="submit" value="close" class="cc-craft-close">✕ Close</button>
+                        </form>
+                    </div>
+                    <div class="cc-walk-cards">
+                        <button type="button" class="cc-walk-card" data-cc-walk="arrows" aria-pressed="true" onclick="CubeCraftActions.setControls('arrows')">
+                            <span class="cc-walk-pic" aria-hidden="true"><i>▲</i><i>◀</i><i>▶</i><i>▼</i></span>
+                            <strong>1. Little arrows</strong>
+                            <small>◀ goes left, ▶ goes right, ▲ goes forward, ▼ goes back</small>
+                        </button>
+                        <button type="button" class="cc-walk-card" data-cc-walk="stick" aria-pressed="false" onclick="CubeCraftActions.setControls('stick')">
+                            <span class="cc-walk-pic" aria-hidden="true"><b></b></span>
+                            <strong>2. Round stick</strong>
+                            <small>Like in Gobblox Escape: put your thumb on the left side and pull</small>
+                        </button>
                     </div>
                 </dialog>
                 <dialog id="cubecraft-code-dialog" class="cc-craft-dialog" closedby="closerequest" aria-labelledby="cc-code-title">
@@ -17292,7 +17416,7 @@
                     </div>
                 </div>
                 <div id="bonkdummy-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #f9a8d4; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🧸 A toy full of cotton that loves nonsense. Poke it, throw it, cover it in pie!
+                    🧸 A toy full of cotton that loves nonsense. Knock all the cotton out before the ⏰ clock is at 0!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -17324,7 +17448,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    🧸 <strong>Tap the dummy</strong> to poke it, hold and drag to throw it around • Tap a gadget to use it • Mix your gadgets: the same one again and again is boring • 13 crazy gadgets to unlock with coins 💰 (tap twice to buy, they stay yours) • Every new dummy has more cotton inside • It is only a toy: it giggles • Keys: 1–9 gadgets, Space surprise, P pause
+                    🧸 <strong>Tap the dummy</strong> to poke it, hold and drag to throw it around • Tap a gadget to use it • Mix your gadgets: the same one again and again is boring • 13 crazy gadgets to unlock with coins 💰 (tap twice to buy, they stay yours) • ⏰ <strong>Beat the clock:</strong> time over = the dummy wins. Every new dummy has more cotton, but it also gives you more time • The white line on the bar shows how much cotton may be left now • The free gadgets are always enough, if you use them all • It is only a toy: it giggles • Keys: 1–9 gadgets, Space surprise, P pause
                 </div>
             </div>
 
@@ -19276,6 +19400,59 @@
 
         let currentActiveGameId = 'runner';
 
+        // A game paints its first picture when it opens. Hidden games paint nothing: that saves time and memory
+        function paintIdleGame(gameId) {
+            if (gameId === 'runner' && typeof runnerActive !== 'undefined' && !runnerActive && typeof renderRunnerIdle === 'function') {
+                renderRunnerIdle();
+            } else if (gameId === 'snake' && typeof snakeActive !== 'undefined' && !snakeActive && typeof drawSnake === 'function') {
+                drawSnake();
+            } else if (gameId === 'breaker' && typeof breakerActive !== 'undefined' && !breakerActive && typeof renderBreakerIdle === 'function') {
+                renderBreakerIdle();
+            } else if (gameId === 'space' && typeof spaceActive !== 'undefined' && !spaceActive && typeof renderSpaceIdle === 'function') {
+                renderSpaceIdle();
+            } else if (gameId === 'flappy' && typeof flappyActive !== 'undefined' && !flappyActive && typeof renderFlappyIdle === 'function') {
+                renderFlappyIdle();
+            } else if (gameId === 'pong' && typeof pongActive !== 'undefined' && !pongActive && typeof renderPongIdle === 'function') {
+                renderPongIdle();
+            } else if (gameId === 'catch' && typeof catchActive !== 'undefined' && !catchActive && typeof renderCatchIdle === 'function') {
+                renderCatchIdle();
+            } else if (gameId === 'hopper' && typeof hopperActive !== 'undefined' && !hopperActive && typeof renderHopperIdle === 'function') {
+                renderHopperIdle();
+            } else if (gameId === 'bubble' && typeof bubbleActive !== 'undefined' && !bubbleActive && typeof renderBubbleIdle === 'function') {
+                renderBubbleIdle();
+            } else if (gameId === 'dunk' && typeof dunkActive !== 'undefined' && !dunkActive && typeof renderDunkIdle === 'function') {
+                renderDunkIdle();
+            } else if (gameId === 'dodge' && typeof dodgeActive !== 'undefined' && !dodgeActive && typeof renderDodgeIdle === 'function') {
+                renderDodgeIdle();
+            } else if (gameId === 'balloon' && typeof balloonActive !== 'undefined' && !balloonActive && typeof renderBalloonIdle === 'function') {
+                renderBalloonIdle();
+            } else if (gameId === 'tetris' && typeof tetrisActive !== 'undefined' && !tetrisActive && typeof renderTetrisIdle === 'function') {
+                renderTetrisIdle();
+            } else if (gameId === 'racer' && typeof racerActive !== 'undefined' && !racerActive && typeof renderRacerIdle === 'function') {
+                renderRacerIdle();
+            } else if (gameId === 'pvz' && typeof pvzActive !== 'undefined' && !pvzActive && typeof renderPvzIdle === 'function') {
+                renderPvzIdle();
+            } else if (gameId === 'crush' && typeof crushActive !== 'undefined' && !crushActive && typeof renderCrushIdle === 'function') {
+                renderCrushIdle();
+            } else if (gameId === 'jump' && typeof jumpActive !== 'undefined' && !jumpActive && typeof renderJumpIdle === 'function') {
+                renderJumpIdle();
+            } else if (gameId === 'golf' && typeof golfActive !== 'undefined' && !golfActive && typeof renderGolfIdle === 'function') {
+                renderGolfIdle();
+            } else if (gameId === 'fish' && typeof fishActive !== 'undefined' && !fishActive && typeof renderFishIdle === 'function') {
+                renderFishIdle();
+            } else if (gameId === 'pizza' && typeof pizzaActive !== 'undefined' && !pizzaActive && typeof renderPizzaIdle === 'function') {
+                renderPizzaIdle();
+            } else if (gameId === 'archery' && typeof archeryActive !== 'undefined' && !archeryActive && typeof renderArcheryIdle === 'function') {
+                renderArcheryIdle();
+            } else if (typeof ExtraArcadeGames !== 'undefined' && typeof ExtraArcadeGames.renderIdle === 'function') {
+                ExtraArcadeGames.renderIdle(gameId);
+            }
+        }
+        function paintOpenGame() {
+            if (document.body.classList.contains('at-game-home')) return;
+            const panel = document.querySelector('.game-panel.active[id^="panel-"]'); if (panel) paintIdleGame(panel.id.slice(6));
+        }
+
         function switchGame(gameId) {
             // The code of this game is not here yet: it loads now, then the game opens
             if (window.GamePacks && window.GAME_PACK_FILES && !window.GamePacks.ready(gameId)) { window.GamePacks.open(gameId, (id) => window.switchGame(id)); return; }
@@ -19308,55 +19485,14 @@
                 if (typeof pauseAllActiveGames === 'function') pauseAllActiveGames('mega200');
                 const vid = document.getElementById('cube-comedy-video');
                 if (vid && !vid.paused) vid.pause();
+                showWholeGame();
                 return;
             }
             const targetPanel = document.getElementById('panel-' + gameId);
             if (targetPanel) {
                 targetPanel.classList.add('active');
                 try { ensureUniversalUpgradeTray(targetPanel, gameId); } catch (_) {}
-                if (gameId === 'runner' && typeof runnerActive !== 'undefined' && !runnerActive && typeof renderRunnerIdle === 'function') {
-                    renderRunnerIdle();
-                } else if (gameId === 'breaker' && typeof breakerActive !== 'undefined' && !breakerActive && typeof renderBreakerIdle === 'function') {
-                    renderBreakerIdle();
-                } else if (gameId === 'space' && typeof spaceActive !== 'undefined' && !spaceActive && typeof renderSpaceIdle === 'function') {
-                    renderSpaceIdle();
-                } else if (gameId === 'flappy' && typeof flappyActive !== 'undefined' && !flappyActive && typeof renderFlappyIdle === 'function') {
-                    renderFlappyIdle();
-                } else if (gameId === 'pong' && typeof pongActive !== 'undefined' && !pongActive && typeof renderPongIdle === 'function') {
-                    renderPongIdle();
-                } else if (gameId === 'catch' && typeof catchActive !== 'undefined' && !catchActive && typeof renderCatchIdle === 'function') {
-                    renderCatchIdle();
-                } else if (gameId === 'hopper' && typeof hopperActive !== 'undefined' && !hopperActive && typeof renderHopperIdle === 'function') {
-                    renderHopperIdle();
-                } else if (gameId === 'bubble' && typeof bubbleActive !== 'undefined' && !bubbleActive && typeof renderBubbleIdle === 'function') {
-                    renderBubbleIdle();
-                } else if (gameId === 'dunk' && typeof dunkActive !== 'undefined' && !dunkActive && typeof renderDunkIdle === 'function') {
-                    renderDunkIdle();
-                } else if (gameId === 'dodge' && typeof dodgeActive !== 'undefined' && !dodgeActive && typeof renderDodgeIdle === 'function') {
-                    renderDodgeIdle();
-                } else if (gameId === 'balloon' && typeof balloonActive !== 'undefined' && !balloonActive && typeof renderBalloonIdle === 'function') {
-                    renderBalloonIdle();
-                } else if (gameId === 'tetris' && typeof tetrisActive !== 'undefined' && !tetrisActive && typeof renderTetrisIdle === 'function') {
-                    renderTetrisIdle();
-                } else if (gameId === 'racer' && typeof racerActive !== 'undefined' && !racerActive && typeof renderRacerIdle === 'function') {
-                    renderRacerIdle();
-                } else if (gameId === 'pvz' && typeof pvzActive !== 'undefined' && !pvzActive && typeof renderPvzIdle === 'function') {
-                    renderPvzIdle();
-                } else if (gameId === 'crush' && typeof crushActive !== 'undefined' && !crushActive && typeof renderCrushIdle === 'function') {
-                    renderCrushIdle();
-                } else if (gameId === 'jump' && typeof jumpActive !== 'undefined' && !jumpActive && typeof renderJumpIdle === 'function') {
-                    renderJumpIdle();
-                } else if (gameId === 'golf' && typeof golfActive !== 'undefined' && !golfActive && typeof renderGolfIdle === 'function') {
-                    renderGolfIdle();
-                } else if (gameId === 'fish' && typeof fishActive !== 'undefined' && !fishActive && typeof renderFishIdle === 'function') {
-                    renderFishIdle();
-                } else if (gameId === 'pizza' && typeof pizzaActive !== 'undefined' && !pizzaActive && typeof renderPizzaIdle === 'function') {
-                    renderPizzaIdle();
-                } else if (gameId === 'archery' && typeof archeryActive !== 'undefined' && !archeryActive && typeof renderArcheryIdle === 'function') {
-                    renderArcheryIdle();
-                } else if (typeof ExtraArcadeGames !== 'undefined' && typeof ExtraArcadeGames.renderIdle === 'function') {
-                    ExtraArcadeGames.renderIdle(gameId);
-                }
+                paintIdleGame(gameId);
             }
 
             if (gameId !== 'cinema') {
@@ -19367,7 +19503,43 @@
             }
 
             pauseAllActiveGames(gameId);
+            showWholeGame();
         }
+
+        // When a game opens, the page moves so far that the whole game picture is on the screen. If you scroll yourself, it leaves you alone.
+        let wholeGameJob = 0;
+        function showWholeGame() {
+            const job = ++wholeGameJob; let at = window.scrollY || 0;
+            // the floating Freeze button must not lie on the game (on a phone it would cover the Jump button): the game stops above it, if there is enough room
+            const under = (r) => { const b = document.querySelector('#btn-freeze-switch-page'), q = b && b.getBoundingClientRect(), high = q && q.width ? window.innerHeight - q.top : 0; return high && r.right > q.left && r.height + high + 18 <= window.innerHeight ? high : 0; };
+            const place = () => {
+                if (job !== wholeGameJob || Math.abs((window.scrollY || 0) - at) > 3 || document.body.classList.contains('switch-fullscreen-mode') || document.body.classList.contains('at-game-home')) return;
+                const panel = [...document.querySelectorAll('.game-panel.active')].find((p) => p.offsetParent !== null); if (!panel) return;
+                let stage = null, most = 30000; // the biggest picture of this game (small ones are icons)
+                for (const c of panel.querySelectorAll('canvas, video, .board-2048-stage')) { const size = c.clientWidth * c.clientHeight; if (size > most) { most = size; stage = c; } }
+                if (!stage) return;
+                const r = stage.getBoundingClientRect(), view = window.innerHeight - under(r); if (r.top >= 0 && r.bottom <= view) return;
+                window.scrollTo({ top: Math.max(0, at + Math.min(r.bottom - view + 10, r.top - 8)), behavior: 'instant' }); at = window.scrollY || 0;
+            };
+            for (const ms of [0, 150, 600, 1500]) setTimeout(place, ms); // some games build their panel a moment later
+        }
+        // The arrow keys and the space bar belong to the game that you see: they do not move the page, and Space does not press the last button again
+        const gameOnScreen = () => {
+            if (document.body.classList.contains('at-game-home') || document.querySelector('dialog[open]')) return false;
+            const panel = [...document.querySelectorAll('.game-panel.active')].find((p) => p.offsetParent !== null);
+            return Boolean(panel && [...panel.querySelectorAll('canvas, .board-2048-stage')].some((c) => { const r = c.getBoundingClientRect(); return r.width * r.height > 30000 && r.bottom > 80 && r.top < window.innerHeight - 80; }));
+        };
+        window.addEventListener('keydown', (e) => {
+            if (!/^(Arrow(Up|Down|Left|Right)| )$/.test(e.key || '') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+            const at = e.target && e.target.closest ? e.target : null;
+            if (at && at.closest('input, textarea, select, video, [contenteditable="true"], [role="tab"], [role="slider"], [role="listbox"]')) return;
+            if (e.key === ' ' && at && at.closest('button, a, summary, [role="button"]')) return;
+            if (gameOnScreen()) e.preventDefault();
+        });
+        window.addEventListener('click', (e) => { // a mouse or finger press on a game button gives the keyboard back to the game
+            if (!e.detail || !e.target || !e.target.closest) return;
+            const button = e.target.closest('.game-panel button'); if (button && document.activeElement === button && gameOnScreen()) button.blur();
+        });
 
         // ==========================================
         // 2.5 UNIVERSAL ARCADE ECONOMY & ARMORY UPGRADES
@@ -20146,27 +20318,7 @@
                     b.title = `Equipped: ${skinMeta.name} (active in ALL games!) — Tap to cycle your unlocked cube skins`;
                 });
             } catch (_) {}
-            if (typeof runnerActive !== 'undefined' && !runnerActive && typeof renderRunnerIdle === 'function') renderRunnerIdle();
-            if (typeof spaceActive !== 'undefined' && !spaceActive && typeof renderSpaceIdle === 'function') renderSpaceIdle();
-            if (typeof flappyActive !== 'undefined' && !flappyActive && typeof renderFlappyIdle === 'function') renderFlappyIdle();
-            if (typeof snakeActive !== 'undefined' && !snakeActive && typeof drawSnake === 'function') { try { drawSnake(); } catch (_) {} }
-            if (typeof breakerActive !== 'undefined' && !breakerActive && typeof renderBreakerIdle === 'function') renderBreakerIdle();
-            if (typeof pongActive !== 'undefined' && !pongActive && typeof renderPongIdle === 'function') renderPongIdle();
-            if (typeof catchActive !== 'undefined' && !catchActive && typeof renderCatchIdle === 'function') renderCatchIdle();
-            if (typeof hopperActive !== 'undefined' && !hopperActive && typeof renderHopperIdle === 'function') renderHopperIdle();
-            if (typeof dunkActive !== 'undefined' && !dunkActive && typeof renderDunkIdle === 'function') renderDunkIdle();
-            if (typeof dodgeActive !== 'undefined' && !dodgeActive && typeof renderDodgeIdle === 'function') renderDodgeIdle();
-            if (typeof racerActive !== 'undefined' && !racerActive && typeof renderRacerIdle === 'function') renderRacerIdle();
-            if (typeof jumpActive !== 'undefined' && !jumpActive && typeof renderJumpIdle === 'function') renderJumpIdle();
-            if (typeof golfActive !== 'undefined' && !golfActive && typeof renderGolfIdle === 'function') renderGolfIdle();
-            if (typeof fishActive !== 'undefined' && !fishActive && typeof renderFishIdle === 'function') renderFishIdle();
-            if (typeof archeryActive !== 'undefined' && !archeryActive && typeof renderArcheryIdle === 'function') renderArcheryIdle();
-            try {
-                if (typeof currentActiveGameId === 'string' && window.ExtraArcadeGames && window.ExtraArcadeGames.registry) {
-                    const eg = window.ExtraArcadeGames.registry[currentActiveGameId];
-                    if (eg && typeof eg.isActive === 'function' && !eg.isActive() && typeof eg.renderIdle === 'function') eg.renderIdle();
-                }
-            } catch (_) {}
+            try { paintOpenGame(); } catch (_) {}
         }
 
         let toastTimer = null;
@@ -38490,20 +38642,8 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         })();
 
         // Initialize First Game Renders & Hold Steering
-        renderRunnerIdle();
-        drawSnake();
-        renderBreakerIdle();
-        renderSpaceIdle();
         start2048Game();
         startPairsGame();
-        renderFlappyIdle();
-        renderPongIdle();
-        renderCatchIdle();
-        renderHopperIdle();
-        renderBubbleIdle();
-        renderDunkIdle();
-        renderDodgeIdle();
-        renderBalloonIdle();
         // ==========================================
         // GAME 22: PLANTS VS. CUBES (AUTHENTIC PLANTS VS. ZOMBIES EDITION!)
         // ==========================================
@@ -38517,7 +38657,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         const PVZ_CELL_W = 84;
         const PVZ_CELL_H = 88;
         const PVZ_MAX_SLOTS = 7;
-        const PVZ_CHAMP_RANK = 11; // Rank 11 = Beat Level 10 Zomboss (unlocks Gatling Pea!); Infinite and Plant/Zombie 2 can unlock plants up to here
+        const PVZ_CHAMP_RANK = 11; // Rank 11 = the first boss (level 10) is beaten (unlocks Gatling Pea!); Infinite and Plant/Zombie 2 can unlock plants up to here
 
         // The first 22 plants — start with ONLY Sunflower & Peashooter; the others follow below
         const PVZ_PLANTS = {
@@ -38766,7 +38906,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             viking:       { hp: 290,   speed: 11.2, dmg: 24, reward: 12,  label: 'Viking Cube' },
             samurai:      { hp: 265,   speed: 11.6, dmg: 18, reward: 12,  label: 'Samurai Cube' },
             ninja:        { hp: 185,   speed: 13.0, dmg: 14, reward: 12,  label: 'Ninja Cube' },
-            // Boss Zombies & Level 10 Final Boss!
+            // Boss Zombies. The last one of the whole table is the last one that you beat and unlock: Dr. Cube Zomboss in level 100
             garg:         { hp: 1350,  speed: 8.5,  dmg: 0,  reward: 25,  label: 'Gigantaur', isBoss: true, bossTitle: '🦍 BOSS: GIGANTAUR TITAN' },
             boss_warlord: { hp: 1150,  speed: 9.8,  dmg: 24, reward: 30,  label: 'General Bucket Titan', shieldHp: 320, isBoss: true, bossTitle: '🪖 BOSS: GENERAL BUCKET TITAN' },
             boss_necro:   { hp: 1400,  speed: 9.0,  dmg: 22, reward: 40,  label: 'Necro-Cube Overlord', isBoss: true, bossTitle: '⚡ BOSS: NECRO-CUBE OVERLORD' },
@@ -38818,7 +38958,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             ['All-Stars', 'day', 3, 'basic2 cone3 sprinter1 baseball1 bucket3 shield1 football1'],
             ['Lost in the Mist', 'fog', 4, 'basic2 cone3 imp1 baseball1 bucket3 shield1 football1 wizard1'],
             ['Up on the Roof', 'roof', 4, 'basic1 cone3 sprinter1 baseball1 bucket4 shield2 football1 wizard1'],
-            ['DR. CUBE ZOMBOSS', 'zomboss', 1, 'cone1', '', 'zomboss'],
+            ['GENERAL BUCKET', 'day', 4, 'cone3 bucket5 shield2 baseball1 football1 sprinter1', '', 'boss_warlord'],
 
             ['First Snow', 'snow', 3, 'basic1 cone4 parka3 bucket3 imp1'],
             ['Snowball Fight', 'snow', 3, 'cone4 parka4 baseball2 bucket3'],
@@ -38917,7 +39057,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             ['Empty Garage', 'castle', 5, 'knight4 jester2 cannon2 dino3', 'nomower'],
             ['Castle Roof', 'roof', 5, 'cannon2 knight3 ptero2 lava2 football2 bucket2', 'rich'],
             ['The Last Gate', 'castle', 5, 'knight4 jester3 cannon2 dino3 octo1 bomber2', 'seeds'],
-            ['CUBE ZOMBOSS: THE LAST FIGHT', 'zomboss', 1, 'cone1', '', 'zomboss'] // the last level and the strongest boss
+            ['CUBE ZOMBOSS: THE LAST FIGHT', 'zomboss', 1, 'cone1', '', 'zomboss'] // the last level, the last zombie and the strongest boss: he is nowhere else before
         ].map(([name, stage, waves, mix, rule = '', boss = ''], i) => ({
             level: i + 1, name, stage, waves, rule, boss,
             mix: (mix + (PVZ_GUESTS[i + 1] ? ' ' + PVZ_GUESTS[i + 1] : '')).split(' ').map((m) => { const [, kind, n] = m.match(/^([a-z_]+?)(\d+)$/); return [kind, Number(n)]; })
@@ -40187,11 +40327,15 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             if (v.look === 'leaf') { ctx.fillStyle = '#f7f4d9'; ctx.beginPath(); ctx.ellipse(0, -27, 18, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#1d4d2b'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.save(); ctx.translate(0, -26); ctx.scale(0.46, 0.46); drawPvzPlantSprite(ctx, v.plant, 0, 0, null); ctx.restore(); }
             else { ctx.fillStyle = v.look === 'purple' ? '#f5d0fe' : '#ffe9c7'; ctx.font = '900 25px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center'; if (v.look === 'purple') { for (const e of [-1, 1]) { ctx.beginPath(); ctx.moveTo(e * 14, -36); ctx.lineTo(e * 4, -30); ctx.lineTo(e * 13, -26); ctx.closePath(); ctx.fill(); } ctx.beginPath(); ctx.moveTo(-12, -19); for (let i = 0; i <= 6; i++) ctx.lineTo(-12 + i * 4, i % 2 ? -13 : -19); ctx.lineTo(12, -19); ctx.closePath(); ctx.fill(); } else ctx.fillText('?', 0, -19); } ctx.restore();
         }
+        // Infinite mode: every tenth wave brings a big boss, each time another one. Dr. Cube Zomboss (wave 100, 200...) comes only to players who beat him in the last level
+        const PVZ_BOSS_ROW = ['boss_warlord', 'boss_yeti', 'boss_pharaoh', 'boss_necro', 'boss_mecha', 'boss_king', 'boss_kraken', 'boss_magma', 'boss_trex'];
+        const pvzChampion = () => pvzLevelUnlocked > PVZ_MAX_LEVEL;
+        const pvzWaveBoss = (wave) => { const n = Math.floor(wave / 10); return !(wave > 0) || wave % 10 ? '' : n % 10 === 0 && pvzChampion() ? 'zomboss' : PVZ_BOSS_ROW[(n - 1) % PVZ_BOSS_ROW.length]; };
         function pvzStageFor(mode, level, wave) {
             if (mode === 'vases') return pvzVaseStage(pvzVaseLevel);
             if (mode === 'levels') return pvzLevelInfo(level).stage;
             if (mode === 'infinite') {
-                if (wave > 0 && wave % 10 === 0) return 'zomboss';
+                if (pvzWaveBoss(wave) === 'zomboss') return 'zomboss';
                 const cycle = ['day', 'day', 'night', 'day', 'day', 'water', 'day', 'fog', 'day', 'roof'];
                 return cycle[(Math.max(1, wave) - 1) % cycle.length];
             }
@@ -40231,7 +40375,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
 
         function pvzIsZombossWave() {
             if (pvzMode === 'levels') return pvzLevelInfo(pvzLevel).boss === 'zomboss';
-            if (pvzMode === 'infinite') return pvzWave > 0 && pvzWave % 10 === 0;
+            if (pvzMode === 'infinite') return pvzWaveBoss(pvzWave) === 'zomboss';
             return false;
         }
 
@@ -40448,6 +40592,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         // STRICT RULE: Only ONE Boss Zombie in every 10 levels (Levels 10, 20 ... 100 / Infinite Waves 10, 20, 30...)!
         function pvzBossesForWave() {
             if (pvzIsZombossWave()) return ['zomboss'];
+            if (pvzMode === 'infinite') return pvzWaveBoss(pvzWave) ? [pvzWaveBoss(pvzWave)] : [];
             const L = pvzLevelInfo(pvzLevel);
             return pvzMode === 'levels' && L.boss && pvzWave >= L.waves ? [L.boss] : [];
         }
@@ -40719,7 +40864,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             granny: ['Slow, but cookies heal her.', 'Hit her hard and fast.'], golden: ['Runs away with gold.', 'Beat it: 40 coins and 2 Suns!'], pumpkin: ['Wears a thick pumpkin.', 'Lobbers and poison.'], witch: ['Flies over your plants on a broom.', 'Hit her and she lands.'], vampire: ['Gets healthy when it bites.', 'Do not let it reach a plant.'], clown: ['One last joke: plants near it laugh and stop.', 'Beat it far away.'], disco: ['Calls two dancers.', 'Beat it first.'], dancer: ['Dances with the Disco Cube.', 'Any shooter.'],
             drummer: ['Its drum makes the others faster.', 'Beat it first.'], robot: ['Made of metal: no cold, no poison.', 'Lightning, bombs and peas.'], chief: ['Fire hardly hurts it.', 'Use ice and peas.'], viking: ['Bites twice as hard.', 'Snow Pea and many shooters.'], samurai: ['Cuts every third shot in the air.', 'Lobbers and bombs.'], ninja: ['ZIP! Dashes forward on free grass.', 'It stops in front of plants.']
         };
-        const PVZ_MEET = { minijelly: 'inside the Jelly Cube', dancer: 'with the Disco Cube', boss_warlord: 'Level 10, with Dr. Cube Zomboss', boss_mecha: 'Level 10, with Dr. Cube Zomboss', flag: 'Level 1' };
+        const PVZ_MEET = { minijelly: 'inside the Jelly Cube', dancer: 'with the Disco Cube', flag: 'Level 1' };
         function pvzFirstMeet(kind) {
             const L = PVZ_LEVELS.find((l) => l.boss === kind || (l.boss !== 'zomboss' && l.mix.some((m) => m[0] === kind)));
             return PVZ_MEET[kind] || (L ? `Level ${L.level}: ${L.name}` : PVZ_ZOMBIES[kind].isPlantHead ? '🫛 Plant/Zombie mode' : 'Boss battles');
@@ -40738,6 +40883,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         };
         function pvzZombieInfoHtml(kind) {
             const z = PVZ_ZOMBIES[kind], [does, beat] = PVZ_BOOK_Z[kind];
+            if (kind === 'zomboss' && !pvzFoundSet().has(kind)) return `<span class="pvz-info-pic pvz-info-zombie pvz-unknown" aria-hidden="true">${pvzZombiePic(kind)}</span><div class="pvz-info-text"><h2>🔒 The last zombie of all</h2><p class="pvz-info-type">He waits at the very end. First you must beat all the others!</p>` + pvzFacts([['📍 Look here', pvzFirstMeet(kind)]]) + '<p>💡 <strong>Tip:</strong> Win the last level. Then his page opens, and your book is full.</p></div>';
             if (!pvzFoundSet().has(kind)) return `<span class="pvz-info-pic pvz-info-zombie pvz-unknown" aria-hidden="true">${pvzZombiePic(kind)}</span><div class="pvz-info-text"><h2>❓ Not found yet</h2><p class="pvz-info-type">You have not met this zombie. It is still a secret!</p>` + pvzFacts([['📍 Look here', pvzFirstMeet(kind)]]) + '<p>💡 <strong>Tip:</strong> Play there. When this zombie walks onto your lawn, its page opens.</p></div>';
             return `<span class="pvz-info-pic pvz-info-zombie" aria-hidden="true">${pvzZombiePic(kind)}</span><div class="pvz-info-text"><h2>${z.label}</h2><p class="pvz-info-type">${does}</p>` +
                 pvzFacts([['❤️ Health', kind === 'zomboss' ? z.hp * PVZ_ZOMBOSS_LIFE : z.hp + (z.shieldHp ? ` + ${z.shieldHp} 🛡️` : '')], ['👟 Speed', pvzPace(z)], ['🦷 Bite', pvzBiteWord(z)], ['💰 Coins', z.reward], ['📍 First seen', pvzFirstMeet(kind)]]) + `<p>💡 <strong>Tip:</strong> ${beat}</p></div>`;
@@ -40768,11 +40914,13 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             pvzFound = new Set();
             try { for (const k of String(localStorage.getItem(PVZ_FOUND_KEY) || '').split(',')) if (Object.hasOwn(PVZ_ZOMBIES, k)) pvzFound.add(k); } catch (_) {}
             for (const L of PVZ_LEVELS) if (L.level < pvzLevelUnlocked) { for (const m of L.mix) if (Object.hasOwn(PVZ_ZOMBIES, m[0])) pvzFound.add(m[0]); if (L.boss) pvzFound.add(L.boss); } // levels that you won before this book existed
+            // ☠️ Dr. Cube Zomboss is always the last one: his page opens when he is beaten in the last level, and then nobody is missing
+            if (pvzChampion()) for (const k of Object.keys(PVZ_ZOMBIES)) pvzFound.add(k); else pvzFound.delete('zomboss');
             return pvzFound;
         }
         function pvzMeetZombie(kind) {
             const found = pvzFoundSet();
-            if (found.has(kind) || !Object.hasOwn(PVZ_ZOMBIES, kind)) return;
+            if (found.has(kind) || !Object.hasOwn(PVZ_ZOMBIES, kind) || kind === 'zomboss') return; // to see him is not enough: you must beat him
             found.add(kind);
             try { localStorage.setItem(PVZ_FOUND_KEY, [...found].join(',')); } catch (_) {}
             const btn = document.getElementById('btn-pvz-zombies'); if (btn) btn.classList.add('pvz-new-zombie');
@@ -40853,7 +41001,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     if (pvzTierText(targetLv)) scout += `<br><strong>${pvzTierText(targetLv)}</strong>`;
                     if (L.rule) scout += `<br><strong>${PVZ_RULES[L.rule].label}</strong>`;
                 } else if (pvzMode === 'infinite') {
-                    scout = '♾️ Endless normal waves (no plant zombies) • 1 Boss Zombie every 10 waves (Wave 10, 20, 30...)!';
+                    scout = '♾️ Endless normal waves (no plant zombies) • Another big boss every 10 waves (Wave 10, 20, 30...)!';
                 }
                 let warnHtml = '';
                 if (targetStage === 'water' && !pvzLoadout.includes('lilypad') && !pvzLoadout.includes('cattail')) {
@@ -42142,6 +42290,11 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         pvzShakeTimer = 0.8;
                         pvzLightningFlash = 0.95;
                         playSfx('explosion');
+                    } else if (pvzMode === 'infinite' && pvzWaveBoss(pvzWave)) {
+                        pvzBannerText = `☠️ WAVE ${pvzWave}! ${PVZ_ZOMBIES[pvzWaveBoss(pvzWave)].bossTitle}!`;
+                        pvzBannerTimer = 3.5;
+                        pvzShakeTimer = 0.6;
+                        playSfx('explosion');
                     } else if (stageChanged) {
                         pvzBannerText = `${stInfo.label} — WAVE ${pvzWave} STARTING!`;
                         pvzBannerTimer = 2.8;
@@ -42224,6 +42377,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         if (pvzLevelUnlocked < PVZ_TOP_RANK) {
                             pvzLevelUnlocked = PVZ_TOP_RANK;
                             localStorage.setItem('cube_pvz_level', String(pvzLevelUnlocked));
+                            pvzFound = null; { const b = document.getElementById('btn-pvz-zombies'); if (b) b.classList.add('pvz-new-zombie'); } // the last zombie is in the book now
                             if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                         }
                         const unlockedNow = pvzNewlyUnlockedPlants(prevRank, pvzUnlockRank());
@@ -42320,14 +42474,14 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     const unlockedNow = pvzNewlyUnlockedPlants(prevRank, pvzUnlockRank());
                     if (unlockedNow.length) pvzNewlyUnlockedIds = unlockedNow.map(p => p.id);
                     if (PVZ_WAVE_CLEAR_SUN > 0) pvzSun = Math.min(PVZ_MAX_SUN, pvzSun + PVZ_WAVE_CLEAR_SUN);
-                    const waveCoins = addArcadeCoins(pvzIsZombossWave() ? 150 : 35, `PvZ Infinite Wave ${pvzWave} Cleared! 🌻`, { source: 'pvz' });
+                    const waveCoins = addArcadeCoins(pvzWaveBoss(pvzWave) ? 150 : 35, `PvZ Infinite Wave ${pvzWave} Cleared! 🌻`, { source: 'pvz' });
                     pvzBannerText = unlockedNow.length
                         ? `🎉 WAVE ${pvzWave} CLEARED! UNLOCKED ${unlockedNow.map(p => `${p.icon} ${p.name}`).join(', ')}!`
                         : `🏆 WAVE ${pvzWave} CLEARED! +${waveCoins} 💰!`;
                     pvzBannerTimer = 3.0;
                     pvzNextWaveDelay = 3.8;
                     playSfx('fanfare');
-                    if (typeof triggerConfetti === 'function') triggerConfetti(pvzIsZombossWave() ? 65 : 22);
+                    if (typeof triggerConfetti === 'function') triggerConfetti(pvzWaveBoss(pvzWave) ? 65 : 22);
                     hudDirty = true;
                 }
             }
@@ -50037,15 +50191,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             archeryCanvas.addEventListener('pointercancel', () => { archeryDrag = null; });
         }
 
-        renderTetrisIdle();
-        renderRacerIdle();
-        renderPvzIdle();
-        renderCrushIdle();
-        renderJumpIdle();
-        renderGolfIdle();
-        renderFishIdle();
-        renderPizzaIdle();
-        renderArcheryIdle();
+        paintOpenGame();
         initHoldSteering();
         updateAccountHeaderUI();
 
@@ -50173,36 +50319,36 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
     <!-- The games: their code loads after the home screen, see game-packs.js -->
     <script>
         window.GAME_PACK_FILES = [
-            'arcade-extra-games-a.js?v=36',
+            'arcade-extra-games-a.js?v=37',
             'arcade-extra-games-b.js?v=20',
             'arcade-extra-games-c.js?v=22',
-            'arcade-extra-games-d.js?v=28',
-            'arcade-extra-games-e.js?v=22',
-            'arcade-extra-games-f.js?v=24',
-            'arcade-extra-games-g.js?v=19',
-            'arcade-extra-games-h.js?v=21',
-            'arcade-extra-games-i.js?v=26',
-            'arcade-extra-games-j.js?v=4',
-            'arcade-extra-games-k.js?v=104',
+            'arcade-extra-games-d.js?v=29',
+            'arcade-extra-games-e.js?v=23',
+            'arcade-extra-games-f.js?v=25',
+            'arcade-extra-games-g.js?v=20',
+            'arcade-extra-games-h.js?v=22',
+            'arcade-extra-games-i.js?v=27',
+            'arcade-extra-games-j.js?v=5',
+            'arcade-extra-games-k.js?v=105',
             'arcade-extra-games-l.js?v=12',
             'arcade-extra-games-m.js?v=6',
-            'arcade-extra-games-n.js?v=17',
-            'arcade-extra-games-o.js?v=9',
-            'arcade-extra-games-p.js?v=7',
-            'arcade-extra-games-q.js?v=8',
-            'arcade-extra-games-r.js?v=7',
-            'arcade-extra-games-s.js?v=5',
-            'arcade-extra-games-t.js?v=2',
+            'arcade-extra-games-n.js?v=18',
+            'arcade-extra-games-o.js?v=10',
+            'arcade-extra-games-p.js?v=8',
+            'arcade-extra-games-q.js?v=9',
+            'arcade-extra-games-r.js?v=8',
+            'arcade-extra-games-s.js?v=6',
+            'arcade-extra-games-t.js?v=3',
             'arcade-mini3d.js?v=2',
             'arcade-extra-games-u.js?v=4',
             'arcade-extra-games-v.js?v=2',
-            'arcade-extra-games-x.js?v=1',
+            'arcade-extra-games-x.js?v=2',
             'arcade-extra-games-y.js?v=1',
             'arcade-extra-games-w.js?v=3',
             'arcade-mega-200-art.js?v=1',
             'arcade-mega-200-engines-a.js?v=3',
             'arcade-mega-200-engines-c.js?v=1',
-            'arcade-mega-200-engines-b.js?v=9'
+            'arcade-mega-200-engines-b.js?v=10'
         ];
         // The first picture comes first; the packs follow
         (function () {

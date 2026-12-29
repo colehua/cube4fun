@@ -2140,7 +2140,7 @@
             setT('mega200-best', Math.max(best, Math.floor(score)));
         }
 
-        function load(gameId) {
+        function load(gameId, quiet = false) {
             const g = byId[gameId];
             if (!g) return false;
             currentGame = g;
@@ -2158,7 +2158,7 @@
             if (global.Cube3D && typeof global.Cube3D.syncMega === 'function') {
                 global.Cube3D.syncMega(g.id);
             }
-            render();
+            if (!quiet) render();
             return true;
         }
 
@@ -2330,7 +2330,7 @@
                 requestAnimationFrame(loop);
             }
             hydrateUI();
-            if (currentGame) load(currentGame.id);
+            if (currentGame) load(currentGame.id, !(H_API && H_API.isPanelActive('mega200'))); // painted when it opens
             requestAnimationFrame(loop);
 
             if (H_API) {

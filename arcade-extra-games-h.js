@@ -756,7 +756,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -1429,7 +1429,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -2134,7 +2134,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -2879,7 +2879,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -3192,7 +3192,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -3744,7 +3744,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -4254,7 +4254,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -4895,7 +4895,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -5056,7 +5056,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -5198,7 +5198,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -5328,7 +5328,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -5479,6 +5479,6 @@ if (!(floor3(falling.x, falling.y, falling.w, falling.h, falling.col))) {
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 })(typeof window !== 'undefined' ? window : globalThis);

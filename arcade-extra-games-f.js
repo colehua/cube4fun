@@ -762,7 +762,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -1259,7 +1259,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -1641,7 +1641,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -2064,7 +2064,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -2458,7 +2458,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -3050,7 +3050,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -3370,7 +3370,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -4027,7 +4027,7 @@ if (!(carPic(c))) {
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -4171,7 +4171,7 @@ if (!(carPic(c))) {
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -4420,7 +4420,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -4728,7 +4728,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -5157,6 +5157,6 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 })(typeof window !== 'undefined' ? window : globalThis);

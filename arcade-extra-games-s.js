@@ -323,7 +323,7 @@
             reloadBest() { best = H_API.readBestScore(BEST_KEY); syncHud(); }
         });
         loadLevel(0);
-        draw('🧲 MAGNET FLIP', 'Same poles REPEL, opposite poles ATTRACT! Press START or tap to play!');
+        if (H_API.isPanelActive('polarity')) draw('🧲 MAGNET FLIP', 'Same poles REPEL, opposite poles ATTRACT! Press START or tap to play!');
     }
 
     // =========================================================================
@@ -652,7 +652,7 @@
             reloadBest() { best = H_API.readBestScore(BEST_KEY); syncHud(); }
         });
         loadFloor(0);
-        draw('🔦 SHADOW HEIST', 'Raycasted flashlight stealth! Avoid red guard cones, steal 💎 gems & escape!');
+        if (H_API.isPanelActive('shadowmaze')) draw('🔦 SHADOW HEIST', 'Raycasted flashlight stealth! Avoid red guard cones, steal 💎 gems & escape!');
     }
 
     // =========================================================================
@@ -896,7 +896,7 @@
             reloadBest() { best = H_API.readBestScore(BEST_KEY); syncHud(); }
         });
         loadPreset(0);
-        draw('🎵 BEAT MAKER DJ', 'Real 16-step WebAudio drum & synth studio + DJ Challenge! Press START!');
+        if (H_API.isPanelActive('beatmaker')) draw('🎵 BEAT MAKER DJ', 'Real 16-step WebAudio drum & synth studio + DJ Challenge! Press START!');
     }
 
     // =========================================================================
@@ -1083,7 +1083,7 @@
             reloadBest() { best = H_API.readBestScore(BEST_KEY); syncHud(); }
         });
         loadSystem(0);
-        draw('☄️ GRAVITY SLINGSHOT', 'Curve your rocket around real planetary gravity wells! Drag back to launch!');
+        if (H_API.isPanelActive('orbitsling')) draw('☄️ GRAVITY SLINGSHOT', 'Curve your rocket around real planetary gravity wells! Drag back to launch!');
     }
 
     // =========================================================================
@@ -1277,7 +1277,7 @@
             reloadBest() { best = H_API.readBestScore(BEST_KEY); syncHud(); }
         });
         resetNetwork();
-        draw('🚂 RAIL SWITCHER', 'Flip track junctions in real time to route trains to matching stations!');
+        if (H_API.isPanelActive('railswitch')) draw('🚂 RAIL SWITCHER', 'Flip track junctions in real time to route trains to matching stations!');
     }
 
     // =========================================================================
@@ -1491,7 +1491,7 @@
             reloadBest() { best = H_API.readBestScore(BEST_KEY); syncHud(); }
         });
         pickOrder();
-        draw('⚗️ ALCHEMY LAB', 'Mix 6 elements into 21 magical potions for wizard customers! Press START!');
+        if (H_API.isPanelActive('alchemylab')) draw('⚗️ ALCHEMY LAB', 'Mix 6 elements into 21 magical potions for wizard customers! Press START!');
     }
 
     function initAllNewUniqueGames() {

@@ -410,7 +410,7 @@
             reloadBest() { best = H_API.readBestScore(BEST_KEY); syncHud(); }
         });
         syncHud();
-        draw('⚖️ MINT DETECTIVE', 'Catch the counterfeit coin with the balance scale! Press START!');
+        if (H_API.isPanelActive('mintdetective')) draw('⚖️ MINT DETECTIVE', 'Catch the counterfeit coin with the balance scale! Press START!');
     }
 
     // =========================================================================
@@ -726,7 +726,7 @@
         });
         setupLevel(0);
         syncHud();
-        draw('🕸️ UNTANGLE', 'Drag the glowing nodes until ZERO lines cross! Press START!');
+        if (H_API.isPanelActive('untangle')) draw('🕸️ UNTANGLE', 'Drag the glowing nodes until ZERO lines cross! Press START!');
     }
 
     // =========================================================================
@@ -1351,7 +1351,7 @@
             reloadBest() { best = H_API.readBestScore(BEST_KEY); syncHud(); }
         });
         syncHud();
-        draw();
+        if (H_API.isPanelActive('boomerang')) draw();
     }
 
     function initCubeExtraGamesT() {

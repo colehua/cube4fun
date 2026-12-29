@@ -927,7 +927,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive('stuff')) renderIdle();
     }
 
     if (typeof document !== 'undefined') {

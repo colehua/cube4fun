@@ -712,7 +712,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -1238,7 +1238,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -1829,7 +1829,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -2447,7 +2447,7 @@ if (!(heliPic())) {
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -2984,7 +2984,7 @@ if (!(heliPic())) {
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -3532,7 +3532,7 @@ if (!(heliPic())) {
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -4090,7 +4090,7 @@ if (!(heliPic())) {
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -4824,7 +4824,7 @@ if (!(global.CubeProps?.draw(ctx, 'bomb', 0, 0, 44, { colors: [b.timer < 0.6 ? '
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -5272,7 +5272,7 @@ if (!(global.CubeProps?.draw(ctx, 'missile', m.x, m.y, 30, { angle: Math.atan2(m
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -5543,7 +5543,7 @@ if (!(global.CubeProps?.draw(ctx, 'missile', m.x, m.y, 30, { angle: Math.atan2(m
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -5769,7 +5769,7 @@ if (!(global.CubeProps?.draw(ctx, 'missile', m.x, m.y, 30, { angle: Math.atan2(m
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -5956,6 +5956,6 @@ if (!(global.CubeProps?.draw(ctx, 'saucer', ufo.x, ufo.y, 96, { colors: ['#38bdf
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 })(typeof window !== 'undefined' ? window : globalThis);

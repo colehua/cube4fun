@@ -21,7 +21,7 @@
     const back = (m, v) => [0, 1, 2].map((i) => m[i * 3] * v[0] + m[i * 3 + 1] * v[1] + m[i * 3 + 2] * v[2]);
     const STILL = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 
-    // hands: { tap(side), untap(side), turn(axis, layer, quarters) }. Returns null when the device has no 3D.
+    // hands: { tap(side), untap(side), turn(axis, layer, quarters), stop() }. Returns null when the device has no 3D.
     // watch: a video, the finger only looks around
     function create(canvas, hands, { watch = false } = {}) {
         const kit = window.HomeCube;
@@ -31,7 +31,9 @@
         const calm = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         let prog, floorProg, at, floorAt, vbo, ibo, floorBuf, count = 0, fine = 0;
         let N = 3, shown = null, pieces = [], queue = [], turn = null, grab = null, handed = null;
-        const front = (yaw) => mul(around(0, 0.5), around(1, yaw));
+        // in a video you can look at it from every side. In the playground the tilt has a stop: the side above can never come to the bottom
+        const front = (yaw) => mul(around(0, 0.5), around(1, yaw)), table = watch ? null : kit.turntable([0, 1, 0], calm ? -0.68 : -1.9, 0.5);
+        const look = (right, down) => { if (!table) { view = kit.roll(view, right, down); return 0; } const stop = table.move(right, down); view = table.view(); return stop; };
         let view = front(calm || watch ? -0.68 : -1.9), spin = 0, fall = 0, intro = calm || watch ? 0 : 1, frame = 0, last = 0, lens = [1, 1], lost = false;
 
         function build() {
@@ -108,8 +110,8 @@
                 turn.angle = turn.from + (end - turn.from) * e;
                 if (k >= 1) { const done = turn; turn = null; dress(done.after); }
             }
-            if (intro > 0 && !grab) { intro = Math.max(0, intro - dt / 1.1); view = front(-0.68 - 1.22 * intro * intro * intro); }
-            if (!grab) { if (Math.abs(spin) + Math.abs(fall) > 0.001) view = kit.roll(view, spin * dt, fall * dt); spin *= Math.exp(-dt * 1.7); fall *= Math.exp(-dt * 1.7); }
+            if (intro > 0 && !grab) { intro = Math.max(0, intro - dt / 1.1); if (table) table.yaw = -0.68 - 1.22 * intro * intro * intro; view = table ? table.view() : front(-0.68); }
+            if (!grab) { if (Math.abs(spin) + Math.abs(fall) > 0.001 && look(spin * dt, fall * dt)) fall = 0; spin *= Math.exp(-dt * 1.7); fall *= Math.exp(-dt * 1.7); }
             draw();
             if (turn || queue.length || intro > 0 || Math.abs(spin) + Math.abs(fall) > 0.02) wakeNext();
         }
@@ -137,7 +139,11 @@
         canvas.addEventListener('pointermove', (ev) => {
             if (!grab || ev.pointerId !== grab.id) return;
             const dx = ev.clientX - grab.x, dy = ev.clientY - grab.y;
-            if (!grab.on) { view = kit.roll(view, dx * 0.009, dy * 0.009); spin = dx * 0.3; fall = dy * 0.3; grab.x = ev.clientX; grab.y = ev.clientY; wake(); return; }
+            if (!grab.on) {
+                const stop = look(dx * 0.009, dy * 0.009); spin = dx * 0.3; fall = stop ? 0 : dy * 0.3; grab.x = ev.clientX; grab.y = ev.clientY; wake();
+                if (stop && !grab.told) { grab.told = true; if (hands && hands.stop) hands.stop(); }
+                return;
+            }
             if (!grab.layers) {
                 if (Math.hypot(dx, dy) < 9) return;
                 let best = 0;
@@ -184,7 +190,7 @@
                 if (queue.length > 3 && turns.length <= 3) for (const q of queue) q.long = Math.min(q.long, 0.07); // fast fingers: catch up
                 wake();
             },
-            home() { view = front(-0.68); spin = fall = 0; intro = 0; wake(); },
+            home() { if (table) { table.yaw = -0.68; table.pitch = 0.5; } view = front(-0.68); spin = fall = 0; intro = 0; wake(); },
             dance() { if (!calm) { spin = 9; wake(); } },
             state: () => ({ N, shown, pieces, queue, turn, view: view.slice(), grab, lens }), draw
         };

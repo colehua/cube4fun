@@ -802,7 +802,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -1426,7 +1426,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -2096,7 +2096,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -2686,7 +2686,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -3130,7 +3130,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -3479,7 +3479,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -4052,7 +4052,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -4506,7 +4506,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -5859,7 +5859,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -6014,7 +6014,7 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 
     // =========================================================================
@@ -6212,6 +6212,6 @@
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive(ID)) renderIdle();
     })();
 })(typeof window !== 'undefined' ? window : globalThis);

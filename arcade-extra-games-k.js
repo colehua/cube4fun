@@ -3715,6 +3715,8 @@
         const FORT = { x: 38, z: -176, yaw: -1.3, // beside the castle
              hall: [0, -40], floor: 3, top: 32, half: 33, door: 30, tower: [0, -6], high: 13.6,
             pads: [[-13, 7], [13, 7], [-13, -23], [13, -23]], plush: [[-30, 29], [30, 30], [-9, 22], [28, -4], [-30, -2], [6, -31], [-29, -30], [30, -29]] };
+        // ---- 🚽 the pipe from the toilet of the prison to the fountain, deep under the park: at(metres) = the middle of the pipe. You only see it from the inside
+        const PIPE = { x: 60, y: 8, z: -70, len: 78, r: 1.45, at: (m) => [2.7 * Math.sin(m * 0.155) + 1.2 * Math.sin(m * 0.071 + 1), 1.7 * Math.sin(m * 0.112 + 0.5) + 0.6 * Math.sin(m * 0.23), m] };
         FORT.stairs = Array.from({ length: 34 }, (_, k) => { const q = 0.5 - k * 0.262; return { x: FORT.tower[0] + Math.sin(q) * 6.6, z: FORT.tower[1] + Math.cos(q) * 6.6, y: (k + 1) * 0.4, turn: q }; }); // the pillow stairs around the tower
         FORT.slide = (u) => { const q = FORT.stairs[33].turn + Math.PI - u * 7.2, r = 4.2 + 6.2 * smooth(u * 14) + 1.6 * u; return [FORT.tower[0] + Math.sin(q) * r, 0.35 + (FORT.high - 0.2) * (1 - u) * (1 - 0.12 * Math.sin(u * Math.PI)), FORT.tower[1] + Math.cos(q) * r]; }; // u = 0 on the top, 1 = on the floor
         const toWorld = (o, lx, lz) => { const s = Math.sin(o.yaw), c = Math.cos(o.yaw); return [o.x + lx * c + lz * s, o.z - lx * s + lz * c]; };
@@ -3983,7 +3985,7 @@
         const GOLD = [[90, 40], [270, 40], [30, 60], [60, 100], [120, 100], [150, 60], [172, 118], [188, 118], [210, 60], [240, 100], [330, 60], [12, 128]].map(([d, r]) => polar(d, r).map(Math.round));
         // Where a sneaky crook can hide: behind the statues, the shops, the feet of the sign and the castle
         const HIDES = [...STATUES.map(([, x, z]) => { const l = Math.hypot(x - HUB[0], z - HUB[1]); return [x + (x - HUB[0]) / l * 7, z + (z - HUB[1]) / l * 7]; }), ...SHOPS.map((s) => [...toWorld(s, 0, -6.4), s.gift]), [-21.5, -19], [21.5, -19], [-37, -196], [37, -196], [-37, -212], [37, -212], polar(45, 109), polar(135, 109), polar(225, 109)].filter(([x, z]) => Math.hypot(x - HUB[0], z - HUB[1]) < RAIL - 5 && !wallAt(Math.floor(x + 0.5), FLOOR, Math.floor(z + 0.5)));
-        return { FORT, BANK, PRISON, ZONES, Z, TRACKS, BALLOON, MONOSTOP, HOUSE, HALL, PROM, MONO, OUTER, LANDR, lineOf, lineAt, gapOf, toLocal, bulkAt, treeBlock, jumbo, jumboLift, shipY, shipSwing, paradeAt, KING_WAY, HIDES, trail, HUB, R, FLOOR, RAIL, LANDS, CASTLE, GOD, STATUES, SHOPS, RIDES, CROWD, PETS, GOLD, KNOTS, polar, toWorld, floorAt, wallAt, coasterLine, coasterAt, trainAngle, dropHeight, cupAt, flyLift, wheelYaw, wheelR, wheelY, pick };
+        return { FORT, PIPE, BANK, PRISON, ZONES, Z, TRACKS, BALLOON, MONOSTOP, HOUSE, HALL, PROM, MONO, OUTER, LANDR, lineOf, lineAt, gapOf, toLocal, bulkAt, treeBlock, jumbo, jumboLift, shipY, shipSwing, paradeAt, KING_WAY, HIDES, trail, HUB, R, FLOOR, RAIL, LANDS, CASTLE, GOD, STATUES, SHOPS, RIDES, CROWD, PETS, GOLD, KNOTS, polar, toWorld, floorAt, wallAt, coasterLine, coasterAt, trainAngle, dropHeight, cupAt, flyLift, wheelYaw, wheelR, wheelY, pick };
     })();
 
     // =====================================================================
@@ -6026,6 +6028,27 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
         });
 
         // ---- the Cube Castle: white stone, blue roofs, gold, coloured glass. Origin = its middle, the gate looks to +z
+        // ---- 🚽 the water pipe under the prison: rusty steel with rings, lamps, slime and everything that people lost in the toilet
+        SPECIES.cube_pipe = still(90, () => {
+            const P = CubePark.PIPE, at = P.at, R = P.r, box = tileBox(MAT.plain), nu = 24, nv = 184, frame = (m) => { const a = at(m - 0.1), b = at(m + 0.1), d = unit3(sub3(b, a)), side = unit3(cross3([0, 1, 0], d)); return [at(m), d, side, cross3(d, side)]; };
+            const spot = (m, a, r) => { const [c, , side, up] = frame(m); return [0, 1, 2].map((q) => c[q] + side[q] * Math.cos(a) * r + up[q] * Math.sin(a) * r); };
+            gloss = 0.45; const base = corners;
+            for (let i = 0; i <= nv; i++) { const m = -7 + (P.len + 14) * i / nv, [c, , side, up] = frame(m); for (let k = 0; k <= nu; k++) {
+                const a = k / nu * TAU, n = [0, 1, 2].map((q) => side[q] * Math.cos(a) + up[q] * Math.sin(a)), p = c.map((v, q) => v + n[q] * R), low = Math.max(0, -Math.sin(a)), rust = ramp(0.52, 0.70, noise3([p[0], p[1], p[2] * 0.6], 1.3, 251)) * (0.6 + 0.4 * noise3(p, 6, 253)), slime = ramp(0.40, 0.95, low + 0.7 * (noise3(p, 2.1, 252) - 0.5)), streak = noise3([Math.cos(a) * 3, Math.sin(a) * 3, m * 0.12], 2.4, 254), seam = k % 6 === 0 ? 0.80 : 1, col = mix3(mix3([0.50, 0.60, 0.65], [0.62, 0.36, 0.17], rust), [0.20, 0.50, 0.24], slime * 0.9).map((c) => c * seam * (0.78 + 0.34 * streak));
+                corner(p, [-n[0], -n[1], -n[2]], box[0] + (0.2 + 0.6 * (k & 1)) * box[2], box[1] + (0.2 + 0.6 * (i & 1)) * box[2], col, 0.26, 0, 0, 0);
+            } }
+            for (let i = 0; i < nv; i++) for (let k = 0; k < nu; k++) { const q = base + i * (nu + 1) + k; square(q + 1, q, q + nu + 2, q + nu + 1); }
+            for (let m = 2; m < P.len; m += 5.2) { const [c, d] = frame(m); ringOf(0, c, d, R * 0.99, 0.085, { col: [0.34, 0.40, 0.44], skin: MAT.metal, size: 3, shine: 0.9, parts: 22, seg: 7, glow: 0.12 }); for (let k = 0; k < 8; k++) lump(0, spot(m + 0.16, k * TAU / 8 + 0.2, R * 0.93), [0.045, 0.045, 0.045], { col: [0.62, 0.66, 0.70], skin: MAT.metal, size: 2, shine: 1, seg: 6, steps: 4 }); }
+            for (let m = 6; m < P.len; m += 10.4) { const l = spot(m, Math.PI / 2, R * 0.90), [, , side] = frame(m); lump(0, l, [0.15, 0.13, 0.15], glowing([1, 0.93, 0.66], { seg: 12, steps: 8 })); ringOf(0, [l[0], l[1] + 0.06, l[2]], [0, 1, 0], 0.18, 0.030, { col: [0.30, 0.34, 0.38], skin: MAT.metal, size: 3, shine: 0.9, parts: 14, seg: 6 }); for (const q of [-1, 1]) put(0, [[l[0] + side[0] * 0.17, l[1] + 0.05, l[2] + side[2] * 0.17, 0.012, 0.012], [l[0] + side[0] * 0.10 * q, l[1] - 0.12, l[2] + side[2] * 0.10 * q, 0.012, 0.012], [l[0] - side[0] * 0.17, l[1] + 0.05, l[2] - side[2] * 0.17, 0.012, 0.012]], { col: [0.30, 0.34, 0.38], skin: MAT.metal, seg: 5, per: 4, turn: q }); } // lamps in small cages
+            // what people lost: a rubber duck, a sock, a toothbrush, coins, a cube, the skeleton of a fish
+            const duck = spot(17, -1.1, R * 0.52), Y = { col: [1, 0.84, 0.12], skin: MAT.plain, shine: 0.7, glow: 0.22 }; lump(0, duck, [0.20, 0.15, 0.27], { ...Y, seg: 14, steps: 8 }); lump(0, [duck[0], duck[1] + 0.23, duck[2] - 0.15], [0.13, 0.13, 0.13], { ...Y, seg: 12, steps: 7 }); lump(0, [duck[0], duck[1] + 0.20, duck[2] - 0.30], [0.075, 0.025, 0.07], { ...Y, col: [1, 0.45, 0.10], seg: 8, steps: 5 }); for (const s of [-1, 1]) lump(0, [duck[0] + s * 0.07, duck[1] + 0.27, duck[2] - 0.255], [0.022, 0.028, 0.018], { col: [0.04, 0.04, 0.06], skin: MAT.plain, shine: 1, seg: 7, steps: 4 });
+            const sock = spot(28, 0.35, R * 0.62), S = { skin: T.cloth, size: 0.3, seg: 10, per: 2 }; put(0, [[sock[0], sock[1] + 0.34, sock[2], 0.085, 0.085], [sock[0], sock[1] + 0.10, sock[2], 0.080, 0.085], [sock[0], sock[1] - 0.08, sock[2] - 0.06, 0.085, 0.10], [sock[0], sock[1] - 0.13, sock[2] - 0.22, 0.075, 0.075], [sock[0], sock[1] - 0.13, sock[2] - 0.32, 0.03, 0.03]], { ...S, col: (p) => (Math.floor((p[1] - sock[1]) * 14) & 1 ? [0.92, 0.20, 0.24] : [0.98, 0.97, 0.94]) });
+            const brush = spot(37, 2.5, R * 0.60); rod(0, [brush[0] - 0.30, brush[1] - 0.12, brush[2]], [brush[0] + 0.24, brush[1] + 0.10, brush[2] - 0.1], 0.030, { col: [0.20, 0.60, 0.98], skin: MAT.plain, shine: 0.8, seg: 7 }); for (let k = 0; k < 5; k++) rod(0, [brush[0] + 0.10 + k * 0.032, brush[1] + 0.055 + k * 0.012, brush[2] - 0.075], [brush[0] + 0.07 + k * 0.032, brush[1] + 0.155 + k * 0.012, brush[2] - 0.075], 0.016, { col: k & 1 ? [0.75, 0.92, 1] : [1, 1, 1], skin: MAT.plain, seg: 5 });
+            for (let k = 0; k < 7; k++) { const c = spot(44 + k * 0.42, -1.4 + 0.5 * Math.sin(k * 2.1), R * 0.90); ringOf(0, c, [0.2 * Math.sin(k), 1, 0.2], 0.055, 0.045, { col: [1, 0.80, 0.22], skin: MAT.metal, size: 3, shine: 1, parts: 12, seg: 6, glow: 0.25 }); }
+            puzzle(0, spot(53, -0.9, R * 0.55), 0.21, { mixed: 7, turn: [0.5, 0.7, 0.2] });
+            const fish = spot(62, 0.2, R * 0.55), B = { col: [0.95, 0.94, 0.86], skin: MAT.plain, seg: 6, glow: 0.15 }; rod(0, [fish[0], fish[1], fish[2] + 0.34], [fish[0], fish[1], fish[2] - 0.22], 0.022, B); for (let k = 0; k < 6; k++) rod(0, [fish[0], fish[1] - 0.12 + k * 0.012, fish[2] + 0.26 - k * 0.08], [fish[0], fish[1] + 0.12 - k * 0.012, fish[2] + 0.26 - k * 0.08], 0.013, B); lump(0, [fish[0], fish[1], fish[2] - 0.29], [0.05, 0.11, 0.12], { ...B, seg: 9, steps: 6 }); lump(0, [fish[0] - 0.045, fish[1] + 0.03, fish[2] - 0.32], [0.014, 0.022, 0.022], { ...B, col: [0.05, 0.05, 0.07], glow: 0 }); rod(0, [fish[0], fish[1], fish[2] + 0.34], [fish[0], fish[1] + 0.13, fish[2] + 0.46], 0.016, B); rod(0, [fish[0], fish[1], fish[2] + 0.34], [fish[0], fish[1] - 0.13, fish[2] + 0.46], 0.016, B);
+            for (const [m, words, col] of [[11, 'NO SWIMMING', [1, 0.90, 0.30]], [33, 'I TOLD YOU', [1, 0.90, 0.30]], [68, 'WAY OUT', [0.45, 1, 0.55]]]) { const c = spot(m, Math.PI / 2, R * 0.62), w = words.length * 0.075 + 0.10; plate(0, c, [w, 0.17, 0.03], { col: [0.10, 0.14, 0.18], skin: MAT.metal, size: 3, shine: 0.4, cut: 0.02 }); for (const s of [-1, 1]) rod(0, [c[0] + s * w * 0.8, c[1] + 0.16, c[2]], [c[0] + s * w * 0.8, c[1] + 0.62, c[2]], 0.018, { col: [0.5, 0.54, 0.58], seg: 5 }); textOn(0, words, c[0], c[1], c[2] - 0.045, 0.0245, [col], { back: true }); }
+        });
         SPECIES.cube_castle = still(120, (look) => {
             const BLUE = [0.16, 0.30, 0.78], PURPLE = [0.44, 0.20, 0.72], PINK = [0.96, 0.62, 0.78], wall = (x0, x1, y0, y1, z0, z1) => { const w = Math.max(1, Math.round(Math.max(x1 - x0, z1 - z0) / 7)), h = Math.max(1, Math.round((y1 - y0) / 7)), wide = x1 - x0 > z1 - z0; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const a = wide ? [lerp(x0, x1, i / w), lerp(x0, x1, (i + 1) / w), z0, z1] : [x0, x1, lerp(z0, z1, i / w), lerp(z0, z1, (i + 1) / w)], b = [lerp(y0, y1, j / h), lerp(y0, y1, (j + 1) / h)]; plate(0, [(a[0] + a[1]) / 2, (b[0] + b[1]) / 2, (a[2] + a[3]) / 2], [(a[1] - a[0]) / 2, (b[1] - b[0]) / 2, (a[3] - a[2]) / 2], IVORY); } };
             const win = (x, y, z, w, h, side) => { const n = side === 'x' ? [0.12, h, w] : [w, h, 0.12]; plate(0, [x, y, z], n, { col: [0.55, 0.82, 1], glow: 1, skin: MAT.tech, size: 4 }); const e = 0.22; for (const q of [-1, 1]) plate(0, side === 'x' ? [x, y, z + q * (w + e)] : [x + q * (w + e), y, z], side === 'x' ? [0.3, h + e, e] : [e, h + e, 0.3], RIM_GOLD); plate(0, [x, y - h - e, z], side === 'x' ? [0.3, e, w + e] : [w + e, e, 0.3], RIM_GOLD); put(0, side === 'x' ? [[x, y + h, z - w - e, 0.28, 0.2], [x, y + h + w * 1.2, z, 0.28, 0.2], [x, y + h, z + w + e, 0.28, 0.2]] : [[x - w - e, y + h, z, 0.2, 0.28], [x, y + h + w * 1.2, z, 0.2, 0.28], [x + w + e, y + h, z, 0.2, 0.28]], { ...RIM_GOLD, seg: 6, per: 2, side: side === 'x' ? [1, 0, 0] : [0, 0, 1] }); };
@@ -9632,7 +9655,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             return body;
         }
         // 🧱 Blocky Mode: everybody who lives here is built from blocks (buildings, rides and fire stay as they are)
-        const NOT_ALIVE = /^(ride_|coaster_|park_|mech_fire|ray|blast|flying|cube_(castle|shop|prison|bank|sign|island|fountain|statue))/;
+        const NOT_ALIVE = /^(ride_|coaster_|park_|mech_fire|ray|blast|flying|cube_(castle|shop|prison|bank|sign|island|fountain|statue|pipe))/;
         const isBlocky = (species, look) => blockyMode && !NOT_ALIVE.test(species) && !String(look).startsWith('far') && look !== 'shield';
         let blockJob = null; // the body that is cut into blocks now
         // What it wears (saddle, collar, door) is cut together with the body, so it is never hidden in the blocks
@@ -12406,7 +12429,7 @@ precision mediump float;
         const breakParts = [];
         const keys = Object.create(null);
         let lookDrag = { active: false, id: null, lx: 0, ly: 0, moved: false };
-        let moveJoy = { active: false, id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0 };
+        let walkStick = null, walkKind = 'arrows'; // 🎮 how you walk with a finger: the little arrows or the round stick of Gobblox Escape
         let dpadInput = { fwd: 0, str: 0 };
         let tapPending = null; // { id, pt, hit, holdTime, armedMine }
         let directMinePending = null; // { id, pt, hit, blockKey, holdTime } — press directly on a block & hold to mine!
@@ -12439,6 +12462,17 @@ precision mediump float;
                 if (kind === 'firework') { // a deep bang far away, then a soft crackle
                     const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 1.4), ac.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < ch.length; i++) { const u = i / ch.length; ch[i] = (Math.random() * 2 - 1) * (Math.exp(-u * 9) + (u > 0.25 && Math.random() < 0.004 ? 2.2 * (1 - u) : 0)); }
                     const src = ac.createBufferSource(), filt = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; filt.type = 'lowpass'; filt.frequency.setValueAtTime(900, t); filt.frequency.exponentialRampToValueAtTime(260, t + 0.5); g.gain.setValueAtTime(Math.max(0.0001, FIRE.loud), t); src.connect(filt); filt.connect(g); g.connect(ac.destination); src.start(t); return;
+                }
+                if (kind === 'punch') { // a soft cartoon thump
+                    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.09), ac.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 2.6);
+                    const src = ac.createBufferSource(), filt = ac.createBiquadFilter(), g = ac.createGain(), low = ac.createOscillator(), lg = ac.createGain(); src.buffer = buf; filt.type = 'lowpass'; filt.frequency.setValueAtTime(1300, t); g.gain.setValueAtTime(0.42, t); src.connect(filt); filt.connect(g); g.connect(ac.destination); src.start(t);
+                    low.type = 'sine'; low.frequency.setValueAtTime(170, t); low.frequency.exponentialRampToValueAtTime(52, t + 0.13); lg.gain.setValueAtTime(0.30, t); lg.gain.exponentialRampToValueAtTime(0.001, t + 0.16); low.connect(lg); lg.connect(ac.destination); low.start(t); low.stop(t + 0.18); return;
+                }
+                if (kind === 'clang') { // a fist on a giant of steel
+                    for (const [f, v, long] of [[196, 0.16, 1.1], [523, 0.09, 0.8], [811, 0.06, 0.5], [1307, 0.04, 0.3]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + long); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + long + 0.02); } return;
+                }
+                if (kind === 'blub') { // bubbles
+                    for (let i = 0; i < 4; i++) { const o = ac.createOscillator(), g = ac.createGain(), at = t + i * 0.085 + Math.random() * 0.03, f = 190 + Math.random() * 170; o.type = 'sine'; o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(f * 2.5, at + 0.08); g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(0.12, at + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, at + 0.10); o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + 0.12); } return;
                 }
                 if (kind === 'flush') { // water runs down the drain
                     const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 1.3), ac.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < ch.length; i++) { const u = i / ch.length; ch[i] = (Math.random() * 2 - 1) * Math.min(1, u * 14) * Math.pow(1 - u, 1.4) * (0.7 + 0.3 * Math.sin(u * 90)); }
@@ -12914,7 +12948,7 @@ precision mediump float;
             }
         }
         function damagePlayer(rawDmg, msg, ignoreArmor = false, isPvp = false, attackerMob = null) {
-            if (rawDmg <= 0 || gameOver || bank.cell >= 0) return; // safe behind bars
+            if (rawDmg <= 0 || gameOver || bank.cell >= 0 || (elapsed < secret.safe && elapsed > secret.safe - 7)) return; // safe behind bars, and in the first moment after the trip through the toilet
             const aggressor = attackerMob || currentUpdatingMob;
             if (!isPvp && aggressor && mobs.includes(aggressor) && !(aggressor.type === 'wolf' && aggressor.tamed)) {
                 lastMobAttackedPlayer = aggressor;
@@ -18652,6 +18686,8 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                         : (player.ridingSpider ? '🕷️🚪 GET OFF SPIDER (X)' : '🕷️🚪 DROP OFF LEG (X)');
                 }
             }
+            const ovSecondBtn = document.getElementById('btn-cc-overlay-second'), second = parkSpot && !parkRide ? parkSpot.two : null;
+            if (ovSecondBtn) { ovSecondBtn.hidden = !second; if (second) ovSecondBtn.textContent = second.text; }
             const barDismountBtn = document.getElementById('btn-cc-spider-dismount');
             if (barDismountBtn) {
                 barDismountBtn.hidden = !onMountNow;
@@ -19754,7 +19790,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 dayPhase = isNight ? 0.68 : 0.16;
             }
             skyTargetPhase = null;
-            hearts = typeof d.hearts === 'number' ? Math.max(1, Math.min(MAX_HEARTS, d.hearts)) : MAX_HEARTS;
+            hearts = typeof d.hearts === 'number' ? Math.max(0.5, Math.min(MAX_HEARTS, d.hearts)) : MAX_HEARTS;
             hunger = typeof d.hunger === 'number' ? Math.max(0, Math.min(MAX_HUNGER, d.hunger)) : MAX_HUNGER;
             air = 10;
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
@@ -23239,6 +23275,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             if (isHoldingGodOre()) return false; // 🌈 God Ore CANNOT hit anything — ONLY used to breed Titan Mechs!
             if (krakenWrappedBy) struggleKrakenWrap(1);
             if (onlineActive && punchRemotePlayerByRay(ray)) return true;
+            if (dimension === 'cube' && punchFolk(ray)) return true; // 👊 the people of the Cube-a-Verse
             const heldK = getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
             // 🌾🐮 Holding Wheat targets farm animals directly so your pet wolf never body-blocks breeding!
@@ -23806,7 +23843,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
 
         // Progressive timed mining — NEVER instant in Survival OR Creative, NEVER mines with food or God Ore!
         function stepProgressiveMining(dt) {
-            if (bank.cell >= 0) { clearMiningCracks(); if (secret.flood < 0) bankDig(dt); return; } // ⛏️ in jail you mine the bars
+            if (bank.cell >= 0) { clearMiningCracks(); if (secret.flood < 0 && secret.dive < 0 && !secret.bowl) bankDig(dt); return; } // ⛏️ in jail you mine the bars
             if (isHoldingFood() || isHoldingGodOre()) {
                 clearMiningCracks();
                 return;
@@ -26986,7 +27023,8 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 fwd += dpadInput.fwd;
                 str += dpadInput.str;
             }
-            if (moveJoy.active) { fwd = -moveJoy.dy; str = moveJoy.dx; }
+            let walkPart = 1; // a small pull at the stick = slow steps
+            if (walkStick && walkStick.held) { const far = Math.min(1, Math.hypot(walkStick.x, walkStick.y)); walkPart = far > 0.12 ? far : 0; fwd = far > 0.12 ? -walkStick.y : 0; str = far > 0.12 ? walkStick.x : 0; }
 
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode);
             const wantSprint = Boolean(fwd > 0.2 && !sneaking && (keys.ControlLeft || keys.ControlRight || sprinting));
@@ -27022,7 +27060,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const moveSpd = (flyMode ? 9.5 : (sneaking ? 2.4 : (wantSprint ? 7.4 : 5.2))) * opSpdMult * walkSpdMult * potionSpdMult;
             let mx = (-sy * fwd + cy * str), mz = (-cy * fwd - sy * str);
             const mLen = Math.hypot(mx, mz);
-            if (mLen > 0.01) { mx = (mx / mLen) * moveSpd; mz = (mz / mLen) * moveSpd; }
+            if (mLen > 0.01) { mx = (mx / mLen) * moveSpd * walkPart; mz = (mz / mLen) * moveSpd * walkPart; }
             // 🦑 If wrapped up in Ocean Kraken tentacles, player is gripped tight and pulled toward the Kraken!
             if (krakenWrappedBy && mobs.includes(krakenWrappedBy) && krakenWrappedBy.wrappedPrey === 'player') {
                 mx *= 0.16;
@@ -27957,11 +27995,79 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const P = CubePark, J = P.PRISON, G = 41, far = me(J.x, J.z); if (far > 170) return;
             big('cube_prison', 0, J.x, G, J.z, J.yaw, { time: elapsed }, 17, 15);
             if (far > 60) return;
-            const put = (kind, look, lx, lz, turn, size, a) => { const [x, z] = P.toWorld(J, lx, lz); drawParkPerson(kind, look, x + 0.5, G, z + 0.5, J.yaw + turn, size, a, Math.min(far, me(x, z))); };
+            let n = 0; const put = (kind, look, lx, lz, turn, size, a) => { const [x, z] = P.toWorld(J, lx, lz); drawParkPerson(kind, look, x + 0.5, G, z + 0.5, J.yaw + turn, size, a, Math.min(far, me(x, z)), kind === 'cube_police' ? 'officer' + n++ : null); }; // nobody can punch through the bars
             for (const j of jailed()) { const p = jailPlace(j), said = elapsed - (jailTalk[j.id] || -99) < 3, sad = j.id % 3 === 1; put('cube_sneak', j.id % 4, p.lx, p.lz, said ? 0 : p.turn, 1.25, { time: p.t, walk: (p.t * 0.9) % 1000, go: said ? 0 : p.go, hold: sad ? 1 : 0, wave: said ? 1 : 0, nod: sad ? 0.15 : 0, look: 0.4 * Math.sin(p.t * 0.7), breath: Math.sin(p.t * 1.4) }); }
-            drawFlood(); const naps = guardSleeps(); if (naps) for (let k = 0; k < 3; k++) { const [zx, zz] = P.toWorld(J, 8.2, 4.0), u = (elapsed * 0.5 + k / 3) % 1; pushBox(null, zx + 0.5 + 0.3 * Math.sin(u * 5), G + 2.2 + u, zz + 0.5, 0.10 + u * 0.08, 0.10 + u * 0.08, 0.10, [0.75, 0.9, 1]); }
+            drawFlood(); if (bank.cell >= 0) { drawSwirl(); if (secret.bowl || secret.dive >= 0) showBody('cube_pipe', 0, { x: P.PIPE.x, y: P.PIPE.y, z: P.PIPE.z, yaw: 0, scale: 1 }, { time: elapsed }, 1); } const naps = guardSleeps(); // the pipe is built while you turn if (naps) for (let k = 0; k < 3; k++) { const [zx, zz] = P.toWorld(J, 8.2, 4.0), u = (elapsed * 0.5 + k / 3) % 1; pushBox(null, zx + 0.5 + 0.3 * Math.sin(u * 5), G + 2.2 + u, zz + 0.5, 0.10 + u * 0.08, 0.10 + u * 0.08, 0.10, [0.75, 0.9, 1]); }
             put('cube_police', 0, 8.2, 4.2, Math.PI, 1.05, { time: elapsed, breath: Math.sin(elapsed * (naps ? 0.6 : 1)), nod: naps ? 0.55 : 0, wave: !naps && far < 14 && Math.sin(elapsed * 0.5) > 0.4 ? 1 : 0 }); // at the desk
             for (const s of [-1, 1]) put('cube_police', 0, s * 3.6, 7.6, 0, 1.12, { time: elapsed + s, breath: Math.sin(elapsed + s), wave: s > 0 && far < 16 ? 1 : 0 }); // the guards at the door
+        }
+        // ---- 👊 You can punch the cube people. Everybody has a few hearts. If you kill one, the police take you to jail; the Cube King you may not punch at all
+        const FOLK_HEARTS = { cube_kid: 4, cube_adult: 6, cube_chef: 6, cube_police: 8, cube_sneak: 3 }, FOLK_TALL = { cube_kid: 1.35, cube_sneak: 1.25 }, FOLK_BACK = 40, folkHit = new Map(), folkBits = []; let folkSeen = [], folkWarned = -999;
+        const FOLK_OUCH = { cube_kid: ['OUCH! I TELL MY MOM!', 'HEY! THAT HURTS!', 'OUCH! STOP IT!'], cube_adult: ['OUCH! STOP THAT!', 'HEY! WHAT DID I DO?', 'OUCH! HELP! POLICE!'], cube_chef: ['OUCH! NO PIZZA FOR YOU!', 'OUCH! NOT MY HAT!'], cube_police: ['OUCH! HANDS OFF THE POLICE!', 'HEY! I AM THE POLICE!'], cube_sneak: ['OUCH! I ONLY TOOK ONE DONUT!', 'OUCH! HOW DID YOU SEE ME?'] };
+        const folkGone = (who) => { const h = folkHit.get(who); return Boolean(h && h.dead); };
+        const kingBody = () => ({ species: 'titan_mech', look: 'cube', at: { x: king.x, y: 41 + king.y, z: king.z, yaw: king.yaw, scale: king.size }, a: { stride: king.stride, go: king.go, sit: king.sit, time: elapsed, look: king.look, nod: 0 } });
+        function kingAim(ray, reach) { // how far your fist flies until it hits the King; 0 = it does not
+            if (Math.hypot(player.x - king.x, player.z - king.z) > 30 * king.size + reach) return 0;
+            const ey = player.y + (keys.ShiftLeft || keys.ShiftRight ? 1.32 : 1.52), near = [], m = reach / 2; SolidShapes.place(kingBody(), player.x + ray.x * m, ey + ray.y * m, player.z + ray.z * m, m + 0.6, parkShapesNow, near); if (!near.length) return 0;
+            for (let t = 0.15; t < reach; t += 0.1) if (SolidShapes.inside(near, player.x + ray.x * t, ey + ray.y * t, player.z + ray.z * t)) return t; return 0;
+        }
+        function folkAim(ray, reach = 4.6) { // who is in front of your fist: { f: a person, king, t: how far }
+            if (dimension !== 'cube' || parkRide || ridingMech || bank.cell >= 0 || bank.alarm > 0 || isHoldingFood() || isHoldingGodOre()) return null;
+            const ey = player.y + (keys.ShiftLeft || keys.ShiftRight ? 1.32 : 1.52); let best = null, far = reach;
+            for (const f of folkSeen) for (let t = 0.1; t < far; t += 0.08) {
+                const y = ey + ray.y * t - f.y; if (y < 0.05 || y > f.tall || Math.hypot(player.x + ray.x * t - f.x, player.z + ray.z * t - f.z) > f.wide) continue;
+                if (!folkGone(f.who) && canSeeSpot(f.x, f.y + f.tall * 0.8, f.z)) { best = f; far = t; } break;
+            }
+            const k = kingAim(ray, far); return k ? { king: true, t: k } : best ? { f: best, t: far } : null;
+        }
+        function folkPower() { // a fist takes one heart, tools and swords take more
+            const it = ITEMS[getHeldItemKey()] || null; if (opMode || (it && it.rainbowSword)) return 99;
+            const n = it && it.toolType === 'sword' ? Math.max(2, Math.round((it.dmg || 4) / 2)) : it && ['pick', 'axe', 'shovel', 'hoe'].includes(it.toolType) ? 2 : 1; return n + (!player.grounded && !flyMode && player.vy < -0.5 ? 1 : 0);
+        }
+        function folkArrest(why, wait, y = 41) { if (bank.cell >= 0 || bank.alarm > 0) return; Object.assign(bank, { alarm: wait, wait, why, siren: 0, floor: y }); parkSpot = null; syncHUD(); } // the police are on the way
+        function punchFolk(ray) {
+            const hit = folkAim(ray); if (!hit) return false; const beast = findMobOnRay(ray, hit.t); if (beast) return false; // an animal is nearer
+            handSwing = 1; clearMiningCracks(); if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('light');
+            if (hit.king) {
+                playCraftSfx('clang'); cameraShake = Math.max(cameraShake, 0.7); king.beam = { t: elapsed, x: player.x, z: player.z }; king.said = elapsed; spawnBreakParticles('#facc15', 18);
+                addPopup('🤖👑 "HOW DARE YOU PUNCH YOUR KING?!"', '#f87171'); announceStatus('🤖👑 CLANG! The Cube King feels nothing, but now he is very angry: "POLICE! TO JAIL WITH THIS ONE!"'); folkArrest('You punched the Cube King!', 2.8); return true;
+            }
+            const { who, kind, x, y, z, yaw, sit, size } = hit.f, power = folkPower(); let h = folkHit.get(who); if (!h) folkHit.set(who, h = { kind, hp: FOLK_HEARTS[kind] || 6, max: FOLK_HEARTS[kind] || 6, ox: 0, oz: 0, vx: 0, vz: 0, up: 0, vu: 0, dead: 0, hurt: 0, at: elapsed });
+            const crook = kind === 'cube_sneak', words = FOLK_OUCH[kind] || FOLK_OUCH.cube_adult, d = Math.hypot(x - player.x, z - player.z) || 1; h.hp = Math.max(0, h.hp - power); h.hurt = 0.42; h.at = elapsed; h.line = ((h.line ?? Math.floor(Math.random() * words.length)) + 1) % words.length; playCraftSfx('punch'); spawnBreakParticles('#fda4af', 8);
+            if (!sit) { h.vx = (x - player.x) / d * 5.2; h.vz = (z - player.z) / d * 5.2; h.vu = 3.4; }
+            for (const [p, f] of parkFolk) if (p.kind && (p === who || Math.hypot(f.x - x, f.z - z) < 7)) f.scare = 3.2; // everybody near runs away
+            if (h.hp > 0) {
+                addPopup(`👊 "${words[h.line]}" ${'❤️'.repeat(h.hp)}${'🖤'.repeat(h.max - h.hp)}`, '#fda4af'); if (!crook && elapsed - folkWarned > 30) { folkWarned = elapsed; announceStatus('👮 "Do not hurt the cube people! If you kill one, you go to jail!"'); } return true;
+            }
+            if (crook) { folkHit.delete(who); if (!who.held) catchCrook(who, true); return true; } // a bad guy gives up: into the prison with it
+            Object.assign(h, { dead: elapsed, x, y, z, yaw }); folkBits.push({ x, y, z, tall: hit.f.tall, t: elapsed + (sit ? 0 : 0.5), id: Math.floor(Math.random() * 900), size }); playCraftSfx('pop');
+            addPopup('💥 YOU KILLED A CUBE PERSON!', '#f87171'); announceStatus('🚨 "STOP! POLICE!" You killed a cube person. The police are on their way to you...'); folkArrest('You killed a cube person!', 3.4, y); return true;
+        }
+        function stepFolkHits(dt) {
+            for (const [who, h] of folkHit) {
+                h.hurt = Math.max(0, h.hurt - dt); if (h.dead) { if (elapsed - h.dead > FOLK_BACK + 0.6) folkHit.delete(who); continue; } // new friends come
+                h.ox += h.vx * dt; h.oz += h.vz * dt; h.vx *= Math.exp(-5 * dt); h.vz *= Math.exp(-5 * dt); h.vu -= 14 * dt; h.up = Math.max(0, h.up + h.vu * dt); if (!h.up) h.vu = 0;
+                if (elapsed - h.at > 1.5) { h.ox *= Math.exp(-1.2 * dt); h.oz *= Math.exp(-1.2 * dt); } if (elapsed - h.at > 25) folkHit.delete(who); // all better again
+            }
+        }
+        // One small cube that flies: s = half its size
+        function pushBit(x, y, z, s, yaw, tilt, id) {
+            const cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt), R = [cy, 0, -sy], U = [sy * st, ct, cy * st], F = [sy * ct, -st, cy * ct];
+            [[R, U, F], [F, U, R], [F, R, U]].forEach(([a, b, n], k) => { for (const q of [1, -1]) { const w = k === 0 ? q : -q, c = STICKER[(id + k * 2 + (q > 0 ? 0 : 1)) % 6], l = 0.80 + 0.20 * n[1] * q; for (const [r, o, col] of [[1, 1, [0.05, 0.05, 0.07]], [0.80, 1.06, [c[0] * l, c[1] * l, c[2] * l]]]) pushQuad(x + n[0] * s * o * q, y + n[1] * s * o * q, z + n[2] * s * o * q, a[0] * s * r * w, a[1] * s * r * w, a[2] * s * r * w, b[0] * s * r, b[1] * s * r, b[2] * s * r, col); } });
+        }
+        function drawFolkBits() { // the cube of the head falls to pieces, and they jump over the ground
+            for (let i = folkBits.length - 1; i >= 0; i--) {
+                const b = folkBits[i], t = elapsed - b.t; if (t > 3.4 || t < -2) { folkBits.splice(i, 1); continue; } if (t < 0) continue; const s0 = 0.078 * b.size * Math.min(1, (3.4 - t) / 0.7);
+                for (let k = 0; k < 27; k++) {
+                    const a = k * 2.39996 + b.id, out = 0.8 + 1.8 * hash2(k, 3, b.id), g = 11; let h0 = b.tall * 0.75, v = 2.2 + 3.2 * hash2(k, 5, b.id), q = t, y = 0, far = 0;
+                    for (let n = 0; n < 4; n++) { const T = (v + Math.sqrt(v * v + 2 * g * h0)) / g; if (q < T) { y = h0 + v * q - 0.5 * g * q * q; far += q * Math.pow(0.6, n); break; } q -= T; far += T * Math.pow(0.6, n); v = 0.42 * Math.sqrt(v * v + 2 * g * h0); h0 = 0; }
+                    pushBit(b.x + Math.sin(a) * out * far, b.y + s0 + y, b.z + Math.cos(a) * out * far, s0, a + far * 5, far * 7 * (k & 1 ? 1 : -1), k);
+                }
+            }
+        }
+        function drawArrest() { // two officers run to you
+            if (!(bank.alarm > 0) || !bank.why || inBankVault(player.x, player.y, player.z)) return; const u = Math.max(0, Math.min(1, 1 - bank.alarm / bank.wait)), y = bank.floor || 41;
+            for (const s of [-1, 1]) { const q = player.yaw + s * (0.62 - 0.22 * u), r = 1.75 + 13 * (1 - u) * (1 - u), x = player.x - Math.sin(q) * r, z = player.z - Math.cos(q) * r; drawParkPerson('cube_police', 0, x, y, z, Math.atan2(player.x - x, player.z - z), 1.12, { time: elapsed + s, walk: (elapsed * 1.9 + s * 0.2) % 1000, go: Math.min(1, (1 - u) * 5), run: 1, cheer: u > 0.75 ? 0.55 : 0 }, r); }
         }
         const jailTalk = {}; let jailSeen = false;
         function jailSpot(x, z) { // who sits behind the bars in front of you
@@ -27978,7 +28084,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             addPopup('🔓 YOU SET A CROOK FREE! +1 GOLD', '#4ade80'); announceStatus(`🔓 "${line}" The crook runs out of the prison and leaves you 1 gold. The Cube King catches it again one day!`); return true;
         }
         function drawCrooks() {
-            for (const c of crooks) if (!c.caught && c.far < 120) drawParkPerson('cube_sneak', c.id % 4, c.x + 0.5, 41 - 0.20 * c.low + (c.lift || 0), c.z + 0.5, c.yaw + (c.go < 0.2 ? 0.35 * Math.sin(elapsed * 0.6 + c.id) : 0), 0.86, { time: elapsed + c.id, walk: c.walk % 1000, go: c.go, run: c.state === 'run' ? 1 : 0, sit: 0.55 * c.low * (1 - c.go), pitch: 0.30 * (1 - c.low * 0.5), nod: -0.2, breath: Math.sin(elapsed * 1.4 + c.id), cheer: c.held ? 1 : 0 }, c.far);
+            for (const c of crooks) if (!c.caught && c.far < 120) drawParkPerson('cube_sneak', c.id % 4, c.x + 0.5, 41 - 0.20 * c.low + (c.lift || 0), c.z + 0.5, c.yaw + (c.go < 0.2 ? 0.35 * Math.sin(elapsed * 0.6 + c.id) : 0), 0.86, { time: elapsed + c.id, walk: c.walk % 1000, go: c.go, run: c.state === 'run' ? 1 : 0, sit: 0.55 * c.low * (1 - c.go), pitch: 0.30 * (1 - c.low * 0.5), nod: -0.2, breath: Math.sin(elapsed * 1.4 + c.id), cheer: c.held ? 1 : 0 }, c.far, c.held ? null : c);
             const b = king.beam, age = b ? elapsed - b.t : 9; if (age < 0 || age > 0.9) return; // the King's eyes shine on a crook
             const y = 41 + king.y + 60 * king.size, x = king.x + Math.sin(king.yaw) * 3, z = king.z + Math.cos(king.yaw) * 3;
             for (let k = 0; k < 40; k++) { const t = k / 39, w = 0.12 + 0.5 * t * (1 - age); pushBox(null, x + (b.x - x) * t - w / 2, y + (41.3 - y) * t, z + (b.z - z) * t - w / 2, w, w, w, [0.35, 0.95, 1]); }
@@ -27988,12 +28094,12 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         // ---- 🏦 The Cube Bank: 1000 chests of netherite deep under the park. The first thief is always caught, and then the lasers stay on.
         // Whoever comes through the lasers without touching them can steal in secret. Jail: mine the bars for five minutes, or a friend steals the keys
         const JAIL_TIME = 300, JAIL_ORDER = [4, 1, 7, 2, 6, 0, 8, 3, 5]; // which cell a player gets
-        const bank = { on: false, cell: -1, mined: 0, digging: false, dugAt: -1, loot: {}, alarm: 0, siren: 0, sneaked: false, keys: false, w: 0, a: 0, share: 0, told: false, beep: 0 };
+        const bank = { on: false, cell: -1, mined: 0, digging: false, dugAt: -1, loot: {}, alarm: 0, siren: 0, sneaked: false, keys: false, w: 0, a: 0, share: 0, told: false, beep: 0, why: '', wait: 4, floor: 41 };
         const inVents = (x, y, z) => dimension === 'cube' && y < 36 && CubeLand.inVent(x, y, z);
         const inFort = (x, y, z) => dimension === 'cube' && y < 36 && CubeLand.inFort(x, y, z);
         const inBankVault = (x, y, z) => dimension === 'cube' && y < 36 && CubeLand.inVault(x, y, z);
         function resetBank(saved) {
-            Object.assign(bank, { on: false, cell: -1, mined: 0, digging: false, dugAt: -1, loot: {}, alarm: 0, sneaked: false, keys: false, told: false }); Object.assign(secret, { flushes: 0, flood: -1, spill: -99, cell: -1, vents: false });
+            Object.assign(bank, { on: false, cell: -1, mined: 0, digging: false, dugAt: -1, loot: {}, alarm: 0, sneaked: false, keys: false, told: false, why: '' }); Object.assign(secret, { flushes: 0, flood: -1, spill: -99, cell: -1, vents: false, bowl: false, dive: -1, spout: -99, safe: -99 }); folkHit.clear(); folkBits.length = 0; folkSeen = [];
             if (!saved || typeof saved !== 'object') return;
             bank.on = Boolean(saved.on); const c = Math.floor(Number(saved.cell));
             if (c >= 0 && c < 9) { bank.cell = c; bank.mined = Math.max(0, Math.min(JAIL_TIME - 1, Number(saved.mined) || 0)); }
@@ -28043,10 +28149,13 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             if (ridingMech) toggleRideMech(false); parkRide = null; player.ridingHorse = null; player.ridingSpider = null;
             for (const id of Object.keys(bank.loot)) { const n = mode === 'creative' ? bank.loot[id] : Math.min(bank.loot[id], inv[id] || 0); if (n > 0) { consumeItem(id, n); bank.loot[id] = n; } else delete bank.loot[id]; } // the police keep it until you are out
             const taken = bankPals().map((o) => o.cell), slot = onlineActive ? Math.max(0, onlineSlot) : 0, order = JAIL_ORDER.slice(slot % 9).concat(JAIL_ORDER.slice(0, slot % 9));
-            Object.assign(bank, { cell: order.find((c) => !taken.includes(c)) ?? order[0], mined: 0, digging: false, alarm: 0, sneaked: false, keys: false, told: false });
-            Object.assign(secret, { flushes: 0, flood: -1, spill: -99, vents: false });
-            bankSit(true); player.yaw = CubePark.PRISON.yaw + Math.PI; player.pitch = 0; clearMiningCracks(); parkSpot = null; parkLookCd = 0; playCraftSfx('siren'); syncHUD();
+            Object.assign(bank, { cell: order.find((c) => !taken.includes(c)) ?? order[0], mined: 0, digging: false, alarm: 0, sneaked: false, keys: false, told: false, why: '' });
+            Object.assign(secret, { flushes: 0, flood: -1, spill: -99, vents: false, bowl: false, dive: -1 });
+            bankSit(true); showNow('cube_prison'); player.yaw = CubePark.PRISON.yaw + Math.PI; player.pitch = 0; clearMiningCracks(); parkSpot = null; parkLookCd = 0; playCraftSfx('siren'); syncHUD();
             addPopup('👮 "GOT YOU! OFF TO JAIL!"', '#60a5fa'); announceStatus(`👮 ${words} You are in the Cube Prison. Mine the bars for 5 minutes: hold the mine button, or press the green button once. A friend online can also steal the keys and free you.`);
+        }
+        function showNow(species) { // you are there at once: the ground and this big model must not come late
+            if (!gl || !animalProg) return; world.ensureAround(player.x, player.z, gl, 9); mayBuildAnimal = true; animalBody(species, 0); mayBuildAnimal = false;
         }
         function bankSit(first) { // you stay in the cell
             const J = CubePark.PRISON, [cx] = J.cells[bank.cell]; let [lx, lz] = CubePark.toLocal(J, player.x - 0.5, player.z - 0.5);
@@ -28066,12 +28175,12 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         }
         function bankRelease(friend) {
             const J = CubePark.PRISON, [x, z] = CubePark.toWorld(J, J.cells[Math.max(0, bank.cell)][0], -1.2), here = dimension === 'cube', n = bankLootBack();
-            Object.assign(bank, { cell: -1, mined: 0, digging: false, alarm: 0 }); if (here) { Object.assign(player, { x: x + 0.5, y: 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; }
+            Object.assign(bank, { cell: -1, mined: 0, digging: false, alarm: 0 }); Object.assign(secret, { bowl: false, dive: -1 }); if (here) { Object.assign(player, { x: x + 0.5, y: 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; }
             parkSpot = null; parkLookCd = 0; playCraftSfx('levelup'); spawnBreakParticles('#e2e8f0', 26); awardXP(30); syncHUD();
             addPopup(friend ? `🔓 ${friend.toUpperCase()} FREED YOU!` : '⛏️ YOU ARE FREE!', '#4ade80'); announceStatus(`${friend ? `🗝️ ${friend} opened your cell with the keys!` : '⛏️ CLANG! The bars break and you are free!'} ${n ? `You get everything back that you stole: ${n} blocks of netherite!` : ''}`);
         }
         function bankAway() { // you are not in the Cube-a-Verse
-            bank.alarm = 0; bank.keys = false; bank.sneaked = false; if (bank.cell < 0) { bank.loot = {}; return; }
+            bank.alarm = 0; bank.why = ''; bank.keys = false; bank.sneaked = false; secret.bowl = false; secret.dive = -1; if (folkHit.size) folkHit.clear(); folkSeen = []; if (bank.cell < 0) { bank.loot = {}; return; }
             if (isOnlineGuest()) { bankRelease(''); return; } // the host took everybody to another land
             if (gameOver || !active) return;
             travelToDimension('cube'); if (dimension === 'cube') { bankSit(true); addPopup('👮 BACK TO YOUR CELL!', '#60a5fa'); announceStatus(`👮 "You still have ${bankTime()} minutes to mine!" You are back in the Cube Prison.`); }
@@ -28079,11 +28188,13 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         function stepBank(dt) {
             if (onlineActive && onlineRole === 'host' && bank.on && (bank.share -= dt) <= 0) { bank.share = 15; shareThing(['bankalarm', 0]); } // for friends who come later
             if (bank.cell >= 0 && secret.flood >= 0) { stepFlood(dt); return; }
+            if (bank.cell >= 0 && secret.dive >= 0) { stepDive(dt); return; }
+            if (bank.cell >= 0 && secret.bowl) { stepBowl(dt); return; }
             if (inVents(player.x, player.y, player.z)) { stepVents(dt); return; }
             if (bank.cell >= 0) { player.ridingHorse = null; parkRide = null; bankSit(false); if (bank.digging) bankDig(dt); return; }
             if (bank.alarm > 0) {
                 bank.alarm -= dt; bank.siren -= dt; if (bank.siren <= 0) { bank.siren = 1.3; playCraftSfx('siren'); }
-                if (bank.alarm <= 0) { bankJail('The police caught you in the vault!'); return; }
+                if (bank.alarm <= 0) { bankJail(bank.why || 'The police caught you in the vault!'); return; }
             }
             if (!inBankVault(player.x, player.y, player.z)) { bank.w = 0; return; }
             flyMode = false; const [a, w] = bankAt(), jump = bank.w > 0 && Math.abs(w - bank.w) > 1.6; // a teleport does not help
@@ -28095,7 +28206,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         }
         // 🤫 Two ways out that nobody talks about: the toilet and the vent
         const FLUSHES = 20;
-        const secret = { flushes: 0, flood: -1, flushAt: -9, cell: -1, ventT: 0, vents: false };
+        const secret = { flushes: 0, flood: -1, flushAt: -9, cell: -1, ventT: 0, vents: false, bowl: false, dive: -1, spout: -99, safe: -99, was: 10, gulp: 0, turn: 0 };
         const cellPoint = (cell, lx, lz) => { const J = CubePark.PRISON, [x, z] = CubePark.toWorld(J, J.cells[cell][0] + lx, lz); return [x + 0.5, z + 0.5]; };
         function cellLook() { // 'toilet', 'vent' or 'bars': the thing in the middle of your view
             const d = lookDir(), n = Math.hypot(d.x, d.z) || 1; let best = 'bars', most = -9;
@@ -28116,8 +28227,75 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             if (t < F.rise + F.out + F.down) return; const cell = bank.cell; secret.flood = -1; secret.flushes = 0; secret.cell = cell; secret.spill = elapsed; escaped(x, z, '🌊 SPLASH! YOU SWAM OUT OF THE WINDOW!', '🌊 The water carried you out of the window! You are free, and nobody saw it. Tell nobody how you did it!');
         }
         function escaped(x, z, big, words) {
-            const n = bankLootBack(); Object.assign(bank, { cell: -1, mined: 0, digging: false, alarm: 0 }); Object.assign(player, { x, z, y: 41.001, vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; parkSpot = null; parkLookCd = 0; playCraftSfx('levelup'); awardXP(50); spawnBreakParticles('#7dd3fc', 26); syncHUD();
+            const n = bankLootBack(); Object.assign(bank, { cell: -1, mined: 0, digging: false, alarm: 0 }); Object.assign(secret, { bowl: false, dive: -1 }); Object.assign(player, { x, z, y: 41.001, vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; parkSpot = null; parkLookCd = 0; playCraftSfx('levelup'); awardXP(50); spawnBreakParticles('#7dd3fc', 26); syncHUD();
             addPopup(big, '#4ade80'); announceStatus(words + (n ? ` And you still have the ${n} blocks of netherite!` : ''));
+        }
+        // 🚽 The third way: you stand in the toilet and flush yourself. Down the hole, through the long pipe without air, and out of the fountain, with half a heart left
+        const DIVE = { swirl: 2.3, pipe: 7.6, fly: 2.5 }, BOWL = [0.72, -6.12], DIVE_LAND = 12.4;
+        const diveStage = () => { const t = secret.dive; return !(t >= 0) || bank.cell < 0 ? '' : t < DIVE.swirl ? 'swirl' : t < DIVE.swirl + DIVE.pipe ? 'pipe' : 'fly'; };
+        const needsAir = () => mode === 'survival' && !godMode && !opMode && !(elapsed < potionWaterBreathUntil);
+        function intoBowl() {
+            if (secret.bowl || secret.flood >= 0) return; showNow('cube_pipe'); secret.bowl = true; secret.bowlAt = elapsed; player.yaw = CubePark.PRISON.yaw + Math.PI; player.pitch = -0.30; bank.digging = false; handSwing = 1; playCraftSfx('blub'); spawnBreakParticles('#7dd3fc', 12); clearMiningCracks();
+            addPopup('🚽 YOU STAND IN THE TOILET! YUCK!', '#7dd3fc'); announceStatus('🚽 Splosh! Both feet are in the toilet. The hole at the bottom looks very deep... You can flush yourself down, or climb out again.');
+        }
+        function outOfBowl() { secret.bowl = false; bankSit(true); playCraftSfx('blub'); addPopup('💦 YOU CLIMB OUT', '#cbd5e1'); }
+        function stepBowl() { // you stand in the water and look around
+            const [x, z] = cellPoint(bank.cell, BOWL[0], BOWL[1]); Object.assign(player, { x, z, y: 41.40, vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; flyMode = false; player.ridingHorse = null; parkRide = null;
+            if (elapsed - secret.bowlAt > 0.5 && (keys.Space || jumpBtnHeld)) { outOfBowl(); parkSpot = null; parkLookCd = 0; syncHUD(); }
+        }
+        function flushMyself() {
+            if (secret.dive >= 0) return; Object.assign(secret, { dive: 0, bowl: false, was: hearts, gulp: 0, turn: 0 }); bank.digging = false; handSwing = 1; parkSpot = null; clearMiningCracks(); playCraftSfx('flush'); spawnBreakParticles('#7dd3fc', 20); syncHUD();
+            addPopup('🌀 WHOOOOOSH! DOWN YOU GO!', '#7dd3fc'); announceStatus('🌀 You pull the chain, and the toilet pulls YOU! Hold your breath!');
+        }
+        function pipePoint(m) { const P = CubePark.PIPE, [x, y, z] = P.at(m); return [P.x + x, P.y + y, P.z + z]; }
+        function stepDive(dt) { // the water carries you, the keys do nothing
+            const was = diveStage(); secret.dive += dt; const D = DIVE, t = secret.dive, stage = diveStage(), soft = (v) => v * v * (3 - 2 * v); Object.assign(player, { vx: 0, vy: 0, vz: 0 }); flyMode = false; player.ridingHorse = null; parkRide = null;
+            if (stage === 'swirl') { // round and round, and down
+                const u = t / D.swirl, [x, z] = cellPoint(bank.cell, BOWL[0], BOWL[1]), a = 3 * t + 3.4 * t * t; player.yaw += dt * (1.6 + 7.5 * u); player.pitch += (-0.95 * soft(u) - player.pitch) * Math.min(1, dt * 5); Object.assign(player, { x: x + 0.10 * (1 - u) * Math.sin(a), z: z + 0.10 * (1 - u) * Math.cos(a), y: 41.40 - 1.55 * u * u * u });
+            } else if (stage === 'pipe') {
+                if (was !== 'pipe') { playCraftSfx('blub'); spawnBreakParticles('#7dd3fc', 24); addPopup(needsAir() ? '🫧 BLUB! NO AIR IN HERE!' : '🫧 BLUB BLUB BLUB!', '#7dd3fc'); if (!needsAir()) announceStatus(mode === 'survival' ? '🫧 You breathe under water like a fish!' : '🫧 In Creative Mode you need no air. Enjoy the ride!'); }
+                const u = (t - D.swirl) / D.pipe, L = CubePark.PIPE.len - 6, m = 3 + L * (0.82 * u + 0.18 * u * u), [x, y, z] = pipePoint(m), q = pipePoint(m + 1.2), dx = q[0] - x, dy = q[1] - y, dz = q[2] - z, ease = Math.min(1, dt * 7);
+                Object.assign(player, { x: x + 0.16 * Math.sin(t * 2.6), y: y - 1.52 + 0.12 * Math.sin(t * 3.7), z }); const yaw = Math.atan2(-dx, -dz) + 0.10 * Math.sin(t * 2.1); player.yaw = was !== 'pipe' ? yaw : player.yaw + nearAngle(yaw - player.yaw) * ease; player.pitch = was !== 'pipe' ? 0 : player.pitch + (Math.atan2(dy, Math.hypot(dx, dz)) + 0.06 * Math.sin(t * 1.7) - player.pitch) * ease;
+                if (needsAir()) { // first the bubbles go, then the hearts, down to the last half
+                    air = Math.max(0, Math.ceil(10 - u / 0.30 * 10)); const v = Math.max(0, Math.min(1, (u - 0.30) / 0.62)), want = Math.max(0.5, Math.round((secret.was - (secret.was - 0.5) * v) * 2) / 2);
+                    if (want < hearts) { hearts = want; hurtFlash = 0.34; if (t - secret.gulp > 0.55) { secret.gulp = t; playCraftSfx('hurt'); addPopup(want > 0.5 ? `🫧 NO AIR! ❤️ ${want}` : '🫧 ONLY HALF A HEART!', '#fb7185'); } syncHUD(); }
+                } if (Math.floor(t * 1.4) !== Math.floor((t - dt) * 1.4)) playCraftSfx('blub');
+            } else { // up through the fountain like a cork, and down on the grass
+                if (was !== 'fly') { secret.spout = elapsed; playCraftSfx('flush'); spawnBreakParticles('#e0f2fe', 28); player.yaw = 0; player.pitch = 0.5; if (needsAir()) { hearts = 0.5; air = 10; syncHUD(); } }
+                const u = Math.min(1, (t - D.swirl - D.pipe) / D.fly), H = CubePark.HUB, [ex, ez] = CubePark.polar(180, DIVE_LAND); player.yaw = Math.PI * 2 * soft(Math.min(1, u * 1.15)); player.pitch = u < 0.35 ? 0.5 - 0.9 * soft(u / 0.35) : -0.4 + 0.4 * soft((u - 0.35) / 0.65);
+                Object.assign(player, { x: H[0] + 0.5 + (ex - H[0]) * u, z: H[1] + 0.5 + (ez - H[1]) * u, y: 41.001 + 7.5 * (1 - u) + 44 * u * (1 - u) }); fallPeakY = player.y; if (u < 1) return;
+                const half = needsAir(); if (half) hearts = 0.5; secret.dive = -1; secret.flushes = 0; secret.safe = elapsed + 6; player.yaw = 0; player.pitch = 0;
+                escaped(ex + 0.5, ez + 0.5, half ? '🚽💦 YOU FLUSHED YOURSELF OUT! ½ ❤️ LEFT!' : '🚽💦 YOU FLUSHED YOURSELF OUT!', half ? '🚽💦 SPLASH! The fountain spits you out. You are free! But there was no air in the pipe: you have only half a heart left. Eat something quickly, the food in the shops is free!' : '🚽💦 SPLASH! The fountain spits you out in the middle of the park. You are free, and very wet!');
+                playCraftSfx('blub'); return;
+            }
+            fallPeakY = player.y;
+        }
+        function drawSwirl() { // the water turns around you
+            const stage = diveStage(), [x, z] = cellPoint(bank.cell, BOWL[0], BOWL[1]), sea = [[0.30, 0.66, 0.95], [0.46, 0.80, 1], [0.80, 0.94, 1]]; if (stage !== 'swirl' && !secret.bowl) return; const u = stage ? secret.dive / DIVE.swirl : 0, t = elapsed;
+            for (let k = 0; k < (stage ? 150 : 14); k++) { const v = k / 150, a = k * 0.37 + t * (stage ? 5 + 7 * u : 1.4), r = stage ? 0.24 + 0.66 * v * (1 - 0.30 * u) : 0.13, s = stage ? 0.030 + 0.034 * v : 0.04, y = 41.47 + (stage ? (0.25 + 2.1 * v) * Math.min(1, u * 2.2) : 0.01 * Math.sin(t * 3 + k)); pushBox(null, x + Math.sin(a) * r - s / 2, y, z + Math.cos(a) * r - s / 2, s, s, s, sea[k % 3]); }
+        }
+        function drawPipe() { // under water: the pipe, a turtle that swims with you, and bubbles
+            const P = CubePark.PIPE, t = secret.dive - DIVE.swirl, m = 3 + (P.len - 6) * (0.82 * (t / DIVE.pipe) + 0.18 * (t / DIVE.pipe) ** 2); showBody('cube_pipe', 0, { x: P.x, y: P.y, z: P.z, yaw: 0, scale: 1 }, { time: elapsed }, 1);
+            { const a = 13 + t * 5.6, [x, y, z] = pipePoint(a), q = pipePoint(a + 0.5); showBody('turtle', 0, { x: x + 0.45 * Math.sin(t * 1.1), y: y - 0.55 + 0.12 * Math.sin(t * 2), z, yaw: Math.atan2(q[0] - x, q[2] - z) + 0.25 * Math.sin(t * 2.2), scale: 1.5 }, { time: elapsed, walk: (t * 1.6) % 1000, go: 1, run: 0.4, breath: 0, look: 0.6 * Math.sin(t), nod: -0.1 }, 1); }
+            for (let k = 0; k < 46; k++) { const far = ((k * 0.61 + t * 1.7) % 14) + 0.9, [x, y, z] = pipePoint(m + 14.5 - far), a = k * 2.4 + t * 0.8, r = 0.35 + 0.90 * hash2(k, 1, 77), s = 0.014 + 0.030 * hash2(k, 2, 77); pushBox(null, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.9 + 0.25 * ((t + k) % 1), z, s, s, s, [0.78, 0.94, 1]); }
+        }
+        function drawSpout() { // the fountain after your trip
+            const age = elapsed - secret.spout; if (!(age >= 0 && age < 6)) return; const H = CubePark.HUB, w = Math.min(1, (6 - age) / 3); for (let k = 0; k < 90; k++) { const u = (elapsed * 0.85 + k * 0.137) % 1, a = k * 2.39996, r = (0.3 + 3.4 * hash2(k, 4, 77)) * u, y = 7.5 + (15 * u - 21 * u * u) * w, s = 0.24 * (1 - 0.6 * u); if (y > 0) pushBox(null, H[0] + 0.5 + Math.sin(a) * r, 41 + y, H[1] + 0.5 + Math.cos(a) * r, s, s, s, k & 1 ? [0.72, 0.92, 1] : [0.94, 0.99, 1]); }
+        }
+        function drawDiveScreen(ctx, W, H) { // the water on your eyes
+            const stage = diveStage(), t = secret.dive, wet = elapsed - secret.spout; if (!stage && !(wet >= 0 && wet < 3.4)) return; ctx.save(); const R = Math.hypot(W, H) / 2;
+            if (stage === 'swirl') {
+                const u = t / DIVE.swirl; ctx.translate(W / 2, H * 0.60); for (let k = 0; k < 8; k++) { ctx.beginPath(); for (let q = 0; q <= 22; q++) { const a = k * Math.PI / 4 + q * 0.17 - t * (2.5 + 4 * u), r = R * (1.7 - 1.5 * u) * (0.16 + q / 22), x = Math.cos(a) * r, y = Math.sin(a) * r * 0.66; if (q) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.strokeStyle = k & 1 ? 'rgba(125, 211, 252, 0.42)' : 'rgba(224, 242, 254, 0.40)'; ctx.lineWidth = 4 + 14 * u; ctx.lineCap = 'round'; ctx.stroke(); }
+                ctx.fillStyle = `rgba(8, 62, 104, ${Math.max(0, Math.min(1, (u - 0.45) / 0.5)).toFixed(3)})`; ctx.fillRect(-W, -H, W * 2, H * 2);
+            } else if (stage === 'pipe') {
+                const s = t - DIVE.swirl, u = s / DIVE.pipe, dark = needsAir() ? Math.max(0, (u - 0.25) / 0.75) : 0; for (let k = 0; k < 22; k++) { const v = (s * (0.35 + 0.4 * hash2(k, 7, 5)) + hash2(k, 8, 5)) % 1, x = W * (hash2(k, 9, 5) + 0.03 * Math.sin(s * 4 + k)), y = H * (1.08 - 1.2 * v), r = (3 + 11 * hash2(k, 6, 5)) * (0.6 + 0.6 * v); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(186, 230, 253, 0.14)'; ctx.fill(); ctx.strokeStyle = 'rgba(224, 242, 254, 0.60)'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.22, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255, 255, 255, 0.75)'; ctx.fill(); }
+                if (dark > 0) { const g = ctx.createRadialGradient(W / 2, H / 2, R * (0.85 - 0.55 * dark), W / 2, H / 2, R * 1.05), beat = 0.12 * Math.sin(s * 7); g.addColorStop(0, 'rgba(2, 10, 24, 0)'); g.addColorStop(1, `rgba(2, 8, 20, ${Math.max(0, Math.min(0.94, 0.35 + 0.55 * dark + beat)).toFixed(3)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+                const veil = Math.max(0, 1 - s * 2.2, (u - 0.95) / 0.05); if (veil > 0) { ctx.fillStyle = u > 0.5 ? `rgba(224, 242, 254, ${Math.min(1, veil).toFixed(3)})` : `rgba(8, 62, 104, ${Math.min(1, veil).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
+            } else {
+                const foam = Math.max(0, 1 - wet * 2.6); if (foam > 0) { ctx.fillStyle = `rgba(224, 242, 254, ${foam.toFixed(3)})`; ctx.fillRect(0, 0, W, H); } const left = Math.min(1, (3.4 - wet) / 1.4); // drops run down
+                for (let k = 0; k < 20; k++) { const x = W * hash2(k, 2, 9), y = H * (hash2(k, 3, 9) + wet * (0.05 + 0.22 * hash2(k, 4, 9))), r = 4 + 12 * hash2(k, 5, 9); ctx.beginPath(); ctx.ellipse(x, y, r * 0.72, r, 0, 0, Math.PI * 2); ctx.fillStyle = `rgba(186, 230, 253, ${(0.26 * left).toFixed(3)})`; ctx.fill(); ctx.beginPath(); ctx.arc(x - r * 0.24, y - r * 0.36, r * 0.20, 0, Math.PI * 2); ctx.fillStyle = `rgba(255, 255, 255, ${(0.8 * left).toFixed(3)})`; ctx.fill(); }
+            }
+            ctx.restore();
         }
         function crawlIn() {
             const [x, z] = CubeLand.ventSpot(0, 0), n = bankLootBack(); secret.cell = bank.cell; secret.mined = bank.mined; secret.vents = true; secret.ventT = 0; Object.assign(bank, { cell: -1, digging: false, alarm: 0 });
@@ -28143,8 +28321,9 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         }
         function bankSpot() {
             if (inVents(player.x, player.y, player.z)) { const M = CubeLand.ventSpot, V = CubeLand.VENT, near = (i) => { const [x, z] = M(i, i); return Math.hypot(x - player.x, z - player.z) < 1.1; }; return near(V.n - 1) ? { kind: 'bankventout', text: '🌤️ PUSH THE GRATE OPEN (X)' } : near(0) ? { kind: 'bankventback', text: '↩️ CRAWL BACK INTO THE CELL (X)' } : { kind: 'bankgiveup', text: '🏳️ GIVE UP: BACK TO JAIL (X)' }; }
-            if (bank.cell >= 0 && secret.flood >= 0) return null;
-            if (bank.cell >= 0 && !bank.digging) { const what = cellLook(); if (what === 'toilet') return { kind: 'bankflush', text: '🚽 FLUSH THE TOILET (X)' }; if (what === 'vent') return { kind: 'bankventin', text: '❔ THE GRATE IS LOOSE... (X)' }; if (what === 'bed') return { kind: 'bankjailbed', text: '🛏️ SIT ON THE BED (X)' }; }
+            if (bank.cell >= 0 && (secret.flood >= 0 || secret.dive >= 0)) return null;
+            if (bank.cell >= 0 && secret.bowl) return { kind: 'bankflushme', text: '🌀 FLUSH YOURSELF (X)', two: { kind: 'bankbowlout', text: '↩️ CLIMB OUT (Z)' } };
+            if (bank.cell >= 0 && !bank.digging) { const what = cellLook(); if (what === 'toilet') return { kind: 'bankflush', text: '🚽 FLUSH THE TOILET (X)', two: { kind: 'bankbowlin', text: '🦶 GO INTO THE TOILET (Z)' } }; if (what === 'vent') return { kind: 'bankventin', text: '❔ THE GRATE IS LOOSE... (X)' }; if (what === 'bed') return { kind: 'bankjailbed', text: '🛏️ SIT ON THE BED (X)' }; }
             if (bank.cell >= 0) return { kind: 'bankdig', text: bank.digging ? `⛏️ MINING THE BARS... ${bankTime()} LEFT (X = REST)` : `⛏️ MINE THE BARS: ${bankTime()} LEFT (X)` };
             if (inBankVault(player.x, player.y, player.z)) return bankAt()[1] < 3.6 ? { kind: 'bankup', text: '🛗 TAKE THE ELEVATOR UP (X)' } : null;
             if (Math.abs(player.y - 41.4) > 3.2) return null;
@@ -28161,7 +28340,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             Object.assign(player, { x: x + 0.5, y: down ? V.floor + 1.001 : 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0, yaw: down ? 0 : CubePark.BANK.yaw + Math.PI, pitch: 0 }); fallPeakY = player.y; flyMode = false; bank.w = down ? 1.6 : 0; bank.sneaked = false; bank.told = false; clearMiningCracks(); playCraftSfx('pop');
         }
         function useBankSpot(spot) {
-            if (spot.kind === 'bankflush') flushToilet(); else if (spot.kind === 'bankventin') crawlIn(); else if (spot.kind === 'bankventout') crawlOut(); else if (spot.kind === 'bankventback' || spot.kind === 'bankgiveup') crawlBack(spot.kind === 'bankgiveup');
+            if (spot.kind === 'bankflush') flushToilet(); else if (spot.kind === 'bankbowlin') intoBowl(); else if (spot.kind === 'bankbowlout') outOfBowl(); else if (spot.kind === 'bankflushme') flushMyself(); else if (spot.kind === 'bankventin') crawlIn(); else if (spot.kind === 'bankventout') crawlOut(); else if (spot.kind === 'bankventback' || spot.kind === 'bankgiveup') crawlBack(spot.kind === 'bankgiveup');
             else if (spot.kind === 'bankjailbed') { handSwing = 1; addPopup('🛏️ SQUEAK! WHAT A HARD BED!', '#cbd5e1'); }
             else if (spot.kind === 'bankdig') { bank.digging = !bank.digging; playCraftSfx('hit'); if (bank.digging) announceStatus(`⛏️ You mine the bars. ${bankTime()} minutes to go. Your work is saved.`); }
             else if (spot.kind === 'bankdown') {
@@ -28182,7 +28361,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         function drawBank(big, me) {
             const P = CubePark, B = P.BANK, G = 41, far = me(B.x, B.z); if (far > 190) return;
             big('cube_bank', 0, B.x, G, B.z, B.yaw, { time: elapsed }, 15, 18); if (far > 60) return;
-            const put = (kind, look, lx, lz, turn, size, a) => { const [x, z] = P.toWorld(B, lx, lz); drawParkPerson(kind, look, x + 0.5, G, z + 0.5, B.yaw + turn, size, a, Math.min(far, me(x, z))); };
+            let n = 0; const put = (kind, look, lx, lz, turn, size, a) => { const [x, z] = P.toWorld(B, lx, lz); drawParkPerson(kind, look, x + 0.5, G, z + 0.5, B.yaw + turn, size, a, Math.min(far, me(x, z)), 'bank' + n++); };
             for (const s of [-1, 1]) { put('cube_adult', s < 0 ? 1 : 4, s * 5, -2.4, 0, 1.08, { time: elapsed + s, breath: Math.sin(elapsed + s), wave: far < 12 && Math.sin(elapsed * 0.6 + s) > 0.5 ? 1 : 0 }); put('cube_police', 0, s * 5.5, 7.6, 0, 1.12, { time: elapsed + s, breath: Math.sin(elapsed + s) }); }
             put('cube_adult', 3, 5.2, 0.7, Math.PI, 1.05, { time: elapsed, hold: 1, breath: Math.sin(elapsed * 1.2) });
         }
@@ -28272,7 +28451,8 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 if (!f) parkFolk.set(p, f = { lag: 0, stay: 0, tired: 0, yaw: null, go: 1, wave: 0, x: 0, z: 0, far: 999, s: 0 });
                 const kx = f.x - king.x, kz = f.z - king.z, kd = Math.hypot(kx, kz), royal = king.s >= 0 && kd < 15 && king.size > 0.2, room = royal ? Math.max(0, 8 - kd) : 0; // make way for the King, and cheer
                 f.push = (f.push || 0) + ((room ? 1 : 0) - (f.push || 0)) * Math.min(1, dt * 2.5); f.cheer = (f.cheer || 0) + ((royal ? 1 : 0) - (f.cheer || 0)) * Math.min(1, dt * 3); if (room) { f.kx = kx / (kd || 1); f.kz = kz / (kd || 1); f.room = room; }
-                const stops = (f.far < 2.3 && Math.abs(player.y - 41) < 2.5 && !parkRide && f.tired <= 0) || (royal && kd < 11);
+                f.scare = Math.max(0, (f.scare || 0) - dt); const flees = f.scare > 0, wow = elapsed - secret.spout < 5 && elapsed >= secret.spout && Math.hypot(f.x - CubePark.HUB[0], f.z - CubePark.HUB[1]) < 27; if (flees) f.lag -= dt * Math.min(2, 2.6 / p.speed); else if (wow) f.cheer = Math.min(1, (f.cheer || 0) + dt * 6);
+                const stops = !flees && ((f.far < 2.3 && Math.abs(player.y - 41) < 2.5 && !parkRide && f.tired <= 0) || (royal && kd < 11) || (wow && p.kind));
                 f.stay = stops ? f.stay + dt : 0; f.tired = f.stay > 9 ? 6 : Math.max(0, f.tired - dt);
                 f.go += ((stops ? 0 : 1) - f.go) * Math.min(1, dt * 7); f.wave += ((stops && f.stay < 4 ? 1 : 0) - f.wave) * Math.min(1, dt * 6);
                 f.lag += dt * (1 - f.go); f.s = p.from + p.speed * (elapsed - f.lag);
@@ -28289,8 +28469,8 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             stepBank(dt); if (inFort(player.x, player.y, player.z)) { stepFort(dt); stepSolids(); parkLookCd -= dt; if (parkLookCd > 0) return; parkLookCd = 0.15; const was = parkSpot ? parkSpot.text : ''; parkSpot = findParkSpot(); if ((parkSpot ? parkSpot.text : '') !== was) syncHUD(); return; } fort.slide = fort.nap = -1;
             const inside = (o, room) => { const dx = o.x - CubePark.HUB[0], dz = o.z - CubePark.HUB[1], r = Math.hypot(dx, dz), R = CubePark.R - room; if (r > R) { o.x = CubePark.HUB[0] + dx / r * R; o.z = CubePark.HUB[1] + dz / r * R; } };
             inside(player, 2.5); stepSolids(); if (riddenMech) inside(riddenMech, 14); for (const m of mobs) inside(m, 4);
-            if (player.y < 37 && !inFort(player.x, player.y, player.z) && !inBankVault(player.x, player.y, player.z) && !inVents(player.x, player.y, player.z)) { Object.assign(player, CubeLand.ARRIVAL, { vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; }
-            stepKing(dt); stepCrooks(dt); stepParkFolk(dt);
+            if (player.y < 37 && diveStage() !== 'pipe' && !inFort(player.x, player.y, player.z) && !inBankVault(player.x, player.y, player.z) && !inVents(player.x, player.y, player.z)) { Object.assign(player, CubeLand.ARRIVAL, { vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; }
+            stepKing(dt); stepCrooks(dt); stepParkFolk(dt); stepFolkHits(dt);
             const book = parkPass();
             if (Math.abs(player.y - 41.6) < 3) CubePark.GOLD.forEach(([x, z], i) => {
                 if (book.gold.includes(i) || Math.hypot(x + 0.5 - player.x, z + 0.5 - player.z) > 1.7) return;
@@ -28360,6 +28540,9 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             else if (spot.kind === 'mech') { parkCheer = elapsed; addPopup('🤖👑 "WELCOME, YOUNG CUBER!"', '#38bdf8'); announceStatus('🤖👑 The Cube King nods from the throne: "Welcome to my castle, young cuber! Look into the two chests."'); playCraftSfx('levelup'); }
             parkLookCd = 0; syncHUD();
             return true;
+        }
+        function useSecondSpot() { // some places have a second button (key Z)
+            const two = parkSpot && !parkRide ? parkSpot.two : null; if (!two) return false; useBankSpot(two); parkSpot = findParkSpot(); parkLookCd = 0; syncHUD(); return true;
         }
         const parkTaken = (ride, k) => !(parkRide && parkRide.ride === ride && parkRide.seat === k) && CubePark.pick(k * 7 + ride.name.length * 31, 21) < 0.62;
         function boardParkRide(ride) {
@@ -28509,7 +28692,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             { const c = P.lineAt('balloon', parkClock('balloon'), 0); big('park_balloon', 0, c.p[0], G + c.p[1], c.p[2], c.yaw, still, 7, 18, 420); }
             for (let k = 0; k < 6; k++) { // the parade with dancers on and behind every float
                 const f = P.paradeAt(t0, k), far = me(f.x, f.z); if (far > 170) continue; big('park_float', k, f.x, G, f.z, f.yaw, still, 6, 10); const S = Math.sin(f.yaw), C = Math.cos(f.yaw);
-                if (far < 90) for (const [n, lx, y, lz] of [[0, -1.6, 1.5, 3.4], [1, 1.6, 1.5, 3.4], [2, 0, 1.5, 4.1], [3, -1.8, 0, -8], [4, 0, 0, -8.6], [5, 1.8, 0, -8]]) { const beat = t0 * 3 + n + k; drawParkPerson(n & 1 ? 'cube_adult' : 'cube_kid', (n + k) % 5, f.x + 0.5 + C * lx + S * lz, G + y + 0.16 * Math.abs(Math.sin(beat)), f.z + 0.5 - S * lx + C * lz, f.yaw + 0.3 * Math.sin(beat * 0.5), 1, { time: t0 + n, cheer: 0.6 + 0.4 * Math.sin(beat), walk: beat * 0.25, go: y ? 0.2 : 0.9 }, far); }
+                if (far < 90) for (const [n, lx, y, lz] of [[0, -1.6, 1.5, 3.4], [1, 1.6, 1.5, 3.4], [2, 0, 1.5, 4.1], [3, -1.8, 0, -8], [4, 0, 0, -8.6], [5, 1.8, 0, -8]]) { const beat = t0 * 3 + n + k; drawParkPerson(n & 1 ? 'cube_adult' : 'cube_kid', (n + k) % 5, f.x + 0.5 + C * lx + S * lz, G + y + 0.16 * Math.abs(Math.sin(beat)), f.z + 0.5 - S * lx + C * lz, f.yaw + 0.3 * Math.sin(beat * 0.5), 1, { time: t0 + n, cheer: 0.6 + 0.4 * Math.sin(beat), walk: beat * 0.25, go: y ? 0.2 : 0.9 }, far, `parade${k}.${n}`); }
             }
         }
 
@@ -28572,14 +28755,21 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         }
         // ---- the pictures
         const parkSees = (x, y, z, r, up = r) => isChunkInFrustum(frustumPlanes24, x - r, y - 1.5, z - r, x + r, y + up, z + r);
-        function drawParkPerson(kind, look, x, y, z, yaw, size, a, far) {
+        function drawParkPerson(kind, look, x, y, z, yaw, size, a, far, who) { // who = the one that you can punch
+            let hurt = 0; const h = who ? folkHit.get(who) : null, tall = (FOLK_TALL[kind] || 1.88) * size;
+            if (h && h.dead) {
+                const t = elapsed - h.dead; if (t > 0.5 && t < FOLK_BACK) return;
+                if (t >= FOLK_BACK) size *= Math.min(1, 0.05 + (t - FOLK_BACK) / 0.6); else { hurt = 0.5; x = h.x; y = h.y; z = h.z; yaw = h.yaw; a = a.sit ? { ...a, cheer: 1 } : { ...a, go: 0, run: 0, wave: 0, cheer: 1, roll: -1.5 * Math.min(1, t / 0.4) ** 2 }; } // falls over, and then to pieces
+            } else if (h) { x += h.ox; z += h.oz; y += h.up; if (h.hurt > 0) hurt = 0.5; if (elapsed - h.at < 1.3) a = { ...a, wave: 0, cheer: Math.max(a.cheer || 0, 0.9) }; }
+            if (who && !(h && h.dead) && Math.hypot(x - player.x, z - player.z) < 7 && Math.abs(y - player.y) < 6) folkSeen.push({ who, kind, x, y, z, yaw, size, tall, wide: kind === 'cube_kid' ? 0.38 : 0.44, sit: Boolean(a.sit) && kind !== 'cube_sneak' });
             if (far > 150 || !parkSees(x, y, z, 1.4, 2.6)) return;
-            showBody(kind, far < 24 || kind === 'cube_pet' ? look : 'far' + look, { x, y, z, yaw, scale: size }, a, 1);
+            showBody(kind, far < 24 || kind === 'cube_pet' ? look : 'far' + look, { x, y, z, yaw, scale: size }, a, 1, hurt);
+            if (h && !h.dead && far < 14) for (let k = 0; k < h.max; k++) { const q = (k - (h.max - 1) / 2) * 0.165, full = k < h.hp; pushBox(null, x + Math.cos(player.yaw) * q - 0.055, y + tall + 0.16, z - Math.sin(player.yaw) * q - 0.055, 0.11, 0.11, 0.11, full ? [1, 0.16, 0.26] : [0.16, 0.16, 0.20]); } // its hearts
             if (far < 16 && y < 41.3) pushGroundShadow(x, y + 0.02, z, yaw, 0.26 * size * (kind === 'cube_kid' ? 0.9 : 1.15), 0.24 * size);
         }
         function drawCubeAVerse() {
-            if (inFort(player.x, player.y, player.z)) { drawFort(); return; }
-            parkBodies = []; if (inVents(player.x, player.y, player.z)) { drawVents(); return; }
+            folkSeen = []; if (inFort(player.x, player.y, player.z)) { drawFort(); return; }
+            parkBodies = []; if (diveStage() === 'pipe') { drawPipe(); return; } if (inVents(player.x, player.y, player.z)) { drawVents(); return; }
             if (inBankVault(player.x, player.y, player.z)) { drawVault(); return; } // deep under the park you see only the vault
             const G = 41, P = CubePark, me = (x, z) => Math.hypot(x + 0.5 - player.x, z + 0.5 - player.z), at = (x, y, z, yaw = 0, scale = 1) => ({ x: x + 0.5, y, z: z + 0.5, yaw, scale }), t0 = elapsed, still = { time: t0 };
             if (!parkFolk.size) stepParkFolk(0);
@@ -28607,18 +28797,19 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 if (king.s >= 0) pushGroundShadow(king.x, G + 0.03, king.z, king.yaw, 13 * king.size, 9 * king.size);
             } else for (const [x, z, w, h, c] of [[-30, -182, 9, 30, 5], [30, -182, 9, 30, 5], [-30, -220, 9, 30, 2], [30, -220, 9, 30, 2], [0, -215, 34, 40, 0]]) pushBox(null, x - w / 2, G, z - (w > 20 ? 2 : w / 2), w, h, w > 20 ? 3 : w, STICKER[c]); // a graphics driver without smooth models
             drawOuterPark(big, me);
-            big('cube_fort', 0, P.FORT.x, G, P.FORT.z, P.FORT.yaw, still, 3, 4, 120); drawPrison(big, me); drawBank(big, me); drawCrooks(); parkBodies = parkOld;
+            big('cube_fort', 0, P.FORT.x, G, P.FORT.z, P.FORT.yaw, still, 3, 4, 120); drawPrison(big, me); drawBank(big, me); drawCrooks(); drawArrest(); drawFolkBits(); drawSpout(); parkBodies = parkOld;
             // visitors, pets, dancers, guards, chefs and customers
             for (const [p, f] of parkFolk) {
+                if (folkGone(p) && elapsed - folkHit.get(p).dead > 0.5 && elapsed - folkHit.get(p).dead < FOLK_BACK) continue;
                 const pet = !p.kind, hip = pet ? 0.62 : p.kind === 'cube_kid' ? 0.43 : 0.80, love = pet && t0 - (f.love || -9) < 3 ? 1 : 0, stride = hip * 1.55 * p.size * (p.speed > 2 ? 1.55 : 1);
-                drawParkPerson(p.kind || 'cube_pet', p.look, f.x, G + love * 0.4 * Math.abs(Math.sin(t0 * 8)), f.z, f.yaw, p.size, { time: t0 + p.id * 1.7, walk: (f.s / stride) % 1000, go: f.go, run: p.speed > 2 ? 1 : 0, wave: f.wave, cheer: pet ? 0 : (f.cheer || 0) * (0.6 + 0.4 * Math.sin(t0 * 5 + p.id)), hop: p.look === 2 ? 1 : 0, breath: Math.sin(t0 * 1.6 + p.id), nod: f.wave * -0.15 }, f.far);
+                drawParkPerson(p.kind || 'cube_pet', p.look, f.x, G + love * 0.4 * Math.abs(Math.sin(t0 * 8)), f.z, f.yaw, p.size, { time: t0 + p.id * 1.7, walk: (f.s / stride) % 1000, go: f.go, run: p.speed > 2 || (!pet && f.scare > 0) ? 1 : 0, wave: f.wave, cheer: pet ? 0 : f.scare > 0 ? 0.9 : (f.cheer || 0) * (0.6 + 0.4 * Math.sin(t0 * 5 + p.id)), hop: p.look === 2 ? 1 : 0, breath: Math.sin(t0 * 1.6 + p.id), nod: f.wave * -0.15 }, f.far, pet ? null : p);
                 if (love || (f.wave > 0.5 && f.far < 3)) for (let h = 0; h < 3; h++) { const up = (t0 * 0.6 + h / 3) % 1; pushBox(null, f.x + Math.sin(h * 2.4 + t0) * 0.45, G + 1.5 + up, f.z + Math.cos(h * 2.4 + t0) * 0.45, 0.08 * (1 - up), 0.08 * (1 - up), 0.08 * (1 - up), [1, 0.35, 0.6]); }
             }
-            for (let k = 0; k < 8; k++) { const q = k * Math.PI / 4 + t0 * 0.16, x = P.HUB[0] + Math.sin(q) * 10.8, z = P.HUB[1] + Math.cos(q) * 10.8, beat = t0 * 2.2 + k; drawParkPerson(k & 1 ? 'cube_kid' : 'cube_adult', k % 5, x + 0.5, G + 0.22 * Math.abs(Math.sin(beat * 1.6)), z + 0.5, q + 0.5 * Math.sin(beat), 1, { time: t0 + k, cheer: 0.5 + 0.5 * Math.sin(beat * 0.8), walk: beat * 0.35, go: 0.6 }, me(x, z)); }
-            for (const [x, z] of [[-6, -177], [6, -177], [-7, -201], [7, -201]]) drawParkPerson('cube_adult', 5, x + 0.5, G, z + 0.5, 0, 1.12, { time: t0 + x, breath: Math.sin(t0 + x) }, me(x, z));
+            for (let k = 0; k < 8; k++) { const q = k * Math.PI / 4 + t0 * 0.16, x = P.HUB[0] + Math.sin(q) * 10.8, z = P.HUB[1] + Math.cos(q) * 10.8, beat = t0 * 2.2 + k; drawParkPerson(k & 1 ? 'cube_kid' : 'cube_adult', k % 5, x + 0.5, G + 0.22 * Math.abs(Math.sin(beat * 1.6)), z + 0.5, q + 0.5 * Math.sin(beat), 1, { time: t0 + k, cheer: 0.5 + 0.5 * Math.sin(beat * 0.8), walk: beat * 0.35, go: 0.6 }, me(x, z), 'dancer' + k); }
+            for (const [x, z] of [[-6, -177], [6, -177], [-7, -201], [7, -201]]) drawParkPerson('cube_adult', 5, x + 0.5, G, z + 0.5, 0, 1.12, { time: t0 + x, breath: Math.sin(t0 + x) }, me(x, z), 'guard' + x);
             P.SHOPS.forEach((s, i) => {
                 const d = me(s.x, s.z); if (d > 110) return;
-                const put = (kind, look, lx, lz, yaw, size, a) => { const [x, z] = P.toWorld(s, lx, lz); drawParkPerson(kind, look, x + 0.5, G, z + 0.5, yaw, size, a, d); }, near = d < 9 ? 1 : 0;
+                let n = 0; const put = (kind, look, lx, lz, yaw, size, a) => { const [x, z] = P.toWorld(s, lx, lz); drawParkPerson(kind, look, x + 0.5, G, z + 0.5, yaw, size, a, d, `shop${i}.${n++}`); }, near = d < 9 ? 1 : 0;
                 put(PARK_READY[s.gift] ? 'cube_adult' : 'cube_chef', PARK_READY[s.gift] ? (i + 2) % 5 : i % 2, 0.4 * Math.sin(t0 * 0.5 + i), 1.6, s.yaw, 1.05, { time: t0 + i, cook: PARK_READY[s.gift] ? 0 : parkCook[s.name] !== undefined ? 1 : 1 - near * 0.6, wave: parkCook[s.name] !== undefined ? 0 : near });
                 put('cube_kid', (i * 5 + 1) % 6, -1.6, 5.4, s.yaw + Math.PI, 1, { time: t0 + i * 3, cheer: Math.max(0, Math.sin(t0 * 0.9 + i)) * 0.8 }); put('cube_adult', (i * 3) % 5, 2.0, 5.5, s.yaw + Math.PI + 0.2, 1, { time: t0 + i * 2, hold: 1, breath: Math.sin(t0 + i) }); if (i % 3 !== 2) put(i & 1 ? 'cube_adult' : 'cube_kid', (i + 3) % 5, 2.3, 7.0, s.yaw + Math.PI, 1, { time: t0 + i, breath: Math.sin(t0 * 1.3 + i) });
             });
@@ -28628,7 +28819,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 for (let k = 0; k < ride.seats; k++) {
                     if ((parkRide && parkRide.ride === ride && parkRide.seat === k) || !(racing && ride.id === 'race' && !(k & 1) || parkTaken(ride, k))) continue; // every race car has a driver
                     const s = racing && ride.id === 'race' ? raceSeat(racing, k) : ride.seat(k, t), id = k * 5 + ride.name.length, kid = k % 3 !== 1, hip = kid ? 0.43 : 0.80, wild = ride.track && ride.track.fast ? (s.pitch > 0.22 ? 1 : 0) : ride.id === 'pirate' ? (Math.abs(s.pitch) > 0.6 ? 1 : 0) : ride.id === 'coaster' ? (s.pitch > 0.22 ? 1 : 0) : ride.id === 'drop' ? (t % 24 > 16.4 && t % 24 < 18.6 ? 1 : 0) : 0;
-                    drawParkPerson(kid ? 'cube_kid' : 'cube_adult', id % 5, s.x + 0.5, G + s.y - hip, s.z + 0.5, s.yaw, 1, { time: t0 + id, sit: 1, cheer: wild, wave: !wild && (t0 * 0.2 + id * 0.37) % 1 < 0.3 ? 1 : 0, pitch: s.pitch || 0, roll: s.roll || 0 }, Math.hypot(s.x - player.x, s.z - player.z));
+                    drawParkPerson(kid ? 'cube_kid' : 'cube_adult', id % 5, s.x + 0.5, G + s.y - hip, s.z + 0.5, s.yaw, 1, { time: t0 + id, sit: 1, cheer: wild, wave: !wild && (t0 * 0.2 + id * 0.37) % 1 < 0.3 ? 1 : 0, pitch: s.pitch || 0, roll: s.roll || 0 }, Math.hypot(s.x - player.x, s.z - player.z), `ride ${ride.id}.${k}`);
                 }
             }
             // water of the fountain
@@ -29155,7 +29346,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const shX = shakeMag ? Math.sin(elapsed * 58) * shakeMag : 0;
             const shY = shakeMag ? Math.cos(elapsed * 73) * shakeMag * 0.7 : 0;
             const eyeY = player.y + (sneaking ? 1.32 : 1.52) + bobY + shY;
-            const eyeInWater = world.get(Math.floor(player.x), Math.floor(eyeY), Math.floor(player.z)) === 8;
+            const eyeInWater = diveStage() === 'pipe' || world.get(Math.floor(player.x), Math.floor(eyeY), Math.floor(player.z)) === 8;
             updateEyeLight(eyeY);
             if (eyeInWater) {
                 const uwL = Math.max(0.38, skyLight);
@@ -29917,7 +30108,8 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const biome = world.getBiomeAt(Math.floor(player.x), Math.floor(player.z));
 
             // Gentle semi-transparent underwater tint when swimming beneath the surface (keeps underwater things slightly visible!)
-            const eyeInWaterHud = world.get(Math.floor(player.x), Math.floor(player.y + 1.48), Math.floor(player.z)) === 8;
+            drawDiveScreen(hctx, W, H);
+            const eyeInWaterHud = diveStage() === 'pipe' || world.get(Math.floor(player.x), Math.floor(player.y + 1.48), Math.floor(player.z)) === 8;
             if (eyeInWaterHud) {
                 hctx.save();
                 hctx.fillStyle = realisticMode ? 'rgba(6, 76, 138, 0.26)' : 'rgba(8, 86, 148, 0.22)';
@@ -30901,7 +31093,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
                 hctx.fillText(txt, W / 2, 52);
                 hctx.restore();
-            } else if (targetHit) {
+            } else if (targetHit && bank.cell < 0) {
                 const def = BLOCKS[targetHit.hit.id];
                 const tool = getHeldToolInfo();
                 if (def) {
@@ -31101,6 +31293,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         function clearDpadVisuals() {
             dpadInput.fwd = 0;
             dpadInput.str = 0;
+            if (walkStick) walkStick.drop();
             const dpad = document.getElementById('cc-dpad');
             if (dpad) {
                 dpad.querySelectorAll('.cc-dpad-btn').forEach((b) => { b.dataset.pressed = 'false'; });
@@ -31137,7 +31330,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             active = false; paused = false; mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null; cancelEatingHold();
             showGameOver();
             lastJumpBtnTap = 0; lastSpaceTap = 0;
-            moveJoy.active = false; lookDrag.active = false;
+            lookDrag.active = false;
             clearDpadVisuals();
             if (document.pointerLockElement === glCanvas && document.exitPointerLock) document.exitPointerLock();
         }
@@ -31198,6 +31391,8 @@ announceStatus({
                 announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold 🕊️ FLY UP / Space to rise, ⬇️ DOWN / Shift to descend, double-click Jump to land!' : '🥾 Fly Mode OFF!');
             },
             toggleBossBars() { return toggleBossBarsVisibility(); },
+            openControls: () => openWalkDialog(),
+            setControls: (kind) => { setWalkKind(kind); const dlg = document.getElementById('cubecraft-walk-dialog'); if (dlg && dlg.open && dlg.close) dlg.close(); addPopup(walkKind === 'stick' ? '🕹️ Put your thumb on the left side and pull!' : '🎮 Little arrows: ◀ ▲ ▼ ▶', '#7dd3fc'); return walkKind; },
             toggleRealisticMode(forceState) { return toggleRealisticMode(forceState); },
             isRealisticMode() { return Boolean(realisticMode); },
             isRealisticOwned() { return Boolean(refreshRealisticOwnershipFromAccount()); },
@@ -31292,6 +31487,7 @@ announceStatus({
                 if (flyDownBtnHeld && (parkRide || player.ridingHorse || player.ridingSpider || climbingSpider)) exitSpiderAction();
             },
             callPolice: () => callPolice(),
+            secondSpot: () => { const now = performance.now(); if (now - parkTapAt < 450) return false; parkTapAt = now; return useSecondSpot(); },
             dismountSpider: () => { const now = performance.now(); if (dimension === 'cube' && now - parkTapAt < 450) return false; parkTapAt = now; return parkSpot && !parkRide ? useParkSpot() : exitSpiderAction(); },
             dismountHorse: () => dismountHorse(false),
             setMoveDir(fwd, str) {
@@ -31569,6 +31765,7 @@ announceStatus({
                 if (spLook && (spLook.mob.type === 'spider' || spLook.mob.type === 'horror_spider')) { mountSpider(spLook.mob); return; }
                 if (godMode) { toggleRideMech(); return; }
             }
+            if (e.code === 'KeyZ' && !e.repeat && parkSpot && parkSpot.two) { useSecondSpot(); return; }
             if (e.code === 'KeyZ' && !e.repeat && godMode) { toggleMechSit(); return; } // 🪑 Sit / Stand all Mechs!
             if (e.code === 'BracketRight' && !e.repeat && godMode && getRideableMechs().length > 1) { switchRideMech(); return; }
             if (e.code === 'KeyN' && !e.repeat && godMode) { fireMechMissile(); return; }
@@ -31698,10 +31895,37 @@ announceStatus({
             dpadEl.addEventListener('click', (e) => { e.stopPropagation(); });
         }
 
+        // 🎮 Choose how you walk: 1. the little arrows, 2. the round stick of Gobblox Escape. The device remembers it
+        const WALK_KEY = 'cube_cc_walk';
+        if (glCanvas.parentElement && H_API.moveStick) {
+            walkStick = H_API.moveStick({
+                box: glCanvas.parentElement, canvas: glCanvas, always: true, live: () => active && !paused, wake() { if (!active) start(); },
+                zone: (x, y) => x < 0.45 && y > 0.3 && document.pointerLockElement !== glCanvas,
+                tap: (e) => { stickTap = true; try { onCanvasPointerDown(e); } finally { stickTap = false; } } // a short touch on the left side still hits, puts and opens things
+            });
+        }
+        function setWalkKind(kind, save = true) {
+            walkKind = kind === 'stick' && walkStick ? 'stick' : 'arrows'; dpadInput.fwd = 0; dpadInput.str = 0;
+            if (dpadEl) dpadEl.hidden = walkKind === 'stick'; if (walkStick) walkStick.show(walkKind === 'stick');
+            if (save) { try { localStorage.setItem(WALK_KEY, walkKind); } catch (_) {} }
+            document.querySelectorAll('[data-cc-walk]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ccWalk === walkKind)));
+            const b = document.getElementById('btn-cc-walk'); if (b) b.textContent = walkKind === 'stick' ? '🎮 Controls: 🕹️ Stick' : '🎮 Controls: ◀▲▶ Arrows';
+            return walkKind;
+        }
+        function openWalkDialog() {
+            const dlg = document.getElementById('cubecraft-walk-dialog'); setWalkKind(walkKind, false);
+            if (dlg && !dlg.open && typeof dlg.showModal === 'function') { try { dlg.showModal(); } catch (_) {} }
+            return true;
+        }
+        try { setWalkKind(localStorage.getItem(WALK_KEY), false); } catch (_) { setWalkKind('arrows', false); }
+
+        let folkTap = null; // a finger on a cube person: { id, x, y, at }
+        let stickTap = false; // this press is the short touch of the stick
         const onCanvasPointerDown = (e) => {
-            e.preventDefault();
+            e.preventDefault(); folkTap = null;
             if (!active) { start(); return; }
             if (paused) { togglePause(); return; }
+            if (walkStick && !stickTap && walkStick.takes(e)) { walkStick.down(e); return; }
             const pt = H_API.getCanvasPoint(glCanvas, e);
             const locked = document.pointerLockElement === glCanvas;
             const ray = locked ? lookDir() : screenRayDir(pt.x, pt.y);
@@ -31831,6 +32055,14 @@ announceStatus({
                 return;
             }
 
+            // 0c) 👊 A cube person or the King: with a finger only a short tap is a punch, so that you can still look around in the crowd
+            if (!locked && folkAim(ray)) {
+                folkTap = { id: e.pointerId, x: pt.x, y: pt.y, at: elapsed }; mineBtnHeld = false; mineAimPt = null; tapPending = null; directMinePending = null;
+                lookDrag = { active: true, id: e.pointerId, startX: e.clientX, startY: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
+                try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                return;
+            }
+
             // 1) Pressing/clicking ANY animal or zombie directly hits it immediately (works on Touch AND Mouse!)
             if (attackMobByRay(ray)) {
                 lookDrag = { active: !locked, id: e.pointerId, startX: e.clientX, startY: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
@@ -31933,7 +32165,7 @@ announceStatus({
                 // Ignore small finger/trackpad tremor so tapping to place, holding to mine, or holding to eat never gets canceled!
                 if (!lookDrag.moved) {
                     if (totalDist <= dragThreshold) return;
-                    lookDrag.moved = true;
+                    lookDrag.moved = true; folkTap = null;
                     mineBtnHeld = false;
                     mineAimPt = null;
                     tapPending = null;
@@ -31952,8 +32184,8 @@ announceStatus({
         });
 
         const endPtr = (e) => {
-            if (moveJoy.active && e.pointerId === moveJoy.id) { moveJoy.active = false; moveJoy.dx = 0; moveJoy.dy = 0; }
             const isCancel = e.type === 'pointercancel';
+            if (folkTap && e.pointerId === folkTap.id) { const tap = folkTap; folkTap = null; if (!isCancel && active && !paused && elapsed - tap.at < 0.6) attackMobByRay(screenRayDir(tap.x, tap.y)); }
             if (directMinePending && e.pointerId === directMinePending.id) {
                 directMinePending = null;
             }
@@ -33062,7 +33294,7 @@ announceStatus({
                 friendFinderOn: Boolean(friendFinderOn),
                 friendPointers: getFriendPointerInfo(),
                 mineBtnHeld,
-                dpadInput: { fwd: dpadInput.fwd, str: dpadInput.str },
+                dpadInput: { fwd: dpadInput.fwd, str: dpadInput.str }, walkKind, walkStick,
                 crackStage: miningProgress > 0.03 ? Math.min(10, Math.ceil(miningProgress * 10)) : 0,
                 heldItem: getHeldItemKey(),
                 waterAlpha: WATER_SURFACE_ALPHA,

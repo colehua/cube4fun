@@ -60,14 +60,6 @@
         return [...a, ...b, a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     };
     const roll = (view, right, down) => tidy(mul(mul(around(0, down), around(1, right)), view)); // right and down: as you see them on the screen
-    // The view with one direction of the cube at the bottom: from the four ways to stand like that, the one that needs the shortest turn
-    const STAND = mul(around(0, 0.50), around(1, -0.62));
-    function standOn(view, down) {
-        const axis = down.findIndex((v) => v), side = axis === 1 ? (down[1] < 0 ? around(0, 0) : around(0, Math.PI)) : axis === 0 ? around(2, down[0] * -Math.PI / 2) : around(0, down[2] * Math.PI / 2);
-        let best = null, near = -9;
-        for (let k = 0; k < 4; k++) { const v = tidy(mul(mul(STAND, around(1, k * Math.PI / 2)), side)), same = v.reduce((n, c, i) => n + c * view[i], 0); if (same > near) { near = same; best = v; } }
-        return best;
-    }
     // a part of the way from one view to another, k = 0 to 1
     function between(a, b, k) {
         const t = [0, 1, 2].map((i) => a.slice(i * 3, i * 3 + 3)), d = new Array(9).fill(0); // d = b * (a turned back)
@@ -78,7 +70,20 @@
         const s = Math.sin(angle * k), c = Math.cos(angle * k), o = 1 - c, [x, y, z] = n;
         return tidy(mul([c + x * x * o, x * y * o + z * s, x * z * o - y * s, x * y * o - z * s, c + y * y * o, y * z * o + x * s, x * z * o + y * s, y * z * o - x * s, c + z * z * o], a));
     }
-    Object.assign(api, { roll, standOn, between });
+    // ---- a turn with a stop: left and right goes round and round, up and down stops before the side above could come to the bottom
+    const STOP = 1.30; // how far you can tilt it
+    const lift = (axis, s) => (axis === 1 ? (s > 0 ? around(0, 0) : around(2, Math.PI)) : axis === 0 ? around(2, s * Math.PI / 2) : around(0, s * -Math.PI / 2)); // brings this side to the top
+    // yaw, pitch: how you look at it. top: the side (a direction, like [0, -1, 0]) that can never come to the bottom
+    function turntable(top, yaw, pitch) {
+        let side = null;
+        const o = { yaw, pitch, top: null, stopped: 0, view: () => mul(mul(around(0, o.pitch), around(1, o.yaw)), side) };
+        o.lift = (t) => { const axis = t.findIndex((v) => v); o.top = t.slice(); side = lift(axis, t[axis]); };
+        o.move = (right, down) => { const p = o.pitch + down; o.yaw += right; o.pitch = Math.max(-STOP, Math.min(STOP, p)); o.stopped = Math.abs(p) > STOP ? Math.sign(p) : 0; return o.stopped; };
+        // another side goes up: from the four ways to stand like that, the one that needs the shortest turn from the view of now
+        o.hold = (t, now, yaw0, pitch0) => { let best = null, near = -9; o.lift(t); o.pitch = pitch0; for (let k = 0; k < 4; k++) { o.yaw = yaw0 + k * Math.PI / 2; const same = o.view().reduce((n, c, i) => n + c * now[i], 0); if (same > near + 1e-6) { near = same; best = o.yaw; } } o.yaw = best; };
+        o.lift(top); return o;
+    }
+    Object.assign(api, { roll, between, turntable, STOP });
 
     const LIGHT = `
         vec3 studio(vec3 d) { // the room that the plastic mirrors: a big lamp above, one at each side, a soft floor
@@ -147,6 +152,17 @@
     }
     Object.assign(api, { roundBox, VS, FS, FLOOR_VS, FLOOR_FS }); // play-cube.js uses the same plastic
 
+    // the colour is a small painted picture of a sticker: a dark mode (of this site or of the browser) can never change it
+    function paintSticker(rgb) {
+        const p = document.createElement('canvas'); p.width = p.height = 96; p.setAttribute('aria-hidden', 'true');
+        const x = p.getContext('2d'); if (!x || !x.createLinearGradient) return p;
+        x.fillStyle = 'rgb(' + rgb + ')'; x.fillRect(0, 0, 96, 96);
+        const light = x.createLinearGradient(0, 0, 0, 96); light.addColorStop(0, 'rgba(255,255,255,0.42)'); light.addColorStop(0.36, 'rgba(255,255,255,0.08)'); light.addColorStop(0.6, 'rgba(0,0,0,0)'); light.addColorStop(1, 'rgba(0,0,0,0.13)');
+        x.fillStyle = light; x.fillRect(0, 0, 96, 96); return p;
+    }
+    const screenColour = (k) => COLOURS[k].map((v) => Math.round(255 * Math.pow(v, 0.45)));
+    Object.assign(api, { paintSticker, screenColour });
+
     function start() {
         const canvas = document.getElementById('home-cube');
         if (!canvas || typeof canvas.getContext !== 'function') return;
@@ -174,9 +190,9 @@
         }
         if (!build()) return;
 
-        const calm = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        const calm = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), YAW = -0.62;
         const puzzle = createPuzzle();
-        let goal = null, view = STAND.slice(), spin = 0, fall = 0, turn = null, queue = [], history = [], seen = true, frame = 0, last = 0, idle = 0, demo = !calm, playing = false, moves = 0, t0 = 0, lens = [1, 1], grab = null, lost = false;
+        let goal = null, table = turntable([0, -1, 0], YAW, 0.50), view = table.view(), held = 3, spin = 0, fall = 0, turn = null, queue = [], history = [], seen = true, frame = 0, last = 0, idle = 0, demo = !calm, playing = false, moves = 0, t0 = 0, lens = [1, 1], grab = null, lost = false;
         const tell = (text) => { if (say) say.textContent = text; };
         const wake = () => { if (!frame && seen && !lost) { last = 0; frame = requestAnimationFrame(tick); } };
 
@@ -253,7 +269,9 @@
                 turn.angle = turn.from + (end - turn.from) * e;
                 if (k >= 1) { const done = turn; turn = null; if (done.dir) finished(done); }
             }
-            if (goal) { goal.t = Math.min(1, goal.t + dt / (calm ? 0.01 : 0.7)); const e = goal.t * goal.t * (3 - 2 * goal.t); view = between(goal.from, goal.to, e); if (goal.t >= 1) goal = null; } else if (!grab) { if (Math.abs(spin) + Math.abs(fall) > 0.001) view = roll(view, spin * dt, fall * dt); spin *= Math.exp(-dt * 1.6); fall *= Math.exp(-dt * 1.6); if (demo) view = tidy(mul(view, around(1, dt * 0.28))); }
+            if (!grab && !goal) { if (table.move(spin * dt, fall * dt)) fall = 0; spin *= Math.exp(-dt * 1.6); fall *= Math.exp(-dt * 1.6); if (demo) table.yaw += dt * 0.28; }
+            view = table.view();
+            if (goal) { goal.t = Math.min(1, goal.t + dt / (calm ? 0.01 : 0.7)); const e = goal.t * goal.t * (3 - 2 * goal.t); view = goal.t < 1 ? between(goal.from, view, e) : view; if (goal.t >= 1) goal = null; }
             if (demo && !turn && !queue.length) { idle += dt; if (idle > 1.4) { idle = 0; if (history.length > 11) push(history.slice().reverse().map(([a, l, d]) => [a, l, Math.abs(d) === 2 ? 2 : -d]), false, 'demo'); else push(randomMoves(1), false, 'demo'); } }
             draw();
             if (turn || queue.length || demo || goal || Math.abs(spin) + Math.abs(fall) > 0.02 || grab) { if (seen && !lost) frame = requestAnimationFrame(tick); }
@@ -269,9 +287,9 @@
             }
             return best;
         }
-        const stopDemo = () => { if (demo) { demo = false; queue = queue.filter((q) => q.who !== 'demo'); tell('👆 Drag a sticker to turn it. Drag next to the cube to turn it any way you like.'); } };
+        const stopDemo = () => { if (demo) { demo = false; queue = queue.filter((q) => q.who !== 'demo'); tell('👆 Drag a sticker to turn it. Drag next to the cube to look around.'); } };
         canvas.addEventListener('pointerdown', (ev) => {
-            stopDemo(); spin = fall = 0; goal = null;
+            stopDemo(); spin = fall = 0;
             grab = { x: ev.clientX, y: ev.clientY, lx: ev.clientX, on: turn || queue.length ? null : hit(ev), angle: 0 };
             try { canvas.setPointerCapture(ev.pointerId); } catch (_) { /* old browser */ }
             wake();
@@ -279,7 +297,11 @@
         canvas.addEventListener('pointermove', (ev) => {
             if (!grab) return;
             const dx = ev.clientX - grab.x, dy = ev.clientY - grab.y;
-            if (!grab.on) { mark(-1); view = roll(view, dx * 0.009, dy * 0.009); spin = dx * 0.35; fall = dy * 0.35; grab.x = ev.clientX; grab.y = ev.clientY; return; }
+            if (!grab.on) {
+                const stop = table.move(dx * 0.009, dy * 0.009); spin = dx * 0.35; fall = stop ? 0 : dy * 0.35; grab.x = ev.clientX; grab.y = ev.clientY;
+                if (stop && !grab.told && !playing) { grab.told = true; tell('🔒 Stop! ' + big(held) + ' cannot go to the bottom. Press the 🔒 button to choose another colour.'); }
+                return;
+            }
             if (grab.layer === undefined) {
                 if (Math.hypot(dx, dy) < 9) return;
                 let best = 0;
@@ -306,29 +328,23 @@
         canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
         const button = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
         button('home-cube-mix', () => { stopDemo(); if (queue.length || turn) return; playing = true; moves = 0; push(randomMoves(22), true, 'mix'); tell('🔀 Mixed! Can you solve it? The clock starts with your first turn.'); });
-        // 🎨 which colour is at the bottom? The button opens six colours
+        // 🔒 which colour can never go to the bottom? The button opens six colours. At the start it is yellow, so white is at the bottom
         const NAMES = ['red', 'orange', 'white', 'yellow', 'green', 'blue'], open = document.getElementById('home-cube-down'), shelf = document.getElementById('home-cube-colours'), dots = [];
-        // the colour is a small painted picture of a sticker: a dark mode (of this site or of the browser) can never change it
-        function paintSticker(rgb) {
-            const p = document.createElement('canvas'); p.width = p.height = 96; p.setAttribute('aria-hidden', 'true');
-            const x = p.getContext('2d'); if (!x || !x.createLinearGradient) return p;
-            x.fillStyle = 'rgb(' + rgb + ')'; x.fillRect(0, 0, 96, 96);
-            const light = x.createLinearGradient(0, 0, 0, 96); light.addColorStop(0, 'rgba(255,255,255,0.42)'); light.addColorStop(0.36, 'rgba(255,255,255,0.08)'); light.addColorStop(0.6, 'rgba(0,0,0,0)'); light.addColorStop(1, 'rgba(0,0,0,0.13)');
-            x.fillStyle = light; x.fillRect(0, 0, 96, 96); return p;
-        }
-        function mark(k) { dots.forEach((d, i) => d.setAttribute('aria-pressed', String(i === k))); }
-        function bottom(k) {
-            stopDemo(); spin = fall = 0; grab = null;
-            const piece = puzzle.pieces.find((p) => p.home[k >> 1] === (k & 1 ? -1 : 1) && Math.abs(p.home[0]) + Math.abs(p.home[1]) + Math.abs(p.home[2]) === 1); // the middle piece of that colour, wherever it is now
-            goal = { from: view.slice(), to: standOn(view, piece.pos), t: 0 }; mark(k); tell('🎨 The ' + NAMES[k] + ' side is at the bottom now.'); wake();
+        function big(k) { return NAMES[k][0].toUpperCase() + NAMES[k].slice(1); }
+        function hold(k) {
+            stopDemo(); spin = fall = 0; grab = null; held = k;
+            const middle = (c) => puzzle.pieces.find((p) => p.home[c >> 1] === (c & 1 ? -1 : 1) && Math.abs(p.home[0]) + Math.abs(p.home[1]) + Math.abs(p.home[2]) === 1).pos; // the middle piece of that colour, wherever it is now
+            const from = view.slice(), top = middle(k), low = [0, 1, 2, 3, 4, 5].find((c) => middle(c).every((v, i) => v === -top[i]));
+            table.hold(top, from, YAW, 0.50); goal = { from, t: 0 }; dots.forEach((d, i) => d.setAttribute('aria-pressed', String(i === k)));
+            tell('🔒 ' + big(k) + ' cannot go to the bottom now. The ' + NAMES[low] + ' side is at the bottom.'); wake();
         }
         if (open && shelf) {
             NAMES.forEach((name, k) => {
-                const d = document.createElement('button'), rgb = COLOURS[k].map((v) => Math.round(255 * Math.pow(v, 0.45)));
-                d.type = 'button'; d.className = 'home-dot'; d.title = name; d.setAttribute('aria-label', 'Put ' + name + ' at the bottom'); d.setAttribute('aria-pressed', 'false'); d.style.background = 'rgb(' + rgb + ')'; d.appendChild(paintSticker(rgb));
-                d.addEventListener('click', () => { if (turn || queue.some((q) => q.who !== 'demo')) return; bottom(k); }); dots.push(d); shelf.appendChild(d);
+                const d = document.createElement('button'), rgb = screenColour(k);
+                d.type = 'button'; d.className = 'home-dot'; d.title = name; d.setAttribute('aria-label', big(k) + ' cannot go to the bottom'); d.setAttribute('aria-pressed', String(k === held)); d.style.background = 'rgb(' + rgb + ')'; d.appendChild(paintSticker(rgb));
+                d.addEventListener('click', () => { if (turn || queue.some((q) => q.who !== 'demo')) return; hold(k); }); dots.push(d); shelf.appendChild(d);
             });
-            open.addEventListener('click', () => { shelf.hidden = !shelf.hidden; open.setAttribute('aria-expanded', String(!shelf.hidden)); if (!shelf.hidden) tell('🎨 Which colour do you want at the bottom?'); });
+            open.addEventListener('click', () => { shelf.hidden = !shelf.hidden; open.setAttribute('aria-expanded', String(!shelf.hidden)); if (!shelf.hidden) tell('🔒 Which colour can NOT go to the bottom?'); });
         }
         button('home-cube-solve', () => {
             stopDemo(); if (queue.length || turn) return; playing = false;
@@ -340,7 +356,7 @@
         if (typeof IntersectionObserver === 'function') new IntersectionObserver((list) => { seen = list[list.length - 1].isIntersecting && !document.hidden; wake(); }).observe(canvas);
         document.addEventListener('visibilitychange', () => { seen = !document.hidden; wake(); });
         window.addEventListener('resize', wake);
-        Object.assign(api, { puzzle, state: () => ({ turn, queue, history, playing, moves, demo, view: view.slice(), goal }), draw, bottom });
+        Object.assign(api, { puzzle, state: () => ({ turn, queue, history, playing, moves, demo, view: view.slice(), goal, held, tilt: table.pitch }), draw, hold });
         wake();
     }
 

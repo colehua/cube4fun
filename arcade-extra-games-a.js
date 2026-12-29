@@ -83,30 +83,48 @@
         };
     }
 
+    // The start box and the end box of the games. The words are as big as they can be, they fit in the box, and they are easy to read on a phone too
+    const boxText = new Map();
+    function layOut(ctx, w, h, title, sub, seen) {
+        const key = [w, h, title, sub, Math.round(seen * 20)].join('|'), old = boxText.get(key), now = Date.now();
+        if (old && now - old.at < 1500) return old; // measured again now and then: the letters of the page can come later
+        const width = Math.min(w - 28, 620), room = width - 48, face = 'DynaPuff, Outfit, sans-serif', long = (t) => { const m = ctx.measureText(t); return (m && m.width) || 0; };
+        let big = Math.min(38, Math.max(27, 19 / seen)); for (; big > 13; big--) { ctx.font = `900 ${big}px ${face}`; if (long(title) <= room) break; }
+        let size = Math.min(27, Math.max(17, 14 / seen)), lines = [];
+        for (; ; size--) { // whole parts between the dots stay together when there is room
+            ctx.font = `700 ${size}px ${face}`; lines = []; let line = '';
+            for (const part of sub.split(' • ')) {
+                const more = line ? `${line} • ${part}` : part; if (long(more) <= room) { line = more; continue; }
+                if (line) lines.push(line); line = '';
+                for (const word of part.split(' ')) { const next = line ? `${line} ${word}` : word; if (line && long(next) > room) { lines.push(line); line = word; } else line = next; }
+            }
+            if (line) lines.push(line); if (size <= 11 || big + 46 + lines.length * size * 1.36 <= h - 24) break;
+        }
+        const made = { at: now, width, big, size, lines, high: big + 50 + lines.length * size * 1.36 };
+        if (boxText.size > 60) boxText.clear(); boxText.set(key, made); return made;
+    }
     function drawOverlay(ctx, w, h, title, sub, accent = '#fde047') {
         if (!title) return;
+        const cv = ctx.canvas, seen = Math.min(1.4, Math.max(0.35, (cv && cv.clientWidth > 0 ? cv.clientWidth : w) / w)); // how big the picture is on the screen
         ctx.save();
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+        const box = layOut(ctx, w, h, String(title), String(sub || 'Tap screen or press START to play!'), seen), bx = (w - box.width) / 2, by = (h - box.high) / 2;
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.5)';
         ctx.fillRect(0, 0, w, h);
-        const bw = Math.min(w - 36, 560);
-        const bh = 136;
-        const bx = (w - bw) / 2;
-        const by = (h - bh) / 2;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.93)';
         ctx.strokeStyle = accent;
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.roundRect(bx, by, bw, bh, 18);
+        ctx.roundRect(bx, by, box.width, box.high, 20);
         ctx.fill();
         ctx.stroke();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = accent;
-        ctx.font = '900 26px DynaPuff, Outfit, sans-serif';
-        ctx.fillText(title, w / 2, by + 48);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = '700 14px Outfit, sans-serif';
-        ctx.fillText(sub || 'Tap screen or press START to play!', w / 2, by + 92);
+        ctx.font = `900 ${box.big}px DynaPuff, Outfit, sans-serif`;
+        ctx.fillText(title, w / 2, by + 20 + box.big / 2);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = `700 ${box.size}px DynaPuff, Outfit, sans-serif`;
+        box.lines.forEach((line, i) => ctx.fillText(line, w / 2, by + 32 + box.big + (i + 0.5) * box.size * 1.36));
         ctx.restore();
     }
 
@@ -244,6 +262,41 @@
         ctx.restore();
     }
 
+    // 🕹️ The round move stick of Gobblox Escape, for every game: put a finger down and pull. It waits at its home place at the lower left.
+    //   o.box, o.canvas = where it lives · o.live() = is the game running · o.zone(x, y) = may a finger start it here (0 to 1 of the picture) · o.mouse = the mouse can pull it everywhere, too
+    //   o.always = you see it all the time · o.wake() = a press on the stick while the game waits · o.tap(e) = a short touch without a pull
+    //   It gives x and y (-1 to 1) and held (somebody pulls it).
+    function moveStick(o) {
+        const { box, canvas } = o, S = { x: 0, y: 0, held: false, shown: false }; let p = null;
+        const ring = document.createElement('div'), knob = document.createElement('i');
+        ring.className = 'move-stick' + (o.always ? ' always' : ''); ring.hidden = true; ring.setAttribute('aria-hidden', 'true'); ring.appendChild(knob); box.appendChild(ring); S.ring = ring;
+        const put = () => { knob.style.transform = `translate(${Math.round(S.x * 40)}px, ${Math.round(S.y * 40)}px)`; };
+        const rest = () => { p = null; S.x = 0; S.y = 0; S.held = false; ring.classList.remove('held'); ring.style.left = ''; ring.style.top = ''; put(); };
+        const pull = (e) => {
+            const dx = e.clientX - p.cx, dy = e.clientY - p.cy, far = Math.hypot(dx, dy), k = Math.max(44, far);
+            p.far = Math.max(p.far, Math.hypot(e.clientX - p.e.clientX, e.clientY - p.e.clientY)); S.x = far < 5 ? 0 : dx / k; S.y = far < 5 ? 0 : dy / k; put();
+        };
+        S.drop = rest;
+        S.show = (on) => { S.shown = Boolean(on); ring.hidden = !on; if (!on) rest(); };
+        S.takes = (e) => {
+            if (!S.shown || p || !o.live()) return false; if (e.target === ring) return true; if (e.pointerType !== 'touch' && !o.mouse) return false;
+            const r = canvas.getBoundingClientRect(); return !o.zone || o.zone((e.clientX - r.left) / (r.width || 1), (e.clientY - r.top) / (r.height || 1));
+        };
+        S.down = (e) => {
+            const r = ring.getBoundingClientRect(), b = box.getBoundingClientRect(), hx = r.left + r.width / 2, hy = r.top + r.height / 2, home = r.width > 0 && Math.hypot(e.clientX - hx, e.clientY - hy) < r.width / 2 + 6;
+            p = { id: e.pointerId, e, cx: home ? hx : e.clientX, cy: home ? hy : e.clientY, far: 0, at: performance.now(), home }; S.held = true; ring.classList.add('held');
+            if (!home) { const half = (r.width || 104) / 2; ring.style.left = `${Math.round(e.clientX - b.left - half)}px`; ring.style.top = `${Math.round(e.clientY - b.top - half)}px`; }
+            try { (e.target && e.target.setPointerCapture ? e.target : canvas).setPointerCapture(e.pointerId); } catch (_) {}
+            if (e.preventDefault) e.preventDefault(); pull(e);
+        };
+        ring.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (!o.live() && o.wake) o.wake(); if (S.takes(e)) S.down(e); });
+        window.addEventListener('pointermove', (e) => { if (p && e.pointerId === p.id) pull(e); });
+        const lift = (e) => { if (!p || e.pointerId !== p.id) return; const was = p; rest(); if (e.type === 'pointerup' && o.tap && !was.home && was.far < 9 && performance.now() - was.at < 350) o.tap(was.e); };
+        for (const w of ['pointerup', 'pointercancel', 'lostpointercapture']) window.addEventListener(w, lift);
+        window.addEventListener('blur', rest);
+        return S;
+    }
+
     function registerGame(id, api) {
         registry[id] = api;
     }
@@ -254,7 +307,7 @@
             safeSfx, safeAudio, safeCoins, safeConfetti,
             saveBestScore, readBestScore, setElText,
             isPanelActive, isTypingTarget, getCanvasPoint,
-            drawOverlay, drawMiniCubie, registerGame
+            drawOverlay, drawMiniCubie, registerGame, moveStick
         },
         getIds() {
             return Object.keys(registry);
@@ -297,8 +350,9 @@
         initAll() {
             for (const id of Object.keys(registry)) {
                 const g = registry[id];
+                if (g && g.isActive && g.isActive()) continue; // a file that comes late must not touch a game that is already running
                 if (g && g.reloadBest) g.reloadBest();
-                if (g && g.renderIdle) g.renderIdle();
+                if (g && g.renderIdle && isPanelActive(id)) g.renderIdle(); // the others paint when they open
             }
         }
     };
@@ -315,7 +369,7 @@
     // =========================================================================
     // GAME 29: ⭕ STAY IN THE CIRCLE
     // A block-world survival game: a camera behind you, block avatars with cube heads, a stud plate high in the
-    // sky, 29 different challenges, 8 maps, pushing, power-ups, health, chat, a leaderboard and a lobby.
+    // sky, 47 different challenges, 8 maps, pushing, power-ups, health, chat, a leaderboard and a lobby.
     // =========================================================================
     (function initCircleGame() {
         const canvas = document.getElementById('canvas-circle');
@@ -879,7 +933,7 @@
         }
         function renderIdle() {
             map = 0; round = 1; done = 0; twin = null; cam.yaw = 0.35; circle = { x: MID, y: MID, r: 190, tx: MID, ty: MID, tr: 190 }; player = newBody({ name: 'You', look: 0 }); coins = []; powers = []; bits = []; popups = []; killFeed = []; resetJoystick(); rivals = []; spawnRivals(); setPlaces(); player.y = MID + 60; player.x = MID; player.fx = 0.4; player.fy = 1;
-            ev = { type: 'CALM', timer: 9.9, max: 9.9, age: 0, d: {} }; updateHud(); draw('⭕ STAY IN THE CIRCLE!', '29 challenges • Move, JUMP and PUSH • Be the last cubie in the circle!', '#4ade80'); cam.yaw = 0;
+            ev = { type: 'CALM', timer: 9.9, max: 9.9, age: 0, d: {} }; updateHud(); draw('⭕ STAY IN THE CIRCLE!', `${LIST.length} challenges • Move, JUMP and PUSH • Be the last cubie in the circle!`, '#4ade80'); cam.yaw = 0;
         }
 
         const pointOf = (e) => { const p = getCanvasPoint(canvas, e); return { x: p.x / SC, y: p.y / SC }; };

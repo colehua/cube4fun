@@ -1475,7 +1475,7 @@
         H_API.setElText('mazeescape-best', H_API.readBestScore(BEST_KEY));
         loadLevel(1);
         syncDifficultyUI();
-        draw();
+        if (H_API.isPanelActive('mazeescape')) draw();
         requestAnimationFrame(loop);
 
         H_API.registerGame('mazeescape', {

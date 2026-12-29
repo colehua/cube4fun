@@ -14,7 +14,7 @@
         safeSfx, safeAudio, safeCoins, safeConfetti,
         saveBestScore, readBestScore, setElText,
         isPanelActive, isTypingTarget, getCanvasPoint,
-        drawOverlay, drawMiniCubie, registerGame
+        drawOverlay, drawMiniCubie, registerGame, moveStick
     } = Extra.helpers;
 
     function pauseOthers(myId) {
@@ -1441,6 +1441,7 @@
     // =========================================================================
     // GAME 54: 🕳️ CUBE HOLE.IO (SWALLOW THE BLOCKY CITY IN 60s!)
     // Grow your black hole by swallowing cones -> cars -> trees -> skyscrapers!
+    // SIZE 120 is enough for the SUPER TOWER: after that the hole gets as big as the whole town.
     // =========================================================================
     (function initHoleioGame() {
         const canvas = document.getElementById('canvas-holeio');
@@ -1454,26 +1455,38 @@
         const CITY = {
             cone: { models: ['trafficcone', 'hydrant'], half: 0.80, base: -1, h: 16 }, bush: { models: ['bushes', 'bushes', 'parkbench'], half: 0.86, base: -0.96, h: 22 },
             car: { models: ['citycarside', 'taxi'], half: 1.04, base: -0.55, h: 26 }, tree: { models: ['toptree', 'toppine'], half: 0.66, base: -1.05, h: 56 },
-            house: { models: ['townhouse', 'cornershop'], half: 0.70, base: -0.80, h: 64 }, tower: { models: ['glasstower', 'bricktower'], half: 0.52, base: -1, h: 150 }
+            house: { models: ['townhouse', 'cornershop'], half: 0.70, base: -0.80, h: 64 }, tower: { models: ['glasstower', 'bricktower'], half: 0.52, base: -1, h: 150 },
+            mega: { models: ['supertower'], half: 0.5, base: 0, h: 522 }
         };
         const PAINT = {
             car: [['#d92b35'], ['#2f6fe0'], ['#f3f5fa'], ['#1f8f5a'], ['#23262e'], ['#f08a24']], taxi: [['#ffc21e']], townhouse: [['#f0d9a8', '#a8412f'], ['#b9d4e6', '#4a5a70'], ['#e8c6b4', '#6d3b2c'], ['#cfe3c4', '#3f6b52']],
             cornershop: [['#c9674b', '#d0312d'], ['#d9c7a2', '#1f7a4d'], ['#7f93ab', '#e08a1e']], glasstower: [['#2f6f9f'], ['#2b7a78'], ['#4a5b8c'], ['#7a5a3a']], bricktower: [['#9c4a35'], ['#b98a5a'], ['#7c5a50']]
         };
         const ROAD = 220, GROUND = 0.8, EDGE = 200; // a street every 220 steps; the ground picture has 0.8 points for each step and 200 steps of country around
+        // 🏙️ the SUPER TOWER: only a big hole can swallow it. Then the hole grows until it is as wide as the town (its picture comes from tools/make-super-tower.mjs)
+        const MEGA = { need: 120, r: 70, pts: 2000, time: 10, wait: 4, spots: [[990, 990], [330, 990], [990, 330], [330, 330]] };
+        let towerPic = null;
+        const towerReady = () => { if (!towerPic && typeof Image === 'function') { towerPic = new Image(); towerPic.src = 'super-tower.png?v=1'; } return Boolean(towerPic && towerPic.complete && towerPic.naturalWidth); };
+        const canEat = (p) => (p.need ? hole.r >= p.need : p.r < hole.r * 0.92);
+        const zoomFor = (r) => (r <= 125 ? 1 - Math.max(0, r - 22) * 0.0022 : 0.773 * Math.pow(125 / r, 0.443)); // a bigger hole sees more of the town
+        const near = () => (canvas.clientWidth > 0 ? Math.max(1, Math.min(1.75, 640 / canvas.clientWidth)) : 1); // bigger words on a small screen
 
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), timeLeft = 60, eaten = 0;
         let hole = { x: WORLD / 2, y: WORLD / 2, r: 22 };
-        let props = [], popups = [], falling = [], dust = [], ground = null, missed = false, idleTries = 0, clock = 0, ptrTarget = null, keys = { l: false, r: false, u: false, d: false };
+        let giant = null, shake = 0, told = false, lastSound = -1, props = [], popups = [], falling = [], dust = [], ground = null, missed = false, idleTries = 0, clock = 0, keys = { l: false, r: false, u: false, d: false };
+        // 🕹️ the round stick of Gobblox Escape: it comes to your finger, wherever you put it
+        const noStick = () => ({ x: 0, y: 0, held: false, show() {}, drop() {}, takes: () => false, down() {} }), stage = canvas.parentElement || canvas;
+        const stick = (moveStick || noStick)({ box: stage, canvas, live: () => active && !paused, mouse: true });
 
         function getHoleCam() {
             const C3 = global.Cube3D;
             if (!C3) return null;
+            const z = zoomFor(hole.r);
             return C3.makeTiltedCam(W, H, {
-                cx: hole.x, cy: hole.y,
+                cx: hole.x, cy: hole.y, halfH: H * 0.5 / z,
                 screenCy: H * 0.55, depthBase: 2.8, tiltStrength: 0.6,
-                scaleX: 0.9, tiltY: 0.72, heightScale: 0.95
+                scaleX: 0.9 * z, tiltY: 0.72 * z, heightScale: 0.95 * z
             });
         }
 
@@ -1499,6 +1512,7 @@
                 { kind: 'tower', r: 50, pts: 260, grow: 2.6, col: '#a855f7', n: 10 }
             ];
             const pick = (list) => list[Math.floor(Math.random() * list.length)], lanes = Math.floor(WORLD / ROAD), rnd = (a, b) => a + Math.random() * (b - a);
+            const [mx, my] = active ? pick(MEGA.spots) : MEGA.spots[0]; props.push({ kind: 'mega', model: CITY.mega.models[0], r: MEGA.r, need: MEGA.need, pts: MEGA.pts, grow: 0, col: '#2f6f9f', x: mx, y: my, wob: 0 });
             // big things first, so that everything finds a free place: cars and cones on the streets, the rest on the blocks
             for (const d of [...defs].reverse()) {
                 for (let i = 0; i < d.n; i++) {
@@ -1527,7 +1541,8 @@
             active = true; paused = false;
             score = 0; eaten = 0; timeLeft = 60;
             hole = { x: WORLD / 2, y: WORLD / 2, r: 22 };
-            ptrTarget = null; popups = [];
+            popups = []; giant = null; shake = 0; told = false; lastSound = -1; stick.show(true); stick.drop();
+            setElText('holeio-status', `🏙️ Grow to SIZE ${MEGA.need}, then swallow the SUPER TOWER: it makes you as big as the town!`);
             seedCity();
             const pBtn = document.getElementById('btn-holeio-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
@@ -1541,6 +1556,7 @@
             if (!active) return;
             paused = !paused;
             const pBtn = document.getElementById('btn-holeio-pause');
+            stick.show(!paused);
             if (paused) {
                 if (raf) cancelAnimationFrame(raf);
                 if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
@@ -1554,66 +1570,71 @@
             }
         }
 
+        // the time is over, or (won) nothing is left of the town
+        function finish(won) {
+            active = false; stick.show(false);
+            if (raf) cancelAnimationFrame(raf);
+            const rest = won ? Math.round(timeLeft * 50) : 0; score += rest;
+            best = saveBestScore(BEST_KEY, score, 'holeio-best');
+            const bon = Math.floor(score / 110);
+            if (bon > 0) safeCoins(bon, won ? 'You ate the whole town!' : 'Cube Hole.io!', 'holeio', false);
+            safeSfx('fanfare'); safeConfetti(won ? 90 : 22);
+            updateHud(); setElText('holeio-status', won ? '👑 The whole town is in your hole!' : giant ? '🕳️ So close! Only a few things were left.' : `🏙️ Next time: SIZE ${MEGA.need}, then the super tower!`);
+            if (won) draw('👑 YOU ATE THE WHOLE TOWN!', `${eaten} things and the super tower • ${timeLeft.toFixed(1)} seconds left: +${rest} points • Score: ${score}`, '#fde047');
+            else draw('🕳️ CITY SWALLOWED!', `Ate ${eaten} blocks • Final Size: ${Math.round(hole.r)} • Score: ${score}`, '#a855f7');
+        }
+
+        function swallowTower() {
+            giant = { t: 0, from: hole.r }; timeLeft += MEGA.time; shake = 1; safeSfx('explosion'); safeConfetti(36);
+            popups = []; popups.push({ x: hole.x, y: hole.y - hole.r, text: `🏙️ +${MEGA.pts} • ⏱️ +${MEGA.time}s`, color: '#fde047', life: 120, big: 1.5 });
+            for (let k = 0; k < 34; k++) { const a = Math.random() * 6.283, q = 50 + Math.random() * 40; dust.push({ x: hole.x + Math.cos(a) * q, y: hole.y + Math.sin(a) * q, vx: Math.cos(a) * 90, vy: Math.sin(a) * 70, r: 16 + Math.random() * 14, t: 0 }); }
+            setElText('holeio-status', '👑 You get as big as the town! Swallow everything that is left!');
+        }
+
         function update(dt) {
-            timeLeft -= dt;
-            if (timeLeft <= 0) {
-                active = false;
-                if (raf) cancelAnimationFrame(raf);
-                best = saveBestScore(BEST_KEY, score, 'holeio-best');
-                const bon = Math.floor(score / 110);
-                if (bon > 0) safeCoins(bon, 'Cube Hole.io!', 'holeio', false);
-                safeSfx('fanfare'); safeConfetti(22);
-                updateHud();
-                draw('🕳️ CITY SWALLOWED!', `Ate ${eaten} blocks • Final Size: ${Math.round(hole.r)} • Score: ${score}`, '#a855f7');
-                return;
-            }
+            if (!giant || giant.t > MEGA.wait) timeLeft -= dt; // the clock waits while the super tower falls and the hole grows
+            if (timeLeft <= 0) { finish(false); return; }
             let ix = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
             let iy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
-            if (ix === 0 && iy === 0 && ptrTarget) {
-                if (is3D()) {
-                    const cam = getHoleCam();
-                    if (cam) {
-                        const wp = cam.unproject(ptrTarget.x, ptrTarget.y);
-                        const dx = wp.x - hole.x, dy = wp.y - hole.y, d = Math.hypot(dx, dy);
-                        if (d > 10) { ix = dx / d; iy = dy / d; }
-                    }
-                } else {
-                    const dx = ptrTarget.x - W / 2, dy = ptrTarget.y - H / 2, d = Math.hypot(dx, dy);
-                    if (d > 10) { ix = dx / d; iy = dy / d; }
-                }
-            } else if (ix !== 0 || iy !== 0) {
+            if (ix !== 0 || iy !== 0) {
                 const m = Math.hypot(ix, iy); ix /= m; iy /= m;
-            }
+            } else if (Math.hypot(stick.x, stick.y) > 0.12) { ix = stick.x; iy = stick.y; } // a small pull is slow, a big pull is fast
             const spd = 230 + hole.r * 0.8;
-            hole.x = Math.max(hole.r, Math.min(WORLD - hole.r, hole.x + ix * spd * dt));
-            hole.y = Math.max(hole.r, Math.min(WORLD - hole.r, hole.y + iy * spd * dt));
+            if (giant) { giant.t += dt; const k = Math.max(0, Math.min(1, (giant.t - 1) / 2.6)); hole.r = giant.from + (WORLD / 2 - giant.from) * k * k * (3 - 2 * k); if (k > 0 && k < 1) shake = Math.max(shake, 0.45); }
+            shake = Math.max(0, shake - dt * 1.3);
+            const edge = Math.min(hole.r, WORLD / 4);
+            hole.x = Math.max(edge, Math.min(WORLD - edge, hole.x + ix * spd * dt));
+            hole.y = Math.max(edge, Math.min(WORLD - edge, hole.y + iy * spd * dt));
 
             clock += dt;
             for (const p of props) { // the traffic drives; at the end of the street it comes back on the other side
                 if (!p.lane) continue;
                 p[p.lane] += p.way * 36 * dt; if (p[p.lane] > WORLD - 20) p[p.lane] = 20; else if (p[p.lane] < 20) p[p.lane] = WORLD - 20;
             }
-            for (let i = falling.length - 1; i >= 0; i--) if ((falling[i].t += dt * 1.9) >= 1) falling.splice(i, 1);
+            for (let i = falling.length - 1; i >= 0; i--) if ((falling[i].t += dt * falling[i].rate) >= 1) falling.splice(i, 1);
             for (let i = dust.length - 1; i >= 0; i--) { const u = dust[i]; u.x += u.vx * dt; u.y += u.vy * dt; if ((u.t += dt * 1.8) >= 1) dust.splice(i, 1); }
             for (let i = props.length - 1; i >= 0; i--) {
                 const p = props[i];
-                if (p.r < hole.r * 0.92 && Math.hypot(p.x - hole.x, p.y - hole.y) < hole.r) {
+                if (canEat(p) && Math.hypot(p.x - hole.x, p.y - hole.y) < hole.r * (p.need ? 0.75 : 1)) {
                     props.splice(i, 1);
-                    falling.push({ p, dx: p.x - hole.x, dy: p.y - hole.y, t: 0, spin: Math.random() < 0.5 ? -1 : 1 });
-                    for (let k = 0; k < Math.min(9, 2 + p.r / 6); k++) { const a = Math.random() * 6.283; dust.push({ x: p.x, y: p.y, vx: Math.cos(a) * p.r * 1.6, vy: Math.sin(a) * p.r * 1.2, r: p.r * 0.35 + 3, t: 0 }); }
+                    falling.push({ p, dx: p.x - hole.x, dy: p.y - hole.y, t: 0, spin: Math.random() < 0.5 ? -1 : 1, rate: p.need ? 0.6 : 1.9 });
+                    for (let k = 0; k < (giant ? 2 : Math.min(9, 2 + p.r / 6)); k++) { const a = Math.random() * 6.283; dust.push({ x: p.x, y: p.y, vx: Math.cos(a) * p.r * 1.6, vy: Math.sin(a) * p.r * 1.2, r: p.r * 0.35 + 3, t: 0 }); }
                     eaten++;
                     score += p.pts;
-                    hole.r = Math.min(125, hole.r + p.grow);
-                    safeSfx(p.pts >= 130 ? 'score' : 'brick');
-                    if (p.pts >= 130) popups.push({ x: hole.x, y: hole.y - hole.r, text: `+${p.pts} 🏙️`, color: '#fde047', life: 34 });
+                    if (p.need) { swallowTower(); continue; }
+                    if (!giant) hole.r = Math.min(125, hole.r + p.grow);
+                    if (!giant || clock - lastSound > 0.08) { lastSound = clock; safeSfx(p.pts >= 130 ? 'score' : 'brick'); }
+                    if (p.pts >= 130 && !giant) popups.push({ x: hole.x, y: hole.y - hole.r, text: `+${p.pts} 🏙️`, color: '#fde047', life: 34 });
                 }
             }
             for (let i = popups.length - 1; i >= 0; i--) {
                 popups[i].y -= 30 * dt; popups[i].life -= dt * 60;
                 if (popups[i].life <= 0) popups.splice(i, 1);
             }
+            if (!told && !giant && hole.r >= MEGA.need) { told = true; safeSfx('upgrade'); setElText('holeio-status', '😋 You are big enough! Follow the arrow and swallow the SUPER TOWER!'); }
             if (score > best) best = saveBestScore(BEST_KEY, score, 'holeio-best');
             updateHud();
+            if (!props.length && !falling.length) finish(true);
         }
 
         // The ground, painted one time: asphalt with lines and cracks, pavements, lawns, parks and squares
@@ -1649,31 +1670,46 @@
             return c;
         }
 
+        // the land around the town: meadows and fields with hedges, as you see them from a plane
+        function drawCountry(at) {
+            ctx.fillStyle = 'rgba(93,138,69,0.955)'; ctx.fillRect(-12, -12, W + 24, H + 24); ctx.fillRect(-12, -12, W + 24, H + 24);
+            const step = (WORLD + EDGE * 2 + 20) / 6, first = -EDGE - 10, i0 = Math.floor((hole.x - first) / step), j0 = Math.floor((hole.y - first) / step), far = Math.ceil(2.1 / zoomFor(hole.r)), TONES = ['#7fa04a', '#a9a44e', '#5f8f3f', '#c2ad5a', '#6d9a48', '#8a7a48'];
+            for (let j = j0 - far; j <= j0 + far; j++) for (let i = i0 - far; i <= i0 + far; i++) {
+                if (i >= 0 && i < 6 && j >= 0 && j < 6) continue; // here is the town
+                const x = first + i * step + 9, y = first + j * step + 9, e = step - 18, a = at(x, y), b = at(x + e, y), c = at(x + e, y + e), d = at(x, y + e); if (c.y < -10 || a.y > H + 10 || Math.max(b.x, c.x) < -10 || Math.min(a.x, d.x) > W + 10) continue;
+                const n = ((i * 7 + j * 13) % 6 + 6) % 6; ctx.fillStyle = 'rgba(48,82,38,0.9)'; ctx.beginPath(); ctx.moveTo(a.x - 1.5, a.y - 1); ctx.lineTo(b.x + 1.5, b.y - 1); ctx.lineTo(c.x + 2, c.y + 2); ctx.lineTo(d.x - 2, d.y + 2); ctx.closePath(); ctx.fill(); // the hedge
+                ctx.globalAlpha = 0.95; ctx.fillStyle = TONES[n]; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+                ctx.strokeStyle = n % 2 ? 'rgba(90,70,30,0.22)' : 'rgba(220,240,160,0.16)'; ctx.lineWidth = Math.max(1, 5 * a.s); ctx.beginPath(); for (let k = 1; k < 9; k++) { const u = k / 9, p = n < 3 ? at(x + e * u, y) : at(x, y + e * u), q = n < 3 ? at(x + e * u, y + e) : at(x + e, y + e * u); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); } ctx.stroke();
+            }
+        }
+
         // One painter for both views. at(x, y) = place on the screen and size of one step
         function drawWorld(cam) {
-            const at = cam ? (x, y) => { const q = cam.project(x, y, 0); return { x: q.x, y: q.y, s: q.sx, k: q.sy / q.sx }; } : (x, y) => ({ x: x - hole.x + W / 2, y: y - hole.y + H / 2, s: 1, k: 1 });
-            ctx.fillStyle = '#5d8a45'; ctx.fillRect(0, 0, W, H);
+            const flat = zoomFor(hole.r), at = cam ? (x, y) => { const q = cam.project(x, y, 0); return { x: q.x, y: q.y, s: q.sx, k: q.sy / q.sx }; } : (x, y) => ({ x: (x - hole.x) * flat + W / 2, y: (y - hole.y) * flat + H / 2, s: flat, k: 1 });
+            drawCountry(at);
             if (!ground) ground = paintGround() || 'none';
             const gx = (x) => (x + EDGE) * GROUND;
             if (ground === 'none') { ctx.fillStyle = '#4a4d55'; ctx.fillRect(0, 0, W, H); }
-            else if (!cam) ctx.drawImage(ground, W / 2 - hole.x - EDGE, H / 2 - hole.y - EDGE, WORLD + EDGE * 2, WORLD + EDGE * 2);
+            else if (!cam) ctx.drawImage(ground, W / 2 - (hole.x + EDGE) * flat, H / 2 - (hole.y + EDGE) * flat, (WORLD + EDGE * 2) * flat, (WORLD + EDGE * 2) * flat);
             else for (let y = 0; y < H; y += 3) { // the ground lies flat: one thin strip after the other
                 const l = cam.unproject(0, y + 1.5), r = cam.unproject(W, y + 1.5), n = ground.width, sy = gx(l.y); if (sy < 0 || sy > n - 2) continue;
                 const a = gx(l.x), b = gx(r.x), k = W / (b - a), from = Math.max(0, a), to = Math.min(n, b); if (to > from) ctx.drawImage(ground, from, sy, to - from, Math.min(n - sy, 3 / k + 0.6), (from - a) * k, y, (to - from) * k, 3.6);
             }
             missed = false;
             const seen = [], C = (p) => CITY[p.kind];
-            for (const p of props) { const q = at(p.x, p.y); if (q.x > -170 && q.x < W + 170 && q.y > -60 && q.y < H + 230) seen.push({ p, q }); }
+            for (const p of props) { const q = at(p.x, p.y); if (q.x > -170 && q.x < W + 170 && q.y > -60 && q.y < H + (p.need ? 500 : 230)) seen.push({ p, q }); }
             // shadows first: the sun stands in the upper left
             for (const { p, q } of seen) {
                 const R = p.r * q.s, long = C(p).h * q.s * 0.55; ctx.fillStyle = 'rgba(12,18,30,0.30)'; ctx.beginPath();
-                if (p.kind === 'tower' || p.kind === 'house') { const a = R * 0.86, b = a * q.k; ctx.moveTo(q.x - a, q.y + b); ctx.lineTo(q.x + a, q.y + b); ctx.lineTo(q.x + a + long, q.y + b * 0.4 + long * 0.22); ctx.lineTo(q.x + a + long, q.y - b + long * 0.22); ctx.lineTo(q.x + a, q.y - b); ctx.closePath(); } else ctx.ellipse(q.x + long * 0.42, q.y + long * 0.10, R * 0.72 + long * 0.35, R * 0.52 * q.k + 1, 0.12, 0, 6.2832);
+                if (p.kind === 'tower' || p.kind === 'house' || p.need) { const a = R * (p.need ? 0.72 : 0.86), b = a * q.k; ctx.moveTo(q.x - a, q.y + b); ctx.lineTo(q.x + a, q.y + b); ctx.lineTo(q.x + a + long, q.y + b * 0.4 + long * 0.22); ctx.lineTo(q.x + a + long, q.y - b + long * 0.22); ctx.lineTo(q.x + a, q.y - b); ctx.closePath(); } else ctx.ellipse(q.x + long * 0.42, q.y + long * 0.10, R * 0.72 + long * 0.35, R * 0.52 * q.k + 1, 0.12, 0, 6.2832);
                 ctx.fill();
-                if (p.r < hole.r * 0.92) { ctx.strokeStyle = 'rgba(255,226,92,0.75)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.ellipse(q.x, q.y, Math.max(6, R * 1.06), Math.max(4, R * 0.95 * q.k), 0, 0, 6.2832); ctx.stroke(); } // you can eat it
+                if (canEat(p)) { ctx.strokeStyle = 'rgba(255,226,92,0.75)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.ellipse(q.x, q.y, Math.max(6, R * 1.06), Math.max(4, R * 0.95 * q.k), 0, 0, 6.2832); ctx.stroke(); } // you can eat it
             }
-            const H0 = at(hole.x, hole.y), rx = hole.r * H0.s, ry = rx * H0.k; seen.push({ hole: true, q: { x: H0.x, y: H0.y - ry } });
+            // a round hole seen from the side: the near half is a little bigger than the far half
+            const H0 = at(hole.x, hole.y), lean = cam ? hole.r * cam.tiltStrength / (cam.halfH * cam.depthBase) : 0, less = 1 - lean * lean, rx = hole.r * H0.s / Math.sqrt(less), ry = hole.r * H0.s * H0.k / less; H0.y += ry * lean; seen.push({ hole: true, q: { x: H0.x, y: H0.y - ry } });
             seen.sort((a, b) => a.q.y - b.q.y);
             const show = (p, x, y, s, angle, small) => {
+                if (p.need) { drawTower(x, y, s, angle); return; }
                 const c = C(p), size = 2 * p.r * s * small / c.half, up = c.base * 0.697 * size / 2;
                 ctx.save(); ctx.translate(x, y); if (angle) ctx.rotate(angle);
                 const ok = Boolean(global.CubeProps && global.CubeProps.draw(ctx, p.model, 0, up, size, { colors: p.colors, flip: p.lane === 'x' ? p.way < 0 : p.lane ? false : p.flip && p.kind !== 'house' && p.kind !== 'tower' }));
@@ -1681,21 +1717,54 @@
                 ctx.restore();
             };
             for (const e of seen) {
-                if (e.hole) { drawHole(H0, rx, ry, show); continue; }
-                const d = Math.hypot(e.p.x - hole.x, e.p.y - hole.y), rocks = d < hole.r + e.p.r * 0.7 ? Math.sin(clock * 17 + e.p.wob) * 0.045 : 0; // too big, but it shakes at the edge
+                if (e.hole) { drawHole(H0, rx, ry, show, at); continue; }
+                const d = Math.hypot(e.p.x - hole.x, e.p.y - hole.y), rocks = d < hole.r + e.p.r * 0.7 ? Math.sin(clock * 17 + e.p.wob) * (e.p.need ? 0.014 : 0.045) : 0; // too big, but it shakes at the edge
                 const hides = e.p.r > 24 && e.q.y > H0.y && Math.abs(e.q.x - H0.x) < e.p.r * e.q.s + rx * 0.5 && e.q.y - C(e.p).h * 1.15 * e.q.s < H0.y + ry * 0.6; // it stands before the hole
                 if (hides) ctx.globalAlpha = 0.45;
                 show(e.p, e.q.x, e.q.y + (rocks ? 2 : 0), e.q.s, rocks, 1); ctx.globalAlpha = 1;
             }
             for (const u of dust) { const q = at(u.x, u.y); ctx.fillStyle = `rgba(196,182,158,${(0.42 * (1 - u.t)).toFixed(3)})`; ctx.beginPath(); ctx.arc(q.x, q.y - u.t * 14, u.r * q.s * (0.6 + u.t), 0, 6.2832); ctx.fill(); }
-            ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(10,14,24,0.8)';
-            for (const pp of popups) { const q = at(pp.x, pp.y); ctx.strokeText(pp.text, q.x, q.y - 34); ctx.fillStyle = pp.color; ctx.fillText(pp.text, q.x, q.y - 34); }
+            if (cam && flat < 0.75) { const air = ctx.createLinearGradient(0, 0, 0, H * 0.42), a = Math.min(0.5, (0.75 - flat) * 1.3); air.addColorStop(0, `rgba(196,220,240,${a.toFixed(3)})`); air.addColorStop(1, 'rgba(196,220,240,0)'); ctx.fillStyle = air; ctx.fillRect(-12, -12, W + 24, H * 0.42 + 12); } // the air far away is pale
+            const mega = props.find((p) => p.need); if (mega) drawSign(at(mega.x, mega.y), H0);
+            ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(10,14,24,0.8)';
+            for (const pp of popups) { const q = at(pp.x, giant ? hole.y : pp.y); q.x = Math.max(120, Math.min(W - 120, q.x)); q.y = Math.max(130, q.y); ctx.font = `900 ${Math.round(16 * near() * (pp.big || 1))}px Outfit, sans-serif`; ctx.strokeText(pp.text, q.x, q.y - 34); ctx.fillStyle = pp.color; ctx.fillText(pp.text, q.x, q.y - 34); }
+        }
+
+        // the picture has 200 points for one step of the model (= two times the radius); the middle of its ground floor is at (150, 800)
+        function drawTower(x, y, s, angle) {
+            const k = MEGA.r * s / 100;
+            ctx.save(); ctx.translate(x, y); if (angle) ctx.rotate(angle);
+            if (towerReady()) ctx.drawImage(towerPic, -150 * k, -800 * k, 300 * k, 920 * k);
+            else { // until the picture is here
+                missed = true; ctx.fillStyle = '#8b8f98'; ctx.beginPath(); ctx.ellipse(0, 0, 100 * k, 66 * k, 0, 0, 6.2832); ctx.fill();
+                ctx.fillStyle = '#2f6f9f'; ctx.beginPath(); ctx.moveTo(-85 * k, 0); ctx.lineTo(-52 * k, -640 * k); ctx.lineTo(52 * k, -640 * k); ctx.lineTo(85 * k, 0); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#ffe39a'; for (let j = 0; j < 14; j++) for (let i = 0; i < 4; i++) if ((i * 7 + j * 5) % 3) ctx.fillRect((-44 + i * 24) * k, (-600 + j * 40) * k, 14 * k, 20 * k);
+                ctx.fillStyle = '#ffc83a'; ctx.fillRect(-60 * k, -660 * k, 120 * k, 26 * k); ctx.fillStyle = '#b8c2d1'; ctx.fillRect(-4 * k, -746 * k, 8 * k, 90 * k);
+            }
+            if (Math.sin(clock * 4) > 0) { ctx.fillStyle = 'rgba(255,60,50,0.28)'; ctx.beginPath(); ctx.arc(0, -746 * k, 22 * k, 0, 6.2832); ctx.fill(); ctx.fillStyle = '#ff5a4a'; ctx.beginPath(); ctx.arc(0, -746 * k, 8 * k, 0, 6.2832); ctx.fill(); } // the red light for the planes
+            ctx.restore();
+        }
+
+        // The sign on the super tower. When the tower is out of the picture, an arrow at the edge shows the way
+        function drawSign(q, H0) {
+            const ready = hole.r >= MEGA.need, tall = CITY.mega.h * q.s, big = near() * (ready ? 1 + 0.06 * Math.sin(clock * 7) : 1), colour = ready ? '#86efac' : '#fde047';
+            ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeStyle = colour; ctx.lineWidth = 2.5;
+            if (q.x > -20 && q.x < W + 20 && q.y > 60 && q.y - tall < H - 60) {
+                ctx.translate(Math.max(70 * big, Math.min(W - 70 * big, q.x)), Math.max(110, Math.min(H - 34, q.y - tall * 0.42))); ctx.scale(big, big);
+                ctx.fillStyle = ready ? 'rgba(21,128,61,0.95)' : 'rgba(15,23,42,0.88)'; ctx.beginPath(); ctx.roundRect(-62, -17, 124, 34, 11); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 17px Outfit, sans-serif'; ctx.fillText(ready ? '😋 EAT ME!' : `🔒 SIZE ${MEGA.need}`, 0, 1);
+            } else if (active) {
+                const dx = q.x - H0.x, dy = q.y - H0.y, far = Math.max(Math.abs(dx) / (W / 2 - 46 * big), Math.abs(dy) / (dy < 0 ? H0.y - 118 : H - 46 * big - H0.y)) || 1, x = H0.x + dx / far; let y = H0.y + dy / far; const wide = canvas.clientWidth || W; if (x < 130 * W / wide) y = Math.min(y, H - 126 * W / wide - 30 * big); // not under the stick
+                ctx.translate(x, y); ctx.scale(big, big); ctx.fillStyle = ready ? 'rgba(21,128,61,0.95)' : 'rgba(15,23,42,0.88)'; ctx.beginPath(); ctx.arc(0, 0, 21, 0, 6.2832); ctx.fill(); ctx.stroke();
+                ctx.font = '20px Outfit, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.fillText('🏙️', 0, 1); ctx.rotate(Math.atan2(dy, dx)); ctx.fillStyle = colour; ctx.beginPath(); ctx.moveTo(37, 0); ctx.lineTo(24, -11); ctx.lineTo(24, 11); ctx.closePath(); ctx.fill();
+            }
+            ctx.restore();
         }
 
         // A deep pit: broken asphalt, gravel and layers of earth on the far wall, black in the depth
-        function drawHole(q, rx, ry, show) {
+        function drawHole(q, rx, ry, show, at) {
             const oval = (x, y, a, b, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, a, b, 0, 0, 6.2832); ctx.fill(); };
-            ctx.fillStyle = 'rgba(20,20,26,0.55)'; ctx.beginPath(); for (let k = 0; k <= 40; k++) { const a = k / 40 * 6.2832, j = 1.07 + 0.045 * Math.sin(k * 2.3) + 0.03 * Math.sin(k * 5.1), x = q.x + Math.cos(a) * rx * j, y = q.y + Math.sin(a) * ry * j; if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.fill();
+            ctx.fillStyle = 'rgba(20,20,26,0.55)'; ctx.beginPath(); const parts = rx > 90 ? 160 : 40, crack = Math.min(1, 60 / rx); for (let k = 0; k <= parts; k++) { const a = k / parts * 6.2832, j = 1 + crack * (0.07 + 0.045 * Math.sin(k * 2.3) + 0.03 * Math.sin(k * 5.1)), x = q.x + Math.cos(a) * rx * j, y = q.y + Math.sin(a) * ry * j; if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.fill();
             ctx.save(); ctx.beginPath(); ctx.ellipse(q.x, q.y, rx, ry, 0, 0, 6.2832); ctx.clip();
             oval(q.x, q.y, rx, ry, '#7b7e86'); ['#4a4c53', '#94836a', '#8a6038', '#6d4727', '#4c301c', '#2e1c12', '#160d0a', '#040306'].forEach((col, k) => oval(q.x + Math.sin(k * 2) * rx * 0.012, q.y + ry * (0.05 + k * 0.095), rx * (1 - k * 0.012), ry * (1 - k * 0.012), col));
             ctx.strokeStyle = 'rgba(168,110,255,0.42)'; ctx.lineWidth = Math.max(1.4, rx * 0.035); for (let k = 0; k < 3; k++) { const a = clock * 2.2 + k * 2.09; ctx.beginPath(); ctx.ellipse(q.x, q.y + ry * 0.62, rx * (0.72 - k * 0.17), ry * (0.42 - k * 0.09), 0, a, a + 1.5); ctx.stroke(); }
@@ -1703,18 +1772,29 @@
             // what you ate tumbles down: visible above the near edge only
             if (falling.length) {
                 ctx.save(); ctx.beginPath(); ctx.ellipse(q.x, q.y, rx, ry, 0, 0, Math.PI); ctx.lineTo(q.x - rx, q.y - 900); ctx.lineTo(q.x + rx, q.y - 900); ctx.closePath(); ctx.clip();
-                for (const f of falling) { const m = 1 - Math.min(1, f.t * 1.5), deep = f.t * f.t * (ry * 2.2 + CITY[f.p.kind].h * q.s * 1.6); ctx.globalAlpha = 1 - f.t * f.t * 0.6; show(f.p, q.x + f.dx * q.s * m, q.y + f.dy * q.s * q.k * m + deep, q.s, f.spin * f.t * 0.75, 1 - f.t * 0.35); }
+                for (const f of falling) {
+                    if (f.p.need) { const m = 1 - Math.min(1, f.t * 3); ctx.globalAlpha = 1; show(f.p, q.x + f.dx * q.s * m, q.y + f.dy * q.s * q.k * m + f.t * f.t * (CITY.mega.h * q.s * 1.1 + 70), q.s, Math.sin(clock * 31) * 0.012, 1); continue; } // the super tower goes straight down
+                    if (giant) { const w = at(f.p.x, f.p.y); ctx.globalAlpha = 1 - f.t * f.t * 0.6; show(f.p, w.x, w.y + f.t * f.t * 170, w.s, f.spin * f.t * 0.75, 1 - f.t * 0.35); continue; }
+                    const m = 1 - Math.min(1, f.t * 1.5), deep = f.t * f.t * (ry * 2.2 + CITY[f.p.kind].h * q.s * 1.6); ctx.globalAlpha = 1 - f.t * f.t * 0.6; show(f.p, q.x + f.dx * q.s * m, q.y + f.dy * q.s * q.k * m + deep, q.s, f.spin * f.t * 0.75, 1 - f.t * 0.35); }
                 ctx.restore();
             }
             ctx.strokeStyle = '#c9a4ff'; ctx.lineWidth = Math.max(2, rx * 0.045); ctx.beginPath(); ctx.ellipse(q.x, q.y, rx, ry, 0, 0, Math.PI); ctx.stroke(); ctx.strokeStyle = 'rgba(201,164,255,0.45)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, rx, ry, 0, Math.PI, Math.PI * 2); ctx.stroke();
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#a855f7') {
-            drawWorld(is3D() ? getHoleCam() : null);
+            ctx.save(); if (shake > 0) ctx.translate(Math.sin(clock * 61) * 7 * shake, Math.cos(clock * 47) * 6 * shake);
+            drawWorld(is3D() ? getHoleCam() : null); ctx.restore();
 
-            ctx.fillStyle = 'rgba(15,23,42,0.84)'; ctx.beginPath(); ctx.roundRect(14, 12, 245, 36, 10); ctx.fill();
-            ctx.fillStyle = '#fde047'; ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'left';
-            ctx.fillText(`🕳️ SIZE ${Math.round(hole.r)} • ⏱️ ${Math.max(0, timeLeft).toFixed(1)}s`, 26, 35);
+            const ready = hole.r >= MEGA.need, part = Math.max(0.04, Math.min(1, (hole.r - 22) / (MEGA.need - 22)));
+            ctx.save(); ctx.translate(14, 12); ctx.scale(near(), near()); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+            ctx.fillStyle = 'rgba(15,23,42,0.84)'; ctx.beginPath(); ctx.roundRect(0, 0, 245, 62, 10); ctx.fill();
+            ctx.fillStyle = '#fde047'; ctx.font = '900 15px Outfit, sans-serif';
+            ctx.fillText(`🕳️ SIZE ${Math.round(hole.r)} • ⏱️ ${Math.max(0, timeLeft).toFixed(1)}s`, 12, 23);
+            ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.beginPath(); ctx.roundRect(10, 33, 225, 21, 10); ctx.fill();
+            ctx.fillStyle = giant ? '#a855f7' : ready ? (Math.sin(clock * 7) > 0 ? '#22c55e' : '#15803d') : '#b45309'; ctx.beginPath(); ctx.roundRect(10, 33, 225 * part, 21, 10); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.font = '800 12.5px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(giant ? `👑 TOWN SIZE! ${props.length} THINGS LEFT` : ready ? '😋 EAT THE SUPER TOWER!' : `🏙️ SUPER TOWER: SIZE ${MEGA.need}`, 122, 48);
+            ctx.restore();
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }
 
@@ -1729,29 +1809,28 @@
         }
 
         function renderIdle() {
-            hole = { x: WORLD / 2, y: WORLD / 2, r: 22 }; seedCity(); updateHud(); idleTries = 0; idlePicture();
+            hole = { x: WORLD / 2 + 110, y: WORLD / 2 + 20, r: 22 }; giant = null; shake = 0; popups = []; // the super tower stands beside the start box
+            seedCity(); updateHud(); idleTries = 0; idlePicture();
         }
         // The models come one after the other: paint again until the picture is complete
         function idlePicture() {
             if (active) return;
-            draw('🕳️ CUBE HOLE.IO!', 'Drag finger or WASD to steer your Black Hole • Eat small props to swallow skyscrapers!', '#a855f7');
+            draw('🕳️ CUBE HOLE.IO!', `Pull the stick or press WASD • Eat small things first • At SIZE ${MEGA.need} swallow the SUPER TOWER and get as big as the town!`, '#a855f7');
             if (missed && idleTries++ < 60) setTimeout(idlePicture, 120);
         }
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { startHoleioGame(); return; }
-            if (paused) { togglePauseHoleio(); return; }
-            ptrTarget = getCanvasPoint(canvas, e);
+            if (!active) startHoleioGame(); else if (paused) togglePauseHoleio();
         });
-        canvas.addEventListener('pointermove', (e) => { if (active && !paused && (e.buttons > 0 || e.pointerType === 'touch')) ptrTarget = getCanvasPoint(canvas, e); });
-        canvas.addEventListener('pointerup', () => { ptrTarget = null; });
+        // the first press starts the game, and the same finger can pull at once. On a wide screen the dark places beside the picture work, too
+        stage.addEventListener('pointerdown', (e) => { if (!(e.target && e.target.closest && e.target.closest('button, a, input')) && stick.takes(e)) stick.down(e); });
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('holeio') || isTypingTarget(e)) return;
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.l = true; ptrTarget = null; }
-            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.r = true; ptrTarget = null; }
-            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); keys.u = true; ptrTarget = null; }
-            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); keys.d = true; ptrTarget = null; }
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.l = true; }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.r = true; }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); keys.u = true; }
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); keys.d = true; }
             if (e.key === ' ' && !active) { e.preventDefault(); startHoleioGame(); }
         });
         window.addEventListener('keyup', (e) => {
@@ -1764,12 +1843,12 @@
         global.startHoleioGame = startHoleioGame;
         global.togglePauseHoleio = togglePauseHoleio;
         global.__getHoleioState = () => ({
-            active, mode3d: is3D(), props: props.length, score, holeR: hole.r, timeLeft
+            active, mode3d: is3D(), props: props.length, score, holeR: hole.r, timeLeft, town: Boolean(giant), zoom: zoomFor(hole.r)
         });
         if (global.Cube3D) global.Cube3D.mountToggle('holeio', () => { if (!active) renderIdle(); else draw(); });
         registerGame('holeio', {
             start: startHoleioGame, togglePause: togglePauseHoleio,
-            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            stop() { active = false; paused = false; stick.show(false); if (raf) cancelAnimationFrame(raf); },
             isActive: () => active, isPaused: () => paused, renderIdle,
             _testSet3D(on) {
                 if (global.Cube3D && global.Cube3D.setEnabled) global.Cube3D.setEnabled('holeio', !!on);
@@ -1777,7 +1856,8 @@
                 return is3D();
             },
             _testStep(dt) { if (active) { update(dt); draw(); } },
-            _testHole(x, y, r) { hole.x = x; hole.y = y; hole.r = r; return { props, falling, dust }; },
+            _testHole(x, y, r) { hole.x = x; hole.y = y; hole.r = r; return { props, falling, dust, hole, popups, MEGA, get giant() { return giant; } }; },
+            _testStick: () => stick,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
     })();

@@ -1380,7 +1380,7 @@
             renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
-        renderIdle();
+        if (isPanelActive('logbalance')) renderIdle();
     }
 
     if (typeof document !== 'undefined') {

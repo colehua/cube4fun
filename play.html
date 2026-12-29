@@ -188,6 +188,11 @@
         .scene-3d.has-gl .cube-3d { display: none; }
         .scene-3d.has-gl #play-cube-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
         .scene-3d.has-gl #play-cube-canvas:active { cursor: grabbing; }
+        .hold-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin: 0 0 12px; font-weight: 700; color: #334155; }
+        .hold-dots { display: flex; gap: 8px; }
+        .hold-dot { width: 40px; height: 40px; padding: 0; overflow: hidden; border: 3px solid #1e293b; border-radius: 12px; cursor: pointer; box-shadow: 0 3px 0 rgba(15, 23, 42, 0.45); }
+        .hold-dot canvas { display: block; width: 100%; height: 100%; }
+        .hold-dot[aria-pressed="true"] { outline: 3px solid #7c3aed; outline-offset: 2px; } .hold-dot:focus-visible { outline: 3px solid #0ea5e9; outline-offset: 3px; }
 
         .face-3d {
             position: absolute;
@@ -572,17 +577,18 @@
                     3D Virtual Cube (Drag/Swipe stickers to operate) 🔄
                 </div>
                 <div class="scene-3d" id="cube-3d-container">
-                    <canvas id="play-cube-canvas" role="img" aria-label="3D cube. Drag a sticker to turn a layer, drag next to the cube to turn it any way, also upside down."></canvas>
+                    <canvas id="play-cube-canvas" role="img" aria-label="3D cube. Drag a sticker to turn a layer, drag next to the cube to look around."></canvas>
                     <div class="cube-3d" id="cube-3d">
                         <!-- Generated Dynamically -->
                     </div>
                 </div>
+                <div class="hold-row"><span id="hold-label">🔒 Cannot go to the bottom:</span><div id="hold-colours" class="hold-dots" role="group" aria-labelledby="hold-label"></div></div>
                 <div class="keyboard-tip" style="line-height: 1.5;">
                     ☝️ <strong>Direct Cube Controls:</strong><br>
                     • <strong>Swipe/Drag a sticker</strong> in any direction to spin its corresponding layer.<br>
                     • <strong>Left-Click/Tap a face</strong> to rotate it clockwise.<br>
                     • <strong>Right-Click a face</strong> to rotate it counter-clockwise.<br>
-                    • <strong>Drag on the background</strong> to rotate the camera.
+                    • <strong>Drag on the background</strong> to look around. There is a stop: the 🔒 colour cannot go to the bottom.
                 </div>
             </div>
 
@@ -768,8 +774,8 @@
 
     </main>
 
-    <script src="home-cube.js?v=5"></script>
-    <script src="play-cube.js?v=3"></script>
+    <script src="home-cube.js?v=6"></script>
+    <script src="play-cube.js?v=4"></script>
     <script>
         // --- SIMULATED CUBE STATE (NxN Multi-Cube Engine: 2x2 to 7x7) ---
         let currentCubeOrder = 3;
@@ -843,18 +849,23 @@
             'Rw2': "Rw2: Right 2 layers twice"
         };
 
+        // 🔒 The side above can never come to the bottom. At the start it is yellow, so white is at the bottom
+        const SIDE_NAMES = ['U', 'D', 'F', 'B', 'L', 'R'], WHITE_UP = { U: 'white', D: 'yellow', F: 'green', B: 'blue', L: 'orange', R: 'red' };
+        let scheme = { U: 'yellow', D: 'white', F: 'green', B: 'blue', L: 'red', R: 'orange' };
+        const bigWord = (w) => w[0].toUpperCase() + w.slice(1);
+
         let moveHistory = []; 
         let solutionMoves = []; 
 
         function resetCubeState(N = currentCubeOrder) {
             currentCubeOrder = N;
             cubeFaces = {
-                U: Array(N * N).fill('white'),
-                D: Array(N * N).fill('yellow'),
-                F: Array(N * N).fill('green'),
-                B: Array(N * N).fill('blue'),
-                L: Array(N * N).fill('orange'),
-                R: Array(N * N).fill('red')
+                U: Array(N * N).fill(scheme.U),
+                D: Array(N * N).fill(scheme.D),
+                F: Array(N * N).fill(scheme.F),
+                B: Array(N * N).fill(scheme.B),
+                L: Array(N * N).fill(scheme.L),
+                R: Array(N * N).fill(scheme.R)
             };
             moveHistory = [];
             solutionMoves = [];
@@ -965,6 +976,27 @@
             for (const k of layers) rotateNxNLayer(side, k, true, count);
             pendingTurns.push({ side, layers, quarters: count === 3 ? -1 : count, before, after: copyFaces() });
         }
+
+        // The whole cube turns, so that this colour is above. The buttons U, D, F... always mean what you see
+        function holdColour(colour) {
+            const N = currentCubeOrder, middle = (N * N - 1) / 2, side = SIDE_NAMES.find((f) => (N % 2 ? cubeFaces[f][middle] : scheme[f]) === colour);
+            const [axis, count] = { U: ['F', 0], F: ['R', 1], B: ['R', 3], L: ['F', 1], R: ['F', 3], D: ['F', 2] }[side];
+            if (count) {
+                const names = {}, paint = {}; for (const f of SIDE_NAMES) { names[f] = [f]; paint[f] = [scheme[f]]; }
+                for (let t = 0; t < count; t++) { rotateLayerCW(names, 1, axis, 0); rotateLayerCW(paint, 1, axis, 0); }
+                const goes = {}; for (const f of SIDE_NAMES) { goes[names[f][0]] = f; scheme[f] = paint[f][0]; } // goes: where each side is now
+                const slice = { L: 'M', R: "M'", D: 'E', U: "E'", F: 'S', B: "S'" };
+                solutionMoves = solutionMoves.map((m) => {
+                    const letter = m[0], tail = m.slice(1); if (goes[letter]) return goes[letter] + tail;
+                    const now = slice[goes[{ M: 'L', E: 'D', S: 'F' }[letter]]]; return tail === '2' ? now[0] + '2' : tail === "'" ? invertMove(now) : now;
+                });
+                turnLayers(axis, Array.from({ length: N }, (_, k) => k), count); playClickSound(); update3dCube(); updateHintDisplay();
+            }
+            showHeld(colour);
+            document.getElementById('playground-status').textContent = `🔒 ${bigWord(colour)} cannot go to the bottom now.`;
+        }
+        function showHeld(colour) { holdDots.forEach((d) => d.setAttribute('aria-pressed', String(d.dataset.colour === colour))); }
+        const holdDots = [];
 
         function rotateNxN(move) {
             let base = move;
@@ -1548,13 +1580,23 @@
             glossyCube = PlayCube.create(document.getElementById('play-cube-canvas'), {
                 tap: (side) => playMove(side),
                 untap: (side) => playMove(side + "'"),
-                turn: (axis, layer, way) => turnOneLayer('RUF'[axis], currentCubeOrder - 1 - layer, way < 0)
+                turn: (axis, layer, way) => turnOneLayer('RUF'[axis], currentCubeOrder - 1 - layer, way < 0),
+                stop: () => { const held = holdDots.find((d) => d.getAttribute('aria-pressed') === 'true'); document.getElementById('playground-status').textContent = `🔒 Stop! ${held ? bigWord(held.dataset.colour) : 'This side'} cannot go to the bottom. Choose another colour below the cube.`; }
             });
             if (glossyCube) container3d.classList.add('has-gl');
         }
 
+        // 🔒 Six colours: which one cannot go to the bottom?
+        for (const [k, colour] of ['red', 'orange', 'white', 'yellow', 'green', 'blue'].entries()) {
+            const shelf = document.getElementById('hold-colours'); if (!shelf || !window.HomeCube) break;
+            const d = document.createElement('button'), rgb = HomeCube.screenColour(k);
+            d.type = 'button'; d.className = 'home-dot hold-dot'; d.dataset.colour = colour; d.title = colour; d.setAttribute('aria-label', `${bigWord(colour)} cannot go to the bottom`); d.style.background = `rgb(${rgb})`;
+            d.appendChild(HomeCube.paintSticker(rgb)); d.addEventListener('click', () => holdColour(colour)); holdDots.push(d); shelf.appendChild(d);
+        }
+
         // Initialize Cube (defaults to 3x3x3)
-        switchCubeType(3);
+        if (/[?&]alg=/.test(window.location.search) || sessionStorage.getItem('cube_custom_scramble')) scheme = { ...WHITE_UP }; // a pattern looks like its picture: white is above
+        switchCubeType(3); showHeld(scheme.U);
 
         // Check for custom pattern scramble or cube type from challenges or URL parameter
         try {
