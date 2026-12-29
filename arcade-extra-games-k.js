@@ -3712,7 +3712,8 @@
         const BANK = { x: -102, z: -28, yaw: Math.PI / 2, lift: [0, -5.4] }; // the bank: a door at +z (local), counters, and the elevator at the back
         const PRISON = { x: 98, z: -28, yaw: -Math.PI / 2, cells: Array.from({ length: 9 }, (_, k) => [(k - 4) * 2.5, -5]), old: [1, 4, 7], crook: [0, 2, 3, 5, 6, 8] };
         // ---- 🏰 the tiny pillow fort next to the rainbow road. Inside (deep under the park) it is the biggest pillow fort ever: 66 x 66 blocks and 28 high
-        const FORT = { x: 15, z: -1, yaw: -1, hall: [0, -40], floor: 3, top: 32, half: 33, door: 30, tower: [0, -6], high: 13.6,
+        const FORT = { x: 38, z: -176, yaw: -1.3, // beside the castle
+             hall: [0, -40], floor: 3, top: 32, half: 33, door: 30, tower: [0, -6], high: 13.6,
             pads: [[-13, 7], [13, 7], [-13, -23], [13, -23]], plush: [[-30, 29], [30, 30], [-9, 22], [28, -4], [-30, -2], [6, -31], [-29, -30], [30, -29]] };
         FORT.stairs = Array.from({ length: 34 }, (_, k) => { const q = 0.5 - k * 0.262; return { x: FORT.tower[0] + Math.sin(q) * 6.6, z: FORT.tower[1] + Math.cos(q) * 6.6, y: (k + 1) * 0.4, turn: q }; }); // the pillow stairs around the tower
         FORT.slide = (u) => { const q = FORT.stairs[33].turn + Math.PI - u * 7.2, r = 4.2 + 6.2 * smooth(u * 14) + 1.6 * u; return [FORT.tower[0] + Math.sin(q) * r, 0.35 + (FORT.high - 0.2) * (1 - u) * (1 - 0.12 * Math.sin(u * Math.PI)), FORT.tower[1] + Math.cos(q) * r]; }; // u = 0 on the top, 1 = on the floor
@@ -3950,7 +3951,7 @@
         const jumbo = toWorld(Z.fly, 0, -2), galleon = Z.pirate;
         RIDES.push(
             tour('star', 'STAR MOUNTAIN', '🌌', 'A fast flight through the dark, between the stars!'), tour('ice', 'ICE CUBE PEAK', '🏔️', 'Up through the ice cave, and then down around the snowy mountain!'), tour('mine', 'GOLD MINE TRAIN', '⛏️', 'The wildest train of the wild west! Look for the gold!'),
-            tour('splash', 'CUBE SPLASH', '💦', 'Slowly up the hill... and then SPLASH! You get wet!'), tour('jungle', 'JUNGLE RIVER', '🐘', 'Welcome on board! Watch out for the cube crocodile!'), tour('race', 'CUBE SPEEDWAY', '🏎️', 'Three, two, one... GO!'),
+            tour('splash', 'CUBE SPLASH', '💦', 'Slowly up the hill... and then SPLASH! You get wet!'), tour('jungle', 'JUNGLE RIVER', '🐘', 'Welcome on board! Watch out for the cube crocodile!'), tour('race', 'CUBE SPEEDWAY', '🏎️', 'YOU drive! W = gas, S = brake, A and D = steer, Space = turbo. Three laps!'),
             { id: 'jumbo', name: 'FLYING ELEPHANTS', icon: '🐘', at: jumbo.map(Math.round), seats: 8, zone: (x, z) => Math.hypot(x - jumbo[0], z - jumbo[1]) < 9.5, off: toWorld(Z.fly, 0, 13).map(Math.round), say: 'Your elephant flaps its ears and flies!', seat(k, t) { const a = t * 0.55 + k * TAU / 8; return around(jumbo, a, 8.2, jumboLift(t, k) + 1.15, a + Math.PI / 2); } },
             tour('ghost', 'SILLY GHOST HOUSE', '👻', 'The ghosts in here are very silly. They only want to dance!'),
             { id: 'pirate', name: 'SWINGING PIRATE SHIP', icon: '🏴‍☠️', at: toWorld(galleon, 0, 8).map(Math.round), once: true, lap: 45, seats: 16, zone: (x, z) => { const [lx, lz] = toLocal(galleon, x, z); return Math.abs(lx) < 8 && lz > 3.5 && lz < 12; }, off: toWorld(galleon, 0, 18).map(Math.round), say: 'Ahoy, captain! The ship swings higher and higher!',
@@ -6120,8 +6121,8 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
         const bushAt = (x, z, r, c) => { if (thin) return; for (let k = 0; k < 3; k++) lump(0, [x + Math.sin(k * 2.1) * r * 0.5, r * 0.45, z + Math.cos(k * 2.1) * r * 0.5], [r * 0.7, r * 0.62, r * 0.7], { ...LEAF(c || [0.24, 0.56, 0.18]), seg: 9, steps: 6 }); };
         const rockAt = (x, y, z, r, c = [0.55, 0.54, 0.56]) => lump(0, [x, y, z], [r, r * 0.75, r * 0.9], { col: c, skin: T.hide, size: 2, shine: 0.05, seg: 9, steps: 6, bump: (p) => r * 0.30 * (noise3(p, 1.6 / r, 243) - 0.5) * 2 });
         // the station with its gate and sign
-        const gateAt = (words, c, c2) => { if (thin) return;
-            plate(0, [0, 0.08, 30.6], [9.6, 0.12, 2.9], { ...IVORY, cut: 0.05 }); both((s) => { for (const z of [28.2, 33.2]) { rod(0, [s * 9, 0, z], [s * 9, 5.6, z], 0.24, { ...RIM_GOLD, seg: 12 }); plate(0, [s * 9, 0.35, z], [0.5, 0.35, 0.5], { ...IVORY, cut: 0.08 }); } puzzle(0, [s * 9, 6.9, 33.2], 0.85, { mixed: s > 0 ? words.length : 0, turn: [0, 0.5 * s, 0] }); lump(0, [s * 7.6, 4.7, 33.0], [0.26, 0.36, 0.26], GLOWLAMP); });
+        const gateAt = (words, c, c2) => { if (thin) return; const road = words === 'CUBE SPEEDWAY'; // the race road needs more room
+            plate(0, [0, 0.08, road ? 31.7 : 30.6], [9.6, 0.12, road ? 1.8 : 2.9], { ...IVORY, cut: 0.05 }); both((s) => { for (const z of [road ? 30.5 : 28.2, 33.2]) { rod(0, [s * 9, 0, z], [s * 9, 5.6, z], 0.24, { ...RIM_GOLD, seg: 12 }); plate(0, [s * 9, 0.35, z], [0.5, 0.35, 0.5], { ...IVORY, cut: 0.08 }); } puzzle(0, [s * 9, 6.9, 33.2], 0.85, { mixed: s > 0 ? words.length : 0, turn: [0, 0.5 * s, 0] }); lump(0, [s * 7.6, 4.7, 33.0], [0.26, 0.36, 0.26], GLOWLAMP); });
             for (let k = 0; k < 13; k++) plate(0, [-9 + k * 1.5, 5.75, 30.7], [0.75, 0.12, 3.1], TINT(k & 1 ? c2 : c, { shine: 0.2, worn: false })); for (let k = 0; k < 13; k++) put(0, [[-9 + k * 1.5, 5.80, 33.8, 0.75, 0.05], [-9 + k * 1.5, 5.35, 33.95, 0.70, 0.05], [-9 + k * 1.5, 5.10, 33.95, 0.1, 0.03]], TINT(k & 1 ? c2 : c, { shine: 0.1, seg: 6, side: [1, 0, 0] }));
             plate(0, [0, 7.35, 33.2], [8.0, 1.25, 0.26], TINT([0.05, 0.05, 0.16], { cut: 0.15 })); for (const y of [6.05, 8.65]) plate(0, [0, y, 33.2], [8.2, 0.10, 0.36], RIM_GOLD); both((s) => plate(0, [s * 8.1, 7.35, 33.2], [0.10, 1.35, 0.36], RIM_GOLD)); textOn(0, words, 0, 7.35, 33.55, Math.min(0.24, 15.2 / (words.length * 6)), [mix3(c, [1, 1, 0.85], 0.55), [1, 0.96, 0.82]]); for (let k = 0; k < 17; k++) lump(0, [-7.6 + k * 0.95, 8.72, 33.5], [0.10, 0.10, 0.08], k & 1 ? GLOWLAMP : glowing(c, { seg: 7, steps: 4 }));
         };
@@ -6193,7 +6194,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             if (id === 'race') {
                 gateAt(Z.sign, [0.92, 0.14, 0.16], [1, 1, 1]); for (let r = 0; r < 5; r++) { plate(0, [-6 + 0, 0.5 + r * 0.8, 19 - r * 1.1], [5.5, 0.4 + r * 0.4, 0.55], { ...STONE, col: [0.82, 0.82, 0.88] }); for (let k = 0; k < 9; k++) { const x = -10.6 + k * 1.15, y = 1.3 + r * 1.2, z = 19 - r * 1.1; if (hash(k, r, 266) < 0.25) continue; plate(0, [x, y, z], [0.26, 0.40, 0.2], TINT(BRIGHT[(k + r * 3) % 7])); puzzle(0, [x, y + 0.72, z], 0.27, { mixed: k + r * 9 + 1, n: 2 }); } } for (const x of [-11.5, -0.5]) rod(0, [x, 0, 13.8], [x, 8.6, 13.8], 0.2, { seg: 9 }); plate(0, [-6, 8.7, 16.4], [6, 0.12, 3.2], TINT([0.92, 0.14, 0.16], { turn: [0.10, 0, 0] }));
                 both((s) => { for (const z of [22.2, 29.6]) if (z < 25) rod(0, [2 + s * 0.01 + (s > 0 ? 0.6 : -0.6) * 0, 0, z], [2, 7.0, z], 0.22, { col: [0.2, 0.2, 0.24], seg: 9 }); }); rod(0, [2, 0, 29.9], [2, 7.0, 29.9], 0.22, { col: [0.2, 0.2, 0.24], seg: 9 }); for (let i = 0; i < 16; i++) for (let j = 0; j < 3; j++) plate(0, [2, 6.2 + j * 0.5, 22.4 + i * 0.5], [0.12, 0.25, 0.25], TINT((i + j) & 1 ? [0.03, 0.03, 0.03] : [1, 1, 1], { worn: false }));
-                for (const [x, z] of [[7, 13], [22, -8], [10, -22], [-6, -5], [-23, -8], [-20, 14], [33.4, -11], [-9, -33]]) treeAt(x, z, 5.5 + 0.1 * Math.abs(z)); for (const [cx, cz, n] of [[24, 24.4, 5], [23.4, -25, 5], [-26.6, -21.5, 4], [-33.6, 0, 4]]) for (let k = 0; k < n * 3; k++) drum(0, cx + Math.sin(k * 1.9) * 1.2, cz + (k % n) * 0.62 - n * 0.3, 0.36, 0, 0.45 + 0.4 * (k % 2), TINT(k & 1 ? [0.95, 0.20, 0.20] : [0.98, 0.98, 1], { seg: 10 })); puzzle(0, [16, 4.6, 13], 1.6, { fine: true, mixed: 4, turn: [0, 0.5, 0] }); drum(0, 16, 13, 0.4, 0, 3.2, RIM_GOLD);
+                for (const [x, z] of [[7, 13], [22, -8], [10, -22], [-6, -5], [-23, -8], [-20, 14], [33.4, -11], [-9, -33]]) treeAt(x, z, 5.5 + 0.1 * Math.abs(z)); for (const [cx, cz, n] of [[15.6, 31.2, 5], [30.4, -16.8, 5], [-21.2, -27.6, 4], [-23.5, 1, 4]]) for (let k = 0; k < n * 3; k++) drum(0, cx + Math.sin(k * 1.9) * 1.2, cz + (k % n) * 0.62 - n * 0.3, 0.36, 0, 0.45 + 0.4 * (k % 2), TINT(k & 1 ? [0.95, 0.20, 0.20] : [0.98, 0.98, 1], { seg: 10 })); puzzle(0, [16, 4.6, 13], 1.6, { fine: true, mixed: 4, turn: [0, 0.5, 0] }); drum(0, 16, 13, 0.4, 0, 3.2, RIM_GOLD);
             }
             if (id === 'fly') {
                 gateAt(Z.sign, [0.98, 0.52, 0.72], [1, 0.95, 0.80]); for (const [x, z, r, a, b] of [[-22, -12, 8, [0.92, 0.20, 0.28], [1, 1, 0.95]], [22, -14, 7, [0.20, 0.50, 0.92], [1, 0.92, 0.55]]]) { const strip = (p) => (Math.floor((Math.atan2(p[0] - x, p[2] - z) / TAU + 1) * 16) & 1 ? a : b); put(0, [[x, 0, z, r, r], [x, r * 0.55, z, r, r], [x, r * 0.62, z, r * 1.06, r * 1.06], [x, r * 0.95, z, r * 0.45, r * 0.45], [x, r * 1.3, z, 0.15, 0.15]], { col: strip, skin: MAT.plain, shine: 0.1, seg: 48, per: 2 }); flag(0, x, r * 1.28, z, 3, b); for (let k = 0; k < 16; k++) { const q = k * TAU / 16; lump(0, [x + Math.sin(q) * r * 1.06, r * 0.60, z + Math.cos(q) * r * 1.06], [0.17, 0.17, 0.17], GLOWLAMP); } }
@@ -25222,6 +25223,18 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             return false;
         }
 
+        // 🦘 Walk against ONE block and you hop onto it by yourself, like in Minecraft.
+        // Two blocks, fences, a low ceiling and a cactus still stop you; sneaking keeps you down.
+        function hopOneBlock(tx, tz, inWater, onLadder) {
+            if (onLadder || player.vy > 0.1 || playerCollides(player.x, player.y + 1.07, player.z) || playerCollides(tx, player.y + 1.07, tz)) return;
+            const fy = Math.floor(player.y + 0.1), r = 0.3;
+            for (const a of [-r, r]) for (const b of [-r, r]) if (world.get(Math.floor(tx + a), fy, Math.floor(tz + b)) === 19) return;
+            const pull = inWater ? 9 : dimension === 'cube' ? 12.5 : 22.5;
+            player.vy = Math.sqrt(2 * pull * 1.25); // just high enough for one block
+            player.grounded = false;
+            coyoteTimer = 0;
+        }
+
         function requestJump() {
             if (!active || paused) return;
             if (krakenWrappedBy) struggleKrakenWrap(1);
@@ -27094,7 +27107,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             if (parkRide) {
                 if (keys.ShiftLeft || keys.ShiftRight) leaveParkRide();
                 else {
-                    stepParkRide(dt); world.ensureAround(player.x, player.z, gl, 2);
+                    stepParkRide(dt, fwd, str, Boolean(keys.Space || jumpBtnHeld)); world.ensureAround(player.x, player.z, gl, 2);
                     targetHit = null; hoveredMob = null; stepPlantedPlants(dt); updateArrows(dt); updateEnderProjs(dt); stepMobSpawners(dt); updateMobs(dt);
                     return;
                 }
@@ -27450,9 +27463,10 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             if (!playerCollides(nx, player.y, player.z)) {
                 if (!sneaking || !player.grounded || isSolidUnder(nx, player.y - 0.12, player.z)) player.x = nx;
             } else if (!flyMode && !sneaking && player.grounded) {
-                // 🪜 Auto-step up 0.5 block (climb STAIRS smoothly! Full blocks & 1.5-tall fences still block you)
+                // 🪜 Auto-step up 0.5 block (climb STAIRS smoothly!) One full block: a little hop by itself. 1.5-tall fences & 2 blocks still stop you
                 const stepUpY = player.y + 0.5;
                 if (!playerCollides(nx, stepUpY, player.z)) { player.y = stepUpY; player.x = nx; }
+                else if (Math.abs(mx) >= Math.abs(mz) * 0.6) hopOneBlock(nx, player.z, inWater, onLadder);
             }
             const nz = player.z + mz * dt;
             if (!playerCollides(player.x, player.y, nz)) {
@@ -27460,6 +27474,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             } else if (!flyMode && !sneaking && player.grounded) {
                 const stepUpY2 = player.y + 0.5;
                 if (!playerCollides(player.x, stepUpY2, nz)) { player.y = stepUpY2; player.z = nz; }
+                else if (Math.abs(mz) >= Math.abs(mx) * 0.6) hopOneBlock(player.x, nz, inWater, onLadder);
             }
 
             const totalDy = player.vy * dt;
@@ -28313,7 +28328,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const x = player.x - 0.5, z = player.z - 0.5;
             for (const c of crooks) if (!c.caught && !c.held && Math.hypot(c.x - x, c.z - z) < 2.8) return { kind: 'crook', who: c, text: '🕵️ CATCH THE SNEAKY CROOK (X)' };
             const cell = jailSpot(x, z); if (cell) return cell;
-            for (const ride of CubePark.RIDES) if (ride.zone(x, z)) return { kind: 'ride', ride, text: `${ride.icon} RIDE THE ${ride.name} (X)` };
+            for (const ride of CubePark.RIDES) if (ride.zone(x, z)) return { kind: 'ride', ride, text: `${ride.icon} ${ride.id === 'race' ? 'DRIVE ON' : 'RIDE'} THE ${ride.name} (X)` };
             for (const shop of CubePark.SHOPS) {
                 const s = Math.sin(shop.yaw), c = Math.cos(shop.yaw), dx = x - shop.x, dz = z - shop.z, lx = dx * c - dz * s, lz = dx * s + dz * c;
                 if (Math.abs(lx) > 4.6 || lz < 3.6 || lz > 7.6) continue;
@@ -28351,7 +28366,8 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             if (ride.once) parkShift[ride.id] = -elapsed; // it starts now
             const t = parkClock(ride.id); let seat = 0, best = Infinity;
             for (let k = 0; k < ride.seats; k++) { const s = ride.seat(k, t), d = Math.hypot(s.x + 0.5 - player.x, s.z + 0.5 - player.z) + s.y * 3 + (parkTaken(ride, k) ? 6 : 0) + (ride.id === 'coaster' ? k * 9 : ride.track ? Math.floor(k / ride.track.rows.length) * 99 + (k % ride.track.rows.length) : 0); if (d < best) { best = d; seat = k; } }
-            parkRide = { ride, seat, t: 0, yaw: null, pitch: 0 }; parkSpot = null; flyMode = false; syncHUD(); stepParkRide(0);
+            if (ride.id === 'race') seat = 0; // the driver's seat
+            parkRide = { ride, seat, t: 0, yaw: null, pitch: 0, race: ride.id === 'race' ? newRace() : null }; parkSpot = null; flyMode = false; syncHUD(); stepParkRide(0);
             playCraftSfx('levelup'); addPopup(`${ride.icon} ${ride.name}!`, '#f472b6'); announceStatus(`${ride.icon} ${ride.say} Press X to get off.`);
             const book = parkPass();
             if (!book.rides.includes(ride.id)) {
@@ -28366,11 +28382,109 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             playCraftSfx('dismount'); addPopup(`${ride.icon} That was fun!`, '#cbd5e1'); announceStatus(`${ride.icon} You got off. Ride again, or try another ride!`);
             return true;
         }
+        // ---- 🏎️ THE CUBE SPEEDWAY: you drive the red car yourself, three laps against five cubers.
+        // d = metres driven along the road (0 = the finish line), o = metres left of the middle, h = how far the nose points away from the road
+        const RACE_LAPS = 3, RACE_SIDE = 2.25, RACE_TOP = 15, RACE_TURBO = 21, RACE_ICON = ['🥇', '🥈', '🥉', '🏅', '🏅', '🏅'];
+        const raceLen = () => CubePark.lineOf('race').len;
+        function raceRoad(d) { // the place, the way and the bend of the road after d metres
+            const P = CubePark, L = P.lineOf('race'), home = P.TRACKS.race.home, u = (((d / L.len) % 1 + 1) % 1) * L.N, i = Math.floor(u) % L.N, j = (i + 1) % L.N, k = u - Math.floor(u), at = (list, q) => list[i][q] + (list[j][q] - list[i][q]) * k;
+            const a = L.dir[(i + L.N - 3) % L.N], b = L.dir[(i + 4) % L.N], [x, z] = P.toWorld(home, at(L.points, 0), at(L.points, 2));
+            return { x, y: at(L.points, 1), z, yaw: Math.atan2(at(L.dir, 0), at(L.dir, 2)) + home.yaw, bend: nearAngle(Math.atan2(b[0], b[2]) - Math.atan2(a[0], a[2])) / (7 * L.len / L.N) };
+        }
+        function newRace() {
+            const grid = [[-4, 1.3], [-4, -1.3], [-9.5, 1.3], [-9.5, -1.3], [-15, 1.3]];
+            return { d: -15, o: -1.3, h: 0, v: 0, turn: 0, fuel: 1, wait: 3.6, time: 0, lap: 1, place: 6, end: 0, home: 0, puff: 0, bump: 0, boost: false, wrong: 0,
+                cars: grid.map(([d, o], k) => ({ d, o, v: 0, lane: o, top: 13.4 - k * 0.55, end: 0 })) };
+        }
+        function raceCar(R, k) {
+            const c = k ? R.cars[k - 1] : R, w = raceRoad(c.d);
+            return { p: [w.x + Math.cos(w.yaw) * c.o, w.y, w.z - Math.sin(w.yaw) * c.o], yaw: w.yaw + (c.h || 0), pitch: 0, roll: 0 };
+        }
+        function raceSeat(R, k) {
+            const o = CubePark.TRACKS.race, c = raceCar(R, k >> 1), [front, side] = o.rows[k & 1], S = Math.sin(c.yaw), C = Math.cos(c.yaw);
+            return { x: c.p[0] + C * side + S * front, y: c.p[1] + o.y, z: c.p[2] - S * side + C * front, yaw: c.yaw, turns: true, pitch: 0, roll: 0 };
+        }
+        const raceClock = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+        const raceBest = () => { try { return Number(localStorage.getItem('cube_craft_speedway')) || 0; } catch (_) { return 0; } };
+        function raceHum(R) { // the motor: short soft puffs, so nothing goes on when you stop
+            try {
+                const ac = typeof global.getAudioContext === 'function' ? global.getAudioContext() : null; if (!ac) return;
+                const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), f = 46 + Math.abs(R.v) * 7 + (R.boost ? 30 : 0);
+                o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.06, t + 0.13); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.022, t + 0.03); g.gain.linearRampToValueAtTime(0.0001, t + 0.14);
+                o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.15);
+            } catch (_) { /* no sound */ }
+        }
+        function stepRace(R, dt, fwd, str, turbo) { for (let left = Math.min(dt, 0.25); left > 1e-6; left -= 0.025) driveRace(R, Math.min(left, 0.025), fwd, str, turbo); }
+        function driveRace(R, dt, fwd, str, turbo) {
+            const goal = raceLen() * RACE_LAPS;
+            if (R.wait > 0) { const a = Math.ceil(R.wait); R.wait -= dt; const b = Math.ceil(R.wait); if (R.wait <= 0) playCraftSfx('levelup'); else if (b < a && b <= 3) playCraftSfx('pop'); return; }
+            if (R.end) { R.home += dt; fwd = R.v > 5 ? 0 : 0.35; str = Math.max(-1, Math.min(1, R.h * 2 + R.o * 0.3)); turbo = false; } else R.time += dt; // after the finish the car rolls home
+            fwd = Math.max(-1, Math.min(1, fwd)); str = Math.max(-1, Math.min(1, str)); R.bump = Math.max(0, R.bump - dt); R.puff -= dt; if (R.puff <= 0) { R.puff = 0.11; raceHum(R); }
+            // gas, brake, turbo
+            R.boost = turbo && R.fuel > 0.02 && fwd > 0.1; R.fuel = Math.max(0, Math.min(1, R.fuel + (R.boost ? -dt / 2.6 : turbo ? 0 : dt / 11)));
+            const top = R.boost ? RACE_TURBO : RACE_TOP;
+            if (fwd > 0.05) { if (R.v < top) R.v = Math.min(top, R.v + (R.boost ? 15 : 8.5) * fwd * dt); } else if (fwd < -0.05) R.v = R.v > 0.2 ? Math.max(0, R.v + 19 * fwd * dt) : Math.max(-4, R.v + 6 * fwd * dt);
+            R.v *= Math.exp(-dt * (fwd > 0.05 ? 0.04 : 0.45)); if (R.v > top) R.v += (top - R.v) * Math.min(1, dt * 1.6);
+            // the wheel: slow cars turn on a small place, fast cars need more road
+            R.turn += (str - R.turn) * Math.min(1, dt * 9); const w = raceRoad(R.d), rate = R.turn * 2.1 * Math.max(-1, Math.min(1, R.v / 5)) * (1 - 0.32 * Math.abs(R.v) / RACE_TURBO);
+            const go = R.v * Math.cos(R.h) * dt / Math.max(0.35, 1 - R.o * w.bend); R.d += go; R.o += R.v * Math.sin(R.h) * dt; R.h = nearAngle(R.h - rate * dt - w.bend * go);
+            if (Math.abs(R.o) > RACE_SIDE) { // the red and white edge: it rubs, and the car goes along it
+                const side = Math.sign(R.o), into = Math.max(0, Math.sin(R.h) * side * Math.sign(R.v || 1)); R.o = side * RACE_SIDE;
+                if (into > 0.02) { if (into > 0.3 && Math.abs(R.v) > 6 && R.bump <= 0) { R.bump = 0.6; playCraftSfx('place'); } R.v *= Math.exp(-dt * (1.2 + 5 * into)); if (Math.cos(R.h) > 0.1) R.h -= R.h * Math.min(1, dt * 7); }
+            }
+            R.wrong = Math.cos(R.h) < -0.2 && R.v > 1 ? R.wrong + dt : 0; if (R.d < -24) { R.d = -24; R.v = Math.max(0, R.v); }
+            // the other drivers: slower in the bends, they overtake, and they wait a little for you
+            R.cars.forEach((c, k) => {
+                const far = c.d - R.d, bend = Math.abs(raceRoad(c.d + 5).bend); let want = c.top * (1 - Math.min(0.34, bend * 2.4)) * (far > 30 ? 0.86 : far < -40 ? 1.1 : 1); if (c.end) want = 7;
+                for (const b of [R, ...R.cars]) { if (b === c) continue; const gap = b.d - c.d; if (gap > 0 && gap < 6.5 && Math.abs(b.o - c.o) < 1.9) { c.lane = b.o > 0 ? -1.4 : 1.4; if (gap < 4.6) want = Math.min(want, Math.max(0, b.v) * 0.96); } }
+                c.v += Math.max(-14 * dt, Math.min((6.5 + 0.3 * k) * dt, want - c.v)); c.o += Math.max(-1.7 * dt, Math.min(1.7 * dt, c.lane - c.o)); c.d += c.v * dt; if (!c.end && c.d >= goal) c.end = R.time;
+                // cars cannot drive through each other
+                const near = c.d - R.d, beside = c.o - R.o; if (Math.abs(near) < 3.7 && Math.abs(beside) < 1.75) {
+                    const push = (1.75 - Math.abs(beside)) * (beside >= 0 ? 1 : -1);
+                    if (Math.abs(near) > 2.6) { if (near > 0) { if (R.v > c.v) { if (R.bump <= 0 && R.v - c.v > 2) { R.bump = 0.5; playCraftSfx('hit'); } const mean = c.v; c.v = Math.min(18, c.v + 0.5 * (R.v - c.v)); R.v = mean * 0.95; } R.d = Math.min(R.d, c.d - 3.7); } else { c.v = Math.min(c.v, Math.max(0, R.v)); c.d = R.d - 3.7; } }
+                    else { c.o += push * 0.5; R.o -= push * 0.5; if (R.bump <= 0) { R.bump = 0.5; playCraftSfx('hit'); } }
+                    c.o = Math.max(-RACE_SIDE, Math.min(RACE_SIDE, c.o)); R.o = Math.max(-RACE_SIDE, Math.min(RACE_SIDE, R.o));
+                }
+            });
+            if (R.end) return;
+            R.place = 1 + R.cars.filter((c) => c.end || c.d > R.d).length; const lap = Math.max(1, Math.min(RACE_LAPS, Math.floor(R.d / raceLen()) + 1));
+            if (lap > R.lap) { R.lap = lap; playCraftSfx('xp'); addPopup(lap === RACE_LAPS ? '🏁 LAST LAP!' : `🏁 LAP ${lap}`, '#facc15'); }
+            if (R.d >= goal) finishRace(R);
+        }
+        function finishRace(R) {
+            R.end = R.time; const old = raceBest(), best = !old || R.end < old, book = parkPass(); if (best) { try { localStorage.setItem('cube_craft_speedway', R.end.toFixed(2)); } catch (_) { /* not saved */ } }
+            awardXP([40, 30, 20, 12, 10, 8][R.place - 1]); let gift = ''; if (R.place === 1 && !book.race) { book.race = true; saveParkPass(); addItem('diamond', 5); gift = ' +5 💎'; }
+            playCraftSfx('levelup'); spawnBreakParticles('#facc15', 30); addPopup(`${RACE_ICON[R.place - 1]} PLACE ${R.place}!${gift}`, '#facc15');
+            announceStatus(`🏁 ${R.place === 1 ? 'YOU WIN THE RACE!' : `You are number ${R.place} of 6.`} Your time: ${raceClock(R.end)}.${best ? ' That is your new best time!' : ` Your best time is ${raceClock(old)}.`}${gift}`);
+        }
+        // the steering wheel in front of you turns with your hands
+        function drawSteering(R) {
+            const s = raceSeat(R, 0), S = Math.sin(s.yaw), C = Math.cos(s.yaw), turn = -R.turn * 1.5, y = 41 + s.y + 0.34, f = 0.7, put = (a, b, size, col) => pushBox(null, s.x + 0.5 + S * (f + b * 0.35) + C * a - size / 2, y + b - size / 2, s.z + 0.5 + C * (f + b * 0.35) - S * a - size / 2, size, size, size, col);
+            for (let k = 0; k < 22; k++) { const q = k * Math.PI / 11 + turn; put(Math.sin(q) * 0.19, Math.cos(q) * 0.19, 0.045, k === 0 ? [1, 0.85, 0.2] : [0.08, 0.08, 0.1]); }
+            for (const q of [Math.PI / 2, -Math.PI / 2, Math.PI]) for (let k = 0; k < 4; k++) put(Math.sin(q + turn) * k * 0.045, Math.cos(q + turn) * k * 0.045, 0.04, [0.5, 0.52, 0.58]);
+        }
+        // lap, place, speed, turbo and a small map of the road
+        function drawRaceHUD(R, W, H) {
+            const u = Math.max(0.6, Math.min(1.25, Math.min(W / 760, H / 430))), c = hctx, text = (t, x, y, size, col, align = 'center') => { c.font = `900 ${Math.round(size * u)}px system-ui, sans-serif`; c.textAlign = align; c.lineWidth = 4 * u; c.strokeStyle = 'rgba(2,6,23,0.85)'; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); };
+            c.save(); c.textBaseline = 'middle'; c.lineJoin = 'round'; const top = 92 * u;
+            text(`${RACE_ICON[R.place - 1]} ${R.place}/6`, W / 2 - 120 * u, top, 24, '#facc15'); text(`🏁 LAP ${R.lap}/${RACE_LAPS}`, W / 2, top, 20, '#ffffff'); text(`⏱ ${raceClock(R.end || R.time)}`, W / 2 + 125 * u, top, 20, '#7dd3fc');
+            if (R.wait > 0) text(R.wait > 3 ? 'READY?' : String(Math.ceil(R.wait)), W / 2, H * 0.36, 74, ['#22c55e', '#f59e0b', '#f97316', '#ef4444'][Math.min(3, Math.ceil(R.wait))]); else if (R.time < 1) text('GO!', W / 2, H * 0.36, 84, '#22c55e');
+            if (R.wait > 0 || R.time < 5) { text('W = GAS   S = BRAKE   A / D = STEER   SPACE = TURBO', W / 2, H * 0.52, 16, '#ffffff'); text('Touch: move the stick, JUMP = turbo', W / 2, H * 0.52 + 22 * u, 13, '#cbd5e1'); }
+            if (R.wrong > 0.7) text('↩️ TURN AROUND!', W / 2, H * 0.36, 40, '#ef4444');
+            if (R.end) { text(`${RACE_ICON[R.place - 1]} ${R.place === 1 ? 'YOU WIN!' : `PLACE ${R.place}`}`, W / 2, H * 0.36, 58, '#facc15'); text(`YOUR BEST TIME: ${raceClock(raceBest())}`, W / 2, H * 0.47, 20, '#ffffff'); }
+            const L = CubePark.lineOf('race'), m = 1.15 * u, mx = 52 * u, my = H * 0.42, at = (d, o = 0) => { const q = (((d / L.len) % 1 + 1) % 1) * L.N, i = Math.floor(q) % L.N; return [mx + L.points[i][0] * m + L.dir[i][2] * o * m, my + L.points[i][2] * m - L.dir[i][0] * o * m]; };
+            for (const [w, col] of [[9, 'rgba(2,6,23,0.7)'], [5, '#94a3b8']]) { c.beginPath(); for (let i = 0; i <= 80; i++) { const [x, y] = at(i / 80 * L.len); if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.lineWidth = w * u; c.strokeStyle = col; c.stroke(); }
+            R.cars.forEach((k) => { const [x, y] = at(k.d, k.o); c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(x, y, 3 * u, 0, 7); c.fill(); }); { const [x, y] = at(R.d, R.o); c.fillStyle = '#ef4444'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.5 * u; c.beginPath(); c.arc(x, y, 4.6 * u, 0, 7); c.fill(); c.stroke(); }
+            const by = top + 26 * u, bw = 130 * u; text(`${Math.round(Math.abs(R.v) * 7)} km/h`, W / 2 - 110 * u, by, 18, '#ffffff'); c.fillStyle = 'rgba(2,6,23,0.75)'; c.fillRect(W / 2 - 40 * u, by - 7 * u, bw, 14 * u); c.fillStyle = R.boost ? '#fb923c' : '#22c55e'; c.fillRect(W / 2 - 38 * u, by - 5 * u, (bw - 4 * u) * R.fuel, 10 * u); text('🔥 TURBO', W / 2 - 40 * u + bw / 2, by, 11, '#ffffff');
+            c.restore();
+        }
         // You sit in the ride: it carries you, and you can still look around
-        function stepParkRide(dt) {
-            const r = parkRide, s = r.ride.seat(r.seat, parkClock(r.ride.id)), face = s.yaw + Math.PI, tip = s.pitch || 0;
-            r.t += dt; if (r.ride.once && r.t >= r.ride.lap) { leaveParkRide(); return; }
+        function stepParkRide(dt, fwd = 0, str = 0, turbo = false) {
+            const r = parkRide; if (r.race) { stepRace(r.race, dt, fwd, str, turbo); if (r.race.home > 5) { leaveParkRide(); return; } }
+            const s = r.race ? raceSeat(r.race, r.seat) : r.ride.seat(r.seat, parkClock(r.ride.id)), face = s.yaw + Math.PI, tip = s.pitch || 0;
+            r.t += dt; if (!r.race && r.ride.once && r.t >= r.ride.lap) { leaveParkRide(); return; }
             if (r.yaw === null) { player.yaw = face; player.pitch = 0; } else { player.yaw += nearAngle(face - r.yaw); player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch + (r.pitch - tip) * 0.75)); }
+            if (r.race && r.race.v > 2) player.yaw += nearAngle(face - player.yaw) * Math.min(1, dt * 0.9); // after a look around, the eyes go back to the road
             r.yaw = face; r.pitch = tip;
             const back = Math.sin(tip) * 0.95; // your head leans with the car
             Object.assign(player, { x: s.x + 0.5 + Math.sin(s.yaw) * back, y: 41 + s.y - (tip || s.roll ? 0.57 + 0.95 * (1 - Math.cos(tip)) : 0.8), z: s.z + 0.5 + Math.cos(s.yaw) * back, vx: 0, vy: 0, vz: 0, grounded: true }); fallPeakY = player.y;
@@ -28384,7 +28498,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 const far = me(s.x, s.z), ride = P.TRACKS[s.id]; if (far > (['jungle', 'race', 'fly', 'river'].includes(s.id) ? 150 : 430)) continue; big('park_land', far > 150 ? s.id + '_far' : s.id, s.x, G, s.z, s.yaw, still, 40, 52);
                 if (ride) big('park_way', s.id, s.x, G, s.z, s.yaw, still, 40, 34, 190);
                 if (far > 170) continue;
-                if (ride) for (let k = 0; k < ride.cars; k++) { const c = P.lineAt(s.id, parkClock(s.id), k * P.gapOf(s.id)); if (s.id === 'river') big('park_steamer', 0, c.p[0], G + c.p[1], c.p[2], c.yaw, still, 8, 11); else big('park_car', s.id + k, c.p[0], G + c.p[1], c.p[2], c.yaw, { pitch: c.pitch, roll: c.roll }, 4, 4); }
+                if (ride) for (let k = 0; k < ride.cars; k++) { const c = s.id === 'race' && parkRide && parkRide.race ? raceCar(parkRide.race, k) : P.lineAt(s.id, parkClock(s.id), k * P.gapOf(s.id)); if (s.id === 'river') big('park_steamer', 0, c.p[0], G + c.p[1], c.p[2], c.yaw, still, 8, 11); else big('park_car', s.id + k, c.p[0], G + c.p[1], c.p[2], c.yaw, { pitch: c.pitch, roll: c.roll }, 4, 4); }
                 if (s.id === 'fly') big('park_jumbo', 0, P.jumbo[0], G, P.jumbo[1], 0, { time: parkClock('jumbo') }, 13, 12); // it turns with the seats of the plan
                 if (s.id === 'pirate') big('park_ship', 0, s.x, G, s.z, s.yaw, { swing: P.shipSwing(parkClock('pirate')) }, 20, 26);
                 if (s.id === 'ghost' && far < 95) big('park_ghosts', 0, s.x, G, s.z, s.yaw, still, 24, 14);
@@ -28508,11 +28622,12 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 put(PARK_READY[s.gift] ? 'cube_adult' : 'cube_chef', PARK_READY[s.gift] ? (i + 2) % 5 : i % 2, 0.4 * Math.sin(t0 * 0.5 + i), 1.6, s.yaw, 1.05, { time: t0 + i, cook: PARK_READY[s.gift] ? 0 : parkCook[s.name] !== undefined ? 1 : 1 - near * 0.6, wave: parkCook[s.name] !== undefined ? 0 : near });
                 put('cube_kid', (i * 5 + 1) % 6, -1.6, 5.4, s.yaw + Math.PI, 1, { time: t0 + i * 3, cheer: Math.max(0, Math.sin(t0 * 0.9 + i)) * 0.8 }); put('cube_adult', (i * 3) % 5, 2.0, 5.5, s.yaw + Math.PI + 0.2, 1, { time: t0 + i * 2, hold: 1, breath: Math.sin(t0 + i) }); if (i % 3 !== 2) put(i & 1 ? 'cube_adult' : 'cube_kid', (i + 3) % 5, 2.3, 7.0, s.yaw + Math.PI, 1, { time: t0 + i, breath: Math.sin(t0 * 1.3 + i) });
             });
+            const racing = parkRide && parkRide.race; if (racing) drawSteering(racing);
             for (const ride of P.RIDES) { // everybody has fun
                 const t = parkClock(ride.id); if (me(...ride.at) > (ride.track || ride.id === 'jumbo' || ride.id === 'pirate' ? 105 : 175) && !(ride.id === 'balloon' || ride.id === 'mono')) continue;
                 for (let k = 0; k < ride.seats; k++) {
-                    if ((parkRide && parkRide.ride === ride && parkRide.seat === k) || !parkTaken(ride, k)) continue;
-                    const s = ride.seat(k, t), id = k * 5 + ride.name.length, kid = k % 3 !== 1, hip = kid ? 0.43 : 0.80, wild = ride.track && ride.track.fast ? (s.pitch > 0.22 ? 1 : 0) : ride.id === 'pirate' ? (Math.abs(s.pitch) > 0.6 ? 1 : 0) : ride.id === 'coaster' ? (s.pitch > 0.22 ? 1 : 0) : ride.id === 'drop' ? (t % 24 > 16.4 && t % 24 < 18.6 ? 1 : 0) : 0;
+                    if ((parkRide && parkRide.ride === ride && parkRide.seat === k) || !(racing && ride.id === 'race' && !(k & 1) || parkTaken(ride, k))) continue; // every race car has a driver
+                    const s = racing && ride.id === 'race' ? raceSeat(racing, k) : ride.seat(k, t), id = k * 5 + ride.name.length, kid = k % 3 !== 1, hip = kid ? 0.43 : 0.80, wild = ride.track && ride.track.fast ? (s.pitch > 0.22 ? 1 : 0) : ride.id === 'pirate' ? (Math.abs(s.pitch) > 0.6 ? 1 : 0) : ride.id === 'coaster' ? (s.pitch > 0.22 ? 1 : 0) : ride.id === 'drop' ? (t % 24 > 16.4 && t % 24 < 18.6 ? 1 : 0) : 0;
                     drawParkPerson(kid ? 'cube_kid' : 'cube_adult', id % 5, s.x + 0.5, G + s.y - hip, s.z + 0.5, s.yaw, 1, { time: t0 + id, sit: 1, cheer: wild, wave: !wild && (t0 * 0.2 + id * 0.37) % 1 < 0.3 ? 1 : 0, pitch: s.pitch || 0, roll: s.roll || 0 }, Math.hypot(s.x - player.x, s.z - player.z));
                 }
             }
@@ -30596,6 +30711,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 }
             }
 
+            if (parkRide && parkRide.race) drawRaceHUD(parkRide.race, W, H);
             // Center Crosshair (only shown in FPS Pointer-Lock, Mech cockpit, or aiming Bow/Ender projectiles — hidden in touch/hand mode so you press directly on blocks to mine!)
             const heldNowCross = getHeldItemKey();
             const heldItCross = heldNowCross ? ITEMS[heldNowCross] : null;

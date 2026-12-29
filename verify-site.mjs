@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=103') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync30') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=104') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync30') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync30'), `${accPage} must stay synced on arcade-accounts.js?v=1sync23`);
     }
@@ -8162,9 +8162,9 @@ try { // the Cube Portal and the Cube-a-Verse behind it
     for (const ride of park.RIDES) {
         const spot = []; for (let x = -13; x <= 13; x++) for (let z = -13; z <= 13; z++) if (ride.zone(ride.at[0] + x, ride.at[1] + z)) spot.push([ride.at[0] + x, ride.at[1] + z]); assert.ok(spot.length > 10, `${ride.name} has an entrance`);
         const [sx, sz] = spot[spot.length >> 1]; Object.assign(P, { x: sx + 0.5, y: 41.001, z: sz + 0.5, vx: 0, vy: 0, vz: 0 }); run('player.ridingHorse = null; hearts = MAX_HEARTS'); go(16); assert.equal(run('parkSpot && parkSpot.ride && parkSpot.ride.id'), ride.id, `X must offer the ride ${ride.name}`);
-        assert.ok(run('useParkSpot()')); assert.ok(run('Boolean(parkRide)')); const from = [P.x, P.y, P.z]; let far = 0, top = 0;
+        assert.ok(run('useParkSpot()')); assert.ok(run('Boolean(parkRide)')); const from = [P.x, P.y, P.z]; let far = 0, top = 0; run(`keys.KeyW = ${ride.id === 'race'}`); // on the speedway you drive yourself
         for (let i = 0; i < 260 && run('Boolean(parkRide)'); i++) { go(1, 0.1); assert.ok([P.x, P.y, P.z, P.yaw, P.pitch].every(Number.isFinite)); assert.ok(Math.hypot(P.x, P.z + 90) < park.R && P.y > 39, `${ride.name} stays in the park`); far = Math.max(far, Math.hypot(P.x - from[0], P.y - from[1], P.z - from[2])); top = Math.max(top, P.y); }
-        assert.ok(far > (ride.id === 'cups' ? 5 : 7), `${ride.name} must move you (${far.toFixed(1)})`); if (ride.id === 'coaster' || ride.id === 'drop' || ride.id === 'wheel') assert.ok(top > 72, `${ride.name} must go high (${top.toFixed(1)})`);
+        assert.ok(far > (ride.id === 'cups' ? 5 : 7), `${ride.name} must move you (${far.toFixed(1)})`); if (ride.id === 'coaster' || ride.id === 'drop' || ride.id === 'wheel') assert.ok(top > 72, `${ride.name} must go high (${top.toFixed(1)})`); run('keys.KeyW = false');
         if (run('Boolean(parkRide)')) run('exitSpiderAction()'); assert.equal(run('parkRide'), null); assert.ok(!solid(Math.floor(P.x), 41, Math.floor(P.z)) && H.get(Math.floor(P.x), 40, Math.floor(P.z)), `${ride.name}: you get off on free ground`); assert.equal(run('hearts'), run('MAX_HEARTS'));
     }
     assert.equal(run('parkPass().rides.length'), 20, 'Twenty stamps for twenty rides');
@@ -8217,7 +8217,7 @@ try { // the bigger park: twelve lands, twenty rides
     // the cars run without a jump: you never move more than the speed allows, and your seat never goes under the ground
     for (const ride of park.RIDES.slice(7)) { let last = null; for (let t = 0; t < ride.lap && t < 120; t += 0.05) { const s = ride.seat(0, t); assert.ok([s.x, s.y, s.z, s.yaw].every(Number.isFinite) && s.y > 0.3, `${ride.name} at ${t}`); if (last) assert.ok(Math.hypot(s.x - last.x, s.y - last.y, s.z - last.z) < 1.6, `${ride.name} jumps at ${t.toFixed(2)}`); last = s; } }
     // a whole trip: you get off by itself at the station
-    for (const id of ['star', 'splash', 'race', 'balloon']) { const ride = park.RIDES.find((r) => r.id === id); run(`boardParkRide(CubePark.RIDES.find((r) => r.id === '${id}'))`); assert.equal(run('parkRide.seat') < (ride.track.rows.length), true, 'You sit in the first car'); let t = 0; while (run('Boolean(parkRide)') && t < 200) { run('elapsed += 0.1; stepParkRide(0.1)'); t += 0.1; } assert.ok(t < 130 && t > 15, `${ride.name}: ${t.toFixed(0)} s`); assert.ok(Math.hypot(P.x - ride.off[0], P.z - ride.off[1]) < 2); }
+    for (const id of ['star', 'splash', 'balloon']) { const ride = park.RIDES.find((r) => r.id === id); run(`boardParkRide(CubePark.RIDES.find((r) => r.id === '${id}'))`); assert.equal(run('parkRide.seat') < (ride.track.rows.length), true, 'You sit in the first car'); let t = 0; while (run('Boolean(parkRide)') && t < 200) { run('elapsed += 0.1; stepParkRide(0.1)'); t += 0.1; } assert.ok(t < 130 && t > 15, `${ride.name}: ${t.toFixed(0)} s`); assert.ok(Math.hypot(P.x - ride.off[0], P.z - ride.off[1]) < 2); }
     // the giant tree: walk up all the stairs to the treasure
     const tree = park.Z.tree, at = (x, y, z) => { H.getChunk(Math.floor(x / 16), Math.floor(z / 16), true); return H.get(x, y, z); }; const steps = []; for (let k = 0; k < 11; k++) { const a = (k + 0.5) / 2.1, [x, z] = park.toWorld(tree, Math.sin(a) * 5, -4 + Math.cos(a) * 5), X = Math.round(x), Z = Math.round(z); steps.push([k, at(X, 41 + k, Z), at(X, 42 + k, Z), at(X, 43 + k, Z)]); }
     assert.ok(steps.filter(([, a, b, c]) => a === 6 && !b && !c).length >= 9, `The stairs are free to walk (${JSON.stringify(steps)})`); const chest = run('CubeLand.CHESTS[2]'); assert.equal(at(...chest), 29); assert.equal(at(chest[0], chest[1] - 1, chest[2]), 6);
@@ -8349,6 +8349,55 @@ try { // 🏦 the bank: 1000 chests, the alarm, the lasers, the jail and a frien
     pass('CubeCraft: the Cube Bank has 1000 chests of netherite; the first thief goes to jail for five minutes, every laser can be passed, and a friend can steal the keys');
 } catch (err) {
     fail('CubeCraft bank', err);
+}
+
+try { // 🏎️ the Cube Speedway: you drive the car yourself
+    const { run, CC } = bootCraft(); CC.makeWorld('Race', 'survival', 'peaceful'); run("travelToDimension('cube'); mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false; king.clock = 0");
+    const P = run('player'), up = run('update'), park = run('CubePark'), len = park.lineOf('race').len, press = (o) => run(`Object.assign(keys, ${JSON.stringify({ KeyW: false, KeyS: false, KeyA: false, KeyD: false, Space: false, ...o })})`);
+    const start = () => { run("boardParkRide(CubePark.RIDES.find((r) => r.id === 'race'))"); return run('parkRide.race'); }, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), spot = () => ({ x: P.x, z: P.z });
+    { const [x, z] = park.toWorld(park.Z.race, 0, 30); Object.assign(P, { x: x + 0.5, y: 41.001, z: z + 0.5 }); run('parkLookCd = 0'); up(0.02); assert.match(String(run('parkSpot && parkSpot.text')), /DRIVE ON THE CUBE SPEEDWAY/); }
+    let R = start(); press({ KeyW: true }); let a = spot(); for (let i = 0; i < 60; i++) up(0.05); assert.ok(far(a, spot()) < 0.01, 'Nobody goes before GO'); press({}); while (R.wait > 0) up(0.05); a = spot(); for (let i = 0; i < 100; i++) up(0.05); assert.ok(far(a, spot()) < 0.01, 'Without your hands the car stands still'); assert.ok(R.cars.every((c) => c.d > 10) && R.place === 6, 'The others drive away');
+    press({ KeyW: true }); for (let i = 0; i < 20; i++) up(0.05); assert.ok(R.v > 5 && far(a, spot()) > 2, 'W is gas'); const h = R.h; press({ KeyA: true }); for (let i = 0; i < 5; i++) up(0.05); assert.ok(R.h > h + 0.1 && R.turn < -0.5, 'A steers to the left'); { const f = [Math.sin(P.yaw + Math.PI), Math.cos(P.yaw + Math.PI)]; assert.ok(f.every(Number.isFinite)); } press({ KeyD: true }); for (let i = 0; i < 14; i++) up(0.05); assert.ok(R.turn > 0.5 && R.h < h + 0.1, 'D steers to the right'); press({ KeyS: true }); for (let i = 0; i < 30; i++) up(0.05); assert.ok(R.v < 0.5, 'S is the brake'); for (let i = 0; i < 30; i++) up(0.05); assert.ok(R.v < -1, 'and then backwards'); press({});
+    assert.equal(run('leaveParkRide()'), true); assert.equal(run('parkRide'), null);
+    // full gas into every edge: you stay on the road, at every speed of the computer
+    for (const dt of [1 / 144, 0.05, 0.2]) { R = start(); press({ KeyW: true, KeyD: true, Space: true }); for (let i = 0; i < 25 / dt; i++) { up(dt); if (!run('Boolean(parkRide)')) break; assert.ok(Math.abs(R.o) <= 2.26 && [R.d, R.o, R.h, R.v, P.x, P.z].every(Number.isFinite), 'The car stays on the road'); } run('leaveParkRide()'); }
+    // a good driver wins, a slow driver does not, nobody drives through another car
+    const race = (gas, turbo, dt = 0.05) => {
+        const R = start(); let t = 0, last = spot(), worst = 9;
+        while (run('Boolean(parkRide)') && t < 260) {
+            const road = run('raceRoad'), w = road(R.d + 2 + R.v * 0.35), bend = Math.abs(road(R.d + 3 + R.v * 0.7).bend), front = R.cars.filter((c) => c.d > R.d && c.d - R.d < 11).sort((a, b) => a.d - b.d)[0], want = front ? (front.o > 0 ? -1.4 : 1.4) : 0, goal = Math.max(-0.5, Math.min(0.5, (want - R.o) * 0.22)), str = Math.max(-1, Math.min(1, (R.h - goal) * 3.2 - w.bend * R.v * 0.55)), limit = Math.min(gas, bend > 0.02 ? Math.sqrt(9.5 / bend) + 1.5 : 99);
+            press({ KeyW: R.v < limit, KeyS: R.v > limit + 1.5, KeyA: str < -0.25, KeyD: str > 0.25, Space: turbo && bend < 0.03 && R.fuel > 0.3 }); up(dt); t += dt; if (!run('Boolean(parkRide)')) break;
+            const now = spot(); assert.ok(far(now, last) < 1.6, `The car does not jump (${far(now, last).toFixed(2)})`); last = now; for (const c of R.cars) if (Math.abs(c.d - R.d) < 2.4) worst = Math.min(worst, Math.abs(c.o - R.o)); assert.ok(R.lap >= 1 && R.lap <= 3);
+        }
+        press({}); return { place: R.place, time: R.end, worst, t, d: R.d };
+    };
+    run("parkBook = null; localStorage.removeItem('cube_craft_speedway'); inv.diamond = 0"); const good = race(99, true); assert.ok(good.time > 40 && good.time < 110, `Three laps: ${JSON.stringify(good)}`); assert.ok(good.place <= 2, `A good driver is in front ${JSON.stringify(good)}`); assert.ok(good.worst > 1, `Cars do not go through each other ${JSON.stringify(good)}`); assert.ok(good.d >= len * 3); assert.equal(Number(run("localStorage.getItem('cube_craft_speedway')")), Number(good.time.toFixed(2)), 'The best time is saved');
+    const ride = park.RIDES.find((r) => r.id === 'race'); assert.ok(Math.hypot(P.x - ride.off[0], P.z - ride.off[1]) < 2, 'You get off beside the road'); const slow = race(8.5, false); assert.ok(slow.place >= 5, `A slow driver does not win ${JSON.stringify(slow)}`); assert.ok(Math.abs(Number(run("localStorage.getItem('cube_craft_speedway')")) - good.time) < 0.01, 'A slow race keeps the old best time');
+    { const body = run('AnimalKit').build('park_land', 'race'), f = new Float32Array(body.data), pts = park.lineOf('race').points; let bad = 0; for (let i = 0; i < body.verts; i++) { const x = f[i * 8], y = f[i * 8 + 1], z = f[i * 8 + 2]; if (y > 0.35 && y < 2 && pts.some((p) => Math.hypot(p[0] - x, p[2] - z) < 3.1)) bad++; } assert.equal(bad, 0, 'Nothing stands on the road'); }
+    // the picture: six cars with six drivers' seats, the map and the wheel
+    R = start(); run('animalProg = {}; animalQueue.length = 0; drawAnimals = () => {}; frustumPlanes24.fill(0); dynFloatLen = 0; drawCubeAVerse(); renderHUD()'); const cars = run("animalQueue.filter((q) => q.species === 'park_car' && String(q.look).startsWith('race'))"); assert.equal(cars.length, 6); assert.ok(Math.hypot(cars[0].at.x - P.x, cars[0].at.z - P.z) < 1.5, 'You sit in the first car'); run('leaveParkRide()');
+    pass(`CubeCraft: on the Cube Speedway you drive yourself (gas, brake, steer, turbo, three laps; the test driver was number ${good.place})`);
+} catch (err) {
+    fail('CubeCraft Speedway', err);
+}
+
+try { // 🦘 walk over one block without a jump
+    const { run, reg } = bootCraft(); reg._testInitWorld ? reg._testInitWorld(777, 'survival') : null; run("mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false; difficulty = 'peaceful'");
+    const W = run('world'), P = run('player'), up = run('update');
+    const course = (make, { dt = 1 / 60, secs = 2.5, key = 'KeyW', sneak = false, yaw = 0 } = {}) => {
+        for (let x = -8; x <= 9; x++) for (let z = -14; z <= 8; z++) { W.set(x, 119, z, 3); for (let y = 120; y < 128; y++) W.set(x, y, z, 0); } make((x, y, z, id = 3) => W.set(x, y, z, id));
+        Object.assign(P, { x: 0.5, y: 120.001, z: 0.5, vx: 0, vy: 0, vz: 0, grounded: true, yaw, pitch: 0 }); run('fallPeakY = player.y; hearts = 10; keys.Space = false'); let top = 0; const go = (n) => { for (let i = 0; i < n; i++) { run('mobs.length = 0; animalQueue.length = 0'); up(dt); top = Math.max(top, P.y - 120); } };
+        go(4); run(`keys.${key} = true; keys.ShiftLeft = ${sneak}`); go(Math.round(secs / dt)); run(`keys.${key} = false; keys.ShiftLeft = false`); go(Math.round(0.6 / dt)); return { x: P.x, y: P.y - 120, z: P.z, top, hearts: run('hearts') };
+    };
+    const wall = (h, id = 3) => (put) => { for (let x = -8; x <= 9; x++) for (let k = 0; k < h; k++) put(x, 120 + k, -3, id); }, field = (put) => { for (let x = -8; x <= 9; x++) for (let z = -14; z <= -3; z++) put(x, 120, z); };
+    for (const dt of [1 / 144, 1 / 60, 1 / 30, 0.05]) { const r = course(field, { dt }); assert.ok(r.z < -3.5 && Math.abs(r.y - 1) < 0.05, `You walk up one block (${JSON.stringify(r)}, ${dt})`); assert.ok(r.top < 1.5, 'only a small hop'); assert.equal(r.hearts, 10); }
+    { const r = course(wall(1)); assert.ok(r.z < -4 && r.y < 0.05, `over it and down again ${JSON.stringify(r)}`); }
+    { const r = course((put) => { for (let k = 0; k < 4; k++) for (let x = -8; x <= 9; x++) for (let z = -14; z <= -3 - k; z++) put(x, 120 + k, z); }, { secs: 3 }); assert.ok(Math.abs(r.y - 4) < 0.05, `up a hill of 4 blocks ${JSON.stringify(r)}`); }
+    for (const [name, make, o] of [['two blocks', wall(2)], ['a fence', wall(1, 178)], ['a cactus', wall(1, 19)], ['a low ceiling', (put) => { field(put); for (let x = -8; x <= 9; x++) for (let z = -14; z <= 8; z++) put(x, 122, z); }], ['sneaking', field, { sneak: true }]]) { const r = course(make, o); assert.ok(r.z > -2 && r.top < (name === 'a cactus' ? 0.6 : 0.05), `${name}: you stay down ${JSON.stringify(r)}`); }
+    { const r = course((put) => { for (let z = -14; z <= 8; z++) put(1, 120, z); }, { yaw: -0.25 }); assert.ok(r.top < 0.05 && r.z < -4, `You walk along a low wall and do not hop onto it ${JSON.stringify(r)}`); }
+    pass('CubeCraft: you walk over one block without a jump, two blocks and fences stop you');
+} catch (err) {
+    fail('CubeCraft walk over one block', err);
 }
 
 try { // 🧱 solid things, and 🏰 the pillow fort: tiny outside, giant inside
