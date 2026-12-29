@@ -6,7 +6,7 @@
 // "%picture 0.5,0.6 ..." tells where the heads of person 0, 1, 2 ... are, so that a bubble points to the mouth of its speaker
 (function (global) {
     'use strict';
-    const doc = global.document, KEY = 'cube_craft_books', V = 5;
+    const doc = global.document, KEY = 'cube_craft_books', V = 6;
     const BOOKS = [
         { id: 'puff', title: 'Captain Puff', about: 'The softest hero in the world. His super power: you can bounce on him.', color: '#be123c', cover: 'friend' },
         { id: 'bees', title: 'The Bee Team', about: 'Who stole the honey? And who is snoring?', color: '#b45309', cover: 'hive' },
@@ -16,7 +16,8 @@
         { id: 'grunk', title: 'Grunk the Mighty', about: 'A small piglin becomes a mighty monster, and then he becomes nice.', color: '#7f1d1d', cover: 'throne' },
         { id: 'fizz', title: 'Fizz Does Not Go Boom', about: 'A creeper is afraid of loud noises.', color: '#166534', cover: 'fizz' },
         { id: 'elo', title: 'The Enderman Who Said Hello', about: 'Three worlds, one friend, and one block of grass.', color: '#4c1d95', cover: 'hello' },
-        { id: 'crooks', title: 'The Great Cube-a-Verse Mystery', about: 'Six sneaky crooks, one stolen crown, and too many donuts.', color: '#1e3a8a', cover: 'hide' }
+        { id: 'crooks', title: 'The Great Cube-a-Verse Mystery', about: 'Six sneaky crooks, one stolen crown, and too many donuts.', color: '#1e3a8a', cover: 'hide' },
+        { id: 'turbo', title: 'Turbo the Turtle', about: 'The slowest racer in the world. He has a frog, a rocket and four short legs.', color: '#0f766e', cover: 'finish' }
     ];
     const el = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
     const texts = {}; // the pages of the books that are loaded

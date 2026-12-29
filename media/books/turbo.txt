@@ -1,0 +1,339 @@
+= TURBO THE TURTLE | The slowest racer in the world
+
+# Chapter 1: The Slowest Turtle
+> home | 0: I am Turbo. I am a turtle. | 0: I am going to the tree. | 1: When did you start?
+
+> home_0 | 0: On Monday.
+
+> home_1 | 1: Today is Friday, Turbo. | 0: I know. I am almost there!
+
+> home_v1 | 0: One step. Two steps. | 0: Little break.
+
+> snail | 2: Excuse me. Can I go past? | 0: Of course, Mr. Snail.
+
+> snail_2 | 2! WHEEEEE!
+
+> snail_0 | 0: A snail is faster than me. | 0: And he carries his whole house!
+
+> snail_1 | 1: You carry a house, too. | 1: Yours is just heavier.
+
+> snail_v1 | 0: Really? | 1: Really. Snails have paper walls.
+
+> paper | 2! NEWS! NEWS! BIG NEWS! | 1: What is on that paper?
+
+> paper_2 | 2: The Great Forest Race! | 2: On Sunday! With a golden cup!
+
+> paper_1 | 1: Everybody can race. | 1: Look: "Everybody" is written right here!
+
+> paper_0 | 0? Everybody. That is me. | 0? I am a body.
+
+> paper_v1 | 0! I WILL RACE! | 2: You? HA! Sorry. I mean: how nice!
+
+# Chapter 2: The Champion
+> zip | *ZOOOOM!* | 2: Hello! I am Zip! | 1: Where did you come from?
+
+> zip_2 | 2: From the other side of the lake. | 2: It took me two seconds.
+
+> zip_0 | 0: I was there once. | 0: It took me two birthdays.
+
+> zip_v1 | 2: I won the race nine times. | 1: Out of how many? | 2: Nine.
+
+> laugh | 0: I will race, too. | 2! YOU? HAHAHAHA!
+
+> laugh_2 | 2: A turtle! In a race! | 2: Oh, my tummy hurts!
+
+> laugh_0 | 0? Do not cry. Do not cry. | 0: There is a fly in my eye.
+
+> laugh_1 | 1: I can help with flies. | 1: I am a frog.
+
+> sign | 3: Name, please? | 0: Turbo. | 3: How fast are you?
+
+> sign_0 | 0: Do you have a number under one?
+
+> sign_3 | 3: I will write "ZERO COMMA SOMETHING".
+
+> sign_2 | 2: Write "LAST PLACE". | 2: That saves time on Sunday.
+
+> night | 0: I was very brave today. | 1: Yes. | 0: I think I was TOO brave.
+
+> night_1 | 1: Do not worry. I have a plan. | 1: I have THREE plans!
+
+> night_0 | 0: Are they good plans? | 1: They are PLANS.
+
+# Chapter 3: Plan One. Wheels.
+> wheels | 1: Look! A board with four wheels! | 0: And I just stand here? | 1: Yes!
+
+> wheels_0 | 0: Standing. I am good at standing.
+
+> wheels_1 | 1: And now I push. | 1: One... two...
+
+> wheelgo | *RUMBLE RUMBLE!* | 0! I AM FAST! I AM SO FAST!
+
+> wheelgo_1 | 1! GO, TURBO, GO!
+
+> wheelgo_0 | 0: How do I steer this? | 0! WHERE ARE THE BRAKES?
+
+> wheelgo_v1 | 1: Brakes? | 1? I knew I forgot something.
+
+> pond | *SPLASH!* | 0: I found the pond. | 1: It was not lost!
+
+> pond_1 | 1: The good news: turtles can swim.
+
+> pond_0 | 0: The bad news: boards swim faster.
+
+# Chapter 4: Plan Two. Balloons.
+> ball | 1: Five balloons! | 1: They make you light. | 1: Light turtles are fast!
+
+> ball_0 | 0: I feel lighter already. | 0: Is my tummy smaller?
+
+> ball_v1 | 0: Frog? My feet are gone. | 1: No. The GROUND is gone.
+
+> ballup | 0! I AM A BIRD! | 1! COME BACK! | 1! YOU ARE A TURTLE!
+
+> ballup_0 | 0: I can see my house! | 0: Oh. I am wearing it.
+
+> ballup_1 | 1: Do not touch the red one!
+
+> ballpar | 1: Hello! Oh, how pretty! | 1: What are these? | 0: Please do not...
+
+> ballpar_1 | *POP! POP!* | 1: Oops. They are very crispy.
+
+> ballpar_0 | 0: I do not like where this goes. | 0! DOWN! IT GOES DOWN!
+
+> balland | *PLOP!* | 2: There is a turtle on my back. | 0: Good afternoon.
+
+> balland_0 | 0: You are very soft. Thank you.
+
+> balland_2 | 2: It is raining turtles. | 2: I will write that down.
+
+# Chapter 5: Plan Three. Rocket.
+> rocket | 1: Plan three is the best plan! | 0: Why does it say BOOM? | 1: It is the name.
+
+> rocket_0 | 0: Did you test it? | 1: Yes! Today! | 1: With you!
+
+> rocket_1 | 1: Three... two... | 0: Can we talk about this? | 1: One!
+
+> fire | *FWOOOOSH!* | 0! MAMAAAAA! | 1! IT WORKS! IT WORKS!
+
+> fire_0 | 0! MY TAIL IS WARM!
+
+> fire_1 | 1: He is so happy. | 1: Listen how he sings!
+
+> tree | 0: Frog? I am in the tree. | 1: Then you did it! | 1: You wanted to go to the tree!
+
+> tree_0 | 0: I wanted to go NEXT to the tree.
+
+> tree_1 | 1: How do you get down? | -: Slowly. I am good at slowly.
+
+> sad | 0: No wheels. No balloons. | 0: No rocket. I am just slow.
+
+> sad_1 | 1: What can you do better than Zip? | 1: Think!
+
+> sad_0 | 0: I never stop. | 0: I am too slow to stop. It takes me an hour.
+
+> sad_v1 | 1! THAT IS IT! | 1: That is plan four: do not stop!
+
+# Chapter 6: The Great Forest Race
+> start | 3: Welcome to the Great Forest Race! | 4! TODAY: A RABBIT AND A... TURTLE?!
+
+> start_4 | 4: This is Polly for Bird News! | 4: It will be a short show.
+
+> start_3 | 3: The rules: run to the big flag. | 3: No rockets. | 3: I look at YOU, Frog.
+
+> start_1 | 1: What? Me? | 1? I will hide the rocket.
+
+> line | 1: Do you want to give up now? | 0: No, thank you.
+
+> line_1 | 1: I can win this on one leg. | 0: I need all four.
+
+> line_0 | 0: One step. And then one step. | 0: That is my whole plan.
+
+> go | 2! READY... STEADY... GO! | *WHOOOSH!* | 0: Off I go!
+
+> go_2 | 2: You are still here. | 2: "Go" means GO, Turbo!
+
+> go_0 | 0: Now. | 0: NOW. | 0: Any moment now.
+
+> dust | 1: Cough, cough! He is gone! | 0: And I made one step!
+
+> dust_0 | 0: The first step is the hardest. | 0: The second is also hard.
+
+# Chapter 7: Never Stop
+> snack | 0: I am so far in front! | 0: Time for a carrot. | 1: Are you not racing?
+
+> snack_0 | 0: The turtle needs three days. | 0: One more carrot, please!
+
+> snack_1 | 1: That was carrot number twelve.
+
+> walk | 1: You walked for one hour! | 0: Is the start far away? | 1: I can still touch it.
+
+> walk_0 | 0: One step. One step. | 0: I do not stop.
+
+> walk_1 | 1: Zip is behind that hill. | 1: And he EATS!
+
+> rain | *DRIP. DROP.* | 1: It rains! Shall we stop? | 0: What is "stop"?
+
+> rain_0 | 0: I have a roof on my back. | 0: I never get wet!
+
+> rain_1 | 1: I love rain. | 1: This is the best race ever!
+
+> mud | 1! HELP! I AM STUCK! | 0: Zip? Is that you?
+
+> mud_1 | 1: I ate twelve carrots. | 1: I am too heavy for the mud!
+
+> mud_0 | 0? I can win now. | 0? I just have to walk past.
+
+> mud_v1 | 1: Go on. Win. | 1: I laughed at you. | 0: Yes. You did.
+
+> help | 0: Climb on. | 2: You help ME? | 1: He never stops being nice!
+
+> help_2 | 2: Nobody carried me before. | 2: It is slow up here. And warm.
+
+> help_0 | 0: You are heavy. | 2: It is the carrots.
+
+> help_1 | 1: TWO racers on four legs! | 1: Is that allowed?
+
+# Chapter 8: By a Nose
+> flag | 1! I SEE THE FLAG! | 2: Faster, Turbo! | 0: This IS faster.
+
+> flag_2 | 2: Look! A blue flower! | 2: I ran past it nine times.
+
+> flag_0 | 0: I know them all. | 0: That one is called Kevin.
+
+> finish | 4! THEY COME! THEY COME! | 3: Who is first? | 0: Nearly there...
+
+> finish_0 | 0! ONE... MORE... STEP!
+
+> finish_4 | 4: It is so exciting! | 4: It has been exciting for two hours!
+
+> finish_3 | 3: Turbo wins! By a nose! | 3: Because his nose is in front!
+
+> cup | 3: The golden cup is for Turbo! | 1! TURBO! TURBO! TURBO!
+
+> cup_0 | 0: It is bigger than my house! | 0: Can I live in it?
+
+> cup_2 | 2: I won nine cups. | 2: But this one makes me happy.
+
+> party | 1: Who wants cake? | 4! ME! ME! ME! | 2: No carrots for me, please.
+
+> party_3 | 3: Best race ever. | 3: I needed only one page.
+
+> party_1 | 1: Next year I bring a bigger rocket! | -! NO!
+
+> hill | 1: What do we do now? | 0: We look. | 1: How long?
+
+> hill_1 | 1? It is really pretty. | 1? Was it always here?
+
+> hill_0 | 0: Every evening. | 0: You just have to be slow enough.
+
+> hill_v1 | 1: Will you race again on Sunday? | 0: Yes! | 0: I must start walking there now.
+%home 0.451,0.648 0.66,0.623
+%home_0 0.5,0.58 0.772,0.586
+%home_1 0.143,0.598 0.5,0.58
+%home_v1 0.334,0.662 0.648,0.649
+%snail 0.309,0.634 0.514,0.592 0.944,0.625
+%snail_2 0.181,0.548 0.472,0.551 0.5,0.566
+%snail_0 0.5,0.58 0.773,0.579 -
+%snail_1 - 0.5,0.58 -
+%snail_v1 0.233,0.629 0.542,0.589 1.041,0.7
+%paper 0.284,0.734 0.79,0.692 0.498,0.272
+%paper_2 - - 0.5,0.57
+%paper_1 - 0.5,0.58 -
+%paper_0 0.5,0.58 - 0.784,0.113
+%paper_v1 0.17,0.74 0.834,0.753 0.503,0.215
+%zip 0.268,0.646 0.439,0.602 0.696,0.609
+%zip_2 - 0.119,0.612 0.5,0.579
+%zip_0 0.5,0.58 0.735,0.58 1.04,0.553
+%zip_v1 0.17,0.64 0.442,0.596 0.647,0.641
+%laugh 0.184,0.667 0.486,0.592 0.661,0.607
+%laugh_2 - 0.234,0.6 0.5,0.579
+%laugh_0 0.5,0.58 0.779,0.574 0.994,0.551
+%laugh_1 - 0.5,0.58 0.996,0.525
+%sign 0.372,0.691 0.097,0.643 0.88,0.648 0.574,0.504
+%sign_0 0.5,0.58 0.406,0.57 - 0.857,0.381
+%sign_3 0.164,0.963 - 0.96,0.76 0.5,0.556
+%sign_2 - - 0.5,0.579 -
+%night 0.419,0.657 0.656,0.62
+%night_1 0.011,0.612 0.5,0.58
+%night_0 0.5,0.58 0.779,0.582
+%wheels 0.584,0.565 0.136,0.62
+%wheels_0 0.5,0.578 0.229,0.618
+%wheels_1 - 0.5,0.58
+%wheelgo 0.853,0.532 0.119,0.62
+%wheelgo_1 - 0.5,0.58
+%wheelgo_0 0.5,0.578 0.192,0.62
+%wheelgo_v1 0.92,0.545 0.123,0.595
+%pond 0.417,0.7 0.951,0.62
+%pond_1 - 0.5,0.58
+%pond_0 0.5,0.58 -
+%ball 0.488,0.681 0.781,0.684
+%ball_0 0.5,0.58 0.866,0.615
+%ball_v1 0.372,0.704 0.813,0.74
+%ballup 0.501,0.43 0.655,0.797
+%ballup_0 0.5,0.578 -
+%ballup_1 - 0.5,0.58
+%ballpar 0.453,0.639 0.59,0.36
+%ballpar_1 - 0.5,0.573
+%ballpar_0 0.5,0.578 0.724,0.166
+%balland 0.536,0.463 0.886,0.689 0.613,0.496
+%balland_0 0.5,0.575 - 0.621,0.627
+%balland_2 0.415,0.521 0.869,0.862 0.5,0.56
+%rocket 0.579,0.637 0.81,0.627
+%rocket_0 0.5,0.58 0.808,0.591
+%rocket_1 0.099,0.597 0.5,0.58
+%fire 0.795,0.513 0.113,0.691
+%fire_0 0.5,0.58 0.142,0.688
+%fire_1 - 0.5,0.58
+%tree 0.485,0.315 0.758,0.761
+%tree_0 0.5,0.577 -
+%tree_1 - 0.5,0.58
+%sad 0.417,0.66 0.656,0.62
+%sad_1 0.04,0.618 0.5,0.58
+%sad_0 0.5,0.58 0.767,0.581
+%sad_v1 0.272,0.675 0.651,0.643
+%start 0.376,0.792 0.09,0.754 0.574,0.74 0.76,0.601 0.494,0.212
+%start_4 - - - - 0.5,0.568
+%start_3 - - 0.21,0.832 0.5,0.556 -
+%start_1 - 0.5,0.58 - - -
+%line 0.472,0.653 0.612,0.606
+%line_1 0.371,0.633 0.5,0.579
+%line_0 0.5,0.58 0.668,0.551
+%go 0.413,0.667 0.949,0.563 0.2,0.494
+%go_2 - - 0.5,0.556
+%go_0 0.5,0.58 - 0.438,0.44
+%dust 0.574,0.642 0.724,0.631
+%dust_0 0.5,0.58 0.703,0.589
+%snack 0.383,0.654 0.738,0.506
+%snack_0 0.5,0.579 0.99,0.423
+%snack_1 - 0.5,0.566
+%walk 0.765,0.672 0.285,0.659
+%walk_0 0.5,0.58 0.175,0.575
+%walk_1 - 0.5,0.58
+%rain 0.562,0.647 0.737,0.627
+%rain_0 0.5,0.58 0.746,0.587
+%rain_1 0.179,0.59 0.5,0.58
+%mud 0.38,0.637 0.669,0.673
+%mud_1 0.101,0.524 0.5,0.579
+%mud_0 0.5,0.58 0.83,0.651
+%mud_v1 0.289,0.64 0.623,0.719
+%help 0.692,0.663 0.131,0.668 0.512,0.467
+%help_2 0.707,1.045 0.067,0.804 0.5,0.574
+%help_0 0.5,0.583 0.205,0.607 0.439,0.462
+%help_1 - 0.5,0.58 -
+%flag 0.612,0.652 0.058,0.678 0.427,0.484
+%flag_2 0.701,1.04 0.166,0.772 0.5,0.574
+%flag_0 0.5,0.583 0.231,0.604 0.43,0.461
+%finish 0.603,0.716 0.092,0.736 0.445,0.573 0.761,0.583 0.632,0.198
+%finish_0 0.5,0.583 0.207,0.599 0.42,0.454 0.751,0.44 0.698,0.023
+%finish_4 - - - - 0.5,0.568
+%finish_3 0.32,0.845 - - 0.5,0.556 -
+%cup 0.377,0.578 0.064,0.684 0.648,0.675 0.785,0.522
+%cup_0 0.5,0.58 0.202,0.686 0.834,0.708 1.032,0.52
+%cup_2 0.093,0.427 - 0.5,0.579 0.602,0.427
+%party 0.354,0.694 0.052,0.691 0.757,0.672 0.704,0.513 0.386,0.405
+%party_3 - - 0.634,0.858 0.5,0.556 -
+%party_1 - 0.5,0.58 - - 0.966,0.181
+%hill 0.443,0.651 0.605,0.601
+%hill_1 0.317,0.636 0.5,0.579
+%hill_0 0.5,0.58 0.685,0.551
+%hill_v1 0.318,0.666 0.556,0.617
