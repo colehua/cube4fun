@@ -24,6 +24,7 @@
 .gh-search:focus-within { box-shadow: 0 6px 22px rgba(2, 6, 23, 0.55), inset 0 0 0 4px #facc15; }
 .gh-search span { font-size: 1.35rem; }
 .gh-search input { user-select: text; -webkit-user-select: text; flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #0f172a; font: 600 1.1rem 'DynaPuff', cursive; padding: 12px 0; appearance: none; }
+.gh-form { display: contents; }
 .gh-search input::placeholder { color: #64748b; }
 .gh-search input::-webkit-search-cancel-button { display: none; }
 .gh-clear { border: 0; width: 38px; height: 38px; border-radius: 50%; background: #e2e8f0; color: #0f172a; font-size: 1rem; cursor: pointer; }
@@ -137,12 +138,15 @@
         root = doc.getElementById('game-home'); if (!root) return false; root.textContent = '';
         const top = el('div', 'gh-top'), s = el('label', 'gh-search'), input = el('input'), x = el('button', 'gh-clear', '✕'), chips = el('div', 'gh-chips');
         input.type = 'search'; input.id = 'game-home-search'; input.placeholder = `Search ${all().length} games…`; input.autocomplete = 'off'; input.setAttribute('aria-label', 'Search all games'); input.setAttribute('enterkeyhint', 'search');
-        input.oninput = () => { words = input.value.trim(); clearTimeout(timer); timer = setTimeout(() => { draw(); if (global.scrollY > 200) global.scrollTo(0, 0); }, 90); };
+        // the browser may write a saved login name in here: words that come while nobody is in the field are wiped
+        const wipe = () => { if (doc.activeElement === input || words) return; if (input.value) input.value = ''; };
+        input.name = 'game-search'; input.setAttribute('autocorrect', 'off'); input.setAttribute('data-1p-ignore', ''); input.setAttribute('data-lpignore', 'true'); input.onchange = wipe; input.onfocus = () => { if (!words && input.value) input.value = ''; }; for (const ms of [0, 300, 1000, 2500, 5000]) setTimeout(wipe, ms);
+        input.oninput = (e) => { if (e && doc.activeElement !== input) { wipe(); return; } words = input.value.trim(); clearTimeout(timer); timer = setTimeout(() => { draw(); if (global.scrollY > 200) global.scrollTo(0, 0); }, 90); };
         input.onkeydown = (e) => { if (e.key === 'Enter') { words = input.value.trim(); const hit = words && search(words)[0]; if (hit) { e.preventDefault(); open(hit.id); } } else if (e.key === 'Escape' && input.value) { e.preventDefault(); clear(); } };
         const clear = () => { input.value = ''; words = ''; draw(); input.focus(); };
         x.type = 'button'; x.setAttribute('aria-label', 'Clear the search'); x.onclick = clear; s.append(el('span', '', '🔍'), input, x);
         for (const [id, name] of CHIPS) { const c = el('button', 'gh-chip', name); c.type = 'button'; c.setAttribute('data-group', id); c.onclick = () => { group = id; words = ''; input.value = ''; draw(); global.scrollTo(0, 0); }; chips.append(c); }
-        const line = el('div', 'gh-line'), books = el('button', 'gh-books', '📚 Books'); books.type = 'button'; books.id = 'btn-home-books'; books.setAttribute('aria-label', 'Open the story books'); books.onclick = () => { if (library()) library().open(); }; line.append(s, books); top.append(line, chips); root.append(top, el('div', 'gh-body')); draw(); return true;
+        const line = el('div', 'gh-line'), books = el('button', 'gh-books', '📚 Books'); books.type = 'button'; books.id = 'btn-home-books'; books.setAttribute('aria-label', 'Open the story books'); books.onclick = () => { if (library()) library().open(); }; const form = el('form', 'gh-form'); form.setAttribute('role', 'search'); form.setAttribute('autocomplete', 'off'); form.onsubmit = (e) => e.preventDefault(); form.append(s); line.append(form, books); top.append(line, chips); root.append(top, el('div', 'gh-body')); draw(); return true;
     }
 
     // ---- going in and out. The back button of the browser or the phone leads back to this screen
@@ -169,7 +173,7 @@
         global.addEventListener('popstate', (e) => { const id = (e.state && e.state.game) || new URLSearchParams(global.location.search).get('game'); if (id) { if (isHome()) { homeY = global.scrollY || 0; doc.body.classList.remove('at-game-home'); } global.switchGame(id); } else show(true); });
         // on this screen the keys belong to the search field and the buttons, not to a sleeping game
         global.addEventListener('keydown', (e) => { const t = e.target, s = doc.getElementById('game-home-search'); if (!isHome() || !(t === doc.body || root.contains(t)) || doc.querySelector('dialog[open]')) return; if (t !== s) e.stopImmediatePropagation(); if (t === doc.body && s && e.key && e.key.length === 1 && /[\p{L}\p{N}]/u.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) s.focus(); }, true);
-        global.addEventListener('pageshow', () => { if (isHome()) draw(); });
+        global.addEventListener('pageshow', () => { const f = doc.getElementById('game-home-search'); if (f && !words) f.value = ''; if (isHome()) draw(); });
     }
     global.GameHome = { show: () => show(false), leave, search, list: all, isHome, draw, _start: start };
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start, { once: true }); else start();

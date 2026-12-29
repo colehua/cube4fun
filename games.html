@@ -41,7 +41,7 @@
     <script src="arcade-realism-fx.js?v=4"></script>
     <script src="arcade-multiplayer.js?v=9"></script>
     <script src="arcade-likes-history.js?v=7"></script>
-    <script src="game-home.js?v=3"></script>
+    <script src="game-home.js?v=4"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
         @media (prefers-reduced-motion: no-preference) {
@@ -9766,7 +9766,7 @@
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head" style="flex-wrap: wrap; gap: 10px;">
                 <h2 id="games-picker-title">🎮 All 200 Unique Games &amp; 20 Videos</h2>
-                <input id="games-picker-search" type="search" placeholder="🔍 Search 200 unique games (Mint Detective, Untangle, Boomerang, Magnet Flip, Shadow Heist, Alchemy, CubeCraft)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
+                <input id="games-picker-search" type="search" autocomplete="off" placeholder="🔍 Search 200 unique games (Mint Detective, Untangle, Boomerang, Magnet Flip, Shadow Heist, Alchemy, CubeCraft)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
@@ -9984,7 +9984,7 @@
         <dialog id="liked-games-dialog" class="lh-modal-dialog" closedby="any" aria-labelledby="liked-games-title">
             <div class="lh-modal-head">
                 <h1 id="liked-games-title" class="lh-dialog-title">❤️ Liked Games (<span id="liked-dialog-count">0</span>)</h1>
-                <input id="liked-games-search" type="search" class="lh-search-input" aria-label="Search liked games" placeholder="🔍 Filter liked games..." oninput="filterLikedGamesDialog(this.value)">
+                <input id="liked-games-search" type="search" autocomplete="off" class="lh-search-input" aria-label="Search liked games" placeholder="🔍 Filter liked games..." oninput="filterLikedGamesDialog(this.value)">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="lh-close-btn" autofocus aria-label="Close liked games">✕ Close</button>
                 </form>
@@ -18579,7 +18579,7 @@
                         <div id="account-face-match-bar" class="face-match-bar"></div>
                     </div>
                     <div id="account-face-scan-status" style="font-size:0.86em; font-weight:800; color:#7dd3fc; text-align:center;">Starting camera for Face Scan...</div>
-                    <div id="account-face-pw-row" style="display:none; flex-direction:column; align-items:center; gap:6px; width:100%; max-width:300px;">
+                    <form id="account-face-pw-row" autocomplete="off" onsubmit="event.preventDefault(); submitFaceScanPassword();" style="display:none; flex-direction:column; align-items:center; gap:6px; width:100%; max-width:300px;">
                         <label for="account-face-pw-input" style="font-size:0.82em; color:#fde68a;">🔒 Face matched! Now enter the account password — both are required:</label>
                         <div class="account-input-row" style="width:100%;">
                             <div class="pw-input-wrap">
@@ -18588,7 +18588,7 @@
                             </div>
                         </div>
                         <button type="button" class="avatar-photo-btn camera" onclick="submitFaceScanPassword()">🔒 Finish Sign In (Password + Face)</button>
-                    </div>
+                    </form>
                     <div class="camera-controls-row">
                         <button id="btn-face-scan-now" type="button" class="avatar-photo-btn camera" onclick="runFaceScanCheckNow(true)">🤳 Scan Face Now</button>
                         <button type="button" class="avatar-photo-btn" onclick="flipFaceScanCamera()">🔄 Flip Camera</button>
