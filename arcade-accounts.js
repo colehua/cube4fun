@@ -232,6 +232,7 @@
         cube_gobblox_normal_best: '0',
         cube_gobblox_hard_best: '0',
         cube_bonkdummy_best: '0',
+        cube_gobblox_gun_best: '0', // the cube gun of Gobblox Escape, 1 = bought
         cube_cubegarden_best: '0',
         cube_boomerang_best: '0',
         cube_mahjong_best: '0',

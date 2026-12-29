@@ -26,21 +26,22 @@
     <link rel="stylesheet" href="theme.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet"></noscript>
     <script src="gangnam-music.js"></script>
     <script src="mobile-bridge.js?v=1"></script>
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-face-net.js?v=1"></script>
-    <script src="arcade-accounts.js?v=sync29"></script>
+    <script src="arcade-accounts.js?v=sync30"></script>
     <script src="arcade-studio-fx.js?v=10"></script>
     <script src="arcade-props.js?v=5"></script>
     <script src="arcade-block3d.js?v=5"></script>
     <script src="arcade-3d-fx.js?v=10"></script>
     <script src="arcade-realism-fx.js?v=4"></script>
     <script src="arcade-multiplayer.js?v=9"></script>
-    <script src="arcade-likes-history.js?v=6"></script>
-    <script src="game-home.js?v=2"></script>
+    <script src="arcade-likes-history.js?v=7"></script>
+    <script src="game-home.js?v=3"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
         @media (prefers-reduced-motion: no-preference) {
@@ -11941,14 +11942,14 @@
                     </div>
                 </div>
                 <div id="circle-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    ⭕ 29 crazy challenges on 8 maps! Stay inside the glowing circle and be the last cubie standing!
+                    ⭕ 47 crazy challenges on 8 maps! Stay inside the glowing circle and be the last cubie standing!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">STAY IN THE CIRCLE • 29 CHALLENGES</span>
+                                <span class="switch-bezel-label">STAY IN THE CIRCLE • 47 CHALLENGES</span>
                             </div>
                             <div class="switch-bezel-center">
                                 <button id="btn-circle-pause" type="button" class="deck-pause-btn" onclick="togglePauseCircle()" title="Pause / Resume (P)">⏸️ Pause</button>
@@ -11986,7 +11987,7 @@
                     </div>
                 </div>
                 <div id="obby-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🏃 64 crazy 3D stages: hammers, lasers, slides, fire cannons, saws, swinging ships, a carousel and more. Reach every checkpoint!
+                    🏃 88 crazy 3D stages: hammers, lasers, falling rocks, a log river, fire cannons, saws, swinging ships, a carousel and more. Reach every checkpoint!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -14343,7 +14344,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    🎮 <strong>WASD / Arrows / Drag</strong> Move • <strong>Space / Tap</strong> Jump between 3D furniture • Grab all 🔑 Keys & reach the Escape Door!
+                    🎮 <strong>WASD / Arrows / Drag</strong> Move, also in the air • <strong>Space / JUMP button / second finger</strong> Jump between 3D furniture • Grab all 🔑 Keys & reach the Escape Door!
                 </div>
             </div>
 
@@ -17369,7 +17370,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    👾 <strong>Find 3 golden cube keys</strong>, then run to the open gate • The maze is new every time • Click the picture to look around with the mouse (Esc lets go) • WASD or arrow keys: walk • Space: jump • 1 🌀 speed coil, 2 🦘 jump coil (jump on top of the walls), 3 🚪 portal maker (use it on two walls), 4 🎈 balloon (fly up, look down, fall down) • Click or F: use the gadget • Touch: left thumb walks, right thumb looks • Stay on the walls too long and Gobblox climbs up • P: pause
+                    👾 <strong>Find 3 golden cube keys</strong>, then run to the open gate • The maze is new every time • Click the picture to look around with the mouse (Esc lets go) • WASD or arrow keys: walk • Space: jump • 1 🌀 speed coil, 2 🦘 jump coil (jump on top of the walls), 3 🚪 portal maker (use it on two walls), 4 🎈 balloon (fly up, look down, fall down), 5 🔫 cube gun (1000 coins, yours for ever; 15 hits and Gobblox is gone) • Click or F: use the gadget • Touch: left thumb walks, right thumb looks • Stay on the walls too long and Gobblox climbs up • P: pause
                 </div>
             </div>
 
@@ -18712,6 +18713,10 @@
     </div>
 
     <!-- ARCADE SYNTHESIS & GAME ENGINE SCRIPT -->
+    <script src="cubecraft-books.js?v=4"></script>
+    <script src="arcade-mega-200-catalog.js?v=4"></script>
+    <script src="game-packs.js?v=1"></script>
+    <script>if (window.GameHome) window.GameHome._start();</script>
     <script>
         // ==========================================
         // 1. ARCADE SYNTHESIZER SOUND EFFECTS (WEB AUDIO)
@@ -19264,6 +19269,8 @@
         let currentActiveGameId = 'runner';
 
         function switchGame(gameId) {
+            // The code of this game is not here yet: it loads now, then the game opens
+            if (window.GamePacks && window.GAME_PACK_FILES && !window.GamePacks.ready(gameId)) { window.GamePacks.open(gameId, (id) => window.switchGame(id)); return; }
             if (window.GameHome) window.GameHome.leave(gameId);
             currentActiveGameId = gameId || 'runner';
             document.querySelectorAll('.game-tab-btn').forEach(b => {
@@ -34413,6 +34420,31 @@ if (!(mechOk)) {
             return HOPPER_SKINS.find(s => s.id === hopperActiveSkinId) || HOPPER_SKINS[0];
         }
 
+        // The hero as a real cube with three sides: 3x3, 4x4, 5x5 or 6x6 stickers, just like the skin that you choose
+        const hopperSticker = (r, c, side, n) => (r * 7 + c * 3 + side * 5 + ((r * c + side) % 4) + n) % 6;
+        function drawHopperCube(g, x, y, size, order, look = {}) {
+            const pal = look.stickers || HOPPER_RUBIK_PALETTE, s = size / 2, k = s * 0.36, y0 = y - s + k * 0.5;
+            // front, top and right side: a corner and the two directions of the side
+            const sides = [[x - s, y0 + k, s * 1.72, 0, 0, s * 1.72, 1], [x - s + k * 0.9, y0 - k * 0.35, s * 1.72, 0, -k * 0.9, k * 1.35, 1.12], [x - s + s * 1.72, y0 + k, k * 0.9, -k * 1.35, 0, s * 1.72, 0.72]];
+            g.save(); g.lineJoin = 'round';
+            sides.forEach(([ox, oy, ux, uy, vx, vy, light], side) => {
+                const quad = (u0, v0, u1, v1) => { g.beginPath(); [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].forEach(([u, v], i) => { const px = ox + ux * u + vx * v, py = oy + uy * u + vy * v; if (i) g.lineTo(px, py); else g.moveTo(px, py); }); g.closePath(); };
+                quad(0, 0, 1, 1); g.fillStyle = look.body || '#0b1120'; g.fill(); g.strokeStyle = look.outline || '#0b1120'; g.lineWidth = 1.4; g.stroke();
+                const pad = 0.11 / order + 0.012;
+                for (let r = 0; r < order; r++) for (let c = 0; c < order; c++) {
+                    quad(c / order + pad, r / order + pad, (c + 1) / order - pad, (r + 1) / order - pad); g.fillStyle = pal[hopperSticker(r, c, side, order) % pal.length]; g.fill();
+                    if (light !== 1) { g.fillStyle = light > 1 ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.30)'; g.fill(); }
+                }
+            });
+            const ex = x - s * 0.14 + (look.dx || 0) * s * 0.16, ey = y0 + k + s * 0.72 - (look.dy || 0) * s * 0.12, er = s * 0.17; // the eyes look where it hops, small, so that you see the stickers
+            for (const d of [-1, 1]) { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(ex + d * s * 0.3, ey, er, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#0b1120'; g.lineWidth = Math.max(0.8, s * 0.05); g.stroke(); g.fillStyle = '#0b1120'; g.beginPath(); g.arc(ex + d * s * 0.3 + (look.dx || 0) * er * 0.35, ey - (look.dy || 0) * er * 0.35, er * 0.55, 0, Math.PI * 2); g.fill(); }
+            g.restore();
+        }
+        function hopperLook() {
+            const own = window.CubeSkin && window.CubeSkin.isCustom() ? window.CubeSkin.getPalette() : null;
+            return { stickers: own ? own.stickers9 : null, body: own ? own.body : null, outline: hopperShield ? '#38bdf8' : own ? own.border : null, dx: hopperPlayer.dirX || 0, dy: hopperPlayer.dirY || 0, own };
+        }
+
         function renderHopperSkinsDialog() {
             const grid = document.getElementById('hopper-skins-grid');
             const coinEl = document.getElementById('hopper-skins-coins');
@@ -34432,7 +34464,7 @@ if (!(mechOk)) {
                 const total = sk.order * sk.order;
                 for (let i = 0; i < total; i++) {
                     const tile = document.createElement('span');
-                    tile.style.background = HOPPER_RUBIK_PALETTE[(i + Math.floor(i / sk.order) * 2) % HOPPER_RUBIK_PALETTE.length];
+                    tile.style.background = HOPPER_RUBIK_PALETTE[hopperSticker(Math.floor(i / sk.order), i % sk.order, 0, sk.order)];
                     prev.appendChild(tile);
                 }
 
@@ -34849,7 +34881,7 @@ if (!(mechOk)) {
                     const prevA = hopperCtx.globalAlpha;
                     if (blinkDim) hopperCtx.globalAlpha = 0.48;
                     const hopSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
-                    if (real) stand.push(() => { const a = cam.project(px, pRowY, 6 + hopLift * 1.4 + activeSkin.size * 0.5), g = cam.project(px, pRowY, 6), s = activeSkin.size * a.s; hopperCtx.save(); if (blinkDim) hopperCtx.globalAlpha = 0.48; hopperCtx.fillStyle = 'rgba(0,0,0,0.35)'; hopperCtx.beginPath(); hopperCtx.ellipse(g.x, g.y, s * 0.6, s * 0.2, 0, 0, Math.PI * 2); hopperCtx.fill(); Prop.me(hopperCtx, a.x, a.y, s * 1.12); hopperCtx.restore(); });
+                    if (real) stand.push(() => { const a = cam.project(px, pRowY, 6 + hopLift * 1.4 + activeSkin.size * 0.5), g = cam.project(px, pRowY, 6), s = activeSkin.size * a.s; hopperCtx.save(); if (blinkDim) hopperCtx.globalAlpha = 0.48; hopperCtx.fillStyle = 'rgba(0,0,0,0.35)'; hopperCtx.beginPath(); hopperCtx.ellipse(g.x, g.y, s * 0.6, s * 0.2, 0, 0, Math.PI * 2); hopperCtx.fill(); const look = hopperLook(); drawHopperCube(hopperCtx, a.x, a.y, s * 1.3, activeSkin.order, look); if (look.own) { hopperCtx.translate(a.x, a.y); window.CubeSkin.drawSpecialFx(hopperCtx, s * 0.6, s * 1.2, look.own); } hopperCtx.restore(); });
                     else C3.drawRubikCube3D(hopperCtx, cam, px, pRowY, 6 + hopLift * 1.4, activeSkin.size, {
                         height: activeSkin.size * 1.05, grid: activeSkin.order,
                         useSkin: true,
@@ -35362,50 +35394,9 @@ if (!(mechOk)) {
             {
                 // Draw equipped compact 3x3, 4x4, 5x5, or 6x6 Rubik's Cube Hero with Upgrade Shop Cube Skin!
                 const activeSkin = getActiveHopperSkin();
-                const hopSk2 = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
-                const hopPal = hopSk2 ? hopSk2.stickers9 : HOPPER_RUBIK_PALETTE;
-                const sz = activeSkin.size;
-                const ord = activeSkin.order;
-                const drawY = py - hopLift;
-                // 3D lower cube depth lip
-                hopperCtx.fillStyle = hopSk2 ? hopSk2.side : '#020617';
-                hopperCtx.fillRect(px - sz / 2, drawY - sz / 2 + 5, sz, sz);
-                // Top cube chassis
-                hopperCtx.fillStyle = hopSk2 ? hopSk2.body : '#0f172a';
-                hopperCtx.fillRect(px - sz / 2, drawY - sz / 2, sz, sz);
-                hopperCtx.strokeStyle = hopperShield ? '#38bdf8' : (hopSk2 ? hopSk2.border : '#4ade80');
-                hopperCtx.lineWidth = hopperShield ? 3.5 : 2.2;
-                hopperCtx.strokeRect(px - sz / 2, drawY - sz / 2, sz, sz);
-                const pad = 2.5;
-                const sub = (sz - pad * 2) / ord;
-                const gap = ord >= 5 ? 0.7 : 1.0;
-                for (let r = 0; r < ord; r++) {
-                    for (let c = 0; c < ord; c++) {
-                        hopperCtx.fillStyle = hopPal[(r * ord + c + r * 2) % hopPal.length];
-                        hopperCtx.fillRect(
-                            px - sz / 2 + pad + c * sub + gap * 0.5,
-                            drawY - sz / 2 + pad + r * sub + gap * 0.5,
-                            sub - gap,
-                            sub - gap
-                        );
-                    }
-                }
-                if (hopSk2 && window.CubeSkin) {
-                    hopperCtx.save();
-                    hopperCtx.translate(px, drawY);
-                    window.CubeSkin.drawSpecialFx(hopperCtx, sz / 2, sz, hopSk2);
-                    hopperCtx.restore();
-                }
-                // Cute glowing eyes looking in hop direction
-                const ex = hopperPlayer.dirX * 3;
-                const ey = -hopperPlayer.dirY * 3;
-                hopperCtx.fillStyle = '#020617';
-                hopperCtx.fillRect(px - 6 + ex, drawY - 4 + ey, 4, 5);
-                hopperCtx.fillRect(px + 2 + ex, drawY - 4 + ey, 4, 5);
-                hopperCtx.fillStyle = '#ffffff';
-                hopperCtx.fillRect(px - 5 + ex, drawY - 3 + ey, 2, 2);
-                hopperCtx.fillRect(px + 3 + ex, drawY - 3 + ey, 2, 2);
-
+                const look = hopperLook(), sz = activeSkin.size, drawY = py - hopLift;
+                drawHopperCube(hopperCtx, px, drawY, sz * 1.2, activeSkin.order, look);
+                if (look.own) { hopperCtx.save(); hopperCtx.translate(px, drawY); window.CubeSkin.drawSpecialFx(hopperCtx, sz / 2, sz, look.own); hopperCtx.restore(); }
                 if (hopperShield) {
                     hopperCtx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
                     hopperCtx.lineWidth = 2.5;
@@ -40356,7 +40347,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         `<span class="pvz-seed-ico" aria-hidden="true">${pvzPlantPic(cfg)}</span>` +
                         `<span class="pvz-seed-name">${cfg.name}</span>` +
                         (pvzVaseMode() ? `<span class="pvz-seed-cost" id="pvz-hand-${cfg.id}">×${pvzHand[cfg.id] || 0}</span>` : `<span class="pvz-seed-cost">${cfg.cost}</span>`) +
-                        `<span class="pvz-seed-cd" id="pvz-cd-${cfg.id}"></span>` + pvzInfoDot(cfg.id) +
+                        `<span class="pvz-seed-cd" id="pvz-cd-${cfg.id}"></span>` + // no info button here: in a battle a wrong tap would cost you the game
                         `</button>`
                     );
                 } else {
@@ -40685,7 +40676,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             return `<span class="pvz-info-pic pvz-info-zombie" aria-hidden="true">${pvzZombiePic(kind)}</span><div class="pvz-info-text"><h2>${z.label}</h2><p class="pvz-info-type">${does}</p>` +
                 pvzFacts([['❤️ Health', kind === 'zomboss' ? z.hp * PVZ_ZOMBOSS_LIFE : z.hp + (z.shieldHp ? ` + ${z.shieldHp} 🛡️` : '')], ['👟 Speed', pvzPace(z)], ['🦷 Bite', pvzBiteWord(z)], ['💰 Coins', z.reward], ['📍 First seen', pvzFirstMeet(kind)]]) + `<p>💡 <strong>Tip:</strong> ${beat}</p></div>`;
         }
-        // ℹ️ The info button on a plant. In the chooser the card opens below; in a battle the book opens and the battle waits
+        // ℹ️ The info button on a plant in the chooser: the card opens below. The cards in a battle have no info button
         const pvzInfoDot = (id) => `<span class="pvz-i" role="button" tabindex="0" aria-label="Info about ${PVZ_PLANTS[id].name}" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); event.preventDefault(); showPvzPlantInfo('${id}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.stopPropagation(); event.preventDefault(); showPvzPlantInfo('${id}'); }"></span>`;
         function showPvzPlantInfo(id) {
             if (!PVZ_PLANTS[id]) return false;
@@ -40891,10 +40882,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             const targetStage = pvzStageFor(pvzMode, targetLv, pvzPickerForStart ? 1 : pvzWave);
             const cfg = PVZ_PLANTS[plantId];
             if (!cfg) return;
-            pvzInfoPlant = plantId;
+            pvzInfoPlant = null; // a tap on a plant only picks it. Its info opens with the "i" button and nothing else
             if (!isPvzPlantUnlocked(plantId, targetStage)) {
                 playSfx('bonk');
                 renderPvzPlantInfo();
+                const countEl = document.getElementById('pvz-slots-count');
+                if (countEl) countEl.textContent = `🔒 ${cfg.name} is still locked. Press its "i" to see how you get it!`;
                 return;
             }
             const idx = pvzLoadout.indexOf(plantId);
@@ -50099,46 +50092,45 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             } catch (_) {}
         })();
     </script>
-    <script src="arcade-extra-games-a.js?v=35"></script>
-    <script src="arcade-extra-games-b.js?v=20"></script>
-    <script src="arcade-extra-games-c.js?v=22"></script>
-    <script src="arcade-extra-games-d.js?v=28"></script>
-    <script src="arcade-extra-games-e.js?v=22"></script>
-    <script src="arcade-extra-games-f.js?v=24"></script>
-    <script src="arcade-extra-games-g.js?v=19"></script>
-    <script src="arcade-extra-games-h.js?v=21"></script>
-    <script src="arcade-extra-games-i.js?v=26"></script>
-    <script src="arcade-extra-games-j.js?v=4"></script>
-    <script src="arcade-extra-games-k.js?v=101"></script>
-    <script src="cubecraft-books.js?v=4"></script>
-    <script src="arcade-extra-games-l.js?v=12"></script>
-    <script src="arcade-extra-games-m.js?v=5"></script>
-    <script src="arcade-extra-games-n.js?v=17"></script>
-    <script src="arcade-extra-games-o.js?v=9"></script>
-    <script src="arcade-extra-games-p.js?v=7"></script>
-    <script src="arcade-extra-games-q.js?v=7"></script>
-    <script src="arcade-extra-games-r.js?v=7"></script>
-    <script src="arcade-extra-games-s.js?v=5"></script>
-    <script src="arcade-extra-games-t.js?v=2"></script>
-    <script src="arcade-mini3d.js?v=2"></script>
-    <script src="arcade-extra-games-u.js?v=4"></script>
-    <script src="arcade-extra-games-v.js?v=1"></script>
-    <script src="arcade-extra-games-x.js?v=1"></script>
-    <script src="arcade-extra-games-y.js?v=1"></script>
-    <script src="arcade-extra-games-w.js?v=2"></script>
-    <script src="arcade-mega-200-catalog.js?v=3"></script>
-    <script src="arcade-mega-200-engines-a.js?v=3"></script>
-    <script src="arcade-mega-200-engines-b.js?v=8"></script>
+    <!-- The games: their code loads after the home screen, see game-packs.js -->
     <script>
-        if (window.CubeLikesHistory && typeof window.CubeLikesHistory.initGamesPage === 'function') {
-            window.CubeLikesHistory.initGamesPage();
-        }
-        if (window.Cube3D && typeof window.Cube3D.mountAllUniversal === 'function') {
-            window.Cube3D.mountAllUniversal();
-        }
-        if (window.CubeProgress && typeof window.CubeProgress.mountRestartButtons === 'function') {
-            window.CubeProgress.mountRestartButtons();
-        }
+        window.GAME_PACK_FILES = [
+            'arcade-extra-games-a.js?v=36',
+            'arcade-extra-games-b.js?v=20',
+            'arcade-extra-games-c.js?v=22',
+            'arcade-extra-games-d.js?v=28',
+            'arcade-extra-games-e.js?v=22',
+            'arcade-extra-games-f.js?v=24',
+            'arcade-extra-games-g.js?v=19',
+            'arcade-extra-games-h.js?v=21',
+            'arcade-extra-games-i.js?v=26',
+            'arcade-extra-games-j.js?v=4',
+            'arcade-extra-games-k.js?v=102',
+            'arcade-extra-games-l.js?v=12',
+            'arcade-extra-games-m.js?v=6',
+            'arcade-extra-games-n.js?v=17',
+            'arcade-extra-games-o.js?v=9',
+            'arcade-extra-games-p.js?v=7',
+            'arcade-extra-games-q.js?v=8',
+            'arcade-extra-games-r.js?v=7',
+            'arcade-extra-games-s.js?v=5',
+            'arcade-extra-games-t.js?v=2',
+            'arcade-mini3d.js?v=2',
+            'arcade-extra-games-u.js?v=4',
+            'arcade-extra-games-v.js?v=2',
+            'arcade-extra-games-x.js?v=1',
+            'arcade-extra-games-y.js?v=1',
+            'arcade-extra-games-w.js?v=3',
+            'arcade-mega-200-art.js?v=1',
+            'arcade-mega-200-engines-a.js?v=3',
+            'arcade-mega-200-engines-c.js?v=1',
+            'arcade-mega-200-engines-b.js?v=9'
+        ];
+        // The first picture comes first; the packs follow
+        (function () {
+            const go = () => window.GamePacks.background(), wish = /[?&]game=/.test(window.location.search);
+            if (wish) go(); else requestAnimationFrame(() => setTimeout(go, 60));
+        })();
     </script>
 
     <!-- Compact Top-Right Full-Screen Controls Switch (Starts ON; OFF keeps Jump & Forwards/Back/Left/Right!) + Mini Exit -->

@@ -15,9 +15,10 @@
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-face-net.js?v=1"></script>
-    <script src="arcade-accounts.js?v=sync29"></script>
+    <script src="arcade-accounts.js?v=sync30"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <script src="arcade-realism-fx.js?v=4"></script>
+    <script src="vault-ninja-art.js?v=1"></script>
     <style>
         :root {
             --bg-deep: #020617;
@@ -1059,7 +1060,7 @@
                         </div>
                     </div>
                     <p class="ninja-desc-text">
-                        Swipe across launching <strong>Rubik's Cube Fruits (+10)</strong> like Fruit Ninja and avoid <strong>Bombs (💣)</strong>! Don't let <strong>more than 4 fruits</strong> hit the ground (5th drop = Game Over; letting bombs fall is safe)! Every cube you slice slows down the bouncing <strong>⚡ Hyper-Cube</strong> until you can <strong>PRESS IT (+250 pts &amp; +25 💰)</strong>!
+                        Swipe across launching <strong>Rubik's Cube Fruits (+10)</strong> like Fruit Ninja and avoid <strong>Bombs (💣)</strong>! Don't let <strong>more than 4 fruits</strong> hit the ground (5th drop = Game Over; letting bombs fall is safe)! Every cube you slice slows down the bouncing <strong>⚡ Hyper-Cube</strong> until you can <strong>PRESS IT (+250 pts &amp; +25 💰)</strong>! Special cubes: <strong>⭐ gold (+50 more)</strong>, <strong>❄️ ice (slow time)</strong> and <strong>🎉 party (cube rain, no bombs, drops are free)</strong>.
                     </p>
                     <div class="hyper-meter-wrap" aria-live="polite">
                         <span>⚡ Hyper-Cube Speed: <strong id="hyper-speed-pct">100%</strong></span>
@@ -1496,11 +1497,17 @@
         const HYPER_ZERO_EXTRA_SLICES = 10;    // Slice 10 more cubes after 1% -> exact 0% speed!
         const HYPER_ZERO_PERCENT_REWARD = 1000; // Reach 0% speed -> instant +1000 MORE coins added to account!
         const LAUNCH_GRAVITY = 0.082;
-        const MAX_LAUNCHED_ITEMS = 4;
+        const MAX_LAUNCHED_ITEMS = 5;
         const MAX_ALLOWED_DROPS = 4; // More than 4 fruits falling on the ground (5th drop) -> Game Over!
 
         let ninjaActive = false;
         let ninjaPaused = false;
+        let ninjaSlow = 0;    // an ice cube makes everything slow for a while
+        let ninjaParty = 0;   // a party cube starts a cube rain without bombs; a dropped cube does not count
+        let ninjaShake = 0;   // the room shakes after a bomb
+        let ninjaFlashes = []; // the short white line of a cut
+        const PLAIN_KINDS = ['three', 'three', 'mixed', 'two', 'four', 'pyramid', 'skewb', 'mega', 'five'];
+        const KIND_NAMES = { gold: '⭐ GOLD CUBE', ice: '❄️ SLOW TIME', party: '🎉 CUBE PARTY' };
         let ninjaScore = 0;
         let ninjaSlicedTotal = 0;
         let ninjaSlicesForHyper = 0;
@@ -1548,7 +1555,8 @@
                 vy: dirY * spd,
                 dirX,
                 dirY,
-                r: 28,
+                r: 32,
+                body: NinjaArt.body('hyper'),
                 rot: 0,
                 round: roundNum,
                 onePercentReachedAtSlice: null,
@@ -1726,12 +1734,13 @@
             if (launchedItems.length >= MAX_LAUNCHED_ITEMS) return;
             const w = arenaCanvas ? arenaCanvas.width : 980;
             const h = arenaCanvas ? arenaCanvas.height : 440;
-            const desired = Math.random() < 0.50 ? 1 : 2; // Calmer, easier 1 to 2 items per wave
+            // 1 or 2 at the start, 3 when you are good, a whole rain at a cube party
+            const desired = ninjaParty > 0 ? 3 : 1 + (Math.random() < 0.5 ? 1 : 0) + (ninjaSlicedTotal > 25 && Math.random() < 0.35 ? 1 : 0);
             const count = Math.min(desired, MAX_LAUNCHED_ITEMS - launchedItems.length);
             let bombsInWave = 0;
             const waveXs = [];
             for (let i = 0; i < count; i++) {
-                const isBomb = bombsInWave === 0 && Math.random() < (count === 1 ? 0.14 : 0.18);
+                const isBomb = ninjaParty <= 0 && bombsInWave === 0 && Math.random() < (count === 1 ? 0.14 : 0.18);
                 if (isBomb) bombsInWave++;
                 let x = 130 + Math.random() * Math.max(80, w - 260);
                 // Keep bombs and cubes well separated (>= 135px) so every cube is 100% safely sliceable!
@@ -1746,12 +1755,17 @@
                 const vx = centerBias + (Math.random() - 0.5) * 1.05;
                 const peakRise = h * (0.72 + Math.random() * 0.16);
                 const vy = -Math.sqrt(2 * LAUNCH_GRAVITY * peakRise);
+                const luck = Math.random(), special = !isBomb && ninjaActive && ninjaSlicedTotal > 4 && ninjaParty <= 0;
+                const look = isBomb ? 'bomb' : special && luck < 0.05 ? 'party' : special && luck < 0.11 ? 'ice' : special && luck < 0.19 ? 'gold' : PLAIN_KINDS[Math.floor(Math.random() * PLAIN_KINDS.length)];
                 launchedItems.push({
+                    look,
+                    party: ninjaParty > 0, // a cube of the party rain: it may fall
+                    body: isBomb ? null : NinjaArt.body(look),
                     x: x,
                     y: h + 30 + i * 20,
                     vx: vx,
                     vy: vy,
-                    r: isBomb ? 24 : 29,
+                    r: isBomb ? 26 : 34,
                     rot: Math.random() * Math.PI * 2,
                     vRot: (Math.random() - 0.5) * 0.06,
                     kind: isBomb ? 'bomb' : 'cube',
@@ -1918,6 +1932,8 @@
             ninjaWaveTimer = 105;
             ninjaBombFlash = 0;
             ninjaDropFlash = 0;
+            ninjaSlow = ninjaParty = ninjaShake = 0;
+            ninjaFlashes = [];
             launchedItems = [];
             slicedHalves = [];
             bladePoints = [];
@@ -1974,6 +1990,7 @@
                 // Sliced a bomb! Explodes, loses a life, and gently speeds Hyper-Cube up
                 ninjaLives = Math.max(0, ninjaLives - 1);
                 ninjaBombFlash = 18;
+                ninjaShake = 22;
                 const minFloor = (hyperCube && hyperCube.onePercentReachedAtSlice !== null) ? hyperCube.onePercentReachedAtSlice : 0;
                 ninjaSlicesForHyper = Math.max(minFloor, ninjaSlicesForHyper - 2);
                 applyHyperCubeSlowdown();
@@ -1991,32 +2008,29 @@
             ninjaSlicedTotal++;
             ninjaSlicesForHyper++;
             swipeSliceCount++;
-            const bonus = swipeSliceCount >= 3 ? 25 : (swipeSliceCount === 2 ? 15 : 10);
+            const bonus = (swipeSliceCount >= 3 ? 25 : (swipeSliceCount === 2 ? 15 : 10)) + (item.look === 'gold' ? 50 : 0);
             ninjaScore += bonus;
+            if (item.look === 'ice') ninjaSlow = 260;
+            if (item.look === 'party') { ninjaParty = 330; ninjaWaveTimer = 12; }
             applyHyperCubeSlowdown();
             playSpaceTone(520 + swipeSliceCount * 90, 1240, 0.12, 'triangle', 0.14);
             spawnArenaBurst(item.x, item.y, 16, item.color);
 
-            // Spawn two flying sliced cube halves
+            // The puzzle falls apart exactly where the blade went, and small stickers fly
             const nx = -Math.sin(sliceAngle);
             const ny = Math.cos(sliceAngle);
-            for (const dir of [-1, 1]) {
+            for (const half of NinjaArt.cut(item.body, sliceAngle, (Math.random() - 0.5) * 0.24)) {
                 slicedHalves.push({
-                    x: item.x + nx * dir * 6,
-                    y: item.y + ny * dir * 6,
-                    vx: item.vx + nx * dir * 3.2,
-                    vy: item.vy + ny * dir * 2.2 - 1.5,
-                    rot: item.rot,
-                    vRot: dir * (0.14 + Math.random() * 0.08),
-                    r: item.r,
-                    color: item.color,
-                    side: dir,
-                    life: 42
+                    x: item.x, y: item.y,
+                    vx: item.vx + nx * half.dir * 2.3,
+                    vy: item.vy * 0.6 + ny * half.dir * 1.7 - 0.7,
+                    r: item.r, body: half, look: item.look, life: 90
                 });
             }
+            ninjaFlashes.push({ x: item.x, y: item.y, a: sliceAngle, life: 9 });
 
-            const label = swipeSliceCount >= 2 ? `+${bonus} 🔥 ${swipeSliceCount}x SLICE!` : `+${bonus} ⚔️`;
-            popups.push({ x: item.x, y: item.y - 10, text: label, color: '#fde047', life: 36 });
+            const label = KIND_NAMES[item.look] ? `+${bonus} ${KIND_NAMES[item.look]}!` : swipeSliceCount >= 2 ? `+${bonus} 🔥 ${swipeSliceCount}x SLICE!` : `+${bonus} ⚔️`;
+            popups.push({ x: item.x, y: item.y - 10, text: label, color: item.look === 'ice' ? '#a5f3fc' : '#fde047', life: KIND_NAMES[item.look] ? 62 : 36 });
             updateNinjaHUD();
         }
 
@@ -3528,22 +3542,11 @@
         // ==========================================
         // 5. ANIMATION LOOP (STARFIELD + CUBE NINJA ARENA)
         // ==========================================
-        function drawMiniRubikCube(ctx, sz, fillCol, borderCol) {
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(-sz / 2, -sz / 2, sz, sz);
-            ctx.strokeStyle = borderCol;
-            ctx.lineWidth = 2.5;
-            ctx.strokeRect(-sz / 2, -sz / 2, sz, sz);
-            const cell = (sz - 8) / 3;
-            ctx.fillStyle = fillCol;
-            for (let r = 0; r < 3; r++) {
-                for (let c = 0; c < 3; c++) {
-                    ctx.fillRect(-sz / 2 + 4 + c * cell + 1, -sz / 2 + 4 + r * cell + 1, cell - 2, cell - 2);
-                }
-            }
-        }
-
+        let vaultLastFrame = 0;
         function animateVault(now) {
+            // About 60 steps in a second on every screen, also on a fast 120 Hz display
+            if (typeof now === 'number' && now - vaultLastFrame < 12) { requestAnimationFrame(animateVault); return; }
+            vaultLastFrame = typeof now === 'number' ? now : 0;
             rushFrame++;
 
             // Update starfield background
@@ -3573,16 +3576,14 @@
                 const h = arenaCanvas.height;
                 const isPaused = !!(ninjaActive && ninjaPaused);
                 aCtx.clearRect(0, 0, w, h);
+                const pace = ninjaSlow > 0 ? 0.42 : 1; // slow time after an ice cube
+                if (!isPaused) { ninjaSlow = Math.max(0, ninjaSlow - 1); ninjaParty = Math.max(0, ninjaParty - 1); ninjaShake = Math.max(0, ninjaShake - 1); }
+                aCtx.save();
+                if (ninjaShake > 0 && !isPaused) aCtx.translate(Math.sin(rushFrame * 2.1) * ninjaShake * 0.4, Math.cos(rushFrame * 2.7) * ninjaShake * 0.3);
 
-                // Subtle space grid lines
-                aCtx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
-                aCtx.lineWidth = 1;
-                for (let gx = 0; gx < w; gx += 60) {
-                    aCtx.beginPath();
-                    aCtx.moveTo(gx, 0);
-                    aCtx.lineTo(gx, h);
-                    aCtx.stroke();
-                }
+                // The dojo with the window to space
+                NinjaArt.scene(aCtx, w, h);
+                if (ninjaSlow > 0) { aCtx.fillStyle = `rgba(125, 211, 252, ${Math.min(0.16, ninjaSlow * 0.004)})`; aCtx.fillRect(0, 0, w, h); }
 
                 // Red flash on bomb slice or ground drop
                 if (ninjaBombFlash > 0) {
@@ -3598,10 +3599,10 @@
 
                 // Launch slower, calmer Fruit-Ninja waves while active and unpaused
                 if (ninjaActive && !isPaused) {
-                    ninjaWaveTimer--;
+                    ninjaWaveTimer -= pace;
                     if (ninjaWaveTimer <= 0) {
                         spawnFruitNinjaWave();
-                        ninjaWaveTimer = 115 + Math.floor(Math.random() * 45);
+                        ninjaWaveTimer = ninjaParty > 0 ? 34 : Math.max(82, 115 - ninjaSlicedTotal * 0.4) + Math.floor(Math.random() * 45);
                     }
                 }
 
@@ -3614,7 +3615,8 @@
 
                         hyperCube.x += hyperCube.vx;
                         hyperCube.y += hyperCube.vy;
-                        hyperCube.rot += 0.012 + curSpd * 0.014;
+                        hyperCube.body.rate = 0.012 + curSpd * 0.011;
+                        NinjaArt.spin(hyperCube.body);
 
                         let bounced = false;
                         if (hyperCube.x < hyperCube.r) { hyperCube.x = hyperCube.r; hyperCube.vx = Math.abs(hyperCube.vx); bounced = true; }
@@ -3668,11 +3670,11 @@
                         aCtx.fill();
                     }
 
-                    aCtx.rotate(hyperCube.rot);
-                    const hyperFill = isZeroFrozen
-                        ? '#fde047'
-                        : (isAlmostStopped ? '#7dd3fc' : (isCatchable ? '#4ade80' : `hsl(${(rushFrame * 8) % 360}, 100%, 60%)`));
-                    drawMiniRubikCube(aCtx, hyperCube.r * 1.75, hyperFill, '#ffffff');
+                    NinjaArt.glow(aCtx, 0, 0, hyperCube.r * 2.1, NinjaArt.rgb(isZeroFrozen ? '#fde047' : (isAlmostStopped ? '#7dd3fc' : (isCatchable ? '#4ade80' : '#ff007f'))), 0.4);
+                    // Fast: the colours run. Slow: green. 1%: ice. 0%: gold
+                    const hue = isZeroFrozen ? [255, 196, 46] : (isAlmostStopped ? [143, 227, 255] : (isCatchable ? [74, 222, 128] : null));
+                    const mixIn = 0.5 + 0.5 * Math.sin(rushFrame * 0.2);
+                    NinjaArt.draw(aCtx, hyperCube.body, 0, 0, hyperCube.r * 1.25, { ice: isAlmostStopped, tint: (c) => (hue ? hue.map((v, k) => v * 0.8 + c[k] * 0.2) : c.map((v) => v + (255 - v) * mixIn * 0.35)) });
                     aCtx.restore();
 
                     // Floating tag above Hyper-Cube
@@ -3699,10 +3701,11 @@
                         continue;
                     }
                     if (!isPaused) {
-                        item.vy += LAUNCH_GRAVITY;
-                        item.x += item.vx;
-                        item.y += item.vy;
-                        item.rot += item.vRot;
+                        item.vy += LAUNCH_GRAVITY * pace;
+                        item.x += item.vx * pace;
+                        item.y += item.vy * pace;
+                        item.rot += item.vRot * pace;
+                        if (item.body) NinjaArt.spin(item.body, pace);
 
                         // Keep slightly off side walls cleanly
                         if (item.x < item.r) { item.x = item.r; item.vx = Math.abs(item.vx) * 0.8; }
@@ -3711,7 +3714,7 @@
                         // Ground drop check: if MORE THAN 4 unsliced fruits/cubes fall to the ground (5th drop) -> Game Over!
                         if (item.y > h + item.r + 8 && item.vy > 0) {
                             launchedItems.splice(i, 1);
-                            if (ninjaActive && item.kind !== 'bomb' && !item.sliced) {
+                            if (ninjaActive && ninjaParty <= 0 && !item.party && item.kind !== 'bomb' && !item.sliced) {
                                 ninjaDroppedCount++;
                                 ninjaDropFlash = 16;
                                 playSpaceTone(210, 95, 0.2, 'sawtooth', 0.16);
@@ -3733,42 +3736,27 @@
                         }
                     }
 
-                    aCtx.save();
-                    aCtx.translate(item.x, item.y);
-                    aCtx.rotate(item.rot);
                     if (item.kind === 'bomb') {
-                        aCtx.fillStyle = '#3f0a0a';
-                        aCtx.strokeStyle = '#ef4444';
-                        aCtx.lineWidth = 3;
-                        aCtx.beginPath();
-                        aCtx.arc(0, 0, item.r, 0, Math.PI * 2);
-                        aCtx.fill();
-                        aCtx.stroke();
-                        // Burning spark fuse
-                        aCtx.fillStyle = (rushFrame % 6 < 3) ? '#fde047' : '#f97316';
-                        aCtx.beginPath();
-                        aCtx.arc(item.r * 0.55, -item.r * 0.72, 5, 0, Math.PI * 2);
-                        aCtx.fill();
-                        aCtx.font = 'bold 22px sans-serif';
-                        aCtx.textAlign = 'center';
-                        aCtx.textBaseline = 'middle';
-                        aCtx.fillText('💣', 0, 2);
+                        NinjaArt.bomb(aCtx, item.x, item.y, item.r, item.rot * 0.5, rushFrame);
+                        if (!isPaused && rushFrame % 4 === 0) particles.push({ x: item.x + item.r * 0.5, y: item.y - item.r * 1.5, vx: (Math.random() - 0.5) * 1.6, vy: -1 - Math.random(), size: 2, color: '#fbbf24', life: 16, drag: true });
                     } else {
-                        const col = partyMode ? `hsl(${(rushFrame * 6 + i * 55) % 360}, 95%, 60%)` : item.color;
-                        drawMiniRubikCube(aCtx, item.r * 1.65, col, '#ffffff');
+                        if (item.look === 'gold') NinjaArt.glow(aCtx, item.x, item.y, item.r * 2.2, [255, 200, 60], 0.55);
+                        if (item.look === 'ice') NinjaArt.glow(aCtx, item.x, item.y, item.r * 2, [125, 211, 252], 0.5);
+                        if (item.look === 'party') NinjaArt.glow(aCtx, item.x, item.y, item.r * 2.2, NinjaArt.rgb(CUBE_COLORS[Math.floor(rushFrame / 6) % 6]), 0.6);
+                        const disco = partyMode ? NinjaArt.rgb(CUBE_COLORS[Math.floor(rushFrame / 9 + i) % 6]) : null;
+                        NinjaArt.draw(aCtx, item.body, item.x, item.y, item.r * 1.25, { ice: item.look === 'ice', tint: disco ? (c) => c.map((v, k) => (v + disco[k]) / 2) : null });
                     }
-                    aCtx.restore();
                 }
 
                 // 3. Sliced Cube Halves tumbling apart
                 for (let hi = slicedHalves.length - 1; hi >= 0; hi--) {
                     const hf = slicedHalves[hi];
                     if (!isPaused) {
-                        hf.vy += LAUNCH_GRAVITY * 1.35;
-                        hf.x += hf.vx;
-                        hf.y += hf.vy;
-                        hf.rot += hf.vRot;
-                        hf.life--;
+                        hf.vy += LAUNCH_GRAVITY * 1.7 * pace;
+                        hf.x += hf.vx * pace;
+                        hf.y += hf.vy * pace;
+                        NinjaArt.spin(hf.body, pace);
+                        hf.life -= pace;
                         if (hf.life <= 0) {
                             slicedHalves.splice(hi, 1);
                             continue;
@@ -3776,19 +3764,7 @@
                     }
                     aCtx.save();
                     aCtx.globalAlpha = Math.min(1, hf.life / 20);
-                    aCtx.translate(hf.x, hf.y);
-                    aCtx.rotate(hf.rot);
-                    const sz = hf.r * 1.65;
-                    aCtx.fillStyle = hf.color;
-                    aCtx.strokeStyle = '#ffffff';
-                    aCtx.lineWidth = 2;
-                    if (hf.side < 0) {
-                        aCtx.fillRect(-sz / 2, -sz / 2, sz, sz / 2 - 1);
-                        aCtx.strokeRect(-sz / 2, -sz / 2, sz, sz / 2 - 1);
-                    } else {
-                        aCtx.fillRect(-sz / 2, 1, sz, sz / 2 - 1);
-                        aCtx.strokeRect(-sz / 2, 1, sz, sz / 2 - 1);
-                    }
+                    NinjaArt.draw(aCtx, hf.body, hf.x, hf.y, hf.r * 1.25, { ice: hf.look === 'ice' });
                     aCtx.restore();
                 }
 
@@ -3799,41 +3775,41 @@
                         if (bladePoints[bi].life <= 0) bladePoints.splice(bi, 1);
                     }
                 }
-                if (bladePoints.length >= 2) {
+                NinjaArt.blade(aCtx, bladePoints, 12);
+                for (let ci = ninjaFlashes.length - 1; ci >= 0; ci--) { // the short flash of a cut
+                    const f = ninjaFlashes[ci], l = 30 + (9 - f.life) * 13, q = f.life / 9;
                     aCtx.save();
-                    aCtx.lineCap = 'round';
-                    aCtx.lineJoin = 'round';
-                    for (let bi = 1; bi < bladePoints.length; bi++) {
-                        const p0 = bladePoints[bi - 1];
-                        const p1 = bladePoints[bi];
-                        const ratio = p1.life / 12;
-                        aCtx.strokeStyle = `rgba(0, 240, 255, ${ratio * 0.9})`;
-                        aCtx.lineWidth = Math.max(2, ratio * 11);
-                        aCtx.beginPath();
-                        aCtx.moveTo(p0.x, p0.y);
-                        aCtx.lineTo(p1.x, p1.y);
-                        aCtx.stroke();
-
-                        aCtx.strokeStyle = `rgba(255, 255, 255, ${ratio})`;
-                        aCtx.lineWidth = Math.max(1, ratio * 4);
-                        aCtx.beginPath();
-                        aCtx.moveTo(p0.x, p0.y);
-                        aCtx.lineTo(p1.x, p1.y);
-                        aCtx.stroke();
-                    }
+                    aCtx.translate(f.x, f.y);
+                    aCtx.rotate(f.a);
+                    aCtx.fillStyle = `rgba(255, 255, 255, ${q})`;
+                    aCtx.beginPath();
+                    aCtx.moveTo(-l, 0);
+                    aCtx.lineTo(0, -4 * q);
+                    aCtx.lineTo(l, 0);
+                    aCtx.lineTo(0, 4 * q);
+                    aCtx.fill();
                     aCtx.restore();
+                    if (!isPaused && --f.life <= 0) ninjaFlashes.splice(ci, 1);
                 }
 
                 // 5. Particles
                 for (let pi = particles.length - 1; pi >= 0; pi--) {
                     const p = particles[pi];
                     if (!isPaused) {
-                        p.x += p.vx;
-                        p.y += p.vy;
+                        p.x += p.vx * pace;
+                        p.y += p.vy * pace;
+                        p.vx *= 0.975;
+                        p.vy += p.drag ? -0.02 : 0.11; // stickers fall, smoke goes up
                         p.life--;
                     }
+                    // A small sticker that turns in the air
+                    aCtx.save();
+                    aCtx.translate(p.x, p.y);
+                    aCtx.rotate(p.life * 0.28);
+                    aCtx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(p.life * 0.33)));
                     aCtx.fillStyle = p.color;
-                    aCtx.fillRect(p.x, p.y, p.size, p.size);
+                    aCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    aCtx.restore();
                     if (!isPaused && p.life <= 0) particles.splice(pi, 1);
                 }
 
@@ -3867,6 +3843,14 @@
                     aCtx.fillStyle = ninjaDroppedCount >= MAX_ALLOWED_DROPS ? '#f87171' : '#e2e8f0';
                     aCtx.fillText(`DROPPED ${ninjaDroppedCount}/${MAX_ALLOWED_DROPS} ${pips}`, w - 16, h - 12);
                     aCtx.restore();
+                }
+
+                aCtx.restore(); // the shaking stops here
+                if (ninjaActive && (ninjaSlow > 0 || ninjaParty > 0)) {
+                    aCtx.font = 'bold 16px "DynaPuff", cursive';
+                    aCtx.textAlign = 'left';
+                    aCtx.fillStyle = ninjaParty > 0 ? '#fde047' : '#a5f3fc';
+                    aCtx.fillText(ninjaParty > 0 ? '🎉 CUBE PARTY! No bombs, drops are free' : '❄️ SLOW TIME', 16, h - 12);
                 }
 
                 // 7. Paused or Start Overlay Banner

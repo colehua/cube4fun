@@ -281,7 +281,7 @@
     ];
     const STAIR_BLOCK_IDS = new Set([184, 185, 186, 187, 188]); // 🪜 stair blocks (mesh + physics + placement orientation)
 
-    const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
+    const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe', 'Netherite Pickaxe'];
 
     const ITEMS = {
         b_1:  { name: 'Grass Block',    icon: '🟩', blockId: 1,  color: '#4ade80', tags: 'nature hill ground lawn green block' },
@@ -339,6 +339,7 @@
         cooked_chicken:{ name: 'Cooked Chicken', icon: '🍗', food: 3.5, hunger: 5, breedWolf: true, color: '#d97706', tags: 'chicken cooked meat flesh food heal hunger eat breed wolf' },
         rotten_flesh: { name: 'Rotten Flesh',    icon: '🥩', food: 0.5, hunger: 2, breedWolf: true, rotten: true, color: '#991b1b', tags: 'rotten flesh zombie meat food eat breed wolf poison' },
         apple:        { name: 'Apple (+2 ❤️)',    icon: '🍎', food: 2.0, hunger: 3, color: '#ef4444', tags: 'food heal health hunger eat fruit' },
+        mushroom_stew:{ name: 'Mushroom Stew',   icon: '🍲', food: 3.0, hunger: 6, color: '#b45309', tags: 'mushroom stew soup bowl mooshroom food heal hunger eat' },
         golden_apple: { name: 'Golden Apple',    icon: '🍏', food: 10,  hunger: 10, color: '#facc15', tags: 'golden apple super heal full food eat magic' },
         rainbow_apple:{ name: 'Rainbow Apple',   icon: '🌈🍎', food: 10, hunger: 10, curesHorror: true, color: '#ec4899', tags: 'rainbow apple cure horror infected haunted castle chest magic heal' },
         bread:        { name: 'Bread',           icon: '🍞', food: 2.5, hunger: 5, color: '#d97706', tags: 'bread wheat food eat hunger heal' },
@@ -382,6 +383,21 @@
         stone_sword:  { name: 'Stone Sword',     icon: '🗡️', toolType: 'sword', tier: 2, speed: 1.2, dmg: 4, color: '#64748b', tags: 'weapon fight zombie creeper' },
         iron_sword:   { name: 'Iron Sword',      icon: '⚔️', toolType: 'sword', tier: 3, speed: 1.3, dmg: 6, color: '#e2e8f0', tags: 'weapon fight zombie creeper' },
         diamond_sword:{ name: 'Diamond Sword',   icon: '⚔️', toolType: 'sword', tier: 4, speed: 1.4, dmg: 9, color: '#22d3ee', tags: 'weapon fight zombie creeper strong' },
+        wood_shovel: { name: 'Wood Shovel', icon: '🥄', toolType: 'shovel', tier: 1, speed: 2.6, dmg: 1, color: '#b45309', tags: 'tool dig dirt sand gravel snow mud' },
+        wood_hoe: { name: 'Wood Hoe', icon: '🌾', toolType: 'hoe', tier: 1, speed: 2.6, dmg: 1, color: '#b45309', tags: 'tool farm field wheat leaves harvest plant' },
+        stone_axe: { name: 'Stone Axe', icon: '🪓', toolType: 'axe', tier: 2, speed: 3.8, dmg: 4, color: '#64748b', tags: 'tool chop tree wood fast' },
+        stone_shovel: { name: 'Stone Shovel', icon: '🥄', toolType: 'shovel', tier: 2, speed: 3.6, dmg: 2, color: '#64748b', tags: 'tool dig dirt sand gravel snow mud' },
+        stone_hoe: { name: 'Stone Hoe', icon: '🌾', toolType: 'hoe', tier: 2, speed: 3.6, dmg: 1, color: '#64748b', tags: 'tool farm field wheat leaves harvest plant' },
+        iron_shovel: { name: 'Iron Shovel', icon: '🥄', toolType: 'shovel', tier: 3, speed: 4.8, dmg: 3, color: '#cbd5e1', tags: 'tool dig dirt sand gravel snow mud' },
+        iron_hoe: { name: 'Iron Hoe', icon: '🌾', toolType: 'hoe', tier: 3, speed: 4.8, dmg: 2, color: '#cbd5e1', tags: 'tool farm field wheat leaves harvest plant' },
+        diamond_axe: { name: 'Diamond Axe', icon: '🪓', toolType: 'axe', tier: 4, speed: 6.4, dmg: 7, color: '#22d3ee', tags: 'tool chop tree wood fast' },
+        diamond_shovel: { name: 'Diamond Shovel', icon: '🥄', toolType: 'shovel', tier: 4, speed: 6.2, dmg: 4, color: '#22d3ee', tags: 'tool dig dirt sand gravel snow mud' },
+        diamond_hoe: { name: 'Diamond Hoe', icon: '🌾', toolType: 'hoe', tier: 4, speed: 6.2, dmg: 2, color: '#22d3ee', tags: 'tool farm field wheat leaves harvest plant' },
+        netherite_axe: { name: 'Netherite Axe', icon: '🪓', toolType: 'axe', tier: 5, speed: 8.0, dmg: 10, color: '#4b4650', tags: 'tool chop tree wood fast strongest best nether' },
+        netherite_shovel: { name: 'Netherite Shovel', icon: '🥄', toolType: 'shovel', tier: 5, speed: 8.0, dmg: 6, color: '#4b4650', tags: 'tool dig dirt sand gravel snow mud strongest best nether' },
+        netherite_hoe: { name: 'Netherite Hoe', icon: '🌾', toolType: 'hoe', tier: 5, speed: 8.0, dmg: 2, color: '#4b4650', tags: 'tool farm field wheat leaves harvest plant strongest best nether' },
+        netherite_pick: { name: 'Netherite Pickaxe', icon: '⛏️', toolType: 'pick', tier: 5, speed: 8.0, dmg: 6, color: '#4b4650', tags: 'tool mine obsidian fast strongest best nether' },
+        netherite_sword: { name: 'Netherite Sword', icon: '⚔️', toolType: 'sword', tier: 5, speed: 1.5, dmg: 13, color: '#4b4650', tags: 'weapon fight zombie creeper strongest best nether' },
         rainbow_sword:{ name: 'Rainbow Sword',   icon: '🌈', toolType: 'sword', tier: 5, speed: 1.6, dmg: 15000, color: '#ec4899', rainbowSword: true, tags: 'rainbow sword treasure buried chest unique mech killer weapon mythic' },
         wheat:        { name: 'Wheat',           icon: '🌾', breedAnimal: true, color: '#eab308', tags: 'wheat breed cow sheep pig chicken farm love hearts baby hay' },
         b_164:        { name: 'Wheat Crop',      icon: '🌾', blockId: 164, breedAnimal: true, color: '#eab308', tags: 'wheat crop block farm plant golden breed cow sheep hay' },
@@ -422,14 +438,15 @@
         egg_frog: { name: 'Frog Spawn Egg', icon: '🥚', spawnMob: 'frog', color: '#4ade80', tags: 'spawn egg frog animal wild creature mob friend' },
         egg_turtle: { name: 'Turtle Spawn Egg', icon: '🥚', spawnMob: 'turtle', color: '#84a35a', tags: 'spawn egg turtle animal wild creature mob friend' },
         egg_goat: { name: 'Goat Spawn Egg', icon: '🥚', spawnMob: 'goat', color: '#e7e5e4', tags: 'spawn egg goat animal wild creature mob friend' },
-        egg_bear: { name: 'Bear Spawn Egg', icon: '🥚', spawnMob: 'bear', color: '#78503a', tags: 'spawn egg bear animal wild creature mob friend' },
+        egg_bear: { name: 'Panda Spawn Egg', icon: '🥚', spawnMob: 'bear', spawnLook: 0, color: '#f8fafc', tags: 'spawn egg panda bear animal wild creature mob friend' },
+        egg_polar_bear: { name: 'Polar Bear Spawn Egg', icon: '🥚', spawnMob: 'bear', spawnLook: 1, color: '#f1f5f9', tags: 'spawn egg polar bear snow animal wild creature mob friend' },
         egg_parrot: { name: 'Parrot Spawn Egg', icon: '🥚', spawnMob: 'parrot', color: '#ef4444', tags: 'spawn egg parrot animal wild creature mob friend' },
-        egg_deer: { name: 'Deer Spawn Egg', icon: '🥚', spawnMob: 'deer', color: '#b87333', tags: 'spawn egg deer animal wild creature mob friend' },
-        egg_puffling: { name: 'Puffling Spawn Egg', icon: '🥚', spawnMob: 'puffling', color: '#fbcfe8', tags: 'spawn egg puffling animal wild creature mob friend' },
-        egg_gem_snail: { name: 'Gem Snail Spawn Egg', icon: '🥚', spawnMob: 'gem_snail', color: '#a78bfa', tags: 'spawn egg gem snail animal wild creature mob friend' },
-        egg_lantern_moth: { name: 'Lantern Moth Spawn Egg', icon: '🥚', spawnMob: 'lantern_moth', color: '#fde68a', tags: 'spawn egg lantern moth animal wild creature mob friend' },
-        egg_stumper: { name: 'Stumper Spawn Egg', icon: '🥚', spawnMob: 'stumper', color: '#8b5e34', tags: 'spawn egg stumper animal wild creature mob friend' },
-        egg_mudgrump: { name: 'Mudgrump Spawn Egg', icon: '🥚', spawnMob: 'mudgrump', color: '#6b4a2f', tags: 'spawn egg mudgrump animal wild creature mob friend' },
+        egg_llama: { name: 'Llama Spawn Egg', icon: '🥚', spawnMob: 'llama', color: '#e5cfa0', tags: 'spawn egg llama carpet animal wild creature mob friend' },
+        egg_axolotl: { name: 'Axolotl Spawn Egg', icon: '🥚', spawnMob: 'axolotl', color: '#f9a8d4', tags: 'spawn egg axolotl water animal wild creature mob friend' },
+        egg_armadillo: { name: 'Armadillo Spawn Egg', icon: '🥚', spawnMob: 'armadillo', color: '#b97a6e', tags: 'spawn egg armadillo animal wild creature mob friend' },
+        egg_allay: { name: 'Allay Spawn Egg', icon: '🥚', spawnMob: 'allay', color: '#38bdf8', tags: 'spawn egg allay fairy blue animal wild creature mob friend' },
+        egg_mooshroom: { name: 'Mooshroom Spawn Egg', icon: '🥚', spawnMob: 'mooshroom', color: '#b91c1c', tags: 'spawn egg mooshroom cow mushroom animal wild creature mob friend' },
+        egg_slime: { name: 'Slime Spawn Egg', icon: '🥚', spawnMob: 'slime', color: '#4ade80', tags: 'spawn egg slime monster hostile animal wild creature mob' },
         egg_zombie:          { name: 'Zombie Spawn Egg',          icon: '🥚', spawnMob: 'zombie',          color: '#22c55e', tags: 'spawn egg zombie monster hostile mob' },
         egg_skeleton:        { name: 'Skeleton Spawn Egg',        icon: '🥚', spawnMob: 'skeleton',        color: '#e2e8f0', tags: 'spawn egg skeleton bone arrow mob' },
         egg_creeper:         { name: 'Creeper Spawn Egg',         icon: '🥚', spawnMob: 'creeper',         color: '#16a34a', tags: 'spawn egg creeper boom monster mob' },
@@ -509,6 +526,21 @@
         { id: 'iron_armor',  out: 'iron_armor',    qty: 1, cost: { iron: 5 },               grid: ['⚙️','','⚙️','⚙️','⚙️','⚙️','⚙️','⚙️','⚙️'], tip: 'Equips 🛡️ Iron Armor (-40% ALL damage!)' },
         { id: 'dia_pick',    out: 'diamond_pick',  qty: 1, cost: { diamond: 3, stick: 2 },  grid: ['💎','💎','💎','','🥢','','','🥢',''], tip: 'Tier 4: Harvests deep Obsidian!' },
         { id: 'dia_sword',   out: 'diamond_sword', qty: 1, cost: { diamond: 2, stick: 1 },  grid: ['','💎','','','💎','','','🥢',''], tip: '9 DMG — crushes Creepers & Skeletons!' },
+        { id: 'wood_shovel', out: 'wood_shovel', qty: 1, cost: { b_6: 1, stick: 2 }, grid: ['','🧱','','','🥢','','','🥢',''], tip: 'Digs Dirt, Sand, Gravel, Mud and Snow 2.6x faster!' },
+        { id: 'wood_hoe', out: 'wood_hoe', qty: 1, cost: { b_6: 2, stick: 2 }, grid: ['🧱','🧱','','','🥢','','','🥢',''], tip: 'Tap Grass or Dirt to make a wheat field. Cuts leaves and crops fast!' },
+        { id: 'stone_axe', out: 'stone_axe', qty: 1, cost: { b_14: 3, stick: 2 }, grid: ['🪨','🪨','','🪨','🥢','','','🥢',''], tip: 'Chops wood 3.8x faster!' },
+        { id: 'stone_shovel', out: 'stone_shovel', qty: 1, cost: { b_14: 1, stick: 2 }, grid: ['','🪨','','','🥢','','','🥢',''], tip: 'Digs Dirt, Sand, Gravel, Mud and Snow 3.6x faster!' },
+        { id: 'stone_hoe', out: 'stone_hoe', qty: 1, cost: { b_14: 2, stick: 2 }, grid: ['🪨','🪨','','','🥢','','','🥢',''], tip: 'Tap Grass or Dirt to make a wheat field. Cuts leaves and crops fast!' },
+        { id: 'iron_shovel', out: 'iron_shovel', qty: 1, cost: { iron: 1, stick: 2 }, grid: ['','⚙️','','','🥢','','','🥢',''], tip: 'Digs Dirt, Sand, Gravel, Mud and Snow 4.8x faster!' },
+        { id: 'iron_hoe', out: 'iron_hoe', qty: 1, cost: { iron: 2, stick: 2 }, grid: ['⚙️','⚙️','','','🥢','','','🥢',''], tip: 'Tap Grass or Dirt to make a wheat field. Cuts leaves and crops fast!' },
+        { id: 'diamond_axe', out: 'diamond_axe', qty: 1, cost: { diamond: 3, stick: 2 }, grid: ['💎','💎','','💎','🥢','','','🥢',''], tip: 'Chops wood 6.4x faster!' },
+        { id: 'diamond_shovel', out: 'diamond_shovel', qty: 1, cost: { diamond: 1, stick: 2 }, grid: ['','💎','','','🥢','','','🥢',''], tip: 'Digs Dirt, Sand, Gravel, Mud and Snow 6.2x faster!' },
+        { id: 'diamond_hoe', out: 'diamond_hoe', qty: 1, cost: { diamond: 2, stick: 2 }, grid: ['💎','💎','','','🥢','','','🥢',''], tip: 'Tap Grass or Dirt to make a wheat field. Cuts leaves and crops fast!' },
+        { id: 'neth_sword', out: 'netherite_sword', qty: 1, cost: { diamond_sword: 1, b_113: 1 }, grid: ['','','','💎','⬛','','','',''], tip: 'Diamond Sword + Block of Netherite. 13 DMG: the strongest sword you can craft!' },
+        { id: 'neth_pick', out: 'netherite_pick', qty: 1, cost: { diamond_pick: 1, b_113: 1 }, grid: ['','','','💎','⬛','','','',''], tip: 'Diamond Pickaxe + Block of Netherite. Tier 5: mines everything, faster than Diamond!' },
+        { id: 'neth_axe', out: 'netherite_axe', qty: 1, cost: { diamond_axe: 1, b_113: 1 }, grid: ['','','','💎','⬛','','','',''], tip: 'Diamond Axe + Block of Netherite. 10 DMG, and it chops wood 8x faster!' },
+        { id: 'neth_shovel', out: 'netherite_shovel', qty: 1, cost: { diamond_shovel: 1, b_113: 1 }, grid: ['','','','💎','⬛','','','',''], tip: 'Diamond Shovel + Block of Netherite. Digs Dirt, Sand, Gravel, Mud and Snow 8x faster!' },
+        { id: 'neth_hoe', out: 'netherite_hoe', qty: 1, cost: { diamond_hoe: 1, b_113: 1 }, grid: ['','','','💎','⬛','','','',''], tip: 'Diamond Hoe + Block of Netherite. The best tool for a farm!' },
         { id: 'dia_armor',   out: 'diamond_armor', qty: 1, cost: { diamond: 5 },            grid: ['💎','','💎','💎','💎','💎','💎','💎','💎'], tip: 'Equips 🦺 Diamond Armor (-60% ALL damage!)' },
         { id: 'bow',         out: 'bow',           qty: 1, cost: { stick: 3, wool: 2 },     grid: ['','🥢','⬜','🥢','','⬜','','🥢','⬜'], tip: 'Tap/Right-Click to shoot 3D Arrows!' },
         { id: 'arrows',      out: 'arrow',         qty: 8, cost: { iron: 1, stick: 2 },     grid: ['','⚙️','','','🥢','','','🥢',''], tip: '8 sharp arrows for your Hunter Bow!' },
@@ -2097,6 +2129,22 @@
             '........................'
         ],
         // 🪓 BEARDED HD 24x24 AXE (curved razor blade, sculpted bevel cheek, wrapped eye & haft)
+        stew: [
+            '........................','........................','........................','........................','........................','........................',
+            '......oooooooooooo......','....ooSSSSrrrSSSSSoo....','...oSSssssrprrssssSSo...','..oSssttssrrrpsssssssSo.','..oWssssssspssssttsssWo.','..oWWSsssttssssssssSWWo.',
+            '..owWWWSSSSSSSSSSSWWWwo.','..owwwWWWWWWWWWWWWWwwwo.','...owwwwwwwwwwwwwwwwwo..','...odwwwwwwwwwwwwwwwdo..','....odwwwwwwwwwwwwwdo...','.....odddwwwwwwwdddo....',
+            '......oodddddddddoo.....','........ooooooooo.......','........................','........................','........................','........................'
+        ],
+        shovel: [
+            '........................','...............oooooo...','...............omghho...','..............omghhmlo..','.............omghhmmdo..','............omghhmmmdo..','............olghmmmmdo..','............olmmmmmdo...',
+            '............ocmmmmdo....','...........owWccddo.....','..........owWbooo.......','.........owWbo..........','........owWbo...........','.......owWbo............','......owWbo.............','.....owWbo..............',
+            '....owWbo...............','...owWbo................','..owWbo.................','..owbo..................','..oko...................','..ooo...................','........................','........................'
+        ],
+        hoe: [
+            '........oooooooooo......','.......omghhhhhhhlo.....','......omlhhhhhhmmmlo....','......olmmmmmmmmmWWo....','......olmmddooommWbo....','.......ooooo..owWboo....','..............owWbo.....','.............owWbo......',
+            '............owWbo.......','...........owWbo........','..........owWbo.........','.........owWbo..........','........owWbo...........','.......owWbo............','......owWbo.............','.....owWbo..............',
+            '....owWbo...............','...owWbo................','..owWbo.................','..oko...................','..ooo...................','........................','........................','........................'
+        ],
         axe: [
             '........................',
             '...........oooooo.......',
@@ -3182,14 +3230,15 @@
         egg_frog: { b: '#4ade80', h: '#ffffff', s: '#166534', d: '#166534' },
         egg_turtle: { b: '#84a35a', h: '#ffffff', s: '#4d3b1c', d: '#4d3b1c' },
         egg_goat: { b: '#e7e5e4', h: '#ffffff', s: '#78716c', d: '#78716c' },
-        egg_bear: { b: '#78503a', h: '#ffffff', s: '#a8896c', d: '#a8896c' },
+        egg_bear: { b: '#f8fafc', h: '#ffffff', s: '#18181b', d: '#18181b' },
+        egg_polar_bear: { b: '#f1f5f9', h: '#ffffff', s: '#94a3b8', d: '#94a3b8' },
         egg_parrot: { b: '#ef4444', h: '#ffffff', s: '#2563eb', d: '#2563eb' },
-        egg_deer: { b: '#b87333', h: '#ffffff', s: '#fde8c8', d: '#fde8c8' },
-        egg_puffling: { b: '#fbcfe8', h: '#ffffff', s: '#93c5fd', d: '#93c5fd' },
-        egg_gem_snail: { b: '#a78bfa', h: '#ffffff', s: '#64748b', d: '#64748b' },
-        egg_lantern_moth: { b: '#fde68a', h: '#ffffff', s: '#7c3aed', d: '#7c3aed' },
-        egg_stumper: { b: '#8b5e34', h: '#ffffff', s: '#4ade80', d: '#4ade80' },
-        egg_mudgrump: { b: '#6b4a2f', h: '#ffffff', s: '#facc15', d: '#facc15' },
+        egg_llama: { b: '#e5cfa0', h: '#ffffff', s: '#92683a', d: '#92683a' },
+        egg_axolotl: { b: '#f9a8d4', h: '#ffffff', s: '#be185d', d: '#be185d' },
+        egg_armadillo: { b: '#b97a6e', h: '#ffffff', s: '#6b3f38', d: '#6b3f38' },
+        egg_allay: { b: '#38bdf8', h: '#ffffff', s: '#e0f2fe', d: '#e0f2fe' },
+        egg_mooshroom: { b: '#b91c1c', h: '#ffffff', s: '#f1f5f9', d: '#f1f5f9' },
+        egg_slime: { b: '#4ade80', h: '#ffffff', s: '#166534', d: '#166534' },
         egg_zombie:          { b: '#0d9488', h: '#2dd4bf', s: '#4ade80', d: '#115e59' },
         egg_skeleton:        { b: '#e2e8f0', h: '#ffffff', s: '#64748b', d: '#94a3b8' },
         egg_creeper:         { b: '#22c55e', h: '#86efac', s: '#0f172a', d: '#15803d' },
@@ -3241,19 +3290,11 @@
         if (itemKey === 'b_181') return { grid: PIXEL_GRIDS.spruce_sapling, pal: Object.assign({ o: '#052e16', G: '#166534', h: '#4ade80', d: '#064e3b' }, HANDLE_PAL) };
         if (itemKey === 'b_182') return { grid: PIXEL_GRIDS.sapling, pal: { o: '#500724', G: '#f472b6', h: '#fce7f3', d: '#db2777', W: '#5c2432', b: '#3b1520' } };
         if (itemKey === 'b_183') return { grid: PIXEL_GRIDS.iron_bars, pal: { o: '#0f172a', M: '#64748b', l: '#cbd5e1' } };
+        if (itemKey === 'mushroom_stew') return { grid: PIXEL_GRIDS.stew, pal: { o: '#2e1606', w: '#8a4b16', W: '#b46927', d: '#5c2d0c', s: '#c98a58', S: '#e0ab7a', r: '#dc2626', p: '#fef2f2', t: '#a16207' } };
         if (itemKey === 'bone_meal') return { grid: PIXEL_GRIDS.bone_meal, pal: { o: '#64748b', w: '#f8fafc', h: '#ffffff', l: '#e2e8f0', d: '#cbd5e1' } };
         if (itemKey === 'saddle') return { grid: PIXEL_GRIDS.saddle, pal: { o: '#2e1204', L: '#d97706', B: '#92400e', d: '#5c260a', y: '#facc15', g: '#fef08a', M: '#64748b', l: '#cbd5e1' } };
         // Tools & Weapons
-        if (itemKey === 'wood_pick') return { grid: PIXEL_GRIDS.pickaxe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.wood) };
-        if (itemKey === 'stone_pick') return { grid: PIXEL_GRIDS.pickaxe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.stone) };
-        if (itemKey === 'iron_pick') return { grid: PIXEL_GRIDS.pickaxe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.iron) };
-        if (itemKey === 'diamond_pick') return { grid: PIXEL_GRIDS.pickaxe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.diamond) };
-        if (itemKey === 'wood_axe') return { grid: PIXEL_GRIDS.axe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.wood) };
-        if (itemKey === 'iron_axe') return { grid: PIXEL_GRIDS.axe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.iron) };
-        if (itemKey === 'wood_sword') return { grid: PIXEL_GRIDS.sword, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.wood) };
-        if (itemKey === 'stone_sword') return { grid: PIXEL_GRIDS.sword, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.stone) };
-        if (itemKey === 'iron_sword') return { grid: PIXEL_GRIDS.sword, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.iron) };
-        if (itemKey === 'diamond_sword') return { grid: PIXEL_GRIDS.sword, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.diamond) };
+        const toolOf = /^(wood|stone|iron|diamond|netherite)_(pick|axe|shovel|hoe|sword)$/.exec(itemKey); if (toolOf) return { grid: PIXEL_GRIDS[toolOf[2] === 'pick' ? 'pickaxe' : toolOf[2]], pal: Object.assign({}, HANDLE_PAL, TOOL_PALS[toolOf[1]]) };
         if (itemKey === 'rainbow_sword') return { grid: PIXEL_GRIDS.rainbow_sword, pal: Object.assign({}, HANDLE_PAL, { o: '#1e1b4b', 1: '#ef4444', 2: '#f97316', 3: '#facc15', 4: '#22c55e', 5: '#38bdf8', 6: '#a855f7', h: '#ffffff', g: '#fef08a', y: '#eab308', p: '#ec4899', q: '#fef08a', d: '#4c1d95' }) };
         if (itemKey === 'bow') return { grid: PIXEL_GRIDS.bow, pal: Object.assign({}, HANDLE_PAL, { o: '#2e1606', c: '#e2e8f0', t: '#fef3c7', L: '#92400e' }) };
         if (itemKey === 'arrow') return { grid: PIXEL_GRIDS.arrow, pal: Object.assign({}, HANDLE_PAL, { o: '#1e293b', g: '#ffffff', h: '#f1f5f9', l: '#cbd5e1', m: '#94a3b8', d: '#64748b', f: '#f8fafc', c: '#cbd5e1', k: '#451a03' }) };
@@ -4176,6 +4217,7 @@
         };
         const BROWN = [0.34, 0.17, 0.08], BRASS = { skin: MAT.metal, size: 0.3, col: [0.95, 0.74, 0.24] };
 
+        let cowCoat = null; // the red coat while a mooshroom is built
         const SPECIES = {
             pig: {
                 // 0 pink Landrace, 1 rosy Large White, 2 Saddleback (dark with a pale band over the shoulders)
@@ -4262,6 +4304,7 @@
                 extras: Object.fromEntries([0, 1, 2, 3].map((k) => ['shorn' + k, () => SPECIES.sheep.build(k, false, true)]))
             },
             cow: {
+                // (breed 3 = the coat of the mooshroom)
                 // 0 Holstein (black and white), 1 Hereford (red with a white face), 2 Jersey (golden fawn)
                 breeds: 3, scale: 0.98,
                 pivots: [[0, 0.8, 0], [0, 0.96, 0.34], [0, 1.12, 0.68], [0, 1.02, 0.80], [-0.11, 1.13, 0.72], [0.11, 1.13, 0.72], [0, 1.098, 0.825], [0, 1.09, -0.65], [0, 0.86, -0.72], [0, 0.60, -0.72],
@@ -4269,8 +4312,8 @@
                 gait: { swing: 0.36, lift: 0.8, stride: 1.05, bob: 0.014, hangs: true }, graze: { neck: 1.36, head: -0.12, reach: 0.45 },
                 build(breed, horror) {
                     const holstein = breed === 0 && !horror, hereford = breed === 1 && !horror;
-                    const base = horror ? [0.20, 0.13, 0.12] : [[0.98, 0.97, 0.95], [0.55, 0.25, 0.13], [0.80, 0.56, 0.32]][breed], white = [0.97, 0.95, 0.91], black = [0.13, 0.12, 0.13];
-                    const muzzle = horror ? [0.24, 0.10, 0.10] : [[0.80, 0.62, 0.62], [0.88, 0.66, 0.62], [0.20, 0.17, 0.17]][breed];
+                    const base = horror ? [0.20, 0.13, 0.12] : [[0.98, 0.97, 0.95], [0.55, 0.25, 0.13], [0.80, 0.56, 0.32], cowCoat][breed], white = [0.97, 0.95, 0.91], black = [0.13, 0.12, 0.13];
+                    const muzzle = horror ? [0.24, 0.10, 0.10] : [[0.80, 0.62, 0.62], [0.88, 0.66, 0.62], [0.20, 0.17, 0.17], [0.78, 0.60, 0.56]][breed];
                     const coat = (p, n) => {
                         let c = base;
                         if (hereford) c = mix3(base, white, Math.max(ramp(0.50, 0.44, p[1] + 0.02 * Math.sin(p[2] * 21)), ramp(0.34, 0.26, p[1])));
@@ -5602,7 +5645,7 @@
             cube_adult: [[[0.20, 0.36, 0.60], [0.24, 0.23, 0.28]], [[0.86, 0.26, 0.38], [0.86, 0.26, 0.38]], [[0.88, 0.80, 0.62], [0.40, 0.34, 0.26]], [[0.30, 0.62, 0.56], [0.16, 0.24, 0.42]], [[0.46, 0.28, 0.20], [0.20, 0.18, 0.20]], [[0.62, 0.66, 0.74], [0.20, 0.24, 0.42]]],
             cube_chef: [[[0.97, 0.97, 0.98], [0.20, 0.20, 0.24]], [[0.97, 0.97, 0.98], [0.30, 0.10, 0.12]]],
             cube_police: [[[0.09, 0.17, 0.42], [0.07, 0.09, 0.18]], [[0.09, 0.17, 0.42], [0.07, 0.09, 0.18]]],
-            cube_sneak: [[[0.90, 0.92, 0.96], [0.72, 0.74, 0.80]], [[0.50, 0.74, 0.92], [0.36, 0.56, 0.74]], [[0.90, 0.62, 0.77], [0.70, 0.45, 0.60]], [[0.78, 0.77, 0.80], [0.58, 0.57, 0.62]]] // cloaks in the colours of the clouds and the ground
+            cube_sneak: [[[0.12, 0.12, 0.15], [0.15, 0.16, 0.20]], [[0.46, 0.07, 0.08], [0.13, 0.12, 0.13]], [[0.24, 0.12, 0.34], [0.12, 0.11, 0.15]], [[0.13, 0.26, 0.16], [0.14, 0.14, 0.13]]] // dark clothes: black, blood red, purple, swamp green
         };
         function cubePerson(D, half, kind) {
             const headY = D.neck + half * 1.06, head = [0, headY, 0.012], w = D.sx * 0.92;
@@ -5614,7 +5657,7 @@
                     if (far) {
                         const bx = (b, c, h, col) => plate(b, c, h, { col, skin: MAT.plain, shine: 0, worn: false }); bx(CHEST, [0, (D.hip + D.shoulder) / 2 + 0.02, 0], [w, (D.shoulder - D.hip) / 2 + 0.03, w * 0.62], shirt);
                         both((s, i) => { bx(4 + i * 3, [s * D.sx, D.shoulder - D.upper * 0.5, 0], [w * 0.24, D.upper * 0.55, w * 0.26], shirt); bx(5 + i * 3, [s * D.sx, D.shoulder - D.upper - D.fore * 0.55, 0], [w * 0.20, D.fore * 0.6, w * 0.22], SKINS[id % 6]); bx(10 + i * 3, [s * D.hx, (D.hip + D.knee) / 2, 0], [w * 0.36, (D.hip - D.knee) / 2, w * 0.40], legsC); bx(11 + i * 3, [s * D.hx, D.knee / 2, 0.01], [w * 0.32, D.knee / 2, w * 0.42], mix3(legsC, [0, 0, 0], 0.3)); bx(HEAD, [s * half * 0.40, headY + half * 0.18, half + 0.012], [half * 0.16, half * 0.22, 0.012], [0.05, 0.05, 0.10]); });
-                        const col = (n) => CUBE_COLOURS[(id + n) % 6]; plate(HEAD, head, [half, half, half], { col: (p, n) => (kind === 'cube_sneak' ? (n[2] > 0.6 ? [0.10, 0.10, 0.13] : shirt) : n[2] > 0.6 ? SKINS[id % 6] : n[1] > 0.6 ? col(0) : n[0] > 0.6 ? col(1) : n[0] < -0.6 ? col(2) : col(4)), skin: MAT.plain, shine: 0.3, worn: false }); bx(HEAD, [0, headY - half * 0.45, half + 0.012], [half * 0.30, half * 0.09, 0.012], [0.45, 0.08, 0.10]); if (kind === 'cube_chef') bx(HEAD, [0, headY + half * 1.6, 0], [half * 0.9, half * 0.7, half * 0.9], [1, 1, 1]); return;
+                        const col = (n) => CUBE_COLOURS[(id + n) % 6]; plate(HEAD, head, [half, half, half], { col: (p, n) => (kind === 'cube_sneak' ? (n[2] > 0.6 ? (p[1] > headY + half * 0.4 ? shirt : p[1] > headY - half * 0.2 ? [0.06, 0.06, 0.08] : SKINS[id % 6]) : p[1] > headY ? shirt : SKINS[id % 6]) : n[2] > 0.6 ? SKINS[id % 6] : n[1] > 0.6 ? col(0) : n[0] > 0.6 ? col(1) : n[0] < -0.6 ? col(2) : col(4)), skin: MAT.plain, shine: 0.3, worn: false }); bx(HEAD, [0, headY - half * 0.45, half + 0.012], [half * 0.30, half * 0.09, 0.012], [0.45, 0.08, 0.10]); if (kind === 'cube_chef') bx(HEAD, [0, headY + half * 1.6, 0], [half * 0.9, half * 0.7, half * 0.9], [1, 1, 1]); return;
                     }
                     const dress = (kind === 'cube_kid' && id === 2) || (kind === 'cube_adult' && id === 1), chef = kind === 'cube_chef', guard = kind === 'cube_adult' && id === 5, shorts = kind === 'cube_kid' && (id === 0 || id === 3);
                     trunk(D, w, w * 0.66, { ...S, seg: 16, per: 1, ...(guard ? { skin: MAT.metal, shine: 0.9 } : {}) }, kind === 'cube_adult' && id === 2 ? 0.35 : 0.1); put([1, HEAD], [[0, D.shoulder - 0.02, 0, half * 0.34, half * 0.34, 0], [0, D.neck + half * 0.2, 0.004, half * 0.30, half * 0.30, 1]], { ...flesh, seg: 10 });
@@ -5622,9 +5665,9 @@
                         const r = w * 0.30; armOf(D, i, r, { ...S, seg: 9, per: 1, ...(guard ? { skin: MAT.metal, shine: 0.8 } : {}) }, 0, kind === 'cube_kid' && id !== 4 ? 0.42 : 0.90); if (kind === 'cube_kid' && id !== 4) armOf(D, i, r * 0.84, { ...flesh, seg: 8, per: 1 }, 0.40, 0.98);
                         const hy = D.shoulder - D.upper - D.fore, hb = HAND[i]; lump(hb, [s * D.sx, hy - r * 0.9, 0.004], [r * 0.62, r * 1.05, r * 0.86], { ...flesh, seg: 9, steps: 6 }); lump(hb, [s * D.sx, hy - r * 0.5, r * 0.95], [r * 0.28, r * 0.52, r * 0.30], { ...flesh, seg: 7, steps: 4 });
                         legOf(D, i, w * 0.42, { ...cloth, col: dress ? SKINS[id % 6] : legsC, seg: 9, per: 1, ...(guard ? { skin: MAT.metal, shine: 0.8 } : {}) }, 0, shorts ? 0.45 : 0.98); if (shorts) legOf(D, i, w * 0.34, { ...flesh, seg: 8, per: 1 }, 0.42, 0.98);
-                        shoe(D, i, w * 0.36, { col: kind === 'cube_police' ? [0.06, 0.06, 0.08] : [[0.95, 0.95, 0.97], [0.20, 0.20, 0.24], [0.86, 0.20, 0.24], [0.18, 0.42, 0.80], [0.40, 0.26, 0.16], [0.30, 0.32, 0.36]][id % 6], seg: 8 });
+                        shoe(D, i, w * 0.36, { col: kind === 'cube_police' || kind === 'cube_sneak' ? [0.06, 0.06, 0.08] : [[0.95, 0.95, 0.97], [0.20, 0.20, 0.24], [0.86, 0.20, 0.24], [0.18, 0.42, 0.80], [0.40, 0.26, 0.16], [0.30, 0.32, 0.36]][id % 6], seg: 8 });
                     });
-                    cubeHead(head, half, id + (kind === 'cube_adult' ? 2 : kind === 'cube_chef' ? 4 : 0), kind !== 'cube_kid');
+                    if (kind !== 'cube_sneak') cubeHead(head, half, id + (kind === 'cube_adult' ? 2 : kind === 'cube_chef' ? 4 : 0), kind !== 'cube_kid');
                     const front = w * 0.66, zipY = (D.waist + D.shoulder) / 2;
                     if (dress) { put([0, 16], [[0, D.waist, 0, w * 0.82, w * 0.62, 0], [0, D.hip * 0.86, 0, w * 1.12, w * 0.95, 0.6], [0, D.knee * 1.06, 0, w * 1.42, w * 1.28, 1], [0, D.knee * 1.02, 0, w * 1.30, w * 1.16, 1]], { ...S, seg: 26, per: 2, bump: (p) => 0.012 * Math.sin(Math.atan2(p[0], p[2]) * 13) }); put(0, [[0, D.waist - 0.012, 0, w * 0.84, w * 0.64], [0, D.waist + 0.016, 0, w * 0.83, w * 0.63]], { ...cloth, col: [1, 0.95, 0.80], seg: 18 }); }
                     if (kind === 'cube_kid') {
@@ -5636,11 +5679,31 @@
                         if (id === 4) ears(head, half, [0.09, 0.09, 0.11]);
                         if (id === 5) { put([1, 0, 16], [[0, D.shoulder, -w * 0.62, w * 0.72, 0.012, 0], [0, D.waist, -w * 0.95, w * 0.95, 0.012, 1], [0, D.knee, -w * 1.3, w * 1.15, 0.012, 2]], { ...cloth, col: [0.90, 0.16, 0.18], seg: 12, per: 3, bump: (p) => 0.012 * Math.sin(p[0] * 40) }); lump(1, [0, D.shoulder + 0.005, front * 0.8], [0.02, 0.02, 0.012], { ...RIM_GOLD, seg: 8 }); }
                     } else if (kind === 'cube_sneak') { // a hood, a black mask, a wide cloak and a sack on the back
-                        const dark = { ...cloth, col: [0.07, 0.07, 0.09] }, h = half, coat = { ...S, size: 0.4 };
-                        plate(HEAD, [0, headY + h * 0.02, 0.012 - h * 0.10], [h * 1.16, h * 1.14, h * 1.04], { col: shirt, skin: T.cloth, size: 0.4, shine: 0, cut: h * 0.16, worn: false, top: [0.94, 0.9] }); put(HEAD, [[0, headY + h * 1.0, -h * 0.3, h * 0.8, h * 0.7], [0, headY + h * 1.45, -h * 0.75, h * 0.42, h * 0.36], [0, headY + h * 1.35, -h * 1.45, h * 0.12, h * 0.12], [0, headY + h * 1.25, -h * 1.6, 0.002, 0.002]], { ...coat, seg: 12, per: 3 });
-                        for (const y of [-0.62, 0.68]) plate(HEAD, [0, headY + h * y, h + 0.016], [h * 0.94, h * (y < 0 ? 0.36 : 0.26), 0.012], { ...dark, shine: 0, cut: 0.004 }); both((s) => plate(HEAD, [s * h * 0.82, headY + h * 0.08, h + 0.014], [h * 0.14, h * 0.5, 0.012], { ...dark, shine: 0 }));
-                        put([0, 16], [[0, D.shoulder + 0.03, 0, w * 0.72, w * 0.62, 0], [0, D.shoulder - 0.03, -0.01, w * 1.42, w * 0.92, 0], [0, D.waist, -0.02, w * 1.55, w * 1.12, 0.1], [0, D.hip * 0.8, -0.03, w * 1.72, w * 1.34, 0.6], [0, D.knee * 0.62, -0.03, w * 1.92, w * 1.55, 1], [0, D.knee * 0.58, -0.03, w * 1.74, w * 1.36, 1]], { ...coat, seg: 26, per: 2, bump: (p) => 0.014 * Math.sin(Math.atan2(p[0], p[2]) * 11) });
-                        lump(1, [w * 0.5, D.waist + 0.02, -w * 1.75], [w * 0.95, w * 1.15, w * 0.85], { ...cloth, col: [0.52, 0.42, 0.30], seg: 14, steps: 9 }); puzzle(1, [w * 0.4, D.waist + w * 1.15, -w * 1.7], w * 0.42, { mixed: id + 3 }); rod(1, [w * 0.2, D.waist + 0.1, -w * 1.2], [-w * 0.6, D.shoulder, w * 0.95], 0.013, { col: [0.40, 0.30, 0.20], skin: MAT.plain, seg: 5 });
+                        const dark = { ...cloth, col: [0.06, 0.06, 0.08] }, h = half, skin = { ...flesh, shine: 0.25 }, X = D.sx, chestY = D.shoulder - 0.10, f = h + 0.012;
+                        // the head: a wool cap, a black mask, red eyes under angry brows, a scar and gold teeth
+                        plate(HEAD, head, [h, h, h], { ...flesh, cut: h * 0.12, worn: false }); put(HEAD, [[0, headY + h * 0.34, 0.006, h * 1.10, h * 1.10], [0, headY + h * 0.62, 0.006, h * 1.13, h * 1.13], [0, headY + h * 1.06, 0, h * 1.08, h * 1.08], [0, headY + h * 1.24, 0, h * 0.72, h * 0.72], [0, headY + h * 1.29, 0, 0.002, 0.002]], { ...dark, col: shirt, seg: 32, per: 2, round: 9, bump: (p) => 0.004 * Math.sin(Math.atan2(p[0], p[2]) * 40) }); put(HEAD, [[0, headY + h * 0.30, 0.006, h * 1.13, h * 1.13], [0, headY + h * 0.52, 0.006, h * 1.16, h * 1.16]], { ...dark, seg: 32, per: 2, round: 9 });
+                        plate(HEAD, [0, headY + h * 0.08, f], [h * 0.99, h * 0.25, 0.012], { ...dark, shine: 0, cut: 0.004 });
+                        both((s) => {
+                            plate(HEAD, [s * h * 0.42, headY + h * 0.07, f + 0.013], [h * 0.25, h * 0.105, 0.006], { col: [1, 0.93, 0.72], skin: MAT.plain, shine: 0.6, glow: 0.4, cut: 0.003, turn: [0, 0, s * 0.30] }); lump(HEAD, [s * h * 0.36, headY + h * 0.05, f + 0.020], [h * 0.085, h * 0.10, 0.006], glowing([1, 0.12, 0.05], { seg: 9, steps: 4 }));
+                            plate(HEAD, [s * h * 0.44, headY + h * 0.26, f + 0.022], [h * 0.34, h * 0.075, 0.016], { col: [0.05, 0.04, 0.04], skin: T.long, size: 0.2, shine: 0, cut: 0.004, turn: [0, 0, s * 0.42] }); // the brows go down to the nose
+                            lump(HEAD, [s * h * 0.62, headY - h * 0.72, h * 0.86], [h * 0.36, h * 0.30, h * 0.26], { ...skin, seg: 10, steps: 6 }); // a big jaw
+                        });
+                        lump(HEAD, [0, headY - h * 0.16, f + 0.012], [h * 0.17, h * 0.15, 0.030], { ...skin, col: mix3(SKINS[id % 6], [0.75, 0.30, 0.25], 0.3), seg: 10, steps: 5 });
+                        plate(HEAD, [0, headY - h * 0.56, f + 0.004], [h * 0.52, h * 0.15, 0.008], { col: [0.20, 0.03, 0.04], skin: MAT.plain, shine: 0.2, cut: 0.004 }); for (let k = 0; k < 6; k++) for (const u of [-1, 1]) plate(HEAD, [(k - 2.5) * h * 0.165, headY - h * (0.56 + u * 0.070), f + 0.013], [h * 0.068, h * 0.056, 0.005], { col: k === 1 && u < 0 ? [1, 0.80, 0.25] : [0.97, 0.95, 0.86], skin: MAT.plain, shine: 0.7, worn: false }); both((s) => plate(HEAD, [s * h * 0.60, headY - h * 0.47, f + 0.006], [h * 0.13, h * 0.035, 0.008], { col: [0.20, 0.03, 0.04], skin: MAT.plain, shine: 0, turn: [0, 0, s * 0.75] }));
+                        for (let k = 0; k < 16; k++) { const a = k * 2.4; plate(HEAD, [Math.sin(a * 1.7) * h * 0.82, headY - h * (0.80 + 0.14 * Math.cos(a)), f + 0.002], [0.004, 0.006, 0.002], { col: [0.16, 0.11, 0.09], skin: MAT.plain, shine: 0, worn: false }); } // he did not shave
+                        rod(HEAD, [h * 0.72, headY + h * 0.36, f + 0.020], [h * 0.50, headY - h * 0.38, f + 0.006], 0.004, { col: [0.86, 0.36, 0.34], seg: 5 }); for (let k = 0; k < 3; k++) rod(HEAD, [h * (0.50 + k * 0.05), headY - h * (0.26 - k * 0.10), f + 0.010], [h * (0.66 + k * 0.05), headY - h * (0.30 - k * 0.10), f + 0.010], 0.003, { col: [0.86, 0.36, 0.34], seg: 4 });
+                        // the body: a neck like a bull, a huge chest, a belly of stone and arms like barrels
+                        put([1, HEAD], [[0, D.shoulder - 0.04, -0.01, h * 0.86, h * 0.66, 0], [0, D.shoulder + 0.03, 0, h * 0.68, h * 0.60, 0.3], [0, D.neck + h * 0.25, 0, h * 0.60, h * 0.56, 1]], { ...skin, seg: 16 }); const stripes = { ...cloth, col: (p) => (Math.floor(p[1] * 16) & 1 ? [0.92, 0.91, 0.88] : shirt) };
+                        put([0, 1], [[0, D.waist - 0.03, 0, w * 0.80, w * 0.62, 0], [0, D.waist + 0.05, 0.004, w * 0.98, w * 0.74, 0.4], [0, chestY + 0.01, 0.012, w * 1.24, w * 0.96, 1], [0, D.shoulder - 0.012, -0.004, w * 1.16, w * 0.80, 1], [0, D.shoulder + 0.018, -0.006, w * 0.62, w * 0.56, 1]], { ...stripes, seg: 28, per: 7 });
+                        both((s, i) => {
+                            lump(1, [s * w * 0.50, chestY + 0.012, w * 0.66], [w * 0.52, w * 0.38, w * 0.36], { ...cloth, col: shirt, seg: 16, steps: 9 }); lump(1, [s * w * 0.72, D.shoulder + 0.012, -w * 0.06], [w * 0.50, w * 0.30, w * 0.46], { ...cloth, col: shirt, seg: 12, steps: 7 });
+                            lump(4 + i * 3, [s * X, D.shoulder - 0.020, 0], [w * 0.50, w * 0.52, w * 0.52], { ...cloth, col: shirt, seg: 14, steps: 8 }); lump(4 + i * 3, [s * X * 1.02, D.shoulder - D.upper * 0.58, 0.012], [w * 0.40, w * 0.52, w * 0.44], { ...skin, seg: 14, steps: 8 }); lump(5 + i * 3, [s * X, D.shoulder - D.upper - D.fore * 0.36, 0], [w * 0.34, w * 0.52, w * 0.36], { ...skin, seg: 12, steps: 7 }); lump(HAND[i], [s * X, D.shoulder - D.upper - D.fore - 0.02, 0.008], [w * 0.28, w * 0.30, w * 0.32], { ...skin, seg: 11, steps: 6 });
+                            put(5 + i * 3, [[s * X, D.shoulder - D.upper - D.fore * 0.70, 0, w * 0.30, w * 0.32], [s * X, D.shoulder - D.upper - D.fore * 0.92, 0, w * 0.28, w * 0.30]], { col: [0.10, 0.09, 0.10], skin: MAT.leather, shine: 0.5, seg: 14 }); for (let k = 0; k < 6; k++) { const q = k * TAU / 6; lump(5 + i * 3, [s * X + Math.sin(q) * w * 0.31, D.shoulder - D.upper - D.fore * 0.81, Math.cos(q) * w * 0.33], [0.009, 0.009, 0.009], { col: [0.85, 0.88, 0.94], skin: MAT.metal, shine: 1, seg: 6, steps: 4 }); }
+                            lump(10 + i * 3, [s * D.hx * 1.25, (D.hip + D.knee) / 2 + 0.03, 0], [w * 0.46, (D.hip - D.knee) * 0.62, w * 0.52], { ...cloth, col: legsC, seg: 13, steps: 8 });
+                        });
+                        if (id & 1) for (let k = 0; k < 3; k++) rod(4, [-X * 1.30 - 0.004, D.shoulder - D.upper * (0.45 + k * 0.10), 0.03], [-X * 1.28, D.shoulder - D.upper * (0.52 + k * 0.10), -0.03], 0.006, { col: [0.14, 0.20, 0.36], seg: 4 }); // a tattoo
+                        put(0, [[0, D.waist - 0.045, 0, w * 0.86, w * 0.68], [0, D.waist - 0.005, 0, w * 0.88, w * 0.70]], { col: [0.09, 0.07, 0.07], skin: MAT.leather, shine: 0.6, seg: 20 }); lump(0, [0, D.waist - 0.024, w * 0.70], [0.034, 0.028, 0.012], { col: [0.80, 0.83, 0.90], skin: MAT.metal, shine: 1, seg: 9 });
+                        lump(1, [w * 0.35, D.waist + 0.05, -w * 1.42], [w * 0.80, w * 0.92, w * 0.66], { ...cloth, col: [0.30, 0.24, 0.17], seg: 14, steps: 9 }); puzzle(1, [w * 0.3, D.waist + w * 1.02, -w * 1.36], w * 0.36, { mixed: id + 3 }); rod(1, [w * 0.2, D.waist + 0.1, -w * 0.95], [-w * 0.6, D.shoulder + 0.03, w * 0.50], 0.013, { col: [0.22, 0.16, 0.10], skin: MAT.plain, seg: 5 });
                     } else if (kind === 'cube_police') { // a cap with a golden star, a belt, a badge and a radio
                         const navy = { ...cloth, col: [0.07, 0.13, 0.34] }; put(HEAD, [[0, headY + half * 0.92, 0, half * 1.06, half * 1.06], [0, headY + half * 1.18, 0, half * 1.06, half * 1.06], [0, headY + half * 1.42, 0, half * 1.34, half * 1.30], [0, headY + half * 1.62, 0, half * 1.26, half * 1.22], [0, headY + half * 1.66, 0, 0.002, 0.002]], { ...navy, seg: 24, per: 2 }); put(HEAD, [[0, headY + half * 0.94, 0, half * 1.10, half * 1.10], [0, headY + half * 1.10, 0, half * 1.10, half * 1.10]], { col: [0.04, 0.04, 0.06], skin: MAT.leather, shine: 0.8, seg: 24 }); plate(HEAD, [0, headY + half * 0.94, half * 1.30], [half * 0.72, half * 0.04, half * 0.36], { col: [0.04, 0.04, 0.06], skin: MAT.leather, shine: 1, cut: 0.004 }); puzzle(HEAD, [0, headY + half * 1.34, half * 1.32], half * 0.20, { leave: [2] }); lump(HEAD, [0, headY + half * 1.34, half * 1.24], [half * 0.32, half * 0.32, half * 0.06], { ...RIM_GOLD, seg: 8 });
                         put(0, [[0, D.waist - 0.03, 0, w * 0.98, w * 0.72], [0, D.waist + 0.03, 0, w * 0.98, w * 0.72]], { col: [0.05, 0.05, 0.07], skin: MAT.leather, shine: 0.7, seg: 18 }); plate(0, [0, D.waist, front * 1.12], [0.045, 0.035, 0.012], RIM_GOLD); lump(CHEST, [w * 0.42, zipY + 0.08, front * 1.02], [0.045, 0.055, 0.014], { ...RIM_GOLD, seg: 9 }); plate(CHEST, [-w * 0.45, zipY + 0.10, front * 1.04], [0.035, 0.06, 0.02], { col: [0.08, 0.08, 0.10], skin: MAT.plain, shine: 0.6 }); rod(CHEST, [-w * 0.55, zipY + 0.15, front * 1.02], [-w * 0.55, zipY + 0.27, front * 0.98], 0.006, { col: [0.08, 0.08, 0.10], seg: 5 }); put([1, 0], [[0, D.shoulder - 0.02, front * 0.95, 0.026, 0.01], [0, zipY - 0.04, front * 1.08, 0.038, 0.01], [0, zipY - 0.09, front * 1.09, 0.002, 0.004]], { col: [0.04, 0.05, 0.10], skin: T.cloth, shine: 0, seg: 6 }); both((s) => plate(CHEST, [s * D.sx * 0.86, D.shoulder + 0.035, 0], [0.07, 0.012, 0.05], RIM_GOLD));
@@ -5663,7 +5726,7 @@
         }
         SPECIES.cube_kid = cubePerson({ hip: 0.43, knee: 0.235, ankle: 0.05, waist: 0.52, shoulder: 0.71, neck: 0.735, jaw: 0.78, sx: 0.150, hx: 0.066, upper: 0.165, fore: 0.150 }, 0.215, 'cube_kid');
         SPECIES.cube_adult = cubePerson({ hip: 0.80, knee: 0.43, ankle: 0.08, waist: 0.93, shoulder: 1.265, neck: 1.31, jaw: 1.36, sx: 0.222, hx: 0.098, upper: 0.285, fore: 0.255 }, 0.245, 'cube_adult');
-        SPECIES.cube_sneak = cubePerson({ hip: 0.43, knee: 0.235, ankle: 0.05, waist: 0.52, shoulder: 0.71, neck: 0.735, jaw: 0.78, sx: 0.150, hx: 0.066, upper: 0.165, fore: 0.150 }, 0.190, 'cube_sneak');
+        SPECIES.cube_sneak = cubePerson({ hip: 0.45, knee: 0.245, ankle: 0.05, waist: 0.54, shoulder: 0.82, neck: 0.850, jaw: 0.89, sx: 0.235, hx: 0.088, upper: 0.195, fore: 0.175 }, 0.150, 'cube_sneak');
         SPECIES.cube_police = cubePerson({ hip: 0.80, knee: 0.43, ankle: 0.08, waist: 0.93, shoulder: 1.265, neck: 1.31, jaw: 1.36, sx: 0.232, hx: 0.098, upper: 0.285, fore: 0.255 }, 0.245, 'cube_police');
         SPECIES.cube_chef = cubePerson({ hip: 0.80, knee: 0.43, ankle: 0.08, waist: 0.93, shoulder: 1.265, neck: 1.31, jaw: 1.36, sx: 0.232, hx: 0.098, upper: 0.285, fore: 0.255 }, 0.245, 'cube_chef');
 
@@ -5700,15 +5763,20 @@
                 put(1, [[0, hy + H * 0.12, hz + H * 1.0, H * 0.5, H * 0.42], [0, hy + H * 0.05, hz + H * (1 + o.nose * 0.7), H * 0.36, H * 0.30], [0, hy + H * 0.05, hz + H * (1 + o.nose), 0.004, 0.004]], { ...fur, seg: 12, per: 2, col: o.muzzle || B });
                 lump(1, [0, hy + H * 0.2, hz + H * (1 + o.nose * 0.92)], [H * 0.16, H * 0.12, H * 0.11], { skin: MAT.plain, col: D, seg: 9, steps: 5, shine: 0.8 });
                 both((s, i) => {
-                    lump(1, [s * H * 0.52, hy + H * 0.56, hz + H * 1.12], [H * 0.19, H * 0.23, H * 0.12], { skin: MAT.plain, col: [0.04, 0.03, 0.04], seg: 11, steps: 6, shine: 1 }); lump(1, [s * H * 0.47, hy + H * 0.65, hz + H * 1.22], [H * 0.06, H * 0.07, H * 0.03], glowing([1, 1, 1], { seg: 6, steps: 3 }));
+                    if (o.dark && o.dark[Number(look) || 0]) lump(1, [s * H * 0.54, hy + H * 0.50, hz + H * 1.05], [H * 0.30, H * 0.36, H * 0.14], { ...fur, col: D, seg: 12, dir: [s * 0.45, 0, 1] }); lump(1, [s * H * 0.52, hy + H * 0.56, hz + H * 1.12], [H * 0.19, H * 0.23, H * 0.12], { skin: MAT.plain, col: [0.04, 0.03, 0.04], seg: 11, steps: 6, shine: 1 }); lump(1, [s * H * 0.47, hy + H * 0.65, hz + H * 1.22], [H * 0.06, H * 0.07, H * 0.03], glowing([1, 1, 1], { seg: 6, steps: 3 }));
                     const e = 7 + i, x = s * H * 0.58, y = hy + H * 0.95, z = hz + H * 0.35;
                     if (o.ears === 'point') { put(e, [[x, y - H * 0.1, z, H * 0.34, H * 0.13], [x * 1.12, y + H * 0.4, z, H * 0.22, H * 0.10], [x * 1.2, y + H * 0.85, z, 0.003, 0.003]], { ...fur, col: A, per: 2 }); put(e, [[x, y + H * 0.05, z + H * 0.12, H * 0.18, 0.01], [x * 1.14, y + H * 0.6, z + H * 0.06, 0.003, 0.003]], { skin: MAT.plain, col: [0.98, 0.72, 0.72] }); }
                     if (o.ears === 'long') { put(e, [[x * 0.6, y - H * 0.1, z, H * 0.16, H * 0.12], [x * 0.75, y + H * 0.9, z - H * 0.1, H * 0.25, H * 0.11], [x * 0.85, y + H * 1.9, z - H * 0.25, 0.004, 0.004]], { ...fur, col: A, per: 3 }); put(e, [[x * 0.62, y + H * 0.2, z + H * 0.1, H * 0.07, 0.01], [x * 0.78, y + H * 1.0, z + H * 0.02, H * 0.12, 0.012], [x * 0.84, y + H * 1.6, z - H * 0.12, 0.003, 0.003]], { skin: MAT.plain, col: [0.98, 0.70, 0.72] }); }
-                    if (o.ears === 'round') lump(e, [x * 1.05, y + H * 0.05, z], [H * 0.32, H * 0.32, H * 0.16], { ...fur, col: A, seg: 12 });
+                    if (o.ears === 'round') lump(e, [x * 1.05, y + H * 0.05, z], [H * 0.32, H * 0.32, H * 0.16], { ...fur, col: o.dark && o.dark[Number(look) || 0] ? D : A, seg: 12 });
                     if (o.ears === 'horns' || o.ears === 'antlers') { put(e, [[s * H * 0.95, y - H * 0.3, z, H * 0.10, H * 0.06], [s * H * 1.35, y - H * 0.4, z, H * 0.20, H * 0.07], [s * H * 1.7, y - H * 0.55, z, 0.003, 0.003]], { ...fur, col: A }); const horn = o.ears === 'horns'; spike(e, horn ? [[x * 0.7, y - H * 0.1, z], [x * 0.9, y + H * 0.6, z - H * 0.3], [x * 1.1, y + H * 0.7, z - H * 1.0]] : [[x * 0.6, y - H * 0.1, z], [x * 1.4, y + H * 0.8, z - H * 0.2], [x * 1.8, y + H * 1.9, z + H * 0.1]], H * 0.17, { col: [0.62, 0.50, 0.36], per: 3 }); if (!horn) for (const [u, v] of [[1.35, 0.75], [1.62, 1.3]]) spike(e, [[x * u, y + H * v, z - H * 0.1], [x * (u + 0.1), y + H * (v + 0.55), z + H * 0.5]], H * 0.11, { col: [0.62, 0.50, 0.36] }); }
                     if (o.ears === 'frog') { lump(1, [s * H * 0.55, hy + H * 1.05, hz + H * 0.55], [H * 0.34, H * 0.34, H * 0.34], { ...fur, col: A, seg: 12 }); lump(1, [s * H * 0.58, hy + H * 1.1, hz + H * 0.80], [H * 0.17, H * 0.23, H * 0.11], { skin: MAT.plain, col: [0.03, 0.03, 0.03], shine: 1 }); }
                 });
-                [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([s, f], k) => { const x = s * F * 0.62, z = f * L * 0.62, w = F * o.thick; put(2 + k, [[x, o.leg + F * 0.5, z, w * 1.2, w * 1.35], [x, o.leg * 0.5, z, w * 0.9, w], [x, 0.03, z + 0.01, w * 0.95, w * 1.15], [x, 0, z + 0.01, 0.003, 0.003]], { ...fur, seg: 10, per: 2, col: (q) => q[1] < o.leg * (o.socks || 0) ? D : A }); });
+const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0, legCol = (q) => q[1] < o.leg * socks ? D : A;
+                [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([s, f], k) => { // the hip is a part of the body, the leg bends out of it, and a paw stands on the ground
+                    const x = s * F * 0.60, z = f * L * 0.60, w = F * o.thick, hip = Math.max(w * 1.7, F * 0.46), low = Math.min(0.05, o.leg * 0.35), c = [0, 2 + k], back = f < 0 ? 1.18 : 1;
+                    put(c, [[x * 0.62, Y + F * 0.12, z * 0.94, 0.004, 0.004, 0], [x * 0.72, Y - F * 0.10, z * 0.95, hip * 0.80, hip * back, 0], [x * 0.92, o.leg + F * 0.42, z, hip * 0.74, hip * 0.96 * back, 0.35], [x, o.leg * 0.86 + F * 0.10, z, w * 1.12, w * 1.34 * back, 0.85], [x, o.leg * 0.50 + low * 0.4, z - (f < 0 ? w * 0.25 : 0), w * 0.86, w * 0.96, 1], [x, low, z, w * 0.84, w * 0.92, 1], [x, low * 0.35, z + w * 0.10, w * 0.92, w * 1.05, 1], [x, 0.002, z + w * 0.10, 0.004, 0.004, 1]], { ...fur, seg: 14, per: 2, col: legCol });
+                    lump(2 + k, [x, low * 0.62, z + w * 0.62], [w * 1.02, low * 0.64, w * 1.10], { ...fur, seg: 12, steps: 6, col: legCol });
+                });
                 const ty = o.leg + F * 1.2, tz = -L * 0.92;
                 if (o.tail === 'bush') put(6, [[0, ty, tz, F * 0.18, F * 0.18], [0, ty + F * 0.1, tz - F * 0.8, F * 0.48, F * 0.48], [0, ty + F * 0.3, tz - F * 1.7, F * 0.42, F * 0.42], [0, ty + F * 0.4, tz - F * 2.3, 0.004, 0.004]], { ...fur, seg: 12, per: 3, col: (q) => q[2] < tz - F * 1.6 ? B : A });
                 else if (o.tail === 'long') put(6, [[0, ty, tz, F * 0.16, F * 0.16], [0, ty + F * 0.3, tz - F, F * 0.15, F * 0.15], [0, ty + F * 1.3, tz - F * 1.5, F * 0.15, F * 0.15], [0, ty + F * 2.1, tz - F * 1.3, 0.004, 0.004]], { ...fur, seg: 9, per: 4, col: A });
@@ -5720,31 +5788,49 @@
         SPECIES.fox = beast({ long: 0.36, fat: 0.155, leg: 0.24, thick: 0.34, neck: [0.60, 0.40], face: 0.135, nose: 1.0, ears: 'point', tail: 'bush', socks: 0.62, coats: [[[0.93, 0.45, 0.13], CREAM, K0], [[0.93, 0.95, 1.0], [1, 1, 1], [0.30, 0.32, 0.40]], [[0.36, 0.33, 0.37], [0.62, 0.60, 0.64], K0]] });
         SPECIES.rabbit = beast({ long: 0.18, fat: 0.115, leg: 0.09, thick: 0.40, neck: [0.27, 0.15], face: 0.095, nose: 0.35, ears: 'long', tail: 0.45, jump: 0.22, stride: 0.9, coats: [[[0.62, 0.46, 0.32], CREAM, [0.85, 0.45, 0.48]], [[0.96, 0.95, 0.94], [1, 1, 1], [0.95, 0.55, 0.60]], [[0.30, 0.28, 0.30], [0.75, 0.73, 0.72], [0.80, 0.45, 0.50]], [[0.88, 0.68, 0.40], CREAM, [0.85, 0.45, 0.48]]] });
         SPECIES.cat = beast({ long: 0.27, fat: 0.105, leg: 0.19, thick: 0.34, neck: [0.42, 0.27], face: 0.115, nose: 0.28, ears: 'point', tail: 'long', coats: [[[0.93, 0.58, 0.24], CREAM, [0.95, 0.50, 0.52]], [[0.20, 0.19, 0.22], [0.95, 0.95, 0.95], [0.95, 0.55, 0.58]], [[0.60, 0.61, 0.66], [0.92, 0.92, 0.94], [0.95, 0.55, 0.58]], [[0.97, 0.95, 0.92], [1, 1, 1], [0.95, 0.60, 0.62]]], mark: (q, A, B, D, Y, F) => Math.sin(q[2] * 48) > 0.55 && q[1] > Y ? mix3(A, [0.15, 0.10, 0.08], 0.35) : A });
-        SPECIES.goat = beast({ long: 0.42, fat: 0.21, leg: 0.42, thick: 0.27, neck: [0.98, 0.50], face: 0.145, nose: 0.9, ears: 'horns', tail: 0.35, socks: 0.12, stride: 1.0, coats: [[[0.94, 0.92, 0.88], [1, 1, 0.97], [0.30, 0.25, 0.24]], [[0.60, 0.45, 0.33], [0.90, 0.85, 0.78], [0.20, 0.16, 0.15]]], more(look, [A]) { put(1, [[0, 0.93, 0.72, 0.05, 0.04], [0, 0.82, 0.73, 0.03, 0.03], [0, 0.72, 0.72, 0.003, 0.003]], { skin: T.long, size: 0.2, col: A }); } });
-        SPECIES.bear = beast({ long: 0.62, fat: 0.40, leg: 0.42, thick: 0.38, neck: [1.05, 0.72], face: 0.27, nose: 0.62, ears: 'round', tail: 0.2, stride: 1.4, coats: [[[0.43, 0.28, 0.18], [0.56, 0.40, 0.28], K0], [[0.96, 0.96, 0.94], [1, 1, 1], K0], [[0.22, 0.20, 0.21], [0.62, 0.48, 0.36], K0]] });
-        SPECIES.deer = beast({ long: 0.46, fat: 0.20, leg: 0.62, thick: 0.23, neck: [1.28, 0.58], face: 0.145, nose: 0.95, ears: 'antlers', tail: 0.4, socks: 0.10, stride: 1.2, coats: [[[0.70, 0.45, 0.25], CREAM, [0.14, 0.10, 0.09]], [[0.52, 0.36, 0.25], CREAM, [0.14, 0.10, 0.09]]], mark: (q, A, B, D, Y) => q[1] > Y + 0.02 && Math.sin(q[2] * 31) * Math.sin(q[0] * 37 + 1.2) > 0.62 ? CREAM : A });
+        SPECIES.goat = beast({ long: 0.42, fat: 0.21, leg: 0.42, thick: 0.27, neck: [0.98, 0.50], face: 0.145, nose: 0.9, ears: 'horns', tail: 0.35, socks: 0.12, stride: 1.0, coats: [[[0.94, 0.92, 0.88], [1, 1, 0.97], [0.30, 0.25, 0.24]], [[0.60, 0.45, 0.33], [0.90, 0.85, 0.78], [0.20, 0.16, 0.15]]], more(look, [A]) { put(1, [[0, 0.99, 0.635, 0.045, 0.040], [0, 0.93, 0.655, 0.040, 0.034], [0, 0.85, 0.665, 0.026, 0.024], [0, 0.77, 0.655, 0.003, 0.003]], { skin: T.long, size: 0.2, col: A }); } });
+// 0 panda (jungle), 1 polar bear (snow)
+        SPECIES.bear = beast({ long: 0.62, fat: 0.40, leg: 0.42, thick: 0.38, neck: [1.05, 0.72], face: 0.27, nose: 0.62, ears: 'round', tail: 0.2, stride: 1.4, dark: [true, false], socks: [2, 0], coats: [[[0.95, 0.95, 0.93], [0.95, 0.95, 0.93], [0.11, 0.10, 0.11]], [[0.96, 0.96, 0.94], [1, 1, 1], K0]], mark: (q, A, B, D, Y, F, L) => D[0] > 0.105 && q[2] > L * 0.30 && q[2] < L * 0.72 ? D : A });
+        // a llama: long neck, thick wool, banana ears
+        SPECIES.llama = beast({ long: 0.46, fat: 0.27, leg: 0.52, thick: 0.27, neck: [1.44, 0.56], face: 0.150, nose: 0.80, ears: 'point', tail: 0.42, socks: 0.06, stride: 1.2, coats: [[[0.86, 0.74, 0.55], [0.96, 0.90, 0.78], K0], [[0.95, 0.94, 0.90], [1, 1, 1], K0], [[0.47, 0.32, 0.21], [0.62, 0.46, 0.33], K0], [[0.58, 0.58, 0.60], [0.80, 0.80, 0.82], K0]],
+            more(look, [A]) {
+                const wool = { skin: T.wool, size: 0.5, seg: 18, per: 3, col: A, bump: (q) => 0.035 * (noise3(q, 9, 61) - 0.4) }, C = [[0.80, 0.20, 0.22], [0.16, 0.46, 0.80], [0.94, 0.68, 0.16], [0.46, 0.26, 0.70]][Number(look) || 0];
+                put([0, 1], [[0, 0.82, 0.30, 0.18, 0.20, 0], [0, 0.98, 0.46, 0.17, 0.18, 0.2], [0, 1.18, 0.53, 0.125, 0.135, 0.7], [0, 1.36, 0.56, 0.105, 0.115, 1], [0, 1.44, 0.57, 0.06, 0.06, 1]], wool); lump(0, [0, 0.80, 0], [0.285, 0.275, 0.44], { ...wool, per: 1, seg: 22, steps: 12 }); lump(1, [0, 1.60, 0.58], [0.075, 0.06, 0.09], { ...wool, per: 1 });
+                put(0, [[0, 0.80, -0.21, 0.01, 0.01], [0, 0.80, -0.20, 0.303, 0.293], [0, 0.80, 0, 0.312, 0.302], [0, 0.80, 0.20, 0.303, 0.293], [0, 0.80, 0.21, 0.01, 0.01]], { skin: MAT.plain, seg: 26, per: 2, col: (q) => (q[1] < 0.72 ? A : Math.abs(q[2]) > 0.16 ? [0.97, 0.90, 0.62] : Math.sin(q[2] * 60) > 0.4 || Math.abs(q[1] - 0.86) < 0.018 ? [0.98, 0.95, 0.88] : C) }); // the carpet on its back
+            } });
+        // an axolotl: feathery gills, a fin on the tail, a smile
+        SPECIES.axolotl = beast({ long: 0.25, fat: 0.092, leg: 0.045, thick: 0.34, neck: [0.135, 0.27], face: 0.118, nose: 0.14, bald: true, stride: 0.6, coats: [[[0.98, 0.70, 0.80], [1, 0.84, 0.88], [0.86, 0.26, 0.48]], [[0.50, 0.38, 0.29], [0.66, 0.53, 0.42], [0.26, 0.18, 0.14]], [[0.98, 0.78, 0.26], [1, 0.90, 0.58], [0.86, 0.48, 0.12]], [[0.66, 0.90, 0.95], [0.86, 0.97, 1], [0.96, 0.52, 0.62]], [[0.32, 0.42, 0.88], [0.52, 0.62, 0.98], [0.98, 0.58, 0.18]]],
+            more(look, [A, B, D]) {
+                const S = { skin: MAT.plain, seg: 8, per: 3 }; both((s) => { for (const [u, v] of [[0.55, 0.62], [0.80, 0.12], [0.62, -0.34]]) { const r = [s * 0.095, 0.165 + v * 0.07, 0.245], e = [s * (0.095 + 0.15 * u), 0.165 + v * 0.24, 0.165]; put(1, [[...r, 0.018, 0.012], [...mix3(r, e, 0.55), 0.027, 0.010], [...e, 0.003, 0.003]], { ...S, col: D }); } });
+                put(6, [[0, 0.150, -0.20, 0.060, 0.070], [0, 0.145, -0.33, 0.030, 0.085], [0, 0.140, -0.47, 0.014, 0.070], [0, 0.135, -0.58, 0.003, 0.004]], { ...S, seg: 12, col: (q) => q[2] < -0.44 ? D : A }); put([0, 6], [[0, 0.20, 0.06, 0.005, 0.010, 0], [0, 0.225, -0.08, 0.007, 0.028, 0], [0, 0.225, -0.28, 0.007, 0.040, 1], [0, 0.19, -0.50, 0.004, 0.010, 1]], { ...S, col: D });
+                put(1, [[-0.055, 0.132, 0.375, 0.003, 0.003], [0, 0.118, 0.398, 0.007, 0.007], [0.055, 0.132, 0.375, 0.003, 0.003]], { ...S, col: mix3(D, [0.1, 0.05, 0.08], 0.5), side: [0, 1, 0] });
+            } });
+        // an armadillo: bands of armour over the back, long ears, a pointed nose
+        SPECIES.armadillo = beast({ long: 0.23, fat: 0.135, leg: 0.085, thick: 0.34, neck: [0.215, 0.27], face: 0.078, nose: 1.25, ears: 'long', stride: 0.6, bald: true, coats: [[[0.72, 0.46, 0.42], [0.88, 0.66, 0.58], K0], [[0.62, 0.42, 0.34], [0.80, 0.62, 0.52], K0]],
+            more(look, [A]) {
+                const shell = Number(look) === 1 ? [0.50, 0.36, 0.30] : [0.62, 0.38, 0.34], P = { skin: T.horn, size: 0.3, shine: 0.35, seg: 24, col: (q) => q[1] < 0.155 ? mix3(shell, [0.95, 0.75, 0.62], 0.55) : mix3(shell, [0.98, 0.80, 0.68], 0.22 + 0.22 * noise3(q, 24, 62)) };
+                for (let k = 0; k < 6; k++) { const z = -0.205 + k * 0.078, r = [0.150, 0.178, 0.188, 0.187, 0.172, 0.140][k]; put(0, [[0, 0.235, z - 0.052, r * 0.80, r * 0.80], [0, 0.235, z - 0.040, r, r], [0, 0.235, z + 0.018, r * 0.97, r * 0.97], [0, 0.235, z + 0.040, r * 0.86, r * 0.86]], P); } lump(0, [0, 0.225, -0.235], [0.132, 0.132, 0.075], P); lump(0, [0, 0.24, 0.215], [0.128, 0.120, 0.060], P); lump(1, [0, 0.285, 0.300], [0.060, 0.026, 0.070], P);
+                for (let k = 0; k < 5; k++) lump(6, [0, 0.175 - k * 0.022, -0.27 - k * 0.045], [0.042 - k * 0.006, 0.042 - k * 0.006, 0.034], { ...P, seg: 12 }); void A;
+            } });
         SPECIES.frog = beast({ long: 0.15, fat: 0.115, leg: 0.05, thick: 0.40, neck: [0.17, 0.08], face: 0.125, nose: 0.12, ears: 'frog', bald: true, jump: 0.42, stride: 1.1, coats: [[[0.36, 0.72, 0.24], [0.92, 0.94, 0.66], [0.20, 0.42, 0.14]], [[0.96, 0.55, 0.16], [1, 0.90, 0.68], [0.55, 0.26, 0.08]], [[0.22, 0.52, 0.88], [0.80, 0.92, 1], [0.10, 0.24, 0.50]]] });
         SPECIES.turtle = beast({ long: 0.30, fat: 0.17, leg: 0.05, thick: 0.40, neck: [0.24, 0.36], face: 0.095, nose: 0.3, tail: 0.18, bald: true, stride: 0.5, coats: [[[0.42, 0.66, 0.34], [0.86, 0.84, 0.56], K0], [[0.36, 0.60, 0.62], [0.86, 0.86, 0.70], K0]], more(look) { const S = [[0.36, 0.30, 0.16], [0.16, 0.36, 0.42]][Number(look) || 0], S2 = mix3(S, [1, 0.95, 0.6], 0.35); lump(0, [0, 0.25, -0.02], [0.27, 0.19, 0.34], { skin: MAT.plain, shine: 0.5, seg: 18, steps: 12, col: (q) => Math.abs(Math.sin(q[0] * 15 + 1.57)) < 0.22 || Math.abs(Math.sin(q[2] * 13)) < 0.2 ? S2 : S }); } });
-        // the Bear-sized friend of the woods: a tree stump that grew legs. Our own creature
-        SPECIES.stumper = rig([[-1, [0, 0.5, 0]], [0, [0, 0.95, 0]], [0, [-0.18, 0.32, 0]], [0, [0.18, 0.32, 0]], [0, [-0.34, 0.72, 0]], [0, [0.34, 0.72, 0]]], { reach: 1.8, breeds: 3, gait: { swing: 0, lift: 0, stride: 0.8, bob: 0 },
-            move(rot, a, slide) { const st = (a.walk || 0) * TAU, go = a.go || 0, t = a.time || 0; rot(2, Math.sin(st) * 0.6 * go); rot(3, -Math.sin(st) * 0.6 * go); rot(4, -Math.sin(st) * 0.5 * go, 0, -0.1 * Math.sin(t * 1.4)); rot(5, Math.sin(st) * 0.5 * go, 0, 0.1 * Math.sin(t * 1.4)); rot(0, 0, 0, 0.07 * Math.sin(st) * go); rot(1, 0, 0, 0.08 * Math.sin(t * 1.7)); slide(0, 0, 0.03 * Math.abs(Math.sin(st)) * go, 0); },
-            build(look) { const wood = [[0.44, 0.30, 0.18], [0.88, 0.86, 0.80], [0.34, 0.22, 0.16]][Number(look) || 0], leaf = [[0.32, 0.66, 0.24], [0.66, 0.80, 0.28], [0.98, 0.62, 0.78]][Number(look) || 0], bark = { skin: MAT.plain, size: 0.4, seg: 14, per: 2, col: (q) => Math.sin(Math.atan2(q[0], q[2]) * 11 + q[1] * 5) > 0.5 ? mix3(wood, [0.1, 0.06, 0.04], 0.35) : wood };
-                put(0, [[0, 0.24, 0, 0.02, 0.02], [0, 0.27, 0, 0.32, 0.32], [0, 0.6, 0, 0.29, 0.29], [0, 0.94, 0, 0.33, 0.33], [0, 0.97, 0, 0.29, 0.29]], bark); put(0, [[0, 0.965, 0, 0.29, 0.29], [0, 0.985, 0, 0.27, 0.27], [0, 0.99, 0, 0.01, 0.01]], { skin: MAT.plain, seg: 14, col: (q) => Math.sin(Math.hypot(q[0], q[2]) * 90) > 0 ? [0.93, 0.76, 0.50] : [0.80, 0.60, 0.36] });
-                both((s, i) => { lump(0, [s * 0.12, 0.70, 0.29], [0.065, 0.08, 0.03], { skin: MAT.plain, col: [1, 0.98, 0.9], seg: 12 }); lump(0, [s * 0.11, 0.69, 0.315], [0.033, 0.045, 0.02], { skin: MAT.plain, col: [0.05, 0.04, 0.03], shine: 1 }); put(2 + i, [[s * 0.17, 0.34, 0, 0.09, 0.09], [s * 0.18, 0.12, 0, 0.08, 0.08], [s * 0.18, 0.02, 0.04, 0.11, 0.14], [s * 0.18, 0, 0.04, 0.004, 0.004]], bark); limb([4 + i], [[s * 0.30, 0.74, 0, 0.06, 0], [s * 0.46, 0.60, 0.04, 0.05, 0], [s * 0.52, 0.42, 0.10, 0.045, 0], [s * 0.54, 0.34, 0.14, 0.004, 0]], { ...bark, seg: 8 }); lump(4 + i, [s * 0.44, 0.68, 0.03], [0.07, 0.035, 0.06], { skin: MAT.plain, col: leaf }); });
-                put(0, [[-0.10, 0.55, 0.30, 0.004, 0.004], [0, 0.515, 0.315, 0.022, 0.022], [0.10, 0.55, 0.30, 0.004, 0.004]], { skin: MAT.plain, col: [0.12, 0.06, 0.05], side: [0, 1, 0], per: 3 }); limb([1], [[0.06, 0.97, 0, 0.03, 0], [0.08, 1.14, 0, 0.022, 0], [0.05, 1.26, 0, 0.004, 0]], { ...bark, seg: 7 }); for (const [x, y, z] of [[0.17, 1.24, 0.02], [-0.03, 1.29, 0.05], [0.07, 1.33, -0.07]]) lump(1, [x, y, z], [0.11, 0.06, 0.10], { skin: MAT.plain, col: leaf, seg: 10 }); } });
-        // a snail with a house of rock; crystals grow on it
-        SPECIES.gem_snail = rig([[-1, [0, 0.1, 0]], [0, [0, 0.18, 0.3]], [0, [0, 0.3, -0.05]]], { reach: 1.4, breeds: 4, gait: { swing: 0, lift: 0, stride: 0.5, bob: 0 },
-            move(rot, a) { const t = a.time || 0, st = (a.walk || 0) * TAU; rot(1, 0.08 * Math.sin(t * 1.1) + (a.graze || 0) * 0.3, (a.look || 0) * 0.6); rot(2, 0.05 * Math.sin(st), 0, 0.05 * Math.sin(st * 0.5)); },
-            build(look) { const slime = [[0.98, 0.80, 0.56], [0.72, 0.90, 0.78], [0.86, 0.76, 0.96], [0.98, 0.74, 0.76]][Number(look) || 0], gem = [[1, 0.35, 0.42], [0.25, 0.92, 0.50], [0.72, 0.40, 1], [0.30, 0.82, 1]][Number(look) || 0], soft = { skin: MAT.plain, col: slime, shine: 0.7, seg: 14, per: 3 };
-                put([0, 1], [[0, 0.06, -0.52, 0.01, 0.01, 0], [0, 0.07, -0.3, 0.12, 0.06, 0], [0, 0.09, 0.1, 0.17, 0.09, 0], [0, 0.16, 0.34, 0.13, 0.11, 0.7], [0, 0.32, 0.45, 0.12, 0.12, 1], [0, 0.40, 0.50, 0.01, 0.01, 1]], soft);
-                both((s) => { limb([1], [[s * 0.06, 0.36, 0.46, 0.025, 0], [s * 0.09, 0.50, 0.52, 0.02, 0], [s * 0.10, 0.58, 0.54, 0.02, 0]], { ...soft, seg: 8 }); lump(1, [s * 0.10, 0.62, 0.55], [0.055, 0.06, 0.05], { skin: MAT.plain, col: [1, 1, 1] }); lump(1, [s * 0.10, 0.62, 0.595], [0.026, 0.034, 0.014], { skin: MAT.plain, col: [0.05, 0.04, 0.05], shine: 1 }); });
-                put(1, [[-0.05, 0.29, 0.555, 0.003, 0.003], [0, 0.27, 0.575, 0.010, 0.010], [0.05, 0.29, 0.555, 0.003, 0.003]], { skin: MAT.plain, col: [0.45, 0.16, 0.18], side: [0, 1, 0] });
-                lump(2, [0, 0.36, -0.10], [0.25, 0.29, 0.31], { skin: MAT.plain, seg: 16, steps: 10, col: (q) => mix3([0.42, 0.42, 0.46], [0.66, 0.66, 0.70], noise3(q, 0.06, 77)), bump: (q) => 0.03 * noise3(q, 0.14, 78) }); for (const [x, y, z, l] of [[0, 0.62, -0.10, 0.24], [0.15, 0.55, -0.02, 0.17], [-0.15, 0.56, -0.12, 0.19], [0.06, 0.55, -0.28, 0.16], [-0.07, 0.57, 0.06, 0.14]]) put(2, [[x, y - 0.06, z, l * 0.24, l * 0.24], [x * 1.3, y + l * 0.6, z * 1.1, l * 0.22, l * 0.22], [x * 1.5, y + l, z * 1.15, 0.003, 0.003]], glowing(gem, { seg: 6, glow: 0.65 })); } });
-        // a round puff of cloud with a small face. You can jump on it like on a trampoline
-        SPECIES.puffling = rig([[-1, [0, 0.4, 0]], [0, [0, 0.2, 0]]], { reach: 1.4, breeds: 4, gait: { swing: 0, lift: 0, stride: 1, bob: 0 }, move(rot, a, slide) { const t = a.time || 0; slide(0, 0, 0.09 * Math.sin(t * 1.6), 0); rot(0, 0.06 * Math.sin(t), 0, 0.09 * Math.sin(t * 1.2)); rot(1, 0.35 * Math.sin(t * 2.4)); },
-            build(look) { const c = [[0.97, 0.98, 1], [1, 0.84, 0.92], [0.80, 0.91, 1], [1, 0.95, 0.76]][Number(look) || 0], puff = { skin: MAT.plain, col: (q) => mix3([c[0] * 0.80, c[1] * 0.83, c[2] * 0.92], c, clamp01((q[1] - 0.12) / 0.3)), glow: 0.22, seg: 14, steps: 8 }; lump(0, [0, 0.42, 0], [0.30, 0.26, 0.28], puff); for (let k = 0; k < 9; k++) { const v = k / 9 * TAU; lump(0, [Math.cos(v) * 0.23, 0.36 + 0.10 * Math.sin(k * 2.3), Math.sin(v) * 0.20], [0.15, 0.14, 0.15], puff); }
-                both((s) => { lump(0, [s * 0.10, 0.44, 0.315], [0.034, 0.048, 0.022], { skin: MAT.plain, col: [0.12, 0.12, 0.22], shine: 1 }); lump(0, [s * 0.18, 0.37, 0.30], [0.045, 0.026, 0.02], { skin: MAT.plain, col: [1, 0.62, 0.70] }); }); put(0, [[-0.04, 0.375, 0.335, 0.003, 0.003], [0, 0.355, 0.345, 0.012, 0.012], [0.04, 0.375, 0.335, 0.003, 0.003]], { skin: MAT.plain, col: [0.45, 0.15, 0.25], side: [0, 1, 0] }); for (const x of [-0.12, 0, 0.12]) limb([1], [[x, 0.2, 0, 0.035, 0], [x * 1.3, 0.06, 0.03, 0.02, 0], [x * 1.1, -0.06, 0, 0.003, 0]], { skin: MAT.plain, col: c, seg: 7 }); } });
-        // Wings: joints 2 3 (left, right). The bee, the parrot and the Lantern Moth beat them
+        // the mooshroom is a red (or brown) cow, and mushrooms grow on it
+        SPECIES.mooshroom = Object.assign({}, SPECIES.cow, { breeds: 2, order: null, build(breed) {
+            cowCoat = breed === 1 ? [0.45, 0.31, 0.22] : [0.70, 0.10, 0.10]; try { SPECIES.cow.build(3, false); } finally { cowCoat = null; }
+            const cap = breed === 1 ? [0.60, 0.44, 0.31] : [0.90, 0.14, 0.13]; for (const [b, x, y, z, k] of [[0, 0.09, 1.10, 0.14, 1], [0, -0.12, 1.11, -0.16, 1.15], [0, 0.10, 1.12, -0.42, 0.9], [2, 0, 1.205, 0.71, 0.85]]) {
+                put(b, [[x, y - 0.03, z, 0.034 * k, 0.034 * k], [x, y + 0.07 * k, z, 0.028 * k, 0.028 * k], [x, y + 0.15 * k, z, 0.034 * k, 0.034 * k]], { skin: MAT.plain, col: [0.93, 0.89, 0.80], seg: 10 });
+                put(b, [[x, y + 0.115 * k, z, 0.02 * k, 0.02 * k], [x, y + 0.118 * k, z, 0.112 * k, 0.112 * k], [x, y + 0.16 * k, z, 0.118 * k, 0.118 * k], [x, y + 0.215 * k, z, 0.085 * k, 0.085 * k], [x, y + 0.245 * k, z, 0.004, 0.004]], { skin: MAT.plain, shine: 0.4, seg: 16, per: 2, col: (q) => (breed !== 1 && q[1] > y + 0.13 * k && Math.sin(q[0] * 62 / k + 1) * Math.sin(q[2] * 62 / k + 2) > 0.42 ? [0.98, 0.96, 0.92] : cap) });
+            }
+        } });
+        // a slime: a soft green cube with a smaller cube inside, and it hops
+        SPECIES.slime = rig([[-1, [0, 0, 0]], [0, [0, 0.35, 0]]], { reach: 1.6, breeds: 1, gait: { swing: 0, lift: 0, stride: 1, bob: 0 },
+            move(rot, a, slide) { const t = a.time || 0, st = (a.walk || 0) * TAU, go = a.go || 0, up = Math.max(0, Math.sin(st)) * go, q = 1 + 0.16 * up - 0.13 * Math.max(0, -Math.sin(st)) * go + 0.03 * Math.sin(t * 2.6); slide(0, 0, 0.20 * up, 0); turn[4] = q; turn[3] = turn[5] = 1 / Math.sqrt(q); rot(1, 0, 0.05 * Math.sin(t * 1.3)); },
+            build() {
+                const gel = { skin: MAT.plain, shine: 1, seg: 32, per: 3, round: 5, glow: 0.12, col: (q) => { const edge = Math.max(Math.abs(q[0]), Math.abs(q[2]), Math.abs(q[1] - 0.42)); return mix3([0.30, 0.62, 0.24], [0.55, 0.88, 0.42], ramp(0.24, 0.42, Math.min(edge, Math.hypot(q[0], q[1] - 0.42, q[2]) * 0.72))); } };
+                put([0, 1], [[0, 0, 0, 0.30, 0.30, 0], [0, 0.02, 0, 0.405, 0.405, 0], [0, 0.42, 0, 0.42, 0.42, 1], [0, 0.82, 0, 0.405, 0.405, 1], [0, 0.84, 0, 0.30, 0.30, 1], [0, 0.841, 0, 0.004, 0.004, 1]], gel);
+                both((s) => { plate(1, [s * 0.17, 0.52, 0.418], [0.066, 0.066, 0.014], { skin: MAT.plain, col: [0.10, 0.20, 0.08], cut: 0.01, shine: 0.6 }); plate(1, [s * 0.15, 0.545, 0.433], [0.018, 0.018, 0.004], { ...glowing([1, 1, 1]), cut: 0.002 }); }); plate(1, [0.07, 0.29, 0.418], [0.042, 0.036, 0.014], { skin: MAT.plain, col: [0.10, 0.20, 0.08], cut: 0.008 });
+            } });
+        // Wings: joints 2 3 (left, right). The bee, the parrot and the allay beat them
         const flier = (o) => rig([[-1, [0, 0.3, 0]], [0, [0, 0.36, 0.14]], [0, [-0.07, 0.40, 0]], [0, [0.07, 0.40, 0]], [0, [0, 0.28, -0.2]]], { reach: 1.5, breeds: o.breeds, gait: { swing: 0, lift: 0, stride: 1, bob: 0 }, move(rot, a, slide) { const t = a.time || 0, f = Math.sin(t * o.beat); rot(2, 0, 0, -o.up - o.wide * f); rot(3, 0, 0, o.up + o.wide * f); slide(0, 0, 0.04 * Math.sin(t * 2.6), 0); rot(0, o.lean || 0, 0, 0.06 * Math.sin(t * 1.9)); rot(1, 0.08 * Math.sin(t * 1.4), 0.25 * Math.sin(t * 0.9)); rot(4, 0.10 * Math.sin(t * 3)); }, build: o.build });
         SPECIES.bee = flier({ breeds: 2, beat: 46, up: 0.35, wide: 0.45, build(look) { const full = look === 'pollen' || look === 1, Y0 = [1, 0.78, 0.16], N0 = [0.20, 0.12, 0.08], fuzz = { skin: T.fur, size: 0.3, seg: 16, per: 3 };
             put(0, [[0, 0.30, -0.27, 0.004, 0.004], [0, 0.30, -0.22, 0.09, 0.09], [0, 0.31, -0.08, 0.155, 0.15], [0, 0.32, 0.08, 0.15, 0.145], [0, 0.32, 0.17, 0.10, 0.10], [0, 0.32, 0.2, 0.004, 0.004]], { ...fuzz, col: (q) => Math.sin(q[2] * 42 + 0.4) > 0.15 ? N0 : Y0 }); spike(0, [[0, 0.30, -0.25], [0, 0.29, -0.34]], 0.02, { col: N0 });
@@ -5753,15 +5839,15 @@
         SPECIES.parrot = flier({ breeds: 4, beat: 14, up: 0.15, wide: 0.65, lean: -0.25, build(look) { const [A, B, D] = [[[0.90, 0.16, 0.16], [1, 0.80, 0.16], [0.16, 0.40, 0.90]], [[0.18, 0.68, 0.28], [0.98, 0.86, 0.26], [0.90, 0.26, 0.20]], [[0.16, 0.50, 0.94], [1, 0.82, 0.22], [0.12, 0.26, 0.62]], [[0.98, 0.98, 0.96], [1, 0.88, 0.40], [0.80, 0.82, 0.86]]][Number(look) || 0], f = { skin: MAT.plain, seg: 14, per: 3 };
             put(0, [[0, 0.24, -0.24, 0.004, 0.004], [0, 0.26, -0.18, 0.06, 0.06], [0, 0.29, -0.02, 0.10, 0.11], [0, 0.34, 0.10, 0.085, 0.09], [0, 0.38, 0.15, 0.004, 0.004]], { ...f, col: (q) => q[1] < 0.24 ? B : A }); lump(1, [0, 0.43, 0.17], [0.085, 0.088, 0.09], { ...f, steps: 8, col: A }); spike(1, [[0, 0.44, 0.24], [0, 0.43, 0.31], [0, 0.37, 0.32]], 0.036, { col: [0.22, 0.20, 0.20], per: 3 }); for (const k of [-1, 0, 1]) spike(1, [[k * 0.02, 0.50, 0.15], [k * 0.04, 0.60, 0.08]], 0.02, { col: B });
             both((s, i) => { lump(1, [s * 0.062, 0.452, 0.21], [0.026, 0.028, 0.02], { skin: MAT.plain, col: [1, 1, 1] }); lump(1, [s * 0.068, 0.452, 0.222], [0.013, 0.016, 0.012], { skin: MAT.plain, col: [0.03, 0.03, 0.03], shine: 1 }); put(2 + i, [[s * 0.06, 0.38, 0.02, 0.05, 0.02], [s * 0.22, 0.39, 0, 0.10, 0.014], [s * 0.40, 0.39, -0.05, 0.085, 0.010], [s * 0.52, 0.39, -0.10, 0.004, 0.004]], { ...f, side: [0, 0, 1], col: (q) => Math.abs(q[0]) > 0.36 ? D : Math.abs(q[0]) > 0.24 ? B : A }); limb([0], [[s * 0.04, 0.20, 0, 0.014, 0], [s * 0.04, 0.12, 0.01, 0.010, 0], [s * 0.04, 0.10, 0.05, 0.004, 0]], { skin: MAT.plain, col: [0.45, 0.40, 0.38], seg: 6 }); put(4, [[s * 0.02, 0.25, -0.18, 0.03, 0.012], [s * 0.035, 0.22, -0.40, 0.035, 0.010], [s * 0.04, 0.20, -0.55, 0.003, 0.003]], { ...f, col: i ? D : A }); }); } });
-        SPECIES.lantern_moth = flier({ breeds: 3, beat: 9, up: 0.25, wide: 0.7, build(look) { const g = [[1, 0.78, 0.30], [0.40, 1, 0.75], [0.72, 0.60, 1]][Number(look) || 0], W = [0.93, 0.86, 0.76], fuzz = { skin: T.fur, size: 0.3, seg: 12, per: 3 };
-            put(0, [[0, 0.30, 0.17, 0.004, 0.004], [0, 0.32, 0.10, 0.085, 0.085], [0, 0.31, -0.02, 0.07, 0.07], [0, 0.29, -0.09, 0.045, 0.045]], { ...fuzz, col: W }); lump(0, [0, 0.27, -0.19], [0.085, 0.085, 0.125], glowing(g, { seg: 14, steps: 8 })); lump(1, [0, 0.36, 0.19], [0.08, 0.075, 0.07], { ...fuzz, col: W });
-            both((s, i) => { lump(1, [s * 0.05, 0.37, 0.245], [0.030, 0.038, 0.018], { skin: MAT.plain, col: [0.08, 0.06, 0.12], shine: 1 }); put(1, [[s * 0.03, 0.42, 0.20, 0.008, 0.008], [s * 0.09, 0.53, 0.25, 0.026, 0.008], [s * 0.14, 0.60, 0.30, 0.002, 0.002]], { skin: MAT.plain, col: g, per: 3 }); put(2 + i, [[s * 0.05, 0.38, 0.03, 0.06, 0.008], [s * 0.24, 0.42, 0.05, 0.20, 0.009], [s * 0.44, 0.44, 0.04, 0.20, 0.007], [s * 0.56, 0.45, 0.02, 0.004, 0.004]], { skin: MAT.plain, side: [0, 0, 1], seg: 12, per: 3, glow: 0.35, col: (q) => { const e = Math.hypot(Math.abs(q[0]) - 0.36, q[2] - 0.05); return e < 0.05 ? [0.15, 0.10, 0.22] : e < 0.09 ? g : mix3(W, g, 0.25); } }); }); } });
-        // a lump of mud that wakes up at night. It only makes you dirty and slow
-        SPECIES.mudgrump = rig([[-1, [0, 0, 0]], [0, [0, 0.55, 0]], [0, [-0.36, 0.5, 0.1]], [0, [0.36, 0.5, 0.1]]], { reach: 2, breeds: 2, gait: { swing: 0, lift: 0, stride: 1, bob: 0 }, move(rot, a, slide) { const t = a.time || 0, st = (a.walk || 0) * TAU, go = a.go || 0; slide(0, 0, 0.14 * Math.max(0, Math.sin(st)) * go, 0); rot(0, 0.08 * Math.sin(st) * go, 0, 0.05 * Math.sin(t * 1.5)); rot(1, 0.05 * Math.sin(t * 2), (a.look || 0) * 0.5); rot(2, -0.9 * (a.rage || 0) - 0.5 * (a.hit || 0), 0, 0.15 * Math.sin(t * 2)); rot(3, -0.9 * (a.rage || 0) - 0.5 * (a.hit || 0), 0, -0.15 * Math.sin(t * 2)); },
-            build(look) { const M = look === 1 ? [0.36, 0.40, 0.24] : [0.42, 0.29, 0.19], mud = { skin: MAT.plain, shine: 0.6, seg: 18, per: 3, col: (q) => mix3(M, [M[0] * 0.55, M[1] * 0.55, M[2] * 0.55], noise3(q, 0.13, 91)), bump: (q) => 0.05 * noise3(q, 0.20, 92) };
-                put([0, 1], [[0, 0, 0, 0.01, 0.01, 0], [0, 0.03, 0, 0.50, 0.46, 0], [0, 0.30, 0, 0.44, 0.40, 0], [0, 0.70, 0, 0.34, 0.32, 0.8], [0, 0.98, 0, 0.20, 0.19, 1], [0.03, 1.06, 0, 0.01, 0.01, 1]], mud); both((s, i) => { lump(1, [s * 0.13, 0.78, 0.28], [0.075, 0.08, 0.04], glowing([1, 0.90, 0.40], { seg: 12 })); lump(1, [s * 0.11, 0.77, 0.315], [0.030, 0.040, 0.014], { skin: MAT.plain, col: [0.08, 0.05, 0.03] }); put(1, [[s * 0.04, 0.84, 0.33, 0.02, 0.02], [s * 0.21, 0.92, 0.27, 0.03, 0.03]], { ...mud, bump: null, seg: 8 }); limb([2 + i], [[s * 0.34, 0.52, 0.08, 0.11, 0], [s * 0.50, 0.40, 0.18, 0.09, 0], [s * 0.54, 0.26, 0.28, 0.13, 0], [s * 0.54, 0.16, 0.32, 0.01, 0]], { ...mud, bump: null }); });
-                put(1, [[-0.14, 0.58, 0.31, 0.004, 0.004], [0, 0.62, 0.345, 0.03, 0.03], [0.14, 0.58, 0.31, 0.004, 0.004]], { skin: MAT.plain, col: [0.14, 0.08, 0.06], side: [0, 1, 0], per: 3 }); limb([1], [[-0.06, 1.0, 0, 0.012, 0], [-0.09, 1.16, 0, 0.010, 0], [-0.03, 1.24, 0, 0.004, 0]], { skin: MAT.plain, col: [0.34, 0.62, 0.22], seg: 6 }); for (const s of [-1, 1]) lump(1, [-0.05 + s * 0.05, 1.25, 0], [0.055, 0.02, 0.04], { skin: MAT.plain, col: [0.40, 0.72, 0.26] }); } });
-
+// the allay: a small blue spirit with a big head, thin wings and a soft light
+        SPECIES.allay = flier({ breeds: 1, beat: 17, up: 0.35, wide: 0.5, lean: 0.12, build() {
+            const B0 = [0.22, 0.72, 0.98], B1 = [0.58, 0.93, 1], fade = (q) => mix3(B0, B1, ramp(0.10, 0.42, q[1])), S = { skin: MAT.plain, glow: 0.45, seg: 16, per: 3 };
+            put(0, [[0, 0.05, -0.02, 0.004, 0.004], [0, 0.09, -0.01, 0.050, 0.040], [0, 0.20, 0, 0.062, 0.050], [0, 0.31, 0.01, 0.074, 0.056], [0, 0.37, 0.02, 0.045, 0.040], [0, 0.40, 0.03, 0.004, 0.004]], { ...S, round: 2.8, col: fade });
+            put(1, [[0, 0.375, 0.03, 0.06, 0.06], [0, 0.385, 0.03, 0.108, 0.100], [0, 0.47, 0.03, 0.118, 0.110], [0, 0.555, 0.03, 0.108, 0.100], [0, 0.572, 0.03, 0.05, 0.05], [0, 0.573, 0.03, 0.003, 0.003]], { ...S, round: 4, seg: 24, col: (q) => mix3(B1, B0, ramp(0.50, 0.58, q[1])) });
+            both((s, i) => { lump(1, [s * 0.052, 0.468, 0.140], [0.024, 0.032, 0.010], { skin: MAT.plain, col: [0.10, 0.24, 0.52], shine: 1 }); lump(1, [s * 0.046, 0.480, 0.150], [0.008, 0.010, 0.004], glowing([1, 1, 1], { seg: 6, steps: 3 })); limb([0], [[s * 0.066, 0.335, 0.02, 0.024, 0], [s * 0.098, 0.25, 0.06, 0.020, 0], [s * 0.070, 0.19, 0.115, 0.022, 0], [s * 0.066, 0.175, 0.13, 0.004, 0]], { ...S, seg: 9, col: B0 });
+                put(2 + i, [[s * 0.03, 0.34, -0.035, 0.030, 0.006], [s * 0.15, 0.40, -0.09, 0.085, 0.007], [s * 0.29, 0.44, -0.14, 0.090, 0.006], [s * 0.38, 0.45, -0.17, 0.003, 0.003]], { skin: MAT.plain, col: [0.80, 0.97, 1], glow: 0.6, side: [0, 0.8, 0.6], seg: 10, per: 3 }); });
+            put(1, [[-0.018, 0.428, 0.139, 0.002, 0.002], [0, 0.421, 0.142, 0.005, 0.005], [0.018, 0.428, 0.139, 0.002, 0.002]], { skin: MAT.plain, col: [0.12, 0.30, 0.60], side: [0, 1, 0] });
+        } });
         // ---- buildings. They never move, so one bone is enough
         const still = (reach, build, more) => rig([[-1, [0, 0, 0]]], { reach, move() {}, build, ...more });
         SPECIES.cube_sign = still(33, () => {
@@ -5804,7 +5890,11 @@
                 plate(0, [x, 4.2, -6.70], [0.5, 0.5, 0.05], { col: [0.60, 0.84, 1], glow: 0.9, skin: MAT.plain }); for (let q = -1; q < 2; q++) rod(0, [x + q * 0.25, 3.7, -6.60], [x + q * 0.25, 4.7, -6.60], 0.04, { ...steel, seg: 6 });
                 for (let q = 0; q < 5; q++) rod(0, [x - 1.0 + q * 0.5, 0, -2.95], [x - 1.0 + q * 0.5, 5.9, -2.95], 0.050, { ...steel, seg: 7 }); for (const y of [0.12, 2.35, 4.6]) rod(0, [x - 1.2, y, -2.95], [x + 1.2, y, -2.95], 0.065, { ...steel, seg: 7 });
                 plate(0, [x + 0.75, 2.35, -2.86], [0.17, 0.22, 0.10], { ...RIM_GOLD, cut: 0.04 }); lump(0, [x + 0.75, 2.35, -2.75], [0.05, 0.05, 0.02], { col: [0.05, 0.05, 0.06], skin: MAT.plain, seg: 8, steps: 4 }); // the big lock
-                puzzle(0, [x + 0.75, 0.34, -6.2], 0.19, { mixed: k + 2 }); lump(0, [x, 5.6, -1.6], [0.16, 0.12, 0.16], GLOWLAMP);
+                { // a white toilet with a tank and a chain, and a grate low in the wall
+                    const white = { col: [0.96, 0.97, 1], skin: MAT.plain, shine: 0.9, glow: 0.08 }, X = x + 0.72; put(0, [[X, 0, -6.16, 0.17, 0.22], [X, 0.10, -6.16, 0.13, 0.17], [X, 0.24, -6.14, 0.17, 0.22], [X, 0.42, -6.12, 0.25, 0.32], [X, 0.47, -6.12, 0.26, 0.33], [X, 0.47, -6.12, 0.17, 0.23], [X, 0.40, -6.12, 0.13, 0.17]], { ...white, seg: 16, per: 1 }); lump(0, [X, 0.41, -6.12], [0.15, 0.015, 0.20], { col: [0.45, 0.78, 1], skin: MAT.plain, shine: 1, glow: 0.3, seg: 12, steps: 4 });
+                    plate(0, [X, 0.80, -6.54], [0.27, 0.30, 0.13], { ...white, cut: 0.05 }); plate(0, [X, 1.12, -6.54], [0.29, 0.03, 0.15], { ...white, cut: 0.02 }); plate(0, [X, 0.76, -6.40], [0.23, 0.27, 0.025], { ...white, col: [0.88, 0.90, 0.95], cut: 0.02, turn: [-0.12, 0, 0] }); rod(0, [X + 0.17, 0.98, -6.42], [X + 0.17, 0.98, -6.33], 0.035, { ...RIM_GOLD, seg: 7 });
+                    const vx = x - 1.14, vz = -4.75; plate(0, [vx, 0.75, vz], [0.02, 0.44, 0.50], { col: [0.05, 0.06, 0.09], skin: MAT.plain, shine: 0 }); for (const s2 of [-1, 1]) { plate(0, [vx + 0.03, 0.75 + s2 * 0.44, vz], [0.035, 0.05, 0.55], steel); plate(0, [vx + 0.03, 0.75, vz + s2 * 0.50], [0.035, 0.44, 0.05], steel); } for (let q = 0; q < 5; q++) plate(0, [vx + 0.03, 0.75 - 0.30 + q * 0.15, vz], [0.02, 0.03, 0.47], { ...steel, turn: [0, 0, 0.5] }); lump(0, [vx + 0.07, 1.17, vz + 0.48], [0.02, 0.035, 0.035], { ...RIM_GOLD, seg: 7, steps: 4 });
+                } lump(0, [x, 5.6, -1.6], [0.16, 0.12, 0.16], GLOWLAMP);
             });
             // the desk of the police, with a pile of donuts, a board with keys and a bench for visitors
             plate(0, [8.2, 0.55, 3.0], [2.1, 0.55, 0.55], { ...wood, cut: 0.05 }); plate(0, [8.2, 1.14, 3.0], [2.3, 0.06, 0.72], { ...NAVY }); for (let k = 0; k < 4; k++) ringOf(0, [7.0 + (k % 2) * 0.12, 1.28 + k * 0.13, 3.0], [0, 1, 0], 0.16, 0.075, { col: [[1, 0.52, 0.72], [0.40, 0.20, 0.10], [0.98, 0.96, 0.90], [0.50, 0.82, 0.98]][k], skin: MAT.plain, shine: 0.7, parts: 16, seg: 8 }); puzzle(0, [9.6, 1.46, 3.0], 0.25, { mixed: 0, turn: [0, 0.5, 0] });
@@ -6306,7 +6396,37 @@
             if (rim) return big ? (y === VAULT.top - 1 ? 108 : (y - VAULT.floor === 3 && w % 5 === 2) ? LAMP : 105) : y === VAULT.floor + 1 ? 144 : y === VAULT.top - 1 ? 144 : 105;
             return isBankChest(x, y, z) ? 29 : 0;
         }
+        // 🌬️ The vents under the prison: a giant maze of narrow metal pipes. You crawl in at one corner, and the way out is far away
+        const VENT = { floor: 20, top: 23, n: 19, x: P.PRISON.x - 19, z: P.PRISON.z - 19 };
+        const ventMaze = (() => {
+            const N = VENT.n, W = N * 2 + 1, open = new Uint8Array(W * W), dist = new Int16Array(N * N).fill(-1); let h = 90210; const dice = () => { h = Math.imul(h ^ (h >>> 15), 2246822519) + 40503 | 0; h ^= h << 13; return (h >>> 0) / 4294967296; };
+            const seen = new Uint8Array(N * N), way = [0]; seen[0] = 1; open[W + 1] = 1; const STEP = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+            while (way.length) { // dig until every room is reached
+                const at = way[way.length - 1], a = at % N, b = (at - a) / N, next = STEP.filter(([p, q]) => a + p >= 0 && b + q >= 0 && a + p < N && b + q < N && !seen[(b + q) * N + a + p]); if (!next.length) { way.pop(); continue; }
+                const [p, q] = next[Math.floor(dice() * next.length)], to = (b + q) * N + a + p; seen[to] = 1; open[(b * 2 + 1 + q) * W + a * 2 + 1 + p] = 1; open[((b + q) * 2 + 1) * W + (a + p) * 2 + 1] = 1; way.push(to);
+            }
+            for (let k = 0; k < 14; k++) { const a = 1 + Math.floor(dice() * (N - 2)), b = 1 + Math.floor(dice() * (N - 2)), [p, q] = STEP[Math.floor(dice() * 4)]; open[(b * 2 + 1 + q) * W + a * 2 + 1 + p] = 1; } // a few short cuts, so that you can walk in circles
+            const end = N * N - 1, line = [end]; dist[end] = 0; for (let i = 0; i < line.length; i++) { const at = line[i], a = at % N, b = (at - a) / N; for (const [p, q] of STEP) { const u = a + p, v = b + q; if (u < 0 || v < 0 || u >= N || v >= N || !open[(b * 2 + 1 + q) * W + a * 2 + 1 + p] || dist[v * N + u] >= 0) continue; dist[v * N + u] = dist[at] + 1; line.push(v * N + u); } } // how far is the way out
+            return { N, W, open, dist };
+        })();
+        const inVent = (x, y, z) => { const a = Math.floor(x) - VENT.x, b = Math.floor(z) - VENT.z; return y >= VENT.floor - 1 && y < VENT.top + 1.01 && a >= -1 && b >= -1 && a <= ventMaze.W && b <= ventMaze.W; };
+        const ventOpen = (a, b) => a >= 0 && b >= 0 && a < ventMaze.W && b < ventMaze.W && ventMaze.open[b * ventMaze.W + a] === 1;
+        function ventBlock(x, y, z) { // 0 = air
+            const a = x - VENT.x, b = z - VENT.z; if (a < 0 || b < 0 || a >= ventMaze.W || b >= ventMaze.W || y < VENT.floor || y > VENT.top) return 0;
+            const room = a & 1 && b & 1, i = a >> 1, j = b >> 1, last = i === VENT.n - 1 && j === VENT.n - 1, first = !i && !j;
+            if (y === VENT.floor) return room && last ? 108 : room && first ? 109 : room && (i * 7 + j * 3) % 5 === 0 ? 90 : 105;
+            if (y === VENT.top) return room && (last || first || (i + j * 2) % 4 === 0) ? LAMP : 105;
+            return ventOpen(a, b) ? 0 : (i * 5 + j * 11 + y) % 9 === 0 ? 106 : 105;
+        }
+        // From here to the way out: the next step, [x, z], or null when you are there
+        function ventNext(x, z) {
+            const M = ventMaze, N = M.N, a = Math.max(0, Math.min(N - 1, Math.round((Math.floor(x) - VENT.x - 1) / 2))), b = Math.max(0, Math.min(N - 1, Math.round((Math.floor(z) - VENT.z - 1) / 2))), here = M.dist[b * N + a]; if (here === 0) return null;
+            for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = a + p, v = b + q; if (u >= 0 && v >= 0 && u < N && v < N && M.dist[v * N + u] === here - 1 && M.open[(b * 2 + 1 + q) * M.W + a * 2 + 1 + p]) return [p, q]; }
+            return null;
+        }
+        const ventSpot = (i, j) => [VENT.x + 1 + i * 2 + 0.5, VENT.z + 1 + j * 2 + 0.5];
         function build(baseX, baseZ, size, put) {
+            if (baseX <= VENT.x + ventMaze.W && baseX + size > VENT.x && baseZ <= VENT.z + ventMaze.W && baseZ + size > VENT.z) for (let z = baseZ; z < baseZ + size; z++) for (let x = baseX; x < baseX + size; x++) for (let y = VENT.floor; y <= VENT.top; y++) { const id = ventBlock(x, y, z); if (id) put(x, y, z, id); }
             if (baseX <= VAULT.x + 16 && baseX + size > VAULT.x - 16 && baseZ <= VAULT.z + 1 && baseZ + size > VAULT.z - VAULT.end - 1) for (let z = baseZ; z < baseZ + size; z++) for (let x = baseX; x < baseX + size; x++) for (let y = VAULT.floor; y <= VAULT.top; y++) { const id = vaultBlock(x, y, z); if (id) put(x, y, z, id); }
             for (let z = baseZ; z < baseZ + size; z++) for (let x = baseX; x < baseX + size; x++) {
                 if (Math.hypot(x - P.HUB[0], z - P.HUB[1]) > P.R) continue; // the open sky
@@ -6338,7 +6458,7 @@
         // A save from before the park: keep what you built, but nothing inside its walls and no holes
         const keeps = (x, y, z, id) => id !== 0 && y > GROUND && Math.hypot(x - P.HUB[0], z - P.HUB[1]) <= P.R && !P.wallAt(x, y, z) && !P.treeBlock(x, y, z) && Math.hypot(x - 0.5, z - 8) > 6 && !P.STATUES.some(([, sx, sz]) => Math.abs(x - sx) < 8 && Math.abs(z - sz) < 8);
         const inOldPark = (x, y, z) => Math.hypot(x - P.HUB[0], z - P.HUB[1]) <= 149; // the park was smaller before
-        return { VAULT, inVault, isBankChest, vaultBlock, build, keeps, inOldPark, GROUND, WALL, ARRIVAL: { x: 0.5, y: 41.001, z: 8.5 }, CHESTS };
+        return { VENT, inVent, ventMaze, ventNext, ventSpot, VAULT, inVault, isBankChest, vaultBlock, build, keeps, inOldPark, GROUND, WALL, ARRIVAL: { x: 0.5, y: 41.001, z: 8.5 }, CHESTS };
     })();
 
     function createInfiniteWorld(seedVal, dim = 'overworld') {
@@ -8146,7 +8266,7 @@
             const cx = floorDiv(wx, CS), cz = floorDiv(wz, CS);
             const ch = getChunk(cx, cz, true);
             const lx = mod(wx, CS), lz = mod(wz, CS);
-            if (dimension === 'cube' && wy < 36 && CubeLand.inVault(wx, wy, wz)) return false; // nobody breaks or builds in the vault of the bank
+            if (dimension === 'cube' && wy < 36 && (CubeLand.inVault(wx, wy, wz) || CubeLand.inVent(wx, wy, wz))) return false; // nobody breaks or builds in the vault of the bank
             if (ch.vox[(wy * CS + lz) * CS + lx] === CubeLand.WALL) return false; // a wall of the Cube-a-Verse
             ch.vox[(wy * CS + lz) * CS + lx] = id;
             ch.dirty = true;
@@ -9322,7 +9442,7 @@
         const FURRY = { sheep: 1.25, wolf: 1.05, cow: 0.62, horse: 0.42, pig: 0.26, chicken: 0.55, hoglin: 0.85, spider: 0.7, creeper: 0.7 };
         let cloudProg = null, cloudLoc = null, cloudTex = null, cloudVbo = null, cloudVao = null; // ☁️ real clouds
         let skyProg = null, skyLoc = null, skyTex = null, skyVbo = null, skyVao = null, skyLen = 0;
-        const skyVerts = new Float32Array(9 * 36 * 3);
+        const skyVerts = new Float32Array(9 * 6 * 500); // room for 500 pictures
         const ANIMAL_ATTRIBS = [['aPos', 3, 'FLOAT', false, 0], ['aSkin', 2, 'FLOAT', false, 12], ['aNor', 3, 'BYTE', true, 20], ['aCol', 4, 'UNSIGNED_BYTE', true, 24], ['aBone', 4, 'UNSIGNED_BYTE', false, 28]];
         const animalBodies = new Map(); // "cow 1" -> { vbo, ibo, vao, count }
         const animalQueue = [];         // the animals of this frame
@@ -9443,7 +9563,7 @@
         }
         // Monsters: when they are angry, when they strike, and the small things that only they do
         function monsterMood(m, species, a, size, near, ease) {
-            const reach = Math.max(2.6, AnimalKit.SPECIES[species].reach * size * 0.75), calmKind = species === 'villager' || species === 'strider' || (WILD[species] && species !== 'mudgrump') || (species === 'enderman' && !m.provoked) || (species === 'spider' && m.tamed) || (species === 'piglin' && !m.provoked);
+            const reach = Math.max(2.6, AnimalKit.SPECIES[species].reach * size * 0.75), calmKind = species === 'villager' || species === 'strider' || (WILD[species] && species !== 'slime') || (species === 'enderman' && !m.provoked) || (species === 'spider' && m.tamed) || (species === 'piglin' && !m.provoked);
             const hunts = !calmKind && !(mode === 'creative' && CREATIVE_STEALTH_TYPES.has(m.type)) && difficulty !== 'peaceful';
             const mad = species === 'godzilla' ? (m.jawOpen || 0) : species === 'ghast' ? ((m.firingT || 0) > 0 ? 1 : 0) : m.doorFrozen ? (m.type === 'pale_lady' && near < 9 ? 1 : 0) : (hunts && near < reach + 6) || m.provoked || (isNightmare(m.type) && near < 8) ? 1 : 0;
             a.green = Boolean(m.villagerZombie);
@@ -12098,6 +12218,15 @@ precision mediump float;
             return activeHotbarList()[selectedSlot] || null;
         }
 
+        const SHOVEL_BLOCKS = new Set([1, 2, 7, 18, 69, 70, 71, 72, 73, 74, 97, 117, 193]), HOE_BLOCKS = new Set([76, 132, 133, 150, 164]); // soft ground; plants and moss
+        // A hoe on grass or dirt makes a field, and wheat grows on it
+        function hoeAt(hit) {
+            const { x, y, z } = hit.hit, id = hit.hit.id; if (![1, 2, 71, 72, 73].includes(id)) return false;
+            handSwing = 1; if (world.get(x, y + 1, z) !== 0) { addPopup('🌾 There is no room for wheat here!', '#fbbf24'); return true; }
+            if (id !== 2) { world.set(x, y, z, 2); recordOnlineBlockEdit(x, y, z, 2); }
+            world.set(x, y + 1, z, 164); recordOnlineBlockEdit(x, y + 1, z, 164); playCraftSfx('place'); spawnBreakParticles('#eab308', 10); addPopup('🌾 A new wheat field!', '#fde047'); syncHUD(); return true;
+        }
+
         function getHeldToolInfo() {
             const k = getHeldItemKey();
             const it = k ? ITEMS[k] : null;
@@ -12154,6 +12283,14 @@ precision mediump float;
                     ko.connect(kg); kg.connect(ac.destination);
                     ko.start(t); ko.stop(t + 0.55);
                     return;
+                }
+                if (kind === 'firework') { // a deep bang far away, then a soft crackle
+                    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 1.4), ac.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < ch.length; i++) { const u = i / ch.length; ch[i] = (Math.random() * 2 - 1) * (Math.exp(-u * 9) + (u > 0.25 && Math.random() < 0.004 ? 2.2 * (1 - u) : 0)); }
+                    const src = ac.createBufferSource(), filt = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; filt.type = 'lowpass'; filt.frequency.setValueAtTime(900, t); filt.frequency.exponentialRampToValueAtTime(260, t + 0.5); g.gain.setValueAtTime(Math.max(0.0001, FIRE.loud), t); src.connect(filt); filt.connect(g); g.connect(ac.destination); src.start(t); return;
+                }
+                if (kind === 'flush') { // water runs down the drain
+                    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 1.3), ac.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < ch.length; i++) { const u = i / ch.length; ch[i] = (Math.random() * 2 - 1) * Math.min(1, u * 14) * Math.pow(1 - u, 1.4) * (0.7 + 0.3 * Math.sin(u * 90)); }
+                    const src = ac.createBufferSource(), filt = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; filt.type = 'bandpass'; filt.Q.value = 1.1; filt.frequency.setValueAtTime(1500, t); filt.frequency.exponentialRampToValueAtTime(260, t + 1.2); g.gain.setValueAtTime(0.5, t); src.connect(filt); filt.connect(g); g.connect(ac.destination); src.start(t); return;
                 }
                 if (kind === 'thunder') {
                     // ⛈️ Distant Minecraft thunder: sharp crack rolling into a deep low rumble (noise through a sweeping lowpass)!
@@ -13000,7 +13137,7 @@ precision mediump float;
         }
 
         function isHostileMob(m) {
-            return m && (isNightmare(m.type) || m.type === 'mudgrump' || m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wither_skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'piglin_brute' || m.type === 'zombified_piglin' || m.type === 'blaze' || m.type === 'ghast' || m.type === 'magma_cube' || m.type === 'hoglin' || m.type === 'wither' || m.type === 'warden' || m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'chicken_jockey' || m.type === 'godzilla' || m.type === 'kraken' || m.type === 'door_watcher');
+            return m && (isNightmare(m.type) || m.type === 'slime' || m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wither_skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'piglin_brute' || m.type === 'zombified_piglin' || m.type === 'blaze' || m.type === 'ghast' || m.type === 'magma_cube' || m.type === 'hoglin' || m.type === 'wither' || m.type === 'warden' || m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'chicken_jockey' || m.type === 'godzilla' || m.type === 'kraken' || m.type === 'door_watcher');
         }
 
         function clearKrakenWrap(grantImmunity = false) {
@@ -14326,7 +14463,7 @@ precision mediump float;
             if (dimension !== 'overworld') return;
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
             const allowHostiles = isNight && mode === 'survival' && diff.maxZombies > 0;
-            const isNightSurfaceHostile = (m) => m && !m.spawnedByEgg && !m.villagerZombie && !(m.hauntedMob && hauntedMode) && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'mudgrump');
+            const isNightSurfaceHostile = (m) => m && !m.spawnedByEgg && !m.villagerZombie && !(m.hauntedMob && hauntedMode) && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'slime');
             const prevH = mobs.filter(isNightSurfaceHostile).length;
 
             if (!allowHostiles) {
@@ -14354,11 +14491,11 @@ precision mediump float;
                 return;
             }
             // Endermen ONLY spawn in The End (never randomly in Overworld!)
-            const hostilePool = ['skeleton', 'creeper', 'zombie', 'mudgrump', 'skeleton', 'creeper'];
+            const hostilePool = ['skeleton', 'creeper', 'zombie', 'slime', 'skeleton', 'creeper'];
             for (let i = curH; i < diff.maxZombies; i++) {
                 const a = (i / Math.max(1, diff.maxZombies)) * Math.PI * 2 + Math.random() * 0.7;
                 const spot = world.findSafeMobSpot(player.x, player.z, 12, 22, a);
-                let hType = hostilePool[i % hostilePool.length]; if (hType === 'mudgrump' && !livesAt(hType, landAt(spot.x, spot.z))) hType = 'zombie'; // it lives in the mud
+                let hType = hostilePool[i % hostilePool.length]; if (hType === 'slime' && !livesAt(hType, landAt(spot.x, spot.z))) hType = 'zombie'; // slimes live in the swamp
                 mobs.push({ type: hType, x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: diff.hp, timer: 0, hurt: 0, fuse: 0, shootCd: 1.8, tpCd: 0 });
             }
         }
@@ -15895,7 +16032,7 @@ precision mediump float;
                         const idx = rowOff + (bx - bx0);
                         const id = vox[idx];
                         if (id === 0 || id === 8 || id === 153 || id === 194 || id === 154 || id === 155 || id === 156 || id === 163) continue;
-                        if (by < 36 && inBankVault(bx, by, bz)) continue;
+                        if (by < 36 && (inBankVault(bx, by, bz) || inVents(bx, by, bz))) continue;
                         if (id === 21) {
                             touchedBedrock = true;
                             if (!breakBedrock) continue;
@@ -16285,7 +16422,7 @@ precision mediump float;
         }
 
         function toggleRideMech(forceState, targetMech = null) {
-            if (forceState !== false && !ridingMech && (bank.cell >= 0 || inBankVault(player.x, player.y, player.z))) { addPopup('🤖 THE MECH IS TOO BIG FOR THIS ROOM!', '#fde047'); return false; }
+            if (forceState !== false && !ridingMech && (bank.cell >= 0 || inVents(player.x, player.y, player.z) || inBankVault(player.x, player.y, player.z))) { addPopup('🤖 THE MECH IS TOO BIG FOR THIS ROOM!', '#fde047'); return false; }
             const rideable = getRideableMechs();
             if (!godMode || rideable.length === 0) {
                 ridingMech = false;
@@ -16535,7 +16672,7 @@ precision mediump float;
             const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, horse: 15, spider: 8, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, piglin_brute: 16, zombified_piglin: 9, blaze: 8, ghast: 10, magma_cube: 7, hoglin: 12, strider: 6, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
             const mHp = hpMap[mType] || (WILD[mType] ? WILD[mType].hp : 6);
             const spawnY = (mType === 'dragon') ? Math.max(sy + 12, player.y + 4) : (mType === 'ghast' ? Math.min(dimension === 'nether' ? 46 : CH - 6, sy + 5.5) : ((mType === 'wither' || mType === 'blaze' || mType === 'ghost') ? sy + 2.2 : sy));
-            const eggVar = coatAt(mType, landAt(sx, sz));
+            const eggVar = ITEMS[itemKey] && ITEMS[itemKey].spawnLook !== undefined ? ITEMS[itemKey].spawnLook : coatAt(mType, landAt(sx, sz));
             const eggMob = {
                 type: mType, face: 'normal', tamed: false, angry: false, spawnedByEgg: true,
                 colorVariant: eggVar,
@@ -17868,21 +18005,21 @@ precision mediump float;
             bee: { hp: 3, speed: 2.4, fly: 1.3 }, fox: { hp: 5, speed: 1.6, shy: 4, food: ['raw_chicken', 'cooked_chicken', 'apple', 'honey_jar'] }, rabbit: { hp: 3, speed: 1.7, shy: 4, food: ['apple', 'wheat', 'melon_slice'], drops: [['raw_meat', 1]] },
             cat: { hp: 5, speed: 1.3, shy: 3, food: ['raw_chicken', 'cooked_chicken', 'raw_mutton', 'raw_meat'] }, frog: { hp: 3, speed: 1.2, food: ['honey_jar', 'melon_slice'] }, turtle: { hp: 8, speed: 0.4, food: ['melon_slice', 'apple', 'wheat'] },
             goat: { hp: 6, speed: 1.0, food: ['wheat', 'apple'], drops: [['raw_mutton', 1]] }, bear: { hp: 14, speed: 0.9, food: ['honey_jar', 'apple'], drops: [['raw_meat', 2]] }, parrot: { hp: 3, speed: 2.8, fly: 2.6, food: ['wheat', 'melon_slice', 'apple'] },
-            deer: { hp: 6, speed: 1.3, shy: 5, food: ['apple', 'wheat'], drops: [['raw_meat', 1]] }, puffling: { hp: 6, speed: 0.7, fly: 0.35 }, gem_snail: { hp: 10, speed: 0.25, drops: [['emerald', 1]] }, lantern_moth: { hp: 3, speed: 1.6, fly: 1.5, food: ['honey_jar', 'b_30'] },
-            stumper: { hp: 12, speed: 0.8, food: ['bone_meal'], drops: [['b_179', 2]] }, mudgrump: { hp: 7, speed: 1.5, drops: [['b_2', 2]] }
+llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }, axolotl: { hp: 5, speed: 0.6, food: ['raw_chicken', 'melon_slice'] }, armadillo: { hp: 5, speed: 0.6, shy: 3, food: ['apple', 'melon_slice'] }, allay: { hp: 6, speed: 1.6, fly: 1.4, food: ['honey_jar', 'emerald'] },
+            mooshroom: { hp: 4, speed: 0.7, food: ['wheat'], drops: [['raw_meat', 2]] }, slime: { hp: 7, speed: 1.5, drops: [['b_134', 1]] }
         };
         // 🗺️ Every animal has its home. Nobody walks around in the wrong land
         const HOMES = {
-            pig: ['forest', 'plains', 'swamp'], cow: ['forest', 'plains', 'cherry', 'mushroom'], sheep: ['forest', 'plains', 'cherry'], chicken: ['forest', 'plains', 'jungle', 'cherry'], wolf: ['forest', 'taiga', 'snow'], horse: ['plains', 'badlands'],
-            bee: ['forest', 'plains', 'cherry'], fox: ['forest', 'taiga', 'snow'], rabbit: ['forest', 'plains', 'cherry', 'desert', 'snow'], cat: ['forest', 'plains', 'jungle'], frog: ['swamp', 'jungle'], turtle: ['ocean', 'swamp'], goat: ['snow', 'badlands'],
-            bear: ['forest', 'taiga', 'snow'], parrot: ['jungle'], deer: ['forest', 'taiga'], puffling: ['cherry', 'mushroom'], gem_snail: ['badlands', 'desert', 'mushroom'], lantern_moth: ['swamp', 'mushroom', 'cherry'], stumper: ['forest', 'jungle'], mudgrump: ['swamp', 'jungle']
+            pig: ['forest', 'plains', 'swamp'], cow: ['forest', 'plains', 'cherry'], sheep: ['forest', 'plains', 'cherry'], chicken: ['forest', 'plains', 'jungle', 'cherry'], wolf: ['forest', 'taiga', 'snow'], horse: ['plains', 'badlands'],
+            bee: ['forest', 'plains', 'cherry'], fox: ['forest', 'taiga', 'snow'], rabbit: ['forest', 'plains', 'cherry', 'desert', 'snow', 'taiga'], cat: ['forest', 'plains', 'jungle'], frog: ['swamp', 'jungle'], turtle: ['ocean', 'swamp'], goat: ['snow', 'badlands'],
+            bear: ['snow', 'jungle'], parrot: ['jungle'], llama: ['plains', 'badlands'], axolotl: ['swamp', 'ocean'], armadillo: ['badlands', 'desert', 'plains'], allay: ['forest', 'cherry'], mooshroom: ['mushroom'], slime: ['swamp']
         };
-        // The coat fits the land: only in the snow bears, foxes and rabbits are white
-        const COATS = { bear: { snow: 1, forest: 2, any: 0 }, fox: { snow: 1, any: 0 }, rabbit: { snow: 1, desert: 3, any: 0 }, goat: { badlands: 1, any: 0 } };
+        // The coat fits the land: in the snow lives the polar bear, in the jungle the panda. Foxes and rabbits are white in the snow
+        const COATS = { bear: { snow: 1, any: 0 }, fox: { snow: 1, any: 0 }, rabbit: { snow: 1, desert: 3, any: 0 }, goat: { badlands: 1, any: 0 } };
         const landAt = (x, z) => world.getBiomeAt(Math.floor(x), Math.floor(z));
         const livesAt = (type, land) => !HOMES[type] || HOMES[type].includes(land);
         const coatAt = (type, land) => { const c = COATS[type]; return c ? (c[land] ?? c.any) : (nextMobVariantCounter++) % 12; };
-        const wildName = (m) => (m.type === 'bear' && ensureMobVariant(m) % 3 === 1 ? 'Polar Bear' : m.type === 'fox' && ensureMobVariant(m) % 3 === 1 ? 'Snow Fox' : ANIMAL_META[m.type].name);
+        const wildName = (m) => (m.type === 'bear' && ensureMobVariant(m) % 2 === 1 ? 'Polar Bear' : m.type === 'fox' && ensureMobVariant(m) % 3 === 1 ? 'Snow Fox' : ANIMAL_META[m.type].name);
         const isHive = (id) => id >= 196 && id <= 199, isFullHive = (id) => id === 197 || id === 199;
         const HIVE_FULL = 3, HIVE_SEES = 12; // three loads of pollen fill a hive
         let hiveHoney = Object.create(null); // "x,y,z" -> loads
@@ -17906,7 +18043,7 @@ precision mediump float;
         function spawnWildLife(px, pz) {
             if (dimension !== 'overworld') return;
             const hive = findHive(px, world.groundHeight(px, pz), pz, 14) || (livesAt('bee', landAt(px, pz)) ? nestOnTree(px, pz) : null); if (hive) addBees(hive);
-            const used = new Set(['bee', 'mudgrump']);
+            const used = new Set(['bee', 'slime']);
             for (let i = 0; i < 4; i++) { const s = world.findSafeMobSpot(px, pz, 8, 18, i * 1.57 + 0.8), land = landAt(s.x, s.z), pool = Object.keys(WILD).filter((t) => !used.has(t) && livesAt(t, land)); if (!pool.length) continue; const type = pool[Math.floor(Math.random() * pool.length)]; used.add(type); mobs.push(wildAt(type, s.x, s.y, s.z)); }
         }
         // You walk into another land: its animals appear. The ones far behind you go away, but never your friends or your farm
@@ -17916,13 +18053,13 @@ precision mediump float;
             roamT -= dt; if (roamT > 0 || dimension !== 'overworld' || hauntedMode || isOnlineGuest()) return 0; roamT = 2.5;
             const held = getHeldItemKey(); let near = 0;
             for (let i = mobs.length - 1; i >= 0; i--) {
-                const m = mobs[i]; if (!HOMES[m.type] || m.type === 'mudgrump') continue; const d = Math.hypot(m.x - player.x, m.z - player.z);
+                const m = mobs[i]; if (!HOMES[m.type] || m.type === 'slime') continue; const d = Math.hypot(m.x - player.x, m.z - player.z);
                 if (m.roams && !isPet(m)) { if (d > ROAM_FAR) { mobs.splice(i, 1); continue; } if (d < 7 && (held === 'wheat' || held === 'b_178' || held === 'horse_bait' || (WILD[m.type] && WILD[m.type].food && WILD[m.type].food.includes(held)))) m.kept = true; } // you lead it or build a fence for it: it stays for ever
                 if (d < 48) near++;
             }
             if (near >= HERD_NEAR || mobs.length >= 34) return 0;
             const s = world.findSafeMobSpot(player.x, player.z, 24, 38, Math.random() * 6.28); if (Math.hypot(s.x - player.x, s.z - player.z) < 20 || world.mobColumnGround(s.x, s.z) === null) return 0;
-            const land = landAt(s.x, s.z), here = (t) => mobs.reduce((n, m) => n + (m.type === t ? 1 : 0), 0), pool = Object.keys(HOMES).filter((t) => t !== 'mudgrump' && livesAt(t, land)).map((t) => [t, here(t) * 2 + Math.random() * 3]).sort((a, b) => a[1] - b[1]);
+            const land = landAt(s.x, s.z), here = (t) => mobs.reduce((n, m) => n + (m.type === t ? 1 : 0), 0), pool = Object.keys(HOMES).filter((t) => t !== 'slime' && livesAt(t, land)).map((t) => [t, here(t) * 2 + Math.random() * 3]).sort((a, b) => a[1] - b[1]);
             for (const [type] of pool) {
                 if (type === 'bee') { const hive = findHive(s.x, s.y, s.z, 10); if (!hive || mobs.some((m) => m.type === 'bee' && m.hive && m.hive.x === hive.x && m.hive.z === hive.z)) continue; addBees(hive, { roams: true }); return 3; }
                 if (WILD[type]) { mobs.push(wildAt(type, s.x, s.y, s.z, { roams: true })); return 1; }
@@ -17971,12 +18108,12 @@ precision mediump float;
             const w = WILD[m.type], px = player.x - m.x, pz = player.z - m.z, far = Math.hypot(px, pz); m.moving = false; m.gemT = Math.max(0, (m.gemT || 0) - dt);
             if (w.fly) m.hopY = 0;
             if (m.type === 'bee') updateBee(m, dt, diff);
-            else if (m.type === 'mudgrump') { // it hops to you and makes you muddy
+            else if (m.type === 'slime') { // it hops to you and bumps into you
                 if (active && far < 18 && mode === 'survival' && diff.dmg > 0) {
                     turnMob(m, Math.atan2(px, pz), dt * 5); if (far > 1.5) { const s = Math.min(w.speed, diff.speed || w.speed) * dt, nx = m.x + px / far * s, nz = m.z + pz / far * s, ny = world.mobStepY(nx, nz, m.y); if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; m.moving = true; } }
-                    else if (!(m.biteCd > 0) && Math.abs(player.y - m.y) < 2) { m.biteCd = 2.2; damagePlayer(diff.dmg, '🟤 SPLAT! Mud in your face!', false, false, m); spawnBreakParticles('#6b4a2f', 18); }
+                    else if (!(m.biteCd > 0) && Math.abs(player.y - m.y) < 2) { m.biteCd = 2.2; damagePlayer(diff.dmg, '🟢 SPLAT! The slime bumped into you!', false, false, m); spawnBreakParticles('#4ade80', 18); }
                 } else wanderToPlaces(m, dt, 0.7, () => placeAround(m, 4, 12));
-            } else if (m.madT > 0) { m.madT -= dt; if (far < 1.7) { if (!(m.biteCd > 0)) { m.biteCd = 1.6; if (mode === 'survival') damagePlayer(diff.dmg, '🐻 The bear is angry!', false, false, m); } } else { m.wanderX = player.x; m.wanderZ = player.z; m.wanderT = 2; m.restT = 0; m.detours = m.detours || 0; m.detourT = m.detourT || 0; m.detour = m.detour || 0; wanderToPlaces(m, dt, 2.6, () => ({ x: player.x, z: player.z })); }
+            } else if (m.madT > 0) { m.madT -= dt; if (far < 1.7) { if (!(m.biteCd > 0)) { m.biteCd = 1.6; if (mode === 'survival') damagePlayer(diff.dmg, `🐻 The ${wildName(m)} is angry!`, false, false, m); } } else { m.wanderX = player.x; m.wanderZ = player.z; m.wanderT = 2; m.restT = 0; m.detours = m.detours || 0; m.detourT = m.detourT || 0; m.detour = m.detour || 0; wanderToPlaces(m, dt, 2.6, () => ({ x: player.x, z: player.z })); }
             } else if (m.friend && far > 3.2) { // a friend walks behind you
                 if (far > 22) { const s = world.findSafeMobSpot(player.x, player.z, 1.5, 4, Math.random() * 6.28); m.x = s.x; m.y = s.y; m.z = s.z; m.wanderX = undefined; }
                 else if (w.fly) flyTo(m, player.x, player.z, w.fly, 3.6, dt); else { m.restT = 0; if (!(m.goT > 0)) { m.goT = 0.8; m.wanderX = undefined; } m.goT -= dt; wanderToPlaces(m, dt, Math.min(4, 1.2 + far * 0.35), () => ({ x: player.x, z: player.z })); }
@@ -17988,27 +18125,27 @@ precision mediump float;
                 else wanderToPlaces(m, dt, w.speed, () => placeAround(m, 4, 13));
             }
             if (w.fly) { m.hopY = m.air || 0; m.hopVy = 0; }
-            // Puffling: land on it and fly up again
-            if (m.type === 'puffling' && active && !flyMode && player.vy < -1 && far < 0.8 && player.y - m.y - m.hopY > 0.2 && player.y - m.y - m.hopY < 1.3) bouncePuffling(m);
+            // Slime: land on it and fly up again
+            if (m.type === 'slime' && active && !flyMode && player.vy < -1 && far < 0.8 && player.y - m.y - m.hopY > 0.2 && player.y - m.y - m.hopY < 1.3) bounceSlime(m);
         }
-        function bouncePuffling(m) { player.vy = 12.5; player.y += 0.05; player.softUntil = elapsed + 5; m.hurt = 0; // no hard landing after it
-            playCraftSfx('jump'); spawnBreakParticles('#fbcfe8', 14); addPopup('☁️ BOIIING!', '#fbcfe8'); return true; }
+        function bounceSlime(m) { player.vy = 12.5; player.y += 0.05; player.softUntil = elapsed + 5; m.hurt = 0; // no hard landing after it
+            playCraftSfx('jump'); spawnBreakParticles('#4ade80', 14); addPopup('🟢 BOIIING!', '#4ade80'); return true; }
         // You tap one of them. true = something nice happened, and nobody gets hurt
         function touchWild(m, held, item) {
-            const w = WILD[m.type], meta = ANIMAL_META[m.type]; if (m.type === 'mudgrump') return false;
-            if (m.type === 'puffling') { handSwing = 1; return bouncePuffling(m); }
+            const w = WILD[m.type], meta = ANIMAL_META[m.type]; if (m.type === 'slime') return false;
             if (w.food && w.food.includes(held)) {
                 if (m.friend) { m.hp = m.maxHp || w.hp; addPopup(`${meta.icon} ${meta.cry} Yum!`, '#f9a8d4'); } else { m.friend = true; m.fleeTimer = 0; m.madT = 0; playCraftSfx('levelup'); addPopup(`❤️ ${wildName(m)} is your FRIEND now!`, '#f472b6'); announceStatus(`❤️ The ${wildName(m)} likes you. It follows you now!`); }
                 consumeItem(held, 1); m.eating = 1.2; spawnBreakParticles('#f472b6', 10); handSwing = 1; syncHUD(); return true;
             }
-            if (m.type === 'gem_snail' && item && item.toolType === 'pick') {
-                handSwing = 1; if (m.gemT > 0) { addPopup('🐌 New crystals grow. Wait a little!', '#c4b5fd'); return true; }
-                m.gemT = 60; const gem = Math.random() < 0.2 ? 'diamond' : 'emerald'; dropThing(gem, 1, m.x, m.y + 0.6, m.z, { keep: true, wait: 0.3 }); playCraftSfx('mine'); spawnBreakParticles('#a78bfa', 16); addPopup('💎 The Gem Snail gives you a crystal!', '#c4b5fd'); return true;
+            if (m.type === 'mooshroom' && !(item && item.toolType)) { // you milk soup from it
+                handSwing = 1; if (m.gemT > 0) { addPopup('🍄 The stew needs a little more time!', '#fca5a5'); return true; }
+                m.gemT = 40; addItem('mushroom_stew', 1); playCraftSfx('levelup'); addPopup('🍲 +1 Mushroom Stew!', '#fca5a5'); announceStatus('🍲 The Mooshroom gave you a bowl of Mushroom Stew. Eat it when you are hungry!'); syncHUD(); return true;
             }
-            if (m.type === 'stumper' && !(item && item.toolType)) {
-                handSwing = 1; if (m.gemT > 0) { addPopup('🪵 Hee hee! That tickles!', '#bbf7d0'); return true; }
-                m.gemT = 40; dropThing(Math.random() < 0.5 ? 'apple' : 'b_179', 1, m.x, m.y + 1, m.z, { keep: true, wait: 0.3 }); playCraftSfx('place'); addPopup('🌱 The Stumper shakes its leaves. A present!', '#86efac'); return true;
+            if (m.type === 'allay' && m.friend && !(item && item.toolType)) { // a friend finds things for you
+                handSwing = 1; if (m.gemT > 0) { addPopup('💙 The Allay is still searching!', '#7dd3fc'); return true; }
+                m.gemT = 60; dropThing(Math.random() < 0.15 ? 'diamond' : ['iron', 'gold', 'apple', 'emerald'][Math.floor(Math.random() * 4)], 1, m.x, m.y + 1, m.z, { keep: true, wait: 0.3 }); playCraftSfx('levelup'); addPopup('💙 The Allay found something for you!', '#7dd3fc'); return true;
             }
+            if (m.type === 'axolotl' && m.friend && !(item && item.toolType) && mode === 'survival' && hearts < MAX_HEARTS && !(m.gemT > 0)) { m.gemT = 20; handSwing = 1; hearts = Math.min(MAX_HEARTS, hearts + 2); playCraftSfx('levelup'); addPopup('💗 The Axolotl heals you! +2 ❤️', '#f9a8d4'); syncHUD(); return true; }
             if (!(item && item.toolType) && m.friend) { handSwing = 1; addPopup(`${meta.icon} ${meta.cry}`, '#f9a8d4'); return true; } // you pat your friend
             if (m.type === 'bee') { const n = swarmBees(m); addPopup(n > 1 ? `🐝 BZZZZ! ALL ${n} BEES ARE ANGRY! RUN!` : '🐝 BZZZ! The bee is ANGRY!', '#ef4444'); announceStatus('🐝 You punched a bee! Now all the bees around you sting. Run away, or wait until they calm down.'); } else if (m.type === 'bear') m.madT = 7;
             return false; // a normal hit
@@ -19320,7 +19457,7 @@ precision mediump float;
         }
 
         // ⬛ There is only ONE netherite. Worlds saved with an older one get the Block of Netherite instead (nothing is lost).
-        const RETIRED_ITEMS = { netherite: 'b_113', netherite_ingot: 'b_113' };
+        const RETIRED_ITEMS = { netherite: 'b_113', netherite_ingot: 'b_113', egg_deer: 'egg_llama', egg_puffling: 'egg_axolotl', egg_gem_snail: 'egg_armadillo', egg_lantern_moth: 'egg_allay', egg_stumper: 'egg_mooshroom', egg_mudgrump: 'egg_slime' }; // these things have another name now
         const currentItemId = (id) => RETIRED_ITEMS[id] || id;
 
         function applyLoadedWorldRecord(d) {
@@ -22101,14 +22238,14 @@ precision mediump float;
             frog: { icon: '🐸', name: 'Frog', cry: 'RIBBIT!', col: '#4ade80', rad: 0.55, cy: 0.2 },
             turtle: { icon: '🐢', name: 'Turtle', cry: '...HELLO!', col: '#84a35a', rad: 0.65, cy: 0.25 },
             goat: { icon: '🐐', name: 'Goat', cry: 'MEEEH!', col: '#e7e5e4', rad: 0.85, cy: 0.75 },
-            bear: { icon: '🐻', name: 'Bear', cry: 'GROWL!', col: '#78503a', rad: 1.1, cy: 0.9 },
+            bear: { icon: '🐼', name: 'Panda', cry: 'GROWL!', col: '#f8fafc', rad: 1.1, cy: 0.9 },
             parrot: { icon: '🦜', name: 'Parrot', cry: 'HELLO! HELLO!', col: '#ef4444', rad: 0.6, cy: 0.35 },
-            deer: { icon: '🦌', name: 'Deer', cry: 'SNORT!', col: '#b87333', rad: 0.95, cy: 1.0 },
-            puffling: { icon: '☁️', name: 'Puffling', cry: 'POOF!', col: '#fbcfe8', rad: 0.8, cy: 0.4 },
-            gem_snail: { icon: '🐌', name: 'Gem Snail', cry: 'SLUUURP!', col: '#a78bfa', rad: 0.7, cy: 0.4 },
-            lantern_moth: { icon: '🦋', name: 'Lantern Moth', cry: 'FLUTTER!', col: '#fde68a', rad: 0.7, cy: 0.4 },
-            stumper: { icon: '🪵', name: 'Stumper', cry: 'CREAK!', col: '#8b5e34', rad: 0.85, cy: 0.75 },
-            mudgrump: { icon: '🟤', name: 'Mudgrump', cry: 'GRUMBLE!', col: '#6b4a2f', rad: 0.9, cy: 0.7 },
+            llama: { icon: '🦙', name: 'Llama', cry: 'HMMM!', col: '#e5cfa0', rad: 0.95, cy: 1.0 },
+            axolotl: { icon: '🦎', name: 'Axolotl', cry: 'BLUB!', col: '#f9a8d4', rad: 0.6, cy: 0.2 },
+            armadillo: { icon: '🐾', name: 'Armadillo', cry: 'SNUFFLE!', col: '#b97a6e', rad: 0.6, cy: 0.25 },
+            allay: { icon: '💙', name: 'Allay', cry: 'DING!', col: '#38bdf8', rad: 0.6, cy: 0.35 },
+            mooshroom: { icon: '🍄', name: 'Mooshroom', cry: 'MOO!', col: '#b91c1c', rad: 0.95, cy: 0.72 },
+            slime: { icon: '🟢', name: 'Slime', cry: 'SPLOTCH!', col: '#4ade80', rad: 0.8, cy: 0.45 },
             spider:   { icon: '🕷️', name: 'Spider',   cry: 'HISS!',  col: '#334155', rad: 0.95, cy: 0.55 },
             horror_spider: { icon: '🕷️', name: 'Horror Spider Mother', cry: 'SKREEE!!', col: '#7c3aed', rad: 22.0, cy: 24.0 },
             villager: { icon: '🧑‍🌾', name: 'Villager', cry: 'HMMMM!', col: '#92400e', rad: 0.82, cy: 1.05 },
@@ -23121,6 +23258,7 @@ precision mediump float;
             const def = BLOCKS[id];
             if (!def) return;
             if (inBankVault(x, y, z)) { addPopup('🏦 THE BANK IS TOO STRONG!', '#94a3b8'); miningProgress = 0; return; }
+            if (inVents(x, y, z)) { addPopup('🌬️ THE METAL IS TOO HARD!', '#94a3b8'); miningProgress = 0; return; }
             if ((y === 0 || def.indestructible) && mode !== 'creative') {
                 addPopup('⬛ Bedrock is unbreakable!', '#94a3b8');
                 announceStatus('⬛ You hit Bedrock at the bottom of the world — it cannot be broken!');
@@ -23512,7 +23650,7 @@ precision mediump float;
 
         // Progressive timed mining — NEVER instant in Survival OR Creative, NEVER mines with food or God Ore!
         function stepProgressiveMining(dt) {
-            if (bank.cell >= 0) { clearMiningCracks(); bankDig(dt); return; } // ⛏️ in jail you mine the bars
+            if (bank.cell >= 0) { clearMiningCracks(); if (secret.flood < 0) bankDig(dt); return; } // ⛏️ in jail you mine the bars
             if (isHoldingFood() || isHoldingGodOre()) {
                 clearMiningCracks();
                 return;
@@ -23524,6 +23662,7 @@ precision mediump float;
             const hit = targetHit.hit;
             const def = BLOCKS[hit.id];
             if (!def) { clearMiningCracks(); return; }
+            if (inVents(hit.x, hit.y, hit.z)) { clearMiningCracks(); if (Math.random() < dt * 2) addPopup('🌬️ THE METAL IS TOO HARD!', '#94a3b8'); return; }
             if (inBankVault(hit.x, hit.y, hit.z)) { clearMiningCracks(); if (Math.random() < dt * 2) addPopup(hit.id === 29 ? '📦 TAP THE CHEST TO OPEN IT!' : '🏦 THE BANK IS TOO STRONG!', '#94a3b8'); return; }
             if ((hit.y === 0 || def.indestructible) && mode !== 'creative') {
                 clearMiningCracks();
@@ -23548,6 +23687,7 @@ precision mediump float;
                 if (def.toolType === tool.toolType && tool.tier >= def.minTier) mult = tool.speed;
                 dur = Math.max(0.30, def.breakTime / mult);
             }
+            if (mode !== 'creative' && !opMode && ((tool.toolType === 'shovel' && SHOVEL_BLOCKS.has(hit.id)) || (tool.toolType === 'hoe' && (HOE_BLOCKS.has(hit.id) || LEAF_BLOCK_IDS.has(hit.id))))) dur = Math.max(0.08, def.breakTime / tool.speed);
             if (getHeldItemKey() === 'shears' && (LEAF_BLOCK_IDS.has(hit.id) || hit.id === 33)) dur = LEAF_BLOCK_IDS.has(hit.id) ? 0.01 : 0.30; // ✂️ leaves fall at once, wool blocks fast
 
             miningProgress += dt / dur;
@@ -24534,7 +24674,7 @@ precision mediump float;
                 const wHit = findMobOnRay(aimRay, 6.2);
                 if (wHit && BREEDABLE_ANIMALS.has(wHit.mob.type)) return tryFeedWheatToMob(wHit.mob);
             }
-            const wHit = findMobOnRay(aimRay, 6.2, (mm) => Boolean(WILD[mm.type]) && mm.type !== 'mudgrump');
+            const wHit = findMobOnRay(aimRay, 6.2, (mm) => Boolean(WILD[mm.type]) && mm.type !== 'slime');
             if (wHit && touchWild(wHit.mob, heldK, heldIt)) return true;
             // 0aaa2. ✂️ Holding Shears & tapping a Sheep takes its Wool (it never hurts)
             if (heldK === 'shears') {
@@ -24584,6 +24724,7 @@ precision mediump float;
             if (hit && hit.hit.id === 161 && mode === 'creative' && (!eggMob || spawnerPool().includes(eggMob))) {
                 return cycleSpawnerAt(hit.hit.x, hit.hit.y, hit.hit.z, eggMob);
             }
+            if (heldIt && heldIt.toolType === 'hoe' && hit && hoeAt(hit)) return true;
             // 0b. Holding Flint & Steel: ignites TNT, lights Obsidian Nether Portals, OR sets the ground/wood on FIRE!
             if (heldK === 'flint_steel' && hit) {
                 if (hit.hit.id === 22) {
@@ -24740,6 +24881,7 @@ precision mediump float;
             }
             let { x, y, z } = hit.prev;
             if (y <= 0 || y >= CH - 1) return false;
+            if (inVents(x, y, z)) { addPopup('🌬️ NO ROOM TO BUILD IN HERE!', '#facc15'); return false; }
             if (inBankVault(x, y, z) || bank.cell >= 0) { addPopup(bank.cell >= 0 ? '🔒 YOU CANNOT BUILD IN JAIL!' : '🏦 YOU CANNOT BUILD IN THE BANK!', '#facc15'); return false; }
             // 🚪 Oak Doors are TWO blocks tall like in Minecraft — fit into a 2-high doorframe whether tapping floor or lintel!
             if (heldIt.blockId === 166) {
@@ -27643,7 +27785,7 @@ precision mediump float;
             if (far > 60) return;
             const put = (kind, look, lx, lz, turn, size, a) => { const [x, z] = P.toWorld(J, lx, lz); drawParkPerson(kind, look, x + 0.5, G, z + 0.5, J.yaw + turn, size, a, Math.min(far, me(x, z))); };
             for (const j of jailed()) { const p = jailPlace(j), said = elapsed - (jailTalk[j.id] || -99) < 3, sad = j.id % 3 === 1; put('cube_sneak', j.id % 4, p.lx, p.lz, said ? 0 : p.turn, 1.25, { time: p.t, walk: (p.t * 0.9) % 1000, go: said ? 0 : p.go, hold: sad ? 1 : 0, wave: said ? 1 : 0, nod: sad ? 0.15 : 0, look: 0.4 * Math.sin(p.t * 0.7), breath: Math.sin(p.t * 1.4) }); }
-            const naps = guardSleeps(); if (naps) for (let k = 0; k < 3; k++) { const [zx, zz] = P.toWorld(J, 8.2, 4.0), u = (elapsed * 0.5 + k / 3) % 1; pushBox(null, zx + 0.5 + 0.3 * Math.sin(u * 5), G + 2.2 + u, zz + 0.5, 0.10 + u * 0.08, 0.10 + u * 0.08, 0.10, [0.75, 0.9, 1]); }
+            drawFlood(); const naps = guardSleeps(); if (naps) for (let k = 0; k < 3; k++) { const [zx, zz] = P.toWorld(J, 8.2, 4.0), u = (elapsed * 0.5 + k / 3) % 1; pushBox(null, zx + 0.5 + 0.3 * Math.sin(u * 5), G + 2.2 + u, zz + 0.5, 0.10 + u * 0.08, 0.10 + u * 0.08, 0.10, [0.75, 0.9, 1]); }
             put('cube_police', 0, 8.2, 4.2, Math.PI, 1.05, { time: elapsed, breath: Math.sin(elapsed * (naps ? 0.6 : 1)), nod: naps ? 0.55 : 0, wave: !naps && far < 14 && Math.sin(elapsed * 0.5) > 0.4 ? 1 : 0 }); // at the desk
             for (const s of [-1, 1]) put('cube_police', 0, s * 3.6, 7.6, 0, 1.12, { time: elapsed + s, breath: Math.sin(elapsed + s), wave: s > 0 && far < 16 ? 1 : 0 }); // the guards at the door
         }
@@ -27673,9 +27815,10 @@ precision mediump float;
         // Whoever comes through the lasers without touching them can steal in secret. Jail: mine the bars for five minutes, or a friend steals the keys
         const JAIL_TIME = 300, JAIL_ORDER = [4, 1, 7, 2, 6, 0, 8, 3, 5]; // which cell a player gets
         const bank = { on: false, cell: -1, mined: 0, digging: false, dugAt: -1, loot: {}, alarm: 0, siren: 0, sneaked: false, keys: false, w: 0, a: 0, share: 0, told: false, beep: 0 };
+        const inVents = (x, y, z) => dimension === 'cube' && y < 36 && CubeLand.inVent(x, y, z);
         const inBankVault = (x, y, z) => dimension === 'cube' && y < 36 && CubeLand.inVault(x, y, z);
         function resetBank(saved) {
-            Object.assign(bank, { on: false, cell: -1, mined: 0, digging: false, dugAt: -1, loot: {}, alarm: 0, sneaked: false, keys: false, told: false });
+            Object.assign(bank, { on: false, cell: -1, mined: 0, digging: false, dugAt: -1, loot: {}, alarm: 0, sneaked: false, keys: false, told: false }); Object.assign(secret, { flushes: 0, flood: -1, spill: -99, cell: -1, vents: false });
             if (!saved || typeof saved !== 'object') return;
             bank.on = Boolean(saved.on); const c = Math.floor(Number(saved.cell));
             if (c >= 0 && c < 9) { bank.cell = c; bank.mined = Math.max(0, Math.min(JAIL_TIME - 1, Number(saved.mined) || 0)); }
@@ -27726,6 +27869,7 @@ precision mediump float;
             for (const id of Object.keys(bank.loot)) { const n = mode === 'creative' ? bank.loot[id] : Math.min(bank.loot[id], inv[id] || 0); if (n > 0) { consumeItem(id, n); bank.loot[id] = n; } else delete bank.loot[id]; } // the police keep it until you are out
             const taken = bankPals().map((o) => o.cell), slot = onlineActive ? Math.max(0, onlineSlot) : 0, order = JAIL_ORDER.slice(slot % 9).concat(JAIL_ORDER.slice(0, slot % 9));
             Object.assign(bank, { cell: order.find((c) => !taken.includes(c)) ?? order[0], mined: 0, digging: false, alarm: 0, sneaked: false, keys: false, told: false });
+            Object.assign(secret, { flushes: 0, flood: -1, spill: -99, vents: false });
             bankSit(true); player.yaw = CubePark.PRISON.yaw + Math.PI; player.pitch = 0; clearMiningCracks(); parkSpot = null; parkLookCd = 0; playCraftSfx('siren'); syncHUD();
             addPopup('👮 "GOT YOU! OFF TO JAIL!"', '#60a5fa'); announceStatus(`👮 ${words} You are in the Cube Prison. Mine the bars for 5 minutes: hold the mine button, or press the green button once. A friend online can also steal the keys and free you.`);
         }
@@ -27759,6 +27903,8 @@ precision mediump float;
         }
         function stepBank(dt) {
             if (onlineActive && onlineRole === 'host' && bank.on && (bank.share -= dt) <= 0) { bank.share = 15; shareThing(['bankalarm', 0]); } // for friends who come later
+            if (bank.cell >= 0 && secret.flood >= 0) { stepFlood(dt); return; }
+            if (inVents(player.x, player.y, player.z)) { stepVents(dt); return; }
             if (bank.cell >= 0) { player.ridingHorse = null; parkRide = null; bankSit(false); if (bank.digging) bankDig(dt); return; }
             if (bank.alarm > 0) {
                 bank.alarm -= dt; bank.siren -= dt; if (bank.siren <= 0) { bank.siren = 1.3; playCraftSfx('siren'); }
@@ -27772,7 +27918,58 @@ precision mediump float;
             }
             bank.w = w; bank.a = a;
         }
+        // 🤫 Two ways out that nobody talks about: the toilet and the vent
+        const FLUSHES = 20;
+        const secret = { flushes: 0, flood: -1, flushAt: -9, cell: -1, ventT: 0, vents: false };
+        const cellPoint = (cell, lx, lz) => { const J = CubePark.PRISON, [x, z] = CubePark.toWorld(J, J.cells[cell][0] + lx, lz); return [x + 0.5, z + 0.5]; };
+        function cellLook() { // 'toilet', 'vent' or 'bars': the thing in the middle of your view
+            const d = lookDir(), n = Math.hypot(d.x, d.z) || 1; let best = 'bars', most = -9;
+            for (const [what, lx, lz] of [['bars', 0, -2.4], ['bars', -0.9, -2.4], ['bars', 0.9, -2.4], ['toilet', 0.72, -6.3], ['vent', -1.5, -4.75], ['bed', -0.6, -6.4]]) { const [x, z] = cellPoint(bank.cell, lx, lz), a = x - player.x, b = z - player.z, m = Math.hypot(a, b) || 1, q = (a * d.x + b * d.z) / (m * n); if (q > most) { most = q; best = what; } }
+            return best;
+        }
+        function flushToilet() {
+            if (secret.flood >= 0 || elapsed - secret.flushAt < 0.45) return; secret.flushAt = elapsed; secret.flushes++; handSwing = 1; playCraftSfx('flush'); spawnBreakParticles('#7dd3fc', 14); const n = secret.flushes;
+            addPopup(n >= FLUSHES ? '🌊 WHOOOOOSH!!!' : n > 15 ? `🚽 BLUB BLUB BLUB! ${n}` : n > 8 ? `🚽 GLUG GLUG! ${n}` : `🚽 FLUSH! ${n}`, '#7dd3fc');
+            if (n === 6) announceStatus('🚽 Hmm. The water does not go down any more...'); else if (n === 12) announceStatus('💧 The floor gets wet. The guard hears nothing.'); else if (n === 17) announceStatus('💦 The toilet shakes! Your feet are in the water!');
+            if (n >= FLUSHES) { secret.flood = 0; bank.digging = false; playCraftSfx('flush'); announceStatus('🌊 The whole cell fills with water! You float up to the window...'); }
+        }
+        const FLOOD = { rise: 3.2, out: 1.5, down: 1.0 }; // seconds: up with the water, through the window, down on the other side
+        function stepFlood(dt) { // you swim, the keys do nothing
+            secret.flood += dt; const t = secret.flood, F = FLOOD, soft = (v) => v * v * (3 - 2 * v), [sx, sz] = [0.1, -4.6];
+            let lx = sx, lz = sz, y = 41; if (t < F.rise) { const u = soft(t / F.rise); lx = sx * (1 - u); lz = sz - 0.9 * u; y = 41 + 2.75 * u + 0.06 * Math.sin(t * 5); } else if (t < F.rise + F.out) { const u = soft((t - F.rise) / F.out); lx = 0; lz = -5.5 - 4.4 * u; y = 43.75; } else { const u = Math.min(1, (t - F.rise - F.out) / F.down); lx = 0; lz = -9.9 - 0.8 * u; y = 43.75 - 2.75 * u * u; }
+            const [x, z] = cellPoint(bank.cell, lx, lz); Object.assign(player, { x, z, y: Math.max(41.001, y), vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; flyMode = false; if (Math.random() < dt * 8) spawnBreakParticles('#7dd3fc', 3);
+            if (t < F.rise + F.out + F.down) return; const cell = bank.cell; secret.flood = -1; secret.flushes = 0; secret.cell = cell; secret.spill = elapsed; escaped(x, z, '🌊 SPLASH! YOU SWAM OUT OF THE WINDOW!', '🌊 The water carried you out of the window! You are free, and nobody saw it. Tell nobody how you did it!');
+        }
+        function escaped(x, z, big, words) {
+            const n = bankLootBack(); Object.assign(bank, { cell: -1, mined: 0, digging: false, alarm: 0 }); Object.assign(player, { x, z, y: 41.001, vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; parkSpot = null; parkLookCd = 0; playCraftSfx('levelup'); awardXP(50); spawnBreakParticles('#7dd3fc', 26); syncHUD();
+            addPopup(big, '#4ade80'); announceStatus(words + (n ? ` And you still have the ${n} blocks of netherite!` : ''));
+        }
+        function crawlIn() {
+            const [x, z] = CubeLand.ventSpot(0, 0), n = bankLootBack(); secret.cell = bank.cell; secret.mined = bank.mined; secret.vents = true; secret.ventT = 0; Object.assign(bank, { cell: -1, digging: false, alarm: 0 });
+            world.ensureAround(x, z, gl, 2); Object.assign(player, { x, z, y: CubeLand.VENT.floor + 1.001, vx: 0, vy: 0, vz: 0, yaw: CubeLand.ventNext(x, z)[0] ? -Math.PI / 2 : Math.PI, pitch: 0 }); fallPeakY = player.y; flyMode = false; parkSpot = null; parkLookCd = 0; clearMiningCracks(); playCraftSfx('hit'); syncHUD();
+            addPopup('🌬️ YOU CRAWL INTO THE VENT!', '#7dd3fc'); announceStatus(`🌬️ A giant maze of pipes! Somewhere there is a way out: a golden floor under a bright light. The wind blows to the exit.${n ? ' You hold your netherite tight.' : ''}`);
+        }
+        function crawlOut() { secret.vents = false; const [x, z] = CubePark.toWorld(CubePark.PRISON, 0, -10.5); world.ensureAround(x, z, gl, 2); escaped(x + 0.5, z + 0.5, '🌬️ YOU FOUND THE WAY OUT!', '🌬️ You push the grate open and you see the sky. You are free! The guards still look at an empty cell.'); player.yaw = CubePark.PRISON.yaw; }
+        function crawlBack() { secret.vents = false; bank.cell = Math.max(0, secret.cell); bank.mined = secret.mined || 0; bankSit(true); parkSpot = null; parkLookCd = 0; syncHUD(); addPopup('🔒 BACK IN YOUR CELL', '#cbd5e1'); }
+        function stepVents(dt) { // the wind shows the way from time to time
+            flyMode = false; secret.ventT += dt; if (secret.ventT < 14) return; secret.ventT = 0; const go = CubeLand.ventNext(player.x, player.z); if (!go) return;
+            const d = lookDir(), n = Math.hypot(d.x, d.z) || 1, ahead = (go[0] * d.x + go[1] * d.z) / n, side = (go[0] * -d.z + go[1] * d.x) / n; addPopup(ahead > 0.7 ? '🌬️ THE WIND BLOWS AHEAD' : ahead < -0.7 ? '🌬️ THE WIND BLOWS BEHIND YOU' : side > 0 ? '🌬️ THE WIND BLOWS TO THE RIGHT' : '🌬️ THE WIND BLOWS TO THE LEFT', '#7dd3fc');
+        }
+        function drawVents() { // small lights that fly with the wind, and bright steps at the way out
+            const V = CubeLand.VENT, t = elapsed, y = V.floor + 1, go = CubeLand.ventNext(player.x, player.z); if (go) for (let k = 0; k < 5; k++) { const u = (t * 0.45 + k / 5) % 1, s = 0.03 + 0.02 * Math.sin(u * Math.PI); const cx = V.x + 1.5 + 2 * Math.round((Math.floor(player.x) - V.x - 1) / 2), cz = V.z + 1.5 + 2 * Math.round((Math.floor(player.z) - V.z - 1) / 2), w = 0.22 * Math.sin(k * 2.4 + t); pushBox(null, cx + go[0] * u * 2 + go[1] * w - s / 2, y + 0.35 + 0.22 * k, cz + go[1] * u * 2 + go[0] * w - s / 2, s, s, s, [0.75, 0.93, 1]); }
+            const [ex, ez] = CubeLand.ventSpot(V.n - 1, V.n - 1); for (let k = 0; k < 4; k++) { const q = 0.36 - k * 0.07; pushBox(null, ex - q, y + 0.02 + k * 0.45 + 0.05 * Math.sin(t * 3 + k), ez - q, q * 2, 0.04, q * 2, [1, 0.86, 0.3]); }
+        }
+        function drawFlood() { // the water in the cell, and the water that runs out of the window
+            const sea = [[0.30, 0.66, 0.95], [0.42, 0.76, 1], [0.62, 0.88, 1]], cell = bank.cell; if (cell >= 0) {
+                const level = secret.flood >= 0 ? Math.min(3.9, 0.35 + 3.75 * Math.min(1, secret.flood / FLOOD.rise)) : Math.max(0, secret.flushes - 7) * 0.028; if (level > 0) for (let i = 0; i < 5; i++) for (let j = 0; j < 8; j++) { const [x, z] = cellPoint(cell, -1.0 + i * 0.5, -6.5 + j * 0.5), w = 0.03 * Math.sin(elapsed * 3 + i * 1.3 + j * 0.9); pushBox(null, x - 0.25, 41 + level + w * Math.min(1, level * 2) - 0.04, z - 0.25, 0.5, 0.05, 0.5, sea[(i + j) % 2]); }
+                const age = elapsed - secret.flushAt; if (age < 0.7) for (let k = 0; k < 7; k++) { const [x, z] = cellPoint(cell, 0.72 + 0.14 * Math.sin(k * 0.9 + elapsed * 14), -6.12 + 0.14 * Math.cos(k * 0.9 + elapsed * 14)); pushBox(null, x - 0.04, 41.46 + age * 0.4 * (k % 3), z - 0.04, 0.08, 0.08, 0.08, sea[2]); }
+            }
+            const spill = secret.flood > FLOOD.rise * 0.8 ? 0 : elapsed - (secret.spill ?? -99), from = cell >= 0 ? cell : secret.cell; if (spill >= 0 && spill < 6 && from >= 0) for (let k = 0; k < 26; k++) { const u = (elapsed * 1.3 + k * 0.137) % 1, [x, z] = cellPoint(from, 0.42 * Math.sin(k * 2.1), -7.3 - 1.9 * u), s = 0.26 * (1 - spill / 6) + 0.05; pushBox(null, x - s / 2, 45.0 - 3.9 * u * u, z - s / 2, s, s, s, sea[k % 3]); }
+        }
         function bankSpot() {
+            if (inVents(player.x, player.y, player.z)) { const M = CubeLand.ventSpot, V = CubeLand.VENT, near = (i) => { const [x, z] = M(i, i); return Math.hypot(x - player.x, z - player.z) < 1.1; }; return near(V.n - 1) ? { kind: 'bankventout', text: '🌤️ PUSH THE GRATE OPEN (X)' } : near(0) ? { kind: 'bankventback', text: '↩️ CRAWL BACK INTO THE CELL (X)' } : null; }
+            if (bank.cell >= 0 && secret.flood >= 0) return null;
+            if (bank.cell >= 0 && !bank.digging) { const what = cellLook(); if (what === 'toilet') return { kind: 'bankflush', text: '🚽 FLUSH THE TOILET (X)' }; if (what === 'vent') return { kind: 'bankventin', text: '❔ THE GRATE IS LOOSE... (X)' }; if (what === 'bed') return { kind: 'bankjailbed', text: '🛏️ SIT ON THE BED (X)' }; }
             if (bank.cell >= 0) return { kind: 'bankdig', text: bank.digging ? `⛏️ MINING THE BARS... ${bankTime()} LEFT (X = REST)` : `⛏️ MINE THE BARS: ${bankTime()} LEFT (X)` };
             if (inBankVault(player.x, player.y, player.z)) return bankAt()[1] < 3.6 ? { kind: 'bankup', text: '🛗 TAKE THE ELEVATOR UP (X)' } : null;
             if (Math.abs(player.y - 41.4) > 3.2) return null;
@@ -27789,7 +27986,9 @@ precision mediump float;
             Object.assign(player, { x: x + 0.5, y: down ? V.floor + 1.001 : 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0, yaw: down ? 0 : CubePark.BANK.yaw + Math.PI, pitch: 0 }); fallPeakY = player.y; flyMode = false; bank.w = down ? 1.6 : 0; bank.sneaked = false; bank.told = false; clearMiningCracks(); playCraftSfx('pop');
         }
         function useBankSpot(spot) {
-            if (spot.kind === 'bankdig') { bank.digging = !bank.digging; playCraftSfx('hit'); if (bank.digging) announceStatus(`⛏️ You mine the bars. ${bankTime()} minutes to go. Your work is saved.`); }
+            if (spot.kind === 'bankflush') flushToilet(); else if (spot.kind === 'bankventin') crawlIn(); else if (spot.kind === 'bankventout') crawlOut(); else if (spot.kind === 'bankventback') crawlBack();
+            else if (spot.kind === 'bankjailbed') { handSwing = 1; addPopup('🛏️ SQUEAK! WHAT A HARD BED!', '#cbd5e1'); }
+            else if (spot.kind === 'bankdig') { bank.digging = !bank.digging; playCraftSfx('hit'); if (bank.digging) announceStatus(`⛏️ You mine the bars. ${bankTime()} minutes to go. Your work is saved.`); }
             else if (spot.kind === 'bankdown') {
                 bankLift(true); addPopup('🏦 THE VAULT: 1000 CHESTS OF NETHERITE', '#facc15');
                 announceStatus(bank.on ? '🚨 The lasers are on! You can pass every one of them: jump, walk under, or wait. If you touch one, you go to jail.' : '🏦 Deep under the park: 1000 chests full of netherite. It is very quiet here. But if you steal, the police will get you!');
@@ -27915,7 +28114,7 @@ precision mediump float;
             stepBank(dt);
             const inside = (o, room) => { const dx = o.x - CubePark.HUB[0], dz = o.z - CubePark.HUB[1], r = Math.hypot(dx, dz), R = CubePark.R - room; if (r > R) { o.x = CubePark.HUB[0] + dx / r * R; o.z = CubePark.HUB[1] + dz / r * R; } };
             inside(player, 2.5); if (riddenMech) inside(riddenMech, 14); for (const m of mobs) inside(m, 4);
-            if (player.y < 37 && !inBankVault(player.x, player.y, player.z)) { Object.assign(player, CubeLand.ARRIVAL, { vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; }
+            if (player.y < 37 && !inBankVault(player.x, player.y, player.z) && !inVents(player.x, player.y, player.z)) { Object.assign(player, CubeLand.ARRIVAL, { vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; }
             stepKing(dt); stepCrooks(dt); stepParkFolk(dt);
             const book = parkPass();
             if (Math.abs(player.y - 41.6) < 3) CubePark.GOLD.forEach(([x, z], i) => {
@@ -28048,6 +28247,7 @@ precision mediump float;
             if (far < 16 && y < 41.3) pushGroundShadow(x, y + 0.02, z, yaw, 0.26 * size * (kind === 'cube_kid' ? 0.9 : 1.15), 0.24 * size);
         }
         function drawCubeAVerse() {
+            if (inVents(player.x, player.y, player.z)) { drawVents(); return; }
             if (inBankVault(player.x, player.y, player.z)) { drawVault(); return; } // deep under the park you see only the vault
             const G = 41, P = CubePark, me = (x, z) => Math.hypot(x + 0.5 - player.x, z + 0.5 - player.z), at = (x, y, z, yaw = 0, scale = 1) => ({ x: x + 0.5, y, z: z + 0.5, yaw, scale }), t0 = elapsed, still = { time: t0 };
             if (!parkFolk.size) stepParkFolk(0);
@@ -28103,13 +28303,6 @@ precision mediump float;
             const book = parkPass();
             P.GOLD.forEach(([x, z], i) => { if (book.gold.includes(i) || me(x, z) > 90) return; const y = G + 1.5 + 0.2 * Math.sin(t0 * 2 + i); pushTurningCube(x + 0.5, y, z + 0.5, 0.42, t0 * 1.4 + i, 0.6, 0, 1.5); for (let k = 0; k < 6; k++) { const a = t0 * 2.2 + k * Math.PI / 3; pushBox(null, x + 0.45 + Math.cos(a) * 0.95, y - 0.05 + 0.35 * Math.sin(a * 1.5 + i), z + 0.45 + Math.sin(a) * 0.95, 0.10, 0.10, 0.10, [1, 0.82, 0.25]); } });
             for (let k = 0; k < 7; k++) { const [x, z] = P.polar(k * 51.4 + 22, 126); pushTurningCube(x, G + 66 + 7 * (k % 3) + Math.sin(t0 * 0.5 + k) * 2.4, z, 6.2, t0 * 0.2 + k, 0.5 + 0.2 * Math.sin(t0 * 0.3 + k), t0 * 0.55 + k * 9); }
-            // fireworks over the castle
-            for (let b = 0; b < 5; b++) {
-                const t = t0 * 0.36 + b * 0.2, shot = Math.floor(t), age = t - shot, h1 = hash2(shot, b, 31), h2 = hash2(shot, b, 57), x = (h1 - 0.5) * 120, z = P.CASTLE[1] + (h2 - 0.5) * 40, y = G + 92 + h1 * 34, col = STICKER[1 + Math.floor(h2 * 4.99)];
-                if (age < 0.25) { pushBox(null, x, G + 30 + (y - G - 30) * age * 4, z, 0.6, 2.4, 0.6, [1, 0.9, 0.6]); continue; }
-                const u = (age - 0.25) / 0.75, reach = 19 * (1 - (1 - u) * (1 - u)), w = 1.1 * (1 - u);
-                for (let k = 0; k < 44; k++) { const v = 1 - 2 * (k + 0.5) / 44, q = Math.sqrt(1 - v * v), a = k * 2.39996; pushBox(null, x + Math.cos(a) * q * reach, y + v * reach - u * u * 7, z + Math.sin(a) * q * reach, w, w, w, k % 5 ? col : [1, 1, 0.9]); }
-            }
             // confetti that never stops
             for (let k = 0; k < 40; k++) {
                 const span = 34, hx = hash2(k, 1, 91) * span, hz = hash2(k, 2, 91) * span, fall = 0.9 + hash2(k, 3, 91) * 0.8;
@@ -28192,6 +28385,65 @@ precision mediump float;
             const up = uy < 0 ? -1 : 1, c = camPosVec3;
             pushSkyPicture(c[0] + x * 54 - (rx + ux * up) * half, c[1] + y * 54 - uy * up * half, c[2] + z * 54 - (rz + uz * up) * half, rx * 2 * half, 0, rz * 2 * half, ux * up * 2 * half, uy * up * 2 * half, uz * up * 2 * half, px, 0, 256, 0, r, g, b, a);
         }
+        // ---- 🎆 Fireworks over the castle: a shell climbs with a tail of sparks, bursts with a flash, and its stars fly, slow down in the air, glow, fall and go out
+        const FIRE = { every: 7.5, rise: 1.7, kinds: ['peony', 'chrysanthemum', 'willow', 'ring', 'palm', 'two', 'crackle', 'cube'], sounds: {}, last: -9, loud: 0 };
+        const FIRE_COLS = [[1, 0.16, 0.14], [0.20, 0.95, 0.35], [0.25, 0.50, 1], [1, 0.75, 0.15], [0.85, 0.28, 1], [0.15, 0.92, 0.95], [1, 0.38, 0.72], [1, 0.50, 0.10]];
+        // The evening of the Cube-a-Verse: 0 = day, 1 = a dark blue sky for the big show. It comes slowly, about every five minutes, and it stays light enough to walk and build
+        const EVE = { every: 300, from: 45, to: 165, fade: 18 };
+        function cubeEve(t) { const q = ((t % EVE.every) + EVE.every) % EVE.every, k = Math.max(0, Math.min(1, Math.min((q - EVE.from) / EVE.fade, (EVE.to - q) / EVE.fade))); return k * k * (3 - 2 * k); }
+        const fireStars = new Map(); // kind -> the directions of its stars
+        function starsOf(kind) {
+            let list = fireStars.get(kind); if (list) return list; list = []; const ball = (n, fast, wild) => { for (let k = 0; k < n; k++) { const v = 1 - 2 * (k + 0.5) / n, q = Math.sqrt(1 - v * v), a = k * 2.39996, m = fast * (1 - wild * hash2(k, n, 17)); list.push([Math.cos(a) * q * m, v * m, Math.sin(a) * q * m, hash2(k, 5, 23), 0]); } };
+            if (kind === 'peony') ball(96, 1, 0.12); else if (kind === 'chrysanthemum') ball(72, 1.08, 0.06); else if (kind === 'willow') ball(60, 0.92, 0.35); else if (kind === 'two') { ball(80, 1, 0.1); list.forEach((o) => { o[4] = o[1] > 0 ? 1 : 0; }); } else if (kind === 'crackle') ball(84, 0.95, 0.5);
+            else if (kind === 'ring') { for (let k = 0; k < 44; k++) { const a = k * Math.PI / 22; list.push([Math.cos(a) * 1.15, Math.sin(a) * 0.35, Math.sin(a) * 1.1, hash2(k, 5, 23), 0]); } const n = list.length; ball(34, 0.45, 0.15); for (let k = n; k < list.length; k++) list[k][4] = 1; }
+            else if (kind === 'palm') { for (let k = 0; k < 13; k++) { const a = k * 2.39996, up = 0.15 + 0.75 * hash2(k, 3, 29), q = Math.sqrt(1 - up * up); list.push([Math.cos(a) * q, up, Math.sin(a) * q, hash2(k, 5, 23), 0]); } }
+            else for (const [a, b] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) for (let k = 0; k < 8; k++) { const t = (k / 7.5 * 2 - 1) * 0.72, p = a * 0.72, q = b * 0.72; list.push([t, p, q, 0.5, 0], [p, t, q, 0.5, 1], [p, q, t, 0.5, 2]); } // the edges of a cube
+            fireStars.set(kind, list); return list;
+        }
+        // One glowing streak from the point a to the point b, w wide, always turned to the eye. The middle of the sun picture is the glow
+        function pushGlow(ax, ay, az, bx, by, bz, w, r, g, b, al, proj, view) {
+            if (al < 0.012) return; if (skyLen + 54 > skyVerts.length) sendSky(proj, view, null);
+            const c = camPosVec3, mx = (ax + bx) / 2, my = (ay + by) / 2, mz = (az + bz) / 2, ex = c[0] - mx, ey = c[1] - my, ez = c[2] - mz, el = Math.hypot(ex, ey, ez) || 1; let dx = bx - ax, dy = by - ay, dz = bz - az, l = Math.hypot(dx, dy, dz);
+            if (l < 0.01) { dx = -ez / el; dy = 0; dz = ex / el; l = Math.hypot(dx, dz) || 1; } dx /= l; dy /= l; dz /= l; const half = Math.max(w, Math.hypot(bx - ax, by - ay, bz - az) * 0.62 + w * 0.5);
+            let sx = dy * ez - dz * ey, sy = dz * ex - dx * ez, sz = dx * ey - dy * ex; const sl = Math.hypot(sx, sy, sz) || 1; sx *= w / sl; sy *= w / sl; sz *= w / sl; dx *= half; dy *= half; dz *= half;
+            const V = skyVerts; let o = skyLen; for (const q of GLOW_CORNERS) { V[o++] = mx + dx * q[0] + sx * q[1]; V[o++] = my + dy * q[0] + sy * q[1]; V[o++] = mz + dz * q[0] + sz * q[1]; V[o++] = (128 + 120 * q[0]) / SKY_SHEET.W; V[o++] = (128 + 120 * q[1]) / SKY_SHEET.H; V[o++] = r; V[o++] = g; V[o++] = b; V[o++] = al; } skyLen = o;
+        }
+        const GLOW_CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]];
+        // Shell b at the time t: where it climbs and bursts, what kind it is, and how old it is
+        function fireShell(b, t) {
+            const c = t / FIRE.every + b * 0.2, shot = Math.floor(c), age = (c - shot) * FIRE.every, h = (n) => hash2(shot * 7 + b, b * 13 + 5, n), kind = FIRE.kinds[Math.floor(h(71) * FIRE.kinds.length) % FIRE.kinds.length], first = Math.floor(h(73) * FIRE_COLS.length) % FIRE_COLS.length;
+            return { shot, age, kind, col: FIRE_COLS[first], two: FIRE_COLS[(first + 2 + Math.floor(h(79) * 4)) % FIRE_COLS.length], x: (h(31) - 0.5) * 130, y: 41 + 88 + h(31) * 36, z: CubePark.CASTLE[1] + (h(57) - 0.5) * 44, lean: (h(61) - 0.5) * 16, size: 0.85 + 0.4 * h(83) };
+        }
+        function drawFireworks(proj, view) {
+            const wind = 1.6, eve = cubeEve(elapsed), c0 = camPosVec3; let n = 0;
+            if (eve > 0.02) for (let k = 0; k < 110; k++) { const a = k * 2.39996, up = 0.10 + 0.86 * hash2(k, 7, 41), q = Math.sqrt(1 - up * up) * 420, big = hash2(k, 9, 43), x = c0[0] + Math.cos(a) * q, y = c0[1] + up * 420, z = c0[2] + Math.sin(a) * q; if (parkSees(x, y, z, 2)) pushGlow(x, y, z, x, y, z, 1.1 + 1.7 * big * big, 1, 0.96, 0.86 + 0.14 * big, eve * (0.45 + 0.4 * big) * (0.8 + 0.2 * Math.sin(elapsed * (1.5 + big * 3) + k)), proj, view); } // stars
+            for (let b = 0; b < 5; b++) {
+                const f = fireShell(b, elapsed), G = 41, far = Math.hypot(f.x - camPosVec3[0], f.y - camPosVec3[1], f.z - camPosVec3[2]); if (far > 420) continue;
+                const t = f.age - FIRE.rise;
+                if (t > far / 340 && t < 1.5 && FIRE.sounds[b] !== f.shot) { FIRE.sounds[b] = f.shot; if (far < 190 && elapsed - FIRE.last > 1.6) { FIRE.last = elapsed; FIRE.loud = 0.34 * Math.exp(-far / 80); playCraftSfx('firework'); } } // the bang comes after the light
+                if (!parkSees(f.x, f.y - 30, f.z, 46, 74)) continue;
+                if (t < 0) { // it climbs, gets slower, and loses sparks
+                    const at = (q) => { const u = Math.max(0, q) / FIRE.rise, e = 1 - (1 - u) * (1 - u); return [f.x - f.lean * (1 - e), G + 24 + (f.y - G - 24) * e, f.z]; }; const p = at(f.age), q = at(f.age - 0.10); pushGlow(...q, ...p, 0.55, 1, 0.86, 0.55, 0.95, proj, view); n++;
+                    for (let k = 1; k < 18; k++) { const a = at(f.age - k * 0.045), old = k * 0.045, w = hash2(k + f.shot * 31, b, 7), v = hash2(k + f.shot * 17, b, 9); if (f.age - old < 0) break; const x = a[0] + (w - 0.5) * (0.3 + old * 2.6), y = a[1] - old * old * 5 - v * 0.8, z = a[2] + (v - 0.5) * (0.3 + old * 2.6); pushGlow(x, y - 0.35, z, x, y, z, 0.26, 1, 0.62, 0.22, (1 - old / 0.8) * (0.55 + 0.45 * w), proj, view); n++; } continue;
+                }
+                const K = f.kind, long = K === 'willow' ? 5.0 : K === 'palm' ? 3.4 : K === 'chrysanthemum' ? 3.6 : 2.9, slow = K === 'willow' ? 1.15 : 1.75, fast = (K === 'palm' ? 40 : 36) * f.size, tail = K === 'willow' ? 0.65 : K === 'palm' ? 0.5 : K === 'chrysanthemum' ? 0.38 : 0.13, u = t / long; if (u > 1.25) continue;
+                if (t < 0.32) { const e = 1 - t / 0.32; pushGlow(f.x, f.y, f.z, f.x, f.y, f.z, 24 * f.size * (0.6 + 0.4 * e), 1, 0.96, 0.88, e * e * 0.9, proj, view); } // the flash
+                for (let k = 0; k < 7; k++) { const a = k * 2.4, r = (4 + 7 * Math.min(1, t)) * (k ? 1 : 0), size = 10 + 7 * Math.min(1.4, t), al = 0.10 * Math.min(1, t * 4) * Math.max(0, 1 - u / 1.25); const x = f.x + Math.cos(a) * r + wind * t, y = f.y + Math.sin(a * 1.7) * r * 0.6 - t * 0.6, z = f.z + Math.sin(a) * r; pushGlow(x, y, z, x, y, z, size, 0.72 + f.col[0] * 0.2 * (1 - u), 0.72 + f.col[1] * 0.2 * (1 - u), 0.76 + f.col[2] * 0.2 * (1 - u), al, proj, view); } // the smoke
+                if (u > 1) continue; const list = starsOf(K), turn = f.shot * 1.7 + b, C = Math.cos(turn), S = Math.sin(turn);
+                const spot = (o, q, out) => { const e = (1 - Math.exp(-slow * q)) / slow, drop = 9.5 / slow * (q - e), vx = o[0] * C - o[2] * S, vz = o[0] * S + o[2] * C; out[0] = f.x + vx * fast * e + wind * q * 0.6; out[1] = f.y + o[1] * fast * e - drop; out[2] = f.z + vz * fast * e; };
+                const p = FIRE_A, q = FIRE_B, hot = Math.max(0, 1 - t / 0.35);
+                for (let k = 0; k < list.length; k++) {
+                    const o = list[k], life = u / (0.82 + 0.18 * o[3]); if (life >= 1) continue; const fade = life < 0.55 ? 1 : (1 - life) / 0.45, shake = life > 0.5 ? 0.55 + 0.45 * Math.sin(elapsed * (28 + 17 * o[3]) + k * 2.1) : 1;
+                    let c = K === 'cube' ? FIRE_COLS[[0, 2, 3][o[4]]] : o[4] ? f.two : f.col; if (K === 'willow' || (K === 'chrysanthemum' && life > 0.5)) c = FIRE_GOLD; const ember = Math.max(0, life - 0.7) / 0.3, r = c[0] + (1 - c[0]) * hot, g = (c[1] + (1 - c[1]) * hot) * (1 - 0.55 * ember), bl = (c[2] + (1 - c[2]) * hot) * (1 - 0.7 * ember), al = fade * shake;
+                    spot(o, t, p); const thick = (K === 'palm' ? 1.7 : 1.15) * (1 - 0.35 * life); let last = t; const parts = tail > 0.3 ? 3 : 1; q[0] = p[0]; q[1] = p[1]; q[2] = p[2];
+                    for (let m = 1; m <= parts; m++) { const back = Math.max(0, t - tail * m / parts); if (back >= last) break; const ax = q[0], ay = q[1], az = q[2]; spot(o, back, q); pushGlow(q[0], q[1], q[2], ax, ay, az, thick * (1 - 0.22 * (m - 1)), r, g, bl, al * (0.92 - 0.30 * (m - 1)), proj, view); last = back; n++; }
+                    pushGlow(p[0], p[1], p[2], p[0], p[1], p[2], thick * 0.55, 1, 0.97, 0.90, al * 0.9 * (1 - 0.6 * life), proj, view); // the white hot middle
+                    if (K === 'crackle' && life > 0.55 && Math.sin(elapsed * 37 + k * 12.7) > 0.86) pushGlow(p[0], p[1], p[2], p[0], p[1], p[2], 2.6, 1, 0.98, 0.85, 0.95, proj, view);
+                }
+            }
+            if (skyLen) sendSky(proj, view, null); return n;
+        }
+        const FIRE_A = [0, 0, 0], FIRE_B = [0, 0, 0], FIRE_GOLD = [1, 0.70, 0.26];
         const moonDir = [0, -1, 0];
         // Soft heaps that repeat without a seam: red = big heaps, green = another set for small detail and for clear and cloudy regions
         function paintClouds(size = 256) {
@@ -28535,8 +28787,9 @@ precision mediump float;
                 skyLight = 0.82;
             } else if (dimension === 'cube') { // the sky drifts slowly from blue to pink and back
                 const t = 0.5 + 0.5 * Math.sin(elapsed * 0.045);
-                sky = [0.55 + 0.33 * t, 0.80 - 0.08 * t, 1.0 - 0.06 * t];
-                skyLight = 1.0;
+                const eve = cubeEve(elapsed), k = 1 - eve;
+                sky = [(0.55 + 0.33 * t) * k + 0.055 * eve, (0.80 - 0.08 * t) * k + 0.060 * eve, (1.0 - 0.06 * t) * k + 0.190 * eve];
+                skyLight = 1.0 - 0.34 * eve;
             } else {
                 const undergroundDark = Math.max(0, Math.min(1, (48 - player.y) / 26));
                 const baseSky = skyState.sky;
@@ -28663,7 +28916,7 @@ precision mediump float;
                 }
             }
             if (skyProg && dimension === 'overworld' && !eyeInWater) drawSunAndMoon(proj, view, sunSide0, sunH0, skyState.nightFactor);
-            if (cloudProg && (dimension === 'overworld' || dimension === 'cube') && !eyeInWater && camPosVec3[1] < CLOUD_Y - 2) drawClouds(proj, view, dimension === 'cube' ? [1, 0.98, 1] : skyState.cloud, false);
+            if (cloudProg && (dimension === 'overworld' || dimension === 'cube') && !eyeInWater && camPosVec3[1] < CLOUD_Y - 2) drawClouds(proj, view, dimension === 'cube' ? [1 - 0.80 * cubeEve(elapsed), 0.98 - 0.78 * cubeEve(elapsed), 1 - 0.66 * cubeEve(elapsed)] : skyState.cloud, false);
             const realFlag = realisticMode ? 1.0 : 0.0;
             gl.useProgram(worldProg);
             gl.uniformMatrix4fv(wLoc.uProj, false, proj);
@@ -29137,6 +29390,8 @@ precision mediump float;
 
             if (cloudProg && dimension === 'overworld' && camPosVec3[1] > CLOUD_Y + 2) { drawClouds(proj, view, skyState.cloud, true); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.useProgram(colorProg); } // you fly over the clouds
 
+            if (dimension === 'cube' && skyProg && !inBankVault(player.x, player.y, player.z) && !inVents(player.x, player.y, player.z)) { drawFireworks(proj, view); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.useProgram(colorProg); } // 🎆
+
             // Pass 4: rain or snow, tested against the depth of the finished scene — a roof, tree or hill in front simply hides it
             if (dynFloatLen > rainStart) {
                 bindDynStream();
@@ -29459,7 +29714,7 @@ precision mediump float;
             const weatherTag = dimension === 'overworld' && weather === 'rain'
                 ? (precipSheltered ? ' • ☔ Dry (sheltered)' : (biome === 'snow' ? ' • ❄️' : ' • 🌧️'))
                 : '';
-            const timeTxt = dimension === 'nether' ? '🌋 Molten' : (dimension === 'end' ? '🐉 Boss Realm' : dimension === 'cube' ? '🌈 Always Day' : skyHud.label);
+            const timeTxt = dimension === 'nether' ? '🌋 Molten' : (dimension === 'end' ? '🐉 Boss Realm' : dimension === 'cube' ? (cubeEve(elapsed) > 0.5 ? '🎆 Evening Show' : '🌈 Sunny') : skyHud.label);
             const realisticTag = realisticMode ? ' • ✨ Realistic' : '';
             const coordTxt = `🌍 ${currentWorldName} • X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome] || bLabels.forest}${depthTag} • ${timeTxt}${weatherTag}${realisticTag} • ${diff.icon} ${diff.label}`;
             hctx.save();
@@ -31279,7 +31534,7 @@ announceStatus({
             const canTapPlaceOrUse = !locked && Boolean(
                 (ptrHit && (ptrHit.hit.id === 16 || ptrHit.hit.id === 22 || ptrHit.hit.id === 17 || ptrHit.hit.id === 27 || ptrHit.hit.id === 28 || ptrHit.hit.id === 29 || ptrHit.hit.id === 32 || ptrHit.hit.id === 154 || ptrHit.hit.id === 157 || ptrHit.hit.id === 158 || ptrHit.hit.id === 161 || ptrHit.hit.id === 166 || ptrHit.hit.id === 167 || ptrHit.hit.id === 170 || ptrHit.hit.id === 171 || ptrHit.hit.id === 174 || ptrHit.hit.id === 175))
                 || (heldIt && heldIt.blockId && ptrHit)
-                || (heldIt && (heldIt.toolType === 'bow' || heldIt.toolType === 'flint' || heldIt.armor || heldIt.throwable || heldIt.tameWolf || heldIt.spawnMob || heldIt.boneMeal || heldIt.saddleItem))
+                || (heldIt && (heldIt.toolType === 'bow' || heldIt.toolType === 'flint' || heldIt.toolType === 'hoe' || heldIt.armor || heldIt.throwable || heldIt.tameWolf || heldIt.spawnMob || heldIt.boneMeal || heldIt.saddleItem))
             );
 
             if (canTapPlaceOrUse) {

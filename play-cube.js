@@ -31,7 +31,8 @@
         const calm = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         let prog, floorProg, at, floorAt, vbo, ibo, floorBuf, count = 0, fine = 0;
         let N = 3, shown = null, pieces = [], queue = [], turn = null, grab = null, handed = null;
-        let yaw = calm || watch ? -0.68 : -1.9, pitch = 0.5, spin = 0, intro = calm || watch ? 0 : 1, frame = 0, last = 0, lens = [1, 1], lost = false;
+        const front = (yaw) => mul(around(0, 0.5), around(1, yaw));
+        let view = front(calm || watch ? -0.68 : -1.9), spin = 0, fall = 0, intro = calm || watch ? 0 : 1, frame = 0, last = 0, lens = [1, 1], lost = false;
 
         function build() {
             const make = (vs, fs) => {
@@ -71,7 +72,6 @@
             }
             pieces = [...all.values()];
         }
-        const look = () => mul(around(0, pitch), around(1, yaw));
         const wake = () => { if (!frame && !lost) { last = 0; frame = requestAnimationFrame(tick); } };
         const flush = () => { const end = queue.length ? queue[queue.length - 1] : turn; queue = []; turn = null; if (end) dress(end.after); };
 
@@ -89,7 +89,7 @@
             gl.useProgram(prog); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
             gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
             [[at.pos, 0], [at.nor, 12], [at.face, 24]].forEach(([a, off]) => { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 36, off); });
-            gl.uniformMatrix3fv(at.uLook, false, look()); gl.uniform2f(at.uLens, lens[0], lens[1]); gl.uniform1f(at.uSize, 3 / N);
+            gl.uniformMatrix3fv(at.uLook, false, view); gl.uniform2f(at.uLens, lens[0], lens[1]); gl.uniform1f(at.uSize, 3 / N);
             const live = turn || (grab && grab.layers ? grab : null), moved = live && around(live.axis, live.angle);
             for (const q of pieces) {
                 gl.uniformMatrix3fv(at.uTurn, false, live && live.layers.includes(q.p[live.axis]) ? moved : STILL);
@@ -108,16 +108,16 @@
                 turn.angle = turn.from + (end - turn.from) * e;
                 if (k >= 1) { const done = turn; turn = null; dress(done.after); }
             }
-            if (intro > 0 && !grab) { intro = Math.max(0, intro - dt / 1.1); yaw = -0.68 - 1.22 * intro * intro * intro; }
-            if (!grab) { yaw += spin * dt; spin *= Math.exp(-dt * 1.7); }
+            if (intro > 0 && !grab) { intro = Math.max(0, intro - dt / 1.1); view = front(-0.68 - 1.22 * intro * intro * intro); }
+            if (!grab) { if (Math.abs(spin) + Math.abs(fall) > 0.001) view = kit.roll(view, spin * dt, fall * dt); spin *= Math.exp(-dt * 1.7); fall *= Math.exp(-dt * 1.7); }
             draw();
-            if (turn || queue.length || intro > 0 || Math.abs(spin) > 0.02) wakeNext();
+            if (turn || queue.length || intro > 0 || Math.abs(spin) + Math.abs(fall) > 0.02) wakeNext();
         }
         const wakeNext = () => { if (!frame && !lost) frame = requestAnimationFrame(tick); };
 
         // which sticker is under the finger
         function hit(ev) {
-            const r = canvas.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width * 2 - 1) / lens[0], y = (1 - (ev.clientY - r.top) / r.height * 2) / lens[1], view = look();
+            const r = canvas.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width * 2 - 1) / lens[0], y = (1 - (ev.clientY - r.top) / r.height * 2) / lens[1];
             const o = back(view, [0, 0, 10]), d = back(view, [x, y, -1]);
             for (const side in SIDES) {
                 const [axis, s] = SIDES[side]; if (d[axis] * s >= 0) continue;
@@ -129,7 +129,7 @@
         canvas.addEventListener('pointerdown', (ev) => {
             if (grab || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
             if (!watch) flush();
-            spin = 0; intro = 0;
+            spin = fall = 0; intro = 0;
             grab = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, on: watch ? null : hit(ev), angle: 0 };
             try { canvas.setPointerCapture(ev.pointerId); } catch (_) { /* old browser */ }
             wake();
@@ -137,10 +137,10 @@
         canvas.addEventListener('pointermove', (ev) => {
             if (!grab || ev.pointerId !== grab.id) return;
             const dx = ev.clientX - grab.x, dy = ev.clientY - grab.y;
-            if (!grab.on) { yaw += dx * 0.009; pitch = Math.max(-1.4, Math.min(1.4, pitch + dy * 0.009)); spin = dx * 0.3; grab.x = ev.clientX; grab.y = ev.clientY; wake(); return; }
+            if (!grab.on) { view = kit.roll(view, dx * 0.009, dy * 0.009); spin = dx * 0.3; fall = dy * 0.3; grab.x = ev.clientX; grab.y = ev.clientY; wake(); return; }
             if (!grab.layers) {
                 if (Math.hypot(dx, dy) < 9) return;
-                const view = look(); let best = 0;
+                let best = 0;
                 for (let k = 0; k < 3; k++) if (k !== grab.on.axis) {
                     const t = view.slice(k * 3, k * 3 + 2), l = Math.hypot(t[0], t[1]) || 1, along = (dx * t[0] - dy * t[1]) / l;
                     if (Math.abs(along) <= Math.abs(best)) continue;
@@ -184,9 +184,9 @@
                 if (queue.length > 3 && turns.length <= 3) for (const q of queue) q.long = Math.min(q.long, 0.07); // fast fingers: catch up
                 wake();
             },
-            home() { yaw = -0.68; pitch = 0.5; spin = 0; wake(); },
+            home() { view = front(-0.68); spin = fall = 0; intro = 0; wake(); },
             dance() { if (!calm) { spin = 9; wake(); } },
-            state: () => ({ N, shown, pieces, queue, turn, yaw, pitch, grab, lens }), draw
+            state: () => ({ N, shown, pieces, queue, turn, view: view.slice(), grab, lens }), draw
         };
     }
     window.PlayCube = { create, placeOf, wayOf, SIDES };

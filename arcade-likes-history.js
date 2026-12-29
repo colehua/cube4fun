@@ -1568,7 +1568,7 @@
                 }
             } else if (typeof global.switchGame === 'function') {
                 const hasPanel = Boolean(document.getElementById('panel-' + target));
-                const hasMega = Boolean(global.MegaArcade200 && typeof global.MegaArcade200.has === 'function' && global.MegaArcade200.has(target));
+                const hasMega = Boolean(global.MegaArcade200 && typeof global.MegaArcade200.has === 'function' && global.MegaArcade200.has(target)) || (Array.isArray(global.MEGA_200_GAMES) && global.MEGA_200_GAMES.some((g) => g.id === target));
                 if (hasPanel || hasMega) {
                     global.switchGame(target);
                 }

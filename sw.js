@@ -5,7 +5,7 @@
 // Range streams & cross-origin APIs (Firebase, WCA, YouTube, Fonts).
 // =========================================================================
 
-const CACHE_NAME = 'cube4fun-app-v238';
+const CACHE_NAME = 'cube4fun-app-v241';
 
 const APP_SHELL_URLS = [
     './',
@@ -31,6 +31,7 @@ const APP_SHELL_URLS = [
     './news-feed.json',
     './blog.html',
     './rocket-vault.html',
+    './vault-ninja-art.js',
     './secret.html',
     './offline.html',
     './theme.css',
@@ -53,6 +54,7 @@ const APP_SHELL_URLS = [
     './game-home.js',
     './arcade-face-net.js',
     './cubecraft-books.js',
+    './game-packs.js',
     './arcade-extra-games-a.js',
     './arcade-extra-games-b.js',
     './arcade-extra-games-c.js',
@@ -84,8 +86,10 @@ const APP_SHELL_URLS = [
     './arcade-props.js',
     './arcade-props-5.png',
     './arcade-mega-200-catalog.js',
+    './arcade-mega-200-art.js',
     './arcade-mega-200-engines-a.js',
     './arcade-mega-200-engines-b.js',
+    './arcade-mega-200-engines-c.js',
     './gangnam-music.js',
     './cube-solver-engine.js',
     './cube-solver-worker.js',
@@ -99,14 +103,27 @@ const APP_SHELL_URLS = [
     './apple-touch-icon.png'
 ];
 
+// Files with a version in the address (name.js?v=12) come from this store at once; a fresh copy is fetched behind the scenes for the next visit.
+// This store stays when the app cache is renewed, so an update loads only the files that are really new.
+const FILE_CACHE = 'cube4fun-files';
+const isVersioned = (url) => /\.(js|css|png|webp|jpg)$/i.test(url.pathname) && /^\?v=[\w.-]+$/.test(url.search);
+async function keepFile(req, res) {
+    const cache = await caches.open(FILE_CACHE), path = new URL(req.url).pathname;
+    await cache.put(req, res);
+    for (const old of await cache.keys()) if (new URL(old.url).pathname === path && old.url !== req.url) await cache.delete(old); // the version before goes
+}
+// Game packs that the page loads itself: no second download at the start of an update, when an older copy can stand in offline
+const isPack = (url) => /arcade-(extra-games|mega-200)|cubecraft-books|arcade-mini3d/.test(url);
+
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
             // Best-effort per-asset precache so one slow file never aborts install
             return Promise.allSettled(
-                APP_SHELL_URLS.map((url) =>
-                    cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
-                )
+                APP_SHELL_URLS.map(async (url) => {
+                    if (isPack(url) && await caches.open(FILE_CACHE).then((c) => c.match(url, { ignoreSearch: true })).catch(() => null)) return;
+                    await cache.add(new Request(url, { cache: 'reload' })).catch(() => {});
+                })
             );
         }).then(() => self.skipWaiting())
     );
@@ -117,7 +134,7 @@ self.addEventListener('activate', (event) => {
         caches.keys().then((keys) =>
             Promise.all(
                 keys
-                    .filter((key) => key.startsWith('cube4fun-app-') && key !== CACHE_NAME)
+                    .filter((key) => key.startsWith('cube4fun-app-') && key !== CACHE_NAME) // 'cube4fun-files' stays
                     .map((key) => caches.delete(key))
             )
         ).then(() => self.clients.claim())
@@ -145,20 +162,36 @@ self.addEventListener('fetch', (event) => {
     // Skip large videos and PowerPoint files so iPhone storage stays light and streaming stays fast
     if (path.endsWith('.mp4') || path.endsWith('.pptx') || path.endsWith('.webm')) return;
 
+    if (isVersioned(url)) {
+        event.respondWith(
+            caches.open(FILE_CACHE).then((cache) => cache.match(req)).then((cached) => {
+                const fresh = () => fetch(req).then((res) => {
+                    if (res && res.ok && res.type === 'basic') keepFile(req, res.clone()).catch(() => {});
+                    return res;
+                });
+                if (!cached) return fresh();
+                event.waitUntil(new Promise((done) => setTimeout(done, 8000)).then(fresh).catch(() => {})); // later, when the page is ready
+                return cached;
+            }).catch(async () => (await caches.match(req, { ignoreSearch: true })) || new Response('Offline — reconnect to load this resource.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }))
+        );
+        return;
+    }
+
     const isNavigation = req.mode === 'navigate' || path.endsWith('.html') || path.endsWith('/');
     const isCodeAsset = path.endsWith('.js') || path.endsWith('.css') || path.endsWith('.webmanifest') || path.endsWith('.json') || path.endsWith('.txt') || path.endsWith('.vtt');
 
     if (isNavigation || isCodeAsset) {
         // Network-First: fresh updates immediately when online, seamless cached app when offline
+        const slow = isNavigation ? new Promise((done) => setTimeout(() => caches.open(CACHE_NAME).then((c) => c.match(req, { ignoreSearch: true })).then((hit) => { if (hit) done(hit); }).catch(() => {}), 3000)) : new Promise(() => {});
         event.respondWith(
-            fetch(req)
+            Promise.race([slow, fetch(req)
                 .then((res) => {
                     if (res && res.ok && res.type === 'basic') {
                         const copy = res.clone();
                         caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
                     }
                     return res;
-                })
+                })])
                 .catch(async () => {
                     const cached = await caches.match(req, { ignoreSearch: true });
                     if (cached) return cached;

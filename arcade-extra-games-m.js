@@ -340,8 +340,12 @@
                 else { if (pb) { pb.classList.remove('paused'); pb.textContent = '⏸️ Pause'; } lastTs = performance.now(); raf = requestAnimationFrame(loop); }
             }
 
-            function jump() { if (p.z <= getSupportHeight(p.x, p.y) + 2) { p.vz = 320; safeSfx('jump'); } }
+            // A jump keeps the way you run. A press shortly before you land or just after the edge counts too
+            let want = 0, coyote = 0, jumpHeld = false;
+            function jump() { want = 0.16; }
+            const JUMP_BTN = { x: W - 66, y: H - 62, r: 46 };
 
+            function getSupportFurniture(x, y) { return furniture.find((f) => Math.abs(x - f.x) <= f.w * 0.5 + 10 && Math.abs(y - f.y) <= f.d * 0.5 + 10) || null; }
             function getSupportHeight(x, y) {
                 for (const f of furniture) {
                     if (Math.abs(x - f.x) <= f.w * 0.5 + 10 && Math.abs(y - f.y) <= f.d * 0.5 + 10) return f.h;
@@ -352,7 +356,7 @@
             function update(dt) {
                 animT += dt;
                 for (const f of furniture) {
-                    if (f.drift) f.y = f.baseY + Math.sin(animT * (1.1 + room * 0.14) + f.ph) * f.drift;
+                    if (f.drift) { const y = f.baseY + Math.sin(animT * (1.1 + Math.min(8, room) * 0.14) + f.ph) * f.drift; f.dy = y - f.y; f.y = y; }
                 }
                 let mx = 0, my = 0;
                 if (keys.KeyD || keys.ArrowRight) mx += 1;
@@ -362,8 +366,15 @@
                 if (drag) { mx += drag.dx; my += drag.dy; }
                 const ml = Math.hypot(mx, my);
                 if (ml > 0.05) { mx = (mx / Math.max(1, ml)) * 225; my = (my / Math.max(1, ml)) * 225; }
-                p.x = Math.max(32, Math.min(W - 32, p.x + mx * dt));
-                p.y = Math.max(58, Math.min(H - 40, p.y + my * dt));
+                // Full steering on the ground and in the air, in every direction. In the air the speed stays when you let go, so you fly on
+                const stand = getSupportFurniture(p.x, p.y), ground = p.z <= (stand ? stand.h : 0) + 2 && p.vz <= 0;
+                coyote = ground ? 0.1 : Math.max(0, coyote - dt); want = Math.max(0, want - dt);
+                const steer = ground ? 16 : ml > 0.05 ? 9 : 0.9, k = Math.min(1, steer * dt); p.vx += (mx - p.vx) * k; p.vy += (my - p.vy) * k;
+                if (ground && stand && stand.drift) p.y += stand.dy || 0; // you ride on the furniture
+                if (jumpHeld && ground) want = 0.05;
+                if (want > 0 && coyote > 0) { p.vz = 335; want = 0; coyote = 0; if (ml > 0.05) { p.vx = mx * 1.12; p.vy = my * 1.12; } safeSfx('jump'); }
+                p.x = Math.max(32, Math.min(W - 32, p.x + p.vx * dt));
+                p.y = Math.max(58, Math.min(H - 40, p.y + p.vy * dt));
                 p.vz -= 780 * dt;
                 p.z += p.vz * dt;
                 const sup = getSupportHeight(p.x, p.y);
@@ -381,7 +392,7 @@
                             draw('🌋 MELTED IN LAVA!', `Reached Room ${room} • Score: ${score}`, '#f87171');
                             return;
                         }
-                        p.x = 110; p.y = 240; p.z = 26; p.vz = 0;
+                        p.x = 110; p.y = 240; p.z = 26; p.vz = p.vx = p.vy = 0; want = 0;
                     }
                 }
                 for (const k of keyItems) {
@@ -443,6 +454,12 @@
                     for (const k of keyItems) if (!k.got) { ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔑', k.f.x, k.f.y + 6); }
                     drawMiniCubie(ctx, p.x, p.y - p.z * 0.4, 28);
                 }
+                if (active && !overlayTitle) { // the jump button and the stick under the finger
+                    ctx.save(); ctx.globalAlpha = jumpHeld !== false ? 0.95 : 0.7; ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#dcfce7'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(JUMP_BTN.x, JUMP_BTN.y, JUMP_BTN.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#ffffff'; ctx.font = '800 19px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('JUMP', JUMP_BTN.x, JUMP_BTN.y);
+                    if (drag && drag.far > 9) { ctx.globalAlpha = 0.45; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(drag.sx, drag.sy, 52, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(drag.sx + drag.dx * 40, drag.sy + drag.dy * 40, 20, 0, Math.PI * 2); ctx.fill(); }
+                    ctx.restore();
+                }
                 if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
             }
 
@@ -453,32 +470,40 @@
             }
             function renderIdle() { buildRoom(1); draw('🌋 FLOOR IS LAVA 3D!', 'WASD/Drag Move • Space/Tap Jump across 3D Sofas & Tables • Grab 🔑 Keys to Escape!', '#f97316'); }
 
+            // One finger (or the mouse) steers. The button, or any second finger, jumps, and you go on running
             canvas.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
                 if (!active) { start(); return; }
                 if (paused) { togglePause(); return; }
                 const pt = getCanvasPoint(canvas, e);
-                if (pt.x > W - 130 && pt.y > H - 120) { jump(); return; }
-                drag = { id: e.pointerId, sx: pt.x, sy: pt.y, dx: 0, dy: 0 };
+                if (drag || Math.hypot(pt.x - JUMP_BTN.x, pt.y - JUMP_BTN.y) < JUMP_BTN.r + 14) { jump(); jumpHeld = e.pointerId; return; }
+                drag = { id: e.pointerId, sx: pt.x, sy: pt.y, dx: 0, dy: 0, at: animT, far: 0 };
+                try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
             });
             canvas.addEventListener('pointermove', (e) => {
                 if (!drag || e.pointerId !== drag.id || !active || paused) return;
-                const pt = getCanvasPoint(canvas, e);
-                drag.dx = Math.max(-1, Math.min(1, (pt.x - drag.sx) / 36));
-                drag.dy = Math.max(-1, Math.min(1, (pt.y - drag.sy) / 36));
+                const pt = getCanvasPoint(canvas, e), x = pt.x - drag.sx, y = pt.y - drag.sy, m = Math.hypot(x, y);
+                drag.dx = x / Math.max(36, m); drag.dy = y / Math.max(36, m); drag.far = Math.max(drag.far, m);
+                if (m > 60) { drag.sx = pt.x - x / m * 60; drag.sy = pt.y - y / m * 60; } // the stick follows the finger, so you can turn at once
             });
-            canvas.addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.id) { if (Math.hypot(drag.dx, drag.dy) < 0.2) jump(); drag = null; } });
+            const letGo = (e) => {
+                if (jumpHeld === e.pointerId) jumpHeld = false;
+                if (drag && e.pointerId === drag.id) { if (e.type === 'pointerup' && drag.far < 9 && animT - drag.at < 0.35) jump(); drag = null; }
+            };
+            for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, letGo);
             window.addEventListener('keydown', (e) => {
                 if (!isPanelActive('floorislava') || isTypingTarget(e)) return;
                 if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
                 if (e.code === 'KeyP') { togglePause(); return; }
                 if (!active && (e.code === 'Space' || e.code === 'Enter')) { start(); return; }
-                if (e.code === 'Space' && !e.repeat) jump();
+                if (e.code === 'Space') { if (!e.repeat) jump(); jumpHeld = 'key'; }
                 keys[e.code] = true;
             });
-            window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+            window.addEventListener('keyup', (e) => { keys[e.code] = false; if (e.code === 'Space' && jumpHeld === 'key') jumpHeld = false; });
+            window.addEventListener('blur', () => { for (const k of Object.keys(keys)) keys[k] = false; drag = null; jumpHeld = false; });
 
             if (global.Cube3D) global.Cube3D.mountToggle('floorislava', () => { if (!active) renderIdle(); else draw(); });
+            global.__getLavaRoomState = () => ({ p, furniture, keyItems, room, lives, keysGot, keysNeed, drag, active, support: getSupportHeight(p.x, p.y), put(x, y, z) { p.x = x; p.y = y; p.z = z; p.vx = p.vy = p.vz = 0; } });
             registerGame('floorislava', {
                 start, togglePause,
                 stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },

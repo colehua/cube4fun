@@ -2257,7 +2257,7 @@ try {
         assert.notEqual(reg._testGetBlock(hc0.x + 10, hc0.y + 40, hc0.z), 0, 'Haunted Castle CENTRAL bell-tower must be THICK 21-wide (solid wall at ax=10, dy=40!)');
         assert.equal(reg._testGetBlock(hc0.x + 16, hc0.y + 4, hc0.z + 36), 29, 'Gate skulls must hide TREASURE CHESTS inside (right skull vault chest at dx+1,dy-3,dz+2)!');
         assert.ok(Core.BLOCKS[113] && Core.BLOCKS[113].name === 'Block of Netherite', 'Block of Netherite (113) must exist for skull treasure');
-        assert.deepEqual(Object.keys(Core.ITEMS).filter(k => /netherite/i.test(Core.ITEMS[k].name) && !Core.ITEMS[k].armor), ['b_113'], 'There must be exactly ONE netherite: the Block of Netherite');
+        assert.deepEqual(Object.keys(Core.ITEMS).filter(k => /netherite/i.test(Core.ITEMS[k].name) && !Core.ITEMS[k].armor && !Core.ITEMS[k].toolType), ['b_113'], 'There must be exactly ONE netherite material: the Block of Netherite');
         assert.ok(Core.BLOCKS[191] && Core.BLOCKS[191].name === 'Basalt' && Core.BLOCKS[189] && Core.BLOCKS[190] && Core.BLOCKS[192] && Core.BLOCKS[193], 'Nether biome blocks (Nylium/Basalt/Blackstone/Soul Soil) must exist');
         // 🪜 Stairs to EVERY layer: ground->2nd, 2nd->3rd, 3rd->roof/bell, turret spirals
         assert.equal(reg._testGetBlock(hc0.x - 8, hc0.y + 1, hc0.z + 5), 93, 'Ground->2nd stairwell first step must exist');
@@ -2735,9 +2735,9 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=101') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync29') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=102') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync30') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
-        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync29'), `${accPage} must stay synced on arcade-accounts.js?v=1sync23`);
+        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync30'), `${accPage} must stay synced on arcade-accounts.js?v=1sync23`);
     }
     const mpSlotSrc = fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8');
     assert.ok(mpSlotSrc.includes("slotSuffix ? ('__' + slotSuffix) : ''") && mpSlotSrc.includes('liveSlotDoc: true'), 'arcade-multiplayer.js must write Guest live updates to dedicated zero-contention per-slot Firestore docs');
@@ -3777,7 +3777,7 @@ try {
         assert.notEqual(Core.getItemSpriteInfo('cooked_mutton').dataUrl, Core.getItemSpriteInfo('cooked_porkchop').dataUrl, 'Mutton must have its own dedicated lamb-chop picture distinct from Porkchop');
         assert.notEqual(Core.getItemSpriteInfo('rotten_flesh').dataUrl, Core.getItemSpriteInfo('steak').dataUrl, 'Rotten Flesh must have its own dedicated tattered picture distinct from Steak');
         assert.notEqual(Core.getItemSpriteInfo('rainbow_apple').dataUrl, Core.getItemSpriteInfo('apple').dataUrl, 'Rainbow Apple must have its own prismatic rainbow picture');
-        const hdTools = ['wood_pick', 'stone_pick', 'iron_pick', 'diamond_pick', 'wood_axe', 'iron_axe', 'wood_sword', 'stone_sword', 'iron_sword', 'diamond_sword', 'rainbow_sword', 'bow', 'arrow', 'flint_steel'];
+        const hdTools = ['wood_pick', 'stone_pick', 'iron_pick', 'diamond_pick', 'wood_axe', 'iron_axe', 'wood_sword', 'stone_sword', 'iron_sword', 'diamond_sword', ...['wood', 'stone', 'iron', 'diamond', 'netherite'].flatMap((t) => ['shovel', 'hoe', 'axe'].map((k) => `${t}_${k}`)), 'netherite_pick', 'netherite_sword', 'mushroom_stew', 'rainbow_sword', 'bow', 'arrow', 'flint_steel'];
         for (const tk of hdTools) {
             const info = Core.getItemSpriteInfo(tk);
             assert.equal(info.gridSize, 24, `Tool "${tk}" must be upgraded to HD 24x24 pixel art (got ${info.gridSize})`);
@@ -5414,9 +5414,9 @@ try {
     fail('3 New Unique Games (#198–#200) VM smoke test', err);
 }
 
-// 4n. 10 Upgraded Unique Mega Engines (35 total, 56 games) + "newest" Search Order (#1 -> #3 -> #2) + Secret 💰 Money Bag Coin Editor
+// 4n. 10 Upgraded Unique Mega Engines (43 total, 64 games) + "newest" Search Order (#1 -> #3 -> #2) + Secret 💰 Money Bag Coin Editor
 try {
-    // Part A: All 56 Mega 200 games & 35 unique engines (including the 10 brand-new anti-clone engines)
+    // Part A: All 64 Mega 200 games & 43 unique engines (including the 10 brand-new anti-clone engines)
     const mWin = {
         document: { readyState: 'complete', getElementById() { return null; }, querySelector() { return null; }, querySelectorAll() { return []; }, addEventListener() {} },
         addEventListener() {}, localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} },
@@ -5427,7 +5427,8 @@ try {
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-mega-200-catalog.js'), 'utf8'), mCtx, { filename: 'arcade-mega-200-catalog.js' });
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-mega-200-engines-a.js'), 'utf8'), mCtx, { filename: 'arcade-mega-200-engines-a.js' });
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-mega-200-engines-b.js'), 'utf8'), mCtx, { filename: 'arcade-mega-200-engines-b.js' });
-    assert.equal(mWin.MEGA_200_GAMES.length, 56, 'Mega catalog must have 56 curated unique games');
+    mWin.MEGA_200_ART = null; vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-mega-200-art.js'), 'utf8'), mCtx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-mega-200-engines-c.js'), 'utf8'), mCtx, { filename: 'arcade-mega-200-engines-c.js' });
+    assert.equal(mWin.MEGA_200_GAMES.length, 64, 'Mega catalog must have 64 curated unique games');
     const newEngines = ['mirror_optics', 'star_constellation', 'sonar_ping', 'clockwork_gears', 'sand_physics', 'sheep_herder', 'logic_gates', 'bot_programmer', 'sym_mirror', 'pipe_valves'];
     for (const ne of newEngines) assert.ok(mWin.MEGA_200_ENGINES[ne], `Upgraded unique engine "${ne}" must exist`);
     const noopCtx = new Proxy({
@@ -5438,6 +5439,7 @@ try {
         createLinearGradient(){ return { addColorStop(){} }; },
         createRadialGradient(){ return { addColorStop(){} }; }
     }, { get(t, p) { return p in t ? t[p] : (() => {}); } });
+    mWin.document.createElement = () => ({ width: 0, height: 0, getContext: () => noopCtx });
     for (const g of mWin.MEGA_200_GAMES) {
         const eng = mWin.MEGA_200_ENGINES[g.engine];
         assert.ok(eng, `Engine "${g.engine}" missing for "${g.id}"`);
@@ -5447,6 +5449,42 @@ try {
         if (eng.onKeyDown) eng.onKeyDown('Space', ' ', S);
         for (let i = 0; i < 4; i++) { S.elapsed += 0.05; if (eng.update) eng.update(0.05, S); }
         if (eng.render) eng.render(noopCtx, S);
+    }
+    { // The painted places and figures: every catalog game has its own place, nothing throws in any state, and no two games share a place
+        const paintCtx = () => new Proxy({ measureText: (t) => ({ width: String(t).length * 9 }), createLinearGradient: () => ({ addColorStop(k) { assert.ok(k >= 0 && k <= 1); } }), createRadialGradient: (a, b, r, c, d, q) => { assert.ok(r >= 0 && q >= 0, 'no negative glow'); return { addColorStop() {} }; }, arc: (x, y, r) => assert.ok(r >= 0 && Number.isFinite(x + y + r), 'circle ' + [x, y, r]), ellipse: (x, y, a, b) => assert.ok(a >= 0 && b >= 0 && Number.isFinite(x + y + a + b), 'oval ' + [x, y, a, b]), drawImage: (im, x, y, w, h) => { shown.push(im); assert.ok(Number.isFinite(x + y + (w || 0) + (h || 0)), 'picture place'); } }, { get: (t, p) => (p in t ? t[p] : () => {}), set: (t, p, v) => { t[p] = v; return true; } });
+        let shown = []; mWin.document.createElement = () => { const g = paintCtx(); return { width: 0, height: 0, getContext: () => g }; };
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-mega-200-art.js'), 'utf8'), mCtx, { filename: 'arcade-mega-200-art.js' });
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-mega-200-engines-c.js'), 'utf8'), mCtx, { filename: 'arcade-mega-200-engines-c.js' });
+        const ART = mWin.MEGA_200_ART, ids = mWin.MEGA_200_GAMES.map((g) => g.id), places = new Set(), ctx2 = paintCtx();
+        assert.equal([...ART.ids()].sort().join(), [...ids].sort().join(), 'a painted place for every catalog game'); assert.ok(ART.drawn().every((id) => ids.includes(id)) && ART.drawn().length >= 50, 'own figures: ' + ART.drawn().length);
+        for (const g of mWin.MEGA_200_GAMES) {
+            const eng = mWin.MEGA_200_ENGINES[g.engine], S = { W: 780, H: 480, game: g, keys: {}, ptr: { x: 390, y: 240, down: false, moved: false }, score: 0, elapsed: 0, sfx() {}, addScore(p) { this.score += p || 0; }, addPopup() {}, burst() {}, setStats() {}, gameOver() { this.end = true; } };
+            shown = []; assert.equal(ART.back(ctx2, g.id, 780, 480), true, g.id + ' place: ' + (ART.error && ART.error.stack)); places.add(shown[0]); eng.init(S);
+            for (let i = 0; i < 260; i++) { S.elapsed += 0.05; if (i % 23 === 5) { S.ptr.moved = true; S.ptr.x = 60 + (i * 97) % 660; S.ptr.y = 50 + (i * 61) % 380; S.ptr.down = i % 2 === 0; if (eng.onPointerDown) eng.onPointerDown(S.ptr.x, S.ptr.y, 0, S); } if (i % 31 === 7 && eng.onKeyDown) eng.onKeyDown('Space', ' ', S); if (i === 200) S.keys.Space = true; if (eng.update) eng.update(0.05, S); if (S.end) { S.end = false; eng.init(S); } if (i % 5 === 0) { const own = ART.draw(ctx2, S, eng); assert.ok(!ART.error, `${g.id}: ${ART.error && ART.error.stack}`); assert.equal(own, ART.drawn().includes(g.id)); } }
+        }
+        assert.equal(places.size, 64, 'no two games share a place');
+    }
+
+    { // The eight new games can be won and lost: a player who plays well comes far, and nobody who does nothing goes on for ever
+        const run = (id, sec, bot) => { const g = mWin.MEGA_200_GAMES.find((q) => q.id === 'm_' + id), e = mWin.MEGA_200_ENGINES[id], S = { W: 780, H: 480, game: g, keys: {}, ptr: { x: 390, y: 240, down: false, moved: false }, score: 0, elapsed: 0, sfx() {}, addScore(p) { this.score += p || 0; }, addPopup() {}, burst() {}, setStats() {}, gameOver(m) { this.end = this.end || m || 'end'; } }; e.init(S); for (let i = 0; i < sec * 60 && !S.end; i++) { S.elapsed += 1 / 60; if (bot) bot(S, e, i); e.update(1 / 60, S); for (const k of Object.keys(S)) if (typeof S[k] === 'number') assert.ok(Number.isFinite(S[k]), id + '.' + k); } return S; };
+        const best = (id, sec, bot, n = 3) => Array.from({ length: n }, () => run(id, sec, bot)).sort((a, b) => b.elapsed - a.elapsed || b.score - a.score)[0], idle = {}; for (const id of ['penguin_dive', 'traffic_cop', 'scoop_tower', 'elevator_boss', 'chameleon', 'rope_swinger']) { idle[id] = run(id, 240); assert.ok(idle[id].end, id + ': doing nothing ends the game (' + idle[id].score + ')'); assert.ok(idle[id].elapsed > 3, id + ': time to start'); }
+        const slope = (x) => (0.0062 * 62 * Math.cos(x * 0.0062)) + 26 * 0.0141 * Math.cos(x * 0.0141 + 1.3), p = best('penguin_dive', 90, (S) => { S.ptr.down = slope(S.x + S.vx * 0.12) > 0.05; }); assert.ok(p.x / p.elapsed > idle.penguin_dive.x / idle.penguin_dive.elapsed * 1.15, 'Diving makes the penguin faster ' + p.x / p.elapsed); assert.ok(p.elapsed > 45, 'A good penguin goes far: ' + p.elapsed);
+        const c = best('traffic_cop', 70, (S, e, i) => { if (i % 150 === 149) e.turn(S); }); assert.ok(c.done > 25 && c.elapsed > 40, 'Cars get over the crossing: ' + c.done + ' in ' + c.elapsed);
+        const s = best('scoop_tower', 60, (S, e) => { const n = S.stack.length, [tx, ty] = e.spot(S, n - 1), up = Math.max(0, 408 - ty - 210), f = S.fall.filter((q) => !q.lost && !q.bad && q.y - up < ty).sort((a, b) => b.y - a.y)[0]; S.ptr.moved = true; S.ptr.x = f ? S.x + Math.max(-26, Math.min(26, f.x - tx)) : S.x; }); assert.ok(s.top >= 8, 'A tower of scoops grows: ' + s.top);
+        const l = best('elevator_boss', 80, (S) => { if (S.door > 0 || S.y !== S.goal) return; const want = [...S.in.map((q) => [q.to, q.mood]), ...(S.in.length < 5 ? S.wait.map((q) => [q.f, q.mood]) : [])]; if (want.length) S.goal = want.sort((a, b) => a[1] * 6 + Math.abs(a[0] - S.y) - b[1] * 6 - Math.abs(b[0] - S.y))[0][0]; }); assert.ok(l.done > 20 && l.elapsed > 55, 'The lift brings people: ' + l.done + ' in ' + l.elapsed);
+        const h = run('chameleon', 60, (S, e) => { e.paint(S, e.wall(S, S.scroll + 200).c); }); assert.ok(!h.end && h.hp === 3 && h.streak > 8, 'The right colour hides you: ' + h.streak);
+        const a = best('airport', 80, (S, e) => { for (const f of S.fly) if (!f.land && !f.sure) { const T = f.kind === 'plane' ? [250, 330] : [600, 170]; S.ptr.down = true; e.onPointerDown(f.x, f.y, 0, S); const n = Math.ceil(Math.hypot(T[0] - f.x, T[1] - f.y) / 14); for (let i = 1; i <= n; i++) e.onPointerMove(f.x + (T[0] - f.x) * i / n, f.y + (T[1] - f.y) * i / n, S); e.onPointerUp(0, 0, S); } }, 5); assert.ok(a.done >= 4, 'Planes follow their line and land: ' + a.done);
+        const r = best('rope_swinger', 60, (S, e) => { if (S.on) { if (S.x > S.on.x + S.len * 0.5 && S.vy < 0) { S.ptr.down = false; } } else if (S.vy > 40 || S.start) { S.ptr.down = true; e.grab(S); if (!S.on) S.ptr.down = false; } }, 6); assert.ok(r.far > 2500, 'Swinging goes far: ' + r.far);
+        { const e = mWin.MEGA_200_ENGINES.draw_ramp; let solved = 0; for (let n = 1; n <= 12; n++) { let ok = false; for (let t = 0; t < 60 && !ok; t++) { const S = { W: 780, H: 480, ptr: { down: true }, keys: {}, score: 0, elapsed: 0, sfx() {}, addScore(q) { this.score += q; }, addPopup() {}, burst() {}, setStats() {}, gameOver() { this.end = true; } }; e.init(S); S.lvl = n; e.level(S); const F = S.from, C = S.cup, d = Math.sign(C.x - F.x), bow = (t % 10) * 14 - 40, y0 = 92 + (t % 3) * 14, end = C.x - d * (20 + (t % 6) * 14), y1 = C.y - 42 - Math.floor(t / 10) * 12; e.onPointerDown(F.x - d * 24, y0 - 12, 0, S); for (let i = 1; i <= 30; i++) { const u = i / 30; e.onPointerMove(F.x - d * 24 + (end - F.x + d * 24) * u, y0 + (y1 - y0) * u + bow * Math.sin(u * Math.PI), S); } e.onPointerUp(0, 0, S); assert.ok(S.ink >= 0 && S.ink < 760, 'Drawing costs ink'); e.go(S); for (let i = 0; i < 900 && S.ball; i++) e.update(1 / 60, S); ok = S.won > 0; } if (ok) solved++; else if (process.env.SOFT) console.log('ramp level', n, 'not solved by one line'); } assert.ok(solved >= 9, 'One line is enough for most ramps: ' + solved); }
+    }
+
+    { // Reversi and 4 in a row have their real rules
+        const eng = mWin.MEGA_200_ENGINES.card_board, play = (id, pick, rounds) => { const g = mWin.MEGA_200_GAMES.find((q) => q.id === id), S = { W: 780, H: 480, game: g, keys: {}, ptr: {}, score: 0, elapsed: 0, sfx() {}, addScore(p) { this.score += p; }, addPopup() {}, burst() {}, setStats() {}, gameOver() { this.end = true; } }; eng.init(S); const m = g.cfg.mode, c = 336 / S.n; let ends = 0, was = 0;
+            for (let i = 0; i < 40000 && !S.end && S.round <= rounds; i++) { if (S.turn === 1 && !S.over) { const list = eng.moves(S, m, 1); assert.ok(list.length, 'your turn has a move'); const [r, q] = pick(S, list, eng), before = S.board.flat().filter(Boolean).length; eng.onPointerDown(222 + (q + 0.5) * c, 66 + (r + 0.5) * c, 0, S); assert.equal(S.board.flat().filter(Boolean).length, before + 1); } eng.update(0.1, S); if (S.over > 0 && !was) ends++; was = S.over > 0; } return { S, ends }; };
+        const any = (S, l) => l[Math.floor(Math.random() * l.length)], good = (S, l, e) => [...l].sort((a, b) => e.flips(S.board, ...b, 1).length - e.flips(S.board, ...a, 1).length)[0];
+        const B = [[0, 2, 2, 1], [2, 2, 0, 0], [2, 0, 2, 0], [1, 0, 0, 2]]; assert.equal(eng.flips(B, 0, 0, 1).length, 4, 'whole lines turn over, not only the next disc; a line without an end does not'); assert.equal(eng.flips(B, 3, 1, 1).length, 0);
+        let won = 0, lost = 0; for (let i = 0; i < 25; i++) for (const [id, pick] of [['m_reversi_ai', good], ['m_ttt_4x4', any]]) { const { S, ends } = play(id, pick, 6); assert.ok(S.end || S.round > 6, id + ' always comes to an end'); assert.ok(ends >= 1); won += S.wins; lost += S.lost; if (S.end) assert.equal(S.lost, 3); } assert.ok(won > 5 && lost > 20, `won ${won}, lost ${lost}: the computer is good, but you can win`);
+        const S = { W: 780, H: 480, game: mWin.MEGA_200_GAMES.find((q) => q.id === 'm_ttt_4x4'), sfx() {}, addScore(p) { this.score = (this.score || 0) + p; }, addPopup() {}, setStats() {} }; eng.init(S); S.board = [[1, 1, 1, 0], [2, 2, 0, 0], [2, 0, 0, 0], [0, 0, 0, 0]]; eng.onPointerDown(222 + 3.5 * 84, 66 + 0.5 * 84, 0, S); assert.equal(S.won, 1); assert.equal(S.wins, 1); assert.ok(S.score >= 120 && S.line.length === 4);
     }
 
     // Part B: "newest" search order (#1 newest, #3 newest, #2 newest) verified directly against games.html picker markup & logic
@@ -5507,7 +5545,7 @@ try {
     assert.ok(gamesHtml.includes('id="secret-coin-bag-btn"') && gamesHtml.includes('href="game-mode3.html"'), 'Top bar 💰 money bag must open Secret Game Mode 3 (game-mode3.html)');
     assert.ok(gamesHtml.includes('id="secret-coin-bag-wallet-btn"'), 'Coin Bank dialog 💰 money bag must also link to Secret Game Mode 3');
 
-    pass('56 Mega games (35 unique engines, 10 upgraded), "newest" search (#1→#3→#2 order) & Secret 💰 Money Bag -> Game Mode 3 verified');
+    pass('64 Mega games (43 unique engines, 10 upgraded), "newest" search (#1→#3→#2 order) & Secret 💰 Money Bag -> Game Mode 3 verified');
 } catch (err) {
     fail('Upgraded Mega engines / newest search / secret coin bag smoke test', err);
 }
@@ -6814,7 +6852,7 @@ try {
     }
     const packCSrcNow = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-c.js'), 'utf8');
     assert.ok(!packCSrcNow.includes('initTugwarGame'), 'Pack C must not contain the deleted Tug of War engine');
-    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=22') && upHtml.includes('arcade-extra-games-a.js?v=35'), 'cache-busters must be bumped for Pack A/C changes');
+    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=22') && upHtml.includes('arcade-extra-games-a.js?v=36'), 'cache-busters must be bumped for Pack A/C changes');
 
     // Behavioral: Rush doubles coin rewards; XP Scholar multiplies XP (extracted real functions)
     {
@@ -6948,7 +6986,7 @@ try {
             'arcade-extra-games-g.js', 'arcade-extra-games-i.js', 'arcade-extra-games-l.js',
             'arcade-extra-games-m.js', 'arcade-extra-games-n.js', 'arcade-extra-games-o.js',
             'arcade-extra-games-s.js', 'arcade-extra-games-t.js',
-            'arcade-mega-200-engines-a.js', 'arcade-mega-200-engines-b.js',
+            'arcade-mega-200-engines-a.js', 'arcade-mega-200-art.js', 'arcade-mega-200-engines-b.js',
             'game-mode2-engine.js', 'game-mode3-engine.js'
         ]) {
             const src = fs.readFileSync(path.join(ROOT, packFile), 'utf8');
@@ -6998,7 +7036,7 @@ try {
 try {
     const ghNew = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
     const megaNew = fs.readFileSync(path.join(ROOT, 'arcade-mega-200-engines-b.js'), 'utf8');
-    assert.ok(ghNew.includes('arcade-mega-200-engines-b.js?v=8'), 'games.html must load bumped arcade-mega-200-engines-b.js?v=8');
+    assert.ok(ghNew.includes('arcade-mega-200-engines-b.js?v=9'), 'games.html must load bumped arcade-mega-200-engines-b.js?v=9');
     for (const [name, src] of [['games.html', ghNew], ['arcade-mega-200-engines-b.js', megaNew]]) {
         const over4 = [...src.matchAll(/data-new-days="(\d+)"/g)].filter(m => Number(m[1]) > 4);
         assert.equal(over4.length, 0, `${name} must never have data-new-days > 4 (found ${over4.length})`);
@@ -7734,6 +7772,9 @@ try { // One netherite, the dragon, Code rules
     const { sandbox, run, reg, CC, Core } = bootCraft();
     const known = new Set(Object.keys(Core.ITEMS));
     for (const r of Core.RECIPES) for (const k of [r.out, ...Object.keys(r.cost)]) assert.ok(known.has(k), `Recipe ${r.id} uses the unknown item ${k}`);
+    // every netherite tool: you can craft it, and it is better than the diamond one
+    for (const kind of ['pick', 'axe', 'shovel', 'hoe', 'sword']) { const best = Core.ITEMS[`netherite_${kind}`], dia = Core.ITEMS[`diamond_${kind}`]; assert.ok(best && dia && best.tier === 5 && best.speed > dia.speed && best.dmg >= dia.dmg, kind); assert.ok(Core.RECIPES.some((r) => r.out === `netherite_${kind}` && r.cost.b_113 && r.cost[`diamond_${kind}`]), kind); for (const t of ['wood', 'stone', 'iron', 'diamond']) assert.ok(Core.RECIPES.some((r) => r.out === `${t}_${kind}`), `${t} ${kind}`); }
+    assert.equal(new Set(Core.RECIPES.map((r) => r.id)).size, Core.RECIPES.length, 'Every recipe has its own name');
     CC.makeWorld('Old', 'survival', 'normal');
     const old = JSON.parse(JSON.stringify(run('snapshotCurrentWorld()')));
     old.inv = { netherite: 3, netherite_ingot: 70, b_113: 5, diamond: 1 };
@@ -7744,6 +7785,7 @@ try { // One netherite, the dragon, Code rules
     run('applyLoadedWorldRecord(global.__old)');
     assert.deepEqual({ ...run('inv') }, { b_113: 78, diamond: 1 }, 'Old kinds of netherite must be added up into the one Block of Netherite');
     assert.equal(run("chestStore['overworld:1,2,3'][0].id"), 'b_113', 'Netherite in old chests must become Blocks of Netherite');
+    { const at = JSON.parse(run("(() => { const x = Math.floor(player.x) + 3, z = Math.floor(player.z) + 3, y = Math.floor(world.groundHeight(x + 0.5, z + 0.5)); world.set(x, y - 1, z, 1); world.set(x, y, z, 0); return JSON.stringify([x, y, z]); })()")); run(`hoeAt({ hit: { x: ${at[0]}, y: ${at[1] - 1}, z: ${at[2]}, id: 1 } })`); assert.equal(run(`world.get(${at.join()})`), 164, 'A hoe makes a wheat field'); }
     const levelBefore = run('xpLevel');
     run("mobs.push({ type: 'dragon', x: 0, y: 80, z: 0, hp: 1, maxHp: 40 }); handleMobDeath(mobs[mobs.length - 1], mobs.length - 1)");
     reg._testStep(0.05);
@@ -8233,6 +8275,24 @@ try { // 🔒 the prison of the Cube-a-Verse
       assert.equal(run('freeCrook(jailed()[0])'), false, 'Not without the keys'); keys(); const c0 = run('jailed().find((j) => !j.old)'); stand(J.cells[c0.cell][0], -1.5); assert.equal(look(), 'jailopen'); run('useParkSpot()'); assert.equal(run('jailed().length'), 8); assert.equal(run('bank.keys'), false, 'One cell only'); assert.equal(run(`crooks[${c0.id}].caught`), false); run('for (let i = 0; i < 100; i++) stepCrooks(0.05)'); assert.ok(run(`(() => { const c = crooks[${c0.id}]; const [lx, lz] = CubePark.toLocal(CubePark.PRISON, c.x, c.z); return Math.abs(lx) > 13 || lz > 12; })()`), 'It runs away');
       keys(); const old = run('jailed().find((j) => j.old)'); stand(J.cells[old.cell][0], -1.5); assert.equal(look(), 'jailopen'); run('useParkSpot()'); assert.equal(run('jailed().length'), 7); run(`catchCrook(crooks[${c0.id}], false)`); }
     run('king.clock = KING_EVERY; stepKing(0.05)'); assert.equal(run('jailed().length'), 3, 'With the next round of the King the six sneak out again');
+    { // two secret ways out: 20 flushes of the toilet, and a vent with a giant maze behind it
+      const look = () => { run('parkLookCd = 0; stepPark(0.02)'); return run('parkSpot && parkSpot.kind'); }, face = (lx, lz) => { const [a, b] = run('cellPoint')(run('bank.cell'), lx, lz); let best = 0, most = -9; for (let k = 0; k < 360; k++) { P.yaw = k * Math.PI / 180; const d = run('lookDir()'), q = d.x * (a - P.x) + d.z * (b - P.z); if (q > most) { most = q; best = P.yaw; } } P.yaw = best; P.pitch = 0; };
+      const jailMe = () => { run("inv.b_113 = 5; bank.loot = { b_113: 5 }; bankJail('Test.')"); assert.ok(run('bank.cell') >= 0); assert.equal(run('inv.b_113 || 0'), 0); };
+      jailMe(); assert.equal(look(), 'bankdig', 'First you see the bars'); face(0.72, -6.3); assert.equal(look(), 'bankflush', 'You see the toilet');
+      for (let k = 0; k < 19; k++) { run('elapsed += 1; useParkSpot()'); assert.equal(look(), 'bankflush'); } assert.ok(run('bank.cell') >= 0 && run('secret.flood') < 0, '19 times is not enough'); run('elapsed += 1; useParkSpot()'); assert.ok(run('secret.flood') >= 0, 'The flood');
+      let top = 0; for (let i = 0; i < 160 && run('bank.cell') >= 0; i++) { run('elapsed += 0.05; stepPark(0.05)'); top = Math.max(top, P.y); assert.ok([P.x, P.y, P.z].every(Number.isFinite)); } assert.equal(run('bank.cell'), -1, 'You are free'); assert.ok(top > 43.4 && top < 44.4, `Through the window (${top})`); { const [lx, lz] = park.toLocal(J, P.x - 0.5, P.z - 0.5); assert.ok(lz < -8.5 && Math.abs(lx) < 12, `Behind the prison (${lx}, ${lz})`); assert.ok(!park.wallAt(Math.round(P.x - 0.5), 41, Math.round(P.z - 0.5)) && !park.wallAt(Math.round(P.x - 0.5), 42, Math.round(P.z - 0.5))); } assert.equal(run('inv.b_113'), 5, 'You keep what you took');
+      jailMe(); assert.equal(run('secret.flushes'), 0); face(-1.5, -4.75); assert.equal(look(), 'bankventin'); run('useParkSpot()'); assert.equal(run('bank.cell'), -1); const L = run('CubeLand'), V = L.VENT, M = L.ventMaze; run('stepPark(0.05)'); assert.ok(run('inVents(player.x, player.y, player.z)'), 'You stay in the vents'); assert.equal(look(), 'bankventback');
+      assert.ok(M.dist.every((d) => d >= 0), 'Every room is connected'); assert.ok(M.dist[0] >= 40, `The way is long (${M.dist[0]} rooms)`); let X = P.x, Z = P.z, n = 0; const air = (px, pz) => { H.getChunk(Math.floor(px / 16), Math.floor(pz / 16), true); return [1, 2].every((h) => H.get(Math.floor(px), V.floor + h, Math.floor(pz)) === 0) && H.get(Math.floor(px), V.floor, Math.floor(pz)) !== 0 && H.get(Math.floor(px), V.top, Math.floor(pz)) !== 0; };
+      for (let go; (go = L.ventNext(X, Z)); n++) { assert.ok(n < 400); assert.ok(air(X, Z) && air(X + go[0], Z + go[1]) && air(X + 2 * go[0], Z + 2 * go[1]), 'A free pipe with a floor and a roof'); X += 2 * go[0]; Z += 2 * go[1]; } assert.equal(n, M.dist[0]);
+      for (let a = -1; a <= M.W; a++) for (const b of [0, M.W - 1]) if (a >= 0 && a < M.W) for (const [p, q] of [[a, b], [b, a]]) { H.getChunk(Math.floor((V.x + p) / 16), Math.floor((V.z + q) / 16), true); assert.ok(H.get(V.x + p, V.floor + 1, V.z + q) !== 0, 'No hole at the edge'); } assert.equal(H.set(V.x + 1, V.floor, V.z + 1, 0), false, 'Nobody breaks the vents');
+      run('dynFloatLen = 0; drawCubeAVerse()'); P.x = X; P.z = Z; assert.equal(look(), 'bankventout'); run('useParkSpot()'); { const [, lz] = park.toLocal(J, P.x - 0.5, P.z - 0.5); assert.ok(lz < -8.5 && Math.abs(P.y - 41) < 0.1); } run('stepPark(0.05)'); assert.ok(Math.abs(P.y - 41) < 0.1); assert.equal(run('bank.cell'), -1); assert.ok(!run("JAIL_WORDS.some((w) => /toilet|flush|vent|maze/i.test(w))"), 'The crooks do not know it'); }
+    { // 🎆 the fireworks: every kind has its stars, shells climb, burst high over the castle, fall and go out; nothing is ever broken or without an end
+      const F = run('FIRE'); for (const k of F.kinds) { const list = run('starsOf')(k); assert.ok(list.length >= 13 && list.length <= 130, `${k}: ${list.length}`); for (const o of list) assert.ok(o.length === 5 && o.every(Number.isFinite) && Math.hypot(o[0], o[1], o[2]) < 1.7, k); assert.equal(run('starsOf')(k), list, 'made once'); }
+      { const E = run('cubeEve'), all = Array.from({ length: 3000 }, (_, i) => E(i * 0.1)); assert.ok(all.every((v) => v >= 0 && v <= 1) && Math.max(...all) === 1 && Math.min(...all) === 0, 'Day and evening'); assert.ok(all.filter((v) => v === 0).length > 1500, 'More day than evening'); for (let i = 1; i < all.length; i++) assert.ok(Math.abs(all[i] - all[i - 1]) < 0.02, 'The evening comes slowly'); assert.equal(E(0), 0); }
+      const seen = new Set(), shell = run('fireShell'), C = park.CASTLE; for (let t = 0; t < 900; t += 0.7) for (let b = 0; b < 5; b++) { const f = shell(b, t); seen.add(f.kind); assert.ok(f.age >= 0 && f.age <= F.every && f.y > 120 && f.y < 175 && Math.abs(f.x) < 70 && Math.abs(f.z - C[1]) < 25, 'High over the castle'); } assert.equal(seen.size, F.kinds.length, 'Every kind comes');
+      run('camPosVec3[0] = 0.5; camPosVec3[1] = 44; camPosVec3[2] = -60; frustumPlanes24.fill(0); __glow = []; __push = pushGlow; pushGlow = (...a) => { __glow.push(a); }'.replace(/__/g, 'globalThis.__')); let most = 0, some = 0; const t0 = run('elapsed');
+      for (let i = 0; i < 300; i++) { run('elapsed += 0.05; globalThis.__glow.length = 0; drawFireworks(new Float32Array(16), new Float32Array(16))'); const G = run('globalThis.__glow'); most = Math.max(most, G.length); if (G.length) some++; for (const q of G) for (let k = 0; k < 11; k++) assert.ok(Number.isFinite(q[k]), 'A broken spark'); for (const q of G) assert.ok(q[1] > 41 && q[7] <= 1.001 && q[8] <= 1.001 && q[9] <= 1.001 && q[7] >= 0 && q[8] >= 0 && q[9] >= 0, 'Colours and height'); }
+      assert.ok(some > 280 && most > 150 && most < 2600, `${some} pictures with sparks, at most ${most}`); run('pushGlow = globalThis.__push; globalThis.__sent = 0; globalThis.__send = sendSky; sendSky = () => { globalThis.__sent += skyLen / 54; for (let k = 0; k < skyLen; k++) if (!Number.isFinite(skyVerts[k])) throw new Error("broken corner"); skyLen = 0; }; drawFireworks(new Float32Array(16), new Float32Array(16)); sendSky = globalThis.__send'); assert.equal(run('skyLen'), 0, 'All sparks are sent'); assert.ok(run('globalThis.__sent') > 20); assert.ok(run('elapsed') > t0); }
     pass('CubeCraft: the Cube Prison has nine cells; every crook that you, the police or the King catch sits behind bars, and you can visit and talk to them');
 } catch (err) {
     fail('CubeCraft prison', err);
@@ -8262,6 +8322,7 @@ try { // 🏦 the bank: 1000 chests, the alarm, the lasers, the jail and a frien
     const inCell = () => { const [lx, lz] = park.toLocal(park.PRISON, P.x - 0.5, P.z - 0.5), c = park.PRISON.cells[bank.cell]; return Math.abs(lx - c[0]) < 1.2 && lz > -5.8 && lz < -3.2 && Math.abs(P.y - 41) < 2; };
     for (const yaw of [0, 1.6, 3.1, 4.7]) { P.yaw = yaw; run('keys.Space = true'); walk(40); run('keys.Space = false'); assert.ok(inCell(), 'You stay in the cell'); } run("travelToDimension('overworld'); damagePlayer(100, 'x', true)"); assert.equal(run('dimension'), 'cube'); assert.ok(run('hearts') > 5); assert.ok(run('jailed()').every((j) => j.cell !== bank.cell), 'The cell is yours alone');
     // five minutes of work, not less; it is saved, and a new start of the world does not free you
+    for (let i = 0; i < 24 && (run('parkLookCd = 0; stepPark(0.01)'), spot() !== 'bankdig'); i++) P.yaw += 0.27; assert.equal(spot(), 'bankdig', 'Look at the bars, not at the toilet');
     step(10); assert.equal(run('bank.mined'), 0); run('useParkSpot()'); step(100, 0.1); assert.ok(Math.abs(bank.mined - 10) < 0.2, `${bank.mined}`); run('useParkSpot()'); step(20); assert.ok(bank.mined < 10.3, 'You rest');
     const save = run('JSON.parse(JSON.stringify(snapshotCurrentWorld()))'); assert.equal(save.bank.cell, bank.cell); run('resetBank()'); assert.equal(bank.cell, -1); run('resetBank')(save.bank); assert.ok(bank.cell === save.bank.cell && bank.mined >= 9 && bank.loot.b_113 === 74 && bank.on); for (const bad of [{ cell: 99, loot: { nope: 5, b_113: -3 } }, 'x', { cell: 'a' }]) { run('resetBank')(bad); assert.ok(bank.cell === -1 && !Object.keys(bank.loot).length); } run('resetBank')(save.bank);
     let t = 0; run('stepPark(0.05); useParkSpot()'); while (bank.cell >= 0 && t < 400) { step(10, 0.1); t++; } assert.ok(Math.abs(t - 290) <= 2, `Five minutes together (${t + 10} s)`); assert.equal(run('inv.b_113'), 74, 'Free, and the money is yours'); step(10); assert.ok(!inCell || Math.abs(park.toLocal(park.PRISON, P.x - 0.5, P.z - 0.5)[1] + 1.2) < 0.2, 'You stand in front of the bars'); assert.ok(run("Boolean(travelToDimension('overworld'))")); run("travelToDimension('cube')");
@@ -8858,10 +8919,11 @@ try {
     assert.ok(run("(() => { let n = 0; for (const L of [3, 12, 35, 77]) { pvzLevel = L; pvzMode = 'levels'; beginPvzBattle(L); buildPvzWaveQueue(1); n += pvzWaveQueue.filter((q) => q.food).length === 1; } return n; })()") === 4, 'Every wave needs one green zombie');
     // The book knows every plant and every zombie
     for (const id of order) { run(`pvzInfoPlant = '${id}'; renderPvzPlantInfo()`); const card = pv.els['pvz-plant-info'].innerHTML; assert.ok(card.includes(plants[id].name) && card.includes('Damage') && card.includes('Plant Food') && !card.includes('undefined'), `${id}: its info card is not complete`); }
-    // ℹ️ a blue i on every plant: in the chooser, on the slots, and in a battle (the battle waits)
-    { const dots = (id) => (pv.els[id].innerHTML.match(/class="pvz-i"/g) || []).length; run("pvzTab = 'all'; pvzMode = 'levels'; pvzLevelUnlocked = 100; pvzLoadout = PVZ_PLANT_ORDER.slice(0, 7); openPvzPlantPicker({ forStart: true })"); assert.equal(dots('pvz-almanac-grid'), order.length, 'Every plant has its info button'); assert.equal(dots('pvz-picker-slots'), 7); run('renderPvzSeedSlots()'); assert.equal(dots('pvz-slot-tray'), 7); assert.equal(run('PVZ_PLANT_ORDER.every((id) => pvzInfoDot(id).includes("stopPropagation"))'), true);
+    // ℹ️ a blue i on every plant in the chooser, and only the i opens the info. In a battle there is no i, so nobody presses it by accident
+    { const dots = (id) => (pv.els[id].innerHTML.match(/class="pvz-i"/g) || []).length; run("pvzTab = 'all'; pvzMode = 'levels'; pvzLevelUnlocked = 100; pvzLoadout = PVZ_PLANT_ORDER.slice(0, 7); openPvzPlantPicker({ forStart: true })"); assert.equal(dots('pvz-almanac-grid'), order.length, 'Every plant has its info button'); assert.equal(dots('pvz-picker-slots'), 7); run('renderPvzSeedSlots()'); assert.equal(dots('pvz-slot-tray'), 0, 'No info button on the cards of a battle'); assert.ok((pv.els['pvz-slot-tray'].innerHTML.match(/data-pvz-plant/g) || []).length === 7); assert.equal(run('PVZ_PLANT_ORDER.every((id) => pvzInfoDot(id).includes("stopPropagation"))'), true);
         const had = run('pvzLoadout.join()'); pv.els['pvz-picker-dialog'].open = true; run("showPvzPlantInfo('melonpult')"); assert.ok(pv.els['pvz-plant-info'].innerHTML.includes('Melon-Pult')); assert.equal(run('pvzLoadout.join()'), had, 'The info button does not change your slots'); pv.els['pvz-picker-dialog'].open = false;
-        run("beginPvzBattle(1); showPvzPlantInfo('peashooter')"); assert.ok(pv.els['pvz-book-info'].innerHTML.includes('Peashooter')); assert.equal(run('pvzPaused'), true, 'The battle waits'); assert.equal(run('pvzBookPausedBattle'), true, 'Closing the book lets it go on'); run('pvzPaused = false; pvzBookPausedBattle = false'); assert.equal(run("showPvzPlantInfo('nobody')"), false); }
+        run("togglePvzLoadoutPlant('melonpult'); togglePvzLoadoutPlant('peashooter'); togglePvzLoadoutPlant('peashooter')"); assert.equal(run('pvzInfoPlant'), null, 'A tap on a plant picks it and shows no info'); assert.equal(pv.els['pvz-plant-info'].hidden, true);
+        run("pvzLoadout = PVZ_PLANT_ORDER.slice(0, 7); beginPvzBattle(1); renderPvzSeedSlots()"); assert.equal(dots('pvz-slot-tray'), 0); run("showPvzPlantInfo('peashooter')"); assert.ok(pv.els['pvz-book-info'].innerHTML.includes('Peashooter')); assert.equal(run('pvzPaused'), true, 'The battle waits'); assert.equal(run('pvzBookPausedBattle'), true, 'Closing the book lets it go on'); run('pvzPaused = false; pvzBookPausedBattle = false'); assert.equal(run("showPvzPlantInfo('nobody')"), false); }
     // 🧟 the zombie button: found and not found, and it remembers
     run("pvzFound = null; localStorage.setItem('cube_pvz_zombies', ''); pvzLevelUnlocked = 1; pvzLevel = 1; pvzMode = 'levels'; openPvzBook('zombies')"); const zGrid = () => pv.els['pvz-book-grid'].innerHTML, hidden = () => zGrid().split('???').length - 1;
     assert.equal(hidden(), kinds.length, 'A new player has found nobody'); assert.ok(pv.els['pvz-book-tabs'].innerHTML.includes(`0 of ${kinds.length} found`)); run("showPvzBookPage('cone')"); assert.ok(pv.els['pvz-book-info'].innerHTML.includes('Not found yet') && !pv.els['pvz-book-info'].innerHTML.includes('Conehead') && pv.els['pvz-book-info'].innerHTML.includes(run("pvzFirstMeet('cone')")));
@@ -9037,7 +9099,14 @@ try { // the big 3D cube of the home page
     assert.ok(!P.solved(), 'Scramble must mix it'); assert.ok(H.state().playing);
     const c = node('home-cube'), before = JSON.stringify(P.stickers()), drag = (x0, y0, x1, y1) => { c.on.pointerdown({ clientX: x0, clientY: y0, pointerId: 1 }); for (let k = 1; k <= 6; k++) { c.on.pointermove({ clientX: x0 + (x1 - x0) * k / 6, clientY: y0 + (y1 - y0) * k / 6 }); go(1); } c.on.pointerup({}); go(40); };
     drag(200, 200, 290, 205); assert.notEqual(JSON.stringify(P.stickers()), before, 'A drag on the cube must turn a layer'); assert.equal(H.state().moves, 1);
-    const yaw = H.state().yaw, now = JSON.stringify(P.stickers()); drag(8, 8, 80, 8); assert.notEqual(H.state().yaw, yaw, 'A drag next to the cube looks around'); assert.equal(JSON.stringify(P.stickers()), now);
+    const yaw = H.state().view.join(), now = JSON.stringify(P.stickers()); drag(8, 8, 80, 8); assert.notEqual(H.state().view.join(), yaw, 'A drag next to the cube looks around'); assert.equal(JSON.stringify(P.stickers()), now);
+    { // every side can come to the bottom and to the top: there is no stop. view[axis * 3 + 1] = how far this side looks up
+        const up = (k) => H.state().view[k * 3 + 1], reach = (x0, y0, x1, y1, test, what) => { for (let i = 0; i < 40; i++) { if (test()) return; drag(x0, y0, x1, y1); go(400); } assert.fail(what); };
+        assert.ok(up(1) > 0.5, 'White starts at the top'); reach(6, 10, 6, 40, () => up(1) < -0.9, 'White goes to the bottom'); before2(); reach(6, 10, 6, 40, () => up(1) > 0.9, 'And all the way round'); reach(6, 40, 6, 10, () => up(1) < -0.9, 'The other way too');
+        function before2() { const old = JSON.stringify(P.stickers()); drag(200, 200, 290, 205); assert.notEqual(JSON.stringify(P.stickers()), old, 'A sticker turns when the cube is upside down'); }
+        for (const [k, sign] of [[0, 1], [0, -1], [2, 1], [2, -1], [1, 1]]) { for (let i = 0; i < 400 && up(k) * sign < 0.9; i++) { if (i % 9 < 5) drag(6, 10, 6, 34); else drag(6, 6, 30, 6); go(300); } assert.ok(up(k) * sign > 0.9, `Side ${k} ${sign} can be on top`); }
+        const v = H.state().view; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) assert.ok(Math.abs(v[a * 3] * v[b * 3] + v[a * 3 + 1] * v[b * 3 + 1] + v[a * 3 + 2] * v[b * 3 + 2] - (a === b ? 1 : 0)) < 1e-9, 'The cube keeps its form');
+    }
     go(400); node('home-cube-solve').on.click(); go(1500); assert.ok(P.solved(), 'Solve must solve it'); assert.equal(H.state().history.length, 0); assert.ok(!frames.length || H.state().queue.length === 0);
     pass('Home page: the 3D cube turns, mixes and solves itself, the hint for the secret rocket is there');
 } catch (err) {
@@ -9076,7 +9145,7 @@ try { // the realistic models of the arcade games: one picture with all of them,
 
 try { // the realistic cube of the Virtual Cube Playground
     const html = fs.readFileSync(path.join(ROOT, 'play.html'), 'utf8'), inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((c) => c.includes('function rotateLayerCW'));
-    assert.ok(html.indexOf('home-cube.js?v=2') < html.indexOf('play-cube.js?v=2') && html.indexOf('play-cube.js?v=2') < html.indexOf('function rotateLayerCW'), 'The cube files must load before the page script');
+    assert.ok(html.indexOf('home-cube.js?v=3') < html.indexOf('play-cube.js?v=3') && html.indexOf('play-cube.js?v=3') < html.indexOf('function rotateLayerCW'), 'The cube files must load before the page script');
     const world = (with3d) => {
         const nodes = {}, frames = [], doc = {}; let clock = 0;
         const fakeGl = new Proxy({}, { get: (t, k) => (k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : /^[A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });
@@ -9107,7 +9176,11 @@ try { // the realistic cube of the Virtual Cube Playground
     const drag = (x0, y0, x1, y1) => { c.on.pointerdown({ clientX: x0, clientY: y0, pointerId: 1, pointerType: 'touch' }); for (let q = 1; q <= 5; q++) c.on.pointermove({ clientX: x0 + (x1 - x0) * q / 5, clientY: y0 + (y1 - y0) * q / 5, pointerId: 1 }); c.on.pointerup({ clientX: x1, clientY: y1, pointerId: 1 }); };
     const clean = look(); c.on.pointerdown({ clientX: 170, clientY: 230, pointerId: 1, pointerType: 'touch' }); c.on.pointerup({ clientX: 170, clientY: 230, pointerId: 1 }); assert.notEqual(look(), clean, 'A tap must turn a side'); w.go(60);
     assert.equal(JSON.stringify(st().shown), look(), 'After the turn the cube must show the real colours'); let was = look(); drag(150, 230, 230, 235); assert.notEqual(look(), was, 'A drag must turn a layer'); w.go(60); assert.equal(JSON.stringify(st().shown), look());
-    was = look(); drag(150, 230, 164, 230); w.go(60); assert.equal(look(), was, 'A small drag must spring back'); assert.equal(st().turn, null); const yaw = st().yaw; drag(8, 8, 60, 20); assert.notEqual(st().yaw, yaw, 'A drag beside the cube must look around'); assert.equal(look(), was);
+    was = look(); drag(150, 230, 164, 230); w.go(60); assert.equal(look(), was, 'A small drag must spring back'); assert.equal(st().turn, null); const yaw = st().view.join(); drag(8, 8, 60, 20); assert.notEqual(st().view.join(), yaw, 'A drag beside the cube must look around'); assert.equal(look(), was);
+    { // white can go to the bottom and on, all the way round, and the layers still turn there
+        const up = () => st().view[4], reach = (test, what) => { for (let i = 0; i < 40; i++) { if (test()) return; drag(6, 10, 6, 40); w.go(200); } assert.fail(what); }; reach(() => up() < -0.9, 'White goes to the bottom'); assert.equal(look(), was);
+        drag(150, 230, 230, 235); assert.notEqual(look(), was, 'A layer turns when the cube is upside down'); w.go(60); assert.equal(JSON.stringify(st().shown), look()); reach(() => up() > 0.9, 'And all the way round'); run('glossyCube.home()'); assert.ok(up() > 0.8);
+    }
     // the hint must still solve the cube after turns by finger
     run('scramblePlayground()'); w.go(5); for (const [x, y, a, b] of [[150, 230, 230, 235], [170, 170, 172, 260], [150, 280, 60, 275], [190, 230, 190, 140]]) drag(x, y, a, b); run('for (let q = 0; q < 200 && solutionMoves.length; q++) playMove(solutionMoves[0])'); assert.ok(run('isCubeSolved()'), 'The solver hint must stay right after turns by finger'); w.go(3000); assert.equal(JSON.stringify(st().shown), look());
     for (let N = 2; N <= 7; N++) { run(`switchCubeType(${N}); scramblePlayground()`); w.go(900); assert.equal(JSON.stringify(st().shown), look(), `${N}x${N}: the scramble must end with the real colours`); assert.equal(st().pieces.length, N ** 3 - Math.max(0, N - 2) ** 3); }
@@ -9130,7 +9203,7 @@ try { // the guide: pictures of the pieces and the film with sound
 }
 try { // the realistic cube videos: scrambles in the timer, algorithms
     const timer = fs.readFileSync(path.join(ROOT, 'timer.html'), 'utf8'), algs = fs.readFileSync(path.join(ROOT, 'algorithms.html'), 'utf8');
-    for (const [name, h, id] of [['timer.html', timer, 'scramble-video'], ['algorithms.html', algs, 'alg-video']]) { const at = ['home-cube.js?v=2', 'play-cube.js?v=2', 'cube-video.js?v=1'].map((f) => h.indexOf(f)); assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2] && h.includes(`id="${id}"`), `${name} must load the cube video`); }
+    for (const [name, h, id] of [['timer.html', timer, 'scramble-video'], ['algorithms.html', algs, 'alg-video']]) { const at = ['home-cube.js?v=3', 'play-cube.js?v=3', 'cube-video.js?v=1'].map((f) => h.indexOf(f)); assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2] && h.includes(`id="${id}"`), `${name} must load the cube video`); }
     assert.ok(!/Green on Bottom/i.test(timer), 'White on top means green in front, never on the bottom');
     const frames = [], waits = []; let clock = 0;
     const fakeGl = new Proxy({}, { get: (t, k) => (k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : /^[A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });
@@ -9239,11 +9312,11 @@ try {
     fail('Cube solving machine check', err);
 }
 
-try { // Stay in the Circle: 29 challenges, 8 maps, every one works and can be survived
+try { // Stay in the Circle: 47 challenges, 8 maps, every one works and can be survived
     const src = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-a.js'), 'utf8'), { sandbox: sb } = makeBaseSandbox('circle'); let raf = null; sb.requestAnimationFrame = (f) => { raf = f; return 1; }; sb.cancelAnimationFrame = () => { raf = null; }; vm.runInContext(src, sb, { filename: 'arcade-extra-games-a.js' });
-    const G = sb.CircleGame, S = G.state; assert.equal(G.LIST.length, 29, '29 challenges'); assert.equal(G.MAPS.length, 8); assert.equal(new Set(G.LIST.map((k) => G.CH[k].name)).size, 29, 'All challenges have their own name'); for (const k of G.LIST) assert.ok(G.CH[k].hint.length > 8 && G.CH[k].icon && G.CH[k].t >= 6);
+    const G = sb.CircleGame, S = G.state; assert.equal(G.LIST.length, 47, '47 challenges'); assert.equal(G.MAPS.length, 8); assert.equal(new Set(G.LIST.map((k) => G.CH[k].name)).size, 47, 'All challenges have their own name'); for (const k of G.LIST) assert.ok(G.CH[k].hint.length > 8 && G.CH[k].icon && G.CH[k].t >= 6);
     const fine = (a) => [a.x, a.y, a.z, a.vx, a.vy, a.vz, a.outSec].every(Number.isFinite);
-    for (const type of G.LIST) { // a careful cubie must live through each one, in 3 of 5 tries or more
+    for (const type of (process.env.CIRCLE ? process.env.CIRCLE.split(',') : G.LIST)) { // a careful cubie must live through each one, in 3 of 5 tries or more
         let alive = 0; for (let n = 0; n < 5; n++) { sb.startCircleGame(); G.auto(true); G.setMap(n % 8); S().player.skill = 0.9; G.play(type); assert.equal(S().ev.type, type); let k = 0; while (S().active && S().ev.type === type && k++ < 400) { G.tick(1 / 30); if (n === 0 && k % 90 === 40) { G.show(); assert.ok(S().rivals.concat(S().player).every(fine), `${type}: numbers`); } } if (S().active) alive++; assert.ok(k < 400, `${type} must end`); } assert.ok(alive >= 3, `${G.CH[type].name} must be possible (${alive} of 5)`);
     }
     // outside the circle your hearts go down, inside they come back, and then you are out
@@ -9251,9 +9324,9 @@ try { // Stay in the Circle: 29 challenges, 8 maps, every one works and can be s
     // pushing works, jumping works, and you win when everybody else is out
     sb.startCircleGame(); G.play('COINS'); s = S(); const r0 = s.rivals[0]; for (const r of s.rivals) { r.x = 640; r.y = 640; } r0.x = s.player.x + 24; r0.y = s.player.y; Object.assign(s.player, { fx: 1, fy: 0, pushCd: 0 }); r0.vx = 0; G.push(); assert.ok(r0.vx > 5, 'PUSH pushes'); G.jump(); G.tick(0.03); assert.ok(s.player.z > 0, 'JUMP jumps');
     for (const r of s.rivals) r.alive = false; s.player.x = s.circle.x; s.player.y = s.circle.y; const before = S().score; G.tick(0.03); assert.equal(S().ev.type, 'WIN'); assert.ok(S().score >= before + 150); for (let i = 0; i < 120; i++) { s.player.outSec = 0; G.tick(0.05); if (S().ev.type === 'CALM') break; } assert.equal(S().round, 2); assert.equal(S().rivals.filter((r) => r.alive).length, 11);
-    // all 29 come before one comes again, and the state for friends online is small plain data
-    sb.startCircleGame(); const seen = new Set(); for (let i = 0; i < 29; i++) { for (const a of S().rivals.concat(S().player)) { a.outSec = 0; a.shield = 9; } seen.add(G.play().type); } assert.equal(seen.size, 29, 'No challenge comes two times');
-    pass('Stay in the Circle: 29 different challenges on 8 maps, each one can be survived; hearts, push, jump, winning and the next round work');
+    // all 47 come before one comes again, and the state for friends online is small plain data
+    sb.startCircleGame(); const seen = new Set(); for (let i = 0; i < 47; i++) { for (const a of S().rivals.concat(S().player)) { a.outSec = 0; a.shield = 9; } seen.add(G.play().type); } assert.equal(seen.size, 47, 'No challenge comes two times');
+    pass('Stay in the Circle: 47 different challenges on 8 maps, each one can be survived; hearts, push, jump, winning and the next round work');
 } catch (err) {
     fail('Stay in the Circle', err);
 }
@@ -9358,22 +9431,26 @@ try { // 🐝 bees, hives, wild animals and CubeCraft's own creatures
     const have = () => run('inv.honey_jar || 0'), before = have(); run(`useHive({ x: ${X}, y: ${HY}, z: ${Z} })`); assert.equal(run(`world.get(${X}, ${HY}, ${Z})`), 196); assert.equal(have(), before + 2); assert.ok(run('mobs[0].madT') > 0, 'Angry bee');
     run('godMode = false; hearts = 10; mobs[0].x = player.x + 0.3; mobs[0].z = player.z; mobs[0].y = player.y; updateWild(mobs[0], 0.05, DIFFICULTIES.normal)'); assert.ok(run('hearts') < 10 && run('mobs[0].tired') > 0 && run('mobs[0].madT') <= 0, 'One sting, then it is tired'); run(`mobs[0].tired = 0; world.set(${X}, ${HY}, ${Z}, 197); world.set(${X} + 1, ${HY}, ${Z} + 1, 30); useHive({ x: ${X}, y: ${HY}, z: ${Z} })`); assert.ok(!(run('mobs[0].madT') > 0), 'Smoke keeps the bees calm');
     // friends, presents and the trampoline
-    run("mobs = [wildAt('fox', player.x + 2, player.y, player.z)]; addItem('apple', 3)"); assert.equal(run("touchWild(mobs[0], 'apple', ITEMS.apple)"), true); assert.ok(run('mobs[0].friend')); assert.equal(run("touchWild(mobs[0], '', null)"), true, 'You pat a friend'); run("mobs = [wildAt('gem_snail', player.x + 2, player.y, player.z)]; mobs[0].gemT = 0; touchWild(mobs[0], 'iron_pick', { toolType: 'pick' })"); assert.ok(run('mobs[0].gemT') > 50 && run('mobs[0].hp') === 10);
+    run("mobs = [wildAt('fox', player.x + 2, player.y, player.z)]; addItem('apple', 3)"); assert.equal(run("touchWild(mobs[0], 'apple', ITEMS.apple)"), true); assert.ok(run('mobs[0].friend')); assert.equal(run("touchWild(mobs[0], '', null)"), true, 'You pat a friend'); run("mobs = [wildAt('mooshroom', player.x + 2, player.y, player.z)]; inv.mushroom_stew = 0; touchWild(mobs[0], '', null); touchWild(mobs[0], '', null)"); assert.equal(run('inv.mushroom_stew'), 1, 'One bowl of stew, then a pause'); run("mobs = [wildAt('allay', player.x + 2, player.y, player.z, { friend: true })]; touchWild(mobs[0], '', null)"); assert.ok(run('mobs[0].gemT') > 50); run("mobs = [wildAt('axolotl', player.x + 2, player.y, player.z, { friend: true })]; hearts = 5; touchWild(mobs[0], '', null)"); assert.equal(run('hearts'), 7, 'The axolotl heals');
+    // only animals of the real game; eggs of the old made-up ones still work
+    for (const old of ['deer', 'puffling', 'gem_snail', 'lantern_moth', 'stumper', 'mudgrump']) { assert.ok(!KINDS.includes(old) && !kit.SPECIES[old], old); const now = run(`currentItemId('egg_${old}')`); assert.ok(run(`Boolean(ITEMS['${now}'] && ITEMS['${now}'].spawnMob)`), `${old} -> ${now}`); }
+    // the legs of every animal touch its body: no leg hangs in the air
+    for (const t of ['fox', 'rabbit', 'cat', 'frog', 'turtle', 'goat', 'bear', 'llama', 'axolotl', 'armadillo']) { const b = kit.build(t, 0), f = new Float32Array(b.data), u = new Uint8Array(b.data); for (let leg = 2; leg < 6; leg++) { let hip = 0; for (let v = 0; v < b.verts; v++) if (u[v * 32 + 28] === 0 && u[v * 32 + 29] === leg && u[v * 32 + 30] < 128) hip++; assert.ok(hip > 20, `${t}: leg ${leg} grows out of the body`); } void f; }
     // every animal lives in its own land, with the coat of that land; nests hang on trees
-    { const LANDS = ['forest', 'plains', 'desert', 'snow', 'cherry', 'jungle', 'badlands', 'taiga', 'swamp', 'mushroom', 'ocean']; for (const t of [...KINDS, 'pig', 'cow', 'sheep', 'chicken', 'wolf', 'horse']) assert.ok(run(`HOMES.${t}.length > 0 && HOMES.${t}.every((l) => ${JSON.stringify(LANDS)}.includes(l))`), t); for (const l of LANDS) assert.ok(run(`Object.keys(HOMES).some((t) => t !== 'mudgrump' && livesAt(t, '${l}'))`), l);
-        assert.equal(run("coatAt('bear', 'snow') % 3"), 1, 'A white bear in the snow'); for (const l of ['forest', 'taiga']) assert.notEqual(run(`coatAt('bear', '${l}') % 3`), 1, 'No polar bear outside the snow'); assert.equal(run("wildName({ type: 'bear', colorVariant: 1 })"), 'Polar Bear'); assert.ok(run("!livesAt('parrot', 'snow') && !livesAt('cow', 'desert') && livesAt('bear', 'snow')"));
+    { const LANDS = ['forest', 'plains', 'desert', 'snow', 'cherry', 'jungle', 'badlands', 'taiga', 'swamp', 'mushroom', 'ocean']; for (const t of [...KINDS, 'pig', 'cow', 'sheep', 'chicken', 'wolf', 'horse']) assert.ok(run(`HOMES.${t}.length > 0 && HOMES.${t}.every((l) => ${JSON.stringify(LANDS)}.includes(l))`), t); for (const l of LANDS) assert.ok(run(`Object.keys(HOMES).some((t) => t !== 'slime' && livesAt(t, '${l}'))`), l);
+        assert.equal(run("coatAt('bear', 'snow') % 2"), 1, 'A white bear in the snow'); assert.equal(run("coatAt('bear', 'jungle') % 2"), 0, 'A panda in the jungle'); assert.equal(run("wildName({ type: 'bear', colorVariant: 0 })"), 'Panda'); assert.equal(run("wildName({ type: 'bear', colorVariant: 1 })"), 'Polar Bear'); assert.ok(run("!livesAt('parrot', 'snow') && !livesAt('cow', 'desert') && livesAt('bear', 'snow')"));
         run(`world.set(${X}, ${HY}, ${Z}, 0)`); run("mobs = []; spawnMobsAround(player.x, player.z)"); assert.ok(run("mobs.every((m) => !HOMES[m.type] || livesAt(m.type, landAt(m.x, m.z)))"), 'Everybody at home'); const hv = JSON.parse(run("JSON.stringify(mobs.find((m) => m.type === 'bee').hive)")); assert.equal(run(`world.get(${hv.x}, ${hv.y}, ${hv.z})`), 198, 'A wild nest'); assert.ok(run(`FOUR_WAYS.some((w) => LOG_BLOCK_IDS.has(world.get(${hv.x} - w.x, ${hv.y}, ${hv.z} - w.z)))`), 'It hangs on a trunk'); assert.ok(run(`[1, 2, 3].some((k) => LEAF_BLOCK_IDS.has(world.get(${hv.x}, ${hv.y} + k, ${hv.z})))`), 'Under the leaves'); assert.equal(run(`world.get(${hv.x}, ${hv.y} - 1, ${hv.z})`), 0);
         run('mobs = mobs.filter((m) => m.type === "bee").slice(0, 1); mobs[0].lookT = 99'); for (let k = 0; k < 3; k++) { run('mobs[0].pollen = true'); for (let i = 0; i < 400 && run('mobs[0].pollen'); i++) run('updateWild(mobs[0], 0.05, DIFFICULTIES.normal)'); } assert.equal(run(`world.get(${hv.x}, ${hv.y}, ${hv.z})`), 199, 'Bees fill the nest'); run(`useHive({ x: ${hv.x}, y: ${hv.y}, z: ${hv.z} })`); assert.equal(run(`world.get(${hv.x}, ${hv.y}, ${hv.z})`), 198);
         // walk to other lands: new animals, all at home; the old ones go, a friend stays
-        const spots = JSON.parse(run("(() => { const out = {}; for (let x = -400; x <= 400; x += 20) for (let z = -400; z <= 400; z += 20) { const l = landAt(x, z); if (l !== 'ocean' && !out[l] && [[-30, 0], [30, 0], [0, 30], [0, -30]].every(([a, b]) => landAt(x + a, z + b) === l)) out[l] = [x + 0.5, z + 0.5]; } return JSON.stringify(out); })()")), was = JSON.parse(run('JSON.stringify([player.x, player.y, player.z])')); assert.ok(Object.keys(spots).length >= 2, Object.keys(spots).join()); run("mobs = [wildAt('fox', player.x + 2, player.y, player.z, { roams: true, friend: true }), wildAt('deer', player.x + 3, player.y, player.z, { roams: true })]");
+        const spots = JSON.parse(run("(() => { const out = {}; for (let x = -400; x <= 400; x += 20) for (let z = -400; z <= 400; z += 20) { const l = landAt(x, z); if (l !== 'ocean' && !out[l] && [[-30, 0], [30, 0], [0, 30], [0, -30]].every(([a, b]) => landAt(x + a, z + b) === l)) out[l] = [x + 0.5, z + 0.5]; } return JSON.stringify(out); })()")), was = JSON.parse(run('JSON.stringify([player.x, player.y, player.z])')); assert.ok(Object.keys(spots).length >= 2, Object.keys(spots).join()); run("mobs = [wildAt('fox', player.x + 2, player.y, player.z, { roams: true, friend: true }), wildAt('llama', player.x + 3, player.y, player.z, { roams: true })]");
         for (const l of Object.keys(spots).slice(0, 3)) { run(`player.x = ${spots[l][0]}; player.z = ${spots[l][1]}; player.y = world.groundHeight(player.x, player.z); for (let i = 0; i < 12; i++) updateRoamers(3)`); const list = JSON.parse(run('JSON.stringify(mobs.filter((m) => m.roams && !m.friend).map((m) => [m.type, landAt(m.x, m.z), livesAt(m.type, landAt(m.x, m.z)), m.y, m.colorVariant]))')); assert.ok(list.length >= 1 && list.length <= 14, `${l}: ${list.length}`); assert.ok(list.every((q) => q[2] && Number.isFinite(q[3])), `${l}: ${JSON.stringify(list)}`); } assert.equal(run("mobs.filter((m) => m.friend).length"), 1, 'Your friend stays'); run(`player.x = ${was[0]}; player.y = ${was[1]}; player.z = ${was[2]}; mobs = []`); }
     // you punch one bee: all bees around you sting, more than once; bees far away do nothing
     run("mobs = [0, 1, 2, 3, 4].map((i) => wildAt('bee', player.x + (i === 4 ? 40 : 3 + i * 3), player.y, player.z + 1)); mobs[2].tired = 20; hearts = 10; godMode = false; mode = 'survival'"); assert.equal(run("touchWild(mobs[0], '', null)"), false, 'The punch counts'); assert.equal(run('mobs.map((m) => m.swarm ? 1 : 0).join("")'), '11110', 'All four near bees are angry, also the tired one');
     { const stung = run("(() => { const n = [0, 0, 0, 0, 0]; for (let i = 0; i < 260; i++) { hearts = 10; mobs.forEach((m, k) => { m.biteCd = Math.max(0, (m.biteCd || 0) - 0.05); const b = m.biteCd; updateWild(m, 0.05, DIFFICULTIES.normal); if (m.biteCd > b) n[k]++; }); } return n; })()"); for (let k = 0; k < 4; k++) assert.ok(stung[k] >= 2, `Bee ${k} stings again and again (${stung})`); assert.equal(stung[4], 0); run('for (let i = 0; i < 80; i++) mobs.forEach((m) => updateWild(m, 0.05, DIFFICULTIES.normal))'); assert.ok(run('mobs.every((m) => !m.swarm)'), 'Later they are calm again'); }
-    run("mobs = [wildAt('puffling', player.x, player.y, player.z)]; player.vy = 0; touchWild(mobs[0], '', null)"); assert.ok(run('player.vy') > 10 && run('player.softUntil > elapsed')); assert.equal(run("isHostileMob({ type: 'mudgrump' })"), true); assert.equal(run("isHostileMob({ type: 'bee' })"), false);
+    run("mobs = [wildAt('slime', player.x, player.y, player.z)]; player.vy = -4; player.y += 0.6; updateWild(mobs[0], 0.01, DIFFICULTIES.normal)"); assert.ok(run('player.vy') > 10 && run('player.softUntil > elapsed')); assert.equal(run("isHostileMob({ type: 'slime' })"), true); assert.equal(run("isHostileMob({ type: 'bee' })"), false);
     // everybody walks and flies for a while without an error, by day and at night
     run("mobs = Object.keys(WILD).map((t, i) => wildAt(t, player.x + 4 + (i % 5), player.y, player.z + 3 + Math.floor(i / 5)))"); for (const night of [false, true]) { run(`isNight = ${night}`); for (let i = 0; i < 120; i++) run('for (const m of mobs) updateWild(m, 0.05, DIFFICULTIES.normal)'); } assert.ok(run('mobs.every((m) => [m.x, m.y, m.z, m.yaw, m.hopY].every(Number.isFinite))')); assert.ok(run("RECIPES.some((r) => r.id === 'bee_hive')"));
-    pass('CubeCraft bees and creatures: bees fill the hive with honey, 10 animals and 5 creatures of our own live in the world, friends follow you, every animal lives in its own land, and nests hang on trees');
+    pass('CubeCraft bees and creatures: bees fill the hive with honey, real animals like the llama, the axolotl and the mooshroom live in the world, friends follow you, every animal lives in its own land, and nests hang on trees');
 } catch (err) {
     fail('CubeCraft bees and creatures', err);
 }
@@ -9396,7 +9473,7 @@ try { // 🏠 game mode opens with a home screen: every game has a picture, and 
     const G = win.GameHome, list = G.list(), shown = () => home.all().filter((e) => e.attr['data-home-game']).map((e) => e.attr['data-home-game']);
     // every game that has a tab, and every game of the catalog, is there: with a name, an icon and a picture
     const tabs = [...page.slice(page.indexOf('id="arcade-game-tabs"'), page.indexOf('game-tabs-quick-actions', page.indexOf('id="arcade-game-tabs"'))).matchAll(/switchGame\('([^']+)'\)/g)].map((m) => m[1]); for (const id of [...tabs, ...win.MEGA_200_GAMES.map((g) => g.id)]) assert.ok(list.some((g) => g.id === id), `${id} is on the home screen`);
-    assert.ok(list.length >= 199 && new Set(list.map((g) => g.id)).size === list.length); for (const g of list) { assert.ok(g.name.length > 1 && !/^\W/.test(g.name) && g.icon && g.title, `${g.id}: ${g.icon} ${g.name}`); assert.equal(g.pic, !g.id.startsWith('m_')); if (g.pic && g.id !== 'cinema') { const f = path.join(ROOT, 'media/games', g.id + '.webp'); assert.ok(fs.existsSync(f) && fs.statSync(f).size > 900 && fs.statSync(f).size < 40000, `picture of ${g.id}`); } }
+    assert.ok(list.length >= 199 && new Set(list.map((g) => g.id)).size === list.length); for (const g of list) { assert.ok(g.name.length > 1 && !/^\W/.test(g.name) && g.icon && g.title, `${g.id}: ${g.icon} ${g.name}`); assert.equal(g.pic, true, 'Every game has a real picture: ' + g.id); if (g.pic && g.id !== 'cinema') { const f = path.join(ROOT, 'media/games', g.id + '.webp'); assert.ok(fs.existsSync(f) && fs.statSync(f).size > 900 && fs.statSync(f).size < 40000, `picture of ${g.id}`); } }
     assert.ok(G.isHome() && !runner.cls.has('active'), 'Game mode starts at home, not in Cube Runner'); assert.equal(new Set(shown()).size, list.length, 'All games are on the screen'); assert.equal(shown()[0], 'pvz', 'What you played last comes first');
     // the story books: a button beside the search field, four covers, and the search finds them
     const covers = () => home.all().filter((e) => e.attr['data-home-book']).map((e) => e.attr['data-home-book']); assert.equal(covers().join(), 'puff,bees,mud,stump,space,grunk,fizz,elo,crooks'); home.querySelector('.gh-books').onclick(); home.all().find((e) => e.attr['data-home-book'] === 'elo').onclick(); assert.equal(books.join(), 'all,elo'); assert.ok(page.includes('id="btn-game-books"'));
@@ -9410,6 +9487,10 @@ try { // 🏠 game mode opens with a home screen: every game has a picture, and 
     G.show(); assert.ok(G.isHome() && paused.includes('game-home') && past.length === 1); field.value = 'cubecraft'; field.onkeydown({ key: 'Enter', preventDefault() {} }); assert.equal(went.at(-1), 'cubecraft'); win.history.back(); assert.ok(G.isHome(), 'The back button leads home');
     let stopped = 0; doc.activeElement = null; on.keydown({ target: body, key: 'g', stopImmediatePropagation: () => stopped++ }); assert.equal(stopped, 1, 'Keys do not start a sleeping game'); assert.equal(doc.activeElement, field, 'Typing goes to the search field'); on.keydown({ target: new El('input'), key: 'g', stopImmediatePropagation: () => stopped++ }); assert.equal(stopped, 1, 'Other text fields work');
     assert.ok(/<body>\s*<script>if \(!\/\[\?&\]game=/.test(page) && page.includes('id="btn-game-home"') && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'./game-home.js'"));
+    { // the map of the packs: every game is where the map says, so a game that you open early loads the right file
+        const P = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'game-packs.js'), 'utf8'), P); const own = {}; for (const f of fs.readdirSync(ROOT).filter((n) => /^arcade-extra-games-[a-y]\.js$/.test(n))) { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of t.matchAll(/(?:registerGame\(|\bID\s*=\s*)['"](\w+)['"]/g)) own[m[1]] = f; }
+        assert.deepEqual(Object.fromEntries(Object.entries(P.GamePacks.packOf).sort()), Object.fromEntries(Object.entries(own).sort()), 'game-packs.js knows every game'); const page = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), list = page.match(/GAME_PACK_FILES = \[([\s\S]*?)\]/)[1]; for (const f of [...Object.values(own), 'arcade-mega-200-art.js', 'arcade-mega-200-engines-a.js', 'arcade-mega-200-engines-b.js']) assert.ok(list.includes(`'${f}?v=`), f + ' is in the list of packs'); assert.ok(list.indexOf('200-art') < list.indexOf('engines-b'));
+    }
     pass(`Game mode opens with a home screen: ${list.length} games with pictures, a search field that forgives spelling mistakes, groups, and a way back`);
 } catch (err) {
     fail('Game mode home screen', err);
@@ -9483,6 +9564,24 @@ try { // Cube a Garden (arcade-extra-games-u.js)
     fail('Cube a Garden check', err);
 }
 
+try { // Cube Ninja in the rocket vault (vault-ninja-art.js + rocket-vault.html)
+    const html = fs.readFileSync(path.join(ROOT, 'rocket-vault.html'), 'utf8'), art = fs.readFileSync(path.join(ROOT, 'vault-ninja-art.js'), 'utf8'), between = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); assert.ok(i > 0 && j > i, `${a} is missing`); return html.slice(i, j); };
+    assert.ok(html.indexOf('vault-ninja-art.js?v=') < html.indexOf('const arenaCanvas =') && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes('./vault-ninja-art.js'));
+    const bad = [], calls = { n: 0 }, ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : /Gradient/.test(k) ? (...a) => { if (a.some((v) => !Number.isFinite(v))) bad.push(`${k} ${a}`); return { addColorStop() {} }; } : (...a) => { calls.n++; if (a.some((v) => typeof v === 'number' && !Number.isFinite(v))) bad.push(`${k} ${a}`); }), set: (t, k, v) => { t[k] = v; return true; } });
+    const canvas = () => ({ width: 980, height: 440, getContext: () => ctx, addEventListener() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 980, height: 440 }) }), arena = canvas(), coins = [], store = {}, W = { Math, console, setTimeout() {}, requestAnimationFrame() {}, localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } } }; W.window = W; W.addEventListener = () => {};
+    W.document = { getElementById: (id) => (id === 'cosmic-arena-canvas' ? arena : null), createElement: canvas, querySelector: () => null, addEventListener() {}, body: { classList: { contains: () => false } } }; vm.createContext(W); vm.runInContext(art, W);
+    vm.runInContext(`let partyMode = false, warpDrive = false, bgCtx = null, bgCanvas = null, stars = []; const VAULT_BEST_KEY = 'best'; const addCoins = (n) => globalThis.coins.push(n), playSpaceTone = () => {}, showVaultToast = () => {}, appendTerminalLine = () => {}, syncWalletUI = () => {};\n` + between('        const arenaCanvas =', '        // 3.5 SHARED PLAYER') + between('        let vaultLastFrame', "        // Register Offline App") + `\nspawnHyperCube(0); globalThis.N = { start: startCubeNinja, frame: animateVault, slice: sliceItemAt, press: pressHyperCube, get items() { return launchedItems; }, get halves() { return slicedHalves; }, get on() { return ninjaActive; }, get score() { return ninjaScore; }, get lives() { return ninjaLives; }, get slow() { return ninjaSlow; }, get party() { return ninjaParty; }, set party(v) { ninjaParty = v; }, get drops() { return ninjaDroppedCount; }, get sliced() { return ninjaSlicedTotal; }, wave: spawnFruitNinjaWave };`, Object.assign(W, { coins }));
+    const N = W.N, A = W.NinjaArt; let now = 100; const run = (n) => { for (let i = 0; i < n; i++) N.frame(now += 16.7); };
+    // Every puzzle can be cut in every direction: two halves, and no piece of a half on the wrong side
+    for (const kind of Object.keys(A.KINDS)) for (let k = 0; k < 40; k++) { const b = A.body(kind), a = k * 0.31, h = A.cut(b, a, 0.05); assert.equal(h.length, 2); for (const q of h) { assert.ok(q.solid.filter((f) => f.inside).length === 1, `${kind}: you must see the inside`); for (const f of q.solid) for (const p of f.poly) { const y = -Math.sin(a) * (b.m[0] * p[0] + b.m[1] * p[1] + b.m[2] * p[2]) + Math.cos(a) * (b.m[3] * p[0] + b.m[4] * p[1] + b.m[5] * p[2]); assert.ok((y - 0.05) * q.dir > -1e-6, `${kind}: a piece is on the wrong side`); } } }
+    run(3); N.start(); const t0 = now; N.frame(now + 5); N.frame(now + 9); assert.ok(N.on); // a fast screen does not make the game faster
+    let cut = 0; const seen = new Set(); for (let k = 0; k < 9000 && N.on; k++) { run(1); for (const i of N.items.slice()) if (!i.sliced && i.kind === 'cube' && i.y < 260) { seen.add(i.look); const s = N.score; N.slice(i, k * 0.7); cut++; if (i.look === 'gold') assert.ok(N.score - s >= 60); if (i.look === 'ice') assert.ok(N.slow > 200); if (i.look === 'party') assert.ok(N.party > 300); } } assert.ok(N.on && N.sliced === cut && cut > 90, `Everything cut, still in the game: ${cut}`); assert.ok(N.drops === 0 && seen.size >= 9, [...seen].join());
+    N.party = 9999; const before = N.drops; run(900); assert.equal(N.drops, before, 'At a party a drop is free'); assert.ok(N.items.every((i) => i.kind === 'cube' || !i.party)); N.party = 0; run(3000); assert.ok(!N.on, 'Without cutting the game ends'); assert.ok(N.drops > 4 && Number(store.best) > 900 && coins.length); N.start(); for (let k = 0; k < 3; k++) N.slice({ kind: 'bomb', x: 300, y: 200, r: 26, vx: 0, vy: 0 }, 0); assert.ok(!N.on && N.lives === 0); run(30); assert.deepEqual(bad.slice(0, 3), []); assert.ok(calls.n > 50000 && t0);
+    pass(`Cube Ninja: ${Object.keys(A.KINDS).length} real 3D puzzles, clean cuts in every direction, gold, ice and party cubes, bombs, the same speed on every screen`);
+} catch (err) {
+    fail('Cube Ninja', err);
+}
+
 try { // Gobblox Escape (arcade-extra-games-v.js)
     const p = mini3dPage(['arcade-extra-games-v.js']), O = p.w.CubeGobblox, T = O._test, { cellOf, at } = O, STEP = 1 / 60, walk = (S, s, i = {}) => { for (let k = 0; k < s * 60; k++) O.step(S, STEP, i); };
     // 400 mazes: all different, every corner can be reached, three keys far apart, a way to the gate, no dead ends
@@ -9499,14 +9598,18 @@ try { // Gobblox Escape (arcade-extra-games-v.js)
     S = hall(); S.p.tool = 2; assert.match(O.use(S, 0, 1.4), /side of a wall/); assert.equal(O.use(S, 0, 0), ''); assert.match(O.use(S, 0, 0), /other portal/); assert.equal(O.use(S, -Math.PI / 2, 0), ''); const [A, B] = S.portals; assert.ok(A && B && A.nz === 1 && B.nx === -1); walk(S, 0.6, { z: -1 }); assert.ok(S.fx.includes('warp') && Math.hypot(S.p.x - B.x, S.p.z - B.z) < 3.5, 'Through the portal'); assert.equal(O.under(S, S.p.x, S.p.z), 0);
     // Balloon: very high, you see the whole maze, then you fall and are dizzy; three in a maze
     S = hall(); S.p.tool = 3; O.use(S, 0, 0); high = 0; for (let k = 0; k < 420; k++) { walk(S, STEP); high = Math.max(high, S.p.y); } assert.ok(high > 24 && high < 28, `So high: ${high}`); assert.ok(S.seen.every(Boolean)); let dizzy = 0; for (let k = 0; k < 300; k++) { walk(S, STEP, { x: 1 }); if (S.p.dizzy > 0) dizzy++; } assert.ok(dizzy > 50 && dizzy < 70, `One second dizzy: ${dizzy}`); assert.equal(S.balloons, 2); for (let k = 0; k < 2; k++) { O.use(S, 0, 0); O.use(S, 0, 0); } assert.match(O.use(S, 0, 0), /No more balloons/);
+    // The cube gun: 15 hits, never through a wall, not faster than its reload; then the monster is gone and you can go out
+    S = hall(); S.p.tool = 4; S.safe = 99; { const m = { x: S.p.x + 8, y: 0, z: S.p.z, k: 0, yaw: 0, hunt: 0, goal: null, gulp: 0, wait: 99, up: false, hop: 0, step: 0, hp: O.LIFE, hurt: 0 }; S.mobs = [m]; assert.equal(O.LIFE, 15); assert.equal(O.GUN, 1000); for (let k = 0; k < 14; k++) { O.use(S, -Math.PI / 2, 0.02); O.use(S, -Math.PI / 2, 0.02); assert.equal(m.hp, 14 - k, 'One hit for one shot'); walk(S, 0.35); m.wait = 99; } assert.equal(S.mobs.length, 1); O.use(S, Math.PI / 2, 0); assert.equal(m.hp, 1, 'A shot at a wall hits nobody'); walk(S, 0.35); O.use(S, -Math.PI / 2, 0.02); assert.equal(S.mobs.length, 0, 'The 15th hit ends it'); assert.ok(S.fx.includes('dead')); walk(S, 1); }
     // Nobody stays on the walls for ever: he climbs up. Then: gulp, one heart less, the keys stay
     S = O.make(9, 2, 1); { const [x, y] = [S.start[0], S.n - 1]; Object.assign(S.p, { x: at(x), y: O.HIGH, z: at(y) - 1, peak: O.HIGH }); S.mobs[0].x = at(S.start[0]); S.mobs[0].z = at(S.start[1]); S.got = 2; walk(S, 4.5); assert.equal(S.hearts, 3); assert.ok(!S.mobs[0].up); walk(S, 6); assert.ok(S.fx.includes('climb')); assert.equal(S.hearts, 2); assert.equal(S.got, 2); assert.equal(S.p.y, 0); assert.ok(S.safe > 0 || S.hearts === 2); S.hearts = 1; for (let k = 0; k < 9 && !S.over; k++) { S.safe = 0; Object.assign(S.mobs[0], { x: S.p.x, z: S.p.z, y: 0, wait: 0, up: false }); walk(S, 0.1); } assert.ok(S.over); }
     // The page: three ways to play, gadgets with the keys, pause, win with coins, lose and try again, all five looks painted
     const ui = p.els['gobblox-ui']; assert.match(ui.innerHTML, /Gobblox Escape/); assert.equal(ui.innerHTML.split('data-g="mode:').length, 4); p.reg.gobblox.start(); assert.ok(p.reg.gobblox.isActive() && T.level === 1); p.key('3'); assert.equal(T.S.p.tool, 2); p.key('4'); p.key('f'); T.tick(0.05); assert.equal(T.S.balloons, 2); assert.match(ui.innerHTML, /<em>2<\/em>/); p.key('f'); p.key('p'); assert.ok(p.reg.gobblox.isPaused()); assert.match(ui.innerHTML, /GO ON/); p.key('p'); assert.ok(!p.reg.gobblox.isPaused());
     const goOut = () => { const s = T.S; s.mobs = []; s.got = 3; s.p.fly = 0; Object.assign(s.p, { x: at(s.gate[0]), y: 0, z: 1.6, vy: 0 }); T.tick(0.05); }; for (let n = 0; n < 5; n++) { T.draw(); T.S.portals = [{ x: 3, z: 4.5, nx: 1, nz: 0 }, { x: 3, z: 7.5, nx: 1, nz: 0 }]; for (let k = 0; k < 4; k++) { T.order(`tool:${k}`); T.tick(0.05); T.draw(); } goOut(); assert.equal(T.end, 'win'); assert.match(ui.innerHTML, /You are out/); T.draw(); T.order('next'); assert.equal(T.level, n + 2); } assert.equal(p.w.coins.length, 5); assert.equal(p.w.coins[0], 45); assert.equal(p.store.cube_gobblox_normal_best, '6'); assert.ok(Number(p.store.cube_gobblox_best) >= 1500); assert.deepEqual(p.gone.bad, []);
+    // The gun costs 1000 coins, asks first, and stays yours
+    p.w.wallet = 999; T.order('tool:4'); assert.ok(T.S.p.tool !== 4 && p.w.wallet === 999, 'Not enough coins'); p.w.wallet = 1500; p.key('5'); assert.ok(p.w.wallet === 1500 && T.S.p.tool !== 4, 'It asks first'); p.key('5'); assert.equal(p.w.wallet, 500); assert.equal(T.S.p.tool, 4); assert.equal(p.store.cube_gobblox_gun_best, '1'); T.order('tool:0'); p.key('5'); assert.ok(p.w.wallet === 500 && T.S.p.tool === 4, 'You pay once'); T.tick(0.05); p.key('f'); T.draw(); T.tick(0.05); T.draw(); assert.match(ui.innerHTML, /gb-foe/); assert.deepEqual(p.gone.bad, []);
     T.S.hearts = 1; T.S.safe = 0; Object.assign(T.S.mobs[0] || {}, { x: T.S.p.x, z: T.S.p.z, wait: 0 }); T.tick(0.05); assert.equal(T.end, 'lost'); assert.match(ui.innerHTML, /BURP/); assert.equal(p.w.coins.length, 5); T.order('again'); assert.equal(T.level, 6); p.reg.gobblox.stop(); assert.ok(!p.reg.gobblox.isActive()); assert.match(ui.innerHTML, /Normal • level 6/); T.draw();
     const html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); for (const id of ['panel-gobblox', 'gobblox-stage', 'canvas-gobblox', 'gobblox-ui', 'gobblox-status', 'gobblox-best', 'btn-gobblox-pause', 'btn-gobblox-start']) assert.equal(html.split(`id="${id}"`).length, 2, id); assert.ok(html.indexOf('arcade-mini3d.js') < html.indexOf('arcade-extra-games-v.js') && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes('./arcade-extra-games-v.js'));
-    pass('Gobblox Escape: 400 new mazes all possible, 4 gadgets, a monster that climbs, coins, 5 looks painted');
+    pass('Gobblox Escape: 400 new mazes all possible, 4 gadgets and a gun for 1000 coins (15 hits), a monster that climbs, coins, 5 looks painted');
 } catch (err) {
     fail('Gobblox Escape', err);
 }
@@ -9561,37 +9664,75 @@ try { // Cube Smash Fest (arcade-extra-games-y.js): block physics, 60 levels, a 
     console.error(err); fail('Cube Smash Fest check: ' + err.message);
 }
 
-try { // Cube Obby (arcade-extra-games-w.js): 64 stages, a bot must finish every one; then the page
-    const p = mini3dPage(['arcade-extra-games-w.js']), O = p.w.CubeObby, T = O._test; assert.equal(O.COUNT, 64); assert.equal(new Set(O.LIST.map((l) => l.k)).size, Object.keys(O.KINDS).length, 'Every obstacle is used'); assert.ok(Object.keys(O.KINDS).length >= 46);
-    for (let n = 0; n < 64; n++) { const S = O.stageAt(n); if (n) { const q = O.stageAt(n - 1).end; assert.ok(Math.abs(q.x - S.start.x) + Math.abs(q.y - S.start.y) < 1e-9 && Math.abs(q.z - 2 - S.start.z) < 1e-9, 'The end of a stage is the start of the next one'); assert.ok(S.k !== O.stageAt(n - 1).k, 'Two stages in a row are different'); } }
-    { const old = new Set(O.LIST.slice(0, 40).map((l) => l.k)); assert.ok(O.LIST.slice(40).every((l) => !old.has(l.k)) && new Set(O.LIST.slice(40).map((l) => l.k)).size === 24, 'The 24 new stages are all new'); }
+try { // Cube Obby (arcade-extra-games-w.js): 88 stages, a bot must finish every one; then the page
+    const p = mini3dPage(['arcade-extra-games-w.js']), O = p.w.CubeObby, T = O._test; assert.equal(O.COUNT, 88); assert.equal(new Set(O.LIST.map((l) => l.k)).size, Object.keys(O.KINDS).length, 'Every obstacle is used'); assert.ok(Object.keys(O.KINDS).length >= 70);
+    for (let n = 0; n < 88; n++) { const S = O.stageAt(n); if (n) { const q = O.stageAt(n - 1).end; assert.ok(Math.abs(q.x - S.start.x) + Math.abs(q.y - S.start.y) < 1e-9 && Math.abs(q.z - 2 - S.start.z) < 1e-9, 'The end of a stage is the start of the next one'); assert.ok(S.k !== O.stageAt(n - 1).k, 'Two stages in a row are different'); } }
+    { const old = new Set(O.LIST.slice(0, 40).map((l) => l.k)); assert.ok(O.LIST.slice(40).every((l) => !old.has(l.k)) && new Set(O.LIST.slice(40).map((l) => l.k)).size === 48, 'The 48 newer stages are all new'); }
     // Standing still at a start is safe, for a whole minute, in every stage; walking off the edge is a fall
-    for (let n = 0; n < 64; n++) { const S = O.stageAt(n), a = O.spawn(S); for (let t = 0; t < 60; t += O.STEP) O.step(S, a, t, O.STEP, 0, 0, false, true); assert.ok(!a.dead && !a.done && Math.abs(a.y - S.start.y) < 0.01, `Stage ${n + 1}: the checkpoint is safe`); for (let t = 0; t < 12 && !a.dead; t += O.STEP) O.step(S, a, t, O.STEP, 1, 0, false, true); assert.match(a.dead, /fell/, `Stage ${n + 1}`); }
+    for (let n = 0; n < 88; n++) { const S = O.stageAt(n), a = O.spawn(S); for (let t = 0; t < 60; t += O.STEP) O.step(S, a, t, O.STEP, 0, 0, false, true); assert.ok(!a.dead && !a.done && Math.abs(a.y - S.start.y) < 0.01, `Stage ${n + 1}: the checkpoint is safe`); for (let t = 0; t < 12 && !a.dead; t += O.STEP) O.step(S, a, t, O.STEP, 1, 0, false, true); assert.match(a.dead, /fell/, `Stage ${n + 1}`); }
+    // Rocks and other balls stay near the way of their stage (once the boulders rolled high up in the sky, and nobody saw them)
+    for (let n = 0; n < 88; n++) { const S = O.stageAt(n); for (const e of S.ents.filter((q) => q.k === 'ball')) { let close = 1e9; for (let t = 0; t < 12; t += 0.05) { const q = e.pos(t); for (const w of S.way) close = Math.min(close, Math.hypot(q[0] - w.x, q[1] - w.y - 0.5, q[2] - w.z)); } assert.ok(close < 3.2, `Stage ${n + 1} (${S.name}): the ball comes to the way (${close.toFixed(1)})`); } }
     // The page: start, walk, jump, fall, come back, next stage, coins only once, map, skip
     const run = (s) => { for (let i = 0; i < s * 20; i++) T.tick(0.05); }, S0 = O.stageAt(0), ui = p.els['obby-ui']; p.reg.obby.start(); assert.ok(p.reg.obby.isActive() && T.cur === 0); p.key('w'); run(0.4); assert.ok(T.p.z < S0.start.z - 1.2, 'W walks forward'); p.key('w', true); run(0.5); const y = T.p.y; p.key(' '); run(0.15); assert.ok(T.p.y > y + 0.6, 'Space jumps'); p.key(' ', true); run(1);
     p.key('d'); run(3); p.key('d', true); run(2); assert.ok(T.falls >= 1); assert.ok(Math.hypot(T.p.x - S0.start.x, T.p.z - S0.start.z) < 3 && T.cur === 0, 'Back at the checkpoint');
     const goal = () => { const S = O.stageAt(T.cur); Object.assign(T.p, { x: S.end.x, y: S.end.y + 0.2, z: S.end.z - 2, vx: 0, vy: 0, vz: 0, on: -1, dead: '', zip: -1 }); run(0.3); }; goal(); assert.equal(T.cur, 1); assert.equal(p.w.coins.join(), '20'); assert.equal(p.store.cube_obby_stage_best, '2'); T.order('to:0'); assert.equal(T.cur, 0); goal(); assert.equal(p.w.coins.join(), '20,3', 'A stage pays only once'); T.order('to:7'); assert.equal(T.cur, 1, 'A closed stage stays closed');
     p.w.wallet = 4000; T.order('skip'); T.order('skip'); assert.equal(T.cur, 1); p.w.wallet = 12000; T.order('skip'); assert.equal(p.w.wallet, 12000, 'The first tap only asks'); T.order('skip'); assert.equal(T.cur + ',' + p.w.wallet, '2,7000'); T.order('map'); assert.match(ui.innerHTML, /Choose a stage/); const z = T.p.z; p.key('w'); run(1); assert.equal(T.p.z, z, 'The map stops the game'); p.key('w', true); T.order('close');
     // Every stage is painted with real numbers; the last stage ends the obby
-    p.store.cube_obby_win_best = '1'; p.store.cube_obby_stage_best = '40'; assert.equal(T.reached(), 41, 'Who finished the first 40 stages goes on at 41'); delete p.store.cube_obby_win_best; p.store.cube_obby_stage_best = '64'; for (let n = 0; n < 64; n++) { T.enter(n, true); for (const w of O.stageAt(n).way.filter((_, i) => i % 3 === 0)) { Object.assign(T.p, { x: w.x, y: w.y, z: w.z }); run(0.1); T.draw(); } } assert.deepEqual(p.gone.bad, []); assert.ok(p.gone.draws > 4000); T.enter(63, true); goal(); assert.ok(T.won && !p.reg.obby.isActive() && /You finished all 64/.test(ui.innerHTML)); assert.ok(p.w.coins.includes(1000)); p.reg.obby.start(); assert.equal(T.cur, 0, 'After the end: from the start'); T.enter(63, true); goal(); assert.equal(p.w.coins.filter((c) => c === 1000).length, 1, 'The big prize only once');
+    p.store.cube_obby_win_best = '1'; p.store.cube_obby_stage_best = '40'; assert.equal(T.reached(), 41, 'Who finished the first 40 stages goes on at 41'); p.store.cube_obby_win_best = '2'; p.store.cube_obby_stage_best = '64'; assert.equal(T.reached(), 65, 'Who finished the first 64 stages goes on at 65'); delete p.store.cube_obby_win_best; p.store.cube_obby_stage_best = '88'; for (let n = 0; n < 88; n++) { T.enter(n, true); for (const w of O.stageAt(n).way.filter((_, i) => i % 3 === 0)) { Object.assign(T.p, { x: w.x, y: w.y, z: w.z }); run(0.1); T.draw(); } } assert.deepEqual(p.gone.bad, []); assert.ok(p.gone.draws > 4000); T.enter(87, true); goal(); assert.ok(T.won && !p.reg.obby.isActive() && /You finished all 88/.test(ui.innerHTML)); assert.ok(p.w.coins.includes(1000)); p.reg.obby.start(); assert.equal(T.cur, 0, 'After the end: from the start'); T.enter(87, true); goal(); assert.equal(p.w.coins.filter((c) => c === 1000).length, 1, 'The big prize only once');
     p.reg.obby.start(); p.reg.obby.togglePause(); assert.ok(p.reg.obby.isPaused()); p.reg.obby.togglePause(); p.reg.obby.stop(); assert.ok(!p.reg.obby.isActive()); const html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); for (const id of ['panel-obby', 'obby-view', 'canvas-obby', 'obby-ui', 'obby-status', 'obby-best', 'btn-obby-pause', 'btn-obby-start']) assert.equal(html.split(`id="${id}"`).length, 2, id); assert.ok(html.indexOf('arcade-mini3d.js') < html.indexOf('arcade-extra-games-w.js') && fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes('./arcade-extra-games-w.js'));
-    pass('Cube Obby: 64 different stages with 46 obstacles, safe checkpoints, map, skip, coins only once, all pictures');
+    pass('Cube Obby: 88 different stages with 70 obstacles, safe checkpoints, map, skip, coins only once, all pictures');
 } catch (err) {
     fail('Cube Obby', err);
 }
 
-try { // Cube Obby, the bot, part 1 of 2: every stage must be possible
-    const O = mini3dPage(['arcade-extra-games-w.js']).w.CubeObby; for (let n = 0; n < 64; n += 2) { const S = O.stageAt(n), r = O.solve(S, n * 1.7); assert.ok(r.time > 2 && r.time < 45, `Stage ${n + 1} (${S.name}) must be possible: ${JSON.stringify(r)}`); }
-    pass('Cube Obby bot: finishes all odd stages from 1 to 64');
+try { // Cube Obby, the bot, part 1 of 4: every stage must be possible
+    const O = mini3dPage(['arcade-extra-games-w.js']).w.CubeObby; for (let n = 0; n < 88; n += 4) { const S = O.stageAt(n), r = O.solve(S, n * 1.7); assert.ok(r.time > 2 && r.time < 45, `Stage ${n + 1} (${S.name}) must be possible: ${JSON.stringify(r)}`); }
+    pass('Cube Obby bot: finishes 22 of the 88 stages (part 1 of 4)');
 } catch (err) {
     fail('Cube Obby bot 1', err);
 }
 
-try { // Cube Obby, the bot, part 2 of 2: every stage must be possible
-    const O = mini3dPage(['arcade-extra-games-w.js']).w.CubeObby; for (let n = 1; n < 64; n += 2) { const S = O.stageAt(n), r = O.solve(S, n * 1.7); assert.ok(r.time > 2 && r.time < 45, `Stage ${n + 1} (${S.name}) must be possible: ${JSON.stringify(r)}`); }
-    pass('Cube Obby bot: finishes all even stages from 1 to 64');
+try { // Cube Obby, the bot, part 2 of 4: every stage must be possible
+    const O = mini3dPage(['arcade-extra-games-w.js']).w.CubeObby; for (let n = 1; n < 88; n += 4) { const S = O.stageAt(n), r = O.solve(S, n * 1.7); assert.ok(r.time > 2 && r.time < 45, `Stage ${n + 1} (${S.name}) must be possible: ${JSON.stringify(r)}`); }
+    pass('Cube Obby bot: finishes 22 of the 88 stages (part 2 of 4)');
 } catch (err) {
     fail('Cube Obby bot 2', err);
+}
+
+try { // Cube Obby, the bot, part 3 of 4: every stage must be possible
+    const O = mini3dPage(['arcade-extra-games-w.js']).w.CubeObby; for (let n = 2; n < 88; n += 4) { const S = O.stageAt(n), r = O.solve(S, n * 1.7); assert.ok(r.time > 2 && r.time < 45, `Stage ${n + 1} (${S.name}) must be possible: ${JSON.stringify(r)}`); }
+    pass('Cube Obby bot: finishes 22 of the 88 stages (part 3 of 4)');
+} catch (err) {
+    fail('Cube Obby bot 3', err);
+}
+
+try { // Cube Obby, the bot, part 4 of 4: every stage must be possible
+    const O = mini3dPage(['arcade-extra-games-w.js']).w.CubeObby; for (let n = 3; n < 88; n += 4) { const S = O.stageAt(n), r = O.solve(S, n * 1.7); assert.ok(r.time > 2 && r.time < 45, `Stage ${n + 1} (${S.name}) must be possible: ${JSON.stringify(r)}`); }
+    pass('Cube Obby bot: finishes 22 of the 88 stages (part 4 of 4)');
+} catch (err) {
+    fail('Cube Obby bot 4', err);
+}
+
+try { // Floor Is Lava Room: you can steer while you jump, in every direction, with keys and with two fingers, and a room can be finished
+    const { sandbox: sb, getEl } = makeBaseSandbox('floorislava'); let raf = null, now = 1000; const on = {}, win = {}, cv = getEl('canvas-floorislava'); cv.width = 780; cv.height = 480; cv.getContext = () => createMockCtx(); cv.addEventListener = (t, f) => { (on[t] ||= []).push(f); }; cv.getBoundingClientRect = () => ({ left: 0, top: 0, width: 780, height: 480 }); sb.window.addEventListener = sb.addEventListener = (t, f) => { (win[t] ||= []).push(f); };
+    sb.performance = { now: () => now }; sb.requestAnimationFrame = (f) => { raf = f; return 1; }; sb.cancelAnimationFrame = () => { raf = null; }; const old = sb.document.getElementById; sb.document.getElementById = (id) => { const e = old(id); if (id === 'panel-floorislava' && e) e.classList.add('active'); return e; };
+    sb.ExtraArcadeGames.helpers.getCanvasPoint = (_, e) => ({ x: e.clientX, y: e.clientY });
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-m.js'), 'utf8'), sb); const st = () => sb.__getLavaRoomState(), run = (s) => { for (let i = 0; i < s * 60; i++) { now += 1000 / 60; const f = raf; raf = null; if (f) f(now); } }, key = (code, up) => { for (const f of win[up ? 'keyup' : 'keydown'] || []) f({ code, key: code, target: {}, repeat: false, preventDefault() {} }); }, touch = (t, id, x, y) => { for (const f of on['pointer' + t] || []) f({ type: 'pointer' + t, pointerId: id, clientX: x, clientY: y, preventDefault() {} }); };
+    const reg = sb.ExtraArcadeGames.registry.floorislava; reg.start(); run(0.2); assert.ok(st().active);
+    const DIR = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }, sets = [['ArrowRight'], ['ArrowLeft'], ['ArrowUp'], ['ArrowDown'], ['ArrowRight', 'ArrowUp'], ['ArrowRight', 'ArrowDown'], ['ArrowLeft', 'ArrowUp'], ['ArrowLeft', 'ArrowDown']];
+    for (const set of sets) for (const late of [false, true]) { reg.start(); st().put(110, 240, 24); run(0.1); const a = { ...st().p }; if (!late) set.forEach((k) => key(k)); key('Space'); run(0.05); if (late) set.forEach((k) => key(k)); run(0.35); const b = st().p, d = set.reduce((q, k) => [q[0] + DIR[k][0], q[1] + DIR[k][1]], [0, 0]); assert.ok(b.z > 45, 'in the air'); for (const [q, w, n] of [[b.x - a.x, d[0], 'x'], [b.y - a.y, d[1], 'y']]) { if (w) assert.ok(q * w > 35, `${set} ${late}: ${n} ${q.toFixed(0)}`); else assert.ok(Math.abs(q) < 3); } key('Space', true); set.forEach((k) => key(k, true)); }
+    // one finger runs, the second finger jumps, and the first one goes on steering in the air
+    reg.start(); run(0.1); touch('down', 1, 200, 300); touch('move', 1, 260, 300); touch('down', 2, 500, 200); touch('up', 2, 500, 200); run(0.3); { const { p, drag } = st(); assert.ok(p.z > 45 && p.x > 150 && drag && drag.id === 1, `two fingers: ${p.x.toFixed(0)} ${p.z.toFixed(0)}`); const y = p.y; touch('move', 1, 260, 380); run(0.15); assert.ok(st().p.y > y + 12, 'turn in the air'); } touch('up', 1, 0, 0);
+    reg.start(); run(0.1); touch('down', 1, 200, 300); touch('up', 1, 200, 300); run(0.1); assert.ok(st().p.z > 30, 'a tap jumps'); run(1); touch('down', 3, 714, 418); run(0.1); assert.ok(st().p.z > 30 && !st().drag, 'the JUMP button'); touch('up', 3, 714, 418);
+    // a simple bot gets all keys and leaves two rooms: jump when the next piece of furniture is near
+    reg.start(); run(0.1); const held = new Set(), set = (k, v) => { if (v && !held.has(k)) { held.add(k); key(k); } else if (!v && held.has(k)) { held.delete(k); key(k, true); } }; let lost = 0;
+    const NEXT = { 0: [1, 2], 1: [0, 2, 3, 4], 2: [0, 1, 3, 5], 3: [1, 2, 4, 5], 4: [3, 5, 6, 1], 5: [3, 4, 6, 2], 6: [4, 5] }; const wayTo = (F, from, to) => { const seen = { [from]: null }, q = [from]; while (q.length) { const c = q.shift(); if (c === to) { let k = to; while (seen[k] !== from && seen[k] !== null) k = seen[k]; return k; } for (const n of NEXT[c]) if (!(n in seen)) { seen[n] = c; q.push(n); } } return to; };
+    let from = 0, aim = 0; for (let i = 0; i < 60 * 100 && st().room < 3 && st().active; i++) { const S = st(), F = S.furniture, p = S.p, here = F.findIndex((f) => Math.abs(p.x - f.x) <= f.w / 2 + 8 && Math.abs(p.y - f.y) <= f.d / 2 + 8); if (here >= 0 && p.z <= F[here].h + 1) { from = here; const k = S.keyItems.find((q) => !q.got), goal = k ? F.indexOf(k.f) : 6; aim = goal === here ? here : wayTo(F, here, goal); }
+        const T = F[aim], dx = T.x - p.x, dy = T.y - p.y, L = Math.hypot(dx, dy), G = F[from], ex = G.w / 2 - Math.abs(p.x - G.x), ey = G.d / 2 - Math.abs(p.y - G.y); set('ArrowRight', dx > 10); set('ArrowLeft', dx < -10); set('ArrowDown', dy > 10); set('ArrowUp', dy < -10); if (aim !== from && here === from && p.z <= G.h + 1 && Math.min(ex + 8, ey + 8) < 16) { key('Space'); key('Space', true); } lost = Math.max(lost, 3 - S.lives); run(1 / 60); }
+    assert.ok(st().room >= 2, `The room can be finished (room ${st().room}, keys ${st().keysGot}/${st().keysNeed}, lives ${st().lives})`); reg.stop();
+    pass(`Floor Is Lava Room: steering in the air in 8 directions, by keys, by two fingers and with the JUMP button; a bot leaves the room (room ${st().room})`);
+} catch (err) {
+    fail('Floor Is Lava Room', err);
 }
 
 try { // Games in 3D (arcade-block3d.js): every scene paints with real numbers, a tap on the floor goes to the right place

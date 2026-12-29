@@ -1835,26 +1835,24 @@
             ];
         }
         function drawMenu() {
-            // Demo paper with a sample doodle behind the menu card
-            const fq = { x: 150, y: 66, w: 480, h: 240 };
             ctx.save();
-            ctx.fillStyle = '#ffffff';
-            rRect(ctx, fq.x - 8, fq.y - 8, fq.w + 16, fq.h + 16, 14); ctx.fill();
-            ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.stroke();
-            ctx.save();
-            ctx.beginPath(); ctx.rect(fq.x, fq.y, fq.w, fq.h); ctx.clip();
-            drawStrokesOnQuad(demoStrokes, rectQuad(fq), 1, fq.w / PAPER_W);
-            ctx.restore();
             // Menu card
             ctx.fillStyle = 'rgba(12,18,38,0.93)';
-            rRect(ctx, 70, 128, W - 140, 300, 18); ctx.fill();
+            rRect(ctx, 70, 44, W - 140, 384, 18); ctx.fill();
             ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3; ctx.stroke();
+            // A sheet of paper with a sample doodle on each side of the title
+            for (const fq of [{ x: 92, y: 62, w: 136, h: 68 }, { x: W - 228, y: 62, w: 136, h: 68 }]) {
+                ctx.fillStyle = '#ffffff'; rRect(ctx, fq.x - 5, fq.y - 5, fq.w + 10, fq.h + 10, 8); ctx.fill();
+                ctx.save(); ctx.beginPath(); ctx.rect(fq.x, fq.y, fq.w, fq.h); ctx.clip();
+                drawStrokesOnQuad(demoStrokes, rectQuad(fq), 1, fq.w / PAPER_W); ctx.restore();
+            }
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillStyle = '#ffffff';
             ctx.font = '900 30px DynaPuff, Outfit, sans-serif';
-            ctx.fillText('🎨 BEST DRAWING!', W / 2, 162);
+            ctx.fillText('🎨 BEST DRAWING!', W / 2, 84);
             ctx.font = '800 13px Outfit, sans-serif'; ctx.fillStyle = '#cbd5e1';
-            ctx.fillText('Draw it • 5-Star Rank it • Grow layers • Don\'t sink in lava!', W / 2, 190);
+            ctx.fillText('Draw it • 5-Star Rank it', W / 2, 108);
+            ctx.fillText('Grow layers • Don\'t sink in lava!', W / 2, 126);
             ctx.font = '900 13px Outfit, sans-serif'; ctx.fillStyle = '#fde047';
             ctx.fillText('HOW MANY PLAYERS?  (you + bots / friends — 2P, 3P or 5P)', W / 2, 222);
             for (const b of menuButtons()) {

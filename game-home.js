@@ -2,7 +2,7 @@
 // The list comes from the game picker and the game catalog in the page, so a new game shows up here by itself.
 (function (global) {
     'use strict';
-    const doc = global.document, V = '1';
+    const doc = global.document, V = '2';
     const POPULAR = ['cubecraft', 'pvz', 'battle', 'holeio', 'slither', 'runner', 'cinema', 'obby', 'circle', 'crush', 'hopper', 'rope', 'golf', 'parking', 'mazeescape', 'suika', 'tetris', 'racer'];
     const CHIPS = [ // short names for the groups; the words are looked for in the group titles
         ['all', '🎮 All', null], ['action', '💥 Action', /smash|boss|action|shooter/i], ['sports', '🏆 Sports', /sport|racing|aim/i], ['puzzle', '🧩 Puzzle', /puzzle|brain|board|speedcubing/i],
@@ -63,7 +63,7 @@
         const add = (id, label, title, more, fresh, color) => {
             if (!id || seen.has(id)) return; seen.add(id);
             const m = String(label).trim().match(EMOJI), name = String(label).trim().replace(EMOJI, '') || id;
-            list.push({ id, pic: !color, icon: m ? m[1] : '🎮', name, title, fresh, color, key: plain(name), hay: plain(`${name} ${id} ${title} ${more}`) });
+            list.push({ id, pic: true, icon: m ? m[1] : '🎮', name, title, fresh, color, key: plain(name), hay: plain(`${name} ${id} ${title} ${more}`) });
         };
         for (const head of doc.querySelectorAll('#games-picker-dialog .games-picker-cat-title')) {
             const sec = head.parentNode;
@@ -152,14 +152,17 @@
         if (!isHome()) { const st = global.history && global.history.state; if (st && st.game && id && st.game !== id) note({ game: id, fromHome: st.fromHome }, 'replaceState'); return; }
         homeY = global.scrollY || 0; doc.body.classList.remove('at-game-home'); note({ game: id || 'runner', fromHome: true }, 'pushState'); try { global.scrollTo(0, 0); } catch (_) {}
     }
-    function open(id) { if (doc.activeElement && doc.activeElement.blur) doc.activeElement.blur(); global.switchGame(id); }
+    function open(id) { if (doc.activeElement && doc.activeElement.blur) doc.activeElement.blur(); if (typeof global.switchGame === 'function') global.switchGame(id); else wish = id; } // very early taps wait for the page
+    let wish = ''; doc.addEventListener && doc.addEventListener('DOMContentLoaded', () => { if (wish) { const id = wish; wish = ''; global.switchGame(id); } });
     function show(fromBack) {
         if (isHome()) return; try { global.pauseAllActiveGames('game-home'); } catch (_) {}
         const vid = doc.getElementById('cube-comedy-video'); if (vid && !vid.paused) vid.pause();
         for (const p of doc.querySelectorAll('.game-panel.active')) p.classList.remove('active');
         doc.body.classList.add('at-game-home'); draw(); if (!fromBack) { const st = global.history && global.history.state; if (st && st.fromHome) global.history.back(); else note({ home: true }, 'pushState'); } try { global.scrollTo(0, homeY); } catch (_) {}
     }
+    let started = false;
     function start() {
+        if (started) return; started = true;
         const css = el('style'); css.textContent = CSS; doc.head.append(css);
         if (!build()) { doc.body.classList.remove('at-game-home'); return; }
         if (isHome()) for (const p of doc.querySelectorAll('.game-panel.active')) p.classList.remove('active');

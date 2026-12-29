@@ -1,5 +1,6 @@
 # Summary
-- What changed (`verify-site.mjs`, `PROGRESS.md`), **the whole test suite is green**: three old tests corrected (an old version number, a wild goat on Peaceful, a hive that the bee test left behind). No change to the site itself
+- What changed (`games.html`, `arcade-*.js`, `game-packs.js`, `home-cube.js`, `play-cube.js`, `rocket-vault.html`, `media/games/`), **a big round for the games**: game mode opens faster (the game packs load after the first picture, nothing deleted); every game has a real picture from its own game; 8 new games (Penguin Dive, Traffic Cop, Scoop Tower, Elevator Boss, Chameleon, Airport, Rope Swinger, Draw a Ramp); all catalog games have their own place and figures; CubeCraft: netherite tools, shovels, hoes and axes, only Minecraft animals, joined legs, jail with a toilet and a secret vent maze, meaner crooks, evening with fireworks; Cube Obby has more stages; the climb game has falling rocks; Floor Is Lava: you can steer in the air; Stay in the Circle has more events; Plants vs Cubes: info only with the i button, none in a battle; Gobblox Escape has a gun for 1000 coins; a better Cube Ninja; the cubes of the home page and of 3D Play turn in every direction, also white side down (sw v241)
+- Before (`verify-site.mjs`, `PROGRESS.md`), **the whole test suite is green**: three old tests corrected (an old version number, a wild goat on Peaceful, a hive that the bee test left behind). No change to the site itself
 - Before (`cube-fun56…`, `games.html`), **CubeTube episodes 86 to 90**: The Brave Knight and the Dragon, The Soup Bowl Ski Jump, The Biggest Present, The Statue That Moves, Do Not Push the Red Button (sw v238)
 - Before (`cube-fun51…`, `games.html`), **CubeTube episodes 81 to 85**: The Laziest Robot, The Trampoline to the Moon, The Train to the End of the World, Nobody Move! A Bee!, The Great Artist (sw v237)
 - Before (`cube-fun46…`, `games.html`), **CubeTube episodes 76 to 80**: Hic! The Hiccup Cube, The Weather Is Cancelled, The Sleepy Mirror, Too Many Balloons, Detective Cube and the Donut (sw v236)
@@ -144,6 +145,7 @@ Tasks:
 - [x] Every game: replace weak pictures with cool, realistic ones, upgrade details
 
 Log (newest first, one line each):
+- 2026-12-28: BC rankings checked: no changes. Big game round, 8 new games, free turn for the 3D cubes. All 76 test blocks passed (two were corrected and run again: shovel and hoe picture, bank test).
 - 2026-12-25: Whole test suite run: all 72 blocks pass after three old tests were corrected; the site had no fault. All requests finished
 - 2026-12-25: CubeTube episodes 86 to 90 (sw v238). 9 checks passed, 0 failed. BC rankings checked: no changes
 - 2026-12-25: CubeTube episodes 81 to 85 (sw v237). 9 checks passed, 0 failed. BC rankings checked: no changes

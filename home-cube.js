@@ -54,6 +54,14 @@
     const times = (m, v) => [0, 1, 2].map((i) => m[i] * v[0] + m[3 + i] * v[1] + m[6 + i] * v[2]);
     const back = (m, v) => [0, 1, 2].map((i) => m[i * 3] * v[0] + m[i * 3 + 1] * v[1] + m[i * 3 + 2] * v[2]);
 
+    // ---- free turn: the cube is one 3x3 matrix that follows the finger, so every side can come to the top or to the bottom
+    const tidy = (m) => { // many small turns make small errors: keep the three directions straight and of length 1
+        const x = m.slice(0, 3), lx = Math.hypot(...x), a = x.map((v) => v / lx), y = m.slice(3, 6), d = a[0] * y[0] + a[1] * y[1] + a[2] * y[2], q = y.map((v, i) => v - d * a[i]), ly = Math.hypot(...q), b = q.map((v) => v / ly);
+        return [...a, ...b, a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    };
+    const roll = (view, right, down) => tidy(mul(mul(around(0, down), around(1, right)), view)); // right and down: as you see them on the screen
+    Object.assign(api, { roll });
+
     const LIGHT = `
         vec3 studio(vec3 d) { // the room that the plastic mirrors: a big lamp above, one at each side, a soft floor
             float up = d.y * 0.5 + 0.5;
@@ -150,7 +158,7 @@
 
         const calm = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         const puzzle = createPuzzle();
-        let yaw = -0.62, pitch = 0.50, spin = 0, turn = null, queue = [], history = [], seen = true, frame = 0, last = 0, idle = 0, demo = !calm, playing = false, moves = 0, t0 = 0, lens = [1, 1], grab = null, lost = false;
+        let view = mul(around(0, 0.50), around(1, -0.62)), spin = 0, fall = 0, turn = null, queue = [], history = [], seen = true, frame = 0, last = 0, idle = 0, demo = !calm, playing = false, moves = 0, t0 = 0, lens = [1, 1], grab = null, lost = false;
         const tell = (text) => { if (say) say.textContent = text; };
         const wake = () => { if (!frame && seen && !lost) { last = 0; frame = requestAnimationFrame(tick); } };
 
@@ -206,7 +214,7 @@
             gl.useProgram(prog); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
             gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
             [[at.pos, 0], [at.nor, 12], [at.face, 24]].forEach(([a, off]) => { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 36, off); });
-            const view = look(); gl.uniformMatrix3fv(at.uLook, false, view); gl.uniform2f(at.uLens, lens[0], lens[1]); gl.uniform1f(at.uSize, 1);
+            gl.uniformMatrix3fv(at.uLook, false, view); gl.uniform2f(at.uLens, lens[0], lens[1]); gl.uniform1f(at.uSize, 1);
             const live = turn || (grab && grab.layer !== undefined ? grab : null);
             for (const p of puzzle.pieces) {
                 let m = [].concat(p.m[0], p.m[1], p.m[2]);
@@ -217,7 +225,6 @@
                 gl.drawElements(gl.TRIANGLES, box.idx.length, gl.UNSIGNED_SHORT, 0);
             }
         }
-        const look = () => mul(around(0, pitch), around(1, yaw));
 
         function tick(now) {
             frame = 0;
@@ -228,15 +235,15 @@
                 turn.angle = turn.from + (end - turn.from) * e;
                 if (k >= 1) { const done = turn; turn = null; if (done.dir) finished(done); }
             }
-            if (!grab) { yaw += spin * dt; spin *= Math.exp(-dt * 1.6); if (demo) yaw += dt * 0.28; }
+            if (!grab) { if (Math.abs(spin) + Math.abs(fall) > 0.001) view = roll(view, spin * dt, fall * dt); spin *= Math.exp(-dt * 1.6); fall *= Math.exp(-dt * 1.6); if (demo) view = tidy(mul(view, around(1, dt * 0.28))); }
             if (demo && !turn && !queue.length) { idle += dt; if (idle > 1.4) { idle = 0; if (history.length > 11) push(history.slice().reverse().map(([a, l, d]) => [a, l, Math.abs(d) === 2 ? 2 : -d]), false, 'demo'); else push(randomMoves(1), false, 'demo'); } }
             draw();
-            if (turn || queue.length || demo || Math.abs(spin) > 0.02 || grab) { if (seen && !lost) frame = requestAnimationFrame(tick); }
+            if (turn || queue.length || demo || Math.abs(spin) + Math.abs(fall) > 0.02 || grab) { if (seen && !lost) frame = requestAnimationFrame(tick); }
         }
 
         // ---- touch and mouse
         function hit(ev) {
-            const r = canvas.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width * 2 - 1) / lens[0], y = (1 - (ev.clientY - r.top) / r.height * 2) / lens[1], view = look();
+            const r = canvas.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width * 2 - 1) / lens[0], y = (1 - (ev.clientY - r.top) / r.height * 2) / lens[1];
             const o = back(view, [0, 0, 10]), d = back(view, [x, y, -1]); let best = null;
             for (let axis = 0; axis < 3; axis++) {
                 const s = d[axis] < 0 ? 1 : -1, t = (s * 1.49 - o[axis]) / d[axis], p = o.map((c, k) => c + d[k] * t);
@@ -244,9 +251,9 @@
             }
             return best;
         }
-        const stopDemo = () => { if (demo) { demo = false; queue = queue.filter((q) => q.who !== 'demo'); tell('👆 Drag a sticker to turn it. Drag next to the cube to look around.'); } };
+        const stopDemo = () => { if (demo) { demo = false; queue = queue.filter((q) => q.who !== 'demo'); tell('👆 Drag a sticker to turn it. Drag next to the cube to turn it any way you like.'); } };
         canvas.addEventListener('pointerdown', (ev) => {
-            stopDemo(); spin = 0;
+            stopDemo(); spin = fall = 0;
             grab = { x: ev.clientX, y: ev.clientY, lx: ev.clientX, on: turn || queue.length ? null : hit(ev), angle: 0 };
             try { canvas.setPointerCapture(ev.pointerId); } catch (_) { /* old browser */ }
             wake();
@@ -254,10 +261,10 @@
         canvas.addEventListener('pointermove', (ev) => {
             if (!grab) return;
             const dx = ev.clientX - grab.x, dy = ev.clientY - grab.y;
-            if (!grab.on) { yaw += (ev.clientX - grab.x) * 0.009; pitch = Math.max(-1.3, Math.min(1.3, pitch + dy * 0.009)); spin = (ev.clientX - grab.x) * 0.35; grab.x = ev.clientX; grab.y = ev.clientY; return; }
+            if (!grab.on) { view = roll(view, dx * 0.009, dy * 0.009); spin = dx * 0.35; fall = dy * 0.35; grab.x = ev.clientX; grab.y = ev.clientY; return; }
             if (grab.layer === undefined) {
                 if (Math.hypot(dx, dy) < 9) return;
-                const view = look(); let best = 0;
+                let best = 0;
                 for (let k = 0; k < 3; k++) if (k !== grab.on.axis) {
                     const t = times(view, AXES[k]), l = Math.hypot(t[0], t[1]) || 1, along = (dx * t[0] - dy * t[1]) / l;
                     if (Math.abs(along) > Math.abs(best)) {
@@ -291,7 +298,7 @@
         if (typeof IntersectionObserver === 'function') new IntersectionObserver((list) => { seen = list[list.length - 1].isIntersecting && !document.hidden; wake(); }).observe(canvas);
         document.addEventListener('visibilitychange', () => { seen = !document.hidden; wake(); });
         window.addEventListener('resize', wake);
-        Object.assign(api, { puzzle, state: () => ({ turn, queue, history, playing, moves, demo, yaw, pitch }), draw });
+        Object.assign(api, { puzzle, state: () => ({ turn, queue, history, playing, moves, demo, view: view.slice() }), draw });
         wake();
     }
 

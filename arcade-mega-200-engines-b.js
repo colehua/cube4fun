@@ -340,11 +340,12 @@
     E.card_board = {
         init(S) {
             const m = S.game.cfg.mode; S.round = 1; S.streak = 0; S.chips = 100; S.pot = 0;
-            this.resetRound(S, m);
+            S.wins = 0; S.lost = 0; this.resetRound(S, m);
         },
         cardVal(c) { return Math.min(10, c); },
         handSum(arr) { let s = arr.reduce((a, b) => a + Math.min(10, b), 0); if (arr.includes(1) && s + 10 <= 21) s += 10; return s; },
         resetRound(S, m) {
+            S.turn = 1; S.over = 0; S.think = 0; S.line = null; S.last = null; S.moves = 0; S.sees = Math.random() < 0.7;
             if (m === 'blackjack') {
                 S.pHand = [rint(1, 13), rint(1, 13)]; S.dHand = [rint(1, 13), rint(1, 13)]; S.msg = 'HIT or STAND!';
             } else if (m === 'yahtzee' || m === 'farkle') {
@@ -369,6 +370,42 @@
             } else if (m === 'war') {
                 S.pChoices = [rint(2, 14), rint(2, 14), rint(2, 14)]; S.cpuCard = rint(2, 14); S.msg = 'Pick 1 of your 3 cards to beat CPU!';
             }
+        },
+        // ---- Reversi and 4 in a row: the real rules, with a computer player that thinks before it moves
+        flips(B, r, c, me) { // the discs of the other player that turn over when me goes to r, c
+            const out = [], n = B.length; if (B[r][c]) return out;
+            for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) {
+                const line = []; let y = r + dr, x = c + dc;
+                while (y >= 0 && y < n && x >= 0 && x < n && B[y][x] === 3 - me) { line.push([y, x]); y += dr; x += dc; }
+                if (line.length && y >= 0 && y < n && x >= 0 && x < n && B[y][x] === me) out.push(...line);
+            }
+            return out;
+        },
+        moves(S, m, me) { const out = []; S.board.forEach((row, r) => row.forEach((v, c) => { if (!v && (m === 'ttt4' || this.flips(S.board, r, c, me).length)) out.push([r, c]); })); return out; },
+        LINES4: (() => { const L = []; for (let i = 0; i < 4; i++) { L.push([0, 1, 2, 3].map((k) => [i, k])); L.push([0, 1, 2, 3].map((k) => [k, i])); } L.push([0, 1, 2, 3].map((k) => [k, k])); L.push([0, 1, 2, 3].map((k) => [k, 3 - k])); return L; })(),
+        winLine(B, who) { return this.LINES4.find((l) => l.every(([r, c]) => B[r][c] === who)) || null; },
+        place(S, m, r, c, me) { const f = m === 'reversi' ? this.flips(S.board, r, c, me) : []; S.board[r][c] = me; for (const [a, b] of f) S.board[a][b] = me; S.last = [r, c]; S.moves++; },
+        nextTurn(S, m, who) { // who is next? Without a move the turn goes back; when nobody can move the round ends
+            if (m === 'ttt4') { const l = this.winLine(S.board, 1) || this.winLine(S.board, 2); if (l) { S.line = l; return this.endRound(S, m, S.board[l[0][0]][l[0][1]]); } if (!this.moves(S, m, 1).length) return this.endRound(S, m, 0); }
+            else if (!this.moves(S, m, who).length) { if (!this.moves(S, m, 3 - who).length) { const all = S.board.flat(), a = all.filter((v) => v === 1).length, b = all.filter((v) => v === 2).length; return this.endRound(S, m, a > b ? 1 : b > a ? 2 : 0); } S.addPopup(who === 1 ? 'You have no move: the CPU goes again' : 'The CPU has no move: go again!', '#fde047'); who = 3 - who; }
+            S.turn = who; S.think = 0.55;
+        },
+        endRound(S, m, winner) {
+            S.over = 1.9; S.turn = 0; S.won = winner;
+            if (winner === 1) { S.wins++; S.addScore(120 + S.round * 20, '🏆 YOU WIN!'); S.sfx('power'); }
+            else if (winner === 2) { S.lost++; S.addPopup('The CPU wins this round', '#fca5a5'); S.sfx('hurt'); }
+            else { S.addScore(40, '🤝 DRAW! +40'); S.sfx('coin'); }
+        },
+        cpuMove(S, m) {
+            const list = this.moves(S, m, 2), smart = Math.min(0.95, 0.6 + S.round * 0.07); if (!list.length) return this.nextTurn(S, m, 1); let best = null, top = -1e9;
+            for (const [r, c] of list) {
+                let v = Math.random() * 2;
+                if (m === 'reversi') { const n = S.n, rim = (r === 0 || r === n - 1) + (c === 0 || c === n - 1), near = (r === 1 || r === n - 2 || r === 0 || r === n - 1) && (c === 1 || c === n - 2 || c === 0 || c === n - 1); v += this.flips(S.board, r, c, 2).length * 1.5 + (rim === 2 ? 30 : near ? -8 : rim ? 5 : 0); }
+                else for (const l of this.LINES4) if (l.some(([a, b]) => a === r && b === c)) { const a = l.filter(([p, q]) => S.board[p][q] === 2).length, b = l.filter(([p, q]) => S.board[p][q] === 1).length; if (!b) v += [1, 4, 12, 500][a]; if (!a) v += b === 3 ? (S.sees ? 200 : 0) : [1, 2, 8][b]; }
+                if (v > top) { top = v; best = [r, c]; }
+            }
+            if (Math.random() > smart) best = list[rint(0, list.length - 1)];
+            this.place(S, m, best[0], best[1], 2); S.sfx('hit'); S.sees = Math.random() < smart; this.nextTurn(S, m, 1);
         },
         onPointerDown(x, y, btn, S) {
             const m = S.game.cfg.mode, W = S.W, H = S.H;
@@ -425,18 +462,13 @@
             } else if (m === 'reversi' || m === 'ttt4') {
                 const n = S.n, sz = 336, bx = (W - sz) / 2, by = 66, c = sz / n;
                 const col = Math.floor((x - bx) / c), row = Math.floor((y - by) / c);
-                if (row < 0 || row >= n || col < 0 || col >= n || S.board[row][col] !== 0) return;
-                S.board[row][col] = 1; S.addScore(15); S.sfx('place');
+                if (S.turn !== 1 || S.over > 0 || row < 0 || row >= n || col < 0 || col >= n || S.board[row][col] !== 0) return;
                 if (m === 'reversi') {
-                    for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]]) {
-                        const nr = row + dr, nc = col + dc;
-                        if (nr >= 0 && nr < 6 && nc >= 0 && nc < 6 && S.board[nr][nc] === 2) { S.board[nr][nc] = 1; S.addScore(10); }
-                    }
-                }
-                // AI move
-                const emp = []; for (let r = 0; r < n; r++) for (let cc = 0; cc < n; cc++) if (!S.board[r][cc]) emp.push([r, cc]);
-                if (emp.length) { const [ar, ac] = emp[rint(0, emp.length - 1)]; S.board[ar][ac] = 2; }
-                else { S.addScore(100, '🏆 BOARD COMPLETE!'); S.round++; this.resetRound(S, m); }
+                    const f = this.flips(S.board, row, col, 1);
+                    if (!f.length) { S.sfx('hurt'); S.addPopup('Put it where a line of black discs flips!', '#fca5a5'); return; }
+                    this.place(S, m, row, col, 1); S.addScore(5 + f.length * 5, '+' + (5 + f.length * 5), bx + (col + 0.5) * c, by + (row + 0.5) * c);
+                } else this.place(S, m, row, col, 1);
+                S.sfx('place'); this.nextTurn(S, m, 2);
             } else if (m === 'pair13') {
                 for (let i = 0; i < S.cards.length; i++) {
                     if (!S.cards[i]) continue;
@@ -465,6 +497,12 @@
         },
         update(dt, S) {
             const m = S.game.cfg.mode;
+            if (m === 'reversi' || m === 'ttt4') {
+                if (S.over > 0) { S.over -= dt; if (S.over <= 0) { if (S.lost >= 3) { S.gameOver('The CPU won 3 rounds. Your wins: ' + S.wins); return; } S.round++; this.resetRound(S, m); } }
+                else if (S.turn === 2) { S.think -= dt; if (S.think <= 0) this.cpuMove(S, m); }
+                if (m === 'reversi') { const all = S.board.flat(); S.setStats(all.filter((v) => v === 1).length + '-' + all.filter((v) => v === 2).length, String(S.moves)); } else S.setStats(S.wins + ' (❌ ' + S.lost + '/3)', String(S.round));
+                return;
+            }
             if (m === 'mines') S.setStats(String(S.safeLeft), '9');
             else if (m === 'blackjack' || m === 'war') S.setStats('$' + S.chips, String(S.streak));
             else S.setStats(String(S.round), String(S.pot || S.rolls || 0));
@@ -2155,6 +2193,8 @@
         function render() {
             if (!ctx || !canvas || !currentGame) return;
             const W = canvas.width, H = canvas.height;
+            const ART = global.MEGA_200_ART; // painted places and figures (arcade-mega-200-art.js)
+            if (!(ART && ART.back(ctx, currentGame.id, W, H))) {
             const grd = ctx.createLinearGradient(0, 0, 0, H);
             grd.addColorStop(0, currentGame.bg1 || '#0f172a');
             grd.addColorStop(1, currentGame.bg2 || '#1e293b');
@@ -2163,9 +2203,10 @@
             ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1;
             for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
             for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+            }
 
             const eng = E[currentGame.engine];
-            if (eng && eng.render && state) eng.render(ctx, state);
+            if (eng && eng.render && state && !(ART && ART.draw(ctx, state, eng))) eng.render(ctx, state);
 
             for (const p of parts) {
                 ctx.save(); ctx.globalAlpha = Math.max(0, p.life / 0.45);
