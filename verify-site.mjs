@@ -4188,18 +4188,24 @@ try {
         assert.equal(reg._testUseSpawnEgg('egg_enderman'), true, 'Must spawn an Enderman for stare test');
         CC.setMode('survival');
         const newestEnderman = () => reg.getDebugState().zombies.filter(z => z.type === 'enderman').pop();
-        const enderSpawn = newestEnderman();
-        assert.ok(enderSpawn, 'Spawned Enderman must be tracked');
-        const epp = reg.getDebugState().player, eyeGap = Math.hypot(enderSpawn.x - epp.x, enderSpawn.z - epp.z);
-        reg._testMove(epp.x, epp.y, epp.z, Math.atan2(-(enderSpawn.x - epp.x), -(enderSpawn.z - epp.z)), Math.atan2(enderSpawn.y + 2.54 - epp.y - 1.52, eyeGap)); // straight into its eyes!
-        reg._testStep(0.05);
+        for (let tries = 0; tries < 6 && reg.getDebugState().endermanProvoked < 1; tries++) { // a pet wolf may bite the first one before it can get angry
+            if (tries) { while (reg._testKillHostileType('enderman')) { /* a new one */ } CC.setMode('creative'); reg._testUseSpawnEgg('egg_enderman'); CC.setMode('survival'); }
+            const enderSpawn = newestEnderman();
+            assert.ok(enderSpawn, 'Spawned Enderman must be tracked');
+            const epp = reg.getDebugState().player, eyeGap = Math.hypot(enderSpawn.x - epp.x, enderSpawn.z - epp.z);
+            reg._testMove(epp.x, epp.y, epp.z, Math.atan2(-(enderSpawn.x - epp.x), -(enderSpawn.z - epp.z)), Math.atan2(enderSpawn.y + 2.54 - epp.y - 1.52, eyeGap)); // straight into its eyes!
+            reg._testStep(0.05);
+        }
         assert.ok(reg.getDebugState().endermanProvoked >= 1, 'Looking an Enderman in the eyes must ANGER it (stare aggro)!');
-        let burned = false; // it blinks around by itself, so the water may miss it once
-        for (let round = 0; round < 4 && !burned; round++) {
-            const enderNow = newestEnderman();
-            if (!enderNow) break;
+        let burned = false; // water takes exactly 1; the pet wolves of this test bite much harder, and then a new Enderman comes
+        for (let s = 0; s < 96 && !burned; s++) {
+            let enderNow = newestEnderman();
+            if (!enderNow || enderNow.hp !== 12) {
+                while (reg._testKillHostileType('enderman')) { /* only the new one may stay */ }
+                CC.setMode('creative'); reg._testUseSpawnEgg('egg_enderman'); CC.setMode('survival'); enderNow = newestEnderman();
+            }
             for (const up of [0, 1]) reg._testSetBlock(Math.floor(enderNow.x), Math.floor(enderNow.y) + up, Math.floor(enderNow.z), 8);
-            for (let s = 0; s < 24 && !burned; s++) { reg._testStep(0.05); burned = reg.getDebugState().zombies.some(z => z.type === 'enderman' && z.hp < 12); }
+            reg._testStep(0.05); burned = reg.getDebugState().zombies.some(z => z.type === 'enderman' && z.hp === 11);
         }
         assert.ok(burned, 'Water must DAMAGE the Enderman (then it teleports away)!');
         reg._testCollectDrops();
@@ -4207,10 +4213,15 @@ try {
         assert.equal(reg._testKillHostileType('enderman'), true, 'Must kill an Enderman for pearl-cap test');
         reg._testCollectDrops();
         assert.equal((reg.getDebugState().inv.ender_pearl || 0) - pearlsBeforeKill, 1, 'Enderman must drop AT MOST ONE Ender Pearl');
-        const chickStart = reg.getDebugState().animals.find(a => a.type === 'chicken');
+        // a new chicken on a clean floor: an old one may sit in a hole or in the water
+        for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) for (let y = 119; y <= 126; y++) reg._testSetBlock(x, y, z, y === 119 ? 3 : 0);
+        reg._testMove(0.5, 120.001, 7.5, 0, 0);
+        CC.setMode('creative'); assert.equal(reg._testUseSpawnEgg('egg_chicken'), true, 'Must spawn a chicken for the wander test'); CC.setMode('survival');
+        const newestChicken = () => reg.getDebugState().animals.filter(a => a.type === 'chicken').pop();
+        const chickStart = newestChicken();
         assert.ok(chickStart, 'Wander test needs a chicken');
         let chickMoved = 0; // the farthest place it reached: it may well walk back again
-        for (let s = 0; s < 240; s++) { reg._testStep(0.1); const at = reg.getDebugState().animals.find(a => a.type === 'chicken'); if (at) chickMoved = Math.max(chickMoved, Math.hypot(at.x - chickStart.x, at.z - chickStart.z)); }
+        for (let s = 0; s < 240; s++) { reg._testStep(0.1); const at = newestChicken(); if (at) chickMoved = Math.max(chickMoved, Math.hypot(at.x - chickStart.x, at.z - chickStart.z)); }
         if (process.env.LOUD) console.log('chicken', chickMoved.toFixed(1));
         assert.ok(chickMoved > 3.5, `Animals must wander to NEW places (chicken moved only ${chickMoved.toFixed(1)} blocks in 24s — circling bug!)`);
 
