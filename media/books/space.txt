@@ -1,124 +1,202 @@
 = THE DONUT FROM SPACE | Officer Dot's second case
+
 # Chapter 1: Something in the Sky
 > sky | 1: Look, Dot! The moon is PINK! | 0: And it has SPRINKLES. | 0: Bob. That is not the moon.
 
 > sky_0 | 0! It is a giant DONUT! | 0! From SPACE! | *BLUB!*
+
 > sky_0_v1 | 0: Sergeant says he saw it first.
 
 > sky_1 | 1: My whole life I dreamed of this. | *SNIFF.* | 1: It is so beautiful.
 
 > sky_v1 | *HMMMMMMM...* | 0: It is coming DOWN! | 1: Should we run away?
+
 > sky_v2 | 0: Yes! | 1: Then why are we running TO it?
 
 > land | *FWOOOOMP!* | 0! DO NOT PARK HERE! | 1: Mmm. Icing.
+
 > land_v1 | 2: GREETINGS! I AM ZORP! | 2: TAKE ME TO YOUR BAKER.
 
 > land_2 | 2: I COME IN PEACE. | 2: AND IN A HURRY. | 2: IS THERE A TOILET?
+
 > land_0 | 0! FINALLY somebody who understands me!
 
 # Chapter 2: Zorp
 > meet | 1! HANDS UP! | 0: WHICH ONES? | 1: All of them!
+
 > meet_v1 | 0: THAT IS ONLY TWO. I THOUGHT YOU WANTED MORE. | 2: Hello! I am Bob!
 
 > meet_1 | 1: You are under... | 1: Bob, what is the word for landing on a flower bed? | 2: Parking.
+
 > meet_0 | 0: THE FLOWERS SAID "OUCH". | 0: I SAID SORRY. | 0: THEY ARE FINE NOW. WE ARE FRIENDS.
 
 > meet_0_v1 | 0: ON MY PLANET WE HAVE NO DONUTS. | 0: ONLY SOUP. | 0: SOUP ON MONDAY. SOUP ON TUESDAY. SOUP ON... SOUPDAY.
+
 > meet_2 | 2! NO DONUTS?! | 2: I need to sit down.
 
 > meet_1_v1 | 1: But you came IN a donut. | 0: YES. WE SAW ONE IN A TELESCOPE. | 0: WE THOUGHT IT WAS A SPACESHIP.
+
 > meet_1_v2 | 0: SO WE BUILT ONE.
 
 > meet_0_v2 | 0: THEN I MET A BOOK. | 0: IT SAID: YOU CAN EAT THEM. | 0! EAT THEM! THE SPACESHIPS!
 
 > bite | Meanwhile... | *CHOMP!* | 1! TINY! NO!
+
 > bite_v1 | 0: Mmf? | 2! HE IS EATING MY ENGINE!
 
 > bite_0 | 0: It is a very good engine. | 0: A little bit crunchy. | *BURP!*
+
 > bite_0_v1 | 0: Is that light meant to go out?
 
 > bite_1 | 1! You ate a SPACESHIP! | 1: How MUCH of it? | 0: Only the part with the handle.
 
 > bite_2 | 2: THAT WAS THE STEERING WHEEL. | 2: AND THE BRAKES. | 2: AND MY LUNCH.
+
 > bite_v2 | 1: We are very sorry. | 0: I am not sorry. It had cream inside. | 2: THAT WAS OIL.
 
 # Chapter 3: At the Station
 > station | 1: Name? | 0: ZORP. | 1: Job?
+
 > station_v1 | 0: ZORP. | 1: Address? | 0: SECOND STAR ON THE LEFT. THE BLUE DOOR.
 
 > station_v2 | 2: Tea?
 
 > station_0 | 0: WHAT IS THIS HOT WET THING? | 2: Tea. | 0: IT IS SOUP.
+
 > station_0_v1 | 2: No, it is... | 2: Hm.
 
 > station_1 | 1: How do we fix your ship? | 0: I NEED ONE THOUSAND FRESH DONUTS. | 0: BY SUNRISE.
+
 > station_1_v1 | 0: OR I STAY HERE FOR EVER.
 
 > station_2 | 2! For EVER? | 2: He can sleep in my room! | 2: He can have the top bed!
+
 > station_0_v2 | 0: MY MOTHER WILL WORRY. | 0: SHE HAS EIGHT EYES. | 0: SHE CAN CRY A LOT.
 
 > station_1_v2 | 1? One thousand donuts. In one night. | 1? I only know six people who love donuts that much. | 1: Oh no.
+
 > station_v3 | *BLUB!* | 1: Yes, Sergeant. | 1! CALL THE CROOKS!
 
 # Chapter 4: One Thousand Donuts
 > bake | *CLANG! SIZZLE! PLOP!* | 0! FASTER! | 1: Slink the great thief. In an APRON.
+
 > bake_v1 | 2: It has flowers on it! | 3! Nine hundred to go!
 
 > bake_1 | 1: If anybody asks, I was never here. | 1: And I did not enjoy it. | 1: Pass the sprinkles.
+
 > bake_2 | 2: Four hundred and six. | *MUNCH.* | 2: Four hundred and five.
 
 > bake_2_v1 | *MUNCH.* | 2: Four hundred and four.
 
 > bake_3 | 3! STOP COUNTING BACKWARDS! | 2: But they are WARM! | 3! TINY! HANDS! BEHIND! YOUR! BACK!
+
 > bake_2_v2 | 2: All right. | *MUNCH.* | 3! HOW?!
 
 > bake_0 | 0: We have no more flour! | 0: We have no more sugar! | 0: We have a lot of soup.
+
 > station_0_v3 | 0: DO NOT EVEN THINK ABOUT IT.
 
 > king | 0! WHO IS MAKING DONUTS IN THE NIGHT?! | 2! Emergency, Your Majesty! | 1: YOUR ROBOT IS VERY SHINY.
+
 > king_v1 | 0: THANK YOU. I LIKE THIS ONE.
 
 > king_0 | 0: ONE THOUSAND? | 0: I HAVE A SECRET CUPBOARD. | 0: FOR SAD DAYS.
+
 > king_3 | 3! There are TWO thousand in there! | 0: THERE WERE MANY SAD DAYS.
 
 > king_1 | 1: I GIVE YOU A MEDAL. | *PLOP.* | 0: THIS IS A SPOON.
+
 > king_1_v1 | 1: ON MY PLANET IT IS THE HIGHEST MEDAL. | 1: BECAUSE OF THE SOUP.
 
-# Chapter 5: Lift-Off
+# Chapter 5: The Runaway Wagon
+> hill | 0: One thousand donuts. One wagon. One hill. | 1! What can go wrong?
+
+> hill_0 | 0: Never say that, Bob. | 0: Never, ever say that.
+
+> hill_2 | 2: ONE QUESTION. | 2: DOES THIS WAGON HAVE BRAKES? | 2: I ASK FOR NO REASON.
+
+> hill_roll | *SQUEEEEAK!* | 0! HOLD IT! | 1! IT IS HOLDING ME!
+
+> hill_bob | *WHOOOOSH!* | 1! I AM IN THE DONUTS!
+
+> hill_bob_1 | 1: It is very soft here. | 1: Tell my friends I was happy.
+
+> hill_chase | 0! STOP THAT WAGON! | 2: I RUN WITH ALL MY LEGS.
+
+> hill_chase_2 | 2: I FORGOT HOW MANY THERE ARE. | 2: IT IS A SURPRISE EVERY TIME.
+
+> hill_pets | *WOOF! WOOF!* | 5! IS IT DINNER? | 6! IT IS ROLLING DINNER!
+
+> hill_pets_4 | 4! BEST! | 4! NIGHT! | 4! EVER!
+
+> hill_fly | *BOIIIING!* | 1! I CAN SEE MY HOUSE! | 2! IT IS RAINING SPACESHIPS!
+
+> hill_fly_1 | 1: I am flying with donuts. | 1: Please nobody wake me up.
+
+> hill_tiny | *DONK!* | 1: Wagon. Stop. | 0: Hello, Tiny.
+
+> hill_tiny_1 | 1: I am very strong tonight. | 1: I have eaten four hundred donuts.
+
+> hill_count | 0: Now we count them. | 1: Nine hundred and ninety-eight... | 1: Nine hundred and ninety-nine.
+
+> hill_count_2 | 2: ONE IS MISSING. | 2: MY SHIP WILL HAVE A HOLE.
+
+> hill_count_1 | 1: But a donut always has a hole. | 1: Oh. ANOTHER hole.
+
+> hill_count_0 | 0! TINY! | 0: Open your mouth.
+
+> hill_count_3 | 3: Aaaaah. | 3: You see? All gone. I mean: nothing.
+
+> hill_dog | 4: Woof. I only carried it for you. | 0! GOOD DOG!
+
+> hill_dog_4 | 4: I did not even lick it. | 4: I licked it a little.
+
+> hill_dog_2 | 2: ONE THOUSAND. | 2: ONE IS A BIT WET. | 2: MY MOTHER LIKES DOGS.
+
+# Chapter 6: Lift-Off
 > ship | 0: LEFT DONUT. RIGHT DONUT. | 1: What does this button do? | 2! Do not press it, Dot!
+
 > ship_v1 | 1: I am the POLICE. I press what I want.
 
 > ship_1 | *CLICK.* | 1: Nothing happened. | *HONK! HONK! HOOOONK!*
+
 > ship_1_v1 | 1: That was the horn.
 
 > ship_2 | 2! I LOVE this ship! | 2! The seats are MARSHMALLOWS! | 2: One is missing. Sorry.
 
 > ship_0 | 0: COME WITH ME, BOB. | 0: SEE THE STARS. | 0: WE HAVE NINE KINDS OF SOUP.
+
 > ship_2_v1 | 2: Nine kinds! | 2: But who makes the tea here? | 2: And who asks for the toilet?
 
 > ship_2_v2 | 2: I stay. | 2: But I give you my recipe. | 2: The secret is love.
+
 > ship_2_v3 | 0: AND TEABAGS? | 2: And teabags.
 
 > bye | *HMMMMMM!* | 1: Goodbye, Zorp! | 2! Write to us!
+
 > bye_v1 | 3: Goodbye, engine. | 0: I WILL TELL MY PLANET ABOUT YOU. ESPECIALLY ABOUT HIM.
 
 > bye_0 | 0: LAST QUESTION. | 0: WHY IS THERE A HOLE IN THE MIDDLE?
+
 > bye_1 | 1: So that you can look through it. | 1: And find your friends.
 
 > bye_0_v1 | *SNIFF.* | 0: I HAVE SPACE DUST IN MY EYES. | 0: IN ALL THREE.
+
 > bye_2 | 2: Me too. | 2: And I have only two.
 
 > sky_v3 | One week later | *PLONK!* | 1: A parcel! From SPACE!
+
 > sky_v4 | 0: What is in it?
 
 > sky_1_v1 | 1: A letter. "Dear Bob. Everybody here loves donuts now. Here is a present from my mother." | 1: It is... | 1: It is soup.
 
 > station_v4 | *SLUUURP.* | 1: Hm. | 2: Hm!
+
 > station_v5 | 1: It tastes of... PINK ICING. | 2! WITH SPRINKLES!
 
 > sky_0_v2 | 0: Case closed, Bob. | 0: Aha number forty-two. | *BLUB!*
-> sky_0_v3 | 0: Sergeant wants to know what is for dinner. | 1: You will never guess.
 
+> sky_0_v3 | 0: Sergeant wants to know what is for dinner. | 1: You will never guess.
 THE END
 %sky 0.27,0.664 0.53,0.775
 %sky_0 0.5,0.541 -
@@ -194,3 +272,25 @@ THE END
 %station_v5 0.693,0.638 0.373,0.497 0.173,0.589
 %sky_0_v2 0.5,0.542 -
 %sky_0_v3 0.5,0.553 -
+%hill 0.172,0.52 0.286,0.643 0.807,0.621 0.866,0.545
+%hill_0 0.5,0.541 - - -
+%hill_2 - - 0.5,0.551 0.585,0.425
+%hill_roll 0.203,0.379 0.467,0.546 0.095,0.448
+%hill_bob 0.078,0.491 0.59,0.49
+%hill_bob_1 - 0.5,0.546
+%hill_chase 0.651,0.489 0.796,0.483 0.295,0.558
+%hill_chase_2 - - 0.5,0.556
+%hill_pets 0.095,0.475 0.79,0.475 0.024,0.571 0.204,0.672 0.372,0.636 0.519,0.67 0.66,0.635 0.829,0.669
+%hill_pets_4 0.343,0.322 - 0.355,0.475 0.178,0.584 0.5,0.551 0.851,0.749 - -
+%hill_fly 0.084,0.618 0.561,0.353 0.949,0.719
+%hill_fly_1 - 0.5,0.546 -
+%hill_tiny 0.332,0.508 0.63,0.461
+%hill_tiny_1 0.059,0.656 0.5,0.569
+%hill_count 0.167,0.474 0.374,0.564 0.631,0.568 0.858,0.501
+%hill_count_2 - - 0.5,0.551 -
+%hill_count_1 0.012,0.298 0.5,0.546 - -
+%hill_count_0 0.5,0.541 - - -
+%hill_count_3 - - 0,0.755 0.5,0.561
+%hill_dog 0.219,0.478 0.102,0.581 0.838,0.584 0.93,0.518 0.536,0.641
+%hill_dog_4 - - 0.891,0.493 0.952,0.425 0.5,0.561
+%hill_dog_2 - - 0.5,0.551 0.585,0.422 -

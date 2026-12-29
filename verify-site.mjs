@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=102') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync30') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=103') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync30') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync30'), `${accPage} must stay synced on arcade-accounts.js?v=1sync23`);
     }
@@ -5483,7 +5483,7 @@ try {
             for (let i = 0; i < 40000 && !S.end && S.round <= rounds; i++) { if (S.turn === 1 && !S.over) { const list = eng.moves(S, m, 1); assert.ok(list.length, 'your turn has a move'); const [r, q] = pick(S, list, eng), before = S.board.flat().filter(Boolean).length; eng.onPointerDown(222 + (q + 0.5) * c, 66 + (r + 0.5) * c, 0, S); assert.equal(S.board.flat().filter(Boolean).length, before + 1); } eng.update(0.1, S); if (S.over > 0 && !was) ends++; was = S.over > 0; } return { S, ends }; };
         const any = (S, l) => l[Math.floor(Math.random() * l.length)], good = (S, l, e) => [...l].sort((a, b) => e.flips(S.board, ...b, 1).length - e.flips(S.board, ...a, 1).length)[0];
         const B = [[0, 2, 2, 1], [2, 2, 0, 0], [2, 0, 2, 0], [1, 0, 0, 2]]; assert.equal(eng.flips(B, 0, 0, 1).length, 4, 'whole lines turn over, not only the next disc; a line without an end does not'); assert.equal(eng.flips(B, 3, 1, 1).length, 0);
-        let won = 0, lost = 0; for (let i = 0; i < 25; i++) for (const [id, pick] of [['m_reversi_ai', good], ['m_ttt_4x4', any]]) { const { S, ends } = play(id, pick, 6); assert.ok(S.end || S.round > 6, id + ' always comes to an end'); assert.ok(ends >= 1); won += S.wins; lost += S.lost; if (S.end) assert.equal(S.lost, 3); } assert.ok(won > 5 && lost > 20, `won ${won}, lost ${lost}: the computer is good, but you can win`);
+        let won = 0, lost = 0; for (let i = 0; i < 60; i++) for (const [id, pick] of [['m_reversi_ai', good], ['m_ttt_4x4', any]]) { const { S, ends } = play(id, pick, 6); assert.ok(S.end || S.round > 6, id + ' always comes to an end'); assert.ok(ends >= 1); won += S.wins; lost += S.lost; if (S.end) assert.equal(S.lost, 3); } assert.ok(won > 5 && lost > 20, `won ${won}, lost ${lost}: the computer is good, but you can win`);
         const S = { W: 780, H: 480, game: mWin.MEGA_200_GAMES.find((q) => q.id === 'm_ttt_4x4'), sfx() {}, addScore(p) { this.score = (this.score || 0) + p; }, addPopup() {}, setStats() {} }; eng.init(S); S.board = [[1, 1, 1, 0], [2, 2, 0, 0], [2, 0, 0, 0], [0, 0, 0, 0]]; eng.onPointerDown(222 + 3.5 * 84, 66 + 0.5 * 84, 0, S); assert.equal(S.won, 1); assert.equal(S.wins, 1); assert.ok(S.score >= 120 && S.line.length === 4);
     }
 
@@ -7961,6 +7961,8 @@ try { // things on the ground: drops, tossing, dying, level orbs, saving, playin
     run("receiveThings([['a', 'toss', 'g1', 'overworld', 'coal', 2, 0, 120, 0, 0, 0, 0], ['b', 'pile', 'g2', 'overworld', 1, 120, 1, [['diamond', 2], ['orb', 9]]], ['c', 'toss', 'g3', '__proto__', 'coal', 1, 0, 0, 0, 0, 0, 0], ['a', 'toss', 'g1', 'overworld', 'coal', 2, 0, 120, 0, 0, 0, 0]])");
     assert.equal(things().length, 3, 'Each event must count once'); run("receiveThings([['d', 'take', 'g1']])"); assert.equal(things().length, 2);
     run("onlineActive = false; onlineRole = 'none'");
+    // an animal in creative gives nothing, in survival it does
+    for (const [how, some] of [['creative', false], ['survival', true]]) { run(`clearThings(); mode = '${how}'`); const xp = run('xpLevel * 100000 + xp'); run("mobs.push({ type: 'cow', x: player.x + 3, y: player.y, z: player.z, hp: 0, maxHp: 10 }); handleMobDeath(mobs[mobs.length - 1], mobs.length - 1)"); assert.equal(things().length > 0, some, `A cow in ${how} mode`); if (!some) assert.equal(run('xpLevel * 100000 + xp'), xp); } run('clearThings()');
     for (let i = 0; i < 3; i++) run('render3D(); renderHUD()');
     pass('CubeCraft: mined blocks drop, items can be tossed, everything waits where you died (saved, in every dimension, online)');
 } catch (err) {
@@ -8177,7 +8179,7 @@ try { // the Cube Portal and the Cube-a-Verse behind it
     }
     // 🧊✨ golden cubes, a talk, and the edge of the island
     const gold = run('inv.gold || 0'); for (const [x, z] of park.GOLD) { Object.assign(P, { x: x + 0.5, y: 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0 }); go(1); } assert.equal(run('parkPass().gold.length'), 12, 'All golden cubes can be found'); assert.equal(run('inv.gold'), gold + 24);
-    run('for (const [p, f] of parkFolk) if (p.kind) { player.x = f.x; player.z = f.z; break; }'); P.y = 41.001; go(8); assert.ok(['talk', 'pet'].includes(run('parkSpot && parkSpot.kind')), 'You can talk to the visitors'); run('useParkSpot()');
+    run('for (const [p, f] of parkFolk) if (p.kind) { player.x = f.x; player.z = f.z; break; }'); P.y = 41.001; go(8); run('stepParkFolk(0); parkLookCd = 0; stepPark(0.01)'); assert.ok(!run('parkSpot') || !/HELLO|TALK/i.test(run('parkSpot.text')), 'Nobody has a hello button'); assert.ok(!/SAY HELLO \(X\)/i.test(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8')), 'The hello button is gone');
     Object.assign(P, { x: 400, y: 41.001, z: -90, vx: 0, vy: 0, vz: 0 }); go(2); assert.ok(Math.hypot(P.x, P.z + 90) < park.R - 1.4 && P.y > 40, 'You cannot fall off the island');
     // 🪶 light, soft and safe
     for (let i = 0; i < 40; i++) run('update(0.05)'); Object.assign(P, { x: 3.5, y: 41.001, z: -6.5, vy: 0 }); go(4); let high = 0; run('jumpBufferTimer = 0.2; coyoteTimer = 0.2'); for (let i = 0; i < 60; i++) { go(1, 0.03); high = Math.max(high, P.y); }
@@ -8241,7 +8243,7 @@ try { // the Cube King walks around the park, and the sneaky crooks
     const outs = []; let was = -1, t = 0, wide = 0, small = 1, gate = 9; for (; t < 760; t += 0.1) { step(1, 0.1); if (was < 0 && king.s >= 0) outs.push([t]); if (was >= 0 && king.s < 0) outs[outs.length - 1].push(t); was = king.s; wide = Math.max(wide, Math.hypot(king.x, king.z + 210)); small = Math.min(small, king.size); if (Math.abs(king.z + 182) < 2) gate = Math.min(gate, 75 * king.size); assert.ok([king.x, king.y, king.z, king.yaw, king.size, king.stride].every(Number.isFinite)); }
     assert.ok(outs.length === 3, `The King goes out every five minutes (${outs.length})`); assert.ok(Math.abs(outs[1][0] - outs[0][0] - 300) < 1, 'exactly every five minutes'); assert.ok(outs[0][1] - outs[0][0] > 60 && outs[0][1] - outs[0][0] < 240, `and comes back in time (${(outs[0][1] - outs[0][0]).toFixed(0)} s)`); assert.ok(wide > 190, 'The King walks around the whole park'); assert.ok(gate < 9, `The King fits through the gate (${gate.toFixed(1)})`);
     // he bends down to you, and makes the visitors cheer
-    run('king.clock = KING_EVERY; for (const c of crooks) c.caught = true'); step(20); while (king.size < 0.4) step(5, 0.1); let joy = 0; for (let i = 0; i < 200; i++) { step(1, 0.1); joy = Math.max(joy, ...[...run('parkFolk').values()].map((f) => f.cheer)); } assert.ok(joy > 0.5, `Visitors cheer for the King (${joy})`); Object.assign(P, { x: king.x + Math.sin(king.yaw) * 9, z: king.z + Math.cos(king.yaw) * 9 }); step(20); assert.ok(king.bend > 0.5 && king.go < 0.3, 'The King stops in front of you'); assert.equal(run('parkSpot.kind'), 'mech'); assert.ok(run('parkSpot.text').includes('KING')); run('useParkSpot()'); step(200); assert.ok(king.s > 0 && king.go > 0.5, 'and goes on');
+    run('king.clock = KING_EVERY; for (const c of crooks) c.caught = true'); step(20); while (king.size < 0.4) step(5, 0.1); let joy = 0; for (let i = 0; i < 200; i++) { step(1, 0.1); joy = Math.max(joy, ...[...run('parkFolk').values()].map((f) => f.cheer)); } assert.ok(joy > 0.5, `Visitors cheer for the King (${joy})`); Object.assign(P, { x: king.x + Math.sin(king.yaw) * 9, z: king.z + Math.cos(king.yaw) * 9 }); step(20); assert.ok(king.bend > 0.5 && king.go < 0.3, 'The King stops in front of you'); assert.ok(!run('parkSpot') || run('parkSpot.kind') !== 'mech', 'No hello button at the King'); step(200); assert.ok(king.s > 0 && king.go > 0.5, 'and goes on');
     // 🤫 the crooks: they freeze while you look, move when you look away, and never walk through walls
     run('king.s = -1; king.clock = 0'); const c = run('crooks[0]'), look = (away) => { P.yaw = Math.atan2(-(c.x + 0.5 - P.x), -(c.z + 0.5 - P.z)) + (away ? Math.PI : 0); };
     run('for (const c of crooks) Object.assign(c, { caught: false, state: "hide", stay: 99 })'); Object.assign(P, { x: c.x + 15, z: c.z }); run('crookGoes(crooks[0], false)'); let from = [c.x, c.z]; for (let i = 0; i < 40; i++) { look(false); step(1); } assert.ok(Math.hypot(c.x - from[0], c.z - from[1]) < 0.2, 'A crook freezes while you look at it'); for (let i = 0; i < 60; i++) { look(true); step(1); } assert.ok(Math.hypot(c.x - from[0], c.z - from[1]) > 2, 'and sneaks on when you look away');
@@ -8252,6 +8254,7 @@ try { // the Cube King walks around the park, and the sneaky crooks
     run('while (king.size < 0.41 || king.sit > 0.1 || king.s < 90) stepKing(0.1); Object.assign(crooks[1], { x: king.x + 6, z: king.z, state: "sneak", caught: false }); stepKing(0.05)'); assert.ok(run('crooks[1].caught && Boolean(king.beam)'), 'The King catches crooks, too');
     // the pictures
     Object.assign(P, { x: king.x + 20, z: king.z }); run('Object.assign(crooks[2], { x: player.x + 4, z: player.z, far: 4 }); animalProg = {}; animalQueue.length = 0; drawAnimals = () => {}; frustumPlanes24.fill(0); dynFloatLen = 0; drawCubeAVerse()'); const shown = run('animalQueue.slice()'); for (const name of ['titan_mech', 'cube_sneak']) { const q = shown.find((o) => o.species === name); assert.ok(q, `${name} must be drawn`); assert.ok([...kit.pose(q.species, q.at, q.a)].every(Number.isFinite)); }
+    assert.match(fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), /\.cc-overlay-dismount \{[^}]*font-size: 0\.68rem/, 'The button near a ride is small');
     pass('CubeCraft: the Cube King walks around the Cube-a-Verse every five minutes, six sneaky crooks hide, freeze, run and can be caught');
 } catch (err) {
     fail('CubeCraft Cube King and crooks', err);
@@ -8282,6 +8285,7 @@ try { // 🔒 the prison of the Cube-a-Verse
       for (let k = 0; k < 19; k++) { run('elapsed += 1; useParkSpot()'); assert.equal(look(), 'bankflush'); } assert.ok(run('bank.cell') >= 0 && run('secret.flood') < 0, '19 times is not enough'); run('elapsed += 1; useParkSpot()'); assert.ok(run('secret.flood') >= 0, 'The flood');
       let top = 0; for (let i = 0; i < 160 && run('bank.cell') >= 0; i++) { run('elapsed += 0.05; stepPark(0.05)'); top = Math.max(top, P.y); assert.ok([P.x, P.y, P.z].every(Number.isFinite)); } assert.equal(run('bank.cell'), -1, 'You are free'); assert.ok(top > 43.4 && top < 44.4, `Through the window (${top})`); { const [lx, lz] = park.toLocal(J, P.x - 0.5, P.z - 0.5); assert.ok(lz < -8.5 && Math.abs(lx) < 12, `Behind the prison (${lx}, ${lz})`); assert.ok(!park.wallAt(Math.round(P.x - 0.5), 41, Math.round(P.z - 0.5)) && !park.wallAt(Math.round(P.x - 0.5), 42, Math.round(P.z - 0.5))); } assert.equal(run('inv.b_113'), 5, 'You keep what you took');
       jailMe(); assert.equal(run('secret.flushes'), 0); face(-1.5, -4.75); assert.equal(look(), 'bankventin'); run('useParkSpot()'); assert.equal(run('bank.cell'), -1); const L = run('CubeLand'), V = L.VENT, M = L.ventMaze; run('stepPark(0.05)'); assert.ok(run('inVents(player.x, player.y, player.z)'), 'You stay in the vents'); assert.equal(look(), 'bankventback');
+      { const [gx, gz] = L.ventSpot(9, 9), mined = run('secret.mined'); Object.assign(P, { x: gx, z: gz }); assert.equal(look(), 'bankgiveup', 'You can give up everywhere in the maze'); assert.ok(run('parkSpot.text').includes('GIVE UP')); run('useParkSpot()'); assert.ok(run('bank.cell') >= 0 && !run('inVents(player.x, player.y, player.z)') && P.y > 40, 'Giving up brings you back to jail'); assert.equal(run('bank.mined'), mined, 'and your work on the bars is not lost'); face(-1.5, -4.75); assert.equal(look(), 'bankventin'); run('useParkSpot()'); assert.equal(look(), 'bankventback'); }
       assert.ok(M.dist.every((d) => d >= 0), 'Every room is connected'); assert.ok(M.dist[0] >= 40, `The way is long (${M.dist[0]} rooms)`); let X = P.x, Z = P.z, n = 0; const air = (px, pz) => { H.getChunk(Math.floor(px / 16), Math.floor(pz / 16), true); return [1, 2].every((h) => H.get(Math.floor(px), V.floor + h, Math.floor(pz)) === 0) && H.get(Math.floor(px), V.floor, Math.floor(pz)) !== 0 && H.get(Math.floor(px), V.top, Math.floor(pz)) !== 0; };
       for (let go; (go = L.ventNext(X, Z)); n++) { assert.ok(n < 400); assert.ok(air(X, Z) && air(X + go[0], Z + go[1]) && air(X + 2 * go[0], Z + 2 * go[1]), 'A free pipe with a floor and a roof'); X += 2 * go[0]; Z += 2 * go[1]; } assert.equal(n, M.dist[0]);
       for (let a = -1; a <= M.W; a++) for (const b of [0, M.W - 1]) if (a >= 0 && a < M.W) for (const [p, q] of [[a, b], [b, a]]) { H.getChunk(Math.floor((V.x + p) / 16), Math.floor((V.z + q) / 16), true); assert.ok(H.get(V.x + p, V.floor + 1, V.z + q) !== 0, 'No hole at the edge'); } assert.equal(H.set(V.x + 1, V.floor, V.z + 1, 0), false, 'Nobody breaks the vents');
@@ -8345,6 +8349,36 @@ try { // 🏦 the bank: 1000 chests, the alarm, the lasers, the jail and a frien
     pass('CubeCraft: the Cube Bank has 1000 chests of netherite; the first thief goes to jail for five minutes, every laser can be passed, and a friend can steal the keys');
 } catch (err) {
     fail('CubeCraft bank', err);
+}
+
+try { // 🧱 solid things, and 🏰 the pillow fort: tiny outside, giant inside
+    const { run, CC } = bootCraft(); CC.makeWorld('Fort', 'survival', 'peaceful'); run("travelToDimension('cube'); mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false; king.clock = 0; difficulty = 'peaceful'; parkShapesNow = true; frustumPlanes24.fill(0)");
+    const P = run('player'), park = run('CubePark'), F = park.FORT, up = run('update'), spot = () => run('parkSpot && parkSpot.kind'), step = (n, dt = 0.05) => { for (let i = 0; i < n; i++) { run('animalQueue.length = 0; dynFloatLen = 0; drawCubeAVerse()'); up(dt); } }, walk = (n) => { run('keys.KeyW = true'); step(n); run('keys.KeyW = false'); };
+    const put = (x, z, y = 41.001) => { Object.assign(P, { x: x + 0.5, y, z: z + 0.5, vx: 0, vy: 0, vz: 0, pitch: 0 }); run('fallPeakY = player.y'); step(3); };
+    // walk against real things from outside: you never get to the middle
+    const towards = (name, x, z, from, n = 90) => { const a = Math.atan2(from[0] - x, from[1] - z); put(from[0], from[1]); P.yaw = a; const far = Math.hypot(from[0] - x, from[1] - z); walk(n); const left = Math.hypot(P.x - 0.5 - x, P.z - 0.5 - z); assert.ok(left > 0.4, `${name}: you walk into it (${left.toFixed(2)})`); assert.ok(left < far - 0.2, `${name}: you can come close`); };
+    { const [fx, fz] = park.toWorld(F, 0, 5); towards('the small fort', F.x, F.z, [fx, fz]); }
+    const trees = run('CubePark.LANDS'); assert.ok(trees.length === 4); for (const s of park.SHOPS.slice(0, 3)) { const [x, z] = park.toWorld(s, 0, 8); towards(s.name, s.x, s.z, [x, z]); }
+    assert.ok(run("SolidShapes.isSolid('ride_wheel', 0) && SolidShapes.isSolid('park_train', 0) && SolidShapes.isSolid('titan_mech', 'cube') && SolidShapes.isSolid('cube_castle', 0)")); for (const k of ['cube_adult', 'cube_kid', 'cube_pet', 'cube_sneak', 'cube_police', 'park_ghosts']) assert.ok(!run(`SolidShapes.isSolid('${k}', 0)`), `${k}: you can walk through people and pets`);
+    { const f = [...run('parkFolk')].find(([p]) => p.kind); assert.ok(f); }
+    // go in and out
+    { const [x, z] = park.toWorld(F, 0, 2.2); put(x, z); run('parkLookCd = 0'); step(1); } assert.equal(spot(), 'fortin'); run('useParkSpot()'); step(3); assert.ok(run('inFort(player.x, player.y, player.z)'), 'You are inside'); assert.ok(!run('playerCollides(player.x, player.y, player.z)'));
+    const kit = run('AnimalKit'), small = kit.build('cube_fort', 0), parts = [1, 2, 3].map((k) => kit.build('cube_fort', k)), wide = (m) => { const f = new Float32Array(m.data); let a = 9e9, b = -9e9; for (let i = 0; i < m.verts; i++) { a = Math.min(a, f[i * 8]); b = Math.max(b, f[i * 8]); } return b - a; }; assert.ok(wide(small) < 4 && wide(parts[0]) > 65, `outside ${wide(small)}, inside ${wide(parts[0])} blocks wide`); for (const m of parts) assert.ok(m.verts < 65000); for (let k = 0; k < 8; k++) assert.ok(kit.build('cube_fort', 'plush' + k).verts > 100);
+    const X = F.hall[0], Z = F.hall[1], G = F.floor + 1.001, H = run('world'); H.getChunk(0, -3, true); assert.equal(H.set(X, F.floor, Z, 3), false, 'Nobody digs in the pillow fort');
+    // 🧗 up the stairs without a jump, and down the slide
+    { const s = F.stairs[0]; put(X + s.x + 1.6 * Math.cos(s.turn), Z + s.z - 1.6 * Math.sin(s.turn), G); run('keys.KeyW = true'); let k = 0, climb = 0; for (let i = 0; i < 1600 && k < 34; i++) { climb++; const t = F.stairs[k], dx = X + t.x + 0.5 - P.x, dz = Z + t.z + 0.5 - P.z; if (Math.hypot(dx, dz) < 0.7) { k++; continue; } P.yaw = Math.atan2(-dx, -dz); step(1, 0.03); } assert.ok(k === 34 && P.y - G > 12.5, `You climb the pillow stairs (${k} steps, ${(P.y - G).toFixed(1)} high, ${climb} tries)`);
+      P.yaw = Math.atan2(P.x - (X + F.tower[0] + 0.5), P.z - (Z + F.tower[1] + 0.5)); step(14, 0.05); run('keys.KeyW = false'); run('parkLookCd = 0'); step(1); assert.equal(spot(), 'fortslide'); run('useParkSpot()'); step(110); assert.ok(run('fort.slide') < 0 && P.y - G < 0.6 && !run('playerCollides(player.x, player.y, player.z)'), 'The slide brings you down'); }
+    // 🧸 the lost toys, the hug, the snack, the nap
+    const had = run('inv.diamond || 0'); for (const [a, b] of F.plush) put(X + a, Z + b, G); assert.equal(run('parkPass().plush.length'), 8, 'All plush cubes can be found'); assert.equal(run('inv.diamond || 0'), had + 5);
+    for (const [kind, a, b] of [['forthug', -22, -15], ['fortsnack', 16.6, 12], ['fortnap', 22, -12.8]]) { put(X + a, Z + b, G); run('hearts = 5; hunger = 3; parkLookCd = 0'); step(1); assert.equal(spot(), kind); run('useParkSpot()'); step(kind === 'fortnap' ? 75 : 2); assert.ok(run('hearts') > 5 && (kind !== 'fortsnack' || run('hunger') > 9), `${kind} makes you healthy`); assert.ok(run('inFort(player.x, player.y, player.z)') && !run('playerCollides(player.x, player.y, player.z)')); }
+    // a pad throws you up, the roof stays closed
+    put(X + F.pads[0][0], Z + F.pads[0][1], G + 2); let top = 0; for (let i = 0; i < 60; i++) { step(1); top = Math.max(top, P.y - G); } assert.ok(top > 6 && top < 28, `The green pads throw you up (${top.toFixed(1)})`); assert.ok(run('inFort(player.x, player.y, player.z)'));
+    put(X, Z + 28.5, G); run('parkLookCd = 0'); step(1); assert.equal(spot(), 'fortout'); run('useParkSpot()'); step(3); assert.ok(P.y > 40.9 && Math.hypot(P.x - F.x, P.z - F.z) < 6 && !run('playerCollides(player.x, player.y, player.z)'), 'You are back in the park');
+    // the visitors do not walk through the fort
+    for (const p of park.CROWD.concat(park.PETS)) for (let s = 0; s < p.way.len; s += 1) { const [x, z] = p.way.at(s); assert.ok(Math.hypot(x - F.x, z - F.z) > 2.2, 'No visitor walks through the pillow fort'); }
+    pass('CubeCraft: the things in the Cube-a-Verse are solid (people and pets are not); the pillow fort is tiny outside and giant inside, with stairs, a slide, toys, snacks and a bed');
+} catch (err) {
+    fail('CubeCraft pillow fort', err);
 }
 
 try { // the police, and the food of the park
@@ -8932,8 +8966,8 @@ try {
     run('for (const k of Object.keys(PVZ_ZOMBIES)) pvzMeetZombie(k)'); run("openPvzBook('zombies')"); assert.equal(hidden(), 0); assert.ok(!zGrid().includes('Not found yet'));
     for (const k of kinds) { run(`showPvzBookPage('${k}')`); const card = pv.els['pvz-book-info'].innerHTML; assert.ok(card.includes(run('PVZ_ZOMBIES')[k].label) && card.includes('First seen') && card.includes('Tip') && !card.includes('undefined'), `${k}: its page in the book is not complete`); assert.ok(pv.els['pvz-book-grid'].innerHTML.includes(`showPvzBookPage('${k}')`)); assert.ok(new RegExp(`[\\s,{]${k}(:|\\()`).test(pvCode.slice(pvCode.indexOf('const PvzArt'))) || run('PVZ_ZOMBIES')[k].isPlantHead, `${k} needs its own look`); }
     assert.ok(pv.els['pvz-book-tabs'].innerHTML.includes(`Zombies (${kinds.length} of ${kinds.length} found)`));
-    const modern = [...run('PVZ_LEVELS')].slice(60), known = new Set([...run('PVZ_LEVELS')].slice(0, 60).flatMap((L) => [...L.mix].map((m) => m[0]).concat(L.boss || [])));
-    const fresh = new Set(modern.flatMap((L) => [...L.mix].map((m) => m[0]).concat(L.boss || [])).filter((k) => !known.has(k) && !guests[k]));
+    const modern = [...run('PVZ_LEVELS')].slice(60), known = new Set([...run('PVZ_LEVELS')].slice(0, 60).flatMap((L) => [...L.mix].map((m) => m[0]).concat(L.boss && L.boss !== 'boss_king' ? L.boss : [])));
+    const fresh = new Set(modern.flatMap((L) => [...L.mix].map((m) => m[0]).concat(L.boss || [], L.level === 100 ? 'boss_king' : [])).filter((k) => !known.has(k) && !guests[k]));
     assert.deepEqual([...fresh].sort(), Object.keys(tricks).filter((k) => run('PVZ_ZOMBIES')[k]).sort(), 'Every new zombie needs a check of its trick and stays out of the old levels');
     assert.equal(new Set(modern.map((L) => L.rule).filter((r) => ['seeds', 'cloudy', 'double', 'bubbly'].includes(r))).size, 4, 'The four new rules must all be used');
     assert.equal(run("(() => { pvzMode = 'levels'; pvzLevelUnlocked = 101; pvzPickerPendingLevel = null; pvzLoadout = ['sunflower']; beginPvzBattle(64); const z = spawnPvzZombie('basic', 1), b = spawnPvzZombie('boss_king', 1); return z.suds && z.shieldHp > 0 && !b.suds; })()"), true, 'In Bubble Party every zombie walks in a bubble, but no boss');
@@ -8944,6 +8978,10 @@ try {
     // 3. Every level is valid and a bit harder than the one before
     const levels = run('PVZ_LEVELS'), zombies = run('PVZ_ZOMBIES'), stages = run('PVZ_STAGES'), rules = run('PVZ_RULES');
     assert.equal(levels.length, 100);
+    // ☠️ the last level is the Cube Zomboss, and he is the strongest of all bosses
+    assert.equal(levels[99].boss, 'zomboss'); assert.deepEqual([...levels].filter((L) => L.boss === 'zomboss').map((L) => L.level), [10, 100], 'He runs away in level 10 and comes back in the last level');
+    { const life = (L) => run(`(() => { pvzMode = 'levels'; pvzLevelUnlocked = ${L.level}; pvzPickerPendingLevel = null; pvzLoadout = ['sunflower']; beginPvzBattle(${L.level}); pvzZombies.length = 0; spawnPvzZombie('${L.boss}', 2); return pvzZombies[0].maxHp; })()`), all = [...levels].filter((L) => L.boss && L.level < 100).map(life), last = life(levels[99]); assert.ok(last > 5 * Math.max(...all), `The last boss has ${last} health, the next one ${Math.max(...all)}`); assert.equal(run('pvzSun'), run('PVZ_LAST_SUN'));
+      assert.equal(run(`(() => { const z = pvzZombies[0]; pvzWaveQueue = []; for (const part of [0.6, 0.3, 0.1]) { pvzZombies.length = 1; z.hp = z.maxHp * part; updatePvz(0.05); } return z.zbPhase + ',' + pvzZombies.some((q) => q.kind === 'boss_king'); })()`), '4,true', 'His fourth phase brings the Cube King'); run("beginPvzBattle(1); pvzZombies.length = 0; pvzLevelUnlocked = 1"); }
     ['day', 'day', 'day', 'night', 'day', 'water', 'day', 'fog', 'roof', 'zomboss'].forEach((s, i) => assert.equal(levels[i].stage, s, `Level ${i + 1} must stay the level that old players know`));
     let before = 0;
     levels.forEach((L, i) => {
@@ -8974,8 +9012,8 @@ try {
 
     // 5. Quick proof: a sensible bot with the plants of that moment wins (all 100 levels were played this way before release)
     const game = pvBoot({}, pvBot);
-    for (const level of [1, 6, 10, 18, 20, 30, 40, 50, 57, 60, 66, 73, 95]) {
-        game.dice.n = level;
+    for (const level of [1, 6, 10, 18, 20, 30, 40, 50, 57, 60, 66, 73, 95, 100]) {
+        game.dice.n = level === 100 ? 100 + 977 * 5 : level;
         const end = game.run(`botWave(${level})`);
         assert.ok(end.won, `The bot must be able to win level ${level} (it lost in wave ${end.wave})`);
         assert.equal(Number(game.store.cube_pvz_level), level + 1, `Winning level ${level} must save the next level`);
@@ -9079,17 +9117,32 @@ try { // the light, the places and the materials that every arcade game gets
     fail('Studio light, sun, moon and cracks check', err);
 }
 
+try { // 🔇 Sound FX OFF is silence in every game
+    const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), page = read('games.html'), store = new Map(), made = [];
+    class Fake { constructor() { this.end = { name: 'speaker' }; made.push(this); } get destination() { return this.end; } createGain() { return { gain: { value: 1, cancelScheduledValues() {} }, to: null, connect(x) { this.to = x; } }; } }
+    const boot = () => { const win = { AudioContext: Fake, webkitAudioContext: Fake }; vm.runInNewContext(read('sound-gate.js'), { window: win, localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }, Object, Boolean }); return win; };
+    const win = boot(), a = new win.AudioContext(), b = new win.webkitAudioContext(), music = new win.CubeSound.Music(); assert.ok(a instanceof Fake);
+    for (const c of [a, b]) { assert.equal(c.destination.to, c.end, 'The master volume goes to the speaker'); assert.equal(c.destination.gain.value, 1); } assert.equal(music.destination, music.end, 'The music has its own buttons');
+    win.CubeSound.set(false); assert.equal(a.destination.gain.value + b.destination.gain.value, 0, 'OFF: every game is silent at once'); assert.equal(new win.AudioContext().destination.gain.value, 0, 'also a game that starts later'); const again = boot(); assert.equal(again.CubeSound.isOn(), false, 'and after you open the page again'); assert.equal(new again.AudioContext().destination.gain.value, 0); win.CubeSound.set(true); assert.equal(a.destination.gain.value, 1);
+    assert.ok(page.indexOf('sound-gate.js') > 0 && page.indexOf('sound-gate.js') < page.indexOf('gangnam-music.js'), 'The switch comes before every game'); assert.ok(page.includes('window.CubeSound.set(sfxEnabled)')); assert.ok(read('gangnam-music.js').includes('window.CubeSound.Music')); assert.ok(read('sw.js').includes("'./sound-gate.js'"));
+    for (const f of fs.readdirSync(ROOT).filter((n) => /\.(js|html)$/.test(n) && n !== 'verify-site.mjs')) { const t = read(f); if (/OfflineAudioContext|new Audio\(['"`]/.test(t)) assert.ok(!page.includes(f), `${f} makes sound without the switch`); }
+    for (const f of ['game-mode2-engine.js', 'game-mode3-engine.js']) assert.ok(read('sound-gate.js').includes(`'${read(f).match(/SOUND_KEY = '([^']+)'/)[1]}'`), `${f} listens to the switch, too`);
+    pass('Sound FX OFF is silence in every game, at once, and it stays off');
+} catch (err) {
+    fail('Sound switch', err);
+}
+
 try { // the big 3D cube of the home page
     const src = fs.readFileSync(path.join(ROOT, 'home-cube.js'), 'utf8'), html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    for (const id of ['home-cube', 'home-cube-say', 'home-cube-mix', 'home-cube-solve', 'home-times']) assert.ok(html.includes(`id="${id}"`), `index.html must have #${id}`);
+    for (const id of ['home-cube', 'home-cube-say', 'home-cube-mix', 'home-cube-solve', 'home-cube-down', 'home-cube-colours', 'home-times']) assert.ok(html.includes(`id="${id}"`), `index.html must have #${id}`);
     assert.ok(html.includes('Try pressing every rocket emoji...') && html.includes('class="secret-rocket-btn"'), 'The hint and the secret rocket must be there');
     assert.equal((html.match(/href="games\.html/g) || []).length, 1, 'Only the rocket at the very bottom opens the game mode'); assert.ok(html.lastIndexOf('class="rocket-try"') < html.indexOf('class="secret-rocket-btn"'));
     const nodes = {}, frames = []; let clock = 0;
-    const node = (id) => (nodes[id] ||= { id, textContent: '', on: {}, clientWidth: 400, clientHeight: 390, classList: { add(c) { nodes.broken = c; } }, addEventListener(k, f) { this.on[k] = f; }, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 390 }), querySelectorAll: () => [], getContext: () => glFake });
+    const node = (id) => (nodes[id] ||= { id, textContent: '', on: {}, kids: [], attr: {}, style: {}, hidden: id === 'home-cube-colours', appendChild(k) { this.kids.push(k); }, setAttribute(k, v) { this.attr[k] = v; }, clientWidth: 400, clientHeight: 390, classList: { add(c) { nodes.broken = c; } }, addEventListener(k, f) { this.on[k] = f; }, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 390 }), querySelectorAll: () => [], getContext: () => glFake });
     const glFake = new Proxy({}, { get: (t, k) => (k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : /^[A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });
     node('home-cube').parentElement = node('stage');
     const win = { addEventListener() {}, devicePixelRatio: 1, matchMedia: () => ({ matches: false }) };
-    vm.runInNewContext(src, { window: win, document: { readyState: 'complete', hidden: false, getElementById: node, addEventListener() {}, createElement: () => ({ style: {}, animate: () => ({}), remove() {} }) }, requestAnimationFrame: (f) => frames.push(f), fetch: () => new Promise(() => {}), Date, Math, console, Float32Array, Uint16Array }, { filename: 'home-cube.js' });
+    vm.runInNewContext(src, { window: win, document: { readyState: 'complete', hidden: false, getElementById: node, addEventListener() {}, createElement: () => ({ style: {}, on: {}, attr: {}, addEventListener(k, f) { this.on[k] = f; }, setAttribute(k, v) { this.attr[k] = v; }, animate: () => ({}), remove() {} }) }, requestAnimationFrame: (f) => frames.push(f), fetch: () => new Promise(() => {}), Date, Math, console, Float32Array, Uint16Array }, { filename: 'home-cube.js' });
     const H = win.HomeCube, go = (n) => { for (let q = 0; q < n && frames.length; q++) frames.shift()(clock += 16); };
     assert.equal(nodes.broken, undefined); const P = H.puzzle; assert.equal(P.stickers().length, 54); assert.ok(P.solved());
     for (let axis = 0; axis < 3; axis++) for (const layer of [-1, 0, 1]) { const q = H.createPuzzle(); q.turn(axis, layer, 1); assert.ok(!q.solved()); assert.equal(new Set(q.pieces.map((c) => c.pos.join())).size, 26, 'No two pieces in one place'); q.turn(axis, layer, -1); assert.ok(q.solved()); for (let k = 0; k < 4; k++) q.turn(axis, layer, -1); assert.ok(q.solved(), 'Four turns bring a layer back'); }
@@ -9106,6 +9159,12 @@ try { // the big 3D cube of the home page
         function before2() { const old = JSON.stringify(P.stickers()); drag(200, 200, 290, 205); assert.notEqual(JSON.stringify(P.stickers()), old, 'A sticker turns when the cube is upside down'); }
         for (const [k, sign] of [[0, 1], [0, -1], [2, 1], [2, -1], [1, 1]]) { for (let i = 0; i < 400 && up(k) * sign < 0.9; i++) { if (i % 9 < 5) drag(6, 10, 6, 34); else drag(6, 6, 30, 6); go(300); } assert.ok(up(k) * sign > 0.9, `Side ${k} ${sign} can be on top`); }
         const v = H.state().view; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) assert.ok(Math.abs(v[a * 3] * v[b * 3] + v[a * 3 + 1] * v[b * 3 + 1] + v[a * 3 + 2] * v[b * 3 + 2] - (a === b ? 1 : 0)) < 1e-9, 'The cube keeps its form');
+    }
+    { // 🎨 the button for the colour at the bottom: every colour, from every colour, also after a middle layer moved
+        const shelf = node('home-cube-colours'), dots = shelf.kids, names = ['red', 'orange', 'white', 'yellow', 'green', 'blue']; go(400); assert.equal(dots.length, 6); assert.equal(shelf.hidden, true); node('home-cube-down').on.click(); assert.equal(shelf.hidden, false, 'The button opens the six colours'); assert.equal(node('home-cube-down').attr['aria-expanded'], 'true');
+        const low = () => { const v = H.state().view, all = P.pieces.filter((p) => p.home.filter(Boolean).length === 1).map((p) => [p.pos.reduce((n, c, k) => n + c * v[k * 3 + 1], 0), p.home]).sort((a, b) => a[0] - b[0]); const h = all[0][1], axis = h.findIndex(Boolean); return [names[axis * 2 + (h[axis] < 0 ? 1 : 0)], all[0][0]]; };
+        const all = () => { for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) for (const k of [a, b]) { const stickers = JSON.stringify(P.stickers()); dots[k].on.click(); go(90); const [name, deep] = low(); assert.equal(name, names[k], `${names[k]} goes to the bottom`); assert.ok(deep < -0.8, `${name} is really down (${deep})`); assert.equal(dots.filter((d) => d.attr['aria-pressed'] === 'true').length, 1); assert.equal(JSON.stringify(P.stickers()), stickers, 'Only the view turns'); const v = H.state().view; assert.ok(v.every(Number.isFinite) && Math.abs(Math.hypot(v[0], v[1], v[2]) - 1) < 1e-9); } };
+        all(); P.turn(0, 0, 1); all(); P.turn(0, 0, -1); drag(6, 10, 6, 40); assert.ok(dots.every((d) => d.attr['aria-pressed'] === 'false'), 'After a turn by hand no colour is marked'); go(400); assert.equal(H.state().goal, null);
     }
     go(400); node('home-cube-solve').on.click(); go(1500); assert.ok(P.solved(), 'Solve must solve it'); assert.equal(H.state().history.length, 0); assert.ok(!frames.length || H.state().queue.length === 0);
     pass('Home page: the 3D cube turns, mixes and solves itself, the hint for the secret rocket is there');
@@ -9145,7 +9204,7 @@ try { // the realistic models of the arcade games: one picture with all of them,
 
 try { // the realistic cube of the Virtual Cube Playground
     const html = fs.readFileSync(path.join(ROOT, 'play.html'), 'utf8'), inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((c) => c.includes('function rotateLayerCW'));
-    assert.ok(html.indexOf('home-cube.js?v=3') < html.indexOf('play-cube.js?v=3') && html.indexOf('play-cube.js?v=3') < html.indexOf('function rotateLayerCW'), 'The cube files must load before the page script');
+    assert.ok(html.indexOf('home-cube.js?v=4') < html.indexOf('play-cube.js?v=3') && html.indexOf('play-cube.js?v=3') < html.indexOf('function rotateLayerCW'), 'The cube files must load before the page script');
     const world = (with3d) => {
         const nodes = {}, frames = [], doc = {}; let clock = 0;
         const fakeGl = new Proxy({}, { get: (t, k) => (k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : /^[A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });
@@ -9203,7 +9262,7 @@ try { // the guide: pictures of the pieces and the film with sound
 }
 try { // the realistic cube videos: scrambles in the timer, algorithms
     const timer = fs.readFileSync(path.join(ROOT, 'timer.html'), 'utf8'), algs = fs.readFileSync(path.join(ROOT, 'algorithms.html'), 'utf8');
-    for (const [name, h, id] of [['timer.html', timer, 'scramble-video'], ['algorithms.html', algs, 'alg-video']]) { const at = ['home-cube.js?v=3', 'play-cube.js?v=3', 'cube-video.js?v=1'].map((f) => h.indexOf(f)); assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2] && h.includes(`id="${id}"`), `${name} must load the cube video`); }
+    for (const [name, h, id] of [['timer.html', timer, 'scramble-video'], ['algorithms.html', algs, 'alg-video']]) { const at = ['home-cube.js?v=4', 'play-cube.js?v=3', 'cube-video.js?v=1'].map((f) => h.indexOf(f)); assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2] && h.includes(`id="${id}"`), `${name} must load the cube video`); }
     assert.ok(!/Green on Bottom/i.test(timer), 'White on top means green in front, never on the bottom');
     const frames = [], waits = []; let clock = 0;
     const fakeGl = new Proxy({}, { get: (t, k) => (k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : /^[A-Z_0-9]+$/.test(String(k)) ? 1 : () => ({})) });
@@ -9249,6 +9308,30 @@ try { // the realistic cube videos: scrambles in the timer, algorithms
     { const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), pics = fs.readFileSync(path.join(ROOT, 'case-pics.js'), 'utf8'), png = fs.readFileSync(path.join(ROOT, 'case-cube-1.png')); assert.ok(algs.includes('case-pics.js?v=1') && ['case-pics.js', 'case-cube-1.png'].every((x) => sw.includes(`'./${x}'`)) && pics.includes("'case-cube-1.png'")); assert.equal(png.readUInt32BE(16), 600); assert.equal(png.readUInt32BE(20), 576);
         vm.runInContext(cut(algs, '        // Color mapping for SVG rendering', '        // Initialize lists') + ';' + cut(algs, '        function invertAlgorithm(', '        // Color mapping for SVG rendering') + '; globalThis.svg = generateCubeSvg;', box); const known = new Set([...pics.matchAll(/'(#\w{6})': \[/g)].map((m) => m[1]));
         for (const item of all) { const text = box.svg(item), plan = box.svg.plan; assert.ok(!/NaN|undefined/.test(text), item.name); for (const side of 'UFR') { assert.equal(plan[side].length, 9, item.name); for (const c of plan[side]) assert.ok(known.has(c), `${item.name}: no plastic for ${c}`); } for (const side of 'LB') for (const c of plan[side]) assert.ok(c === null || known.has(c)); const flat = [...text.slice(0, text.indexOf('class="arrows"')).matchAll(/<path [^>]*fill="(#\w+)"/g)].map((m) => m[1]); assert.equal(flat.join(), [...plan.U, ...plan.F, ...plan.R].join(), item.name); } }
+    // complete groups: no case is wrong and none is there twice
+    vm.runInContext('Object.assign(globalThis, { caseFaces, caseArrows, slotPair, CASE_CORNERS, CASE_EDGES, tileSpot, pieceSpot });', box);
+    { const A = box.ALGORITHMS, C4 = ['UBL', 'UBR', 'UFR', 'UFL'], E4 = ['UB', 'UR', 'UF', 'UL'], home = { U: 'Y', D: 'W', F: 'G', B: 'B', L: 'O', R: 'R' }, flat = (g) => (Array.isArray(g) ? g : Object.values(g).flat()), list = (c) => all.filter((i) => i.cat === c), fine = (F, T, at) => T[at].every(([f, i]) => F[f][i] === home[f]);
+        const pieces = { ...box.CASE_CORNERS, ...box.CASE_EDGES }, openTop = (F, more = []) => Object.keys(pieces).every((at) => at[0] === 'U' || more.includes(at) || fine(F, pieces, at));
+        for (const c of ['F2L', 'WV', 'VLS']) for (const i of list(c)) for (const m of i.algs) assert.ok(openTop(box.caseFaces(m), ['DFR', 'FR']), `${i.name}: only the front right slot and the top may be open`);
+        for (const c of ['OLL', 'PLL', 'COLL', 'ELL']) for (const i of list(c)) for (const m of i.algs) assert.ok(openTop(box.caseFaces(m)), `${i.name}: only the top may be open`);
+        for (const i of list('CMLL')) for (const m of i.algs) assert.ok(openTop(box.caseFaces(m), ['DF', 'DB']), `${i.name}: only the top and the middle slice may be open`);
+        for (const i of list('ELL')) { const F = box.caseFaces(i.moves); assert.ok(C4.every((at) => fine(F, pieces, at)), `${i.name}: all corners are right`); }
+        for (const [c, n] of [['WV', 27], ['VLS', 14], ['F2L', 41], ['OLL', 57], ['PLL', 21], ['ELL', 29], ['COLL', 42], ['CMLL', 42]]) { assert.equal(list(c).length, n, c); const seen = new Set();
+            for (const i of list(c)) { const only = c === 'OLL' ? 'Y' : /WV|VLS/.test(c) ? 'YWGR' : '', key = []; for (let u = 0; u < 4; u++) { for (let w = 0; w < (/F2L|WV|VLS/.test(c) ? 1 : 4); w++) { const m = ['', 'U', 'U2', "U'"], F = box.caseFaces(`${m[w]} ${i.moves} ${m[u]}`.trim()); if (/WV|VLS|F2L/.test(c)) { const slot = box.slotPair(box.caseFaces(`${m[u]} ${i.moves}`.trim())), G = box.caseFaces(`${m[u]} ${i.moves}`.trim()), mine = [...pieces[slot.corner], ...pieces[slot.edge]].map(([f, k]) => f + k); key.push([...'UFRBL'].map((f) => G[f].map((x, k) => (mine.includes(f + k) ? x : c !== 'F2L' && x === 'Y' ? 'Y' : '.')).join('')).join('')); continue; }
+                    const look = c === 'COLL' || c === 'CMLL' ? C4 : [...C4, ...E4], show = look.flatMap((at) => pieces[at]).map(([f, k]) => (only && !only.includes(F[f][k]) ? '.' : F[f][k])).join(''); key.push(show); } }
+                const id = key.sort()[0]; assert.ok(!seen.has(id), `${i.name} is there twice`); seen.add(id); } }
+        // the pictures: every colour of the pair of the slot can be seen, also when it is at the back; the arrows end where the piece must go
+        const paint = { '#FFFFFF': 'W', '#2ecc71': 'G', '#e67e22': 'R', '#e74c3c': 'O', '#FFE600': 'Y', '#3498db': 'B' };
+        for (const i of [...list('F2L'), ...list('ZBLS'), ...list('WV'), ...list('VLS')]) { const F = box.caseFaces(i.moves), text = box.svg(i), plan = box.svg.plan, slot = box.slotPair(F), arrows = box.caseArrows(i, F).filter((a) => a.to); 
+            for (const [f, k] of [...pieces[slot.corner], ...pieces[slot.edge]]) { if (f === 'D') continue; const c = f === 'L' ? plan.L[k] : f === 'B' ? plan.B[2 - k] : plan[f][k]; assert.equal(paint[c], F[f][k], `${i.name}: ${f}${k} must be clear`); }
+            assert.equal(arrows.length, Number(!slot.cornerGood) + Number(!slot.edgeGood), i.name); for (const a of arrows) assert.ok(a.type === 'corner' ? a.at === slot.corner && a.to === 'DFR' : a.at === slot.edge && a.to === 'FR', i.name);
+            const moves = [...text.matchAll(/<path d="M ([\d.]+),([\d.]+) Q [^"]+" fill="none" stroke="#(2563eb|a21caf)"/g)]; for (const m of moves) { const p = box.pieceSpot(pieces[m[3] === '2563eb' ? slot.corner : slot.edge]); assert.ok(Math.hypot(p.x - m[1], p.y - m[2]) < 0.2, `${i.name}: the arrow must start at the piece`); }
+            for (const m of text.matchAll(/<polygon points="([\d.]+),([\d.]+) [^"]+" fill="#(2563eb|a21caf)"/g)) { const q = box.pieceSpot(pieces[m[3] === '2563eb' ? 'DFR' : 'FR']); assert.ok(Math.hypot(q.x - m[1], q.y - m[2]) < 7.5, `${i.name}: the arrow must end in the slot`); } }
+        for (const i of all) { const F = box.caseFaces(i.moves), arrows = box.caseArrows(i, F); assert.ok(arrows.length && arrows.every((a) => a.svg && !/NaN|undefined/.test(a.svg)), `${i.name} needs arrows`); for (const a of arrows) { if (a.to && !a.type) { assert.equal(pieces[a.at].map(([f, k]) => F[f][k]).sort().join(''), pieces[a.to].map(([f]) => home[f]).sort().join(''), `${i.name}: ${a.at} goes to ${a.to}`); } if (a.side) assert.equal(F[a.side[0]][a.side[1]], 'Y', `${i.name}: the arrow starts at yellow`); } }
+        assert.ok(flat(A.wv).length === 27 && box.caseArrows(list('PLL').find((i) => i.name === 'T Perm'), box.caseFaces(list('PLL').find((i) => i.name === 'T Perm').moves)).filter((a) => a.double).length === 2, 'The T perm has two double arrows'); }
+    { // the arrow button
+        const cls = new Set(), store = {}, button = { setAttribute(k, v) { this[k] = v; } }, kit = vm.createContext({ document: { body: { classList: { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)), contains: (c) => cls.has(c) } }, getElementById: (id) => (id === 'arrow-toggle' ? button : null) }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } } }), code = cut(algs, '        function setArrows(on) {', '        // Initialize lists');
+        vm.runInContext(code, kit); assert.ok(!cls.has('no-arrows')); kit.setArrows(false); assert.ok(cls.has('no-arrows') && button['aria-pressed'] === 'false' && /OFF/.test(button.textContent)); cls.clear(); vm.runInContext(code, kit); assert.ok(cls.has('no-arrows'), 'The page remembers it'); kit.setArrows(true); assert.ok(!cls.has('no-arrows') && /ON/.test(button.textContent)); assert.ok(algs.includes('.no-arrows .case-pic .arrows') && algs.includes('id="arrow-toggle"')); }
     // the buttons
     video.load({ moves: "R U R' U'", N: 3 }); video.start(); let guard = 0; while (waits.length && guard++ < 50) { const [fn] = waits.shift(); fn(); for (let q = 0; q < 60 && frames.length; q++) frames.shift()(clock += 16); }
     assert.equal(video.state().step, 4); assert.ok(!video.state().playing); assert.equal(JSON.stringify(video.view.state().shown), JSON.stringify(video.state().faces), 'The cube must show the last move');
@@ -9340,13 +9423,13 @@ try { // 📚 the story books of CubeCraft are comics, and you turn a page with 
     vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'cubecraft-books.js'), 'utf8'), win); const B = win.CubeCraftBooks, st = () => B._state(); assert.equal(B.BOOKS.length, 9); const SHORT = new Set(['puff', 'bees', 'mud', 'stump', 'space']), SAME = new Set(); let panels = 0, bubbles = 0;
     let notes = 0; const prints = new Set(), CRY = await import('node:crypto');
     for (const b of B.BOOKS) {
-        const raw = fs.readFileSync(path.join(ROOT, 'media/books', `${b.id}.txt`), 'utf8'), list = B._parse(raw), used = new Set(); assert.ok(list.length >= 38 && list.length <= 145, `${b.id}: ${list.length} pages`); assert.equal(list[0].kind, 'cover'); assert.equal(list[list.length - 1].kind, 'end'); assert.ok(list.filter((p) => p.kind === 'chapter').length >= (SHORT.has(b.id) ? 5 : 8)); assert.ok(!list.some((p) => p.kind === 'text' || p.kind === 'picture'), 'Every page is a comic page');
+        const raw = fs.readFileSync(path.join(ROOT, 'media/books', `${b.id}.txt`), 'utf8'), list = B._parse(raw), used = new Set(); assert.ok(list.length >= 100 && list.length <= 145, `${b.id}: ${list.length} pages`); assert.equal(list[0].kind, 'cover'); assert.equal(list[list.length - 1].kind, 'end'); assert.ok(list.filter((p) => p.kind === 'chapter').length >= (SHORT.has(b.id) ? 5 : 8)); assert.ok(!list.some((p) => p.kind === 'text' || p.kind === 'picture'), 'Every page is a comic page');
         for (const p of list) if (p.kind === 'comic') { assert.ok(p.panels.length <= 2); for (const q of p.panels) {
             panels++; const file = fs.readFileSync(path.join(ROOT, 'media/books', `${b.id}-${q.pic}.webp`)); assert.ok(file.length > 3000 && file.length < 110000, `${q.pic}: ${file.length}`); if (!SAME.has(b.id)) { assert.ok(!used.has(q.pic), `${b.id}-${q.pic} is there twice`); used.add(q.pic); const print = CRY.createHash('md5').update(file).digest('hex'); assert.ok(!prints.has(print), `${b.id}-${q.pic} is a copy`); prints.add(print); }
             assert.ok(q.words.length && q.words.length < 4 && q.words.every((w) => w.text && w.text.length < 120 && !/[|~^%]/.test(w.text)), q.pic); for (const w of q.words) { if (w.who !== undefined) { bubbles++; assert.ok(w.who < q.heads.length, `${q.pic}: who is person ${w.who}?`); } if (w.t === 'box') { notes++; assert.ok(w.text.length < 18, `The narrator talks too much: ${w.text}`); } }
         } } assert.ok(fs.existsSync(path.join(ROOT, 'media/books', `${b.id}-${b.cover}.webp`)));
     }
-    assert.ok(panels >= 380 && bubbles >= 750 && notes <= 16, `${panels} panels, ${bubbles} bubbles, ${notes} notes`);
+    assert.ok(panels >= 820 && bubbles >= 1400 && notes <= 40, `${panels} panels, ${bubbles} bubbles, ${notes} notes`);
     // the bubbles: inside the picture, next to the speaker, never on a face or on another bubble; thoughts are clouds
     { const heads = [[150, 230], [420, 260]], items = [{ w: 210, h: 62, head: heads[0], off: true }, { w: 190, h: 62, head: heads[1], off: true }, { w: 150, h: 44, head: null }], g = B._place(560, 420, items, heads); assert.equal(g.bad, 0); g.spots.forEach((s, i) => { assert.ok(s.x >= 0 && s.y >= 0 && s.x + s.w <= 560 && s.y + s.h <= 420); if (s.head) { const far = Math.hypot(Math.max(s.x - s.head[0], 0, s.head[0] - s.x - s.w), Math.max(s.y - s.head[1], 0, s.head[1] - s.y - s.h)); assert.ok(far > 20 && far < 130, `Bubble ${i} is ${far} away from its speaker`); } });
         const t = B._tail({ x: 10, y: 10, w: 100, h: 40, head: [60, 200] }, 560); assert.ok(t[1][1] > 120 && t[1][1] < 190 && Math.abs(t[1][0] - 60) < 9, 'The tail points at the mouth'); assert.ok(B._tail({ x: 440, y: 90, w: 100, h: 40, head: null }, 560)[1][0] > 560, 'Somebody outside'); const c = B._cloud({ x: 50, y: 50, w: 200, h: 80 }); assert.ok(c.length >= 8 && c.every(([x, y, r]) => x > 40 && x < 260 && y > 40 && y < 140 && r > 8), 'A cloud'); }

@@ -1,122 +1,200 @@
 = STUMPER WANTS TO BE TALL | A very short story about a very short stump
+
 # Chapter 1: Too Short
 > forest | 0: I am Knot. I am a stump. | 0: Good morning, Dina! | 1: Who said that?
+
 > forest_v1 | 2: Down there! DOWN THERE!
 
 > forest_0 | 0: I am right HERE. | 0: I have a leaf and everything.
+
 > forest_1 | 1: Oh! Sorry, Knot. | 1: I sat on you yesterday. | 0: I know.
 
 > forest_1_v1 | 0: I was there.
 
 > forest_2 | 2: I am Echo. I repeat things. I repeat strings. | 2! HE IS A LUMP! HE IS A LUMP!
+
 > forest_0_v1 | 0! STUMP! With an S! | 2! STUMP WITH AN S! STUMPS!
 
 > forest_0_v2 | 0: Everybody here is tall. | 0: The trees are tall. | 0: The GRASS is tall.
+
 > measure | 2: Stand still! I am measuring! | 1: How much is it? | 2! ONE BANANA!
 
 > measure_v1 | 0: That is not even a number.
 
 > measure_0 | 0! I will be the TALLEST stump in the world! | 0! I will touch the MOON! | 0: Or at least a door handle.
+
 > measure_2 | 2! HE WILL TOUCH A SPOON! | 0: MOON. | 2! NOON!
 
 # Chapter 2: Plan One. Stilts.
 > stilts | *TA-DAAA!* | 0! LOOK! I am TALL! | 1: Wow! You are as high as my nose!
+
 > stilts_v1 | 2! NICE LEGS! NICE LEGS!
 
 > stilts_0 | 0: The air is so FRESH up here! | 0: I can see my house! | 0: It is a hole.
+
 > stilts_1 | 1: Can you walk? | 0: Of course I can... | *WOBBLE.*
 
 > stilts_1_v1 | 0: ...not.
 
 > stilts_0_v1 | *WOBBLE... WOBBLE...* | 0! WHOA! | 0! WHOOOA!
+
 > stilts_0_v2 | 0! WHOOOOOA!
 
 > stilts_2 | 2! TIMBERRRRR! | *CRASH!* | 2: That is what you say, yes?
 
 > measure_1 | 1: Are you hurt? | 0: Only my pride. | 1: Where is that?
+
 > measure_1_v1 | 0: Under the left leaf.
 
 > measure_v2 | 2: New measure! | 2! STILL ONE BANANA! | 0: Thank you, Echo.
 
 # Chapter 3: Plan Two. Water.
 > rain | 0: Plants grow in the rain. | 0: So I just wait. | 1: May I wait too? I am good at it.
+
 > rain_v1 | 2: I am wet. I am wet.
 
 > rain_0 | 1 hour | 0: Am I taller? | 2 hours
+
 > rain_0_v1 | 0: Am I taller NOW?
 
 > rain_1 | 1: You are longer. | 0! REALLY?! | 1: No. I just wanted to be nice.
 
 > rain_2 | *GLUG. GLUG.* | 2: The bucket is on his head. | 2: Should I say something?
+
 > rain_0_v2 | 0! It is DARK! | 0! I grew into SPACE! | *CLONK!*
 
 > rain_0_v3 | 0: It is a bucket.
 
-# Chapter 4: Plan Three. Do Not Try This.
+# Chapter 4: Plan Three. A Tower.
+> tower_idea | 0! New plan! If I stand ON somebody, I am tall! | 1: Why do you look at ME?
+
+> tower_idea_1 | 1: I did sit on you once. | 1: All right. That is fair.
+
+> tower_deer | 0! I AM TALL! | 1: You are HEAVY. | 2! HE IS A HAT! HE IS A HAT!
+
+> tower_deer_0 | 0: I can see a bush. | 0! I want to see BEHIND the bush!
+
+> tower_line | 2! WE NEED A TOWER! A SHOWER! | 3: I am strong. | 4: I climb on things.
+
+> tower_line_4 | 4: I climb on everything. | 4: Do not ask me why.
+
+> tower_line_5 | 5: I was only walking home.
+
+> tower_two | *OOF!* | 5: You smell of turnips. | 3! Thank you!
+
+> tower_up | *TA-DAAA!* | 0! I CAN SEE THE SEA! | 1: Oh dear.
+
+> tower_up_0 | 0: And I can see BEHIND the bush! | 0: There is another bush.
+
+> tower_up_v1 | 2! TOP OF THE SHOP! | 4: Please nobody move.
+
+> tower_itch_3 | 3: My nose itches. | 5: NO.
+
+> tower_itch | 3: Aah... | 5! Think of something else! | 1! Think of turnips!
+
+> tower_itch_5 | 5: I said walking HOME. | 5: Not walking UNDER A PIG.
+
+> tower_up_2 | 2: I want to see it too! | 2! I sit on the top! ON THE MOP!
+
+> tower_lean | *CREEEEAK...* | 0! LEFT! GO LEFT! | 2! THE OTHER LEFT!
+
+> tower_fall | *AAATCHOOO!* | 0! WHOOOOA! | 3! SORRYYYY!
+
+> tower_pile | *CRASH! OINK! MOO!* | 0: Is everybody all right?
+
+> tower_pile_5 | 5: Whose foot is in my ear? | 3: Mine. I need it back later.
+
+> tower_pile_0 | 0: I was tall for eleven seconds.
+
+> tower_after | 1: Was it nice up there? | 0: It was windy. And then it was gone.
+
+> tower_after_2 | 2: New measure! | 2! ONE BANANA AND A BUMP!
+
+> tower_after_0 | 0: The bump does not count. | 2! DOES IT AMOUNT?
+
+> tower_after_4 | 4: Same time tomorrow? | 3! NO!
+
+# Chapter 5: Plan Four. Do Not Try This.
 > rocket | 0: I am not small any more. | 0! I AM A ROCKET! | 1! WHERE DID YOU GET THOSE?!
+
 > rocket_v1 | 2! FIVE! FOUR! NINE! BANANA!
 
 > rocket_1 | 1: Knot, please! Come down! | 0: I am still ON the ground. | 1: Then STAY there!
+
 > rocket_2 | 2! LIFT OFF! | *FZZZZT...* | 2: Nothing.
 
 > rocket_2_v1 | *FZZZ...* | 2: Boring.
 
 > rocket_0 | 0: Maybe they are wet. | 0: From the ra... | *KA-WHOOOOOOSH!*
+
 > rocket_v2 | 0! AAAAAAAAAH! | 1! HE IS FLYING! | 2! HE TOUCHED THE SPOON!
 
 > tree | *DONK!* | 0: Hello, Dina. | 1: Knot? Why are you in a tree?
+
 > tree_v1 | 0: I wanted to be tall. | 0: Now I am. | 0: Please help me.
 
 > tree_0 | 0: You know what is up here? | 0: Nothing. | 0: And WIND.
+
 > tree_0_v1 | 0: And one very angry squirrel.
 
 > tree_1 | 1: What is the squirrel saying? | 0: I cannot repeat it.
 
 > tree_1_v1 | 1: Jump! I catch you! | 0: Promise? | 1: Promise!
+
 > tree_1_v2 | *BONK!*
 
 > measure_1_v2 | 1: I promised to CATCH. | 1: I did not say with what. | 1: It was my head.
 
-# Chapter 5: Just the Right Size
+# Chapter 6: Just the Right Size
 > river | 0! HELP! THE WATER IS RISING! | 1! I CANNOT SWIM! | 2: I can. But slowly.
+
 > river_v1 | 3! HOLD ON!
 
 > river_0 | 0! My little brother is so SMALL! | 1! I am THREE! | 1: And a half.
+
 > river_4 | 4! I am too BIG! I will break the bank! | 4! The trees are too HEAVY!
 
 > river_3 | 3: They need something short. | 3: And strong. | 3: And flat on top.
+
 > river_3_v1 | 3? Wait a minute.
 
 > river_3_v2 | 3! THAT IS ME! | 3! THAT IS EXACTLY ME!
 
 > bridge | *SPLASH!* | 0! WALK OVER ME! | 1! Come on, Pip!
+
 > bridge_v1 | 2! HE IS A BRIDGE! | 3: What a lovely bridge. | 4! HE IS A FRIDGE!
 
 > bridge_0 | 0: That tickles. | 0: And that is a foot in my eye. | 0! KEEP GOING!
+
 > bridge_2 | 2: Thank you, Mister Bridge. | 0: Knot. | 2: Not a bridge?
 
 > bridge_2_v1 | 0: KNOT. It is my NAME.
 
 > bridge_3 | 3: Do not hurry for me. | 0: The water is COLD. | 3: I am running.
+
 > bridge_3_v1 | 0: Are you? | 3: This is it.
 
 > bridge_4 | 4! EVERYBODY IS SAFE! EVERYBODY IS SAFE! | 4: I got one right!
 
 > river_4_v1 | 4: Knot! You did it! | 4: No tree could do that! | 4: No DEER could do that!
+
 > river_3_v3 | 3: I am not too short. | 3: I am exactly one Knot tall. | 3: And very wet.
 
 > end | 0: Next to me. Not ON me. | 1: You are the best! | 5! HE IS A CHAMP! WITH A P!
+
 > end_v1 | 6: I am... nearly... there!
 
 > end_0 | 0: Look. | 0: I have a NEW leaf. | 0! I GREW!
+
 > end_5 | 5: New measure! | 5! ONE BANANA... AND ONE RAISIN! | *HOORAY!*
 
 > end_4 | 4: Knot? | 4: May I sit down? | 0: ...
+
 > end_4_v1 | 0: All right. But only because it is YOU.
 
 > end_0_v1 | *OOF!* | 0: Dina. | 0: What did you have for lunch?
-> end_0_v2 | 0: The FOREST?
 
+> end_0_v2 | 0: The FOREST?
 THE END
 %forest 0.454,0.675 0.2,0.529 0.687,0.531
 %forest_v1 0.415,0.685 0.196,0.513 0.68,0.527
@@ -189,3 +267,27 @@ THE END
 %end_4_v1 - - - - 0.5,0.549 - -
 %end_0_v1 0.5,0.553 0.093,0.74 0.042,0.698 0.007,0.669 - 0.489,0.092 -
 %end_0_v2 0.5,0.555 0.113,0.85 - - 0.911,0.348 0.541,0.124 -
+%tower_idea 0.376,0.655 0.619,0.478 0.163,0.453
+%tower_idea_1 0.022,1 0.5,0.555 -
+%tower_deer 0.479,0.478 0.571,0.542 0.172,0.417
+%tower_deer_0 0.5,0.546 0.711,0.843 -
+%tower_line 0.067,0.674 0.171,0.516 0.248,0.56 0.385,0.626 0.648,0.557 0.843,0.501
+%tower_line_4 - - - - 0.5,0.558 0.789,0.464
+%tower_line_5 - - - - 0.163,0.688 0.5,0.561
+%tower_two 0.207,0.754 0.132,0.586 0.787,0.486 0.563,0.402 0.793,0.627 0.574,0.572
+%tower_up 0.523,0.34 0.267,0.74 0.694,0.541 0.541,0.618 0.533,0.432 0.551,0.729
+%tower_up_0 0.5,0.54 - - - - -
+%tower_up_v1 0.529,0.294 0.242,0.747 0.7,0.522 0.513,0.623 0.518,0.4 0.51,0.758
+%tower_itch_3 - - - 0.5,0.555 - 0.523,0.939
+%tower_itch 0.514,0.112 0.082,0.731 0.785,0.562 0.536,0.5 0.532,0.226 0.556,0.668
+%tower_itch_5 - -0.02,0.624 0.807,0.415 0.49,0.352 0.501,0.002 0.5,0.561
+%tower_up_2 - - 0.5,0.566 - - -
+%tower_lean 0.405,0.396 0.273,0.75 0.386,0.26 0.485,0.619 0.45,0.466 0.576,0.722
+%tower_fall 0.259,0.446 0.206,0.663 0.429,0.247 0.721,0.512 0.545,0.31 0.589,0.638
+%tower_pile 0.471,0.397 0.149,0.552 0.537,0.232 0.748,0.718 0.235,0.68 0.515,0.515
+%tower_pile_5 0.442,0.387 0.082,0.6 0.539,0.133 0.866,0.956 0.085,0.782 0.5,0.561
+%tower_pile_0 0.5,0.55 - 0.646,0.2 - - 0.592,0.803
+%tower_after 0.376,0.66 0.652,0.508 0.179,0.473 0.844,0.63 1.045,0.592 0.067,0.525
+%tower_after_2 - - 0.5,0.568 - - 0.44,0.603
+%tower_after_0 0.5,0.555 1.015,0.293 0.232,0.275 - - 0.184,0.424
+%tower_after_4 - - - 0.136,0.674 0.5,0.551 -

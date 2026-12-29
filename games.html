@@ -28,6 +28,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet"></noscript>
+    <script src="sound-gate.js?v=1"></script>
     <script src="gangnam-music.js"></script>
     <script src="mobile-bridge.js?v=1"></script>
     <script src="site-lang.js?v=1"></script>
@@ -3985,24 +3986,25 @@
             transform: translateX(-50%);
             bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 42px);
             z-index: 15;
-            min-inline-size: 184px;
-            min-block-size: 42px;
-            padding: 8px 18px;
+            min-inline-size: 0;
+            min-block-size: 28px;
+            padding: 4px 12px;
             border-radius: 999px;
-            border: 2px solid #fca5a5;
+            border: 1.5px solid #fca5a5;
             background: linear-gradient(135deg, rgba(185, 28, 28, 0.94), rgba(126, 34, 206, 0.94));
             color: #ffffff;
             font-family: 'DynaPuff', 'Outfit', sans-serif;
-            font-size: 0.9rem;
+            font-size: 0.68rem;
             font-weight: 900;
             letter-spacing: 0.02em;
-            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.65), 0 0 18px rgba(239, 68, 68, 0.55);
+            max-inline-size: 62%; box-shadow: 0 3px 10px rgba(2, 6, 23, 0.5);
             cursor: pointer;
             user-select: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
             touch-action: manipulation;
         }
+        .cc-overlay-dismount::after { content: ''; position: absolute; inset: -8px; } /* small to see, easy to press */
         .cc-overlay-dismount[hidden] { display: none !important; }
         .cc-overlay-dismount:active { transform: translateX(-50%) scale(0.95); }
         .cc-overlay-dismount:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
@@ -4289,10 +4291,10 @@
             }
             .cc-overlay-dismount {
                 bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 44px) !important;
-                min-inline-size: 148px !important;
-                min-block-size: 36px !important;
-                padding: 5px 12px !important;
-                font-size: 0.76rem !important;
+                min-inline-size: 0 !important;
+                min-block-size: 25px !important;
+                padding: 3px 10px !important;
+                font-size: 0.6rem !important;
             }
         }
         /* 👻 HAUNTED MODE overlay: dark, dirty edges like an old horror film (steady layer, never blocks taps!) */
@@ -9313,7 +9315,7 @@
         <!-- SINGLE-ROW SCROLLABLE GAME SWITCHER TABS + ALL-GAMES PICKER -->
         <div class="game-tabs-shell">
             <button id="btn-game-home" type="button" onclick="GameHome.show()" title="Back to all games">🏠 All Games</button>
-            <button id="btn-game-books" type="button" onclick="CubeCraftBooks.open()" title="Four funny story books">📚 Books</button>
+            <button id="btn-game-books" type="button" onclick="CubeCraftBooks.open()" title="Funny story books, each with more than 100 pages">📚 Books</button>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(-260)" aria-label="Scroll games left" title="Scroll games left">‹</button>
             <div id="arcade-game-tabs" class="game-tabs" role="tablist" aria-label="Cube Arcade Games">
                 <button type="button" role="tab" aria-selected="true" class="game-tab-btn active" onclick="switchGame('runner')">
@@ -18713,7 +18715,7 @@
     </div>
 
     <!-- ARCADE SYNTHESIS & GAME ENGINE SCRIPT -->
-    <script src="cubecraft-books.js?v=4"></script>
+    <script src="cubecraft-books.js?v=5"></script>
     <script src="arcade-mega-200-catalog.js?v=4"></script>
     <script src="game-packs.js?v=1"></script>
     <script>if (window.GameHome) window.GameHome._start();</script>
@@ -18721,7 +18723,7 @@
         // ==========================================
         // 1. ARCADE SYNTHESIZER SOUND EFFECTS (WEB AUDIO)
         // ==========================================
-        let sfxEnabled = true;
+        let sfxEnabled = !window.CubeSound || window.CubeSound.isOn(); // the choice is saved
         let audioCtx = null;
 
         function getAudioContext() {
@@ -19072,11 +19074,16 @@
 
         function toggleArcadeSfx() {
             sfxEnabled = !sfxEnabled;
-            const btn = document.getElementById('btn-toggle-sfx');
-            if (btn) {
-                btn.innerHTML = sfxEnabled ? '🔊 Sound FX: ON' : '🔇 Sound FX: OFF';
-            }
+            if (window.CubeSound) window.CubeSound.set(sfxEnabled); // every game, also a sound that plays right now
+            showArcadeSfx();
         }
+        function showArcadeSfx() {
+            const btn = document.getElementById('btn-toggle-sfx');
+            if (!btn) return;
+            btn.innerHTML = sfxEnabled ? '🔊 Sound FX: ON' : '🔇 Sound FX: OFF';
+            btn.setAttribute('aria-pressed', sfxEnabled ? 'true' : 'false');
+        }
+        if (!sfxEnabled) showArcadeSfx();
 
         // ==========================================
         // 2. TAB SWITCHING (ALL 18 GAMES)
@@ -38673,7 +38680,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             boss_kraken:  { hp: 2600,  speed: 8.4,  dmg: 26, reward: 70,  label: 'Captain Kraken', isBoss: true, bossTitle: '🐙 BOSS: CAPTAIN KRAKEN' },
             boss_magma:   { hp: 2800,  speed: 8.2,  dmg: 28, reward: 80,  label: 'Magma King', isBoss: true, bossTitle: '🌋 BOSS: MAGMA KING' },
             boss_trex:    { hp: 3000,  speed: 8.6,  dmg: 0,  reward: 90,  label: 'Rex the Robber', isBoss: true, bossTitle: '🦖 BOSS: REX THE ROBBER' },
-            boss_king:    { hp: 3800,  speed: 8.0,  dmg: 30, reward: 300, label: 'The Cube King', isBoss: true, bossTitle: '👑 FINAL BOSS: THE CUBE KING' },
+            boss_king:    { hp: 3800,  speed: 8.0,  dmg: 30, reward: 300, label: 'The Cube King', isBoss: true, bossTitle: '👑 BOSS: THE CUBE KING' },
             // 28 more kinds: every one has its own trick (see pvzHabit, PVZ_TRICK and PVZ_BOOK_Z)
             news:         { hp: 125,   speed: 10.5, dmg: 14, reward: 5,   label: 'Newspaper Cube', shieldHp: 90 },
             skeleton:     { hp: 105,   speed: 11.4, dmg: 13, reward: 6,   label: 'Skeleton Cube', extraHp: 75 },
@@ -38708,7 +38715,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             boss_warlord: { hp: 1150,  speed: 9.8,  dmg: 24, reward: 30,  label: 'General Bucket Titan', shieldHp: 320, isBoss: true, bossTitle: '🪖 BOSS: GENERAL BUCKET TITAN' },
             boss_necro:   { hp: 1400,  speed: 9.0,  dmg: 22, reward: 40,  label: 'Necro-Cube Overlord', isBoss: true, bossTitle: '⚡ BOSS: NECRO-CUBE OVERLORD' },
             boss_mecha:   { hp: 1700,  speed: 8.5,  dmg: 0,  reward: 50,  label: 'Mecha-Crusher 5×5', isBoss: true, bossTitle: '🤖 BOSS: MECHA-CRUSHER 5×5' },
-            zomboss:      { hp: 5800,  speed: 0,    dmg: 0,  reward: 250, label: 'Dr. Cube Zomboss', isBoss: true, isZomboss: true, bossTitle: '🧠🤖 FINAL BOSS: DR. CUBE ZOMBOSS' }
+            zomboss:      { hp: 5800,  speed: 0,    dmg: 0,  reward: 250, label: 'Dr. Cube Zomboss', isBoss: true, isZomboss: true, bossTitle: '🧠🤖 DR. CUBE ZOMBOSS' }
         };
 
         // ---------- The 100 levels ----------
@@ -38810,7 +38817,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             ['Zero Mowers', 'space', 5, 'astro4 football3 bucket4 mummy2', 'nomower'],
             ['Giants of the Moon', 'space', 5, 'astro4 football3 bucket4 nurse1', 'giant'],
             ['Last Stand', 'space', 5, 'astro5 football4 ghost2 jelly2 nurse1 wizard1', 'rush'],
-            ['ZOMBOSS RETURNS', 'zomboss', 1, 'cone1', '', 'zomboss'],
+            ['KING OF THE MOON', 'space', 4, 'astro4 bucket4 football3 cone2', '', 'boss_king'],
 
             ['Splashdown', 'reef', 4, 'diver4 cone2 bucket4 balloon1'],
             ['Wet Giants', 'reef', 3, 'garg9 crab1', 'titans'],
@@ -38854,7 +38861,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             ['Empty Garage', 'castle', 5, 'knight4 jester2 cannon2 dino3', 'nomower'],
             ['Castle Roof', 'roof', 5, 'cannon2 knight3 ptero2 lava2 football2 bucket2', 'rich'],
             ['The Last Gate', 'castle', 5, 'knight4 jester3 cannon2 dino3 octo1 bomber2', 'seeds'],
-            ['THE CUBE KING', 'castle', 5, 'knight4 jester3 cannon1 dino2 bucket4', '', 'boss_king']
+            ['CUBE ZOMBOSS: THE LAST FIGHT', 'zomboss', 1, 'cone1', '', 'zomboss'] // the last level and the strongest boss
         ].map(([name, stage, waves, mix, rule = '', boss = ''], i) => ({
             level: i + 1, name, stage, waves, rule, boss,
             mix: (mix + (PVZ_GUESTS[i + 1] ? ' ' + PVZ_GUESTS[i + 1] : '')).split(' ').map((m) => { const [, kind, n] = m.match(/^([a-z_]+?)(\d+)$/); return [kind, Number(n)]; })
@@ -38867,7 +38874,9 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         // PVZ_CURVE says how hard a level must be. pvzPlan() works out how healthy its zombies are, so every level is a bit harder than the one before.
         // After level 60 the curve rises more slowly: there the zombies' new tricks make the levels harder.
         const PVZ_CURVE = (level) => { const l = Math.min(60, level) - 1; return 1 + l * 0.24 + l * l * 0.002 + Math.max(0, level - 60) * 0.12; };
-        const PVZ_BOSS_TIME = (level) => 256 - level * 2.6; // seconds that a good garden needs for Dr. Cube Zomboss (later gardens are stronger)
+        const PVZ_BOSS_TIME = (level) => Math.max(100, 256 - level * 2.6); // seconds that a good garden needs for Dr. Cube Zomboss (later gardens are stronger)
+        const PVZ_LAST_BOSS = 1.5; // in the last level Dr. Cube Zomboss is much stronger than a normal boss of that level
+        const pvzLastFight = () => pvzMode === 'levels' && pvzLevel === PVZ_MAX_LEVEL;
         const pvzDark = (stage) => stage === 'night' || stage === 'haunted';
         const pvzLevelInfo = (level) => PVZ_LEVELS[Math.max(1, Math.min(PVZ_MAX_LEVEL, level)) - 1];
         const pvzRule = () => (pvzMode === 'levels' ? pvzLevelInfo(pvzLevel).rule : '');
@@ -38937,6 +38946,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         const PVZ_MAX_SUN = 9900;
         const PVZ_START_SUN = 50;
         const PVZ_ZOMBOSS_START_SUN = 300;
+        const PVZ_LAST_SUN = 3000; // the last fight: a big garden at once, because he is so strong
         const PVZ_SKY_SUN_BASE = 6.0;
         const PVZ_SKY_SUN_STEP = 0.5;
         const PVZ_SKY_SUN_MAX = 12.0;
@@ -41457,7 +41467,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             } else {
                 hpScale = Math.min(PVZ_HP_SCALE_CAP, 1 + (diff - 1) * 0.09);
             }
-            const maxHp = plan && kind === 'garg' ? PVZ_TITAN_LIFE : Math.round(cfg.hp * hpScale * pvzMightHp(kind) * (kind === 'zomboss' ? PVZ_ZOMBOSS_LIFE : 1));
+            const maxHp = plan && kind === 'garg' ? PVZ_TITAN_LIFE : Math.round(cfg.hp * hpScale * pvzMightHp(kind) * (kind === 'zomboss' ? PVZ_ZOMBOSS_LIFE * (pvzLastFight() ? PVZ_LAST_BOSS : 1) : 1));
             const suds = rule === 'bubbly' && !cfg.isBoss;
             const shieldMax = (cfg.shieldHp ? Math.round(cfg.shieldHp * (plan ? plan.scale : Math.min(1.6, 1 + (diff - 1) * 0.08)) * pvzMightHp(kind)) : 0) + (suds ? Math.round(maxHp * PVZ_SUDS) : 0);
             const z = {
@@ -41596,7 +41606,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             if (pvzLoadout.length === 0) pvzLoadout = pvzDefaultLoadoutForStage(pvzStage, pvzMode);
             renderPvzSeedSlots();
             const isZombossStart = pvzIsZombossWave();
-            pvzSun = isZombossStart ? PVZ_ZOMBOSS_START_SUN : pvzRule() === 'bank' ? pvzBankSun(pvzLevel) : pvzRule() === 'rich' ? 400 : pvzRule() === 'titans' ? 1000 : PVZ_START_SUN;
+            pvzSun = pvzLastFight() ? PVZ_LAST_SUN : isZombossStart ? PVZ_ZOMBOSS_START_SUN : pvzRule() === 'bank' ? pvzBankSun(pvzLevel) : pvzRule() === 'rich' ? 400 : pvzRule() === 'titans' ? 1000 : PVZ_START_SUN;
             pvzDefeated = 0;
             pvzShovelMode = false;
             pvzSelectedPlant = pvzDark(pvzStage) && pvzLoadout.includes('sunshroom') ? 'sunshroom' : pvzLoadout.includes('sunflower') ? 'sunflower' : (pvzLoadout[0] || 'peashooter');
@@ -42096,7 +42106,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     const next = pvzWaveQueue.shift();
                     pvzWaveSpawned++;
                     if (next.announceZomboss) {
-                        pvzBannerText = '☠️ FINAL BOSS: 🧠🤖 DR. CUBE ZOMBOSS HAS ARRIVED!!';
+                        pvzBannerText = pvzLastFight() ? '☠️ THE LAST FIGHT: 🧠🤖 CUBE ZOMBOSS IS STRONGER THAN EVER!!' : '☠️ BOSS: 🧠🤖 DR. CUBE ZOMBOSS HAS ARRIVED!!';
                         pvzBannerTimer = 3.8;
                         pvzShakeTimer = 0.9;
                         pvzLightningFlash = 1.0;
@@ -42890,7 +42900,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     const hpFrac = z.hp / z.maxHp;
                     if (hpFrac < (z.zbGift || 0.92)) { // every bit of lost health shakes Suns out of him
                         z.zbGift = (z.zbGift || 0.92) - 0.08;
-                        if (pvzRule() !== 'bank') for (let i = 0; i < 3; i++) spawnPvzSun(560 + i * 40, z.y - 40, z.y + 10, false);
+                        if (pvzRule() !== 'bank') for (let i = 0; i < (pvzLastFight() ? 9 : 3); i++) spawnPvzSun(560 + i % 5 * 40, z.y - 40, z.y + 10, false);
                         pvzSay(z.x - 90, z.y - 90, '☀️ SUN DROP!', '#fde047', 1);
                     }
                     if (z.zbPhase === 1 && hpFrac <= 0.66) {
@@ -42915,6 +42925,17 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         pvzBossHazards.push({ type: 'telegraph_boulder', sub: 'fire', row: 1, timer: 2.3, maxTimer: 2.3 });
                         pvzBossHazards.push({ type: 'telegraph_boulder', sub: 'ice', row: 3, timer: 2.3, maxTimer: 2.3 });
                     }
+                    if (pvzLastFight() && z.zbPhase === 3 && hpFrac <= 0.15) { // the last fight has one more phase
+                        z.zbPhase = 4;
+                        pvzBannerText = '👹 CUBE ZOMBOSS PHASE 4: NOBODY BEATS ME!!';
+                        pvzBannerTimer = 4;
+                        pvzShakeTimer = 1.2;
+                        pvzLightningFlash = 1.0;
+                        playSfx('explosion');
+                        spawnPvzBurst(z.x, z.y, '#ef4444', 60, 300);
+                        spawnPvzZombie('boss_king', 2, 860);
+                        for (const row of [0, 4]) pvzBossHazards.push({ type: 'telegraph_boulder', sub: row ? 'ice' : 'fire', row, timer: 2.6, maxTimer: 2.6 });
+                    }
                     if (z.zbPhase >= 3) {
                         const regenRate = z.chillTimer > 0 ? 5 : 15;
                         z.hp = Math.min(z.maxHp, z.hp + regenRate * step);
@@ -42928,7 +42949,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     }
                     z.zbMoveTimer -= step;
                     if (z.zbMoveTimer <= 0 && z.zbLeanTimer <= 0) {
-                        z.zbMoveTimer = z.zbPhase === 3 ? 3.8 : (z.zbPhase === 2 ? 4.6 : 5.6);
+                        z.zbMoveTimer = z.zbPhase >= 3 ? 3.8 : (z.zbPhase === 2 ? 4.6 : 5.6);
                         const choices = [1, 2, 3].filter(rr => rr !== z.zbTargetRow);
                         z.zbTargetRow = choices[Math.floor(Math.random() * choices.length)];
                     }
@@ -42938,13 +42959,13 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
 
                     z.zbSummonTimer -= step;
                     if (z.zbSummonTimer <= 0) {
-                        z.zbSummonTimer = z.zbPhase === 3 ? 5.4 : (z.zbPhase === 2 ? 6.2 : 7.2); // one zombie at a time, like in a normal level
+                        z.zbSummonTimer = (z.zbPhase >= 3 ? 5.4 : (z.zbPhase === 2 ? 6.2 : 7.2)) * (pvzLastFight() ? 0.8 : 1); // one zombie at a time, like in a normal level
                         z.zbPodCount++;
-                        if (pvzZombies.length < 7) {
-                            const dropCount = 1;
+                        if (pvzZombies.length < (pvzLastFight() ? 10 : 7)) {
+                            const dropCount = pvzLastFight() && z.zbPodCount % 3 === 0 ? 2 : 1;
                             const minionPool = z.zbPhase === 1
                                 ? ['basic', 'cone', 'bucket', 'baseball', 'imp']
-                                : pvzMode === 'levels' && pvzLevel > 10 ? ['bucket', 'mummy', 'astro', 'jelly', 'football', 'shield', 'parka', 'robot', 'rocket'] : ['cone', 'bucket', 'baseball', 'shield', 'football', 'sprinter', 'imp'];
+                                : pvzMode === 'levels' && pvzLevel > 10 ? (pvzLastFight() ? ['knight', 'dino', 'mummy', 'astro', 'jester', 'football', 'shield', 'robot', 'rocket'] : ['bucket', 'mummy', 'astro', 'jelly', 'football', 'shield', 'parka', 'robot', 'rocket']) : ['cone', 'bucket', 'baseball', 'shield', 'football', 'sprinter', 'imp'];
                             for (let d = 0; d < dropCount; d++) {
                                 const rLane = Math.floor(Math.random() * PVZ_ROWS);
                                 const mk = minionPool[Math.floor(Math.random() * minionPool.length)];
@@ -42956,7 +42977,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
 
                     z.zbAttackTimer -= step;
                     if (z.zbAttackTimer <= 0) {
-                        z.zbAttackTimer = z.zbPhase === 3 ? 10 : (z.zbPhase === 2 ? 11.5 : 13);
+                        z.zbAttackTimer = (z.zbPhase >= 3 ? 10 : (z.zbPhase === 2 ? 11.5 : 13)) * (pvzLastFight() ? 0.8 : 1);
                         const roll = Math.random();
                         const launchBoulder = (sub, bRow) => {
                             z.zbLeanTimer = 2.5;
@@ -42988,6 +43009,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         else if (roll < 0.58) launchBoulder('ice', z.row);
                         else if (roll < 0.80) launchVanDrop();
                         else launchStomp();
+                        if (pvzLastFight() && z.zbPhase >= 2) launchBoulder(Math.random() < 0.5 ? 'fire' : 'ice', [0, 4][Math.floor(Math.random() * 2)]); // two attacks at the same time
                     }
                     continue;
                 }
@@ -46672,7 +46694,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 ctx.fillRect(bx + 4 + (bw - 8) * bFrac, by + 4, (bw - 8) * (1 - bFrac), bh - 8);
                 ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
                 ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
-                const phaseTag = topBoss.kind === 'zomboss' ? ` [PHASE ${topBoss.zbPhase}/3]` : '';
+                const phaseTag = topBoss.kind === 'zomboss' ? ` [PHASE ${topBoss.zbPhase}/${pvzLastFight() ? 4 : 3}]` : '';
                 const bTitle = `${(bCfg && bCfg.bossTitle) ? bCfg.bossTitle : 'BOSS'}${phaseTag}  •  ${Math.ceil(topBoss.hp).toLocaleString()} / ${topBoss.maxHp.toLocaleString()} HP`;
                 ctx.strokeText(bTitle, W / 2, by + 20);
                 ctx.fillStyle = '#ffffff'; ctx.fillText(bTitle, W / 2, by + 20);
@@ -50105,7 +50127,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             'arcade-extra-games-h.js?v=21',
             'arcade-extra-games-i.js?v=26',
             'arcade-extra-games-j.js?v=4',
-            'arcade-extra-games-k.js?v=102',
+            'arcade-extra-games-k.js?v=103',
             'arcade-extra-games-l.js?v=12',
             'arcade-extra-games-m.js?v=6',
             'arcade-extra-games-n.js?v=17',

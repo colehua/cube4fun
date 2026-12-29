@@ -3711,6 +3711,11 @@
         // ---- 🔒 the prison for the sneaky crooks: nine cells behind bars. Its door looks to the west (+z of its own map)
         const BANK = { x: -102, z: -28, yaw: Math.PI / 2, lift: [0, -5.4] }; // the bank: a door at +z (local), counters, and the elevator at the back
         const PRISON = { x: 98, z: -28, yaw: -Math.PI / 2, cells: Array.from({ length: 9 }, (_, k) => [(k - 4) * 2.5, -5]), old: [1, 4, 7], crook: [0, 2, 3, 5, 6, 8] };
+        // ---- 🏰 the tiny pillow fort next to the rainbow road. Inside (deep under the park) it is the biggest pillow fort ever: 66 x 66 blocks and 28 high
+        const FORT = { x: 15, z: -1, yaw: -1, hall: [0, -40], floor: 3, top: 32, half: 33, door: 30, tower: [0, -6], high: 13.6,
+            pads: [[-13, 7], [13, 7], [-13, -23], [13, -23]], plush: [[-30, 29], [30, 30], [-9, 22], [28, -4], [-30, -2], [6, -31], [-29, -30], [30, -29]] };
+        FORT.stairs = Array.from({ length: 34 }, (_, k) => { const q = 0.5 - k * 0.262; return { x: FORT.tower[0] + Math.sin(q) * 6.6, z: FORT.tower[1] + Math.cos(q) * 6.6, y: (k + 1) * 0.4, turn: q }; }); // the pillow stairs around the tower
+        FORT.slide = (u) => { const q = FORT.stairs[33].turn + Math.PI - u * 7.2, r = 4.2 + 6.2 * smooth(u * 14) + 1.6 * u; return [FORT.tower[0] + Math.sin(q) * r, 0.35 + (FORT.high - 0.2) * (1 - u) * (1 - 0.12 * Math.sin(u * Math.PI)), FORT.tower[1] + Math.cos(q) * r]; }; // u = 0 on the top, 1 = on the floor
         const toWorld = (o, lx, lz) => { const s = Math.sin(o.yaw), c = Math.cos(o.yaw); return [o.x + lx * c + lz * s, o.z - lx * s + lz * c]; };
 
         // ---- the floor: 0 = soft cloud
@@ -3977,7 +3982,7 @@
         const GOLD = [[90, 40], [270, 40], [30, 60], [60, 100], [120, 100], [150, 60], [172, 118], [188, 118], [210, 60], [240, 100], [330, 60], [12, 128]].map(([d, r]) => polar(d, r).map(Math.round));
         // Where a sneaky crook can hide: behind the statues, the shops, the feet of the sign and the castle
         const HIDES = [...STATUES.map(([, x, z]) => { const l = Math.hypot(x - HUB[0], z - HUB[1]); return [x + (x - HUB[0]) / l * 7, z + (z - HUB[1]) / l * 7]; }), ...SHOPS.map((s) => [...toWorld(s, 0, -6.4), s.gift]), [-21.5, -19], [21.5, -19], [-37, -196], [37, -196], [-37, -212], [37, -212], polar(45, 109), polar(135, 109), polar(225, 109)].filter(([x, z]) => Math.hypot(x - HUB[0], z - HUB[1]) < RAIL - 5 && !wallAt(Math.floor(x + 0.5), FLOOR, Math.floor(z + 0.5)));
-        return { BANK, PRISON, ZONES, Z, TRACKS, BALLOON, MONOSTOP, HOUSE, HALL, PROM, MONO, OUTER, LANDR, lineOf, lineAt, gapOf, toLocal, bulkAt, treeBlock, jumbo, jumboLift, shipY, shipSwing, paradeAt, KING_WAY, HIDES, trail, HUB, R, FLOOR, RAIL, LANDS, CASTLE, GOD, STATUES, SHOPS, RIDES, CROWD, PETS, GOLD, KNOTS, polar, toWorld, floorAt, wallAt, coasterLine, coasterAt, trainAngle, dropHeight, cupAt, flyLift, wheelYaw, wheelR, wheelY, pick };
+        return { FORT, BANK, PRISON, ZONES, Z, TRACKS, BALLOON, MONOSTOP, HOUSE, HALL, PROM, MONO, OUTER, LANDR, lineOf, lineAt, gapOf, toLocal, bulkAt, treeBlock, jumbo, jumboLift, shipY, shipSwing, paradeAt, KING_WAY, HIDES, trail, HUB, R, FLOOR, RAIL, LANDS, CASTLE, GOD, STATUES, SHOPS, RIDES, CROWD, PETS, GOLD, KNOTS, polar, toWorld, floorAt, wallAt, coasterLine, coasterAt, trainAngle, dropHeight, cupAt, flyLift, wheelYaw, wheelR, wheelY, pick };
     })();
 
     // =====================================================================
@@ -5461,16 +5466,23 @@
                 // the head
                 put([1, 2], [[0, 53.5, -0.3, 2.0, 2.0, 0], [0, 55.5, -0.2, 1.7, 1.7, 0.4], [0, 57.6, 0, 1.9, 1.9, 1]], { ...black, seg: 14, per: 4, bump: (p) => 0.14 * Math.sin(p[1] * 7) });
                 if (cube) {
-                    puzzle(2, [0, 62.4, 0], 4.9, { fine: true, leave: [1] }); heroPlate(2, [0, 62.4, 5.0], [4.3, 4.3, 0.12], { col: [0.02, 0.02, 0.03], skin: MAT.plain, shine: 1, cut: 0.05 }); // the face: sharp eyes under a golden visor, a jewel, a big smirk of cube teeth and a golden beard
+                    // the face of a hero king: calm, narrow eyes of light under a golden brow, high silver cheeks, a straight nose, a closed mouth with a small smile and a neat golden beard
+                    const silver = (e) => Object.assign({ col: [0.86, 0.88, 0.93], shine: 1, skin: MAT.plain, cut: 0.2 }, e), night = (e) => Object.assign({ col: [0.025, 0.03, 0.05], shine: 0.8, skin: MAT.plain, cut: 0.05 }, e);
+                    puzzle(2, [0, 62.4, 0], 4.9, { fine: true, leave: [1] }); heroPlate(2, [0, 62.4, 5.0], [4.3, 4.3, 0.12], night());
                     both((s) => {
-                        heroPlate(2, [s * 2.05, 62.75, 5.20], [1.62, 0.80, 0.10], light({ turn: [0, 0, s * 0.24], top: [1.12, 1], shift: [s * 0.22, 0], cut: 0.04 })); heroPlate(2, [s * 2.05, 62.72, 5.32], [1.10, 0.42, 0.05], light({ col: [1, 1, 1], turn: [0, 0, s * 0.24], top: [1.1, 1], cut: 0.03 })); heroPlate(2, [s * 1.72, 62.62, 5.40], [0.40, 0.40, 0.06], { col: [0.03, 0.03, 0.05], skin: MAT.plain, shine: 1, cut: 0.06, turn: [0, 0, TAU / 8] }); heroPlate(2, [s * 1.72 + 0.14, 62.80, 5.48], [0.12, 0.12, 0.03], light({ col: [1, 1, 1], cut: 0 })); // eyes
-                        heroPlate(2, [s * 2.25, 64.35, 5.45], [2.35, 0.50, 0.42], trim({ turn: [0, 0, s * 0.30], top: [0.94, 0.6], cut: 0.12 })); heroPlate(2, [s * 2.35, 65.25, 5.30], [1.75, 0.16, 0.22], trim({ turn: [0, 0, s * 0.34], col: [0.95, 0.96, 0.98], cut: 0.05 })); heroPlate(2, [s * 4.55, 65.5, 5.0], [0.34, 1.9, 0.5], trim({ turn: [0, 0, s * -0.42], top: [0.1, 0.5], cut: 0.08 })); // the visor goes up into two points
-                        for (let k = 0; k < 3; k++) heroPlate(2, [s * (3.35 + k * 0.10), 61.15 - k * 0.52, 5.24], [0.62 - k * 0.13, 0.15, 0.09], { col: CUBE_COLOURS[s < 0 ? [2, 5, 1][k] : [3, 4, 0][k]], glow: 1, skin: MAT.plain, cut: 0.02, turn: [0, 0, s * 0.22] }); // coloured lights on the cheeks
-                        heroPlate(2, [s * 4.45, 60.2, 4.85], [0.42, 2.3, 0.55], trim({ turn: [0, 0, s * -0.14], top: [1, 0.8], cut: 0.12 })); heroPlate(2, [s * 2.55, 57.95, 5.0], [1.95, 0.36, 0.5], trim({ turn: [0, 0, s * 0.24], cut: 0.1 })); // golden jaw
+                        heroPlate(2, [s * 1.98, 62.35, 5.18], [1.78, 0.78, 0.10], night({ turn: [0, 0, s * 0.13] })); // the shadow around the eye
+                        heroPlate(2, [s * 2.05, 62.30, 5.34], [1.36, 0.30, 0.08], light({ turn: [0, 0, s * 0.17], top: [1.16, 1], shift: [s * 0.16, 0], cut: 0.03 })); heroPlate(2, [s * 1.92, 62.27, 5.44], [0.92, 0.12, 0.04], light({ col: [1, 1, 1], turn: [0, 0, s * 0.17], cut: 0.02 }));
+                        heroPlate(2, [s * 2.15, 63.42, 5.58], [2.15, 0.40, 0.50], trim({ turn: [0.10, 0, s * 0.19], top: [0.96, 0.6], cut: 0.12 })); heroPlate(2, [s * 2.45, 64.55, 5.30], [1.75, 0.62, 0.34], silver({ turn: [0.08, 0, s * 0.19], top: [0.9, 0.6] })); // brow and forehead
+                        heroPlate(2, [s * 4.35, 64.9, 5.05], [0.36, 2.5, 0.50], trim({ turn: [0, 0, s * -0.30], top: [0.1, 0.5], cut: 0.08 })); // two points at the sides
+                        heroPlate(2, [s * 2.72, 60.62, 5.34], [1.30, 0.86, 0.36], silver({ turn: [-0.10, s * 0.22, s * 0.30], top: [1.16, 0.9], shift: [s * 0.10, 0.06], cut: 0.24 })); // high cheeks
+                        heroPlate(2, [s * 2.55, 59.02, 5.22], [0.98, 0.88, 0.32], silver({ col: [0.70, 0.73, 0.80], turn: [0, s * 0.20, s * 0.42], cut: 0.2 })); // the cheek goes down to the chin
+                        heroPlate(2, [s * 3.72, 60.95, 5.42], [0.16, 0.62, 0.12], light({ turn: [0, 0, s * 0.30], top: [0.7, 1], cut: 0.02 })); // a line of light
+                        heroPlate(2, [s * 4.42, 60.3, 4.90], [0.42, 2.5, 0.60], trim({ turn: [0, 0, s * -0.10], top: [1, 0.8], cut: 0.12 })); heroPlate(2, [s * 2.75, 57.78, 5.02], [1.85, 0.42, 0.56], trim({ turn: [0, 0, s * 0.42], cut: 0.12 })); // a strong golden jaw
                     });
-                    heroPlate(2, [0, 63.55, 5.50], [0.42, 1.35, 0.42], trim({ top: [1.6, 0.8], cut: 0.1 })); heroPlate(2, [0, 65.15, 5.72], [0.78, 0.78, 0.26], { col: [0.98, 0.16, 0.34], glow: 0.7, shine: 1, skin: MAT.plain, cut: 0.16, turn: [0, 0, TAU / 8] }); heroPlate(2, [0, 65.15, 5.62], [1.02, 1.02, 0.2], trim({ cut: 0.1, turn: [0, 0, TAU / 8] })); // nose guard and jewel
-                    heroPlate(2, [0.25, 59.75, 5.17], [2.75, 0.92, 0.05], { col: [0.30, 0.05, 0.10], skin: MAT.plain, shine: 0.6, cut: 0.2, turn: [0, 0, 0.07] }); for (let k = 0; k < 8; k++) { const u = (k - 3.5) / 3.5, y = 59.55 + 0.62 * u * u + 0.20 * u; heroPlate(2, [0.25 + u * 2.42, y + 0.34, 5.26], [0.29, 0.30, 0.10], light({ col: [1, 1, 1], cut: 0.05, turn: [0, 0, u * 0.30 + 0.07] })); if (k > 0 && k < 7) heroPlate(2, [0.25 + u * 2.25, y - 0.32, 5.26], [0.25, 0.22, 0.10], light({ cut: 0.05, turn: [0, 0, u * 0.30 + 0.07] })); } // a smirk: one side is higher
-                    for (let k = -2; k <= 2; k++) { const long = [2.5, 1.7, 1.05][Math.abs(k)]; put(2, [[k * 0.92, 57.75 + Math.abs(k) * 0.16, 5.0, 0.50, 0.42], [k * 0.86, 57.6 - long * 0.55, 5.35, 0.42, 0.36], [k * 0.62, 57.6 - long, 5.15, 0.05, 0.05]], { ...bright, col: k & 1 ? [0.95, 0.96, 0.98] : TRIM, seg: 6, per: 3, skin: MAT.metal, size: 3 }); } // the beard
+                    heroPlate(2, [0, 61.45, 5.62], [0.52, 1.42, 0.46], silver({ top: [0.62, 0.45], cut: 0.14 })); heroPlate(2, [0, 63.75, 5.66], [0.50, 1.10, 0.40], trim({ top: [1.7, 0.7], cut: 0.1 })); // a straight nose
+                    heroPlate(2, [0, 65.35, 5.72], [0.78, 0.78, 0.26], { col: [0.10, 0.55, 1.0], glow: 0.7, shine: 1, skin: MAT.plain, cut: 0.16, turn: [0, 0, TAU / 8] }); heroPlate(2, [0, 65.35, 5.62], [1.04, 1.04, 0.2], trim({ cut: 0.1, turn: [0, 0, TAU / 8] })); // the blue jewel
+                    heroPlate(2, [0, 58.75, 5.34], [1.72, 1.05, 0.34], silver({ top: [1.08, 0.9], cut: 0.3 })); heroPlate(2, [-0.06, 59.12, 5.70], [1.12, 0.10, 0.06], night({ cut: 0.02 })); heroPlate(2, [1.20, 59.22, 5.68], [0.24, 0.09, 0.06], night({ turn: [0, 0, 0.62], cut: 0.02 })); heroPlate(2, [-1.24, 59.15, 5.68], [0.14, 0.08, 0.06], night({ turn: [0, 0, -0.35], cut: 0.02 })); // the smile
+                    heroPlate(2, [0, 57.62, 5.46], [1.30, 0.48, 0.42], trim({ top: [1.12, 0.9], cut: 0.14 })); for (let k = -1; k <= 1; k++) heroPlate(2, [k * 0.80, 56.72 + Math.abs(k) * 0.34, 5.46], [0.36, 0.78 - Math.abs(k) * 0.26, 0.34], trim({ col: k ? TRIM : [1, 0.82, 0.30], top: [1.25, 1.1], turn: [0.08, 0, k * 0.20], cut: 0.1 })); // the short beard
                     ringOf(2, [0, 67.9, 0], [0, 1, 0], 4.2, 0.5, { ...bright, col: TRIM }); for (let k = 0; k < 8; k++) { const q = k / 8 * TAU, tall = k % 2 ? 1.5 : 2.5; put(2, [[Math.sin(q) * 4.2, 67.8, Math.cos(q) * 4.2, 0.9, 0.5], [Math.sin(q) * 4.4, 67.8 + tall, Math.cos(q) * 4.4, 0.5, 0.35], [Math.sin(q) * 4.5, 68.4 + tall * 1.5, Math.cos(q) * 4.5, 0.002, 0.002]], { ...bright, col: TRIM, seg: 8, per: 2, skin: MAT.metal, size: 3 }); lump(2, [Math.sin(q) * 4.55, 68.0, Math.cos(q) * 4.55], [0.42, 0.42, 0.42], { col: CUBE_COLOURS[k % 6], skin: MAT.plain, shine: 1 }); }
                     puzzle(1, [0, 46.4, 7.2], 1.5, { n: 2, mixed: 4 }); both((s) => { for (let k = 0; k < 9; k++) { heroPlate(1, [s * 6.0 + (k % 3 - 1) * 1.75, 46.3 + Math.floor(k / 3) * 1.72, 6.35 - Math.floor(k / 3) * 0.22 - s * (k % 3 - 1) * 0.36], [0.78, 0.76, 0.14], { col: CUBE_COLOURS[(k * 7 + (s > 0 ? 2 : 0)) % 6], skin: MAT.plain, shine: 0.7, turn: [0, s * 0.16, 0], cut: 0.05 }); } for (let k = 0; k < 4; k++) { const c = CUBE_COLOURS[(k + (s > 0 ? 3 : 1)) % 6], o = { col: c, skin: MAT.plain, shine: 0.7, cut: 0.08 }; heroPlate(s < 0 ? 3 : 6, [s * 16.4 + (k & 1 ? 1.35 : -1.35), 54.0 - (k >> 1) * 2.3, 4.2 + (k >> 1) * 0.55], [1.1, 0.95, 0.2], o); heroPlate(s < 0 ? 10 : 13, [s * 6 + (k & 1 ? 1.5 : -1.5) * 0.9, 12.6 - (k >> 1) * 2.8, 3.72], [1.0, 1.1, 0.2], o); } });
                 } else { // the hero: a smooth face mask with breathing slits, sharp eyes, a red chin and a golden V on the brow
@@ -5945,6 +5957,73 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
         });
 
 
+        // ---- 🏰 the pillow fort: look 0 = the tiny one in the park, 1 = walls and roof of the giant hall, 2 = everything you can bump into, 3 = lights and slide, plush0 to plush7 = the lost toys
+        const SOFT = [[1, 0.62, 0.76], [0.55, 0.80, 1], [1, 0.88, 0.45], [0.62, 0.92, 0.62], [0.78, 0.66, 1], [1, 0.72, 0.45], [0.96, 0.94, 0.90]];
+        // A real pillow: thick in the middle, thin at the seams, with small ears at the corners. half = [wide, high, thick]; kind = the pattern
+        function pillow(bone, c, half, o = {}) {
+            const n = o.n || 6, t = o.turn || [0, 0, 0], main = o.col || SOFT[0], second = o.col2 || [0.98, 0.97, 0.94], kind = o.kind || 0, box = tileBox(T.cloth), [hx, hy, hz] = half, cx = Math.cos(t[0]), sx = Math.sin(t[0]), cy = Math.cos(t[1]), sy = Math.sin(t[1]), cz = Math.cos(t[2]), sz = Math.sin(t[2]); gloss = 0;
+            const spin = (x, y, z) => { const a = x * cz - y * sz, b = x * sz + y * cz, d = b * cx - z * sx, e = b * sx + z * cx; return [a * cy + e * sy, d, -a * sy + e * cy]; };
+            const spot = (u, v, s) => spin(u * hx * (1 - 0.07 * (1 - v * v)), v * hy * (1 - 0.07 * (1 - u * u)), s * hz * Math.pow(Math.max(0, (1 - u * u * u * u) * (1 - v * v * v * v)), 0.55));
+            const paint = (u, v) => { if (Math.max(Math.abs(u), Math.abs(v)) > 0.98) return mix3(main, [1, 1, 1], 0.55); const w = kind === 1 ? Math.floor((u + 1) * 3.01) & 1 : kind === 2 ? (Math.floor((u + 1) * 2.01) + Math.floor((v + 1) * 2.01)) & 1 : kind === 3 ? Math.max(Math.abs(u), Math.abs(v)) < 0.55 : 0; return w ? second : main; };
+            for (const s of [-1, 1]) { const base = corners; for (let i = 0; i <= n; i++) for (let k = 0; k <= n; k++) {
+                const u = Math.sin((k / n * 2 - 1) * Math.PI / 2), v = Math.sin((i / n * 2 - 1) * Math.PI / 2), p = spot(u, v, s), e = 0.03, a = sub3(spot(Math.min(1, u + e), v, s), spot(Math.max(-1, u - e), v, s)), b = sub3(spot(u, Math.min(1, v + e), s), spot(u, Math.max(-1, v - e), s)); let m = cross3(a, b); m = len3(m) < 1e-9 ? spin(0, 0, s) : unit3(m); if (s < 0 && len3(cross3(a, b)) >= 1e-9) m = [-m[0], -m[1], -m[2]];
+                corner([c[0] + p[0], c[1] + p[1], c[2] + p[2]], m, box[0] + (0.5 + 0.5 * u) * box[2], box[1] + (0.5 + 0.5 * v) * box[2], paint(u, v), o.glow || 0.10, bone, bone, 0);
+            } for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) { const q = base + i * (n + 1) + k; if (s > 0) square(q, q + 1, q + n + 1, q + n + 2); else square(q + 1, q, q + n + 2, q + n + 1); } }
+        }
+        // A blanket: f(u, v) gives the place, u and v from 0 to 1. You see it from both sides
+        function blanket(bone, f, nu, nv, paint, glow = 0.14) {
+            const box = tileBox(T.cloth); gloss = 0; for (const s of [-1, 1]) { const base = corners; for (let i = 0; i <= nv; i++) for (let k = 0; k <= nu; k++) {
+                const u = k / nu, v = i / nv, p = f(u, v), e = 0.01; let m = unit3(cross3(sub3(f(u + e, v), f(u - e, v)), sub3(f(u, v + e), f(u, v - e)))); if (s < 0) m = [-m[0], -m[1], -m[2]];
+                corner([p[0] + m[0] * 0.01, p[1] + m[1] * 0.01, p[2] + m[2] * 0.01], m, box[0] + (k & 1) * box[2], box[1] + (i & 1) * box[2], paint(u, v), glow, bone, bone, 0);
+            } for (let i = 0; i < nv; i++) for (let k = 0; k < nu; k++) { const q = base + i * (nu + 1) + k; if (s > 0) square(q, q + 1, q + nu + 1, q + nu + 2); else square(q + 1, q, q + nu + 2, q + nu + 1); } }
+        }
+        const plushCube = (b, c, half, k) => { plate(b, c, [half, half, half], { cut: half * 0.28, col: SOFT[k % 7], skin: T.cloth, size: 0.5, shine: 0, worn: false, glow: 0.12 }); for (const s of [-1, 1]) { lump(b, [c[0] + s * half * 0.42, c[1] + half * 0.18, c[2] + half * 1.0], [half * 0.15, half * 0.19, half * 0.08], { col: [0.08, 0.07, 0.10], skin: MAT.plain, shine: 0.8 }); lump(b, [c[0] + s * half * 0.66, c[1] - half * 0.16, c[2] + half * 0.99], [half * 0.16, half * 0.10, half * 0.05], { col: [1, 0.52, 0.62], skin: MAT.plain }); lump(b, [c[0] + s * half * 0.6, c[1] + half * 1.1, c[2]], [half * 0.30, half * 0.34, half * 0.18], { col: SOFT[k % 7], skin: T.cloth, size: 0.4 }); } for (let q = -2; q <= 2; q++) lump(b, [c[0] + q * half * 0.09, c[1] - half * (0.26 - 0.03 * q * q), c[2] + half * 1.01], [half * 0.055, half * 0.05, half * 0.04], { col: [0.10, 0.07, 0.10], skin: MAT.plain, seg: 6, steps: 4 }); };
+        SPECIES.cube_fort = still(50, (look) => {
+            const F = CubePark.FORT, wood = { col: [0.72, 0.50, 0.30], skin: MAT.blanket, size: 2, shine: 0.2 }, stripes = (a, b, n) => (u) => (Math.floor(u * n * 0.9999) & 1 ? b : a);
+            if (typeof look === 'string' && look.startsWith('plush')) { const k = Number(look.slice(5)) || 0; plushCube(0, [0, 0.42, 0], 0.36, k); return; }
+            if (!look) { // 1.8 blocks high: two pillows as walls, one at the back, a blanket on top and a small flag
+                for (const s of [-1, 1]) for (const [y, z, k] of [[0.42, 0.55, 0], [0.42, -0.55, 1], [1.10, 0, 2]]) pillow(0, [s * 1.0, y, z], [y > 1 ? 1.0 : 0.62, 0.42, 0.24], { col: SOFT[(k + (s > 0 ? 3 : 0)) % 7], kind: k + 1, turn: [0, Math.PI / 2, 0] });
+                pillow(0, [0, 0.45, -1.15], [1.0, 0.48, 0.24], { col: SOFT[4], kind: 2 }); pillow(0, [0, 1.12, -1.12], [0.9, 0.40, 0.22], { col: SOFT[2], kind: 1 });
+                blanket(0, (u, v) => { const x = (u - 0.5) * 2.9, side = Math.max(0, Math.abs(x) - 1.15); return [x * (side ? 0.93 : 1), 1.62 - side * 1.4 - 0.10 * Math.sin(u * Math.PI) * Math.sin(v * Math.PI) + 0.03 * Math.sin(v * 19) * side * 4, (v - 0.5) * 2.7]; }, 18, 12, stripes([0.55, 0.80, 1], [0.98, 0.97, 0.94], 9), 0.10);
+                plate(0, [0, 0.62, 0.86], [0.62, 0.62, 0.02], { col: [0.16, 0.08, 0.16], skin: MAT.plain, shine: 0, glow: 0.02 }); lump(0, [0, 0.80, 0.80], [0.26, 0.26, 0.10], glowing([1, 0.80, 0.45])); // warm light from the inside
+                for (const s of [-1, 1]) blanket(0, (u, v) => [s * (0.22 + 0.44 * u) + s * 0.18 * v * (1 - u), 1.36 - v * 1.32, 1.02 + 0.05 * Math.sin(u * 14)], 8, 5, stripes(SOFT[0], [1, 0.90, 0.94], 4), 0.10);
+                plate(0, [0, 1.66, 1.32], [0.98, 0.17, 0.04], { col: [0.98, 0.97, 0.94], skin: T.cloth, size: 1, shine: 0, cut: 0.02, worn: false }); textOn(0, 'PILLOW FORT', 0, 1.66, 1.38, 0.027, [[0.86, 0.22, 0.46], [0.18, 0.44, 0.84]]); flag(0, 0, 1.6, -0.6, 1.0, [1, 0.45, 0.68]);
+                for (let k = 0; k < 9; k++) lump(0, [-1.2 + k * 0.3, 1.40 - 0.10 * Math.sin(k / 8 * Math.PI), 1.40], [0.045, 0.055, 0.045], glowing(BRIGHT[k % 7], { seg: 6, steps: 4 })); pillow(0, [1.35, 0.13, 1.5], [0.42, 0.34, 0.14], { col: SOFT[5], kind: 3, turn: [-Math.PI / 2, 0, 0.4] }); return;
+            }
+            if (look === 1) { // walls of giant pillows and a roof of blankets
+                for (let side = 0; side < 4; side++) for (let row = 0; row < 6; row++) for (let k = 0; k < 9; k++) {
+                    const a = -33.5 + k * 8.2 + (row & 1 ? 4.1 : 0) - 1.6, y = 2.45 + row * 4.55, turn = side * Math.PI / 2, d = 34.1; if (side === 0 && row === 0 && Math.abs(a) < 7) continue; const i = side * 5 + row * 3 + k * 2;
+                    pillow(0, [Math.sin(turn) * d + Math.cos(turn) * a, y, Math.cos(turn) * d - Math.sin(turn) * a], [4.35, 2.5, 1.25], { col: SOFT[i % 7], kind: (i + row) % 4, turn: [0, turn, 0.05 * Math.sin(i * 2.3)] });
+                }
+                for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const k = i * 3 + j * 5, a = SOFT[k % 7], b = (i + j) & 1 ? SOFT[6] : SOFT[(k + 3) % 7]; blanket(0, (u, v) => [-35 + (i + u) * 17.5, 27.2 - 3.0 * Math.sin(Math.max(0, Math.min(1, u)) * Math.PI) * Math.sin(Math.max(0, Math.min(1, v)) * Math.PI), -35 + (j + v) * 17.5], 10, 10, (u, v) => ((k & 1 ? Math.floor(u * 9.99) : Math.floor(u * 9.99) >> 1 ^ Math.floor(v * 9.99) >> 1) & 1 ? b : a), 0.16); }
+                for (const s of [-1, 1]) blanket(0, (u, v) => [s * (0.7 + 4.4 * u + 1.5 * v * (1 - u)), 6.4 - v * 6.35, 33.0 + 0.25 * Math.sin(u * 20)], 16, 6, stripes(SOFT[0], [1, 0.90, 0.94], 8), 0.12); plate(0, [0, 3, 33.9], [6, 3.4, 0.05], { col: [1, 0.96, 0.80], glow: 0.9, skin: MAT.plain }); // the way out: light behind a curtain
+                plate(0, [0, 7.6, 32.6], [7.4, 1.1, 0.1], { col: [0.98, 0.97, 0.94], skin: T.cloth, size: 2, shine: 0, cut: 0.05, worn: false }); textOn(0, 'WAY OUT', 0, 7.6, 32.48, 0.2, [[0.86, 0.22, 0.46]], { back: true }); return;
+            }
+            if (look === 3) { // strings of small lights and the slide
+                const string = (a, b, sag, n) => { for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; lump(0, [lerp(a[0], b[0], t), lerp(a[1], b[1], t) - sag * 4 * t * (1 - t), lerp(a[2], b[2], t)], [0.17, 0.22, 0.17], glowing(BRIGHT[k % 7], { seg: 6, steps: 4 })); } };
+                for (let k = 0; k < 8; k++) { const q = k * TAU / 8 + 0.39; string([F.tower[0] + Math.sin(q) * 2, 24.5, F.tower[1] + Math.cos(q) * 2], [Math.sin(q) * 32, 21, Math.cos(q) * 32], 5, 22); } for (const s of [-1, 1]) for (const [x0, z0, x1, z1] of [[-32, s * 32, 32, s * 32], [s * 32, -32, s * 32, 32]]) for (let k = 0; k < 4; k++) string([lerp(x0, x1, k / 4), 15, lerp(z0, z1, k / 4)], [lerp(x0, x1, (k + 1) / 4), 15, lerp(z0, z1, (k + 1) / 4)], 2, 12);
+                return;
+            }
+            // look 2: the tower of four giant cushions with stairs around it
+            const [tx, tz] = F.tower; for (let k = 0; k < 4; k++) { const y = k * 3.4, c = SOFT[[0, 1, 2, 4][k]], r = 5; put(0, [[tx, y, tz, 0.001, 0.001], [tx, y + 0.02, tz, r - 0.7, r - 0.7], [tx, y + 0.5, tz, r - 0.12, r - 0.12], [tx, y + 1.7, tz, r + 0.12, r + 0.12], [tx, y + 2.9, tz, r - 0.12, r - 0.12], [tx, y + 3.38, tz, r - 0.6, r - 0.6], [tx, y + 3.4, tz, 0.001, 0.001]], { col: (p) => (Math.floor((Math.atan2(p[0] - tx, p[2] - tz) + Math.PI) / TAU * 11.99) & 1 ? c : mix3(c, [1, 1, 1], 0.45)), skin: T.cloth, size: 3, shine: 0, glow: 0.10, seg: 48 }); for (let q = 0; q < 12; q++) lump(0, [tx + Math.sin(q * TAU / 12) * (r + 0.12), y + 1.7, tz + Math.cos(q * TAU / 12) * (r + 0.12)], [0.2, 0.2, 0.2], { ...RIM_GOLD, seg: 7, steps: 5 }); }
+            F.stairs.forEach((st, k) => { plate(0, [st.x, st.y - 0.22, st.z], [0.98, 0.20, 1.55], { col: SOFT[k % 7], skin: T.cloth, size: 2, shine: 0, glow: 0.10, cut: 0.10, worn: false, turn: [0, st.turn, 0] }); if (k > 2 && k % 3 === 0) rod(0, [tx + (st.x - tx) * 1.2, 0, tz + (st.z - tz) * 1.2], [tx + (st.x - tx) * 1.2, st.y - 0.3, tz + (st.z - tz) * 1.2], 0.13, { col: k & 1 ? [1, 0.98, 0.95] : [1, 0.5, 0.62], skin: MAT.plain, seg: 8 }); });
+            flag(0, tx, F.high, tz, 6, [1, 0.45, 0.68]); blanket(0, (u, v) => { const [x, y, z] = F.slide(v), [x2, , z2] = F.slide(v + 0.004), n = Math.hypot(x2 - x, z2 - z) || 1, w = (u - 0.5) * 2; return [x + (z2 - z) / n * w * 1.05, y + 0.02 + 0.75 * w * w * w * w, z - (x2 - x) / n * w * 1.05]; }, 8, 110, (u, v) => (Math.abs(u - 0.5) > 0.4 ? [1, 0.88, 0.45] : Math.floor(v * 40) & 1 ? [0.45, 0.78, 1] : [0.58, 0.85, 1]), 0.14);
+            for (let k = 1; k < 9; k++) { const [x, y, z] = F.slide(k / 10); if (k > 1) rod(0, [x, 0, z], [x, y - 0.12, z], 0.16, { col: k & 1 ? [1, 0.98, 0.95] : [0.45, 0.78, 1], skin: MAT.plain, seg: 8 }); }
+            // 🧸 the giant teddy
+            { const X = -22, Z = -23, fur = { col: (p, n) => mix3([0.66, 0.42, 0.24], [0.78, 0.54, 0.32], 0.5 + 0.5 * n[1]), skin: T.wool, size: 1.6, shine: 0, glow: 0.06, seg: 22, steps: 14 }, light = { ...fur, col: [0.94, 0.80, 0.60] }, L = (c, s, o) => lump(0, [X + c[0], c[1], Z + c[2]], s, o); L([0, 3.6, 0], [3.5, 3.7, 3.0], fur); L([0, 3.4, 1.35], [2.4, 2.6, 2.0], light); L([0, 8.6, 0.2], [2.8, 2.5, 2.4], fur); L([0, 7.9, 2.1], [1.25, 0.95, 0.9], light); L([0, 8.45, 2.9], [0.42, 0.30, 0.25], { col: [0.16, 0.09, 0.08], skin: MAT.plain, shine: 0.8, seg: 12, steps: 8 }); for (const s of [-1, 1]) { L([s * 2.1, 10.7, 0], [1.05, 1.05, 0.55], fur); L([s * 2.1, 10.7, 0.35], [0.62, 0.62, 0.35], light); L([s * 1.05, 9.15, 2.3], [0.30, 0.36, 0.22], { col: [0.06, 0.05, 0.06], skin: MAT.plain, shine: 0.9, seg: 12, steps: 8 }); L([s * 1.0, 9.28, 2.50], [0.09, 0.09, 0.06], glowing([1, 1, 1])); L([s * 3.6, 4.6, 1.6], [1.1, 1.1, 2.4], { ...fur, dir: [s * 0.35, -0.35, 0.9] }); L([s * 2.3, 1.1, 3.2], [1.25, 1.15, 2.4], { ...fur, dir: [s * 0.3, 0, 1] }); L([s * 3.05, 1.2, 5.45], [1.05, 1.15, 0.35], { ...light, dir: [s * 0.3, 0, 1] }); for (let k = 0; k < 5; k++) L([s * k * 0.13, 7.42 - 0.03 * k * (4 - k) + 0.02 * k * k, 2.95 - 0.02 * k], [0.09, 0.06, 0.06], { col: [0.16, 0.09, 0.08], skin: MAT.plain, seg: 6, steps: 4 }); lump(0, [X + s * 0.95, 6.3, Z + 2.55], [0.95, 0.60, 0.34], { col: [0.92, 0.18, 0.32], skin: T.cloth, size: 1, seg: 12, steps: 8 }); } L([0, 6.3, 2.75], [0.34, 0.36, 0.30], { col: [0.75, 0.10, 0.24], skin: T.cloth, size: 1, seg: 10, steps: 8 }); }
+            // 😴 the giant bed: the head is at the back wall
+            { const X = 22, Z = -23; plate(0, [X, 0.75, Z], [5.6, 0.45, 7.6], { ...wood, cut: 0.15 }); plate(0, [X, 1.75, Z], [5.3, 0.65, 7.3], { col: [0.98, 0.97, 0.95], skin: T.cloth, size: 3, shine: 0, glow: 0.08, cut: 0.3, worn: false }); plate(0, [X, 3.2, Z - 7.9], [5.8, 3.2, 0.35], { ...wood, cut: 0.2 }); for (const s of [-1, 1]) { pillow(0, [X + s * 2.5, 2.75, Z - 5.4], [2.2, 1.5, 0.7], { col: [0.98, 0.97, 1], col2: SOFT[1], kind: 3, turn: [-1.15, 0, 0] }); lump(0, [X + s * 5.6, 6.6, Z - 7.9], [0.6, 0.6, 0.6], { ...RIM_GOLD, seg: 12, steps: 8 }); lump(0, [X + s * 5.2, 0.2, Z + 7.2], [0.35, 0.35, 0.35], { ...RIM_GOLD, seg: 10, steps: 6 }); } blanket(0, (u, v) => { const x = (u - 0.5) * 13, side = Math.max(0, Math.abs(x) - 5.4); return [X + Math.sign(x) * Math.min(Math.abs(x), 5.4 + side * 0.15), 2.52 + 0.10 * Math.sin(u * 13) * Math.sin(v * 11) - side * 1.3, Z - 2.6 + v * 10]; }, 26, 18, (u, v) => ((Math.floor(u * 7.99) + Math.floor(v * 5.99)) % 3 === 0 ? SOFT[4] : (Math.floor(u * 7.99) + Math.floor(v * 5.99)) % 3 === 1 ? SOFT[1] : SOFT[6]), 0.10); }
+            // 🍪 cookies and milk on a low table
+            { const X = 22, Z = 12; drum(0, X, Z, 3.6, 0.85, 1.15, { ...wood, seg: 36 }); for (let k = 0; k < 4; k++) rod(0, [X + 2.4 * Math.sin(k * TAU / 4 + 0.7), 0, Z + 2.4 * Math.cos(k * TAU / 4 + 0.7)], [X + 2.4 * Math.sin(k * TAU / 4 + 0.7), 0.9, Z + 2.4 * Math.cos(k * TAU / 4 + 0.7)], 0.2, { ...wood }); drum(0, X - 0.9, Z, 1.9, 1.15, 1.25, { col: [0.96, 0.97, 1], skin: MAT.plain, shine: 0.7, seg: 30 }, 2.1); for (let k = 0; k < 7; k++) { const q = k * TAU / 6, r = k === 6 ? 0 : 1.1, cx = X - 0.9 + Math.sin(q) * r, cz = Z + Math.cos(q) * r, y = k === 6 ? 1.5 : 1.25; drum(0, cx, cz, 0.62, y, y + 0.22, { col: [0.82, 0.56, 0.30], skin: MAT.plain, shine: 0, seg: 18 }, 0.56); for (let j = 0; j < 6; j++) lump(0, [cx + 0.36 * Math.sin(j * 2.2 + k), y + 0.23, cz + 0.36 * Math.cos(j * 1.7 + k)], [0.09, 0.06, 0.09], { col: [0.26, 0.13, 0.07], skin: MAT.plain, seg: 6, steps: 4 }); } for (const [gx, gz] of [[2.0, 0.9], [2.1, -1.0]]) { drum(0, X + gx, Z + gz, 0.42, 1.15, 2.35, { col: [0.97, 0.98, 1], skin: MAT.plain, shine: 0.9, seg: 20 }, 0.52); rod(0, [X + gx, 1.9, Z + gz], [X + gx + 0.35, 3.1, Z + gz - 0.2], 0.06, { col: [1, 0.35, 0.45], skin: MAT.plain, seg: 6 }); } for (let k = 0; k < 6; k++) { const q = k * TAU / 6; pillow(0, [X + Math.sin(q) * 5.1, 0.34, Z + Math.cos(q) * 5.1], [0.95, 0.95, 0.36], { col: SOFT[k], kind: 3, turn: [-Math.PI / 2, 0, 0] }); } }
+            // 🎬 the pillow cinema: a big screen with a cube, and soft seats
+            { const X = -29, Z = 12; plate(0, [X, 4.6, Z], [0.25, 3.6, 6.2], { ...wood, cut: 0.1 }); plate(0, [X + 0.28, 4.6, Z], [0.04, 3.2, 5.8], { col: (p) => mix3([0.16, 0.30, 0.72], [0.98, 0.62, 0.42], Math.max(0, Math.min(1, (7.8 - p[1]) / 6.4))), glow: 0.95, skin: MAT.plain }); puzzle(0, [X + 0.9, 4.4, Z], 1.15, { mixed: 5, turn: [0, 0.75, 0], fine: true, glow: 0.35 }); for (let k = 0; k < 8; k++) lump(0, [X + 0.4, 2.2 + (k * 7 % 5) * 1.1, Z - 5 + k * 1.4], [0.08, 0.16, 0.16], glowing([1, 1, 0.85])); for (let row = 0; row < 2; row++) for (let k = 0; k < 4; k++) { const z = Z - 4.5 + k * 3, x = X + 7.5 + row * 3.4, i = row * 4 + k; pillow(0, [x, 0.42, z], [1.15, 1.15, 0.46], { col: SOFT[i % 7], kind: 1, turn: [-Math.PI / 2, 0, 0] }); pillow(0, [x + 1.15, 1.25, z], [1.15, 0.95, 0.36], { col: SOFT[i % 7], kind: 0, turn: [0, Math.PI / 2, 0.0] }); } }
+            // ⛺ small tents, arches on the way in, and hills of pillows in the corners
+            for (const s of [-1, 1]) { const X = s * 11, Z = 20; blanket(0, (u, v) => { const q = Math.abs(u - 0.5) * 2; return [X + (u - 0.5) * 6, 4.0 * (1 - q) + 0.02 + 0.12 * Math.sin(v * 12) * q, Z + (v - 0.5) * 5]; }, 14, 8, stripes(s < 0 ? SOFT[3] : SOFT[5], SOFT[6], 10), 0.12); rod(0, [X, 3.98, Z - 2.7], [X, 3.98, Z + 2.7], 0.10, { ...RIM_GOLD, seg: 8 }); pillow(0, [X + 1.0, 0.24, Z - 1.4], [0.9, 0.7, 0.26], { col: SOFT[s < 0 ? 0 : 1], kind: 1, turn: [-Math.PI / 2, 0, 0.3] }); }
+            for (const [k, z] of [[0, 26], [1, 21], [2, 16]]) for (let q = 0; q < 9; q++) { const a = (q / 8 - 0.5) * Math.PI; pillow(0, [Math.sin(a) * 4.4, 0.55 + Math.cos(a) * 4.6, z], [1.0, 0.62, 0.8], { col: SOFT[(q + k * 2) % 7], kind: q % 4, turn: [0, 0, -a] }); }
+            for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) for (let k = 0; k < 10; k++) { const lay = k < 6 ? 0 : k < 9 ? 1 : 2, q = k * 2.4 + sx + sz * 2, r = [2.7, 1.4, 0][lay], X = sx * (sz > 0 ? 25 : 14.5), Z = sz > 0 ? 25 : -30.2; if (sz < 0 && lay === 0 && k > 3) continue; pillow(0, [X + Math.sin(q) * r, 0.45 + lay * 0.78, Z + Math.cos(q) * r * (sz > 0 ? 1 : 0.4)], [1.5, 1.2, 0.5], { col: SOFT[(k + (sx > 0 ? 3 : 0)) % 7], kind: k % 4, turn: [-Math.PI / 2 + 0.12 * Math.sin(k * 3), q, 0] }); }
+            for (const [k, x, z] of [[0, -19, 3], [1, 19, -2], [2, -5, -25], [3, 28, 2]]) plushCube(0, [x, 1.05, z], 1.0, k + 2);
+        });
+
         // ---- the Cube Castle: white stone, blue roofs, gold, coloured glass. Origin = its middle, the gate looks to +z
         SPECIES.cube_castle = still(120, (look) => {
             const BLUE = [0.16, 0.30, 0.78], PURPLE = [0.44, 0.20, 0.72], PINK = [0.96, 0.62, 0.78], wall = (x0, x1, y0, y1, z0, z1) => { const w = Math.max(1, Math.round(Math.max(x1 - x0, z1 - z0) / 7)), h = Math.max(1, Math.round((y1 - y0) / 7)), wide = x1 - x0 > z1 - z0; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const a = wide ? [lerp(x0, x1, i / w), lerp(x0, x1, (i + 1) / w), z0, z1] : [x0, x1, lerp(z0, z1, i / w), lerp(z0, z1, (i + 1) / w)], b = [lerp(y0, y1, j / h), lerp(y0, y1, (j + 1) / h)]; plate(0, [(a[0] + a[1]) / 2, (b[0] + b[1]) / 2, (a[2] + a[3]) / 2], [(a[1] - a[0]) / 2, (b[1] - b[0]) / 2, (a[3] - a[2]) / 2], IVORY); } };
@@ -5983,12 +6062,26 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
                 put(0, [[-24, 105, 15, 3.4, 1.6], [-12, 84, 26.5, 3.6, 1.6], [0, 72, 29.5, 3.6, 1.6], [12, 84, 26.5, 3.6, 1.6], [24, 105, 15, 3.4, 1.6]], { ...gold, seg: 8, per: 4, side: [0, 0, 1] }); put([0, 1], [[0, 106, 0, 11, 11, 0], [0, 120, 1, 9.5, 9.5, 1]], { ...hands, seg: 16 }); ringOf(0, [0, 109, 0], [0, 1, 0], 15.5, 2.0, { ...gold, parts: 30 });
                 both((s, i) => { const u = 2 + i * 3, f = u + 1, h = u + 2, sh = [s * 38, 104, 0], el = [s * 58, 74, 10], wr = [s * 34, 72, 44], M = (a, b, t) => along3(a, b, t); lump(u, [s * 37, 105, 0], [14, 12, 14], { ...robe, seg: 20, steps: 12 }); ringOf(u, [s * 45, 96, 2], sub3(el, sh), 12.4, 1.2, { ...gold, parts: 22 });
                     put([0, u, f], [[...M(sh, el, -0.05), 11, 11, 1], [...M(sh, el, 0.35), 12, 12, 1], [...M(sh, el, 0.8), 11, 11, 1.2], [...M(sh, el, 1.05), 11, 11, 1.6]], { ...robe, seg: 20, per: 3 }); put([f, h], [[...M(el, wr, -0.08), 10, 10, 0], [...M(el, wr, 0.30), 12, 13, 0], [...M(el, wr, 0.72), 15, 18, 0], [...M(el, wr, 0.74), 12, 15, 0]], { ...robe, seg: 22, per: 3, side: [0, 1, 0], bump: (p) => 0.7 * Math.sin(p[1] * 0.9 + p[0] * 0.5) }); put(f, [[...M(el, wr, 0.70), 15.4, 18.4], [...M(el, wr, 0.745), 15.6, 18.6]], { ...gold, seg: 22, side: [0, 1, 0] }); put([f, h], [[...M(el, wr, 0.6), 5.4, 5.4, 0], [...M(el, wr, 0.95), 4.6, 5.0, 0.4], [...wr, 4.6, 5.2, 1]], { ...hands, seg: 14, per: 2 });
-                    // an open hand, palm up
-                    put(h, [[s * 34, 72, 43, 4.4, 5.0], [s * 31, 71.5, 49, 3.4, 8.0], [s * 28, 71.8, 56, 3.0, 8.6], [s * 26, 72.4, 60, 2.6, 7.6], [s * 25.6, 72.6, 61, 0.1, 0.1]], { ...hands, seg: 16, per: 3, side: [0, 1, 0] }); for (let k = 0; k < 4; k++) { const x = s * (33.5 - k * 4.6) , z = 57 + (k === 1 || k === 2 ? 3 : 1) - k * 0.4; put(h, [[x, 72.4, z - 2, 2.3, 2.3], [x - s * 1.2, 73.6, z + 5, 2.2, 2.2], [x - s * 2.6, 77.4, z + 9.5, 2.0, 2.0], [x - s * 3.4, 81.5, z + 10.8, 1.5, 1.5], [x - s * 3.6, 83, z + 10.8, 0.05, 0.05]], { ...hands, seg: 10, per: 3 }); } put(h, [[s * 27, 72.6, 48, 2.6, 2.6], [s * 21, 75, 50, 2.5, 2.5], [s * 17.5, 79, 52, 1.9, 1.9], [s * 16.8, 81, 52.6, 0.05, 0.05]], { ...hands, seg: 10, per: 3 }); });
+                    // an open hand, palm up: the thumb is on the outer side, the little finger on the inner side
+                    put(h, [[s * 34, 72, 43, 4.4, 5.0], [s * 31, 71.5, 49, 3.4, 8.0], [s * 28, 71.8, 56, 3.0, 8.6], [s * 26, 72.4, 60, 2.6, 7.6], [s * 25.6, 72.6, 61, 0.1, 0.1]], { ...hands, seg: 16, per: 3, side: [0, 1, 0] }); for (let k = 0; k < 4; k++) { const x = s * (33.5 - k * 4.6) , z = 57 + (k === 1 || k === 2 ? 3 : 1) - k * 0.4; put(h, [[x, 72.4, z - 2, 2.3, 2.3], [x - s * 1.2, 73.6, z + 5, 2.2, 2.2], [x - s * 2.6, 77.4, z + 9.5, 2.0, 2.0], [x - s * 3.4, 81.5, z + 10.8, 1.5, 1.5], [x - s * 3.6, 83, z + 10.8, 0.05, 0.05]], { ...hands, seg: 10, per: 3 }); } put(h, [[s * 33, 72.4, 46, 2.8, 2.8], [s * 40, 74.4, 49, 2.6, 2.6], [s * 44, 78, 51.5, 2.0, 2.0], [s * 45, 80.4, 52.2, 0.05, 0.05]], { ...hands, seg: 10, per: 3 }); });
                 // the head: a giant cube with a calm face
                 const Y = 141, H = 21; puzzle(1, [0, Y, 0], H, { fine: true, leave: [1] }); plate(1, [0, Y, H], [H * 0.92, H * 0.92, 0.8], { col: [1, 0.90, 0.66], skin: MAT.plain, shine: 0.25, cut: 0.6, worn: false }); ringOf(1, [0, Y, H + 0.6], [0, 0, 1], H * 0.05, 0.02, { ...gold });
-                both((s) => { lump(1, [s * 8.2, Y + 3.0, H + 1.0], [5.2, 4.6, 1.5], { col: [1, 1, 1], skin: MAT.plain, shine: 0.4, seg: 22, steps: 10 }); lump(1, [s * 8.0, Y + 2.5, H + 2.0], [3.2, 3.5, 1.0], glowing([0.30, 0.80, 1.0], { seg: 18, steps: 7 })); lump(1, [s * 7.9, Y + 2.3, H + 2.7], [1.6, 1.8, 0.6], { col: [0.03, 0.05, 0.20], skin: MAT.plain, shine: 0.8, seg: 12, steps: 5 }); lump(1, [s * 7.1, Y + 3.9, H + 3.2], [0.8, 0.9, 0.3], glowing([1, 1, 1], { seg: 8, steps: 4 })); put(1, [[s * 3.0, Y + 6.6, H + 1.2, 0.3, 1.2], [s * 8.2, Y + 7.4, H + 2.0, 0.9, 1.4], [s * 13.6, Y + 5.6, H + 1.0, 0.3, 1.0]], { col: [0.93, 0.78, 0.50], seg: 9, per: 3, side: [0, 1, 0] }); put(1, [[s * 2.6, Y + 9.6, H + 1.0, 0.5, 0.6], [s * 8.4, Y + 11.4, H + 1.7, 1.3, 1.0], [s * 14.4, Y + 9.4, H + 0.9, 0.3, 0.4]], { col: [1, 1, 1], skin: T.wool, size: 4, seg: 9, per: 3, side: [0, 1, 0] }); lump(1, [s * 12.6, Y - 3.6, H + 0.7], [2.8, 1.9, 0.6], { col: [1, 0.66, 0.56], skin: MAT.plain, seg: 12, steps: 5 }); });
-                put(1, [[0, Y + 3.4, H + 1.0, 1.0, 0.8], [0, Y - 1.4, H + 2.8, 1.8, 1.7], [0, Y - 3.0, H + 2.4, 2.4, 1.6], [0, Y - 3.8, H + 0.9, 0.6, 0.4]], { col: [0.98, 0.85, 0.60], seg: 12, per: 3 }); put(1, [-1, -0.6, -0.2, 0.2, 0.6, 1].map((q) => [q * 8.0, Y - 7.2 - 2.0 * (1 - q * q), H + 1.6, 0.75 - 0.4 * q * q, 0.8]), { col: [0.78, 0.32, 0.28], seg: 8, per: 3, side: [0, 1, 0] });
+                const HAIR = { col: [0.97, 0.97, 1], skin: T.wool, size: 6 }, SKIN = { col: [0.97, 0.82, 0.62], skin: MAT.plain, shine: 0.2 }, FOLD = { col: [0.76, 0.56, 0.38], skin: MAT.plain, shine: 0.1, seg: 7, per: 3, side: [0, 1, 0] }; // a kind old grandpa: glasses, bushy brows, wrinkles, a big round nose and a long moustache
+                both((s) => {
+                    lump(1, [s * 7.6, Y + 2.0, H + 0.9], [3.6, 2.0, 1.1], { col: [1, 1, 1], skin: MAT.plain, shine: 0.4, seg: 20, steps: 9 }); lump(1, [s * 7.4, Y + 1.8, H + 1.8], [1.6, 1.6, 0.6], { col: [0.25, 0.50, 0.78], skin: MAT.plain, shine: 0.7, seg: 16, steps: 6 }); lump(1, [s * 7.4, Y + 1.8, H + 2.25], [0.8, 0.8, 0.35], { col: [0.03, 0.05, 0.12], skin: MAT.plain, shine: 0.8, seg: 12, steps: 5 }); lump(1, [s * 6.9, Y + 2.5, H + 2.5], [0.4, 0.4, 0.2], glowing([1, 1, 1], { seg: 8, steps: 4 })); // small, kind eyes
+                    lump(1, [s * 7.8, Y + 3.9, H + 1.3], [4.6, 1.5, 1.5], { ...SKIN, seg: 18, steps: 8 }); lump(1, [s * 7.6, Y - 1.4, H + 0.9], [3.7, 1.2, 1.0], { ...SKIN, col: [0.92, 0.74, 0.56], seg: 16, steps: 7 }); // heavy lids and bags under the eyes
+                    ringOf(1, [s * 7.6, Y + 1.2, H + 3.6], [0, 0, 1], 5.0, 0.42, { ...gold, parts: 30, seg: 8 }); rod(1, [s * 12.6, Y + 1.8, H + 3.6], [s * 20.4, Y + 3.0, H + 0.4], 0.38, { ...gold, seg: 8 }); // round glasses
+                    for (let k = 0; k < 7; k++) { const u = k / 6; lump(1, [s * (3.0 + u * 12.6), Y + 8.0 + 2.6 * Math.sin(u * 2.5) - 1.6 * u, H + 1.9 + 0.8 * Math.sin(u * 3)], [2.0, 1.55 - 0.45 * u, 1.7], { ...HAIR, seg: 10, steps: 7 }); } // bushy eyebrows
+                    for (let k = 0; k < 3; k++) put(1, [[s * 14.2, Y + 0.4 - k * 0.5, H + 0.9, 0.12, 0.3], [s * 16.0, Y + 1.6 - k * 1.7, H + 1.0, 0.26, 0.35], [s * 17.9, Y + 2.6 - k * 2.8, H + 0.8, 0.06, 0.2]], FOLD); // laughing wrinkles beside the eyes
+                    put(1, [[s * 4.0, Y - 4.0, H + 1.2, 0.2, 0.35], [s * 8.6, Y - 6.0, H + 1.5, 0.36, 0.45], [s * 11.6, Y - 10, H + 1.1, 0.12, 0.3]], FOLD);
+                    lump(1, [s * 11.6, Y - 4.8, H + 0.8], [3.4, 2.3, 1.1], { ...SKIN, col: [0.98, 0.74, 0.58], seg: 14, steps: 7 }); // round cheeks
+                    for (let k = 0; k < 8; k++) lump(1, [s * (20.6 + 1.2 * Math.sin(k * 1.9)), Y + 12 - k * 3.6, H - 3.5 - (k % 3) * 2.2], [3.0, 3.1, 3.4], { ...HAIR, seg: 10, steps: 7 }); // white hair at the sides, the top is bald
+                    put(1, [[s * 0.6, Y - 6.4, H + 3.6, 2.2, 1.9], [s * 5.5, Y - 7.6, H + 3.5, 2.6, 2.1], [s * 11.0, Y - 10.6, H + 2.8, 2.1, 1.8], [s * 15.4, Y - 15.6, H + 1.8, 1.3, 1.2], [s * 17.2, Y - 20, H + 1.2, 0.1, 0.1]], { ...HAIR, skin: T.long, seg: 12, per: 4, side: [0, 1, 0], bump: (p) => 0.35 * Math.sin(p[0] * 2.6 + p[1] * 1.2) }); // the moustache
+                });
+                for (let k = 0; k < 3; k++) { const w = 11.5 - k * 2.2, y = Y + 12.6 + k * 2.1; put(1, [-1, -0.5, 0, 0.5, 1].map((q) => [q * w, y + 0.55 * Math.cos(q * 5 + k), H + 0.95, 0.30 - 0.2 * q * q, 0.4]), FOLD); } // three lines on the forehead
+                ringOf(1, [0, Y + 2.2, H + 3.6], [0, 1, 0], 2.7, 0.36, { ...gold, parts: 18, seg: 7, deep: 0.36 });
+                put(1, [[0, Y + 4.0, H + 1.0, 1.5, 1.0], [0, Y + 0.4, H + 2.6, 1.8, 1.7], [0, Y - 1.6, H + 3.0, 2.0, 1.9]], { ...SKIN, seg: 14, per: 3 }); lump(1, [0, Y - 2.8, H + 3.6], [3.2, 2.7, 2.7], { ...SKIN, col: [0.97, 0.74, 0.56], seg: 18, steps: 11 }); both((s) => lump(1, [s * 2.7, Y - 3.4, H + 2.4], [1.5, 1.5, 1.5], { ...SKIN, col: [0.96, 0.76, 0.58], seg: 11, steps: 7 })); // a big round nose
+                lump(1, [0, Y - 10.4, H + 1.7], [4.2, 1.5, 0.9], { col: [0.45, 0.16, 0.14], skin: MAT.plain, seg: 16, steps: 6 }); // a friendly mouth under the moustache
                 for (let k = 0; k < 26; k++) { const a = (k - 12.5) / 12.5, row = k % 2; lump(1, [a * 17.5, Y - 13.5 - row * 5.5 - 5 * (1 - a * a), H - 2 + 5 * (1 - a * a * 0.6) - row], [4.4, 4.8, 3.6], { col: [0.98, 0.98, 1], skin: T.wool, glow: 0.35, size: 9, seg: 11, steps: 7 }); } put(1, [[0, Y - 15, H + 0.6, 9, 3.6], [0, Y - 25, H + 2.6, 8, 4], [0, Y - 35, H + 2, 4, 3], [0, Y - 41, H, 0.2, 0.2]], { col: [0.98, 0.98, 1], skin: T.long, size: 9, seg: 18, per: 4, bump: (p) => 0.8 * Math.sin(p[0] * 1.7 + p[1] * 0.35) });
                 ringOf(15, [0, 171, -4], [0, 1, 0], 25, 0.9, glowing([1, 0.93, 0.55], { parts: 48, shine: 0 })); for (let k = 0; k < 12; k++) { const q = k / 12 * TAU, big = k % 2; plate(15, [Math.sin(q) * 25, 171 + (big ? 5 : 3), -4 + Math.cos(q) * 25], [0.8, big ? 5.5 : 3.2, 0.8], glowing(BRIGHT[k % 7], { turn: [0, q, 0], top: [0.1, 0.1], shine: 0 })); puzzle(15, [Math.sin(q + 0.262) * 25, 171, -4 + Math.cos(q + 0.262) * 25], 1.7, { n: 2, mixed: k + 1, turn: [0, q, 0] }); }
                 // the universe: a cube sun and six cube worlds on their rings
@@ -6377,6 +6470,53 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
     })();
 
     // -------------------------------------------------------------------------
+    // 🧱 Solid shapes: a smooth model becomes small invisible boxes (half a block wide, a quarter high), one group for every part that moves.
+    // So you bump into exactly what you see: rides, trains, trees, lamps, benches, statues. People, pets and ghosts have no shape.
+    // -------------------------------------------------------------------------
+    const SolidShapes = (() => {
+        const W = 0.5, H = 0.25, LOW = 0.3, FAR = 1 << 9, waiting = new Map(), SOLID = /^(ride_|coaster_|park_(?!ghosts|land .*_far)|cube_(castle|sign|statue|shop|fountain|prison|bank 0|fort 0|fort 2)|titan_mech cube)/, shapes = new Map();
+        const brickKey = (a, b, c) => ((a >> 3) + FAR) * 1048576 + ((b >> 3) + FAR) * 1024 + ((c >> 3) + FAR);
+        const isSolid = (species, look) => SOLID.test(species + ' ' + look);
+        // The work is done in small bites, so the game never stops for it: at most `ms` in one picture, things near you first
+        function cut(job, until) { // true = finished; job.parts = [{ bone, bricks, box }]
+            const { made, parts, big } = job, f = job.f, u = job.u, w = W * big, h = H * big, mostly = (v) => (u[v * 32 + 30] < 128 ? u[v * 32 + 28] : u[v * 32 + 29]); let key0 = -1, brick = null, last = null;
+            for (; job.t < made.count; job.t += 3) {
+                if (job.t % 600 === 0 && job.t > job.from && performance.now() > until) { job.from = job.t; return false; }
+                const t = job.t, i = made.index[t], j = made.index[t + 1], k = made.index[t + 2], ax = f[i * 8], ay = f[i * 8 + 1], az = f[i * 8 + 2], ux = f[j * 8] - ax, uy = f[j * 8 + 1] - ay, uz = f[j * 8 + 2] - az, vx = f[k * 8] - ax, vy = f[k * 8 + 1] - ay, vz = f[k * 8 + 2] - az;
+                if (ay < LOW && ay + uy < LOW && ay + vy < LOW) continue; // paths, water and thin plates: you walk over them
+                const bone = mostly(i), part = parts[bone] || (parts[bone] = { bone, big, bricks: new Map(), box: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9] }), box = part.box; if (part !== last) { last = part; key0 = -1; }
+                const flat = Math.max(Math.abs(ux), Math.abs(uz), Math.abs(vx), Math.abs(vz), Math.abs(ux - vx), Math.abs(uz - vz)) / (w * 0.8), tall = Math.max(Math.abs(uy), Math.abs(vy), Math.abs(uy - vy)) / (h * 0.88), n = Math.max(1, Math.ceil(Math.max(flat, tall)));
+                for (let a = 0; a <= n; a++) for (let b = 0; b <= n - a; b++) {
+                    const y = ay + (uy * a + vy * b) / n; if (y < LOW) continue; const x = ax + (ux * a + vx * b) / n, z = az + (uz * a + vz * b) / n, cx = Math.floor(x / w), cy = Math.floor((y - 0.04) / h), cz = Math.floor(z / w), key = brickKey(cx, cy, cz);
+                    if (key !== key0) { key0 = key; brick = part.bricks.get(key); if (!brick) part.bricks.set(key, brick = new Uint8Array(64)); } brick[(cy & 7) * 8 + (cz & 7)] |= 1 << (cx & 7);
+                    if (x < box[0]) box[0] = x; if (y < box[1]) box[1] = y; if (z < box[2]) box[2] = z; if (x > box[3]) box[3] = x; if (y > box[4]) box[4] = y; if (z > box[5]) box[5] = z;
+                }
+            }
+            return true;
+        }
+        function finish(key, until) { const job = waiting.get(key); if (!job || !cut(job, until)) return false; waiting.delete(key); shapes.set(key, job.parts.filter(Boolean)); return true; }
+        const learn = (species, look, made) => { const key = species + ' ' + look; if (SOLID.test(key) && !shapes.has(key) && !waiting.has(key)) waiting.set(key, { made, f: new Float32Array(made.data), u: new Uint8Array(made.data), t: 0, from: 0, parts: [], big: species === 'titan_mech' ? 2 : 1 }); };
+        function work(first, ms) { if (!waiting.size) return; const until = performance.now() + ms; for (const key of first) if (waiting.has(key) && !finish(key, until)) return; for (const key of [...waiting.keys()]) if (!finish(key, until)) return; }
+        const get = (species, look, now) => { const key = species + ' ' + look; if (!shapes.has(key) && now) { if (!waiting.has(key)) learn(species, look, AnimalKit.build(species, look)); finish(key, Infinity); } return shapes.get(key) || null; };
+        const has = (part, x, y, z) => { const a = Math.floor(x / (W * part.big)), b = Math.floor(y / (H * part.big)), c = Math.floor(z / (W * part.big)), brick = part.bricks.get(brickKey(a, b, c)); return brick ? (brick[(b & 7) * 8 + (c & 7)] >> (a & 7) & 1) === 1 : false; };
+        // the parts of one body where they are now, near the point (x, y, z): each with the way back into its own small map
+        function place(body, x, y, z, room, now, out) {
+            const shape = get(body.species, body.look, now); if (!shape) return; const rows = AnimalKit.pose(body.species, body.at, body.a);
+            for (const part of shape) {
+                const o = part.bone * 12, m = rows, a = m[o], b = m[o + 1], c = m[o + 2], d = m[o + 4], e = m[o + 5], f = m[o + 6], g = m[o + 8], h = m[o + 9], i = m[o + 10], A = e * i - f * h, B = f * g - d * i, C = d * h - e * g, det = a * A + b * B + c * C; if (Math.abs(det) < 1e-9) continue;
+                const q = 1 / det, v = [A * q, (c * h - b * i) * q, (b * f - c * e) * q, 0, B * q, (a * i - c * g) * q, (c * d - a * f) * q, 0, C * q, (b * g - a * h) * q, (a * e - b * d) * q, 0], tx = m[o + 3], ty = m[o + 7], tz = m[o + 11];
+                for (let k = 0; k < 12; k += 4) v[k + 3] = -(v[k] * tx + v[k + 1] * ty + v[k + 2] * tz);
+                const lx = v[0] * x + v[1] * y + v[2] * z + v[3], ly = v[4] * x + v[5] * y + v[6] * z + v[7], lz = v[8] * x + v[9] * y + v[10] * z + v[11], R = room * Math.hypot(v[0], v[4], v[8]), box = part.box;
+                if (lx > box[0] - R && lx < box[3] + R && ly > box[1] - R && ly < box[4] + R && lz > box[2] - R && lz < box[5] + R) out.push({ part, v, body });
+            }
+        }
+        const inside = (near, x, y, z) => { for (const { part, v } of near) if (has(part, v[0] * x + v[1] * y + v[2] * z + v[3], v[4] * x + v[5] * y + v[6] * z + v[7], v[8] * x + v[9] * y + v[10] * z + v[11])) return true; return false; };
+        // a whole person, 1.7 high: is there anything in it?
+        function hits(near, x, y, z, r = 0.25) { if (!near.length) return false; for (let h = 0.03; h < 1.7; h += 0.208) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (inside(near, x + a * r, y + h, z + b * r)) return true; return false; }
+        return { isSolid, learn, work, get, place, inside, hits, shapes, waiting };
+    })();
+
+    // -------------------------------------------------------------------------
     // 🧊 The blocks of the Cube-a-Verse: the round cloud island, the steps under the statues, the way home and the walls you cannot see
     // (the castle, the shops and the statues are smooth models: block 195 gives them their solid shape).
     // -------------------------------------------------------------------------
@@ -6425,7 +6565,16 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             return null;
         }
         const ventSpot = (i, j) => [VENT.x + 1 + i * 2 + 0.5, VENT.z + 1 + j * 2 + 0.5];
+        // 🏰 The hall of the pillow fort: soft floor of wool squares, light between them, invisible walls behind the giant pillows
+        const inFort = (x, y, z) => { const F = P.FORT; return y >= F.floor - 1 && y < F.top + 1.01 && Math.abs(Math.floor(x) - F.hall[0]) <= F.half + 3 && Math.abs(Math.floor(z) - F.hall[1]) <= F.half + 3; };
+        function fortBlock(x, y, z) { // 0 = air
+            const F = P.FORT, a = x - F.hall[0], b = z - F.hall[1], far = Math.max(Math.abs(a), Math.abs(b)); if (far > F.half + 3 || y < F.floor || y > F.top) return 0;
+            if (y === F.floor) { if (F.pads.some(([u, v]) => Math.hypot(a - u, b - v) < 2.6)) return 134; const i = Math.floor((a + 36) / 6), j = Math.floor((b + 36) / 6), m = (a + 36) % 6, n = (b + 36) % 6; return m === 0 && n === 0 ? LAMP : m === 0 || n === 0 ? 33 : [39, 36, 37, 38, 43, 34, 42][(i * 3 + j * 5) % 7]; }
+            if (y === F.top || far === F.half + 3) return (a + b + y) % 7 === 0 ? LAMP : 43;
+            return far === F.half ? WALL : 0;
+        }
         function build(baseX, baseZ, size, put) {
+            { const F = P.FORT, n = F.half + 3; if (baseX <= F.hall[0] + n && baseX + size > F.hall[0] - n && baseZ <= F.hall[1] + n && baseZ + size > F.hall[1] - n) for (let z = baseZ; z < baseZ + size; z++) for (let x = baseX; x < baseX + size; x++) for (let y = F.floor; y <= F.top; y++) { const id = fortBlock(x, y, z); if (id) put(x, y, z, id); } }
             if (baseX <= VENT.x + ventMaze.W && baseX + size > VENT.x && baseZ <= VENT.z + ventMaze.W && baseZ + size > VENT.z) for (let z = baseZ; z < baseZ + size; z++) for (let x = baseX; x < baseX + size; x++) for (let y = VENT.floor; y <= VENT.top; y++) { const id = ventBlock(x, y, z); if (id) put(x, y, z, id); }
             if (baseX <= VAULT.x + 16 && baseX + size > VAULT.x - 16 && baseZ <= VAULT.z + 1 && baseZ + size > VAULT.z - VAULT.end - 1) for (let z = baseZ; z < baseZ + size; z++) for (let x = baseX; x < baseX + size; x++) for (let y = VAULT.floor; y <= VAULT.top; y++) { const id = vaultBlock(x, y, z); if (id) put(x, y, z, id); }
             for (let z = baseZ; z < baseZ + size; z++) for (let x = baseX; x < baseX + size; x++) {
@@ -6458,7 +6607,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
         // A save from before the park: keep what you built, but nothing inside its walls and no holes
         const keeps = (x, y, z, id) => id !== 0 && y > GROUND && Math.hypot(x - P.HUB[0], z - P.HUB[1]) <= P.R && !P.wallAt(x, y, z) && !P.treeBlock(x, y, z) && Math.hypot(x - 0.5, z - 8) > 6 && !P.STATUES.some(([, sx, sz]) => Math.abs(x - sx) < 8 && Math.abs(z - sz) < 8);
         const inOldPark = (x, y, z) => Math.hypot(x - P.HUB[0], z - P.HUB[1]) <= 149; // the park was smaller before
-        return { VENT, inVent, ventMaze, ventNext, ventSpot, VAULT, inVault, isBankChest, vaultBlock, build, keeps, inOldPark, GROUND, WALL, ARRIVAL: { x: 0.5, y: 41.001, z: 8.5 }, CHESTS };
+        return { inFort, VENT, inVent, ventMaze, ventNext, ventSpot, VAULT, inVault, isBankChest, vaultBlock, build, keeps, inOldPark, GROUND, WALL, ARRIVAL: { x: 0.5, y: 41.001, z: 8.5 }, CHESTS };
     })();
 
     function createInfiniteWorld(seedVal, dim = 'overworld') {
@@ -8266,7 +8415,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             const cx = floorDiv(wx, CS), cz = floorDiv(wz, CS);
             const ch = getChunk(cx, cz, true);
             const lx = mod(wx, CS), lz = mod(wz, CS);
-            if (dimension === 'cube' && wy < 36 && (CubeLand.inVault(wx, wy, wz) || CubeLand.inVent(wx, wy, wz))) return false; // nobody breaks or builds in the vault of the bank
+            if (dimension === 'cube' && wy < 36 && (CubeLand.inVault(wx, wy, wz) || CubeLand.inVent(wx, wy, wz) || CubeLand.inFort(wx, wy, wz))) return false; // nobody breaks or builds in the vault of the bank
             if (ch.vox[(wy * CS + lz) * CS + lx] === CubeLand.WALL) return false; // a wall of the Cube-a-Verse
             ch.vox[(wy * CS + lz) * CS + lx] = id;
             ch.dirty = true;
@@ -9464,6 +9613,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             if (body || !mayBuildAnimal) return body || null;
             mayBuildAnimal = false;
             const made = AnimalKit.build(species, look);
+            SolidShapes.learn(species, look, made);
             body = sendBody(key, made);
             if (isBlocky(species, look)) body.made = made; // its blocks are cut from this
             return body;
@@ -10608,6 +10758,7 @@ precision mediump float;
         let doorWatcher = null;
         const doorKnockDoneHouses = new Set();
         let mechDestroyed = false;
+        let parkBodies = [], parkNear = [], parkOld = [], parkShapesNow = false; // 🧱 the solid things around you in the Cube-a-Verse
         let ridingMech = false; // Pilot ANY friendly Titan Mech (Follower, Partner, or Baby/Grown) from its head cockpit!
         let riddenMech = null;  // Exact Mech object currently being piloted (titanMech, wildMech, or babyMech)
         let mechLaserCutMode = false; // Cockpit Laser Eyes touch-to-cut-in-ruins toggle!
@@ -16032,7 +16183,7 @@ precision mediump float;
                         const idx = rowOff + (bx - bx0);
                         const id = vox[idx];
                         if (id === 0 || id === 8 || id === 153 || id === 194 || id === 154 || id === 155 || id === 156 || id === 163) continue;
-                        if (by < 36 && (inBankVault(bx, by, bz) || inVents(bx, by, bz))) continue;
+                        if (by < 36 && (inBankVault(bx, by, bz) || inVents(bx, by, bz) || inFort(bx, by, bz))) continue;
                         if (id === 21) {
                             touchedBedrock = true;
                             if (!breakBedrock) continue;
@@ -16422,7 +16573,7 @@ precision mediump float;
         }
 
         function toggleRideMech(forceState, targetMech = null) {
-            if (forceState !== false && !ridingMech && (bank.cell >= 0 || inVents(player.x, player.y, player.z) || inBankVault(player.x, player.y, player.z))) { addPopup('🤖 THE MECH IS TOO BIG FOR THIS ROOM!', '#fde047'); return false; }
+            if (forceState !== false && !ridingMech && (bank.cell >= 0 || inVents(player.x, player.y, player.z) || inFort(player.x, player.y, player.z) || inBankVault(player.x, player.y, player.z))) { addPopup('🤖 THE MECH IS TOO BIG FOR THIS ROOM!', '#fde047'); return false; }
             const rideable = getRideableMechs();
             if (!godMode || rideable.length === 0) {
                 ridingMech = false;
@@ -22332,7 +22483,10 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             }
             if (lastMobAttackedPlayer === m) lastMobAttackedPlayer = null;
             if (lastMobPlayerAttacked === m) lastMobPlayerAttacked = null;
-            if (m.type === 'zombie') {
+            const forFun = mode === 'creative' && !isHostileMob(m) && !/^(dragon|wither|warden|kraken|godzilla|ghast|villager|titan_mech|baby_mech|horror_|door_|pale_|dark_|sack_|cracked_|crawler|ghost)/.test(m.type); // in creative an animal leaves nothing: no items, no coins, no XP
+            if (forFun) {
+                playCraftSfx('pop');
+            } else if (m.type === 'zombie') {
                 H_API.safeCoins(10, 'Night Zombie Defeated!', 'cubecraft', true);
                 loot('rotten_flesh', 1);
                 loot('iron', 1);
@@ -23259,6 +23413,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             if (!def) return;
             if (inBankVault(x, y, z)) { addPopup('🏦 THE BANK IS TOO STRONG!', '#94a3b8'); miningProgress = 0; return; }
             if (inVents(x, y, z)) { addPopup('🌬️ THE METAL IS TOO HARD!', '#94a3b8'); miningProgress = 0; return; }
+            if (inFort(x, y, z)) { addPopup('🧸 THE PILLOWS STAY HERE!', '#f9a8d4'); miningProgress = 0; return; }
             if ((y === 0 || def.indestructible) && mode !== 'creative') {
                 addPopup('⬛ Bedrock is unbreakable!', '#94a3b8');
                 announceStatus('⬛ You hit Bedrock at the bottom of the world — it cannot be broken!');
@@ -23662,6 +23817,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const hit = targetHit.hit;
             const def = BLOCKS[hit.id];
             if (!def) { clearMiningCracks(); return; }
+            if (inFort(hit.x, hit.y, hit.z)) { clearMiningCracks(); if (Math.random() < dt * 2) addPopup('🧸 THE PILLOWS STAY HERE!', '#f9a8d4'); return; }
             if (inVents(hit.x, hit.y, hit.z)) { clearMiningCracks(); if (Math.random() < dt * 2) addPopup('🌬️ THE METAL IS TOO HARD!', '#94a3b8'); return; }
             if (inBankVault(hit.x, hit.y, hit.z)) { clearMiningCracks(); if (Math.random() < dt * 2) addPopup(hit.id === 29 ? '📦 TAP THE CHEST TO OPEN IT!' : '🏦 THE BANK IS TOO STRONG!', '#94a3b8'); return; }
             if ((hit.y === 0 || def.indestructible) && mode !== 'creative') {
@@ -24882,6 +25038,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             let { x, y, z } = hit.prev;
             if (y <= 0 || y >= CH - 1) return false;
             if (inVents(x, y, z)) { addPopup('🌬️ NO ROOM TO BUILD IN HERE!', '#facc15'); return false; }
+            if (inFort(x, y, z)) { addPopup('🧸 THE FORT IS ALREADY PERFECT!', '#f9a8d4'); return false; }
             if (inBankVault(x, y, z) || bank.cell >= 0) { addPopup(bank.cell >= 0 ? '🔒 YOU CANNOT BUILD IN JAIL!' : '🏦 YOU CANNOT BUILD IN THE BANK!', '#facc15'); return false; }
             // 🚪 Oak Doors are TWO blocks tall like in Minecraft — fit into a 2-high doorframe whether tapping floor or lintel!
             if (heldIt.blockId === 166) {
@@ -25049,12 +25206,14 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
 
         function isSolidUnder(px, footY, pz) {
             const r = 0.26;
+            if (parkNear.length && dimension === 'cube' && [-r, r].some((a) => [-r, r].some((b) => SolidShapes.inside(parkNear, px + a, footY, pz + b)))) return true;
             return isSolidAt(px - r, footY, pz - r) || isSolidAt(px + r, footY, pz - r)
                 || isSolidAt(px - r, footY, pz + r) || isSolidAt(px + r, footY, pz + r);
         }
 
         function playerCollides(px, py, pz) {
             const r = 0.27;
+            if (parkHits(px, py, pz)) return true;
             const ys = [py + 0.001, py + 0.85, py + 1.62];
             for (const yy of ys) {
                 if (isSolidAt(px - r, yy, pz - r) || isSolidAt(px + r, yy, pz - r)
@@ -27316,6 +27475,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 } else {
                     if (player.vy < 0) {
                         let landedY = Math.floor(ny + 0.001) + 1.001;
+                        if (parkHits(player.x, ny, player.z)) { landedY = Math.max(ny, Math.ceil(ny * 4 - 0.02) / 4 - 0.02); while (landedY < player.y && parkHits(player.x, landedY, player.z)) landedY += 0.05; landedY = Math.min(landedY, player.y); } // you stand on a roof, a bench or a car
                         // 🪜 Landing on a normal STAIR's low front half rests at half-block height (not full block top!)
                         {
                             const landBx = Math.floor(player.x), landBy = Math.floor(ny + 0.001), landBz = Math.floor(player.z);
@@ -27686,12 +27846,11 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         // =====================================================================
         let parkRide = null;      // the ride you sit in: { ride, seat, t, yaw, pitch }
         let parkSpot = null;      // what X (or the button) does at this place: { kind, text, ... }
-        let parkTapAt = -999, parkLookCd = 0, parkTalkAt = -99, parkCheer = 0;
+        let parkTapAt = -999, parkLookCd = 0, parkCheer = 0;
         const parkShift = {}, parkFolk = new Map(), COOK_TIME = 7, parkCook = {}, parkTook = {}; // parkCook: when the food that you ordered at a shop is ready
         const PARK_ICONS = { cube_bread: '🍞', pizza_slice: '🍕', ice_cream: '🍦', cube_burger: '🍔', cotton_candy: '🍭', lemonade: '🍋', b_20: '🏆', gold_helmet: '👑', popcorn: '🍿', donut: '🍩' };
         // Only hot food is cooked. Everything else is ready at once; how the seller hands it to you:
         const PARK_READY = { ice_cream: ['🍦 The seller scoops', 'ENJOY IT COLD!'], cotton_candy: ['🍭 The candy seller picks', 'SO SWEET!'], lemonade: ['🥤 The seller pours', 'FRESH AND COOL!'], b_20: ['🧸 The toy seller takes from the shelf', 'HAVE FUN!'], gold_helmet: ['🎩 The hat seller finds', 'IT FITS YOU!'] };
-        const PARK_WORDS = ['The Cube Bank has 1000 chests of netherite. Do not steal them!', 'I saw red lasers in the vault of the bank. You can jump over some of them.', 'Did you see the Cube Prison next to the big wheel? The crooks are inside!', 'Welcome to the Cube-a-Verse!', 'Did you see the Cube God behind the castle?', 'The middle of each side of a 3x3 never moves. Try it!', 'I solved my first cube today!', 'The roller coaster is SO fast!', 'White is always opposite yellow on a cube.', 'My favourite snack is cotton candy.', 'A 3x3 cube has 43 quintillion mixes!', 'Look for the 12 golden cubes. They fly around the park!', 'Did you meet the mech on the throne?', 'You can ride everything here for free!', 'Step on a green pad and jump to the sky!', 'First the cross, then the corners. That is how I learn.', 'The Cloud Express drives around the whole island.', 'I want to be a speed cuber one day!', 'The Sky Drop Tower tickles in my tummy!', 'Every five minutes the Cube King walks around the park. He looks if everything is OK.', 'Psst! Six sneaky crooks hide in this park. Look behind the shops and the statues!', 'The crooks wear cloaks in the colours of the ground. You have to look very well!'];
         const parkClock = (id) => elapsed + (parkShift[id] || 0);
         const parkDay = () => new Date().toDateString();
         let parkBook = null; // what you found today: golden cubes and ride stamps
@@ -27816,6 +27975,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         const JAIL_TIME = 300, JAIL_ORDER = [4, 1, 7, 2, 6, 0, 8, 3, 5]; // which cell a player gets
         const bank = { on: false, cell: -1, mined: 0, digging: false, dugAt: -1, loot: {}, alarm: 0, siren: 0, sneaked: false, keys: false, w: 0, a: 0, share: 0, told: false, beep: 0 };
         const inVents = (x, y, z) => dimension === 'cube' && y < 36 && CubeLand.inVent(x, y, z);
+        const inFort = (x, y, z) => dimension === 'cube' && y < 36 && CubeLand.inFort(x, y, z);
         const inBankVault = (x, y, z) => dimension === 'cube' && y < 36 && CubeLand.inVault(x, y, z);
         function resetBank(saved) {
             Object.assign(bank, { on: false, cell: -1, mined: 0, digging: false, dugAt: -1, loot: {}, alarm: 0, sneaked: false, keys: false, told: false }); Object.assign(secret, { flushes: 0, flood: -1, spill: -99, cell: -1, vents: false });
@@ -27950,7 +28110,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             addPopup('🌬️ YOU CRAWL INTO THE VENT!', '#7dd3fc'); announceStatus(`🌬️ A giant maze of pipes! Somewhere there is a way out: a golden floor under a bright light. The wind blows to the exit.${n ? ' You hold your netherite tight.' : ''}`);
         }
         function crawlOut() { secret.vents = false; const [x, z] = CubePark.toWorld(CubePark.PRISON, 0, -10.5); world.ensureAround(x, z, gl, 2); escaped(x + 0.5, z + 0.5, '🌬️ YOU FOUND THE WAY OUT!', '🌬️ You push the grate open and you see the sky. You are free! The guards still look at an empty cell.'); player.yaw = CubePark.PRISON.yaw; }
-        function crawlBack() { secret.vents = false; bank.cell = Math.max(0, secret.cell); bank.mined = secret.mined || 0; bankSit(true); parkSpot = null; parkLookCd = 0; syncHUD(); addPopup('🔒 BACK IN YOUR CELL', '#cbd5e1'); }
+        function crawlBack(gaveUp) { secret.vents = false; bank.cell = Math.max(0, secret.cell); bank.mined = secret.mined || 0; bankSit(true); parkSpot = null; parkLookCd = 0; syncHUD(); addPopup('🔒 BACK IN YOUR CELL', '#cbd5e1'); if (gaveUp) announceStatus('🏳️ The maze was too hard this time. You are back in your cell. You can crawl in again, or mine the bars!'); }
         function stepVents(dt) { // the wind shows the way from time to time
             flyMode = false; secret.ventT += dt; if (secret.ventT < 14) return; secret.ventT = 0; const go = CubeLand.ventNext(player.x, player.z); if (!go) return;
             const d = lookDir(), n = Math.hypot(d.x, d.z) || 1, ahead = (go[0] * d.x + go[1] * d.z) / n, side = (go[0] * -d.z + go[1] * d.x) / n; addPopup(ahead > 0.7 ? '🌬️ THE WIND BLOWS AHEAD' : ahead < -0.7 ? '🌬️ THE WIND BLOWS BEHIND YOU' : side > 0 ? '🌬️ THE WIND BLOWS TO THE RIGHT' : '🌬️ THE WIND BLOWS TO THE LEFT', '#7dd3fc');
@@ -27967,7 +28127,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const spill = secret.flood > FLOOD.rise * 0.8 ? 0 : elapsed - (secret.spill ?? -99), from = cell >= 0 ? cell : secret.cell; if (spill >= 0 && spill < 6 && from >= 0) for (let k = 0; k < 26; k++) { const u = (elapsed * 1.3 + k * 0.137) % 1, [x, z] = cellPoint(from, 0.42 * Math.sin(k * 2.1), -7.3 - 1.9 * u), s = 0.26 * (1 - spill / 6) + 0.05; pushBox(null, x - s / 2, 45.0 - 3.9 * u * u, z - s / 2, s, s, s, sea[k % 3]); }
         }
         function bankSpot() {
-            if (inVents(player.x, player.y, player.z)) { const M = CubeLand.ventSpot, V = CubeLand.VENT, near = (i) => { const [x, z] = M(i, i); return Math.hypot(x - player.x, z - player.z) < 1.1; }; return near(V.n - 1) ? { kind: 'bankventout', text: '🌤️ PUSH THE GRATE OPEN (X)' } : near(0) ? { kind: 'bankventback', text: '↩️ CRAWL BACK INTO THE CELL (X)' } : null; }
+            if (inVents(player.x, player.y, player.z)) { const M = CubeLand.ventSpot, V = CubeLand.VENT, near = (i) => { const [x, z] = M(i, i); return Math.hypot(x - player.x, z - player.z) < 1.1; }; return near(V.n - 1) ? { kind: 'bankventout', text: '🌤️ PUSH THE GRATE OPEN (X)' } : near(0) ? { kind: 'bankventback', text: '↩️ CRAWL BACK INTO THE CELL (X)' } : { kind: 'bankgiveup', text: '🏳️ GIVE UP: BACK TO JAIL (X)' }; }
             if (bank.cell >= 0 && secret.flood >= 0) return null;
             if (bank.cell >= 0 && !bank.digging) { const what = cellLook(); if (what === 'toilet') return { kind: 'bankflush', text: '🚽 FLUSH THE TOILET (X)' }; if (what === 'vent') return { kind: 'bankventin', text: '❔ THE GRATE IS LOOSE... (X)' }; if (what === 'bed') return { kind: 'bankjailbed', text: '🛏️ SIT ON THE BED (X)' }; }
             if (bank.cell >= 0) return { kind: 'bankdig', text: bank.digging ? `⛏️ MINING THE BARS... ${bankTime()} LEFT (X = REST)` : `⛏️ MINE THE BARS: ${bankTime()} LEFT (X)` };
@@ -27986,7 +28146,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             Object.assign(player, { x: x + 0.5, y: down ? V.floor + 1.001 : 41.001, z: z + 0.5, vx: 0, vy: 0, vz: 0, yaw: down ? 0 : CubePark.BANK.yaw + Math.PI, pitch: 0 }); fallPeakY = player.y; flyMode = false; bank.w = down ? 1.6 : 0; bank.sneaked = false; bank.told = false; clearMiningCracks(); playCraftSfx('pop');
         }
         function useBankSpot(spot) {
-            if (spot.kind === 'bankflush') flushToilet(); else if (spot.kind === 'bankventin') crawlIn(); else if (spot.kind === 'bankventout') crawlOut(); else if (spot.kind === 'bankventback') crawlBack();
+            if (spot.kind === 'bankflush') flushToilet(); else if (spot.kind === 'bankventin') crawlIn(); else if (spot.kind === 'bankventout') crawlOut(); else if (spot.kind === 'bankventback' || spot.kind === 'bankgiveup') crawlBack(spot.kind === 'bankgiveup');
             else if (spot.kind === 'bankjailbed') { handSwing = 1; addPopup('🛏️ SQUEAK! WHAT A HARD BED!', '#cbd5e1'); }
             else if (spot.kind === 'bankdig') { bank.digging = !bank.digging; playCraftSfx('hit'); if (bank.digging) announceStatus(`⛏️ You mine the bars. ${bankTime()} minutes to go. Your work is saved.`); }
             else if (spot.kind === 'bankdown') {
@@ -28111,10 +28271,10 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         }
         function stepPark(dt) {
             if (dimension !== 'cube') { bankAway(); if (dimension !== 'cube') { parkLookCd -= dt; if (parkLookCd <= 0) { parkLookCd = 0.4; leaveParkFood(); } parkRide = null; if (parkSpot) { parkSpot = null; syncHUD(); } return; } }
-            stepBank(dt);
+            stepBank(dt); if (inFort(player.x, player.y, player.z)) { stepFort(dt); stepSolids(); parkLookCd -= dt; if (parkLookCd > 0) return; parkLookCd = 0.15; const was = parkSpot ? parkSpot.text : ''; parkSpot = findParkSpot(); if ((parkSpot ? parkSpot.text : '') !== was) syncHUD(); return; } fort.slide = fort.nap = -1;
             const inside = (o, room) => { const dx = o.x - CubePark.HUB[0], dz = o.z - CubePark.HUB[1], r = Math.hypot(dx, dz), R = CubePark.R - room; if (r > R) { o.x = CubePark.HUB[0] + dx / r * R; o.z = CubePark.HUB[1] + dz / r * R; } };
-            inside(player, 2.5); if (riddenMech) inside(riddenMech, 14); for (const m of mobs) inside(m, 4);
-            if (player.y < 37 && !inBankVault(player.x, player.y, player.z) && !inVents(player.x, player.y, player.z)) { Object.assign(player, CubeLand.ARRIVAL, { vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; }
+            inside(player, 2.5); stepSolids(); if (riddenMech) inside(riddenMech, 14); for (const m of mobs) inside(m, 4);
+            if (player.y < 37 && !inFort(player.x, player.y, player.z) && !inBankVault(player.x, player.y, player.z) && !inVents(player.x, player.y, player.z)) { Object.assign(player, CubeLand.ARRIVAL, { vx: 0, vy: 0, vz: 0 }); fallPeakY = player.y; }
             stepKing(dt); stepCrooks(dt); stepParkFolk(dt);
             const book = parkPass();
             if (Math.abs(player.y - 41.6) < 3) CubePark.GOLD.forEach(([x, z], i) => {
@@ -28147,6 +28307,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         }
         function findParkSpot() {
             if (parkRide || riddenMech || player.ridingHorse || player.ridingSpider) return null;
+            const soft = fortSpot(); if (soft || inFort(player.x, player.y, player.z)) return soft;
             const money = bankSpot(); if (money || bank.cell >= 0) return money;
             if (Math.abs(player.y - 41.4) > 3.2) return null;
             const x = player.x - 0.5, z = player.z - 0.5;
@@ -28161,14 +28322,15 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 if (ordered && wait <= 0) giveParkFood(shop);
                 return { kind: 'shop', shop, wait, text: wait > 0 ? `${PARK_ICONS[shop.gift]} THE CHEF IS COOKING... ${wait}` : `${PARK_ICONS[shop.gift]} ${shop.name}: ${PARK_READY[shop.gift] ? 'GET' : 'ORDER'} A FREE ${ITEMS[shop.gift].name.replace(/ \(.*/, '').toUpperCase()} (X)` };
             }
-            if (king.s < 0 ? Math.hypot(x, z + 203) < 6 : Math.hypot(x + 0.5 - king.x, z + 0.5 - king.z) < 4 + king.size * 14) return { kind: 'mech', text: king.s < 0 ? '🤖 BOW TO THE CUBE KING (X)' : '🤖👑 SAY HELLO TO THE CUBE KING (X)' };
+            if (king.s < 0 && Math.hypot(x, z + 203) < 6) return { kind: 'mech', text: '🤖 BOW TO THE CUBE KING (X)' };
             let best = null, far = 2.4;
-            for (const [p, f] of parkFolk) if (f.far < far) { far = f.far; best = p; }
-            return best ? (best.kind ? { kind: 'talk', who: best, text: '💬 SAY HELLO (X)' } : { kind: 'pet', who: best, text: `🐾 PET THE CUBE ${['PUPPY', 'CAT', 'BUNNY', 'PONY', 'BEAR'][best.look]} (X)` }) : null;
+            for (const [p, f] of parkFolk) if (!p.kind && f.far < far) { far = f.far; best = p; } // only the pets: people say nothing
+            return best ? { kind: 'pet', who: best, text: `🐾 PET THE CUBE ${['PUPPY', 'CAT', 'BUNNY', 'PONY', 'BEAR'][best.look]} (X)` } : null;
         }
         function useParkSpot() {
             const spot = parkSpot; if (!spot) return false;
             if (spot.kind === 'ride') return boardParkRide(spot.ride);
+            if (spot.kind.startsWith('fort')) { useFortSpot(spot.kind); parkLookCd = 0; syncHUD(); return true; }
             if (spot.kind.startsWith('bank')) { useBankSpot(spot); parkLookCd = 0; syncHUD(); return true; }
             if (spot.kind === 'shop') {
                 const { shop } = spot, what = parkFoodName(shop);
@@ -28176,13 +28338,11 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 // the chef needs 7 seconds for everything that is cooked
                 if (parkCook[shop.name] === undefined) { parkCook[shop.name] = elapsed + COOK_TIME; playCraftSfx('pop'); addPopup(`👨‍🍳 COOKING: ${COOK_TIME} SECONDS`, '#facc15'); }
                 announceStatus(`👨‍🍳 The chef cooks your ${what}. It is ready in ${Math.max(1, Math.ceil(parkCook[shop.name] - elapsed))} seconds.`);
-            } else if (spot.kind === 'talk') {
-                const line = PARK_WORDS[Math.floor(Math.random() * PARK_WORDS.length)]; parkTalkAt = elapsed; addPopup(`💬 "${line}"`, '#ffffff'); announceStatus(`💬 A cube friend says: "${line}"`); playCraftSfx('pop');
             } else if (spot.kind === 'pet') { const f = parkFolk.get(spot.who); if (f) f.love = elapsed; addPopup('💗 It likes you!', '#f472b6'); announceStatus('🐾💗 The cube pet hops with joy!'); playCraftSfx('heart'); }
             else if (spot.kind === 'crook') catchCrook(spot.who, true);
             else if (spot.kind === 'jailopen') freeCrook(spot.who);
             else if (spot.kind === 'jail') { const line = JAIL_WORDS[Math.floor(Math.random() * JAIL_WORDS.length)]; jailTalk[spot.who.id] = elapsed; addPopup(`🔒 "${line}"`, '#cbd5e1'); announceStatus(`🔒 The crook behind the bars says: "${line}"`); playCraftSfx('pop'); }
-            else if (spot.kind === 'mech') { parkCheer = elapsed; const out = king.s >= 0; addPopup(out ? '🤖👑 "IS EVERYTHING OK HERE?"' : '🤖👑 "WELCOME, YOUNG CUBER!"', '#38bdf8'); announceStatus(out ? '🤖👑 The Cube King bends down to you: "Hello, young cuber! I look for sneaky crooks. Have you seen one?"' : '🤖👑 The Cube King nods from the throne: "Welcome to my castle, young cuber! Look into the two chests."'); playCraftSfx('levelup'); }
+            else if (spot.kind === 'mech') { parkCheer = elapsed; addPopup('🤖👑 "WELCOME, YOUNG CUBER!"', '#38bdf8'); announceStatus('🤖👑 The Cube King nods from the throne: "Welcome to my castle, young cuber! Look into the two chests."'); playCraftSfx('levelup'); }
             parkLookCd = 0; syncHUD();
             return true;
         }
@@ -28219,7 +28379,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         // ---- the outer ring: only the lands near you and the big ones in front of you are drawn
         function drawOuterPark(big, me) {
             const P = CubePark, G = 41, t0 = elapsed, still = { time: t0 }; if (!animalProg) { for (const s of P.ZONES) for (const [cx, cz, r, prof] of s.hills) { const [x, z] = P.toWorld(s, cx, cz); for (let y = 0; y < 30; y += 6) { const w = prof(y) * 1.5; if (w > 1) pushBox(null, x - w / 2, G + y, z - w / 2, w, 6, w, [0.7, 0.75, 0.85]); } } return; }
-            showBody('park_deco', 0, { x: 0.5, y: G, z: 0.5, yaw: 0, scale: 1 }, still, 1); if (me(0, -90) < 400) showBody('park_way', 'mono', { x: 0.5, y: G, z: 0.5, yaw: 0, scale: 1 }, still, 1);
+            showBody('park_deco', 0, { x: 0.5, y: G, z: 0.5, yaw: 0, scale: 1 }, still, 1); for (const [n, l] of [['park_deco', 0], ['park_way', 'mono']]) noteSolid(n, l, { x: 0.5, y: G, z: 0.5, yaw: 0, scale: 1 }, still); if (me(0, -90) < 400) showBody('park_way', 'mono', { x: 0.5, y: G, z: 0.5, yaw: 0, scale: 1 }, still, 1);
             for (const s of P.ZONES) {
                 const far = me(s.x, s.z), ride = P.TRACKS[s.id]; if (far > (['jungle', 'race', 'fly', 'river'].includes(s.id) ? 150 : 430)) continue; big('park_land', far > 150 ? s.id + '_far' : s.id, s.x, G, s.z, s.yaw, still, 40, 52);
                 if (ride) big('park_way', s.id, s.x, G, s.z, s.yaw, still, 40, 34, 190);
@@ -28239,6 +28399,63 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             }
         }
 
+        // ---- 🏰 The pillow fort: tiny outside, giant inside
+        const fort = { slide: -1, hug: -9, snack: -99, nap: -1 };
+        const fortAt = () => [player.x - 0.5 - CubePark.FORT.hall[0], player.y - CubePark.FORT.floor - 1, player.z - 0.5 - CubePark.FORT.hall[1]]; // where you are in the hall
+        const plushFound = () => { const book = parkPass(); if (!Array.isArray(book.plush)) book.plush = []; return book.plush; };
+        function fortSpot() {
+            const F = CubePark.FORT; if (!inFort(player.x, player.y, player.z)) { if (Math.abs(player.y - 41.4) > 2) return null; const [x, z] = CubePark.toLocal(F, player.x - 0.5, player.z - 0.5); return Math.abs(x) < 1.5 && z > 0.6 && z < 3.4 ? { kind: 'fortin', text: '🏰 CRAWL INTO THE PILLOW FORT (X)' } : null; }
+            if (fort.slide >= 0 || fort.nap >= 0) return null; const [x, y, z] = fortAt();
+            if (y < 1.5 && z > F.door - 3 && Math.abs(x) < 3) return { kind: 'fortout', text: '🚪 CRAWL OUT OF THE FORT (X)' };
+            if (y > F.high - 1 && Math.hypot(x - F.tower[0], z - F.tower[1]) < 6) return { kind: 'fortslide', text: '🛝 SLIDE DOWN (X)' };
+            if (Math.hypot(x + 22, z + 21) < 7.5 && y < 3) return { kind: 'forthug', text: '🧸 HUG THE GIANT TEDDY (X)' };
+            if (Math.abs(x - 22) < 7.5 && Math.abs(z + 21) < 9.5 && y < 5) return { kind: 'fortnap', text: '😴 TAKE A NAP IN THE GIANT BED (X)' };
+            if (Math.hypot(x - 22, z - 12) < 6.5 && y < 3) return { kind: 'fortsnack', text: '🍪 COOKIES AND MILK (X)' };
+            return null;
+        }
+        function fortGo(x, y, z, yaw) { world.ensureAround(x, z, gl, 2); Object.assign(player, { x, y, z, yaw, pitch: 0, vx: 0, vy: 0, vz: 0 }); fallPeakY = y; flyMode = false; fort.slide = fort.nap = -1; parkBodies = []; parkNear = []; parkSpot = null; clearMiningCracks(); playCraftSfx('pop'); }
+        function useFortSpot(kind) {
+            const F = CubePark.FORT;
+            if (kind === 'fortin') { player.ridingHorse = null; fortGo(F.hall[0] + 0.5, F.floor + 1.001, F.hall[1] + F.door - 2.5, 0); addPopup('🏰 IT IS SO MUCH BIGGER INSIDE!', '#f9a8d4'); announceStatus('🏰 The biggest pillow fort ever! Climb the pillow tower, slide down, jump on the green pads, and find 8 lost plush cubes.'); }
+            else if (kind === 'fortout') { const [x, z] = CubePark.toWorld(F, 0, 2.6); fortGo(x + 0.5, 41.001, z + 0.5, F.yaw + Math.PI); announceStatus('🏰 You are outside again. The fort looks tiny!'); }
+            else if (kind === 'fortslide') { fort.slide = 0; playCraftSfx('jump'); addPopup('🛝 WHEEE!', '#7dd3fc'); }
+            else if (kind === 'forthug') { fort.hug = elapsed; addPopup('🧸 A BIG SOFT HUG!', '#f9a8d4'); announceStatus('🧸 The giant teddy is warm and very soft.'); playCraftSfx('heart'); hearts = Math.min(MAX_HEARTS, hearts + 4); }
+            else if (kind === 'fortnap') { fort.nap = 0; addPopup('😴 GOOD NIGHT...', '#c4b5fd'); }
+            else if (kind === 'fortsnack') { if (elapsed - fort.snack < 3 && elapsed >= fort.snack) return; fort.snack = elapsed; hunger = MAX_HUNGER; hearts = MAX_HEARTS; addPopup('🍪🥛 YUMMY!', '#fde047'); announceStatus('🍪🥛 A warm cookie and cold milk. You are full and healthy.'); playCraftSfx('pop'); }
+        }
+        function stepFort(dt) {
+            const F = CubePark.FORT; fallPeakY = Math.min(fallPeakY, player.y + 3);
+            if (fort.nap >= 0) { fort.nap += dt; Object.assign(player, { x: F.hall[0] + 22.5, y: F.floor + 1 + 2.75, z: F.hall[1] - 24, yaw: Math.PI, pitch: 0.5, vx: 0, vy: 0, vz: 0 }); if (fort.nap > 3) { fort.nap = -1; hearts = MAX_HEARTS; Object.assign(player, { x: F.hall[0] + 22.5, y: F.floor + 1.001, z: F.hall[1] - 10.5, pitch: 0 }); fallPeakY = player.y; addPopup('☀️ YOU FEEL GREAT!', '#fde047'); announceStatus('☀️ What a good nap! You are healthy again.'); } return; }
+            if (fort.slide >= 0) {
+                fort.slide += dt / 5; const u = Math.min(1, fort.slide), [x, y, z] = F.slide(u), [x2, , z2] = F.slide(Math.min(1.02, u + 0.02));
+                Object.assign(player, { x: F.hall[0] + 0.5 + x, y: F.floor + 1.05 + y, z: F.hall[1] + 0.5 + z, vx: 0, vy: 0, vz: 0 }); if (u < 0.99) player.yaw += nearAngle(Math.atan2(-(x2 - x), -(z2 - z)) - player.yaw) * Math.min(1, dt * 8); fallPeakY = player.y;
+                if (u >= 1) { fort.slide = -1; const n = Math.hypot(x2 - x, z2 - z) || 1; player.x += (x2 - x) / n * 1.8; player.z += (z2 - z) / n * 1.8; player.y = F.floor + 1.001; fallPeakY = player.y; addPopup('🛝 AGAIN! AGAIN!', '#7dd3fc'); playCraftSfx('pop'); } return;
+            }
+            const [x, y, z] = fortAt(), list = plushFound(); F.plush.forEach(([a, b], i) => {
+                if (list.includes(i) || y > 2 || Math.hypot(a - x, b - z) > 1.9) return; list.push(i); saveParkPass(); playCraftSfx('heart'); awardXP(10); addPopup(`🧸 PLUSH CUBE ${list.length}/8!`, '#f9a8d4');
+                if (list.length === 8) { addItem('diamond', 5); awardXP(100); playCraftSfx('levelup'); announceStatus('🧸💎 You found all 8 plush cubes! They give you 5 diamonds.'); } else announceStatus(`🧸 You found a lost plush cube! ${8 - list.length} to go.`);
+            });
+        }
+        function drawFort() {
+            const F = CubePark.FORT, X = F.hall[0] + 0.5, Y = F.floor + 1, Z = F.hall[1] + 0.5, at = { x: X, y: Y, z: Z, yaw: 0, scale: 1 }, t = elapsed; parkOld = [];
+            for (const look of [1, 2, 3]) showBody('cube_fort', look, at, { time: t }, 1); noteSolid('cube_fort', 2, at, { time: t }); parkBodies = parkOld;
+            const list = plushFound(); F.plush.forEach(([x, z], i) => { if (!list.includes(i) && parkSees(X + x, Y, Z + z, 1)) showBody('cube_fort', 'plush' + i, { x: X + x, y: Y + 0.08 + 0.10 * Math.abs(Math.sin(t * 2.4 + i)), z: Z + z, yaw: t * 0.8 + i, scale: 1 }, { time: t }, 1); });
+            const love = t - fort.hug; if (love >= 0 && love < 2) for (let k = 0; k < 7; k++) { const s = 0.16 * (1 - love / 2); pushBox(null, X - 22 + 2.6 * Math.sin(k * 2.1 + t), Y + 3 + love * 3 + (k % 3) * 0.6, Z - 17 + 0.6 * Math.cos(k * 1.7), s, s, s, [1, 0.35, 0.6]); }
+        }
+
+        // ---- 🧱 you cannot walk through things. The drawing code notes what stands around you, also behind your back
+        const parkFree = () => dimension !== 'cube' || parkRide || bank.cell >= 0 || (player.y < 37 && !inFort(player.x, player.y, player.z)) || fort.slide >= 0 || ridingMech;
+        const noteSolid = (species, look, at, a) => { if (SolidShapes.isSolid(species, look)) parkOld.push({ species, look, at, a }); };
+        function parkHits(x, y, z) { return parkNear.length > 0 && !parkFree() && SolidShapes.hits(parkNear, x, y, z); }
+        function stepSolids() { // once in every picture, before you walk
+            if (dimension === 'cube') SolidShapes.work(parkBodies.map((b) => b.species + ' ' + b.look), 4); parkNear = []; if (parkFree()) return; for (const body of parkBodies) SolidShapes.place(body, player.x, player.y + 0.8, player.z, 2.6, parkShapesNow, parkNear);
+            if (!parkNear.length || !SolidShapes.hits(parkNear, player.x, player.y, player.z)) return;
+            // a train or a parade came to you: it pushes you to the nearest free place
+            for (let far = 0.15; far < 7; far += far < 1.5 ? 0.15 : 0.5) for (let k = 0; k < 16; k++) for (const up of far < 1 ? [0, 0.25, 0.5] : [0, 0.5, 1]) {
+                const q = k * Math.PI / 8, x = player.x + Math.sin(q) * far, z = player.z + Math.cos(q) * far, y = player.y + up; if (far > 2) { parkNear = []; for (const body of parkBodies) SolidShapes.place(body, x, y + 0.8, z, 1.2, parkShapesNow, parkNear); }
+                if (!playerCollides(x, y, z)) { player.x = x; player.y = y; player.z = z; if (far > 2) { parkNear = []; for (const body of parkBodies) SolidShapes.place(body, x, y + 0.8, z, 2.6, parkShapesNow, parkNear); } return; }
+            }
+        }
         // ---- the pictures
         const parkSees = (x, y, z, r, up = r) => isChunkInFrustum(frustumPlanes24, x - r, y - 1.5, z - r, x + r, y + up, z + r);
         function drawParkPerson(kind, look, x, y, z, yaw, size, a, far) {
@@ -28247,11 +28464,12 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             if (far < 16 && y < 41.3) pushGroundShadow(x, y + 0.02, z, yaw, 0.26 * size * (kind === 'cube_kid' ? 0.9 : 1.15), 0.24 * size);
         }
         function drawCubeAVerse() {
-            if (inVents(player.x, player.y, player.z)) { drawVents(); return; }
+            if (inFort(player.x, player.y, player.z)) { drawFort(); return; }
+            parkBodies = []; if (inVents(player.x, player.y, player.z)) { drawVents(); return; }
             if (inBankVault(player.x, player.y, player.z)) { drawVault(); return; } // deep under the park you see only the vault
             const G = 41, P = CubePark, me = (x, z) => Math.hypot(x + 0.5 - player.x, z + 0.5 - player.z), at = (x, y, z, yaw = 0, scale = 1) => ({ x: x + 0.5, y, z: z + 0.5, yaw, scale }), t0 = elapsed, still = { time: t0 };
             if (!parkFolk.size) stepParkFolk(0);
-            const big = (species, look, x, y, z, yaw, a, r, up, see = 999) => { if (me(x, z) < see && parkSees(x + 0.5, y, z + 0.5, r, up)) showBody(species, look, at(x, y, z, yaw), a, 1); };
+            parkOld = []; const big = (species, look, x, y, z, yaw, a, r, up, see = 999) => { if (me(x, z) < Math.max(r * 1.5, 12) + 6) noteSolid(species, look, at(x, y, z, yaw), a); if (me(x, z) < see && parkSees(x + 0.5, y, z + 0.5, r, up)) showBody(species, look, at(x, y, z, yaw), a, 1); };
             if (animalProg) { // the giant smooth models
                 showBody('cube_island', 0, at(0, G, 0), still, 1);
                 big('cube_castle', 0, ...[P.CASTLE[0], G, P.CASTLE[1]], 0, still, 42, 110);
@@ -28267,14 +28485,15 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 big('coaster_track', 0, P.LANDS[3][0], G, P.LANDS[3][1], 0, still, 48, 46);
                 big('ride_rockets', 0, P.RIDES[4].at[0], G, P.RIDES[4].at[1], 0, { time: parkClock('rockets') }, 12, 16);
                 big('ride_drop', 0, P.RIDES[5].at[0], G, P.RIDES[5].at[1], 0, { time: parkClock('drop') }, 7, 68);
-                showBody('park_rails', 0, at(0, G, 0), still, 1);
+                showBody('park_rails', 0, at(0, G, 0), still, 1); noteSolid('park_rails', 0, at(0, G, 0), still);
                 for (let k = 0; k < 6; k++) { const c = P.coasterAt(parkClock('coaster'), k * 2.7); big('coaster_car', k, c.p[0], G + c.p[1], c.p[2], c.yaw, { pitch: c.pitch, roll: c.roll }, 3, 3); }
                 for (let k = 0; k < 4; k++) { const a = P.trainAngle(parkClock('train'), k ? 6.6 + (k - 1) * 5.6 : 0); big('park_train', k, P.HUB[0] + Math.sin(a) * P.RAIL, G, P.HUB[1] + Math.cos(a) * P.RAIL, a + Math.PI / 2, still, 5, 6); }
+                if (Math.hypot(player.x - king.x, player.z - king.z) < 24) noteSolid('titan_mech', 'cube', { x: king.x, y: G + king.y, z: king.z, yaw: king.yaw, scale: king.size }, { stride: king.stride, go: king.go, sit: king.sit, time: t0, look: king.look, nod: 0 });
                 if ((king.s >= 0 || Math.hypot(player.x, player.z + 211) < 60) && parkSees(king.x, G, king.z, 16, 40)) showBody('titan_mech', 'cube', { x: king.x, y: G + king.y, z: king.z, yaw: king.yaw, scale: king.size }, { stride: king.stride, go: king.go, sit: king.sit, time: t0, look: king.look, nod: t0 - parkCheer < 3 ? 0.35 * Math.sin((t0 - parkCheer) * Math.PI / 3) : 0.12 + 0.25 * king.bend }, 1);
                 if (king.s >= 0) pushGroundShadow(king.x, G + 0.03, king.z, king.yaw, 13 * king.size, 9 * king.size);
             } else for (const [x, z, w, h, c] of [[-30, -182, 9, 30, 5], [30, -182, 9, 30, 5], [-30, -220, 9, 30, 2], [30, -220, 9, 30, 2], [0, -215, 34, 40, 0]]) pushBox(null, x - w / 2, G, z - (w > 20 ? 2 : w / 2), w, h, w > 20 ? 3 : w, STICKER[c]); // a graphics driver without smooth models
             drawOuterPark(big, me);
-            drawPrison(big, me); drawBank(big, me); drawCrooks();
+            big('cube_fort', 0, P.FORT.x, G, P.FORT.z, P.FORT.yaw, still, 3, 4, 120); drawPrison(big, me); drawBank(big, me); drawCrooks(); parkBodies = parkOld;
             // visitors, pets, dancers, guards, chefs and customers
             for (const [p, f] of parkFolk) {
                 const pet = !p.kind, hip = pet ? 0.62 : p.kind === 'cube_kid' ? 0.43 : 0.80, love = pet && t0 - (f.love || -9) < 3 ? 1 : 0, stride = hip * 1.55 * p.size * (p.speed > 2 ? 1.55 : 1);
@@ -29390,7 +29609,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
 
             if (cloudProg && dimension === 'overworld' && camPosVec3[1] > CLOUD_Y + 2) { drawClouds(proj, view, skyState.cloud, true); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.useProgram(colorProg); } // you fly over the clouds
 
-            if (dimension === 'cube' && skyProg && !inBankVault(player.x, player.y, player.z) && !inVents(player.x, player.y, player.z)) { drawFireworks(proj, view); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.useProgram(colorProg); } // 🎆
+            if (dimension === 'cube' && skyProg && !inFort(player.x, player.y, player.z) && !inBankVault(player.x, player.y, player.z) && !inVents(player.x, player.y, player.z)) { drawFireworks(proj, view); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.useProgram(colorProg); } // 🎆
 
             // Pass 4: rain or snow, tested against the depth of the finished scene — a roof, tree or hill in front simply hides it
             if (dynFloatLen > rainStart) {
@@ -32412,9 +32631,11 @@ announceStatus({
                 else survivalHotbar[selectedSlot] = 'wheat';
                 const dist = 2.2;
                 let tdx = target.x - player.x, tdz = target.z - player.z;
-                const tlen = Math.hypot(tdx, tdz) || 1;
-                player.x = target.x - (tdx / tlen) * dist;
-                player.z = target.z - (tdz / tlen) * dist;
+                const from = Math.atan2(tdx, tdz);
+                for (let turn = 0; turn < 16; turn++) { // come from a side where no other animal stands in front
+                const q = from + turn * Math.PI / 8;
+                player.x = target.x - Math.sin(q) * dist;
+                player.z = target.z - Math.cos(q) * dist;
                 const gy = world.mobStepY(player.x, player.z, target.y);
                 player.y = (gy !== null && gy !== undefined) ? gy : target.y;
                 // Recompute the aim vector AFTER moving next to the target (exact center-hit ray)!
@@ -32425,6 +32646,8 @@ announceStatus({
                 const dyHit = (target.y + meta.cy) - eyeY;
                 const tDist = Math.hypot(tdx, dyHit, tdz) || 1;
                 player.pitch = Math.asin(Math.max(-1, Math.min(1, dyHit / tDist)));
+                const first = findMobOnRay(lookDir(), 6.2, mm => BREEDABLE_ANIMALS.has(mm.type)); if (first && first.mob === target) break;
+                }
                 return attackMobByRay(lookDir());
             },
             // Feed the CLOSEST pair of adult animals of a type (egg-spawned pairs overlap, so they always breed!)

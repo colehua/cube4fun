@@ -155,7 +155,7 @@ class CubeMusicEngine {
 
     initContext() {
         if (this.ctx) return;
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const AudioCtx = (window.CubeSound && window.CubeSound.Music) || window.AudioContext || window.webkitAudioContext; // the music has its own buttons
         if (!AudioCtx) return;
         this.ctx = new AudioCtx();
 

@@ -760,7 +760,9 @@
                 <div class="home-keys">
                     <button type="button" id="home-cube-mix">🔀 Scramble</button>
                     <button type="button" id="home-cube-solve">✨ Solve it</button>
+                    <button type="button" id="home-cube-down" aria-expanded="false" aria-controls="home-cube-colours">🎨 Bottom colour</button>
                 </div>
+                <div id="home-cube-colours" class="home-dots" role="group" aria-label="Colour at the bottom" hidden></div>
                 <a class="home-go" href="tutorial-3x3.html">Learn to solve it, step by step <span aria-hidden="true">→</span></a>
                 <h3>Cole's best official times</h3>
                 <div id="home-times" class="home-times">
@@ -783,6 +785,10 @@
             .home-keys { display: flex; flex-wrap: wrap; gap: 10px; }
             .home-keys button { flex: 1 1 130px; padding: 13px 16px; border: 0; border-radius: 16px; font: 700 1.12em 'DynaPuff', cursive; color: #10132e; cursor: pointer; background: linear-gradient(180deg, #ffe066, #ffb703); box-shadow: 0 5px 0 #b87900, 0 12px 22px rgba(0, 0, 0, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.65); transition: transform 0.12s, box-shadow 0.12s; }
             .home-keys button + button { background: linear-gradient(180deg, #7bf1c8, #19c48c); box-shadow: 0 5px 0 #0b7d57, 0 12px 22px rgba(0, 0, 0, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.6); }
+            .home-keys #home-cube-down { background: linear-gradient(180deg, #e3c8ff, #b07cf5); box-shadow: 0 5px 0 #6f3fc0, 0 12px 22px rgba(0, 0, 0, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.6); }
+            .home-dots { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; } .home-dots[hidden] { display: none; }
+            .home-dot { width: 46px; height: 46px; padding: 0; border: 3px solid rgba(255, 255, 255, 0.55); border-radius: 14px; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.45); transition: transform 0.15s; }
+            .home-dot:hover { transform: translateY(-2px); } .home-dot[aria-pressed="true"] { border-color: #fff; outline: 3px solid #ffd60a; outline-offset: 2px; } .home-dot:focus-visible, .home-keys #home-cube-down:focus-visible { outline: 3px solid #7bdcff; outline-offset: 3px; }
             .home-keys button:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.5); }
             .home-go { display: inline-block; margin-top: 16px; color: #8fe9ff; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
             .home-times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -804,7 +810,7 @@
             @media (max-width: 420px) { .home-times { grid-template-columns: repeat(2, 1fr); } }
             @media (prefers-reduced-motion: reduce) { .home-grid .cube-button, .home-grid .cube-icon, .home-times a, .home-keys button { transition: none; } }
         </style>
-        <script src="home-cube.js?v=3" defer></script>
+        <script src="home-cube.js?v=4" defer></script>
 
         <!-- SOCIAL & PROFILE BANNERS -->
         <div style="text-align: center; margin: 20px auto; max-width: 900px; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; box-sizing: border-box;">

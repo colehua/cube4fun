@@ -1399,7 +1399,7 @@
         function playSpaceTone(freqStart, freqEnd, dur = 0.14, type = 'triangle', gainVal = 0.14) {
             try {
                 const Ctx = window.AudioContext || window.webkitAudioContext;
-                if (!Ctx) return;
+                if (!Ctx || localStorage.getItem('cube_arcade_sfx') === '0') return; // Sound FX is off in game mode
                 if (!audioCtx) audioCtx = new Ctx();
                 if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
                 const now = audioCtx.currentTime;

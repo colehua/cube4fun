@@ -304,10 +304,17 @@
         }
 
         /* The realistic picture of a case: a painted cube below, the arrows on top. The flat drawing is there until the cube is loaded */
-        .case-pic { position: relative; flex: 0 0 auto; width: 132px; height: 126.7px; margin: -8px -8px -4px 8px; }
+        .case-pic { position: relative; flex: 0 0 auto; width: 140px; height: 134.4px; margin: -8px -8px -4px 8px; border-radius: 16px; background: #c9dcf2; } /* blue behind the cube: the white tiles at the back stay clear */
         .case-pic canvas, .case-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
         .case-pic .arrows { filter: drop-shadow(0 0.9px 0.7px rgba(0, 0, 0, 0.45)); }
         .case-pic.real .flat { display: none; }
+        .no-arrows .case-pic .arrows, .no-arrows .arrow-help { display: none; }
+        .arrow-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; margin: 4px 0 18px; }
+        .arrow-toggle { font: inherit; font-weight: 800; font-size: 1.05em; min-height: 44px; padding: 8px 20px; border: 3px solid #1e272e; border-radius: 999px; background: #ffe066; color: #1e272e; box-shadow: 0 4px 0 #1e272e; cursor: pointer; }
+        .arrow-toggle:active { transform: translateY(3px); box-shadow: 0 1px 0 #1e272e; }
+        .no-arrows .arrow-toggle { background: #e2e8f0; }
+        .arrow-help { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 0; font-weight: 700; font-size: 0.92em; }
+        .arrow-help i { display: inline-block; width: 18px; height: 6px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
         .case-pic:not(.real) canvas { visibility: hidden; }
 
         .alg-moves {
@@ -891,6 +898,12 @@
             <input type="text" id="alg-search" name="alg_search" aria-label="Search algorithms" class="search-input" placeholder="🔍 Search case or algorithm (e.g. T Perm, F2L 1, ZBLL)...">
         </div>
 
+        <!-- ARROWS ON / OFF -->
+        <div class="arrow-bar">
+            <button type="button" id="arrow-toggle" class="arrow-toggle" aria-pressed="true" onclick="setArrows(document.body.classList.contains('no-arrows'))">🏹 Arrows: ON</button>
+            <p class="arrow-help"><span><i style="background:#2563eb"></i>the corner goes here</span> <span><i style="background:#a21caf"></i>the edge goes here</span> <span><i style="background:#ff3838"></i>pieces change places</span> <span><i style="background:#ff9f1c"></i>this piece must turn</span></p>
+        </div>
+
         <!-- METHOD TABS -->
         <div class="method-tabs">
             <button class="tab-btn active" id="tab-cfop" style="background-color: #FFB7B2;" onclick="selectMethod('cfop')">CFOP</button>
@@ -1101,12 +1114,12 @@
                 
                 <div class="flow-step">
                     <h3>Winter Variation (WV)</h3>
-                    <p>WV solves the orientation of all last layer corners while inserting the final F2L corner-edge pair, provided the F2L edge is already oriented and placed.</p>
+                    <p>WV solves the orientation of all last layer corners while inserting the final F2L corner-edge pair. All top edges must be yellow already. There are 27 cases, and all are here.</p>
                     <div class="alg-grid" id="grid-wv"></div>
                 </div>
                 <div class="flow-step">
                     <h3>Valk Last Slot (VLS)</h3>
-                    <p>VLS is a massive set of algorithms (432 cases) that solves all corners orientation while inserting the final corner-edge pair in any state.</p>
+                    <p>VLS makes the whole top yellow while the last pair goes in, also when some top edges are not yellow yet. The full set has 432 cases with mirrors. Here are 14 short ones.</p>
                     <div class="alg-grid" id="grid-vls"></div>
                 </div>
             </div>
@@ -1239,7 +1252,7 @@
         </div>
     </div>
 
-    <script src="home-cube.js?v=3"></script>
+    <script src="home-cube.js?v=4"></script>
     <script src="play-cube.js?v=3"></script>
     <script src="cube-video.js?v=1"></script>
     <script src="case-pics.js?v=1"></script>
@@ -1339,7 +1352,7 @@
             "moves": "M2' U M2' U M' U2 M2' U2 M' U2",
             "algs": [
                 "M2' U M2' U M' U2 M2' U2 M' U2",
-                "M' U M2' U M2' U M' U2 M2'"
+                "U' M' U M2 U M2 U M' U2 M2"
             ],
             "desc": "Adjacent edge swap (front-right and back-left).",
             "cat": "PLL",
@@ -1350,7 +1363,7 @@
             "moves": "x' R U' R' D R U R' D' R U R' D R U' R' D' x",
             "algs": [
                 "x' R U' R' D R U R' D' R U R' D R U' R' D' x",
-                "y x' R U' R' D R U R' D' R U R' D R U' R' D' x y'"
+                "R' U F' R' U' R U' R' U2 R F U F' U2 F R"
             ],
             "desc": "Diagonal corner swap on both sides, edges already solved.",
             "cat": "PLL",
@@ -1383,7 +1396,7 @@
             "moves": "x R2 D2 R U R' D2 R U' R x'",
             "algs": [
                 "x R2 D2 R U R' D2 R U' R x'",
-                "x' R2 D2 R' U' R D2 R' U R' x"
+                "U' R2 F2 R2 U R U' R F2 R' U R'"
             ],
             "desc": "3-cycle corners counter-clockwise. Solved headlights on back.",
             "cat": "PLL",
@@ -1394,7 +1407,7 @@
             "moves": "R2 U R' U R' U' R U' R2 U' D R' U R D'",
             "algs": [
                 "R2 U R' U R' U' R U' R2 U' D R' U R D'",
-                "R2 U R' U R' U' R U' R2 D U' R U' R' D'"
+                "R2 U R' U R' U' R U' R2 D U' R' U R D'"
             ],
             "desc": "Headlights on left, 2x1 block on back-right.",
             "cat": "PLL",
@@ -1405,7 +1418,7 @@
             "moves": "R' U' R U D' R2 U R' U R U' R U' R2 D",
             "algs": [
                 "R' U' R U D' R2 U R' U R U' R U' R2 D",
-                "F' U' F R2 u R' U R U' R u' R2"
+                "U F' U' F R2 u R' U R U' R u' R2"
             ],
             "desc": "Headlights on front, 2x1 block on front-right.",
             "cat": "PLL",
@@ -1416,7 +1429,7 @@
             "moves": "R2 U' R U' R U R' U R2 U D' R U' R' D",
             "algs": [
                 "R2 U' R U' R U R' U R2 U D' R U' R' D",
-                "R2' u' R U' R U R' u R2 y R U' R'"
+                "R2 U' R U' R U R' U R2 D' U R U' R' D"
             ],
             "desc": "Headlights on right, 2x1 block on front-left.",
             "cat": "PLL",
@@ -1427,7 +1440,7 @@
             "moves": "R U R' U' D R2 U' R U' R' U R' U R2 D'",
             "algs": [
                 "R U R' U' D R2 U' R U' R' U R' U R2 D'",
-                "R U R' y' R2 u' R U' R' U R' u R2"
+                "R F' U R' U' R F R U' R U' R' U R' U R2"
             ],
             "desc": "Headlights on front, 2x1 block on back-left.",
             "cat": "PLL",
@@ -1438,7 +1451,7 @@
             "moves": "x R2 F R F' R U2 r' U r U2 x'",
             "algs": [
                 "x R2 F R F' R U2 r' U r U2 x'",
-                "y' L' U' L F L' U' L U L F' L2' U L"
+                "U' R' U L' U2 R U' R' U2 L R"
             ],
             "desc": "Solved 1x3 bar on right, swaps front-left corner and edge.",
             "cat": "PLL",
@@ -1449,7 +1462,7 @@
             "moves": "R U R' F' R U R' U' R' F R2 U' R' U'",
             "algs": [
                 "R U R' F' R U R' U' R' F R2 U' R' U'",
-                "R U R' F' R U R' U' R' F R2 U' R'"
+                "U R U' L U2 R' U R U2 L' R'"
             ],
             "desc": "Solved 1x3 bar on left, swaps front-right corner and edge.",
             "cat": "PLL",
@@ -1460,7 +1473,7 @@
             "moves": "R U R' F' R U2 R' U2 R' F R U R U2 R' U'",
             "algs": [
                 "R U R' F' R U2 R' U2 R' F R U R U2 R' U'",
-                "R U' R' U' R U R D R' U' R D' R' U2 R'"
+                "U R U' R F2 U R U R U' R' U' F2 R2"
             ],
             "desc": "Headlights on left, 2x1 block on front-right.",
             "cat": "PLL",
@@ -1471,7 +1484,7 @@
             "moves": "R' U2 R' D' R U' R' D R U R U' R' U' R U'",
             "algs": [
                 "R' U2 R' D' R U' R' D R U R U' R' U' R U'",
-                "R' U2 R U2 R' F R U R' U' R' F' R2 U' R'"
+                "U R2 F R U R U' R' F' R U2 R' U2 R"
             ],
             "desc": "Headlights on right, 2x1 block on front-left.",
             "cat": "PLL",
@@ -1493,7 +1506,7 @@
             "moves": "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'",
             "algs": [
                 "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'",
-                "z U R' D R2 U' R D' U R' D R2 U' R D' z'"
+                "R U2 R U' D' R2 D R D' R2 U R' D U2 R'"
             ],
             "desc": "Solved 2x1 blocks on left and right, diagonal corner swap.",
             "cat": "PLL",
@@ -1504,7 +1517,7 @@
             "moves": "R' U R U' R' F' U' F R U R' F R' F' R U' R",
             "algs": [
                 "R' U R U' R' F' U' F R U R' F R' F' R U' R",
-                "z U' R D' R2 U R' D U' R D' R2 U R' D z'"
+                "R' U2 R' U D R2 D' R' D R2 U' R D' U2 R"
             ],
             "desc": "Solved 2x1 blocks on front and back, diagonal corner swap.",
             "cat": "PLL",
@@ -1615,23 +1628,23 @@
         },
         {
             "name": "OLL 11",
-            "moves": "r U R' U R U' R' U R U2 r'",
+            "moves": "r U R' U R' F R F' R U2 r'",
             "algs": [
-                "r U R' U R U' R' U R U2 r'"
+                "r U R' U R' F R F' R U2 r'"
             ],
             "desc": "Lightning bolt: large lightning shape",
             "cat": "OLL",
-            "vis": "010011000 000 101 010 111"
+            "tags": "oll"
         },
         {
             "name": "OLL 12",
-            "moves": "M' U' M U2 M' U' M",
+            "moves": "M' R' U' R U' R' U2 R U' R r'",
             "algs": [
-                "M' U' M U2 M' U' M"
+                "M' R' U' R U' R' U2 R U' R r'"
             ],
             "desc": "Lightning bolt: large lightning shape mirrored",
             "cat": "OLL",
-            "vis": "101110111 010 010 000 000"
+            "tags": "oll"
         },
         {
             "name": "OLL 13",
@@ -1645,14 +1658,13 @@
         },
         {
             "name": "OLL 14",
-            "moves": "r U R' U' r' R U R U' R'",
+            "moves": "R' F R U R' F' R F U' F'",
             "algs": [
-                "r U R' U' r' R U R U' R'",
-                "R' F R U R' F' R F U R U' R' F'"
+                "R' F R U R' F' R F U' F'"
             ],
             "desc": "Knight shape: knight move layout mirrored",
             "cat": "OLL",
-            "vis": "000111000 000 101 100 000"
+            "tags": "oll"
         },
         {
             "name": "OLL 15",
@@ -1676,20 +1688,19 @@
         },
         {
             "name": "OLL 17",
-            "moves": "F R U R' U' R U R' U' F'",
+            "moves": "F R' F' R2 r' U R U' R' U' M'",
             "algs": [
-                "F R U R' U' R U R' U' F'"
+                "F R' F' R2 r' U R U' R' U' M'"
             ],
             "desc": "Dot case: corner and edge oriented",
             "cat": "OLL",
-            "vis": "010110000 001 010 011 101"
+            "tags": "oll"
         },
         {
             "name": "OLL 18",
             "moves": "r U R' U R U2' r' r' U' R U' R' U2' r",
             "algs": [
-                "r U R' U R U2' r' r' U' R U' R' U2' r",
-                "M U R U R' U' M' R' F R F'"
+                "r U R' U R U2' r' r' U' R U' R' U2' r"
             ],
             "desc": "Dot case: corner and edge oriented mirrored",
             "cat": "OLL",
@@ -1697,23 +1708,23 @@
         },
         {
             "name": "OLL 19",
-            "moves": "r' R U R U R' U' r2 R2 U R U' r'",
+            "moves": "r' R U R U R' U' M' R' F R F'",
             "algs": [
-                "r' R U R U R' U' r2 R2 U R U' r'"
+                "r' R U R U R' U' M' R' F R F'"
             ],
             "desc": "Dot case: diagonal oriented corners",
             "cat": "OLL",
-            "vis": "101010101 010 010 010 010"
+            "tags": "oll"
         },
         {
             "name": "OLL 20",
-            "moves": "M U R U R' U' M2' U R U' r'",
+            "moves": "r U R' U' M2 U R U' R' U' M'",
             "algs": [
-                "M U R U R' U' M2' U R U' r'"
+                "r U R' U' M2 U R U' R' U' M'"
             ],
             "desc": "Dot case: two adjacent oriented edges",
             "cat": "OLL",
-            "vis": "101100111 000 000 000 000"
+            "tags": "oll"
         },
         {
             "name": "OLL 21",
@@ -1794,7 +1805,7 @@
             ],
             "desc": "Awkward shape: 2 corners oriented, 2 edges unoriented",
             "cat": "OLL",
-            "vis": "111110101 000 010 010 000"
+            "tags": "oll"
         },
         {
             "name": "OLL 29",
@@ -1811,8 +1822,7 @@
             "name": "OLL 30",
             "moves": "F R' F R2 U' R' U' R U R' F2",
             "algs": [
-                "F R' F R2 U' R' U' R U R' F2",
-                "r' D' r U' r' D r U r U' r'"
+                "F R' F R2 U' R' U' R U R' F2"
             ],
             "desc": "Awkward shape: 2 corners oriented, 2 edges unoriented #2",
             "cat": "OLL",
@@ -1998,7 +2008,7 @@
             ],
             "desc": "L-shape: 2 adjacent edges oriented, 2 adjacent corners oriented mirrored",
             "cat": "OLL",
-            "vis": "010110000 001 010 011 101"
+            "tags": "oll"
         },
         {
             "name": "OLL 49",
@@ -2022,24 +2032,23 @@
         },
         {
             "name": "OLL 51",
-            "moves": "f R U R' U' R U R' U' f'",
+            "moves": "F U R U' R' U R U' R' F'",
             "algs": [
-                "f R U R' U' R U R' U' f'"
+                "F U R U' R' U R U' R' F'"
             ],
             "desc": "Line: 3 edges oriented in line, corners unoriented",
             "cat": "OLL",
-            "vis": "010110110 001 000 001 001"
+            "tags": "oll"
         },
         {
             "name": "OLL 52",
-            "moves": "R' U' R' F R F' R U' R' U2 R",
+            "moves": "R U R' U R U' B U' B' R'",
             "algs": [
-                "R' U' R' F R F' R U' R' U2 R",
                 "R U R' U R U' B U' B' R'"
             ],
             "desc": "Line: 3 edges oriented in line, corners unoriented mirrored",
             "cat": "OLL",
-            "vis": "100110000 010 011 001 000"
+            "tags": "oll"
         },
         {
             "name": "OLL 53",
@@ -2054,13 +2063,13 @@
         },
         {
             "name": "OLL 54",
-            "moves": "r U R' U R U' R' U R U2' r'",
+            "moves": "r U R' U R U' R' U R U2 r'",
             "algs": [
-                "r U R' U R U' R' U R U2' r'"
+                "r U R' U R U' R' U R U2 r'"
             ],
             "desc": "Line: 3 edges oriented in line, 2 corners oriented mirrored",
             "cat": "OLL",
-            "vis": "100010000 000 000 001 110"
+            "tags": "oll"
         },
         {
             "name": "OLL 55",
@@ -2099,7 +2108,7 @@
             "moves": "U R U' R'",
             "algs": [
                 "U R U' R'",
-                "y' U' R' U R"
+                "R' F R F'"
             ],
             "desc": "Corner and edge paired in U layer, ready for direct right-slot insert.",
             "cat": "F2L",
@@ -2110,7 +2119,7 @@
             "moves": "y' U' R' U R",
             "algs": [
                 "y' U' R' U R",
-                "F' U' F"
+                "U' F' U F"
             ],
             "desc": "Corner and edge paired in U layer, ready for direct left-slot insert.",
             "cat": "F2L",
@@ -2118,32 +2127,32 @@
         },
         {
             "name": "F2L 3 (Basic Split Insert)",
-            "moves": "y' R' U R",
+            "moves": "F' U' F",
             "algs": [
-                "y' R' U R",
-                "F' U F"
+                "F' U' F",
+                "F' U2 L' U L F"
             ],
-            "desc": "Corner and edge split in U layer, 3-move right insert.",
+            "desc": "The pair is apart, the edge is on the right. Three moves.",
             "cat": "F2L",
-            "tags": "easy, 3-move"
+            "tags": "f2l"
         },
         {
             "name": "F2L 4 (Basic 3-Move Insert)",
-            "moves": "R U' R'",
+            "moves": "R U R'",
             "algs": [
-                "R U' R'",
-                "y' U R' U' R"
+                "R U R'",
+                "L' R U R' U' L"
             ],
-            "desc": "Corner and edge split in U layer, 3-move front insert.",
+            "desc": "The pair is apart, the edge is in front. Three moves.",
             "cat": "F2L",
-            "tags": "easy, 3-move"
+            "tags": "f2l"
         },
         {
             "name": "F2L 5",
             "moves": "U' R U R' U2 R U' R'",
             "algs": [
                 "U' R U R' U2 R U' R'",
-                "y' U R' U' R U2' R' U R"
+                "F2 L' U' L U F2"
             ],
             "desc": "White facing side, edge in U with different top color.",
             "cat": "F2L",
@@ -2154,7 +2163,7 @@
             "moves": "y' U R' U' R U2' R' U R",
             "algs": [
                 "y' U R' U' R U2' R' U R",
-                "U' R U R' U2 R U' R'"
+                "R2 B U B' U' R2"
             ],
             "desc": "White facing side, edge in U with different top color (mirror).",
             "cat": "F2L",
@@ -2165,7 +2174,7 @@
             "moves": "U' R U2' R' U2 R U' R'",
             "algs": [
                 "U' R U2' R' U2 R U' R'",
-                "R U' R' U2 R U R'"
+                "R U B U2 B' U R'"
             ],
             "desc": "Corner facing front, edge disconnected in U layer.",
             "cat": "F2L",
@@ -2176,7 +2185,7 @@
             "moves": "y' U R' U2 R U2' R' U R",
             "algs": [
                 "y' U R' U2 R U2' R' U R",
-                "y' R' U R U2' R' U' R"
+                "R2 U2 F R2 F' U2 R2"
             ],
             "desc": "Corner facing right, edge disconnected in U layer (mirror).",
             "cat": "F2L",
@@ -2184,25 +2193,25 @@
         },
         {
             "name": "F2L 9",
-            "moves": "y' R' U' R U2' R' U R",
+            "moves": "R U' R' U R U R'",
             "algs": [
-                "y' R' U' R U2' R' U R",
-                "U' R U R' U R U R'"
+                "R U' R' U R U R'",
+                "R2 D R' U R D' R2"
             ],
-            "desc": "Corner facing right, edge in opposite position.",
+            "desc": "Corner and edge are on top.",
             "cat": "F2L",
-            "tags": "split, diff top"
+            "tags": "f2l"
         },
         {
             "name": "F2L 10",
-            "moves": "R U R' U2 R U' R'",
+            "moves": "F' U F U2 R U R'",
             "algs": [
-                "R U R' U2 R U' R'",
-                "y' U R' U' R U' R' U' R"
+                "F' U F U2 R U R'",
+                "R U2 B U B' U R'"
             ],
-            "desc": "Corner facing front, edge in opposite position (mirror).",
+            "desc": "Corner and edge are on top.",
             "cat": "F2L",
-            "tags": "split, diff top"
+            "tags": "f2l"
         },
         {
             "name": "F2L 11",
@@ -2220,7 +2229,7 @@
             "moves": "y' U R' U R U' R' U' R",
             "algs": [
                 "y' U R' U R U' R' U' R",
-                "U R U R' U' R U' R'"
+                "U F' U F U' F' U' F"
             ],
             "desc": "Corner and edge have same top color, white facing front.",
             "cat": "F2L",
@@ -2231,7 +2240,7 @@
             "moves": "y' U R' U2 R U' y R U R'",
             "algs": [
                 "y' U R' U2 R U' y R U R'",
-                "U' R U2' R' U y' R' U' R"
+                "R' U2 R2 U R2 U R"
             ],
             "desc": "Corner and edge separated, white facing right.",
             "cat": "F2L",
@@ -2242,7 +2251,7 @@
             "moves": "U' R U2' R' U y' R' U' R",
             "algs": [
                 "U' R U2' R' U y' R' U' R",
-                "y' U R' U2 R U' y R U R'"
+                "F U2 F2 U' F2 U' F'"
             ],
             "desc": "Corner and edge separated, white facing front.",
             "cat": "F2L",
@@ -2253,7 +2262,7 @@
             "moves": "y' R' U2 R U R' U' R",
             "algs": [
                 "y' R' U2 R U R' U' R",
-                "U R U2' R' U R U' R'"
+                "F' U2 F U F' U' F"
             ],
             "desc": "Corner and edge adjacent, incorrectly oriented.",
             "cat": "F2L",
@@ -2264,7 +2273,7 @@
             "moves": "R U2' R' U' R U R'",
             "algs": [
                 "R U2' R' U' R U R'",
-                "y' U' R' U2 R U' R' U R"
+                "U2 R2 U2 F R F' U2 R2"
             ],
             "desc": "Corner and edge adjacent, incorrectly oriented (mirror).",
             "cat": "F2L",
@@ -2272,32 +2281,32 @@
         },
         {
             "name": "F2L 17",
-            "moves": "R U2 R' U' R U R'",
+            "moves": "R U' R' U2 F' U' F",
             "algs": [
-                "R U2 R' U' R U R'",
-                "y' R' U2 R U R' U' R"
+                "R U' R' U2 F' U' F",
+                "R U' B U' B' U2 R'"
             ],
-            "desc": "White facing up, edge matches front center.",
+            "desc": "Corner and edge are on top.",
             "cat": "F2L",
-            "tags": "white up"
+            "tags": "f2l"
         },
         {
             "name": "F2L 18",
-            "moves": "y' R' U2 R U R' U' R",
+            "moves": "R2 U R2 U R2 U2 R2",
             "algs": [
-                "y' R' U2 R U R' U' R",
-                "R U2 R' U' R U R'"
+                "R2 U R2 U R2 U2 R2",
+                "U2 L' U R2 U' L U R2"
             ],
-            "desc": "White facing up, edge matches right center.",
+            "desc": "The corner is on top, white looks up. The edge is in the slot.",
             "cat": "F2L",
-            "tags": "white up"
+            "tags": "f2l"
         },
         {
             "name": "F2L 19",
             "moves": "U R U2' R' U R U' R'",
             "algs": [
                 "U R U2' R' U R U' R'",
-                "y' U' R' U2 R U' R' U R"
+                "U R U2 R2 F R F'"
             ],
             "desc": "White facing up, edge disconnected at back-right.",
             "cat": "F2L",
@@ -2308,7 +2317,7 @@
             "moves": "y' U' R' U2 R U' R' U R",
             "algs": [
                 "y' U' R' U2 R U' R' U R",
-                "U R U2' R' U R U' R'"
+                "U' F' U2 F2 R' F' R"
             ],
             "desc": "White facing up, edge disconnected at front-left.",
             "cat": "F2L",
@@ -2319,7 +2328,7 @@
             "moves": "R U2' R' U' R U2' R' U y' R' U' R",
             "algs": [
                 "R U2' R' U' R U2' R' U y' R' U' R",
-                "U2 R2 U2 R' U' R U' R2"
+                "U' F' L' U2 L F"
             ],
             "desc": "White facing up, edge opposite target slot.",
             "cat": "F2L",
@@ -2330,7 +2339,7 @@
             "moves": "R U' R' U2 R U R'",
             "algs": [
                 "R U' R' U2 R U R'",
-                "y' R' U R U2' R' U' R"
+                "R B U2 B' R'"
             ],
             "desc": "White facing up, edge adjacent to corner.",
             "cat": "F2L",
@@ -2341,7 +2350,7 @@
             "moves": "U2 R2 U2 R' U' R U' R2",
             "algs": [
                 "U2 R2 U2 R' U' R U' R2",
-                "R U2' R' U' R U2' R' U y' R' U' R"
+                "R U R B' R' B U2 R'"
             ],
             "desc": "White facing up, edge paired wrongly.",
             "cat": "F2L",
@@ -2352,7 +2361,7 @@
             "moves": "y' U2 R2' U2 R U R' U R2",
             "algs": [
                 "y' U2 R2' U2 R U R' U R2",
-                "y' R' U2 R U R' U2 R U' R' U' R"
+                "U2 F2 U2 F U F' U F2"
             ],
             "desc": "White facing up, edge paired wrongly (mirror).",
             "cat": "F2L",
@@ -2363,7 +2372,7 @@
             "moves": "U' R' F R F' R U' R'",
             "algs": [
                 "U' R' F R F' R U' R'",
-                "R' F' R U R U' R' F"
+                "R U' R' F' U2 F"
             ],
             "desc": "Corner in slot (white front), edge in U layer.",
             "cat": "F2L",
@@ -2374,7 +2383,7 @@
             "moves": "U R U' R' U' R U R'",
             "algs": [
                 "U R U' R' U' R U R'",
-                "y' U' R' U R U R' U' R"
+                "U' F2 U' L' U L F2"
             ],
             "desc": "Corner in slot (white right), edge in U layer.",
             "cat": "F2L",
@@ -2385,7 +2394,7 @@
             "moves": "R U' R' U R U' R'",
             "algs": [
                 "R U' R' U R U' R'",
-                "y' R' U R U' R' U R"
+                "F' U2 F R U2 R'"
             ],
             "desc": "Corner in slot (white front), edge ready to pair.",
             "cat": "F2L",
@@ -2396,7 +2405,7 @@
             "moves": "y' R' U R U' R' U R",
             "algs": [
                 "y' R' U R U' R' U R",
-                "R U' R' U R U' R'"
+                "R U2 R' F' U2 F"
             ],
             "desc": "Corner in slot (white right), edge ready to pair.",
             "cat": "F2L",
@@ -2407,7 +2416,7 @@
             "moves": "R U R' U' R U R'",
             "algs": [
                 "R U R' U' R U R'",
-                "y' R' U' R U R' U' R"
+                "U2 F' U F R U R'"
             ],
             "desc": "Corner in slot (white front), edge connected.",
             "cat": "F2L",
@@ -2418,7 +2427,7 @@
             "moves": "y' R' U' R U R' U' R",
             "algs": [
                 "y' R' U' R U R' U' R",
-                "R U R' U' R U R'"
+                "U2 R U' R' F' U' F"
             ],
             "desc": "Corner in slot (white right), edge connected.",
             "cat": "F2L",
@@ -2429,7 +2438,7 @@
             "moves": "U' R' F R F' R U R'",
             "algs": [
                 "U' R' F R F' R U R'",
-                "R U' R' U R U2' R' U R U' R'"
+                "F U2 L F' L' U2 F'"
             ],
             "desc": "Edge trapped in slot, corner in U with white right.",
             "cat": "F2L",
@@ -2440,7 +2449,7 @@
             "moves": "R U R' U' R U' R' U2 y' R' U' R",
             "algs": [
                 "R U R' U' R U' R' U2 y' R' U' R",
-                "U R U' R' U R U' R' U R U' R'"
+                "R U' R' F' L' U2 L F"
             ],
             "desc": "Edge trapped in slot, corner in U with white front.",
             "cat": "F2L",
@@ -2451,7 +2460,7 @@
             "moves": "U' R U' R' U2 R U' R'",
             "algs": [
                 "U' R U' R' U2 R U' R'",
-                "y' U R' U R U2' R' U R"
+                "U2 R B U2 B' U2 R'"
             ],
             "desc": "Edge trapped inverted in slot, corner white right.",
             "cat": "F2L",
@@ -2462,7 +2471,7 @@
             "moves": "U R U R' U2 R U R'",
             "algs": [
                 "U R U R' U2 R U R'",
-                "y' U' R' U' R U2' R' U' R"
+                "U R U2 B U2 B' R'"
             ],
             "desc": "Edge trapped inverted in slot, corner white front.",
             "cat": "F2L",
@@ -2473,7 +2482,7 @@
             "moves": "R U' R' U' R U R' U2 R U' R'",
             "algs": [
                 "R U' R' U' R U R' U2 R U' R'",
-                "y' R' U R U R' U' R U2' R' U R"
+                "R2 U2 R' U' R U' R' U2 R'"
             ],
             "desc": "Edge trapped in slot, corner white top.",
             "cat": "F2L",
@@ -2484,7 +2493,7 @@
             "moves": "y' R' U R U R' U' R U2' R' U R",
             "algs": [
                 "y' R' U R U R' U' R U2' R' U R",
-                "R U' R' U' R U R' U2 R U' R'"
+                "R U2 R U R' U R U2 R2"
             ],
             "desc": "Edge trapped inverted, corner white top.",
             "cat": "F2L",
@@ -2492,32 +2501,32 @@
         },
         {
             "name": "F2L 37",
-            "moves": "R U' R' U' R U R' U2 R U' R'",
+            "moves": "F' U' F R' F R F'",
             "algs": [
-                "R U' R' U' R U R' U2 R U' R'",
-                "R U' R' U y' R' U2 R U2' R' U R"
+                "F' U' F R' F R F'",
+                "F' U F U R U R'"
             ],
-            "desc": "Edge solved, corner twisted in slot (white front).",
+            "desc": "The corner is on top. The edge is in the slot, turned the wrong way.",
             "cat": "F2L",
-            "tags": "both in slot"
+            "tags": "f2l"
         },
         {
             "name": "F2L 38",
-            "moves": "R U R' U' R U' R' U2 y' R' U' R",
+            "moves": "R U' R' U' F' U' F",
             "algs": [
-                "R U R' U' R U' R' U2 y' R' U' R",
-                "R U R' U2' R U' R' U R U' R'"
+                "R U' R' U' F' U' F",
+                "R U R' F R' F' R"
             ],
-            "desc": "Edge solved, corner twisted in slot (white right).",
+            "desc": "The corner is on top. The edge is in the slot, turned the wrong way.",
             "cat": "F2L",
-            "tags": "both in slot"
+            "tags": "f2l"
         },
         {
             "name": "F2L 39",
             "moves": "R U' R' U y' R' U2 R U2' R' U R",
             "algs": [
                 "R U' R' U y' R' U2 R U2' R' U R",
-                "R U' R' U' R U R' U2 R U' R'"
+                "R2 U2 F R2 F' U2 R' U R'"
             ],
             "desc": "Corner solved, edge flipped in slot.",
             "cat": "F2L",
@@ -2525,25 +2534,25 @@
         },
         {
             "name": "F2L 40",
-            "moves": "R U' R' U R U2' R' U R U' R'",
+            "moves": "R U' R' U' F' U F",
             "algs": [
-                "R U' R' U R U2' R' U R U' R'",
-                "R U R' U' R U' R' U2 y' R' U' R"
+                "R U' R' U' F' U F",
+                "F' U2 L' U' L U2 F"
             ],
-            "desc": "Corner twisted, edge flipped in slot (case 1).",
+            "desc": "The corner is right, but the edge is still on top.",
             "cat": "F2L",
-            "tags": "both in slot"
+            "tags": "f2l"
         },
         {
             "name": "F2L 41",
-            "moves": "R U' R' r' U' R U M'",
+            "moves": "F' L' U2 L F R U R'",
             "algs": [
-                "R U' R' r' U' R U M'",
-                "R U R' U' R U' R' U' R U R'"
+                "F' L' U2 L F R U R'",
+                "R U' R U B U' B' R2"
             ],
-            "desc": "Corner twisted, edge flipped in slot (case 2).",
+            "desc": "Both pieces are in the slot, turned the wrong way.",
             "cat": "F2L",
-            "tags": "both in slot"
+            "tags": "f2l"
         }
     ],
     "cmll": [
@@ -2569,43 +2578,43 @@
         },
         {
             "name": "CMLL-H 3",
-            "moves": "R U2 R' U' R U R' U' R U' R'",
+            "moves": "R' U2 R2 B' U R2 U R2 U' B U' R'",
             "algs": [
-                "R U2 R' U' R U R' U' R U' R'"
+                "R' U2 R2 B' U R2 U R2 U' B U' R'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for H-set, Case #3.",
+            "desc": "H shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111010 101 000 101 000"
+            "tags": "cmll, h"
         },
         {
             "name": "CMLL-H 4",
-            "moves": "R U R' U' R' F R F'",
+            "moves": "R' U' R U' R' U' L U' R U L'",
             "algs": [
-                "R U R' U' R' F R F'"
+                "R' U' R U' R' U' L U' R U L'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for H-set, Case #4.",
+            "desc": "H shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111010 101 000 101 000"
+            "tags": "cmll, h"
         },
         {
-            "name": "CMLL-H 5",
-            "moves": "r U r' U2 r U' r' U r U2 r'",
+            "name": "CMLL-O 1",
+            "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
             "algs": [
-                "r U r' U2 r U' r' U r U2 r'"
+                "R U R' U' R' F R2 U' R' U' R U R' F'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for H-set, Case #5.",
+            "desc": "The top corners are yellow already. Two corners next to each other change places.",
             "cat": "CMLL",
-            "vis": "010111010 101 000 101 000"
+            "tags": "cmll, corner swap"
         },
         {
-            "name": "CMLL-H 6",
-            "moves": "F R U R' U' F'",
+            "name": "CMLL-O 2",
+            "moves": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
             "algs": [
-                "F R U R' U' F'"
+                "F R U' R' U' R U R' F' R U R' U' R' F R F'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for H-set, Case #6.",
+            "desc": "The top corners are yellow already. Two corners across the top change places.",
             "cat": "CMLL",
-            "vis": "010111010 101 000 101 000"
+            "tags": "cmll, corner swap"
         },
         {
             "name": "CMLL-U 1",
@@ -2619,53 +2628,53 @@
         },
         {
             "name": "CMLL-U 2",
-            "moves": "R' U' R U' R' U2 R",
+            "moves": "R D' R U' R U D R2 D' R' U' R2 D",
             "algs": [
-                "R' U' R U' R' U2 R"
+                "R D' R U' R U D R2 D' R' U' R2 D"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for U-set, Case #2.",
+            "desc": "U shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "111111010 000 000 101 000"
+            "tags": "cmll, u"
         },
         {
             "name": "CMLL-U 3",
-            "moves": "R' U2 R F U' R' U' R U F' R'",
+            "moves": "R' L U' R2 U2 L' U L U2 L' R2 U2 R",
             "algs": [
-                "R' U2 R F U' R' U' R U F' R'"
+                "R' L U' R2 U2 L' U L U2 L' R2 U2 R"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for U-set, Case #3.",
+            "desc": "U shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "111111010 000 000 101 000"
+            "tags": "cmll, u"
         },
         {
             "name": "CMLL-U 4",
-            "moves": "R2 U' R2 U' R2 U R2 U R2",
+            "moves": "R2 D' R U2 R' D R U2 R",
             "algs": [
-                "R2 U' R2 U' R2 U R2 U R2"
+                "R2 D' R U2 R' D R U2 R"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for U-set, Case #4.",
+            "desc": "U shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "111111010 000 000 101 000"
+            "tags": "cmll, u"
         },
         {
             "name": "CMLL-U 5",
-            "moves": "F R2 U' R2 U' R2 U R2 F'",
+            "moves": "F U2 F' R F R' U2 R F' R'",
             "algs": [
-                "F R2 U' R2 U' R2 U R2 F'"
+                "F U2 F' R F R' U2 R F' R'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for U-set, Case #5.",
+            "desc": "U shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "111111010 000 000 101 000"
+            "tags": "cmll, u"
         },
         {
             "name": "CMLL-U 6",
-            "moves": "r U r' U' r' F R F'",
+            "moves": "F U2 F' R' U F U F' U' R",
             "algs": [
-                "r U r' U' r' F R F'"
+                "F U2 F' R' U F U F' U' R"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for U-set, Case #6.",
+            "desc": "U shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "111111010 000 000 101 000"
+            "tags": "cmll, u"
         },
         {
             "name": "CMLL-T 1",
@@ -2679,53 +2688,53 @@
         },
         {
             "name": "CMLL-T 2",
-            "moves": "F R U R' U' F'",
+            "moves": "R2 U R U' R U D R2 D' R' D R' D'",
             "algs": [
-                "F R U R' U' F'"
+                "R2 U R U' R U D R2 D' R' D R' D'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for T-set, Case #2.",
+            "desc": "T shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "111111010 000 001 000 001"
+            "tags": "cmll, t"
         },
         {
             "name": "CMLL-T 3",
-            "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
+            "moves": "L' U R' U' L R U2 R' U' R",
             "algs": [
-                "R U R' U' R' F R2 U' R' U' R U R' F'"
+                "L' U R' U' L R U2 R' U' R"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for T-set, Case #3.",
+            "desc": "T shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "111111010 000 001 000 001"
+            "tags": "cmll, t"
         },
         {
             "name": "CMLL-T 4",
-            "moves": "r U' r' U' r U r' F' R U R'",
+            "moves": "R' U' R' D' R U R' D R2",
             "algs": [
-                "r U' r' U' r U r' F' R U R'"
+                "R' U' R' D' R U R' D R2"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for T-set, Case #4.",
+            "desc": "T shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "111111010 000 001 000 001"
+            "tags": "cmll, t"
         },
         {
             "name": "CMLL-T 5",
-            "moves": "R U2 R' U' R U' R'",
+            "moves": "R F R' U2 R F' R' F U2 F'",
             "algs": [
-                "R U2 R' U' R U' R'"
+                "R F R' U2 R F' R' F U2 F'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for T-set, Case #5.",
+            "desc": "T shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "111111010 000 001 000 001"
+            "tags": "cmll, t"
         },
         {
             "name": "CMLL-T 6",
-            "moves": "F R U' R' U' R U R' F'",
+            "moves": "R U' B R U2 R' U2 B' U R U' R2",
             "algs": [
-                "F R U' R' U' R U R' F'"
+                "R U' B R U2 R' U2 B' U R U' R2"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for T-set, Case #6.",
+            "desc": "T shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "111111010 000 001 000 001"
+            "tags": "cmll, t"
         },
         {
             "name": "CMLL-L 1",
@@ -2799,53 +2808,53 @@
         },
         {
             "name": "CMLL-Pi 2",
-            "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
+            "moves": "F R2 F' U2 F' U2 F R2 U F' U F",
             "algs": [
-                "R U R' U' R' F R2 U' R' U' R U R' F'"
+                "F R2 F' U2 F' U2 F R2 U F' U F"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for Pi-set, Case #2.",
+            "desc": "Pi shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111010 100 000 001 101"
+            "tags": "cmll, pi"
         },
         {
             "name": "CMLL-Pi 3",
-            "moves": "R U2 R2 U' R2 U' R2 U2 R",
+            "moves": "L U' R' U L' U R U R' U R",
             "algs": [
-                "R U2 R2 U' R2 U' R2 U2 R"
+                "L U' R' U L' U R U R' U R"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for Pi-set, Case #3.",
+            "desc": "Pi shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111010 100 000 001 101"
+            "tags": "cmll, pi"
         },
         {
             "name": "CMLL-Pi 4",
-            "moves": "r U' r' U' r U2 r' U' r U r'",
+            "moves": "R U B' U R2 U' R2 U' B R2 U2 R",
             "algs": [
-                "r U' r' U' r U2 r' U' r U r'"
+                "R U B' U R2 U' R2 U' B R2 U2 R"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for Pi-set, Case #4.",
+            "desc": "Pi shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111010 100 000 001 101"
+            "tags": "cmll, pi"
         },
         {
             "name": "CMLL-Pi 5",
-            "moves": "R U2 R' U' R U R' U' R U' R'",
+            "moves": "R' U' R U' B2 R' U2 R U2 R B2 R'",
             "algs": [
-                "R U2 R' U' R U R' U' R U' R'"
+                "R' U' R U' B2 R' U2 R U2 R B2 R'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for Pi-set, Case #5.",
+            "desc": "Pi shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111010 100 000 001 101"
+            "tags": "cmll, pi"
         },
         {
             "name": "CMLL-Pi 6",
-            "moves": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+            "moves": "R F' U' R2 F U' F' U R2 U F R'",
             "algs": [
-                "F R U' R' U' R U R' F' R U R' U' R' F R F'"
+                "R F' U' R2 F U' F' U R2 U F R'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for Pi-set, Case #6.",
+            "desc": "Pi shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111010 100 000 001 101"
+            "tags": "cmll, pi"
         },
         {
             "name": "CMLL-Sune 1",
@@ -2859,53 +2868,53 @@
         },
         {
             "name": "CMLL-Sune 2",
-            "moves": "R U2 R' U' R U' R'",
+            "moves": "R L' U R' U' L U2 R U2 R'",
             "algs": [
-                "R U2 R' U' R U' R'"
+                "R L' U R' U' L U2 R U2 R'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for Sune-set, Case #2.",
+            "desc": "Sune shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111110 001 100 000 100"
+            "tags": "cmll, sune"
         },
         {
             "name": "CMLL-Sune 3",
-            "moves": "R U R' U R U' R' U R U2 R'",
+            "moves": "R' U2 R U F R' U R U' F'",
             "algs": [
-                "R U R' U R U' R' U R U2 R'"
+                "R' U2 R U F R' U R U' F'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for Sune-set, Case #3.",
+            "desc": "Sune shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111110 001 100 000 100"
+            "tags": "cmll, sune"
         },
         {
             "name": "CMLL-Sune 4",
-            "moves": "L' U' L U' L' U2 L",
+            "moves": "L U' R' U L' U' R",
             "algs": [
-                "L' U' L U' L' U2 L"
+                "L U' R' U L' U' R"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for Sune-set, Case #4.",
+            "desc": "Sune shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111110 001 100 000 100"
+            "tags": "cmll, sune"
         },
         {
             "name": "CMLL-Sune 5",
-            "moves": "R' U' R U' R' U2 R",
+            "moves": "F R' U2 R F' R' F U2 F' R",
             "algs": [
-                "R' U' R U' R' U2 R"
+                "F R' U2 R F' R' F U2 F' R"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for Sune-set, Case #5.",
+            "desc": "Sune shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111110 001 100 000 100"
+            "tags": "cmll, sune"
         },
         {
             "name": "CMLL-Sune 6",
-            "moves": "y L' U2 L U L' U L",
+            "moves": "R' U2 L U' R U L' U R' U R",
             "algs": [
-                "y L' U2 L U L' U L"
+                "R' U2 L U' R U L' U R' U R"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for Sune-set, Case #6.",
+            "desc": "Sune shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111110 001 100 000 100"
+            "tags": "cmll, sune"
         },
         {
             "name": "CMLL-ASune 1",
@@ -2919,53 +2928,53 @@
         },
         {
             "name": "CMLL-ASune 2",
-            "moves": "R U R' U R U2 R'",
+            "moves": "R U2 R' U2 L' U R U' L R'",
             "algs": [
-                "R U R' U R U2 R'"
+                "R U2 R' U2 L' U R U' L R'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for ASune-set, Case #2.",
+            "desc": "Anti-Sune shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111011 100 001 100 000"
+            "tags": "cmll, asune"
         },
         {
             "name": "CMLL-ASune 3",
-            "moves": "R U2 R' U' R U R' U' R U' R'",
+            "moves": "F U R' U' R F' U' R' U2 R",
             "algs": [
-                "R U2 R' U' R U R' U' R U' R'"
+                "F U R' U' R F' U' R' U2 R"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for ASune-set, Case #3.",
+            "desc": "Anti-Sune shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111011 100 001 100 000"
+            "tags": "cmll, asune"
         },
         {
             "name": "CMLL-ASune 4",
-            "moves": "L' U2 L U L' U L",
+            "moves": "R' F U2 F' R F R' U2 R F'",
             "algs": [
-                "L' U2 L U L' U L"
+                "R' F U2 F' R F R' U2 R F'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for ASune-set, Case #4.",
+            "desc": "Anti-Sune shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111011 100 001 100 000"
+            "tags": "cmll, asune"
         },
         {
             "name": "CMLL-ASune 5",
-            "moves": "R' U2 R U R' U R",
+            "moves": "L' U R U' L U R'",
             "algs": [
-                "R' U2 R U R' U R"
+                "L' U R U' L U R'"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for ASune-set, Case #5.",
+            "desc": "Anti-Sune shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111011 100 001 100 000"
+            "tags": "cmll, asune"
         },
         {
             "name": "CMLL-ASune 6",
-            "moves": "y L' U' L U' L' U2 L",
+            "moves": "R' U' R U' L U' R' U L' U2 R",
             "algs": [
-                "y L' U' L U' L' U2 L"
+                "R' U' R U' L U' R' U L' U2 R"
             ],
-            "desc": "Roux CMLL: Orient and permute corners for ASune-set, Case #6.",
+            "desc": "Anti-Sune shape on top. Solves all top corners.",
             "cat": "CMLL",
-            "vis": "010111011 100 001 100 000"
+            "tags": "cmll, asune"
         }
     ],
     "coll": [
@@ -2991,53 +3000,53 @@
         },
         {
             "name": "COLL-H 3",
-            "moves": "R U R' U R U' R' U R U2 R'",
+            "moves": "R' U2 R2 B' U R2 U R2 U' B U' R'",
             "algs": [
-                "R U R' U R U' R' U R U2 R'"
+                "R' U2 R2 B' U R2 U R2 U' B U' R'"
             ],
-            "desc": "Orient corners and permute for last layer H-set, Case #3.",
+            "desc": "H shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111010 101 000 101 000"
+            "tags": "coll, h"
         },
         {
             "name": "COLL-H 4",
+            "moves": "R' U' R U' R' U' L U' R U L'",
+            "algs": [
+                "R' U' R U' R' U' L U' R U L'"
+            ],
+            "desc": "H shape on top. Solves all top corners.",
+            "cat": "COLL",
+            "tags": "coll, h"
+        },
+        {
+            "name": "COLL-O 1",
+            "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
+            "algs": [
+                "R U R' U' R' F R2 U' R' U' R U R' F'"
+            ],
+            "desc": "The top corners are yellow already. Two corners next to each other change places.",
+            "cat": "COLL",
+            "tags": "coll, corner swap"
+        },
+        {
+            "name": "COLL-O 2",
             "moves": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
             "algs": [
                 "F R U' R' U' R U R' F' R U R' U' R' F R F'"
             ],
-            "desc": "Orient corners and permute for last layer H-set, Case #4.",
+            "desc": "The top corners are yellow already. Two corners across the top change places.",
             "cat": "COLL",
-            "vis": "010111010 101 000 101 000"
-        },
-        {
-            "name": "COLL-H 5",
-            "moves": "R U2 R2 U' R2 U' R2 U2 R",
-            "algs": [
-                "R U2 R2 U' R2 U' R2 U2 R"
-            ],
-            "desc": "Orient corners and permute for last layer H-set, Case #5.",
-            "cat": "COLL",
-            "vis": "010111010 101 000 101 000"
-        },
-        {
-            "name": "COLL-H 6",
-            "moves": "y L' U' L U' L' U2 L U' L' U L",
-            "algs": [
-                "y L' U' L U' L' U2 L U' L' U L"
-            ],
-            "desc": "Orient corners and permute for last layer H-set, Case #6.",
-            "cat": "COLL",
-            "vis": "010111010 101 000 101 000"
+            "tags": "coll, corner swap"
         },
         {
             "name": "COLL-U 1",
-            "moves": "R' U' R U' R' U2 R",
+            "moves": "R D' R U' R U D R2 D' R' U' R2 D",
             "algs": [
-                "R' U' R U' R' U2 R"
+                "R D' R U' R U D R2 D' R' U' R2 D"
             ],
-            "desc": "Orient corners and permute for last layer U-set, Case #1.",
+            "desc": "U shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "111111010 000 000 101 000"
+            "tags": "coll, u"
         },
         {
             "name": "COLL-U 2",
@@ -3051,53 +3060,53 @@
         },
         {
             "name": "COLL-U 3",
-            "moves": "R' U2 R F U' R' U' R U F' R'",
+            "moves": "R' L U' R2 U2 L' U L U2 L' R2 U2 R",
             "algs": [
-                "R' U2 R F U' R' U' R U F' R'"
+                "R' L U' R2 U2 L' U L U2 L' R2 U2 R"
             ],
-            "desc": "Orient corners and permute for last layer U-set, Case #3.",
+            "desc": "U shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "111111010 000 000 101 000"
+            "tags": "coll, u"
         },
         {
             "name": "COLL-U 4",
-            "moves": "R' U' R y' R2 D' R U' R' D R2",
+            "moves": "R2 D' R U2 R' D R U2 R",
             "algs": [
-                "R' U' R y' R2 D' R U' R' D R2"
+                "R2 D' R U2 R' D R U2 R"
             ],
-            "desc": "Orient corners and permute for last layer U-set, Case #4.",
+            "desc": "U shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "111111010 000 000 101 000"
+            "tags": "coll, u"
         },
         {
             "name": "COLL-U 5",
-            "moves": "F R2 U' R2 U' R2 U R2 F'",
+            "moves": "F U2 F' R F R' U2 R F' R'",
             "algs": [
-                "F R2 U' R2 U' R2 U R2 F'"
+                "F U2 F' R F R' U2 R F' R'"
             ],
-            "desc": "Orient corners and permute for last layer U-set, Case #5.",
+            "desc": "U shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "111111010 000 000 101 000"
+            "tags": "coll, u"
         },
         {
             "name": "COLL-U 6",
-            "moves": "R U2 R' U' R U' R2' U2' R U R' U R",
+            "moves": "F U2 F' R' U F U F' U' R",
             "algs": [
-                "R U2 R' U' R U' R2' U2' R U R' U R"
+                "F U2 F' R' U F U F' U' R"
             ],
-            "desc": "Orient corners and permute for last layer U-set, Case #6.",
+            "desc": "U shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "111111010 000 000 101 000"
+            "tags": "coll, u"
         },
         {
             "name": "COLL-T 1",
-            "moves": "F R U R' U' F'",
+            "moves": "R' U' R' D' R U R' D R2",
             "algs": [
-                "F R U R' U' F'"
+                "R' U' R' D' R U R' D R2"
             ],
-            "desc": "Orient corners and permute for last layer T-set, Case #1.",
+            "desc": "T shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "111111010 000 001 000 001"
+            "tags": "coll, t"
         },
         {
             "name": "COLL-T 2",
@@ -3111,23 +3120,23 @@
         },
         {
             "name": "COLL-T 3",
-            "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
+            "moves": "R F R' U2 R F' R' F U2 F'",
             "algs": [
-                "R U R' U' R' F R2 U' R' U' R U R' F'"
+                "R F R' U2 R F' R' F U2 F'"
             ],
-            "desc": "Orient corners and permute for last layer T-set, Case #3.",
+            "desc": "T shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "111111010 000 001 000 001"
+            "tags": "coll, t"
         },
         {
             "name": "COLL-T 4",
-            "moves": "F R U' R' U' R U R' F'",
+            "moves": "R U R D R' U' R D' R2",
             "algs": [
-                "F R U' R' U' R U R' F'"
+                "R U R D R' U' R D' R2"
             ],
-            "desc": "Orient corners and permute for last layer T-set, Case #4.",
+            "desc": "T shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "111111010 000 001 000 001"
+            "tags": "coll, t"
         },
         {
             "name": "COLL-T 5",
@@ -3141,13 +3150,13 @@
         },
         {
             "name": "COLL-T 6",
-            "moves": "R U' R' U' R U R' F' R U R' U' R' F R F'",
+            "moves": "R U' B R U2 R' U2 B' U R U' R2",
             "algs": [
-                "R U' R' U' R U R' F' R U R' U' R' F R F'"
+                "R U' B R U2 R' U2 B' U R U' R2"
             ],
-            "desc": "Orient corners and permute for last layer T-set, Case #6.",
+            "desc": "T shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "111111010 000 001 000 001"
+            "tags": "coll, t"
         },
         {
             "name": "COLL-L 1",
@@ -3221,53 +3230,53 @@
         },
         {
             "name": "COLL-Pi 2",
-            "moves": "F R U R' U' R U R' U' F'",
+            "moves": "F R2 F' U2 F' U2 F R2 U F' U F",
             "algs": [
-                "F R U R' U' R U R' U' F'"
+                "F R2 F' U2 F' U2 F R2 U F' U F"
             ],
-            "desc": "Orient corners and permute for last layer Pi-set, Case #2.",
+            "desc": "Pi shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111010 100 000 001 101"
+            "tags": "coll, pi"
         },
         {
             "name": "COLL-Pi 3",
-            "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
+            "moves": "L U' R' U L' U R U R' U R",
             "algs": [
-                "R U R' U' R' F R2 U' R' U' R U R' F'"
+                "L U' R' U L' U R U R' U R"
             ],
-            "desc": "Orient corners and permute for last layer Pi-set, Case #3.",
+            "desc": "Pi shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111010 100 000 001 101"
+            "tags": "coll, pi"
         },
         {
             "name": "COLL-Pi 4",
-            "moves": "R U2 R' U' R U R' U' R U' R'",
+            "moves": "R U B' U R2 U' R2 U' B R2 U2 R",
             "algs": [
-                "R U2 R' U' R U R' U' R U' R'"
+                "R U B' U R2 U' R2 U' B R2 U2 R"
             ],
-            "desc": "Orient corners and permute for last layer Pi-set, Case #4.",
+            "desc": "Pi shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111010 100 000 001 101"
+            "tags": "coll, pi"
         },
         {
             "name": "COLL-Pi 5",
-            "moves": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+            "moves": "R' U' R U' B2 R' U2 R U2 R B2 R'",
             "algs": [
-                "F R U' R' U' R U R' F' R U R' U' R' F R F'"
+                "R' U' R U' B2 R' U2 R U2 R B2 R'"
             ],
-            "desc": "Orient corners and permute for last layer Pi-set, Case #5.",
+            "desc": "Pi shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111010 100 000 001 101"
+            "tags": "coll, pi"
         },
         {
             "name": "COLL-Pi 6",
-            "moves": "R U' R' U2 R U2 R' U' F' U F",
+            "moves": "R F' U' R2 F U' F' U R2 U F R'",
             "algs": [
-                "R U' R' U2 R U2 R' U' F' U F"
+                "R F' U' R2 F U' F' U R2 U F R'"
             ],
-            "desc": "Orient corners and permute for last layer Pi-set, Case #6.",
+            "desc": "Pi shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111010 100 000 001 101"
+            "tags": "coll, pi"
         },
         {
             "name": "COLL-Sune 1",
@@ -3281,53 +3290,53 @@
         },
         {
             "name": "COLL-Sune 2",
-            "moves": "R U2 R' U' R U' R'",
+            "moves": "R L' U R' U' L U2 R U2 R'",
             "algs": [
-                "R U2 R' U' R U' R'"
+                "R L' U R' U' L U2 R U2 R'"
             ],
-            "desc": "Orient corners and permute for last layer Sune-set, Case #2.",
+            "desc": "Sune shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111110 001 100 000 100"
+            "tags": "coll, sune"
         },
         {
             "name": "COLL-Sune 3",
-            "moves": "R U R' U R U' R' U R U2 R'",
+            "moves": "R' U2 R U F R' U R U' F'",
             "algs": [
-                "R U R' U R U' R' U R U2 R'"
+                "R' U2 R U F R' U R U' F'"
             ],
-            "desc": "Orient corners and permute for last layer Sune-set, Case #3.",
+            "desc": "Sune shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111110 001 100 000 100"
+            "tags": "coll, sune"
         },
         {
             "name": "COLL-Sune 4",
-            "moves": "L' U' L U' L' U2 L",
+            "moves": "L U' R' U L' U' R",
             "algs": [
-                "L' U' L U' L' U2 L"
+                "L U' R' U L' U' R"
             ],
-            "desc": "Orient corners and permute for last layer Sune-set, Case #4.",
+            "desc": "Sune shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111110 001 100 000 100"
+            "tags": "coll, sune"
         },
         {
             "name": "COLL-Sune 5",
-            "moves": "R' U' R U' R' U2 R",
+            "moves": "F R' U2 R F' R' F U2 F' R",
             "algs": [
-                "R' U' R U' R' U2 R"
+                "F R' U2 R F' R' F U2 F' R"
             ],
-            "desc": "Orient corners and permute for last layer Sune-set, Case #5.",
+            "desc": "Sune shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111110 001 100 000 100"
+            "tags": "coll, sune"
         },
         {
             "name": "COLL-Sune 6",
-            "moves": "y L' U2 L U L' U L",
+            "moves": "R' U2 L U' R U L' U R' U R",
             "algs": [
-                "y L' U2 L U L' U L"
+                "R' U2 L U' R U L' U R' U R"
             ],
-            "desc": "Orient corners and permute for last layer Sune-set, Case #6.",
+            "desc": "Sune shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111110 001 100 000 100"
+            "tags": "coll, sune"
         },
         {
             "name": "COLL-ASune 1",
@@ -3341,53 +3350,53 @@
         },
         {
             "name": "COLL-ASune 2",
-            "moves": "R U R' U R U2 R'",
+            "moves": "R U2 R' U2 L' U R U' L R'",
             "algs": [
-                "R U R' U R U2 R'"
+                "R U2 R' U2 L' U R U' L R'"
             ],
-            "desc": "Orient corners and permute for last layer ASune-set, Case #2.",
+            "desc": "Anti-Sune shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111011 100 001 100 000"
+            "tags": "coll, asune"
         },
         {
             "name": "COLL-ASune 3",
-            "moves": "R U2 R' U' R U R' U' R U' R'",
+            "moves": "F U R' U' R F' U' R' U2 R",
             "algs": [
-                "R U2 R' U' R U R' U' R U' R'"
+                "F U R' U' R F' U' R' U2 R"
             ],
-            "desc": "Orient corners and permute for last layer ASune-set, Case #3.",
+            "desc": "Anti-Sune shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111011 100 001 100 000"
+            "tags": "coll, asune"
         },
         {
             "name": "COLL-ASune 4",
-            "moves": "L' U2 L U L' U L",
+            "moves": "R' F U2 F' R F R' U2 R F'",
             "algs": [
-                "L' U2 L U L' U L"
+                "R' F U2 F' R F R' U2 R F'"
             ],
-            "desc": "Orient corners and permute for last layer ASune-set, Case #4.",
+            "desc": "Anti-Sune shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111011 100 001 100 000"
+            "tags": "coll, asune"
         },
         {
             "name": "COLL-ASune 5",
-            "moves": "R' U2 R U R' U R",
+            "moves": "L' U R U' L U R'",
             "algs": [
-                "R' U2 R U R' U R"
+                "L' U R U' L U R'"
             ],
-            "desc": "Orient corners and permute for last layer ASune-set, Case #5.",
+            "desc": "Anti-Sune shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111011 100 001 100 000"
+            "tags": "coll, asune"
         },
         {
             "name": "COLL-ASune 6",
-            "moves": "y L' U' L U' L' U2 L",
+            "moves": "R' U' R U' L U' R' U L' U2 R",
             "algs": [
-                "y L' U' L U' L' U2 L"
+                "R' U' R U' L U' R' U L' U2 R"
             ],
-            "desc": "Orient corners and permute for last layer ASune-set, Case #6.",
+            "desc": "Anti-Sune shape on top. Solves all top corners.",
             "cat": "COLL",
-            "vis": "010111011 100 001 100 000"
+            "tags": "coll, asune"
         }
     ],
     "zbll": buildZbll(), // all 493 cases, from zbll-data.js
@@ -3397,8 +3406,7 @@
             "name": "LSE 4a: Arrow Case",
             "moves": "M' U M'",
             "algs": [
-                "M' U M'",
-                "M' U' M'"
+                "M' U M'"
             ],
             "desc": "3 edges oriented on U, 1 oriented on D (or vice versa). Standard EO trigger.",
             "cat": "ROUX",
@@ -3408,8 +3416,7 @@
             "name": "LSE 4a: 4-Flip (Top)",
             "moves": "M' U2' M' U2' M' U M'",
             "algs": [
-                "M' U2' M' U2' M' U M'",
-                "M' U M' U2' M' U M'"
+                "M' U2' M' U2' M' U M'"
             ],
             "desc": "All 4 top layer edges flipped.",
             "cat": "ROUX",
@@ -3417,13 +3424,13 @@
         },
         {
             "name": "LSE 4a: 2-Flip (Opposite)",
-            "moves": "M' U2' M'",
+            "moves": "M' U M U' M' U' M'",
             "algs": [
-                "M' U2' M'"
+                "M' U M U' M' U' M'"
             ],
-            "desc": "Opposite edges flipped on U (UF and UB).",
+            "desc": "Two bad edges across the top.",
             "cat": "ROUX",
-            "tags": "lse, eo"
+            "tags": "lse, edge orientation"
         },
         {
             "name": "LSE 4a: 2-Flip (Adjacent)",
@@ -3437,23 +3444,23 @@
         },
         {
             "name": "LSE 4a: 2-Flip (Bottom)",
-            "moves": "M2' U2' M2'",
+            "moves": "M U M U' M' U' M'",
             "algs": [
-                "M2' U2' M2'"
+                "M U M U' M' U' M'"
             ],
-            "desc": "Both bottom edges flipped (DF and DB).",
+            "desc": "Two bad edges at the bottom, one of them is hidden at the back.",
             "cat": "ROUX",
-            "tags": "lse, eo"
+            "tags": "lse, edge orientation"
         },
         {
             "name": "LSE 4a: 6-Flip (All)",
-            "moves": "M' U' M' U2' M' U' M' U2' M' U' M'",
+            "moves": "M' U' M' U2 M' U' M U' M' U' M'",
             "algs": [
-                "M' U' M' U2' M' U' M' U2' M' U' M'"
+                "M' U' M' U2 M' U' M U' M' U' M'"
             ],
-            "desc": "All 6 edges (4 top, 2 bottom) flipped.",
+            "desc": "All six edges are bad.",
             "cat": "ROUX",
-            "tags": "lse, eo"
+            "tags": "lse, edge orientation"
         },
         {
             "name": "LSE 4b: UL/UR Insertion",
@@ -3523,291 +3530,411 @@
             "algs": [
                 "R U' R'"
             ],
-            "desc": "Winter Variation Case #1: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 1 top corner turns to yellow at the same time.",
             "cat": "WV",
-            "vis": "111111000 000 000 001 000"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 2",
+            "moves": "U R U2 R'",
+            "algs": [
+                "U R U2 R'"
+            ],
+            "desc": "The pair goes in, and 2 top corners turn to yellow at the same time.",
+            "cat": "WV",
+            "tags": "winter variation, last slot"
+        },
+        {
+            "name": "WV 3",
             "moves": "R U R' U' R U' R'",
             "algs": [
                 "R U R' U' R U' R'"
             ],
-            "desc": "Winter Variation Case #2: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 1 top corner turns to yellow at the same time.",
             "cat": "WV",
-            "vis": "011111001 000 000 000 001"
-        },
-        {
-            "name": "WV 3",
-            "moves": "R U2 R' U' R U R' U' R U' R'",
-            "algs": [
-                "R U2 R' U' R U R' U' R U' R'"
-            ],
-            "desc": "Winter Variation Case #3: orient corners during last slot insertion.",
-            "cat": "WV",
-            "vis": "010111010 101 000 101 000"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 4",
-            "moves": "R U2 R' U' R U' R'",
+            "moves": "U R' U' R2 U' R2 U2 R",
             "algs": [
-                "R U2 R' U' R U' R'"
+                "U R' U' R2 U' R2 U2 R"
             ],
-            "desc": "Winter Variation Case #4: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 2 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "011111010 000 100 100 001"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 5",
-            "moves": "U R U' R' U R U2 R' U R U' R'",
+            "moves": "U R U' R' U R U2 R'",
             "algs": [
-                "U R U' R' U R U2 R' U R U' R'"
+                "U R U' R' U R U2 R'"
             ],
-            "desc": "Winter Variation Case #5: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 2 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "010111011 101 000 100 000"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 6",
-            "moves": "R U' R' U R U2 R'",
+            "moves": "R U' R2 U' R U' R' U2 R",
             "algs": [
-                "R U' R' U R U2 R'"
+                "R U' R2 U' R U' R' U2 R"
             ],
-            "desc": "Winter Variation Case #6: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 3 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "010011110 000 001 001 000"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 7",
-            "moves": "R U' R' U' R U R' U' R U' R'",
+            "moves": "R U' R2 U2 R U R' U R",
             "algs": [
-                "R U' R' U' R U R' U' R U' R'"
+                "R U' R2 U2 R U R' U R"
             ],
-            "desc": "Winter Variation Case #7: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 3 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "100111010 001 000 000 100"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 8",
-            "moves": "U R U2 R' U' R U R'",
+            "moves": "R U R2 U' R2 U' R2 U2 R",
             "algs": [
-                "U R U2 R' U' R U R'"
+                "R U R2 U' R2 U' R2 U2 R"
             ],
-            "desc": "Winter Variation Case #8: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 2 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "000111110 000 100 000 001"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 9",
-            "moves": "R U R' U R U2 R'",
+            "moves": "U R U2 R2 U2 R U R' U R",
             "algs": [
-                "R U R' U R U2 R'"
+                "U R U2 R2 U2 R U R' U R"
             ],
-            "desc": "Winter Variation Case #9: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 3 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "010111110 100 001 001 000"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 10",
-            "moves": "R U R' U' R U2 R' U' R U' R'",
+            "moves": "U R' U2 R2 U R2 U R2 U' R'",
             "algs": [
-                "R U R' U' R U2 R' U' R U' R'"
+                "U R' U2 R2 U R2 U R2 U' R'"
             ],
-            "desc": "Winter Variation Case #10: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 2 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "000111010 001 000 100 001"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 11",
-            "moves": "R U' R' U R U' R' U R U2 R'",
+            "moves": "R U' R' U2 R U R' U R U2 R'",
             "algs": [
-                "R U' R' U R U' R' U R U2 R'"
+                "R U' R' U2 R U R' U R U2 R'"
             ],
-            "desc": "Winter Variation Case #11: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 2 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "010011010 000 101 000 100"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 12",
-            "moves": "R U2 R' U R U' R'",
+            "moves": "R U' R' U' R U R' U R U2 R'",
             "algs": [
-                "R U2 R' U R U' R'"
+                "R U' R' U' R U R' U R U2 R'"
             ],
-            "desc": "Winter Variation Case #12: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 3 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "010110010 000 001 001 001"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 13",
-            "moves": "R U' R' U R U' R'",
+            "moves": "R U' R' U2 R U2 R' U' R U' R'",
             "algs": [
-                "R U' R' U R U' R'"
+                "R U' R' U2 R U2 R' U' R U' R'"
             ],
-            "desc": "Winter Variation Case #13: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 1 top corner turns to yellow at the same time.",
             "cat": "WV",
-            "vis": "110110010 000 001 101 000"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 14",
-            "moves": "R U R' U R U' R'",
+            "moves": "R' U' R2 U' R2 U2 R U' R U' R'",
             "algs": [
-                "R U R' U R U' R'"
+                "R' U' R2 U' R2 U2 R U' R U' R'"
             ],
-            "desc": "Winter Variation Case #14: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 2 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "010110111 000 001 000 000"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 15",
-            "moves": "R U2 R' U R U2 R'",
-            "algs": [
-                "R U2 R' U R U2 R'"
-            ],
-            "desc": "Winter Variation Case #15: orient corners during last slot insertion.",
-            "cat": "WV",
-            "vis": "100111010 000 001 000 100"
-        },
-        {
-            "name": "WV 16",
             "moves": "R U R' U' R U R' U' R U' R'",
             "algs": [
                 "R U R' U' R U R' U' R U' R'"
             ],
-            "desc": "Winter Variation Case #16: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 3 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "010111000 001 100 000 001"
+            "tags": "winter variation, last slot"
+        },
+        {
+            "name": "WV 16",
+            "moves": "U' R2 U R' U R U2 R2 U' R U R'",
+            "algs": [
+                "U' R2 U R' U R U2 R2 U' R U R'"
+            ],
+            "desc": "The pair goes in, and 3 top corners turn to yellow at the same time.",
+            "cat": "WV",
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 17",
-            "moves": "R U' R' U' R U2 R'",
+            "moves": "U R U' R' U R U' R' U R U2 R'",
             "algs": [
-                "R U' R' U' R U2 R'"
+                "U R U' R' U R U' R' U R U2 R'"
             ],
-            "desc": "Winter Variation Case #17: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 3 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "010111111 100 000 000 000"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 18",
-            "moves": "R U R' U R U' R' U R U' R'",
+            "moves": "U' R U' R' U2 R U' R' U2 R U R'",
             "algs": [
-                "R U R' U R U' R' U R U' R'"
+                "U' R U' R' U2 R U' R' U2 R U R'"
             ],
-            "desc": "Winter Variation Case #18: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 1 top corner turns to yellow at the same time.",
             "cat": "WV",
-            "vis": "010011010 100 001 000 100"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 19",
-            "moves": "U R U' R' U' R U2 R'",
+            "moves": "U R U2 R' U2 R U2 R' U' R U' R'",
             "algs": [
-                "U R U' R' U' R U2 R'"
+                "U R U2 R' U2 R U2 R' U' R U' R'"
             ],
-            "desc": "Winter Variation Case #19: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 3 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "011111011 000 000 000 100"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 20",
-            "moves": "R U' R' U R U R' U R U2 R'",
+            "moves": "U2 R2 U' R' U R' U R' U R' U' R",
             "algs": [
-                "R U' R' U R U R' U R U2 R'"
+                "U2 R2 U' R' U R' U R' U R' U' R"
             ],
-            "desc": "Winter Variation Case #20: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 2 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "010111000 100 101 000 000"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 21",
-            "moves": "R U R' U' R U2 R'",
+            "moves": "U2 R2 U R2 U' R' U2 R U2 R' U2 R2",
             "algs": [
-                "R U R' U' R U2 R'"
+                "U2 R2 U R2 U' R' U2 R U2 R' U2 R2"
             ],
-            "desc": "Winter Variation Case #21: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 1 top corner turns to yellow at the same time.",
             "cat": "WV",
-            "vis": "010011010 000 000 101 001"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 22",
-            "moves": "R U' R' U' R U R'",
+            "moves": "U2 R' U2 R' U2 R U2 R' U' R2 U R",
             "algs": [
-                "R U' R' U' R U R'"
+                "U2 R' U2 R' U2 R U2 R' U' R2 U R"
             ],
-            "desc": "Winter Variation Case #22: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 1 top corner turns to yellow at the same time.",
             "cat": "WV",
-            "vis": "010110110 001 000 001 000"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 23",
-            "moves": "R U R' U' R U' R' U R U' R'",
+            "moves": "R2 U' R' U2 R' U2 R U' R U2 R' U2 R'",
             "algs": [
-                "R U R' U' R U' R' U R U' R'"
+                "R2 U' R' U2 R' U2 R U' R U2 R' U2 R'"
             ],
-            "desc": "Winter Variation Case #23: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 2 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "111111010 000 000 100 000"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 24",
-            "moves": "R U2 R' U' R U' R' U' R U' R'",
+            "moves": "U R U' R' U R' U2 R2 U R2 U R2 U' R'",
             "algs": [
-                "R U2 R' U' R U' R' U' R U' R'"
+                "U R U' R' U R' U2 R2 U R2 U R2 U' R'"
             ],
-            "desc": "Winter Variation Case #24: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and the top is yellow at once.",
             "cat": "WV",
-            "vis": "010110010 000 001 100 001"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 25",
-            "moves": "R U2 R' U' R U R' U R U' R'",
+            "moves": "U R2 U2 R' U R' U2 R U2 R U R' U' R'",
             "algs": [
-                "R U2 R' U' R U R' U R U' R'"
+                "U R2 U2 R' U R' U2 R U2 R U R' U' R'"
             ],
-            "desc": "Winter Variation Case #25: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 2 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "100111110 000 000 001 000"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 26",
-            "moves": "R U2 R' U' R U2 R' U' R U' R'",
+            "moves": "U2 R2 U R' U R U2 R' U R' U2 R U' R'",
             "algs": [
-                "R U2 R' U' R U2 R' U' R U' R'"
+                "U2 R2 U R' U R U2 R' U R' U2 R U' R'"
             ],
-            "desc": "Winter Variation Case #26: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 2 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "010011011 001 000 100 000"
+            "tags": "winter variation, last slot"
         },
         {
             "name": "WV 27",
-            "moves": "R U R' U R U2 R' U R U' R'",
+            "moves": "U2 R U' R U2 R' U' R U' R2 U' R U2 R'",
             "algs": [
-                "R U R' U R U2 R' U R U' R'"
+                "U2 R U' R U2 R' U' R U' R2 U' R U2 R'"
             ],
-            "desc": "Winter Variation Case #27: orient corners during last slot insertion.",
+            "desc": "The pair goes in, and 2 top corners turn to yellow at the same time.",
             "cat": "WV",
-            "vis": "010011010 000 001 001 100"
+            "tags": "winter variation, last slot"
         }
     ],
     "vls": [
         {
-            "name": "VLS 1 (Corner Oriented)",
-            "moves": "R U2 R' U' R U R'",
+            "name": "VLS 1",
+            "moves": "U' R' F R F'",
             "algs": [
-                "R U2 R' U' R U R'"
+                "U' R' F R F'"
             ],
-            "desc": "Corner oriented, edge unoriented. Orientation and insertion.",
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
             "cat": "VLS",
-            "vis": "110110010 001 000 100 000"
+            "tags": "vls, last slot"
         },
         {
-            "name": "VLS 2 (Edge Oriented)",
-            "moves": "R U R' U' R U2 R' U' R U R'",
+            "name": "VLS 2",
+            "moves": "F' r' F' r F",
             "algs": [
-                "R U R' U' R U2 R' U' R U R'"
+                "F' r' F' r F"
             ],
-            "desc": "Edge oriented, corner unoriented. Advanced Valk Last Slot.",
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
             "cat": "VLS",
-            "vis": "011111010 100 000 101 000"
+            "tags": "vls, last slot"
+        },
+        {
+            "name": "VLS 3",
+            "moves": "F' U F R U' R'",
+            "algs": [
+                "F' U F R U' R'"
+            ],
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
+            "cat": "VLS",
+            "tags": "vls, last slot"
+        },
+        {
+            "name": "VLS 4",
+            "moves": "R' F R F2 U F",
+            "algs": [
+                "R' F R F2 U F"
+            ],
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
+            "cat": "VLS",
+            "tags": "vls, last slot"
+        },
+        {
+            "name": "VLS 5",
+            "moves": "F' r' F2 r U F",
+            "algs": [
+                "F' r' F2 r U F"
+            ],
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
+            "cat": "VLS",
+            "tags": "vls, last slot"
+        },
+        {
+            "name": "VLS 6",
+            "moves": "U F R' F' R2 U2 R'",
+            "algs": [
+                "U F R' F' R2 U2 R'"
+            ],
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
+            "cat": "VLS",
+            "tags": "vls, last slot"
+        },
+        {
+            "name": "VLS 7",
+            "moves": "F' U' F U R U2 R'",
+            "algs": [
+                "F' U' F U R U2 R'"
+            ],
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
+            "cat": "VLS",
+            "tags": "vls, last slot"
+        },
+        {
+            "name": "VLS 8",
+            "moves": "F' U2 F U R U2 R'",
+            "algs": [
+                "F' U2 F U R U2 R'"
+            ],
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
+            "cat": "VLS",
+            "tags": "vls, last slot"
+        },
+        {
+            "name": "VLS 9",
+            "moves": "F' U F U R U2 R'",
+            "algs": [
+                "F' U F U R U2 R'"
+            ],
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
+            "cat": "VLS",
+            "tags": "vls, last slot"
+        },
+        {
+            "name": "VLS 10",
+            "moves": "U2 F' U' F R U2 R'",
+            "algs": [
+                "U2 F' U' F R U2 R'"
+            ],
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
+            "cat": "VLS",
+            "tags": "vls, last slot"
+        },
+        {
+            "name": "VLS 11",
+            "moves": "F' U' r' F2 r U F",
+            "algs": [
+                "F' U' r' F2 r U F"
+            ],
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
+            "cat": "VLS",
+            "tags": "vls, last slot"
+        },
+        {
+            "name": "VLS 12",
+            "moves": "F' U2 r' F2 r U F",
+            "algs": [
+                "F' U2 r' F2 r U F"
+            ],
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
+            "cat": "VLS",
+            "tags": "vls, last slot"
+        },
+        {
+            "name": "VLS 13",
+            "moves": "F' U r' F2 r U F",
+            "algs": [
+                "F' U r' F2 r U F"
+            ],
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
+            "cat": "VLS",
+            "tags": "vls, last slot"
+        },
+        {
+            "name": "VLS 14",
+            "moves": "F' r' U' F' U r F",
+            "algs": [
+                "F' r' U' F' U r F"
+            ],
+            "desc": "The pair goes in. Edges and corners of the top turn to yellow at the same time.",
+            "cat": "VLS",
+            "tags": "vls, last slot"
         }
     ],
     "oh": [
@@ -3981,243 +4108,243 @@
         },
         {
             "name": "ELL Case 6",
-            "moves": "r U R' U' r' R U R' U' r U R' U' r'",
+            "moves": "M U' M' U2 M U' M'",
             "algs": [
-                "r U R' U' r' R U R' U' r U R' U' r'"
+                "M U' M' U2 M U' M'"
             ],
-            "desc": "Edges of Last Layer Case #6: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "000110100 001 100 000 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 7",
-            "moves": "M' U' M' U' M' U2 M U' M U' M U2",
+            "moves": "M U M' U2 M U M'",
             "algs": [
-                "M' U' M' U' M' U2 M U' M U' M U2"
+                "M U M' U2 M U M'"
             ],
-            "desc": "Edges of Last Layer Case #7: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101111101 010 000 010 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 8",
-            "moves": "M' U M' U' M' U2 M U M U' M U2",
+            "moves": "U M' U' M2 U' M U2 M' U' M'",
             "algs": [
-                "M' U M' U' M' U2 M U M U' M U2"
+                "U M' U' M2 U' M U2 M' U' M'"
             ],
-            "desc": "Edges of Last Layer Case #8: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101110111 000 000 000 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 9",
-            "moves": "R U R' U' R' F R F' M' U M U2 M' U M",
+            "moves": "U' M' U M2 U M U2 M' U M'",
             "algs": [
-                "R U R' U' R' F R F' M' U M U2 M' U M"
+                "U' M' U M2 U M U2 M' U M'"
             ],
-            "desc": "Edges of Last Layer Case #9: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "001010001 110 010 110 010"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 10",
-            "moves": "M' U M' U M' U' M' U' M' U2",
+            "moves": "M U2 M' U' M U' M' U M U' M'",
             "algs": [
-                "M' U M' U M' U' M' U' M' U2"
+                "M U2 M' U' M U' M' U M U' M'"
             ],
-            "desc": "Edges of Last Layer Case #10: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101000101 000 000 010 010"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 11",
-            "moves": "M' U' M' U M' U M' U M' U2",
+            "moves": "M U2 M' U M U M' U M U' M'",
             "algs": [
-                "M' U' M' U M' U M' U M' U2"
+                "M U2 M' U M U M' U M U' M'"
             ],
-            "desc": "Edges of Last Layer Case #11: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101100111 000 010 000 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 12",
-            "moves": "M2 U M2 U M' U2 M2 U2 M' U2",
+            "moves": "M U M' U' M U' M' U' M U2 M'",
             "algs": [
-                "M2 U M2 U M' U2 M2 U2 M' U2"
+                "M U M' U' M U' M' U' M U2 M'"
             ],
-            "desc": "Edges of Last Layer Case #12: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "111111111 000 000 000 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 13",
-            "moves": "M2 U' M2 U' M' U2 M2 U2 M' U2",
+            "moves": "M U M' U' M U M' U M U2 M'",
             "algs": [
-                "M2 U' M2 U' M' U2 M2 U2 M' U2"
+                "M U M' U' M U M' U M U2 M'"
             ],
-            "desc": "Edges of Last Layer Case #13: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "111111111 000 000 000 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 14",
-            "moves": "R U R' U' R' F R F' M2 U M2 U2 M2 U M2",
+            "moves": "M U' M' U M U M' U M U2 M'",
             "algs": [
-                "R U R' U' R' F R F' M2 U M2 U2 M2 U M2"
+                "M U' M' U M U M' U M U2 M'"
             ],
-            "desc": "Edges of Last Layer Case #14: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "001111001 110 000 110 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 15",
-            "moves": "R U2 R' U' R U2 L' U R' U' L M' U2 M U2",
+            "moves": "M U2 M' U' M U' M' U' M U M'",
             "algs": [
-                "R U2 R' U' R U2 L' U R' U' L M' U2 M U2"
+                "M U2 M' U' M U' M' U' M U M'"
             ],
-            "desc": "Edges of Last Layer Case #15: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "111110111 000 000 000 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 16",
-            "moves": "M' U M' U2 M U M U2 M' U2 M2",
+            "moves": "U M U' M' U' M U' M' U' M U' M'",
             "algs": [
-                "M' U M' U2 M U M U2 M' U2 M2"
+                "U M U' M' U' M U' M' U' M U' M'"
             ],
-            "desc": "Edges of Last Layer Case #16: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101101101 000 000 010 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 17",
-            "moves": "M' U' M' U2 M U' M U2 M' U2 M2",
+            "moves": "U2 M U M' U M U2 M' U' M U' M'",
             "algs": [
-                "M' U' M' U2 M U' M U2 M' U2 M2"
+                "U2 M U M' U M U2 M' U' M U' M'"
             ],
-            "desc": "Edges of Last Layer Case #17: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101101101 000 000 010 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 18",
-            "moves": "M2 U M' U2 M U M2 U2 M'",
+            "moves": "U M U2 M U2 M U' M' U2 M' U2 M'",
             "algs": [
-                "M2 U M' U2 M U M2 U2 M'"
+                "U M U2 M U2 M U' M' U2 M' U2 M'"
             ],
-            "desc": "Edges of Last Layer Case #18: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "111100101 000 010 000 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 19",
-            "moves": "M2 U' M' U2 M U' M2 U2 M'",
+            "moves": "U M U2 M' U2 M U' M' U2 M U2 M'",
             "algs": [
-                "M2 U' M' U2 M U' M2 U2 M'"
+                "U M U2 M' U2 M U' M' U2 M U2 M'"
             ],
-            "desc": "Edges of Last Layer Case #19: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "111001101 000 000 000 010"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 20",
-            "moves": "R' U2 R2 U R' U' R' U2 F R F' U2 M'",
+            "moves": "M U M2 U2 M U M U2 M U' M' U' M'",
             "algs": [
-                "R' U2 R2 U R' U' R' U2 F R F' U2 M'"
+                "M U M2 U2 M U M U2 M U' M' U' M'"
             ],
-            "desc": "Edges of Last Layer Case #20: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "001100001 110 010 100 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 21",
-            "moves": "r U R' U' r' R U R' U' M2 U2 M2",
+            "moves": "M' U M' U2 M' U' M2 U M' U2 M' U' M'",
             "algs": [
-                "r U R' U' r' R U R' U' M2 U2 M2"
+                "M' U M' U2 M' U' M2 U M' U2 M' U' M'"
             ],
-            "desc": "Edges of Last Layer Case #21: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "000110100 001 010 000 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 22",
-            "moves": "M2 U2 M2 U M' U2 M U2 M' U M2",
+            "moves": "M2 U M U2 M' U' M U M' U2 M' U' M'",
             "algs": [
-                "M2 U2 M2 U M' U2 M U2 M' U M2"
+                "M2 U M U2 M' U' M U M' U2 M' U' M'"
             ],
-            "desc": "Edges of Last Layer Case #22: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101000101 000 010 000 010"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 23",
-            "moves": "M2 U2 M2 U' M' U2 M U2 M' U' M2",
+            "moves": "M2 U M' U2 M U' M U M' U2 M' U' M'",
             "algs": [
-                "M2 U2 M2 U' M' U2 M U2 M' U' M2"
+                "M2 U M' U2 M U' M U M' U2 M' U' M'"
             ],
-            "desc": "Edges of Last Layer Case #23: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101000101 000 010 000 010"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 24",
-            "moves": "M' U M U2 M' U' M U2 M' U M",
+            "moves": "M U' M' U' M' U2 M' U' M U2 M2 U' M'",
             "algs": [
-                "M' U M U2 M' U' M U2 M' U M"
+                "M U' M' U' M' U2 M' U' M U2 M2 U' M'"
             ],
-            "desc": "Edges of Last Layer Case #24: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101110101 000 010 010 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 25",
-            "moves": "M' U' M U2 M' U M U2 M' U' M",
+            "moves": "M2 U' M U2 M' U' M' U' M' U2 M U' M'",
             "algs": [
-                "M' U' M U2 M' U M U2 M' U' M"
+                "M2 U' M U2 M' U' M' U' M' U2 M U' M'"
             ],
-            "desc": "Edges of Last Layer Case #25: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101011101 000 000 010 010"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 26",
-            "moves": "M' U2 M' U2 M' U M' U2 M U2 M",
+            "moves": "M U M U2 M U' M' U M U2 M' U' M2",
             "algs": [
-                "M' U2 M' U2 M' U M' U2 M U2 M"
+                "M U M U2 M U' M' U M U2 M' U' M2"
             ],
-            "desc": "Edges of Last Layer Case #26: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101000101 010 000 010 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 27",
-            "moves": "M' U2 M' U2 M' U' M' U2 M U2 M",
+            "moves": "M' U M' U2 M' U' M U M U2 M' U' M2",
             "algs": [
-                "M' U2 M' U2 M' U' M' U2 M U2 M"
+                "M' U M' U2 M' U' M U M U2 M' U' M2"
             ],
-            "desc": "Edges of Last Layer Case #27: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101000101 010 000 010 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 28",
-            "moves": "M' U M' U M' U' M U M U M U2",
+            "moves": "M' U' M U' M' U2 M' U' M' U' M U' M' U' M'",
             "algs": [
-                "M' U M' U M' U' M U M U M U2"
+                "M' U' M U' M' U2 M' U' M' U' M U' M' U' M'"
             ],
-            "desc": "Edges of Last Layer Case #28: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101110101 000 010 010 000"
+            "tags": "ell, m slice"
         },
         {
             "name": "ELL Case 29",
-            "moves": "M' U' M' U' M' U M U' M U' M U2",
+            "moves": "M' U M U M' U2 M' U M' U M U M' U M'",
             "algs": [
-                "M' U' M' U' M' U M U' M U' M U2"
+                "M' U M U M' U2 M' U M' U M U M' U M'"
             ],
-            "desc": "Edges of Last Layer Case #29: orient and permute 4 edges.",
+            "desc": "All corners are right. Turn the top edges and put them in their places.",
             "cat": "ELL",
-            "vis": "101011101 000 000 010 010"
+            "tags": "ell, m slice"
         }
     ]
 };
@@ -4419,237 +4546,143 @@
         };
 
         const CUBE_H = 20.207; // half height of the top side in the case pictures (seen exactly from the corner, like case-cube-1.png)
-        const U_CORNER_DEFS = [
-            { name: 'UBL', pos: { x: 50.0, y: 13.7 }, facelets: [['U', 0], ['B', 2], ['L', 0]], solvedColors: 'YBO' },
-            { name: 'UBR', pos: { x: 73.3, y: 27.2 }, facelets: [['U', 2], ['R', 2], ['B', 0]], solvedColors: 'YRB' },
-            { name: 'UFR', pos: { x: 50.0, y: 40.7 }, facelets: [['U', 8], ['F', 2], ['R', 0]], solvedColors: 'YGR' },
-            { name: 'UFL', pos: { x: 26.7, y: 27.2 }, facelets: [['U', 6], ['L', 2], ['F', 0]], solvedColors: 'YOG' }
-        ];
+        // every piece of the cube: its places on the six sides
+        const CASE_CORNERS = {
+            UBL: [['U', 0], ['B', 2], ['L', 0]], UBR: [['U', 2], ['R', 2], ['B', 0]], UFR: [['U', 8], ['F', 2], ['R', 0]], UFL: [['U', 6], ['L', 2], ['F', 0]],
+            DFL: [['D', 0], ['F', 6], ['L', 8]], DFR: [['D', 2], ['R', 6], ['F', 8]], DBR: [['D', 8], ['B', 6], ['R', 8]], DBL: [['D', 6], ['L', 6], ['B', 8]]
+        };
+        const CASE_EDGES = {
+            UB: [['U', 1], ['B', 1]], UR: [['U', 5], ['R', 1]], UF: [['U', 7], ['F', 1]], UL: [['U', 3], ['L', 1]],
+            FR: [['F', 5], ['R', 3]], FL: [['F', 3], ['L', 5]], BL: [['B', 5], ['L', 3]], BR: [['B', 3], ['R', 5]],
+            DF: [['D', 1], ['F', 7]], DR: [['D', 5], ['R', 7]], DB: [['D', 7], ['B', 7]], DL: [['D', 3], ['L', 7]]
+        };
+        const CASE_HOME = { U: 'Y', D: 'W', F: 'G', B: 'B', L: 'O', R: 'R' };
 
-        const U_EDGE_DEFS = [
-            { name: 'UB', pos: { x: 61.7, y: 20.5 }, facelets: [['U', 1], ['B', 1]], solvedColors: 'YB' },
-            { name: 'UR', pos: { x: 61.7, y: 33.9 }, facelets: [['U', 5], ['R', 1]], solvedColors: 'YR' },
-            { name: 'UF', pos: { x: 38.3, y: 33.9 }, facelets: [['U', 7], ['F', 1]], solvedColors: 'YG' },
-            { name: 'UL', pos: { x: 38.3, y: 20.5 }, facelets: [['U', 3], ['L', 1]], solvedColors: 'YO' }
-        ];
+        // The case in front of you: a solved cube after the moves backwards. Some algorithms turn the whole cube (y', x ...),
+        // so the colours are read from the piece at the bottom, at the back, on the left: no algorithm here moves it out of its block
+        function caseFaces(moves) {
+            const sim = new CubeEngine(), faces = {}, name = {}, other = { U: 'D', D: 'U', F: 'B', B: 'F', L: 'R', R: 'L' };
+            invertAlgorithm(moves || '').forEach(m => sim.applyMove(m));
+            const opposite = { Y: 'W', W: 'Y', G: 'B', B: 'G', O: 'R', R: 'O' };
+            CASE_CORNERS.DBL.forEach(([f, i]) => { const c = sim.faces[f][i]; name[c] = CASE_HOME[f]; name[opposite[c]] = CASE_HOME[other[f]]; });
+            for (const f in sim.faces) faces[f] = sim.faces[f].map(c => name[c]);
+            return faces;
+        }
 
-        function computePermutationArrows(sim) {
-            const cTarget = {};
-            U_CORNER_DEFS.forEach(cur => {
-                const curClrs = cur.facelets.map(([f, i]) => sim.faces[f][i]);
-                const target = U_CORNER_DEFS.find(orig => curClrs.includes('Y') && curClrs.includes(orig.solvedColors[1]) && curClrs.includes(orig.solvedColors[2]));
-                if (target && target.name !== cur.name) cTarget[cur.name] = target.name;
-            });
+        const sortedColors = (faces, spots) => spots.map(([f, i]) => faces[f][i]).sort().join('');
+        const pieceHome = (table, colors) => Object.keys(table).find(k => table[k].map(([f]) => CASE_HOME[f]).sort().join('') === colors);
+        // where each piece must go: { UBL: 'UFR', ... }
+        function pieceTargets(faces, table) {
+            const out = {};
+            for (const at in table) out[at] = pieceHome(table, sortedColors(faces, table[at]));
+            return out;
+        }
 
-            const eTarget = {};
-            U_EDGE_DEFS.forEach(cur => {
-                const curClrs = cur.facelets.map(([f, i]) => sim.faces[f][i]);
-                const target = U_EDGE_DEFS.find(orig => curClrs.includes('Y') && curClrs.includes(orig.solvedColors[1]));
-                if (target && target.name !== cur.name) eTarget[cur.name] = target.name;
-            });
+        // the middle of one tile in the picture; null = nobody can see it
+        function tileSpot(face, index) {
+            const r = Math.floor(index / 3), c = index % 3, w = 35 / 3, h = CUBE_H / 3;
+            if (face === 'U') return { x: 50 + (c - r) * w, y: 7 + (r + c + 1) * h };
+            if (face === 'F') return { x: 15 + (c + 0.5) * w, y: 7 + CUBE_H + (c + 0.5) * h + (r + 0.5) * h * 2 };
+            if (face === 'R') return { x: 50 + (c + 0.5) * w, y: 7 + CUBE_H * 2 - (c + 0.5) * h + (r + 0.5) * h * 2 };
+            if (face === 'L' && r === 0) return { x: 40 - c * w, y: 9.3 + c * h }; // the small tiles behind the top
+            if (face === 'B' && r === 0) return { x: 60 + (2 - c) * w, y: 9.3 + (2 - c) * h };
+            return null;
+        }
+        // the middle of a piece: its tile on top, or the middle of the tiles that you see
+        function pieceSpot(spots) {
+            const top = spots.find(([f]) => f === 'U');
+            if (top) return tileSpot(top[0], top[1]);
+            const seen = spots.filter(([f]) => f === 'F' || f === 'R').map(([f, i]) => tileSpot(f, i));
+            return seen.length ? { x: seen.reduce((a, p) => a + p.x, 0) / seen.length, y: seen.reduce((a, p) => a + p.y, 0) / seen.length } : null;
+        }
 
-            const arrows = [];
-            const cornerSlots = Object.fromEntries(U_CORNER_DEFS.map(s => [s.name, s]));
-            const edgeSlots = Object.fromEntries(U_EDGE_DEFS.map(s => [s.name, s]));
+        const ARROW_COLORS = { swap: '#ff3838', corner: '#2563eb', edge: '#a21caf', turn: '#ff9f1c' };
 
-            // Corners: mutual swaps vs cycles
-            const visitedCorners = new Set();
-            for (let from in cTarget) {
-                if (visitedCorners.has(from)) continue;
-                const to = cTarget[from];
-                if (cTarget[to] === from) {
-                    arrows.push({
-                        from: cornerSlots[from].pos,
-                        to: cornerSlots[to].pos,
-                        double: true,
-                        type: 'corner'
-                    });
-                    visitedCorners.add(from);
-                    visitedCorners.add(to);
-                } else {
-                    arrows.push({
-                        from: cornerSlots[from].pos,
-                        to: cornerSlots[to].pos,
-                        double: false,
-                        type: 'corner'
-                    });
-                    visitedCorners.add(from);
-                }
+        // one arrow. bend: how far the middle goes to the side. double: a head at both ends
+        function drawArrowSvg({ from, to, double = false, type = 'swap', bend = 0, thin = false }) {
+            const dx = to.x - from.x, dy = to.y - from.y, dist = Math.hypot(dx, dy);
+            if (dist < 3) return '';
+            const mid = { x: (from.x + to.x) / 2 - dy / dist * bend, y: (from.y + to.y) / 2 + dx / dist * bend }, color = ARROW_COLORS[type], n = (v) => v.toFixed(1);
+            const size = thin ? 3.6 : 4.6, wide = thin ? 2.4 : 2.9;
+            const unit = (a, b) => { const l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: (b.x - a.x) / l, y: (b.y - a.y) / l }; };
+            const end = unit(mid, to), start = unit(mid, from);
+            const base = { x: to.x - end.x * size * 0.8, y: to.y - end.y * size * 0.8 }, first = double ? { x: from.x - start.x * size * 0.8, y: from.y - start.y * size * 0.8 } : from;
+            const line = `M ${n(first.x)},${n(first.y)} Q ${n(mid.x)},${n(mid.y)} ${n(base.x)},${n(base.y)}`;
+            const head = (tip, u) => `<polygon points="${n(tip.x)},${n(tip.y)} ${n(tip.x - u.x * size - u.y * wide)},${n(tip.y - u.y * size + u.x * wide)} ${n(tip.x - u.x * size + u.y * wide)},${n(tip.y - u.y * size - u.x * wide)}" fill="${color}" stroke="#ffffff" stroke-width="0.8" stroke-linejoin="round" />`;
+            return `<path d="${line}" fill="none" stroke="#ffffff" stroke-width="${thin ? 3 : 3.8}" stroke-linecap="round" /><path d="${line}" fill="none" stroke="${color}" stroke-width="${thin ? 1.6 : 2.2}" stroke-linecap="round" />` + head(to, end) + (double ? head(from, start) : '');
+        }
+
+        // The pieces that change places. An arrow goes from the place where the piece is now to its own place
+        function placeArrows(faces, table, names) {
+            const goal = pieceTargets(faces, table), out = [];
+            for (const at of names || Object.keys(table)) {
+                const to = goal[at]; if (!to || to === at || (names && !names.includes(to))) continue;
+                const both = goal[to] === at; if (both && out.some(a => a.at === to && a.to === at)) continue;
+                const p = pieceSpot(table[at]), q = pieceSpot(table[to]); if (p && q) out.push({ at, to, double: both, svg: drawArrowSvg({ from: p, to: q, double: both }) });
             }
+            return out;
+        }
+        const TOP_CORNERS = ['UBL', 'UBR', 'UFR', 'UFL'], TOP_EDGES = ['UB', 'UR', 'UF', 'UL'];
 
-            // Edges: mutual swaps vs cycles
-            const visitedEdges = new Set();
-            for (let from in eTarget) {
-                if (visitedEdges.has(from)) continue;
-                const to = eTarget[from];
-                if (eTarget[to] === from) {
-                    arrows.push({
-                        from: edgeSlots[from].pos,
-                        to: edgeSlots[to].pos,
-                        double: true,
-                        type: 'edge'
-                    });
-                    visitedEdges.add(from);
-                    visitedEdges.add(to);
-                } else {
-                    arrows.push({
-                        from: edgeSlots[from].pos,
-                        to: edgeSlots[to].pos,
-                        double: false,
-                        type: 'edge'
-                    });
-                    visitedEdges.add(from);
-                }
+        // The pieces that must turn: from the yellow side to the top of the same piece
+        function turnArrows(faces, table, names) {
+            const out = [];
+            for (const at of names) {
+                const spots = table[at], top = spots.find(([f]) => f === 'U'), side = spots.find(([f, i]) => f !== 'U' && faces[f][i] === 'Y');
+                if (top && side) out.push({ at, side: side[0] + side[1], svg: drawArrowSvg({ from: tileSpot(side[0], side[1]), to: tileSpot(top[0], top[1]), type: 'turn', thin: true }) });
             }
-
-            return arrows;
+            return out;
         }
 
-        function drawArrowSvg(arrow) {
-            const dx = arrow.to.x - arrow.from.x;
-            const dy = arrow.to.y - arrow.from.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < 1) return "";
+        // F2L: the corner and the edge of the front right slot, where they are and where they go
+        function slotPair(faces) {
+            const find = (table, home) => Object.keys(table).find(at => pieceHome(table, sortedColors(faces, table[at])) === home);
+            const right = (table, home, at) => at === home && table[home].every(([f, i]) => faces[f][i] === CASE_HOME[f]);
+            const corner = find(CASE_CORNERS, 'DFR'), edge = find(CASE_EDGES, 'FR');
+            return { corner, edge, cornerGood: right(CASE_CORNERS, 'DFR', corner), edgeGood: right(CASE_EDGES, 'FR', edge) };
+        }
+        function pairArrows(faces) {
+            const pair = slotPair(faces), out = [];
+            // a piece that is in the slot, but turned the wrong way: a round arrow around it
+            const round = (p, type) => `<path d="M ${(p.x - 5.5).toFixed(1)},${(p.y + 1.5).toFixed(1)} A 5.6 5.6 0 1 1 ${(p.x + 2.6).toFixed(1)},${(p.y + 4.6).toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />` +
+                `<path d="M ${(p.x - 5.5).toFixed(1)},${(p.y + 1.5).toFixed(1)} A 5.6 5.6 0 1 1 ${(p.x + 2.6).toFixed(1)},${(p.y + 4.6).toFixed(1)}" fill="none" stroke="${ARROW_COLORS[type]}" stroke-width="2" stroke-linecap="round" />` +
+                `<polygon points="${(p.x - 0.8).toFixed(1)},${(p.y + 6.2).toFixed(1)} ${(p.x + 2.2).toFixed(1)},${(p.y + 1.6).toFixed(1)} ${(p.x + 5).toFixed(1)},${(p.y + 6.4).toFixed(1)}" fill="${ARROW_COLORS[type]}" stroke="#ffffff" stroke-width="0.8" stroke-linejoin="round" />`;
+            const go = (type, table, at, home, good, lane) => {
+                const end = pieceSpot(table[home]);
+                if (good) return;
+                if (at === home) { out.push({ type, at, to: home, svg: round(end, type) }); return; }
+                const from = pieceSpot(table[at]); if (!from) return;
+                out.push({ type, at, to: home, svg: drawArrowSvg({ from, to: { x: end.x + lane, y: end.y - 1 }, type, bend: Math.abs(from.x - end.x) < 1 ? lane * 2.2 : (from.x < end.x ? 5 : -5) }) });
+            };
+            const left = pair.edge !== 'FR' && pieceSpot(CASE_EDGES[pair.edge]) && pieceSpot(CASE_EDGES[pair.edge]).x < 50, lane = left ? 3.4 : -3.4;
+            go('corner', CASE_CORNERS, pair.corner, 'DFR', pair.cornerGood, lane);
+            go('edge', CASE_EDGES, pair.edge, 'FR', pair.edgeGood, -lane);
+            return out;
+        }
 
-            const ux = dx / dist;
-            const uy = dy / dist;
-            const nx = -uy;
-            const ny = ux;
-
-            const padStart = arrow.double ? 4.5 : 3.2;
-            const padEnd = 4.5;
-            
-            const x1 = arrow.from.x + ux * padStart;
-            const y1 = arrow.from.y + uy * padStart;
-            const x2 = arrow.to.x - ux * padEnd;
-            const y2 = arrow.to.y - uy * padEnd;
-
-            const arrowHeadLen = 4.0;
-            const arrowHeadWidth = 2.6;
-
-            let res = "";
-            res += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#111827" stroke-width="3.2" stroke-linecap="round" />`;
-            res += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#ff3838" stroke-width="2.2" stroke-linecap="round" />`;
-
-            const tipX = arrow.to.x - ux * 1.0;
-            const tipY = arrow.to.y - uy * 1.0;
-            const baseEndX = tipX - ux * arrowHeadLen;
-            const baseEndY = tipY - uy * arrowHeadLen;
-            const leftX = baseEndX + nx * arrowHeadWidth;
-            const leftY = baseEndY + ny * arrowHeadWidth;
-            const rightX = baseEndX - nx * arrowHeadWidth;
-            const rightY = baseEndY - ny * arrowHeadWidth;
-            res += `<polygon points="${tipX.toFixed(1)},${tipY.toFixed(1)} ${leftX.toFixed(1)},${leftY.toFixed(1)} ${rightX.toFixed(1)},${rightY.toFixed(1)}" fill="#ff3838" stroke="#111827" stroke-width="0.8" stroke-linejoin="round" />`;
-
-            if (arrow.double) {
-                const tipX0 = arrow.from.x + ux * 1.0;
-                const tipY0 = arrow.from.y + uy * 1.0;
-                const baseStartX = tipX0 + ux * arrowHeadLen;
-                const baseStartY = tipY0 + uy * arrowHeadLen;
-                const leftX0 = baseStartX + nx * arrowHeadWidth;
-                const leftY0 = baseStartY + ny * arrowHeadWidth;
-                const rightX0 = baseStartX - nx * arrowHeadWidth;
-                const rightY0 = baseStartY - ny * arrowHeadWidth;
-                res += `<polygon points="${tipX0.toFixed(1)},${tipY0.toFixed(1)} ${leftX0.toFixed(1)},${leftY0.toFixed(1)} ${rightX0.toFixed(1)},${rightY0.toFixed(1)}" fill="#ff3838" stroke="#111827" stroke-width="0.8" stroke-linejoin="round" />`;
+        // The last six edges of Roux: 4a = edges that must flip, 4b and 4c = edges that change places
+        function lastSixArrows(item, faces) {
+            const names = ['UF', 'UB', 'UL', 'UR', 'DF', 'DB'], middle = (f) => faces[f][4];
+            if (!/4a/i.test(item.name || '')) { const moved = placeArrows(faces, CASE_EDGES, names); if (moved.length) return moved; }
+            const out = [];
+            for (const at of names) { // good: the yellow or white side looks up or down when a yellow or white centre is there
+                const [f, i] = CASE_EDGES[at][0], good = 'YW'.includes(faces[f][i]) === 'YW'.includes(middle('U')), p = pieceSpot(CASE_EDGES[at]);
+                if (!good && p) out.push({ at, flip: true, svg: `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="${ARROW_COLORS.turn}" stroke="#ffffff" stroke-width="1.1"/><path d="M ${(p.x - 1.7).toFixed(1)},${(p.y + 0.7).toFixed(1)} L ${p.x.toFixed(1)},${(p.y - 1.2).toFixed(1)} L ${(p.x + 1.7).toFixed(1)},${(p.y + 0.7).toFixed(1)}" fill="none" stroke="#111827" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>` });
             }
-
-            return res;
+            return out;
         }
 
-        function drawCornerTwistArrow(corner, dir) {
-            if (corner.name === 'UFR') {
-                if (dir === 'CCW') {
-                    return `<path d="M 45,39 Q 46,34 49,33" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>` +
-                           `<polygon points="49,33 45,30 47,35" fill="#f59e0b" stroke="#111827" stroke-width="0.6"/>`;
-                } else {
-                    return `<path d="M 55,39 Q 54,34 51,33" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>` +
-                           `<polygon points="51,33 53,35 55,30" fill="#f59e0b" stroke="#111827" stroke-width="0.6"/>`;
-                }
-            } else if (corner.name === 'UFL') {
-                if (dir === 'CW') {
-                    return `<path d="M 23,26 Q 24,22 27,22" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>` +
-                           `<polygon points="27,22 23,20 24,25" fill="#f59e0b" stroke="#111827" stroke-width="0.6"/>`;
-                } else {
-                    return `<path d="M 21,19 Q 23,21 26,22" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>` +
-                           `<polygon points="26,22 23,25 25,20" fill="#f59e0b" stroke="#111827" stroke-width="0.6"/>`;
-                }
-            } else if (corner.name === 'UBR') {
-                if (dir === 'CCW') {
-                    return `<path d="M 77,26 Q 76,22 73,22" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>` +
-                           `<polygon points="73,22 77,20 76,25" fill="#f59e0b" stroke="#111827" stroke-width="0.6"/>`;
-                } else {
-                    return `<path d="M 79,19 Q 77,21 74,22" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>` +
-                           `<polygon points="74,22 77,25 75,20" fill="#f59e0b" stroke="#111827" stroke-width="0.6"/>`;
-                }
-            } else if (corner.name === 'UBL') {
-                if (dir === 'CW') {
-                    return `<path d="M 45,9 Q 47,10 50,11" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>` +
-                           `<polygon points="50,11 46,9 47,14" fill="#f59e0b" stroke="#111827" stroke-width="0.6"/>`;
-                } else {
-                    return `<path d="M 55,9 Q 53,10 50,11" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>` +
-                           `<polygon points="50,11 54,9 53,14" fill="#f59e0b" stroke="#111827" stroke-width="0.6"/>`;
-                }
-            }
-            return "";
-        }
-
-        function drawEdgeFlipArrow(edge) {
-            const cx = edge.pos.x;
-            const cy = edge.pos.y;
-            return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.2" fill="#f59e0b" stroke="#111827" stroke-width="1.2"/>` +
-                   `<path d="M ${(cx - 1.8).toFixed(1)},${cy.toFixed(1)} L ${(cx + 1.8).toFixed(1)},${cy.toFixed(1)}" stroke="#111827" stroke-width="1.2" stroke-linecap="round"/>`;
-        }
-
-        function computeCornerTwistArrows(sim) {
-            let res = "";
-            if (sim.faces.F[2] === 'Y') res += drawCornerTwistArrow(U_CORNER_DEFS[2], 'CCW');
-            else if (sim.faces.R[0] === 'Y') res += drawCornerTwistArrow(U_CORNER_DEFS[2], 'CW');
-
-            if (sim.faces.F[0] === 'Y') res += drawCornerTwistArrow(U_CORNER_DEFS[3], 'CW');
-            else if (sim.faces.L[2] === 'Y') res += drawCornerTwistArrow(U_CORNER_DEFS[3], 'CCW');
-
-            if (sim.faces.B[0] === 'Y') res += drawCornerTwistArrow(U_CORNER_DEFS[1], 'CCW');
-            else if (sim.faces.R[2] === 'Y') res += drawCornerTwistArrow(U_CORNER_DEFS[1], 'CW');
-
-            if (sim.faces.B[2] === 'Y') res += drawCornerTwistArrow(U_CORNER_DEFS[0], 'CW');
-            else if (sim.faces.L[0] === 'Y') res += drawCornerTwistArrow(U_CORNER_DEFS[0], 'CCW');
-
-            return res;
-        }
-
-        function computeEdgeFlipIndicators(sim) {
-            let res = "";
-            if (sim.faces.U[7] !== 'Y') res += drawEdgeFlipArrow(U_EDGE_DEFS[2]);
-            if (sim.faces.U[5] !== 'Y') res += drawEdgeFlipArrow(U_EDGE_DEFS[1]);
-            if (sim.faces.U[1] !== 'Y') res += drawEdgeFlipArrow(U_EDGE_DEFS[0]);
-            if (sim.faces.U[3] !== 'Y') res += drawEdgeFlipArrow(U_EDGE_DEFS[3]);
-            return res;
-        }
-
-        function computeF2lArrow(item, sim) {
-            const name = (item.name || "").toLowerCase();
-            const isExtract = name.includes("stuck") || name.includes("extract") || name.includes("in slot");
-            if (isExtract) {
-                return `<path d="M 50,54 Q 56,38 46,24" fill="none" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" />` +
-                       `<polygon points="46,24 49,29 53,26" fill="#3b82f6" stroke="#111827" stroke-width="0.7" />`;
-            } else {
-                return `<path d="M 40,22 Q 40,38 49,49" fill="none" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" />` +
-                       `<polygon points="50,51 45,46 49,44" fill="#3b82f6" stroke="#111827" stroke-width="0.7" />`;
-            }
-        }
-
-        function computeLseArrows(item, sim) {
-            const name = (item.name || "").toLowerCase();
-            let res = "";
-            if (name.includes("4b") || name.includes("ul") || name.includes("ur")) {
-                res += drawArrowSvg({ from: U_EDGE_DEFS[3].pos, to: U_EDGE_DEFS[1].pos, double: true });
-            } else if (name.includes("4c") || name.includes("m-slice") || name.includes("dots") || name.includes("uf") || name.includes("ub")) {
-                res += drawArrowSvg({ from: U_EDGE_DEFS[2].pos, to: U_EDGE_DEFS[0].pos, double: true });
-            } else {
-                if (sim.faces.U[7] !== 'Y') res += drawEdgeFlipArrow(U_EDGE_DEFS[2]);
-                if (sim.faces.U[1] !== 'Y') res += drawEdgeFlipArrow(U_EDGE_DEFS[0]);
-            }
-            return res;
+        // all arrows of one case, as a list. The picture and the tests use the same list
+        function caseArrows(item, faces) {
+            const cat = item.cat || '', turns = () => [...turnArrows(faces, CASE_CORNERS, TOP_CORNERS), ...turnArrows(faces, CASE_EDGES, TOP_EDGES)];
+            if (cat === 'F2L') return pairArrows(faces);
+            if (cat === 'ZBLS') return [...turnArrows(faces, CASE_EDGES, TOP_EDGES), ...pairArrows(faces)];
+            if (cat === 'WV' || cat === 'VLS') return [...turns(), ...pairArrows(faces)];
+            if (cat === 'OLL') return turns();
+            if (cat === 'CMLL' || cat === 'COLL') { const moved = placeArrows(faces, CASE_CORNERS, TOP_CORNERS); return moved.length ? moved : turnArrows(faces, CASE_CORNERS, TOP_CORNERS); }
+            if (cat === 'ROUX' || cat === 'LSE') return lastSixArrows(item, faces);
+            const moved = [...placeArrows(faces, CASE_CORNERS), ...placeArrows(faces, CASE_EDGES)];
+            return moved.length ? moved : turns();
         }
 
         function getUStickerPath(row, col) {
@@ -4686,75 +4719,42 @@
             const name = item.name || "";
             const cat = item.cat || "";
 
-            const sim = new CubeEngine();
-            if (item.moves) {
-                const inv = invertAlgorithm(item.moves);
-                inv.forEach(m => sim.applyMove(m));
-            }
+            const sim = { faces: caseFaces(item.moves) };
 
             const plan = { U: [], F: [], R: [], L: [null, null, null], B: [null, null, null] }; // the colour of each tile, for the realistic picture
             let svg = `<svg viewBox="0 0 100 96" aria-hidden="true"><g class="flat">`;
 
-            const isF2l = (cat === "F2L" || cat === "ZBLS");
+            const isF2l = (cat === "F2L" || cat === "ZBLS" || cat === "WV" || cat === "VLS"); // the pair of the front right slot is not in yet
+            const isReal = (cat === "BLD" || cat === "FMC"); // these cases can move every piece: show the real colours
             const isPll = (cat === "PLL" || name.includes("Perm"));
-            const isOll = (cat === "OLL" || cat === "WV" || cat === "VLS");
+            const isOll = (cat === "OLL");
             const isCmll = (cat === "CMLL");
             const isLse = (cat === "LSE" || (cat === "ROUX" && (name.includes("4a") || name.includes("4b") || name.includes("4c") || name.includes("LSE") || name.includes("Flip") || name.includes("Insert") || name.includes("Dots") || name.includes("Bars") || name.includes("Swap"))));
 
             // Piece isolation for F2L
             let isTarget = (face, index) => true;
             if (isF2l) {
-                const CORNERS = [
-                    { id: 0, p: [['U', 0], ['B', 2], ['L', 0]] },
-                    { id: 1, p: [['U', 2], ['R', 2], ['B', 0]] },
-                    { id: 2, p: [['U', 8], ['F', 2], ['R', 0]] },
-                    { id: 3, p: [['U', 6], ['L', 2], ['F', 0]] },
-                    { id: 4, p: [['D', 0], ['F', 6], ['L', 8]] },
-                    { id: 5, p: [['D', 2], ['R', 6], ['F', 8]] },
-                    { id: 6, p: [['D', 8], ['B', 6], ['R', 8]] },
-                    { id: 7, p: [['D', 6], ['L', 6], ['B', 8]] }
-                ];
-                const EDGES = [
-                    { id: 0, p: [['U', 1], ['B', 1]] },
-                    { id: 1, p: [['U', 5], ['R', 1]] },
-                    { id: 2, p: [['U', 7], ['F', 1]] },
-                    { id: 3, p: [['U', 3], ['L', 1]] },
-                    { id: 4, p: [['F', 5], ['R', 3]] },
-                    { id: 5, p: [['F', 3], ['L', 5]] },
-                    { id: 6, p: [['B', 5], ['L', 3]] },
-                    { id: 7, p: [['B', 3], ['R', 5]] },
-                    { id: 8, p: [['D', 1], ['F', 7]] },
-                    { id: 9, p: [['D', 5], ['R', 7]] },
-                    { id: 10, p: [['D', 7], ['B', 7]] },
-                    { id: 11, p: [['D', 3], ['L', 7]] }
-                ];
-                let targetCorner = CORNERS.find(cr => {
-                    const clrs = cr.p.map(([f, i]) => sim.faces[f][i]);
-                    return clrs.includes('W') && clrs.includes('G') && clrs.includes('R');
-                });
-                let targetEdge = EDGES.find(ed => {
-                    const clrs = ed.p.map(([f, i]) => sim.faces[f][i]);
-                    return clrs.includes('G') && clrs.includes('R');
-                });
-
+                const pair = slotPair(sim.faces), mine = [...CASE_CORNERS[pair.corner], ...CASE_EDGES[pair.edge]], has = (spots, face, index) => spots.some(([f, i]) => f === face && i === index);
                 isTarget = (face, index) => {
-                    if (targetCorner && targetCorner.p.some(([f, i]) => f === face && i === index)) return true;
-                    if (targetEdge && targetEdge.p.some(([f, i]) => f === face && i === index)) return true;
-                    // ZBLS also turns the top edges: show where their yellow side is
-                    if (cat === "ZBLS" && sim.faces[face][index] === 'Y' && EDGES.some(ed => ed.p.some(([f, i]) => f === face && i === index))) return true;
-                    return false;
+                    if (face === 'U' && index === 4) return true;
+                    if (has(mine, face, index)) return true;
+                    // ZBLS also turns the top edges, WV and VLS turn the whole top: show where their yellow side is
+                    if (sim.faces[face][index] !== 'Y' || cat === 'F2L') return false;
+                    return TOP_EDGES.some(at => has(CASE_EDGES[at], face, index)) || (cat !== 'ZBLS' && TOP_CORNERS.some(at => has(CASE_CORNERS[at], face, index))) || (face !== 'U' && has([...CASE_EDGES.FR, ...(cat === 'ZBLS' ? [] : CASE_CORNERS.DFR)], face, index));
                 };
             }
 
             // Draw external indicator bars on B and L
-            if (!isF2l) {
+            {
                 // L face top row indicators
                 for (let row = 0; row < 3; row++) {
                     const stickerColor = sim.faces.L[row];
                     let showIndicator = false;
                     let fill = SVG_COLORS[stickerColor] || SVG_COLORS.GREY;
 
-                    if (isOll) {
+                    if (isF2l) {
+                        showIndicator = isTarget('L', row);
+                    } else if (isOll) {
                         if (stickerColor === 'Y') {
                             showIndicator = true;
                             fill = SVG_COLORS.Y;
@@ -4790,7 +4790,9 @@
                     let showIndicator = false;
                     let fill = SVG_COLORS[stickerColor] || SVG_COLORS.GREY;
 
-                    if (isOll) {
+                    if (isF2l) {
+                        showIndicator = isTarget('B', 2 - col);
+                    } else if (isOll) {
                         if (stickerColor === 'Y') {
                             showIndicator = true;
                             fill = SVG_COLORS.Y;
@@ -4838,11 +4840,9 @@
                             color = SVG_COLORS.DARK;
                         }
                     } else if (isLse) {
-                        if (idx === 0 || idx === 2 || idx === 6 || idx === 8 || idx === 4) {
-                            color = SVG_COLORS.Y;
-                        } else {
-                            color = SVG_COLORS[sim.faces.U[idx]] || SVG_COLORS.Y;
-                        }
+                        color = SVG_COLORS[sim.faces.U[idx]];
+                    } else if (isReal) {
+                        color = SVG_COLORS[sim.faces.U[idx]];
                     } else {
                         color = sim.faces.U[idx] === 'Y' ? SVG_COLORS.Y : SVG_COLORS.GREY;
                     }
@@ -4866,11 +4866,9 @@
                             color = SVG_COLORS.DARK;
                         }
                     } else if (isLse) {
-                        if (r === 0 && cl === 1) {
-                            color = SVG_COLORS[sim.faces.F[1]] || SVG_COLORS.G;
-                        } else {
-                            color = SVG_COLORS.G;
-                        }
+                        color = SVG_COLORS[sim.faces.F[idx]];
+                    } else if (isReal) {
+                        color = SVG_COLORS[sim.faces.F[idx]];
                     } else if (r === 0) {
                         if (isOll) {
                             color = sim.faces.F[cl] === 'Y' ? SVG_COLORS.Y : SVG_COLORS.GREY;
@@ -4900,11 +4898,9 @@
                             color = SVG_COLORS.DARK;
                         }
                     } else if (isLse) {
-                        if (r === 0 && cl === 1) {
-                            color = SVG_COLORS[sim.faces.R[1]] || SVG_COLORS.R;
-                        } else {
-                            color = SVG_COLORS.R;
-                        }
+                        color = SVG_COLORS[sim.faces.R[idx]];
+                    } else if (isReal) {
+                        color = SVG_COLORS[sim.faces.R[idx]];
                     } else if (r === 0) {
                         if (isOll) {
                             color = sim.faces.R[cl] === 'Y' ? SVG_COLORS.Y : SVG_COLORS.GREY;
@@ -4921,38 +4917,22 @@
             }
 
             svg += `</g><g class="arrows">`;
-            const mapped = (part) => part ? `<g transform="matrix(1 0 0 1.1547 0 1.2265)">${part}</g>` : ''; // these arrows were drawn for a flatter cube
-            // 4. Direction & Permutation Arrows for ALL Methods
-            if (isPll || cat === "ELL" || cat === "ZBLL" || cat === "COLL") {
-                const arrows = computePermutationArrows(sim);
-                arrows.forEach(a => {
-                    svg += drawArrowSvg(a);
-                });
-                if (arrows.length === 0 && (cat === "COLL" || cat === "ZBLL")) {
-                    svg += mapped(computeCornerTwistArrows(sim));
-                }
-            } else if (isCmll) {
-                const cornerArrows = computePermutationArrows(sim).filter(a => a.type === 'corner');
-                cornerArrows.forEach(a => {
-                    svg += drawArrowSvg(a);
-                });
-                if (cornerArrows.length === 0) {
-                    svg += mapped(computeCornerTwistArrows(sim));
-                }
-            } else if (isOll) {
-                svg += mapped(computeCornerTwistArrows(sim));
-                svg += computeEdgeFlipIndicators(sim);
-            } else if (isF2l) {
-                svg += mapped(computeF2lArrow(item, sim));
-            } else if (isLse) {
-                svg += computeLseArrows(item, sim);
-            }
+            svg += caseArrows(item, sim.faces).map(a => a.svg).join('');
 
             svg += `</g></svg>`;
             generateCubeSvg.plan = plan;
             return svg;
         }
 
+
+        // the arrow button: on or off for all pictures; the page remembers it
+        function setArrows(on) {
+            document.body.classList.toggle('no-arrows', !on);
+            const button = document.getElementById('arrow-toggle');
+            if (button) { button.textContent = on ? '🏹 Arrows: ON' : '🏹 Arrows: OFF'; button.setAttribute('aria-pressed', String(on)); }
+            try { localStorage.setItem('cube_alg_arrows', on ? 'on' : 'off'); } catch (_) { /* private mode */ }
+        }
+        try { if (localStorage.getItem('cube_alg_arrows') === 'off') setArrows(false); } catch (_) { /* private mode */ }
 
         // Initialize lists
         function populateGrid(gridId, data) {

@@ -1,123 +1,195 @@
 = THE ENDERMAN WHO SAID HELLO | A journey through three worlds, with one block of grass
+
 # Chapter 1: Do Not Look
 > elo | 0: Hello! | -! AAAAAH! | *BONK!*
+
 > elo_v1 | 0: Another boot.
 
 > boots | 0: For two hundred years I say hello. | 0: I have four hundred boots. | 0: None of them match.
 
 > elo_v2 | 0: So I talk to Greta. | 0: She is a block of grass. | 0: A block does not run away.
+
 > elo_v3 | 0: How ARE you? HOW are you? | 0: Which do you like better, Greta? | 1? The second one.
 
 # Chapter 2: The Girl Behind the Pumpkin
 > elo_v4 | 0: How ARE you, moon? | -: Fine, thanks. And you?
+
 > pumpkin | 1! A TALKING PUMPKIN! | *POP! POP! POP!* | 0: You were gone four times. Are you all right?
 
 > pumpkin_v1 | 0: I wear this so that I do not look at you. | 0: I am Mira. I am nine. | 1? Say hello! SAY HELLO!
+
 > pumpkin_v2 | 1: Boots. | 0: Boots? | 1: I mean hello! I mean how! I mean, this is Greta!
 
 > pumpkin_v3 | 0: Hello, Greta! | 1? She said it. | 1? I have to sit down.
+
 > pumpkin_v4 | 0: My papa makes maps. He went to the END. | 0: He did not come back. | 1: I know that place.
 
 > pumpkin_v5 | 1: I was born there.
 
 # Chapter 3: Eleven Eyes
 > pumpkin_v6 | 1: We need twelve eyes. | 0: REAL ones?! | 1: More like marbles that look back.
+
 > fortress | 0: Here it is hot, and everybody shouts. | 2! EEP! | 1: He shouts very politely. Sandwich?
 
 > blaze | 0! WHAT DO YOU WANT?! | 1: Do you have some powder that you do not need? | 0: ...
+
 > blaze_v1 | 0: Four hundred years. Nobody ever ASKED. | 0! ASK AGAIN! | 1: Please? And do you want a sandwich?
 
 > blaze_v2 | *SIZZLE!* | 1: Now it is a toasted cheese sandwich. | 0: Mmm.
+
 > blaze_v3 | 0! COME AGAIN ON THURSDAY!
 
 > pearls | 0: Nine. Ten. Eleven... | 1: We need twelve. | 0: One is missing!
 
 > pearls_v1 | 0: We will find one on the way. | 1: Do you know that? | 0: No. But it sounds good.
 
-# Chapter 4: Down
+# Chapter 4: Wet Feet
+> boat_shore | 0: We only have to cross this lake. | 1: That is water. | 0: Yes?
+
+> boat_shore_1 | 1: Water and I are not friends. | 1: I go PSSSH.
+
+> boat_toe | *PSSSSSH!* | 1! OW! OW! OW! | 0! Oh! THAT is what you mean!
+
+> boat_shore_0 | 0: Then we take the boat. | 0: You are three metres tall. | 0: Can you fold?
+
+> boat_fold | 1: My knees are next to my ears. | 0: You look cosy.
+
+> boat_fold_1 | 1: Greta is seasick. | 1: I can tell. She is very green.
+
+> boat_fold_0 | 0: Do not breathe too much. | 0: We are a very low boat.
+
+> boat_turtle | 2: Hello. | 1? Hel... hello. How ARE you? | 2: Wet.
+
+> boat_turtle_1 | 1! SOMEBODY ANSWERED ME! | 1! He said WET!
+
+> boat_turtle_2 | 2: Tall one. | 2: Look up. | 2: There are clouds.
+
+> boat_rain | *PLIP! PLIP! PLIP!* | 1! OW! IT IS LAKE FROM ABOVE! | 0! RAIN!
+
+> boat_gone | *POP!* | 0! Elo? ELO?! | 0! Where are you?
+
+> boat_ride | *POP!* | 1: I am on a turtle. | 2: I noticed.
+
+> boat_ride_2 | 2: You may stay. | 2: But I am going the other way.
+
+> boat_roof | *POP!* | 0! Under here! Quick! | 1: You made a roof.
+
+> boat_roof_1 | 1: You hold it over ME. | 1: And you are getting wet.
+
+> boat_roof_0 | 0: I do not go PSSSH. | 0: I am waterproof. I am nine.
+
+> boat_roof_v1 | 1? Two hundred years. | 1? Nobody ever held a roof over me.
+
+> boat_land | *BUMP!* | 1! LAND! DRY LAND! I KISS IT! | 0: That was a worm, Elo.
+
+> boat_land_0 | 0! We did it! | 0! And nobody is melted!
+
+> boat_bye | 2: Goodbye, tall one. | 1! GOODBYE!
+
+> boat_bye_1 | 1: Two words in one day. | 1: Hello AND goodbye. | 1: Greta will be so proud.
+
+# Chapter 5: Down
 > stairs | *DRIP... DRIP...* | 0: Are you afraid? | 1: Always.
+
 > stairs_v1 | 1: People do not see it, because I am so tall.
 
 > stairs_v2 | 0! HELLO! | -! HELLO! HELLO! Hello... | 1: Even the echo says it better than me.
 
 > library | 0: Footprints! With a hole in the left heel! | 0: PAPA!
+
 > library_v1 | 1? She is sad. | 1? What do people say now? | 1? I just stand here.
 
 > library_v2 | 0: Thank you, Elo.
 
 > silver_s1 | 1! CLICK CLICK CLICK! | 0! SILVERFISH! I am on the table! | -! I am on YOU!
+
 > silver_s0 | 1: Click. Click. | -: Wait. They bring us a bag! | 1: Click!
 
 > library_v3 | 0: A letter from Papa! "I had ONE eye left over. It is for you." | 1: Number twelve!
 
-# Chapter 5: The Twelfth Eye
+# Chapter 6: The Twelfth Eye
 > endportal | *CLICK! CLICK! CLICK!* | 0: Elo? Why did you run away from there? | 1: Because of HER.
+
 > endportal_v1 | 1: The dragon. She wants no noise. | 1: I said hello once. She LOOKED at me. | 1: I have never been so small.
 
 > endportal_v2 | 0: This time we say it together. | 0: Hello is much easier with two. | *CLICK!*
+
 > stars | 1! ONE! | 0! TWO! | 2? Three.
 
 > stars_v1 | *WHOOOOSH!*
 
-# Chapter 6: The Quiet Island
+# Chapter 7: The Quiet Island
 > theend | 0: So many! | 0: And nobody says a word. | 1: Shhh.
+
 > crowd | 0: ... | 1: ... | 2: ...
 
 > crowd_v1 | -: It is the loneliest crowd in the world.
 
 > theend_v1 | 1: They used to SING. My grandmother told me. | 0: Look! A tent made of maps! | 0? A hole in his left boot...
+
 > papa | 1: You forgot your pencil. | 0! MIRA! | 1! PAPA!
 
 > papa_v1 | 0: You came all this way? | 1: With eleven eyes and a sandwich. | 2? I am not needed any more.
+
 > crowd_v2 | 1: What is that sound? | 2: I think they are HAPPY. | 0: Oh. I forgot that one.
 
-# Chapter 7: Her
+# Chapter 8: Her
 > dragon | *WHOOOOM!* | 0! WHO IS LAUGHING ON MY ISLAND?! | 2? My knees. My knees are so far away.
+
 > dragon_v1 | 1: Hello is easier with two... | 1? But my mouth is dry as sand. | 2? Then I go first.
 
 > hello | 1: Hel... | 1: Hel... | 0: You can do it, Elo!
+
 > hello_v1 | 1! HELLO! | *HELLO! HELLO! Hello...*
 
 > eye | 1: How are you? | 0: ... | 0! WHAT DID YOU ASK ME?!
 
-# Chapter 8: What the Dragon Said
+# Chapter 9: What the Dragon Said
 > eye_v1 | 1: How are you. | 1: I practised it for two hundred years. | 0: NOBODY ASKS THAT.
+
 > eye_v2 | 0: THEY COME WITH SWORDS. THEY SHOUT. | 0: EVERY SOUND WAS A FIGHT. | 0: SO I WANTED IT QUIET.
 
 > eye_v3 | -: And is it better now? | 0: NO. | 0: It is only quiet.
+
 > eye_v4 | 1? I know that feeling. | 1? She has nobody. And I have Greta.
 
 > gift_s1 | 2: This is Greta. She is a good listener. | 2: You can have her. | 1: FOR ME?
+
 > gift_s0 | 1: Nothing ever grew here. | *SNIFF.* | 1! AH... AH...
 
 > gift_s0_v1 | 0: Oh no.
 
-# Chapter 9: The Song
+# Chapter 10: The Song
 > gift_s0_v2 | *ATCHOOOOO!* | 0! HA HA HA! It was PURPLE! | 1: Excuse me.
+
 > crowd_v3 | 0: Krrk! | 1: Did you just LAUGH? | 2! KRRK! KRRK!
 
 > crowd_v4 | 1: Hello. | 0: Hello. Nice weather. | 1: We have no weather.
+
 > crowd_v5 | 2! KRRK KRRK KRRK!
 
 > song | 1: Hmmmmm... | 2: Hmmmmm... | -: Grandmother! She still knows the song!
 
 > song_v1 | 0! LA LAAA! | 1! LA LAAA! | 2! LA LAAA!
+
 > song_v2 | 3: I forgot the words. LA!
 
 > eye_v5 | 0: LOUDER, PLEASE. | *CLICK!* | 1: The way home is open!
 
-# Chapter 10: Hello
+# Chapter 11: Hello
 > wayhome | 2: You stay here now? | 0: Two places have my heart. That is hard. | 1: YOU HAVE LONG LEGS. VISIT BOTH.
+
 > wayhome_v1 | 1: BRING ME THE NEWS. | 1: AND MORE GRASS. | 3: And I bring back his map!
 
 > lighthouse | 1: The last map is ready. | 0: It does not say "Beware of the dragon". | 0: It says "Say hello first".
+
 > boots_v1 | 0: I bring back all the boots. | -: That one is mine! Come in for soup! | 0! SOUP!
 
 > dragongarden | 1: THIS ONE IS CALLED GRETA. | 1: THIS ONE IS GRETA TWO. | 0: And that one?
+
 > dragongarden_v1 | 1: KEVIN.
 
 > window | 0: Hello. | 0: How are you? | -: Fine, thanks! And you?
-
 THE END
 %elo 0.500,0.280 0.512,0.380
 %elo_v1 0.500,0.400 0.517,0.543
@@ -187,3 +259,25 @@ THE END
 %dragongarden 0.068,0.250 0.680,0.410
 %dragongarden_v1 - 0.500,0.420
 %window 0.620,0.360
+%boat_shore 0.321,0.606 0.666,0.364
+%boat_shore_1 - 0.5,0.546
+%boat_toe 0.228,0.603 0.608,0.32
+%boat_shore_0 0.5,0.546 -
+%boat_fold 0.363,0.529 0.591,0.439
+%boat_fold_1 - 0.5,0.536
+%boat_fold_0 0.5,0.543 -
+%boat_turtle 0.292,0.506 0.507,0.422 0.691,0.797
+%boat_turtle_1 -0.015,0.734 0.5,0.536 -
+%boat_turtle_2 - 0.074,0.103 0.5,0.571
+%boat_rain 0.369,0.551 0.587,0.465
+%boat_gone 0.369,0.551
+%boat_ride 0.238,0.586 0.693,0.306 0.6,0.785
+%boat_ride_2 - 0.538,0.075 0.5,0.579
+%boat_roof 0.398,0.586 0.577,0.504
+%boat_roof_1 - 0.5,0.536
+%boat_roof_0 0.5,0.543 1,0.315
+%boat_roof_v1 0.363,0.585 0.571,0.486
+%boat_land 0.185,0.481 0.37,0.218
+%boat_land_0 0.5,0.546 -
+%boat_bye 0.184,0.603 0.405,0.319 0.634,0.744
+%boat_bye_1 0.609,0.875 0.5,0.546 -

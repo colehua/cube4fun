@@ -1,111 +1,191 @@
 = CAPTAIN PUFF | The softest hero in the world
+
 # Chapter 1: A Hero Is Born. Sort of.
 > meadow | 0: I am Puff. I am a cloud. | 0: Hello! I am very soft! | 1: And very loud.
+
 > meadow_1 | 1: And I am Turbo. A snail. | 1: My name is a joke. I made it myself. It took a week.
 
 > meadow_0 | *FLAP!* | 0! A CAPE! It is a SIGN!
+
 > meadow_1_v1 | 1: It is a tablecloth. There is jam on it.
 
 > meadow_0_v1 | 0! From today on I am CAPTAIN PUFF! | 0! Defender of the weak! Enemy of the pointy!
+
 > meadow_1_v2 | 1: What is your super power? | *SILENCE.* | 1: Take your time.
 
 > meadow_v1 | 0: I can FLY! | 1: You float. | 0: I can FIGHT!
+
 > meadow_v2 | 1: You are made of nothing.
 
 > meadow_0_v2 | 0? Hmm. | 0! People can BOUNCE on me!
 
 > meadow_1_v3 | 1: So your super power is... being a pillow. | *BOING!*
+
 > meadow_0_v3 | 0! THE STRONGEST PILLOW IN THE WORLD!
 
 # Chapter 2: To the Rescue
 > town | 0! FEAR NOT! I AM HERE! | 1: Who are you? | 4: I have jam on my toast like that!
 
 > town_1 | 1! HELP! My cat is on the roof!
+
 > town_2 | 2! STAND BACK! I will save it with MY FACE!
 
 > town_2_v1 | *MEOWWW...* | *BOING!* | *...WWWOEM!*
+
 > town_1_v1 | 1! He bounced it back ONTO the roof! | 3: Give him a moment.
 
 > town_2_v2 | 2: I meant to do that. | *BOING!* | 2: And that.
+
 > town_2_v3 | *BOING!* | 2: And th... | *BOING!*
 
 > town_3 | 3: This cat is having the best day of its life.
 
 > town_0 | 0: Can I bounce too?
+
 > town_4 | 4! ME TOO! ME TOO!
 
 > town_v1 | *BOING! BOING! BOING!* | 0! WHEEEE! | 1! HIGHER!
+
 > town_v2 | 4! I CAN SEE MY SCHOOL! | 2: I am a HERO. My tummy hurts.
 
-# Chapter 3: The Gulper
+# Chapter 3: The Pointy One
+> dune | 1: Where are we? | 0: On patrol! Heroes go on patrol! | 1: This is a desert.
+
+> dune_0 | 0! LOOK! AN ENEMY! | 0! AND IT IS VERY POINTY!
+
+> dune_2 | 2: Hello. I am Spike. | 2: Please do not run away.
+
+> dune_v1 | 0! HANDS UP! | 2: They ARE up. They are always up.
+
+> dune_1 | 1: That is a cactus, Puff. | 1: It has four hundred points. You have none.
+
+> dune_2_v1 | 2: Nobody ever hugs me. | 2: Not even on my birthday.
+
+> dune_0_v1 | 0? A hero hugs EVERYBODY. | 0? Even if it is a bad idea.
+
+> dune_run | 0! I AM COMING! | 1: Puff. No. | 2! Puff. YES!
+
+> dune_hug | *POP! POP! POP!* | 0! OW! OW! LOVELY! OW!
+
+> dune_hug_2 | 2! MY FIRST HUG!
+
+> dune_hug_v1 | 0: Turbo? | 0: I cannot get off.
+
+> dune_pull | 1: I am pulling your cape. | 1: I pull very hard. | 1: In one hour you will feel it.
+
+> dune_pop | *PLOPP!* | 0! WHEEEEE! | 1: There. One hour.
+
+> dune_needles | 1: You look like a hedgehog. | 0: I am a very SOFT hedgehog.
+
+> dune_needles_2 | 2: I am so sorry. | 2: It always ends like this.
+
+> dune_needles_0 | 0! Do not cry, Spike! | 0! A hero always has an idea! | 0: Does anybody have an idea?
+
+> dune_kid | 3! I have an idea! | 3! I have SOCKS!
+
+> dune_kid_3 | 3: Forty of them. | 3: My granny never stops knitting.
+
+> dune_socks | 3: One sock for every point. | 2: That tickles! | 1: This one has a hole. Perfect.
+
+> dune_wool | *TA-DAAA!* | 2! I AM WARM! | 2! I AM WOOLLY!
+
+> dune_all | *SQUISH!* | 0! NOW THAT is a hug! | 3! Me too!
+
+> dune_all_2 | 2: Can we do this again tomorrow? | 0: Every single day.
+
+> dune_home | 1: So your enemy was pointy. | 0: Only on the outside.
+
+> dune_home_1 | 1: By the way. There is still one point in your bottom. | 0! OW!
+
+# Chapter 4: The Gulper
 > gulp | *RRRRRRRRRRR!* | 0! I AM THE GULPER! I CLEAN EVERYTHING! | 6! IT EATS CLOUDS!
 
 > gulp_0 | 0! CLOUDS ARE DUST! DUST IS DIRT! DIRT GOES IN THE BAG! | *SLUUUURP!*
+
 > gulp_2 | 2! AAAH! I am not dirt! I had a BATH on Sunday!
 
 > gulp_3 | 3! IT HAS MY COUSIN! | *SLURP!* | 3! IT HAS MY OTHER COUS...
+
 > gulp_3_v1 | *SLURP!*
 
 > gulp_6 | 6! And my SOCK! | *SLURP!* | 6! Both socks!
 
 > chase_1 | 1! STOP, YOU NOISY NOSE! | 1: Turbo! Follow that vacuum!
+
 > chase_2 | 2: Right behind you. | 2: See you on Thursday.
 
 > chase | *VROOOOM!* | 1! GIVE BACK MY COUSINS! | 0: YOU ARE ALSO DUST.
+
 > chase_v1 | 2: I have moved one step. I am sweating.
 
 > chase_0 | 0: SPECIAL PROGRAM: EXTRA STRONG. | *CLICK.*
+
 > chase_1_v1 | 1? Oh dear. | *SLUUUUUUURP!* | 1! TELL MY TABLECLOTH I LOVE IIIIIT!
 
-# Chapter 4: Inside the Bag
+# Chapter 5: Inside the Bag
 > inside | *PLOP!* | 4: Where am I? | 0: In the bag.
+
 > inside_v1 | 1: With the socks. | 2: It smells of old toast.
 
 > inside_0 | 0: We are lost! We are only clouds! | *SNIFF.*
+
 > inside_4 | 4! ONLY clouds?! Do you know what clouds can DO?
 
 > inside_2 | 2: Float? | 1: Look like a bunny? | 0: Look like a FAT bunny?
+
 > inside_4_v1 | 4! BOUNCE! | 4! What happens if we ALL bounce at the SAME TIME?
 
 > inside_3 | 3: We get sick?
+
 > inside_4_v2 | 4: Yes. But also: BOOM.
 
 > inside_v2 | 2: A red button! DO NOT PRESS. | 1: It says do not press. | 4: Then we do not press it.
+
 > inside_v3 | 4! We BOUNCE on it!
 
 > chase_2_v1 | Outside... | 2: I am nearly there. | 2: Do not start without me.
+
 > inside_v4 | 4! ONE! | 0! TWO! | 3! What comes after two?!
 
 > inside_v5 | 4! THREEEEE!
 
 > inside_4_v3 | *BOING!* | *BOING! BOING!* | *BOINGBOINGBOING!*
+
 > chase_0_v1 | 0: WHY AM I DANCING? | *HIC!* | 0: I DO NOT DANCE.
 
 > chase_0_v2 | *HIC!*
 
-# Chapter 5: Boom
+# Chapter 6: Boom
 > boom | *KA-FLOOOOF!* | 5! FREEEEE! | 3! WE ARE FREE!
+
 > boom_v1 | 0: MY TUMMY!
 
 > boom_3 | 3! It is raining SOCKS!
+
 > boom_0 | 0: NOW EVERYTHING IS DIRTY AGAIN. | 0: I CLEANED FOR NINE YEARS. | *SNIFF.*
 
 > boom_5 | 5: Wait. Are you... crying? | 5: Vacuums can cry?
+
 > boom_0_v1 | 0: IT IS ONLY WATER IN THE HOSE. | *HONK!*
 
 > boom_0_v2 | 0: NOBODY EVER SAYS: COME IN, GULPER. | 0: THEY ONLY SAY: LOOK, HERE IS A CRUMB.
+
 > boom_5_v1 | 5? Oh no. He is not a villain. | 5? He is LONELY. And I already have the cape on.
 
 > friend_1 | 1: Do you want to bounce? | *CRICKET. CRICKET.*
+
 > friend_0 | 0: I WEIGH FOUR HUNDRED KILOS. | 1: I am the strongest pillow in the world.
 
 > friend_1_v1 | 1! Come on, big nose! JUMP!
+
 > friend_0_v1 | 0: ONE. | 0: TWO. | 0! WHEEEEEEE!
 
 > friend | *BOOOOOOOING!* | 0! AGAIN! AGAIN! | 1: Ow.
+
 > friend_v1 | 1! I mean: AGAIN!
 
 > friend_2 | On Thursday... | 2! STOP, YOU EVIL... | 2: Oh. Is it over?
+
 > friend_2_v1 | 2: I brought a stick.
 
 > friend_3 | 3: You missed everything! | 2: I always miss everything. It is very relaxing.
@@ -113,8 +193,8 @@
 > town_v3 | 4: Now he cleans on Mondays. And BOUNCES on Fridays! | 0! Hooray for Captain Puff! | 1: And hooray for the jam!
 
 > friend_v2 | 0: PUFF? THERE IS A CRUMB ON YOUR CAPE. | 1: That is my MEDAL. | *SLURP!*
-> friend_v3 | 1! HEY!
 
+> friend_v3 | 1! HEY!
 THE END
 %meadow 0.37,0.591 0.661,0.684
 %meadow_1 - 0.5,0.558
@@ -187,3 +267,27 @@ THE END
 %town_v3 0.293,0.613 0.227,0.505 0.537,0.604 0.691,0.718 0.839,0.617
 %friend_v2 0.67,0.474 0.391,0.663 0.132,0.811 0.562,0.774
 %friend_v3 0.676,0.502 0.38,0.636 0.201,0.699 0.456,0.733
+%dune 0.272,0.571 0.124,0.694 0.735,0.579
+%dune_0 0.5,0.558 0.168,0.835 -
+%dune_2 - - 0.5,0.546
+%dune_v1 0.252,0.556 0.127,0.67 0.772,0.594
+%dune_1 1.016,0.119 0.5,0.555 -
+%dune_2_v1 - - 0.5,0.544
+%dune_0_v1 0.5,0.557 0.246,0.793 -
+%dune_run 0.437,0.551 0.1,0.699 0.815,0.578
+%dune_hug 0.538,0.602 0.159,0.735 0.676,0.559
+%dune_hug_2 0.127,0.685 - 0.5,0.548
+%dune_hug_v1 0.512,0.608 0.09,0.722 0.705,0.561
+%dune_pull 0.615,0.601 0.023,0.68 0.745,0.54
+%dune_pop 0.365,0.735 0.11,0.787 0.761,0.661
+%dune_needles 0.35,0.465 0.541,0.738 0.823,0.545
+%dune_needles_2 - - 0.5,0.546
+%dune_needles_0 0.5,0.566 - -
+%dune_kid 0.248,0.588 0.109,0.697 0.765,0.574 0.544,0.619
+%dune_kid_3 -0.027,0.506 - 0.908,0.487 0.5,0.546
+%dune_socks 0.249,0.607 0.061,0.73 0.685,0.54 0.504,0.604
+%dune_wool 0.177,0.621 0.927,0.752 0.517,0.521 0.723,0.602
+%dune_all 0.356,0.565 0.572,0.771 0.542,0.533 0.674,0.613
+%dune_all_2 0.148,0.615 - 0.5,0.555 0.743,0.699
+%dune_home 0.427,0.545 0.729,0.728 0.237,0.549
+%dune_home_1 0.094,0.34 0.5,0.561 -0.012,0.453

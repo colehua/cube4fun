@@ -60,7 +60,25 @@
         return [...a, ...b, a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     };
     const roll = (view, right, down) => tidy(mul(mul(around(0, down), around(1, right)), view)); // right and down: as you see them on the screen
-    Object.assign(api, { roll });
+    // The view with one direction of the cube at the bottom: from the four ways to stand like that, the one that needs the shortest turn
+    const STAND = mul(around(0, 0.50), around(1, -0.62));
+    function standOn(view, down) {
+        const axis = down.findIndex((v) => v), side = axis === 1 ? (down[1] < 0 ? around(0, 0) : around(0, Math.PI)) : axis === 0 ? around(2, down[0] * -Math.PI / 2) : around(0, down[2] * Math.PI / 2);
+        let best = null, near = -9;
+        for (let k = 0; k < 4; k++) { const v = tidy(mul(mul(STAND, around(1, k * Math.PI / 2)), side)), same = v.reduce((n, c, i) => n + c * view[i], 0); if (same > near) { near = same; best = v; } }
+        return best;
+    }
+    // a part of the way from one view to another, k = 0 to 1
+    function between(a, b, k) {
+        const t = [0, 1, 2].map((i) => a.slice(i * 3, i * 3 + 3)), d = new Array(9).fill(0); // d = b * (a turned back)
+        for (let i = 0; i < 3; i++) for (let c = 0; c < 3; c++) for (let q = 0; q < 3; q++) d[c * 3 + i] += b[q * 3 + i] * t[q][c];
+        const angle = Math.acos(Math.max(-1, Math.min(1, (d[0] + d[4] + d[8] - 1) / 2))); if (angle < 1e-4) return b.slice();
+        let n = [d[5] - d[7], d[6] - d[2], d[1] - d[3]]; const l = Math.hypot(...n);
+        if (l > 1e-3) n = n.map((v) => v / l); else { const w = [d[0], d[4], d[8]], m = w.indexOf(Math.max(...w)), z = [d[m * 3], d[m * 3 + 1], d[m * 3 + 2]]; z[m] += 1; const h = Math.hypot(...z); n = z.map((v) => v / h); } // exactly half a turn
+        const s = Math.sin(angle * k), c = Math.cos(angle * k), o = 1 - c, [x, y, z] = n;
+        return tidy(mul([c + x * x * o, x * y * o + z * s, x * z * o - y * s, x * y * o - z * s, c + y * y * o, y * z * o + x * s, x * z * o + y * s, y * z * o - x * s, c + z * z * o], a));
+    }
+    Object.assign(api, { roll, standOn, between });
 
     const LIGHT = `
         vec3 studio(vec3 d) { // the room that the plastic mirrors: a big lamp above, one at each side, a soft floor
@@ -158,7 +176,7 @@
 
         const calm = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         const puzzle = createPuzzle();
-        let view = mul(around(0, 0.50), around(1, -0.62)), spin = 0, fall = 0, turn = null, queue = [], history = [], seen = true, frame = 0, last = 0, idle = 0, demo = !calm, playing = false, moves = 0, t0 = 0, lens = [1, 1], grab = null, lost = false;
+        let goal = null, view = STAND.slice(), spin = 0, fall = 0, turn = null, queue = [], history = [], seen = true, frame = 0, last = 0, idle = 0, demo = !calm, playing = false, moves = 0, t0 = 0, lens = [1, 1], grab = null, lost = false;
         const tell = (text) => { if (say) say.textContent = text; };
         const wake = () => { if (!frame && seen && !lost) { last = 0; frame = requestAnimationFrame(tick); } };
 
@@ -235,10 +253,10 @@
                 turn.angle = turn.from + (end - turn.from) * e;
                 if (k >= 1) { const done = turn; turn = null; if (done.dir) finished(done); }
             }
-            if (!grab) { if (Math.abs(spin) + Math.abs(fall) > 0.001) view = roll(view, spin * dt, fall * dt); spin *= Math.exp(-dt * 1.6); fall *= Math.exp(-dt * 1.6); if (demo) view = tidy(mul(view, around(1, dt * 0.28))); }
+            if (goal) { goal.t = Math.min(1, goal.t + dt / (calm ? 0.01 : 0.7)); const e = goal.t * goal.t * (3 - 2 * goal.t); view = between(goal.from, goal.to, e); if (goal.t >= 1) goal = null; } else if (!grab) { if (Math.abs(spin) + Math.abs(fall) > 0.001) view = roll(view, spin * dt, fall * dt); spin *= Math.exp(-dt * 1.6); fall *= Math.exp(-dt * 1.6); if (demo) view = tidy(mul(view, around(1, dt * 0.28))); }
             if (demo && !turn && !queue.length) { idle += dt; if (idle > 1.4) { idle = 0; if (history.length > 11) push(history.slice().reverse().map(([a, l, d]) => [a, l, Math.abs(d) === 2 ? 2 : -d]), false, 'demo'); else push(randomMoves(1), false, 'demo'); } }
             draw();
-            if (turn || queue.length || demo || Math.abs(spin) + Math.abs(fall) > 0.02 || grab) { if (seen && !lost) frame = requestAnimationFrame(tick); }
+            if (turn || queue.length || demo || goal || Math.abs(spin) + Math.abs(fall) > 0.02 || grab) { if (seen && !lost) frame = requestAnimationFrame(tick); }
         }
 
         // ---- touch and mouse
@@ -253,7 +271,7 @@
         }
         const stopDemo = () => { if (demo) { demo = false; queue = queue.filter((q) => q.who !== 'demo'); tell('👆 Drag a sticker to turn it. Drag next to the cube to turn it any way you like.'); } };
         canvas.addEventListener('pointerdown', (ev) => {
-            stopDemo(); spin = fall = 0;
+            stopDemo(); spin = fall = 0; goal = null;
             grab = { x: ev.clientX, y: ev.clientY, lx: ev.clientX, on: turn || queue.length ? null : hit(ev), angle: 0 };
             try { canvas.setPointerCapture(ev.pointerId); } catch (_) { /* old browser */ }
             wake();
@@ -261,7 +279,7 @@
         canvas.addEventListener('pointermove', (ev) => {
             if (!grab) return;
             const dx = ev.clientX - grab.x, dy = ev.clientY - grab.y;
-            if (!grab.on) { view = roll(view, dx * 0.009, dy * 0.009); spin = dx * 0.35; fall = dy * 0.35; grab.x = ev.clientX; grab.y = ev.clientY; return; }
+            if (!grab.on) { mark(-1); view = roll(view, dx * 0.009, dy * 0.009); spin = dx * 0.35; fall = dy * 0.35; grab.x = ev.clientX; grab.y = ev.clientY; return; }
             if (grab.layer === undefined) {
                 if (Math.hypot(dx, dy) < 9) return;
                 let best = 0;
@@ -288,6 +306,18 @@
         canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
         const button = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
         button('home-cube-mix', () => { stopDemo(); if (queue.length || turn) return; playing = true; moves = 0; push(randomMoves(22), true, 'mix'); tell('🔀 Mixed! Can you solve it? The clock starts with your first turn.'); });
+        // 🎨 which colour is at the bottom? The button opens six colours
+        const NAMES = ['red', 'orange', 'white', 'yellow', 'green', 'blue'], open = document.getElementById('home-cube-down'), shelf = document.getElementById('home-cube-colours'), dots = [];
+        function mark(k) { dots.forEach((d, i) => d.setAttribute('aria-pressed', String(i === k))); }
+        function bottom(k) {
+            stopDemo(); spin = fall = 0; grab = null;
+            const piece = puzzle.pieces.find((p) => p.home[k >> 1] === (k & 1 ? -1 : 1) && Math.abs(p.home[0]) + Math.abs(p.home[1]) + Math.abs(p.home[2]) === 1); // the middle piece of that colour, wherever it is now
+            goal = { from: view.slice(), to: standOn(view, piece.pos), t: 0 }; mark(k); tell('🎨 The ' + NAMES[k] + ' side is at the bottom now.'); wake();
+        }
+        if (open && shelf) {
+            NAMES.forEach((name, k) => { const d = document.createElement('button'); d.type = 'button'; d.className = 'home-dot'; d.title = name; d.setAttribute('aria-label', 'Put ' + name + ' at the bottom'); d.setAttribute('aria-pressed', 'false'); d.style.background = 'rgb(' + COLOURS[k].map((v) => Math.round(255 * Math.pow(v, 0.45))) + ')'; d.addEventListener('click', () => { if (turn || queue.some((q) => q.who !== 'demo')) return; bottom(k); }); dots.push(d); shelf.appendChild(d); });
+            open.addEventListener('click', () => { shelf.hidden = !shelf.hidden; open.setAttribute('aria-expanded', String(!shelf.hidden)); if (!shelf.hidden) tell('🎨 Which colour do you want at the bottom?'); });
+        }
         button('home-cube-solve', () => {
             stopDemo(); if (queue.length || turn) return; playing = false;
             if (!history.length) { tell('✅ It is solved already. Press Scramble first!'); return; }
@@ -298,7 +328,7 @@
         if (typeof IntersectionObserver === 'function') new IntersectionObserver((list) => { seen = list[list.length - 1].isIntersecting && !document.hidden; wake(); }).observe(canvas);
         document.addEventListener('visibilitychange', () => { seen = !document.hidden; wake(); });
         window.addEventListener('resize', wake);
-        Object.assign(api, { puzzle, state: () => ({ turn, queue, history, playing, moves, demo, view: view.slice() }), draw });
+        Object.assign(api, { puzzle, state: () => ({ turn, queue, history, playing, moves, demo, view: view.slice(), goal }), draw, bottom });
         wake();
     }
 

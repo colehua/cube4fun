@@ -1,81 +1,156 @@
 = MUDGRUMP AND THE BIG WASH | The dirtiest hero of all time
+
 # Chapter 1: A Nice Dirty Day
 > swamp | 0: I am a MONSTER. | 1: No, you are not. | 2: You are a puddle with eyebrows.
 
 > swamp_0 | 0! GRRRR! | 0: Was that scary? | 0: Tell me the truth.
+
 > swamp_1 | 1: I have seen scarier soup.
 
 > swamp_0_v1 | 0: Today I will scare the TOWN! | 0: I practised in the mirror. | 0: The mirror got dirty.
+
 > swamp_2 | 2: Take a jumper. | 0: Monsters do not wear jum... | 0: Which colour?
 
 > town | *SPLODGE! SPLODGE!* | 0! GRAAAH! FEAR ME! | 1! AAAAH!
+
 > town_v1 | 2! MY CLEAN STREET!
 
 > town_2 | 2! I MOPPED THAT! | 2! TWICE!
+
 > town_0 | 0: They ran away! | 0: It worked! | 0? Why does it not feel nice?
 
 > town_1 | 1! HE TOUCHED MY SHOE! | 1! IT IS BROWN NOW! | 2: Your shoe was always brown.
+
 > town_v2 | 2! We need HELP! | 2! We need SOAP! | 0: What is soap?
 
-# Chapter 2: Professor Bubbles
+# Chapter 2: The School of Scary
+> fang | 0: Excuse me. Are you the scary wolf? | 1: Who wants to know? | 0: A puddle with eyebrows.
+
+> fang_1 | 1: I am Fang. | 1: I teach SCARY. | 1: Lesson one. Teeth.
+
+> fang_teeth | *GRRRAAAR!* | 0: Wow.
+
+> fang_teeth_0 | 0! Grrraaar! | 0: I have no teeth. | 0: I do have a leaf.
+
+> fang_shadow | 1: Lesson two. Be a dark shadow. | 0! Am I dark? | 1: You are brown. It is a start.
+
+> fang_bush | 1: Lesson three. Hide. Then jump out! | 2: La la la. Grass. La la la.
+
+> fang_bush_2 | 2: Hello, grass. | 2: Goodbye, grass.
+
+> fang_boo | *RUSTLE!* | 0! BOOOOO! | 2: Oh. Hello, dear.
+
+> fang_lick | *SLURP.* | 2: You had a leaf on your nose. | 2: Much better.
+
+> fang_lick_1 | 1: She did not run. | 1: She WASHED you.
+
+> fang_boo_v1 | 0! BOOOOO AGAIN! | 2: How nice. He can talk.
+
+> fang_hop | *SPLOT! SPLOT!* | 2! HE IS SO SQUISHY! | 3! AGAIN! AGAIN!
+
+> fang_hop_0 | 0: They are jumping on me. | 0: Is that a good sign?
+
+> fang_hop_1 | 1: You are the worst monster I ever had. | 1: Now watch ME.
+
+> fang_howl | *AROOOOOOOO!* | 0: Oooh. Now THAT is scary.
+
+> fang_howl_1 | 1: You see? | 1: Nobody in this forest is as brave as...
+
+> fang_hen | 2: Bawk. | 1! EEEEEEK! | 1! A CHICKEN!
+
+> fang_arms | 1! IT LOOKED AT ME! | 0: There, there. | 2: Bawk?
+
+> fang_arms_1 | 1? You tell NOBODY. | 1? It has such small eyes.
+
+> fang_arms_0 | 0: Everybody is afraid of something. | 0: I just do not know my something yet.
+
+> fang_nest | 0: Look. She only wants to sit down. | 2: Bawk.
+
+> fang_nest_0 | 0: She is warm. | 0: I think I am a nest now.
+
+> fang_pat | 1? Hello... chicken. | 2: Bawk. | 0: You see? No teeth at all.
+
+> fang_paper | 1: You passed. Here is your paper. | 0! What does it say? | 1: It says: NEARLY SCARY.
+
+> fang_paper_0 | 0! NEARLY! | 0! I am NEARLY something!
+
+> fang_paper_1 | *SNIFF.* | 1: That is odd. | 1: Who smells of ROSES?
+
+# Chapter 3: Professor Bubbles
 > prof | *POP! POP! POP!* | 0! I AM PROFESSOR BUBBLES! | 0! I WASH ANYTHING!
+
 > prof_v1 | 1! HOORAY! | 2: How much does it cost?
 
 > prof_0 | 0: It is FREE! | 0: I just LOVE it! | 0! I washed a FISH this morning!
+
 > prof_0_v1 | 0! It said NOTHING! It was so HAPPY!
 
 > prof_2 | 2: That is a strange robot. | 2: Can he do windows?
 
 > prof_0_v2 | 0! WINDOWS! DOORS! DOGS! | *SCRUB SCRUB!* | 0! Is this your GRANDPA? He is DUSTY!
+
 > prof_1 | 1: He washed my sandwich. | 1: It tastes of roses.
 
 > toomuch | Lunch time | *FOAM! FOAM! FOAM!* | 1! IT IS EVERYWHERE!
+
 > toomuch_v1 | 2! STOP! WE ARE CLEAN NOW! | 0! CLEAN IS NEVER CLEAN ENOUGH!
 
 > toomuch_1 | 1! I SLIPPED! | *WHEEEE!* | 1! I SLIPPED AGAIN!
+
 > toomuch_1_v1 | *WHEEEE!* | 1: This is quite fun. | *BONK!*
 
 > toomuch_2 | 2: I cannot find my house. | 2: I cannot find my FEET.
 
 > toomuch_0 | 0: ONE more spot. | 0: I can SMELL it. | *SNIFF SNIFF!*
+
 > toomuch_0_v1 | 0! MUD!
 
-# Chapter 3: The Bath
+# Chapter 4: The Bath
 > swamp_0_v2 | 0: Hello? | 0: Why does it smell of roses?
+
 > bath | *SPLASH!* | 0! LET ME OUT! | 1! HOLD STILL! BEHIND THE EARS!
 
 > bath_v1 | 0! I HAVE NO EARS!
 
 > bath_0 | 0! THAT TICKLES! | 0! HEE HEE! STOP! | 0! I am a MONSTER! HEE HEE!
+
 > bath_1 | 1! MORE FOAM! | 1! MORE WATER! | 1: Oh.
 
 > bath_1_v1 | 1: The water is getting very brown. And he is getting very SMALL.
 
 > tiny | *POP!* | 0: What happened? | 0: Why are you so BIG?
+
 > tiny_v1 | 1: I washed you. | 1: There was... not much inside.
 
 > tiny_0 | 0: I am a MINI monster. | 0! Grrr. | *SQUEAK!*
+
 > tiny_0_v1 | 0: Did I just SQUEAK?
 
 > tiny_1 | 1: You were ALL mud. | 1: I have washed away a whole PERSON. | 1? Maybe I wash too much.
 
 > tiny_0_v2 | 0: You think? | 0: You washed a SANDWICH.
+
 > tiny_1_v1 | 1: It was a dirty sandwich.
 
 > tiny_v2 | 0: I am cold. | 1: Here. A flannel. | 0: It has ducks on it.
+
 > tiny_v3 | 1: It is my best one. | 0: ... | 0: I like the ducks.
 
-# Chapter 4: The Flood
+# Chapter 5: The Flood
 > flood | 0! Rain plus soap makes... | *FWOOOOSH!* | 1! A FOAM WAVE!
+
 > flood_v1 | 2! THE TOWN IS SLIDING AWAY! | 0! I CANNOT STOP IT!
 
 > flood_1 | 1! I am on a DOOR! | 1! It is a very FAST door!
+
 > flood_2 | 2! There goes the baker! | 2! There goes the BAKERY! | 2: There goes lunch.
 
 > flood_0 | 0! I scrub and scrub! It gets MORE! | 0! Soap does not stop SOAP!
+
 > tiny_0_v3 | 0: You know what stops soap? | 0: DIRT.
 
 > tiny_0_v4 | 0: Put me back in the swamp. | 0! QUICK! | 0: And I keep the flannel.
+
 > swamp_2_v1 | *PLOP!* | 2: He is growing! | 1: He is REALLY growing!
 
 > swamp_2_v2 | 2: That is MY half of the swamp!
@@ -83,35 +158,43 @@
 > swamp_1_v1 | 1: Grub? | 1: How much mud did you eat? | -! ALL OF IT.
 
 > wall | *DOOOOOM!* | 0! STOP! | 0! NOBODY! SLIDES! AWAY!
+
 > wall_v1 | 1! GO, GRUB! | 2! YOU ARE SO DISGUSTING! WELL DONE!
 
 > wall_0 | 0! GRRRRRRRR! | *EEEEK!* | 0: It WORKED!
+
 > wall_1 | 1: A wall of mud! | 1: He is stopping the whole flood! | 1: With his TUMMY!
 
 > flood_1_v1 | 1: The door has stopped. | 1: Can we do it again?
+
 > flood_2_v1 | 2: He saved us. | 2: The dirty one. | 2! THREE CHEERS FOR THE DIRTY ONE!
 
-# Chapter 5: Just Right
+# Chapter 6: Just Right
 > party | *HIP HIP SPLODGE!* | 2! HOORAY FOR GRUB! | 0: They are not running away.
+
 > party_v1 | 1: You have something on your face. | 0: It is my FACE.
 
 > party_1 | 1: I found something out. | 1: A little dirt is all right. | *SPLAT!*
+
 > party_1_v1 | 1! IT IS ON ME! | 1: ... | 1: It is all right. It is all right. It is all right.
 
 > party_0 | 0: And I found something out too. | 0: Being scary is not so nice. | 0: Being HUGGED is nice.
 
 > party_2 | 2! GROUP HUG! | *SQUELCH!* | 2: My mum will scream.
+
 > party_3 | 3: Now THAT will be scary.
 
 > town_2_v1 | 2! LOOK AT YOUR SHOES! | *AAAAAAAH!*
+
 > town_0_v1 | 0: Wow. | 0: She is GOOD. | 0: Can she teach me?
 
 > tiny_v4 | Sunday | 1: Just the toes? | 0: Just ONE toe.
+
 > tiny_v5 | 0: And bring the ducks.
 
 > swamp_v1 | 1: You smell of roses. | 0: I do NOT. | 2: A bit.
-> swamp_v2 | 0! GRRRR! | 1: Ooh. That one was nearly scary.
 
+> swamp_v2 | 0! GRRRR! | 1: Ooh. That one was nearly scary.
 THE END
 %swamp 0.5,0.603 0.156,0.723 0.834,0.716
 %swamp_0 0.5,0.555 - -
@@ -182,3 +265,29 @@ THE END
 %tiny_v5 0.339,0.748 0.794,0.508
 %swamp_v1 0.51,0.603 0.145,0.702 0.873,0.803
 %swamp_v2 0.49,0.601 0.12,0.808 0.849,0.694
+%fang 0.263,0.676 0.639,0.425
+%fang_1 - 0.5,0.568
+%fang_teeth 0.221,0.652 0.581,0.442
+%fang_teeth_0 0.5,0.55 -
+%fang_shadow 0.392,0.491 0.68,0.652
+%fang_bush 0.353,0.618 0.21,0.56 0.731,0.597
+%fang_bush_2 - - 0.5,0.555
+%fang_boo 0.48,0.506 0.176,0.574 0.698,0.612
+%fang_lick 0.443,0.616 0.144,0.563 0.575,0.589
+%fang_lick_1 - 0.5,0.561 -
+%fang_boo_v1 0.44,0.492 0.196,0.555 0.672,0.639
+%fang_hop 0.515,0.619 0.129,0.592 0.543,0.356 0.74,0.535 0.316,0.642
+%fang_hop_0 0.5,0.558 - 0.548,0.08 0.888,0.389 0.133,0.566
+%fang_hop_1 - 0.5,0.561 - - 0.859,0.707
+%fang_howl 0.209,0.744 0.553,0.435
+%fang_howl_1 - 0.5,0.568
+%fang_hen 0.177,0.632 0.324,0.509 0.814,0.618
+%fang_arms 0.385,0.607 0.459,0.352 0.803,0.667
+%fang_arms_1 0.52,0.811 0.5,0.556 -
+%fang_arms_0 0.5,0.564 0.591,0.138 -
+%fang_nest 0.378,0.63 0.648,0.577 0.376,0.266
+%fang_nest_0 0.5,0.561 0.895,0.48 0.503,0.047
+%fang_pat 0.202,0.603 0.536,0.494 0.502,0.634
+%fang_paper 0.325,0.67 0.669,0.579 0.981,0.709
+%fang_paper_0 0.5,0.556 - -
+%fang_paper_1 - 0.5,0.568 0.805,0.695

@@ -1,122 +1,195 @@
 = GRUNK THE MIGHTY | How a small piglin became a big monster, and what happened next
+
 # Chapter 1: The Smallest Piglin
 > small | 1: Good morning, Grunk! Where are you? | 0: Under your elbow, Mum. | 0: Like yesterday.
+
 > small_v1 | 3: Is there a gap in our line? | 0: The gap is ME. | 4: The gap can talk!
 
 > snout | 1! Look, it is Grunk! Do not sneeze, or he flies away! | 2! HA HA HA! | 3! HA HA!
+
 > snout_v1 | 0! EEP! | 1: What was that? | 0: My angry voice.
 
 > snout_s0 | 0: Ha ha. Very funny. | 0? It is not funny at all.
+
 > small_v2 | 0? One day I will be SO big that nobody laughs at me. | 0? Nobody. Ever.
 
 # Chapter 2: The Door That Hummed
 > door | *MMMMMMMM!* | 0: A door that hums? | 0: It sounds like a bee that ate a church.
+
 > door_v1 | 0: A hole for a hand. A very, very small hand. | 0: Oh. | 0: Oh dear.
 
 > door_v2 | 0? A clever piglin goes home now. | *CLICK!* | 0? I am not so clever.
+
 > crown_s0 | 1: Finally! | 0: Did the hat say something? | 1! CROWN! Not hat!
 
 > crown_s0_v1 | 1: I waited nine hundred years for somebody small enough. | 1: What do you wish for? | 0: I want to be MIGHTY.
+
 > crown_s0_v2 | 1: Put me on. It costs almost nothing. | 0: Almost? | 1: Nice weather today, yes?
 
 # Chapter 3: Mighty
 > crown_s0_v3 | 0: It is much too big. It is a scarf. | *POP!* | 0! My FOOT!
+
 > monster | *POP! POP! POP!* | 0! WHAT IS HAPPENING?! | 1! MUM! THE CAVE IS FULL OF GRUNK!
 
 > monster_v1 | 0: I CAN HOLD A COW IN ONE HAND. | 0: COMFORTABLY.
+
 > monster_v2 | 0! THIS IS THE BEST DAY OF MY LIFE! | 1: It is the worst of mine.
 
 > monster_v3 | *DOOM! DOOM! DOOM!* | 0! HELLO! IT IS ME! | 1: ...
+
 > monster_v4 | 0? Nobody laughs. | 0? It is so quiet. It is beautiful.
 
 # Chapter 4: The King of Everything
 > throne | 2: What do you want for breakfast, O Mighty One? | 0! PANCAKES! AS BIG AS A DOOR! | 1: Which door?
+
 > throne_v1 | 2: The eggs are ready. | 0: THEY ARE SCRAMBLED. | 2: I was shaking, Sir.
 
 > throne_v2 | 0! BOO! | -: Boo hoo hoo! | 0: NOW THE GHAST CRIES. OOPS.
+
 > throne_v3 | 0: A SKELETON HAS NO BODY TO DANCE WITH! | 1! HA. HA. HA. | 2! HA! Very! Ha!
 
 > throne_v4 | 0? They do not laugh because it is funny. | 0? They laugh because they are afraid. I know that laugh.
+
 > throne_v5 | 3: You are not big enough yet. | 3: There is a green world above. It has never heard of you! | 0: THAT IS RUDE.
 
 > portal | 0: I GO UP NOW. | 1: Bye, Sir! | 2: No hurry, Sir!
 
 # Chapter 5: The Village
 > village | *DING! DONG!* | 0: NICE BELL. MINE NOW. | 1! THE BELL IS GONE!
+
 > village_v1 | 3! THE SKY HAS A FACE!
 
 > village_v2 | 0! I AM GRUNK THE MIGHTY! BE AFRAID! | 1! WE ARE! | 3! WE ARE VERY GOOD AT IT!
 
 > village_v3 | 2? I am only a bench. | 2? Benches do not fight.
+
 > poppy | 1: You are standing on my carrots. | 0! GRAAAAAAH!
 
 > poppy_v1 | 1: Now you are standing on my carrots AND you have bad breath. | 0: ... | 0: SORRY.
+
 > poppy_v2 | 1: My name is Poppy. I am seven and three quarters. | 0: I AM GRUNK. I AM... BIG.
 
 # Chapter 6: Carrots
 > garden | 1: Help me plant new ones, or go on being horrible. | 1: I have only one spare shovel. Please decide.
+
 > garden_v1 | 2: You are MIGHTY! Do not listen to her! | 0: I ONLY LOOK AT THE SHOVEL.
 
 > garden_v2 | *WHUMP!* | 1: Smaller! | -: Hello! I am Kevin. I was in a mine.
+
 > garden_v3 | 0: LIKE THIS? | 1: Perfect. | 0? Perfect! Nobody ever said that to me.
 
 > garden_v4 | 1: Why do you want everybody to be afraid? | 0: THEN THEY DO NOT LAUGH AT ME.
+
 > garden_v5 | 1: But then they do not laugh WITH you either. | 0: OH.
 
 > garden_v6 | 0: I COME BACK TOMORROW. THE SEEDS NEED WATER. | 1: Bring your own bucket.
+
 > garden_v7 | *SPLOOOOSH!* | 1: That is a LAKE! | 0: IT HAS FISH. IS THAT GOOD?
 
 > bell_s1 | 0: HERE IS YOUR BELL. DING. | 1: Thank you. It was very quiet at six. | 2! He is NICE!
 
-# Chapter 7: What Almost Nothing Costs
+# Chapter 7: Help from a Giant
+> help_apple | 1: Can you reach the apples, please? | 0: WHICH TREE? | 1: That one.
+
+> help_shake | *SHAKE! SHAKE! SHAKE!* | 1! ONLY THE APPLES! | 1! NOT THE TREE!
+
+> help_shake_0 | 0: THE TREE CAME WITH THEM.
+
+> help_plant | *PLOMP.* | 0: THERE. | 1: The other way round, Grunk.
+
+> help_cow | 2! MY COW IS ON THE ROOF! | 0: HOW DID SHE GET THERE? | 2: She does not want to talk about it.
+
+> help_cow_3 | 3: Moo.
+
+> help_carry | 0: I CAN HOLD A COW IN ONE HAND. | 1: You always said so!
+
+> help_carry_3 | 3: Moo? | 3: MOO.
+
+> help_carry_0 | 0? SHE IS WARM. | 0? SHE LICKED MY THUMB.
+
+> help_apple_1 | 1: Now smell this flower. | 1: It is a very good one.
+
+> help_sneeze | *AAAATCHOOOOO!* | 2! MY HAT! | 1! MY CHICKEN!
+
+> help_roof | 0: I FOUND YOUR ROOF. | 2: Oh! I thought it was just a sunny day.
+
+> help_apple_0 | 0: NOW I AM TIRED. | 0: BEING NICE IS HEAVY WORK.
+
+> help_hide_1 | 1: Then we play hide-and-seek! | 1: Eight... nine... TEN!
+
+> help_hide | 1: Hmmm. Where is Grunk? | 0? NOBODY CAN SEE ME.
+
+> help_hide_0 | *GIGGLE.* | 0? I AM SO GOOD AT THIS.
+
+> help_found | 1! FOUND YOU! | 0! HOW?!
+
+> help_sit | 1: You are good at being nice. | 0: IT TICKLES. IN HERE.
+
+> help_sit_1 | 1: That is your heart. | 1: It must be as big as my bed.
+
+> help_sit_0 | 0? WHEN I WAS SMALL, I ALREADY HAD THIS ONE.
+
+# Chapter 8: What Almost Nothing Costs
 > night | 1! Slide down his tail! | 2! AGAIN! AGAIN! | 0! HO HO HO!
+
 > night_v1 | 4: I am the mayor. This horn is my office. | 0: IT TICKLES.
 
 > night_v2 | 5: You are wasting me! I made you a STORM! | 5: And you water VEGETABLES! | 0: I LIKE VEGETABLES.
+
 > night_v3 | 5: Then hear the price. Every night you forget one thing. | 0? What is my mother's name?
 
 > sad | 0: I CANNOT FIND HER NAME. | 1: Grunk? Are you crying? | 0! TAKE IT BACK! PLEASE!
+
 > sad_v1 | 2: Oh no. I am not finished. | 2! TONIGHT YOU FORGET THE GIRL!
 
-# Chapter 8: The Storm
+# Chapter 9: The Storm
 > storm | *CRAAACK!* | 2! BOW! BOW, ALL OF YOU! | -! BAWK!
+
 > storm_v1 | 1! That is my CHICKEN!
 
 > storm_v2 | 0? No! That is not me! | 0? I am in here! Eep!
 
 > reach | 1! GRUNK! You are standing on my carrots AGAIN! | 2! HE DOES NOT KNOW YOU!
+
 > reach_v1 | 1: That is all right. I tell you again. | 1: I am Poppy. You are Grunk. | 1: You make PERFECT holes.
 
 > reach_v2 | 0? Perfect... | 0? I know that word! | 2! WHERE DID YOU HIDE THAT?!
+
 > reach_v3 | 0: IT WAS TOO SMALL FOR YOU TO FIND. | *POP!*
 
-# Chapter 9: Small Enough
+# Chapter 10: Small Enough
 > reach_v4 | 2! STOP! You will be NOBODY again! | 0: I will be GRUNK. | *POP! POP!*
+
 > shrink | *POP!* | 1: I have you! | 0: You are so BIG, Poppy!
 
 > shrink_v1 | 2: This is very embarrassing.
 
 > shrink_v2 | 2! I FIND ANOTHER! Somebody always wants to be big! | 1! It rolls away! | 1! The gap is too small!
+
 > shrink_v3 | 0: Too small? | 0: For ME?
 
 > well | 0: You waited nine hundred years for somebody small enough. | 0: Well. Here I am. | 2: Oh no.
+
 > well_v1 | 0! EEEEEEEEEP! | *KLING!* | 1! The stars fly out!
 
 > well_v2 | 0: MARIGOLD! My mum is called Marigold! | 0: I have to go home. | 1: I know. The carrots are ready on Sunday.
 
-# Chapter 10: The Gap in the Line
+# Chapter 11: The Gap in the Line
 > home | 0: Good morning... Where are you? | 1: Under your elbow, Mum. | 0! GRUNK!
+
 > home_v1 | 1: Mum? You can put me down now. | 0: After lunch.
 
 > bridge | 0: I broke your bridge. I am sorry. | 1: ... | 1: I have a shovel.
+
 > bridge_v1 | 1: When you were big, I was afraid all day. | 1: I did that to you too. Without the horns. | 0: Yes. You did.
 
 > bridge_v2 | 1: Sorry. | 0: That is a small word. | 0: I like small.
+
 > bridge_v3 | 0: A skeleton has no body to dance with! | 1! HA HA HA! | 2! HEE HEE HEE!
 
 > feast | 2: Your bucket is too big for you. | 0: Everything is too big for me. | 1: Pass the fish.
-> feast_v1 | -: Who is that little fellow? | 2: That is Grunk. The mightiest person I know. | 0! Eep!
 
+> feast_v1 | -: Who is that little fellow? | 2: That is Grunk. The mightiest person I know. | 0! Eep!
 THE END
 %small 0.506,0.570 0.194,0.400 0.344,0.380 0.680,0.400 0.836,0.390
 %small_v1 0.264,0.677 - 0.033,0.406 0.513,0.434 0.736,0.420
@@ -188,3 +261,23 @@ THE END
 %bridge_v3 0.500,0.376 0.139,0.225 0.861,0.258
 %feast 0.320,0.520 0.524,0.550 0.692,0.420
 %feast_v1 0.234,0.563 0.526,0.606 0.766,0.420
+%help_apple 0.391,0.45 0.683,0.69
+%help_shake 0.406,0.536 0.688,0.749
+%help_shake_0 0.5,0.574 -
+%help_plant 0.356,0.433 0.834,0.681
+%help_cow 0.273,0.55 0.352,0.737 0.526,0.687 0.623,0.245
+%help_cow_3 - - - 0.5,0.555
+%help_carry 0.412,0.464 0.849,0.705 0.727,0.653 0.464,0.442
+%help_carry_3 0.265,0.447 - - 0.5,0.532
+%help_carry_0 0.5,0.574 - - 0.515,0.74
+%help_apple_1 - 0.5,0.546
+%help_sneeze 0.337,0.47 0.693,0.692 0.814,0.641 0.683,0.456
+%help_roof 0.384,0.552 0.564,0.758 0.838,0.71
+%help_apple_0 0.5,0.574 -
+%help_hide_1 - 0.5,0.546
+%help_hide 0.51,0.497 0.243,0.709
+%help_hide_0 0.5,0.574 -
+%help_found 0.548,0.494 0.36,0.706
+%help_sit 0.393,0.422 0.714,0.621
+%help_sit_1 - 0.5,0.546
+%help_sit_0 0.5,0.571 -

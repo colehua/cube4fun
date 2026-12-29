@@ -6,7 +6,7 @@
 // "%picture 0.5,0.6 ..." tells where the heads of person 0, 1, 2 ... are, so that a bubble points to the mouth of its speaker
 (function (global) {
     'use strict';
-    const doc = global.document, KEY = 'cube_craft_books', V = 4;
+    const doc = global.document, KEY = 'cube_craft_books', V = 5;
     const BOOKS = [
         { id: 'puff', title: 'Captain Puff', about: 'The softest hero in the world. His super power: you can bounce on him.', color: '#be123c', cover: 'friend' },
         { id: 'bees', title: 'The Bee Team', about: 'Who stole the honey? And who is snoring?', color: '#b45309', cover: 'hive' },
