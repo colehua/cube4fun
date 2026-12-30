@@ -43,7 +43,7 @@
     <script src="arcade-realism-fx.js?v=4"></script>
     <script src="arcade-multiplayer.js?v=9"></script>
     <script src="arcade-likes-history.js?v=7"></script>
-    <script src="game-home.js?v=7"></script>
+    <script src="game-home.js?v=8"></script>
     <script src="arcade-admin.js?v=2" defer></script>
     <style>
         @media (prefers-reduced-motion: no-preference) {
@@ -1883,7 +1883,7 @@
         @media (hover: hover) and (pointer: fine) {
             .move-stick:not(.always):not(.held) { opacity: 0; pointer-events: none; }
         }
-        #panel-holeio .fs-canvas-fit { position: relative; }
+        #panel-holeio .fs-canvas-fit, #panel-circle .fs-canvas-fit { position: relative; }
         body.switch-fullscreen-mode #panel-holeio .fs-canvas-fit { touch-action: none; }
         /* A game is never higher than the window: you see all of it, with the buttons above it */
         body:not(.switch-fullscreen-mode) .fs-canvas-fit > canvas.arcade-canvas {
@@ -12218,7 +12218,7 @@
                     </div>
                 </div>
                 <div id="circle-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    ⭕ 47 crazy challenges on 8 maps! Stay inside the glowing circle and be the last cubie standing!
+                    ⭕ 47 crazy challenges on 8 giant maps! Stay inside the glowing circle and be the last cubie standing!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -12245,7 +12245,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    🕹️ <strong>WASD</strong>, arrows or the joystick = move • <strong>Space</strong> = jump • <strong>E</strong> = push 🥊 • <strong>Q</strong> / <strong>R</strong> or drag on the right side = turn the camera • Leave the circle and your hearts go down! 👑 Outlast all 11 cubies for +15 💰!
+                    🕹️ <strong>WASD</strong>, arrows or the joystick = move • <strong>Space</strong> = jump • <strong>E</strong> = push 🥊 • <strong>Q</strong> / <strong>R</strong> or drag on the right side = turn the camera • 💬 or <strong>/</strong> = chat • Leave the circle and your hearts go down! 👑 Outlast all 11 cubies for +15 💰!
                 </div>
             </div>
 
@@ -19111,7 +19111,7 @@
     <!-- ARCADE SYNTHESIS & GAME ENGINE SCRIPT -->
     <script src="cubecraft-books.js?v=7"></script>
     <script src="arcade-mega-200-catalog.js?v=4"></script>
-    <script src="game-packs.js?v=3"></script>
+    <script src="game-packs.js?v=4"></script>
     <script>if (window.GameHome) window.GameHome._start();</script>
     <script>
         // ==========================================
@@ -50617,7 +50617,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
     <!-- The games: their code loads after the home screen, see game-packs.js -->
     <script>
         window.GAME_PACK_FILES = [
-            'arcade-extra-games-a.js?v=38',
+            'arcade-extra-games-a.js?v=39',
             'arcade-extra-games-b.js?v=20',
             'arcade-extra-games-c.js?v=22',
             'arcade-extra-games-d.js?v=31',
@@ -50642,7 +50642,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             'arcade-extra-games-v.js?v=3',
             'arcade-extra-games-x.js?v=3',
             'arcade-extra-games-y.js?v=2',
-            'arcade-chat.js?v=1',
+            'arcade-chat.js?v=2',
             'arcade-extra-games-z.js?v=2',
             'arcade-extra-games-za.js?v=1',
             'arcade-extra-games-w.js?v=4',

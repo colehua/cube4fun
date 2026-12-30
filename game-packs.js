@@ -16,7 +16,7 @@
     const isMega = (id) => /^m_/.test(id) || id === 'mega200' || (Array.isArray(global.MEGA_200_GAMES) && global.MEGA_200_GAMES.some((g) => g && g.id === id));
     function needs(id) { // the files that a game needs, in the right order
         const list = [`${X}a.js`], own = packOf[id];
-        if (isMega(String(id))) list.push('arcade-mega-200-art.js', 'arcade-mega-200-engines-a.js', 'arcade-mega-200-engines-c.js', 'arcade-mega-200-engines-b.js'); else if (!own) return []; else { if (NEEDS_3D.includes(own.slice(X.length, X.length + 1))) list.push('arcade-mini3d.js'); if (/-z[a-z]?\.js$/.test(own)) list.push('arcade-chat.js'); if (own !== list[0]) list.push(own); }
+        if (isMega(String(id))) list.push('arcade-mega-200-art.js', 'arcade-mega-200-engines-a.js', 'arcade-mega-200-engines-c.js', 'arcade-mega-200-engines-b.js'); else if (!own) return []; else { if (NEEDS_3D.includes(own.slice(X.length, X.length + 1))) list.push('arcade-mini3d.js'); if (/-z[a-z]?\.js$/.test(own) || id === 'circle') list.push('arcade-chat.js'); if (own !== list[0]) list.push(own); }
         return list.filter((f) => files().some((q) => base(q) === f));
     }
     const has = (f) => Boolean(state[f] && state[f].ok), ready = (id) => needs(id).every(has);
