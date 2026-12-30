@@ -281,7 +281,8 @@
         cube_hideseek_best: '0',
         cube_hideseek_tell_best: '0', // Hide and Seek: "tell the seeker", 1 = bought
         cube_tycoon_best: '0',
-        cube_tycoon_save: '', // Cube Tycoon: the factory, cash, stars, gear, perks and codes
+        cube_tycoon_save: '', // Cube Tycoon: the one factory of the time before the worlds
+        cube_tycoon_worlds: '', // Cube Tycoon: all worlds with their names, factories, cash, stars and gear; perks and codes
         cube_gobblox_gun_best: '0', // the cube gun of Gobblox Escape, 1 = bought
         cube_cubegarden_best: '0',
         cube_boomerang_best: '0',
@@ -3345,6 +3346,14 @@
                 if (a && b) {
                     const size = (s) => (Number(s.s) || 0) * 67 + (Number(s.n) || 0), time = (s) => Number(s.t) || 0, [newer, older] = time(a) >= time(b) ? [a, b] : [b, a], both = (q) => [...new Set([a, b].flatMap((s) => (Array.isArray(s[q]) ? s[q] : [])))];
                     merged[k] = JSON.stringify({ ...(size(newer) >= size(older) || (Number(newer.z) || 0) > time(older) ? newer : older), k: both('k'), d: both('d') });
+                } else merged[k] = a ? l[k] : b ? c[k] : '';
+            } else if (k === 'cube_tycoon_worlds') { // all worlds of both stay: of each world the bigger factory and the newest name. A deleted world stays deleted
+                const open = (s) => { try { const o = JSON.parse(s || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (_) { return null; } }, a = open(l[k]), b = open(c[k]);
+                if (a && b) {
+                    const part = (o, q) => (o[q] && typeof o[q] === 'object' && !Array.isArray(o[q]) ? o[q] : {}), num = (v) => Number(v) || 0, size = (s) => num(s.s) * 5000 + num(s.n), best = (p, q) => { if (!p || !q) return p || q || null; const [n, o] = num(p.t) >= num(q.t) ? [p, q] : [q, p]; return size(n) >= size(o) || num(n.z) > num(o.t) ? n : o; };
+                    const x = { ...part(b, 'x'), ...part(a, 'x') }, w = {}, u = part(a, 'w'), v = part(b, 'w'), g = part(a, 'g'), h = part(b, 'g'), both = (q) => [...new Set([g, h].flatMap((s) => (Array.isArray(s[q]) ? s[q] : [])))], last = (id) => Math.max(num(w[id].m), w[id].s ? num(w[id].s.t) : 0);
+                    for (const id of new Set([...Object.keys(u), ...Object.keys(v)])) { const p = u[id], q = v[id]; if (!x[id] && (p || q)) w[id] = p && q ? { ...(num(p.r) >= num(q.r) ? p : q), s: best(p.s, q.s) } : p || q; }
+                    merged[k] = JSON.stringify({ v: 1, a: [a.a, b.a].filter((id) => w[id]).sort((p, q) => last(q) - last(p))[0] || '', w, x, g: { k: both('k'), d: both('d'), h: Math.max(num(g.h), num(h.h)) } });
                 } else merged[k] = a ? l[k] : b ? c[k] : '';
             } else if (k === 'cube_vault_finder_claimed' || k === 'cube_vault_cole_claimed' || k === 'cube_cubecraft_op_owned' || k === 'cube_cubecraft_realistic_owned' || k === 'cube_cubecraft_starter_owned') {
                 merged[k] = (l[k] === '1' || c[k] === '1') ? '1' : null;
