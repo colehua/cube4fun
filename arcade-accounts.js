@@ -279,6 +279,7 @@
         cube_gobblox_hard_best: '0',
         cube_bonkdummy_best: '0',
         cube_hideseek_best: '0',
+        cube_hideseek_tell_best: '0', // Hide and Seek: "tell the seeker", 1 = bought
         cube_tycoon_best: '0',
         cube_tycoon_save: '', // Cube Tycoon: the factory, cash, stars, gear, perks and codes
         cube_gobblox_gun_best: '0', // the cube gun of Gobblox Escape, 1 = bought
