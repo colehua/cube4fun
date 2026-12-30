@@ -279,6 +279,8 @@
         cube_gobblox_hard_best: '0',
         cube_bonkdummy_best: '0',
         cube_hideseek_best: '0',
+        cube_tycoon_best: '0',
+        cube_tycoon_save: '', // Cube Tycoon: the factory, cash, stars, gear, perks and codes
         cube_gobblox_gun_best: '0', // the cube gun of Gobblox Escape, 1 = bought
         cube_cubegarden_best: '0',
         cube_boomerang_best: '0',
@@ -3337,6 +3339,12 @@
             } else if (k === 'cube_garden_save') { // the garden that was played last; things bought with arcade coins are never lost
                 const open = (s) => { try { const o = JSON.parse(s || 'null'); return o && typeof o === 'object' ? o : null; } catch (_) { return null; } }, lg = open(l[k]), cg = open(c[k]);
                 if (lg && cg) { const best = (Number(lg.t) || 0) >= (Number(cg.t) || 0) ? lg : cg; merged[k] = JSON.stringify({ ...best, own: { ...(lg.own || {}), ...(cg.own || {}) } }); } else merged[k] = lg ? l[k] : cg ? c[k] : '';
+            } else if (k === 'cube_tycoon_save') { // the bigger factory stays (the newer one if both are the same, or after "start again from zero"); perks and codes of both stay
+                const open = (s) => { try { const o = JSON.parse(s || 'null'); return o && typeof o === 'object' ? o : null; } catch (_) { return null; } }, a = open(l[k]), b = open(c[k]);
+                if (a && b) {
+                    const size = (s) => (Number(s.s) || 0) * 67 + (Number(s.n) || 0), time = (s) => Number(s.t) || 0, [newer, older] = time(a) >= time(b) ? [a, b] : [b, a], both = (q) => [...new Set([a, b].flatMap((s) => (Array.isArray(s[q]) ? s[q] : [])))];
+                    merged[k] = JSON.stringify({ ...(size(newer) >= size(older) || (Number(newer.z) || 0) > time(older) ? newer : older), k: both('k'), d: both('d') });
+                } else merged[k] = a ? l[k] : b ? c[k] : '';
             } else if (k === 'cube_vault_finder_claimed' || k === 'cube_vault_cole_claimed' || k === 'cube_cubecraft_op_owned' || k === 'cube_cubecraft_realistic_owned' || k === 'cube_cubecraft_starter_owned') {
                 merged[k] = (l[k] === '1' || c[k] === '1') ? '1' : null;
             } else if (k === 'cube_vault_daily_date') {

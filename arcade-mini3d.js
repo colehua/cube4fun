@@ -6,17 +6,18 @@
 (function (global) {
     'use strict';
     const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
-    const hex = (c) => (Array.isArray(c) ? c : [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255));
+    const known = new Map(), hex = (c) => { if (typeof c !== 'string') return c; let v = known.get(c); if (!v) { const n = parseInt(c.slice(1, 7), 16); v = [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; known.set(c, v); } return v; }; // every colour is read only once
     const CUBE = ['#f8fafc', '#ef4444', '#2563eb', '#22c55e', '#f97316', '#facc15'];
 
-    // ---- Shapes. Every corner: place 3, direction 3, colour 3, own light 1
-    function builder() {
+    // ---- Shapes. Every corner: place 3, direction 3, colour 3, own light 1. simple = for things that are far away: no cut edges, fewer corners
+    function builder(simple) {
         const out = []; let m = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]; const stack = [];
         const times = (r, t) => { const [a, b, c, d, e, f, g, h, i, x, y, z] = m, q = []; for (let k = 0; k < 9; k += 3) q.push(r[k] * a + r[k + 1] * d + r[k + 2] * g, r[k] * b + r[k + 1] * e + r[k + 2] * h, r[k] * c + r[k + 1] * f + r[k + 2] * i); m = [...q, t[0] * a + t[1] * d + t[2] * g + x, t[0] * b + t[1] * e + t[2] * h + y, t[0] * c + t[1] * f + t[2] * i + z]; };
-        const put = (p, n, c, glow) => { const x = p[0] * m[0] + p[1] * m[3] + p[2] * m[6] + m[9], y = p[0] * m[1] + p[1] * m[4] + p[2] * m[7] + m[10], z = p[0] * m[2] + p[1] * m[5] + p[2] * m[8] + m[11]; let nx = n[0] * m[0] + n[1] * m[3] + n[2] * m[6], ny = n[0] * m[1] + n[1] * m[4] + n[2] * m[7], nz = n[0] * m[2] + n[1] * m[5] + n[2] * m[8]; const l = Math.hypot(nx, ny, nz) || 1; out.push(x, y, z, nx / l, ny / l, nz / l, c[0], c[1], c[2], glow || 0); };
+        const spot = (px, py, pz, vx, vy, vz, c, glow) => { const nx = vx * m[0] + vy * m[3] + vz * m[6], ny = vx * m[1] + vy * m[4] + vz * m[7], nz = vx * m[2] + vy * m[5] + vz * m[8], l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; out.push(px * m[0] + py * m[3] + pz * m[6] + m[9], px * m[1] + py * m[4] + pz * m[7] + m[10], px * m[2] + py * m[5] + pz * m[8] + m[11], nx / l, ny / l, nz / l, c[0], c[1], c[2], glow || 0); };
+        const put = (p, n, c, glow) => spot(p[0], p[1], p[2], n[0], n[1], n[2], c, glow);
         const quad = (a, b, c, d, n, col, glow, col2) => { const k = col2 || col; put(a, n, col, glow); put(b, n, col, glow); put(c, n, k, glow); put(a, n, col, glow); put(c, n, k, glow); put(d, n, k, glow); };
         const api = {
-            data: out,
+            data: out, simple: Boolean(simple),
             save() { stack.push(m); return api; }, load() { m = stack.pop(); return api; },
             move(x, y, z) { times([1, 0, 0, 0, 1, 0, 0, 0, 1], [x, y, z]); return api; },
             turnY(a) { const s = Math.sin(a), c = Math.cos(a); times([c, 0, -s, 0, 1, 0, s, 0, c], [0, 0, 0]); return api; },
@@ -25,9 +26,9 @@
             size(x, y = x, z = x) { times([x, 0, 0, 0, y, 0, 0, 0, z], [0, 0, 0]); return api; },
             // a box around (x, y, z) with cut edges. o: glow, cut, low = colour at the bottom
             box(x, y, z, w, h, d, colour, o = {}) {
-                const c = hex(colour), lo = o.low ? hex(o.low) : c.map((v) => v * 0.80), X = w / 2, Y = h / 2, Z = d / 2, e = Math.min(o.cut === undefined ? 0.06 : o.cut, X * 0.8, Y * 0.8, Z * 0.8), g = o.glow || 0;
+                const c = hex(colour), lo = o.low ? hex(o.low) : c.map((v) => v * 0.80), X = w / 2, Y = h / 2, Z = d / 2, e = simple ? 0 : Math.min(o.cut === undefined ? 0.06 : o.cut, X * 0.8, Y * 0.8, Z * 0.8), g = o.glow || 0;
                 const P = (a, b, k) => [x + a, y + b, z + k], up = Y - e, sx = X - e, sz = Z - e;
-                quad(P(-sx, Y, sz), P(sx, Y, sz), P(sx, Y, -sz), P(-sx, Y, -sz), [0, 1, 0], c, g); if (!o.noBottom) quad(P(-sx, -Y, -sz), P(sx, -Y, -sz), P(sx, -Y, sz), P(-sx, -Y, sz), [0, -1, 0], lo, g);
+                quad(P(-sx, Y, sz), P(sx, Y, sz), P(sx, Y, -sz), P(-sx, Y, -sz), [0, 1, 0], c, g); if (!o.noBottom && !(simple && w * d < 2)) quad(P(-sx, -Y, -sz), P(sx, -Y, -sz), P(sx, -Y, sz), P(-sx, -Y, sz), [0, -1, 0], lo, g);
                 quad(P(-sx, -up, Z), P(sx, -up, Z), P(sx, up, Z), P(-sx, up, Z), [0, 0, 1], lo, g, c); quad(P(sx, -up, -Z), P(-sx, -up, -Z), P(-sx, up, -Z), P(sx, up, -Z), [0, 0, -1], lo, g, c);
                 quad(P(X, -up, sz), P(X, -up, -sz), P(X, up, -sz), P(X, up, sz), [1, 0, 0], lo, g, c); quad(P(-X, -up, -sz), P(-X, -up, sz), P(-X, up, sz), P(-X, up, -sz), [-1, 0, 0], lo, g, c);
                 if (e > 0.001) {
@@ -43,19 +44,22 @@
             },
             // a round body around the y axis: rings = [[height, radius], ...]
             lathe(x, y, z, rings, colour, o = {}) {
-                const seg = o.seg || 12, c = hex(colour), c2 = o.top ? hex(o.top) : c, g = o.glow || 0, n = rings.length - 1;
-                const nor = (i, a) => { const p = rings[Math.max(0, i - 1)], q = rings[Math.min(n, i + 1)], dy = q[0] - p[0], dr = q[1] - p[1]; return [Math.sin(a) * dy, -dr, Math.cos(a) * dy]; };
-                for (let i = 0; i < n; i++) for (let k = 0; k < seg; k++) {
-                    const a = k / seg * TAU, b = (k + 1) / seg * TAU, r0 = rings[i], r1 = rings[i + 1], t0 = i / n, t1 = (i + 1) / n, k0 = c.map((v, j) => mix(v, c2[j], t0)), k1 = c.map((v, j) => mix(v, c2[j], t1));
-                    const A = [x + Math.sin(a) * r0[1], y + r0[0], z + Math.cos(a) * r0[1]], B = [x + Math.sin(b) * r0[1], y + r0[0], z + Math.cos(b) * r0[1]], C = [x + Math.sin(b) * r1[1], y + r1[0], z + Math.cos(b) * r1[1]], D = [x + Math.sin(a) * r1[1], y + r1[0], z + Math.cos(a) * r1[1]];
-                    if (r0[1] > 0.0005) { put(A, nor(i, a), k0, g); put(B, nor(i, b), k0, g); put(C, nor(i + 1, b), k1, g); } if (r1[1] > 0.0005) { put(A, nor(i, a), k0, g); put(C, nor(i + 1, b), k1, g); put(D, nor(i + 1, a), k1, g); }
+                const seg = simple ? Math.max(5, Math.ceil((o.seg || 12) * 0.55)) : o.seg || 12, c = hex(colour), c2 = o.top ? hex(o.top) : c, g = o.glow || 0, n = rings.length - 1, S = [], K = [], tone = (t) => (c === c2 ? c : c.map((v, j) => mix(v, c2[j], t))); for (let k = 0; k <= seg; k++) { const a = k / seg * TAU; S.push(Math.sin(a)); K.push(Math.cos(a)); }
+                for (let i = 0; i < n; i++) {
+                    const p = rings[Math.max(0, i - 1)], [h0, r0] = rings[i], [h1, r1] = rings[i + 1], q = rings[Math.min(n, i + 2)], y0 = y + h0, y1 = y + h1, u0 = h1 - p[0], v0 = p[1] - r1, u1 = q[0] - h0, v1 = r0 - q[1], k0 = tone(i / n), k1 = tone((i + 1) / n);
+                    for (let k = 0; k < seg; k++) {
+                        const s0 = S[k], c0 = K[k], s1 = S[k + 1], c1 = K[k + 1];
+                        if (r0 > 0.0005) { spot(x + s0 * r0, y0, z + c0 * r0, s0 * u0, v0, c0 * u0, k0, g); spot(x + s1 * r0, y0, z + c1 * r0, s1 * u0, v0, c1 * u0, k0, g); spot(x + s1 * r1, y1, z + c1 * r1, s1 * u1, v1, c1 * u1, k1, g); }
+                        if (r1 > 0.0005) { spot(x + s0 * r0, y0, z + c0 * r0, s0 * u0, v0, c0 * u0, k0, g); spot(x + s1 * r1, y1, z + c1 * r1, s1 * u1, v1, c1 * u1, k1, g); spot(x + s0 * r1, y1, z + c0 * r1, s0 * u1, v1, c0 * u1, k1, g); }
+                    }
                 }
                 return api;
             },
-            ball(x, y, z, r, colour, o = {}) { const n = o.steps || 8, ry = o.ry || r, rings = []; for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + i / n * Math.PI; rings.push([Math.sin(a) * ry, Math.max(0, Math.cos(a) * r)]); } return api.lathe(x, y, z, rings, colour, { seg: o.seg || 12, ...o }); },
+            ball(x, y, z, r, colour, o = {}) { const n = simple ? Math.max(4, Math.ceil((o.steps || 8) * 0.55)) : o.steps || 8, ry = o.ry || r, rings = []; for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + i / n * Math.PI; rings.push([Math.sin(a) * ry, Math.max(0, Math.cos(a) * r)]); } return api.lathe(x, y, z, rings, colour, { seg: o.seg || 12, ...o }); },
             tube(x, y, z, h, r0, r1, colour, o = {}) { return api.lathe(x, y, z, [[0, 0], [0.0001, r0], [h, r1], [h + 0.0001, 0]], colour, o); },
             // a small twisty cube with stickers. n = 2 or 3; s = half the size; pick(face, k) = number of the colour
             twisty(x, y, z, s, n = 3, pick, o = {}) {
+                if (simple && s < 0.3) n = 2; // so small and so far away: four stickers are enough
                 api.box(x, y, z, s * 2, s * 2, s * 2, '#14151c', { cut: s * 0.14 }); const w = s * 2 / n * 0.42, F = [[0, 1, 0], [0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0], [0, -1, 0]], L = s * 1.012;
                 F.forEach((f, q) => { const u = f[1] ? [1, 0, 0] : [f[2], 0, -f[0]], v = f[1] ? [0, 0, -f[1]] : [0, 1, 0]; for (let i = 0; i < n * n; i++) { const a = ((i % n) - (n - 1) / 2) * s * 2 / n, b = (Math.floor(i / n) - (n - 1) / 2) * s * 2 / n, at = (e, g) => [0, 1, 2].map((k) => [x, y, z][k] + f[k] * L + u[k] * (a + e * w) + v[k] * (b + g * w)); quad(at(-1, -1), at(1, -1), at(1, 1), at(-1, 1), f, hex(CUBE[pick ? pick(q, i) : q]), o.glow || 0); } });
                 return api;
@@ -142,7 +146,7 @@ void main() {
         const ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
         return {
             gl, drawn: 0,
-            mesh(make) { let b = make; if (typeof make === 'function') make(b = builder()); const buf = gl.createBuffer(), data = new Float32Array(b.data); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); last = null; return { buf, n: data.length / 10 }; },
+            mesh(make) { let b = make; if (typeof make === 'function') make(b = builder()); const buf = gl.createBuffer(), data = b.data instanceof Float32Array ? b.data : new Float32Array(b.data); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); last = null; return { buf, n: data.length / 10 }; },
             drop(mesh) { if (mesh && mesh.buf) { gl.deleteBuffer(mesh.buf); mesh.buf = null; mesh.n = 0; last = null; } },
             // env: sun [direction], sunCol, sky, ground, mist, near, far, top, mid, low, stars, lamps [{at, reach, col}]
             begin(cam, e, time) {
