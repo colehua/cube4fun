@@ -4779,7 +4779,11 @@
         });
         SPECIES.piglin = pigPerson('piglin'); SPECIES.zombified_piglin = pigPerson('zombie'); SPECIES.piglin_brute = pigPerson('brute');
         SPECIES.enderman = person({ hip: 1.44, knee: 0.75, ankle: 0.07, waist: 1.60, shoulder: 2.20, neck: 2.30, jaw: 2.42, sx: 0.215, hx: 0.095, upper: 0.66, fore: 0.62 }, {
-            swing: 0.42, arms: (rot, a, m) => { const rage = a.rage || 0, h = a.hit || 0; rot(4, m.sw * 0.7 - rage * 0.9 - h * 0.5, 0, -0.08 - m.idle - rage * 0.35); rot(5, -0.14 - rage * 0.7); rot(7, -m.sw * 0.7 - rage * 0.9 - h * 0.5, 0, 0.08 + m.idle + rage * 0.35); rot(8, -0.14 - rage * 0.7); },
+            swing: 0.42, arms: (rot, a, m) => { // hold: both hands carry a block in front of him
+                const c = a.hold || 0, rage = (a.rage || 0) * (1 - c), h = (a.hit || 0) * (1 - c), sw = m.sw * 0.7 * (1 - c);
+                rot(4, sw - rage * 0.9 - h * 0.5 - c * 0.30, 0, (-0.08 - m.idle - rage * 0.35) * (1 - c) - c * 0.07); rot(5, (-0.14 - rage * 0.7) * (1 - c) - c * 0.92);
+                rot(7, -sw - rage * 0.9 - h * 0.5 - c * 0.30, 0, (0.08 + m.idle + rage * 0.35) * (1 - c) + c * 0.07); rot(8, (-0.14 - rage * 0.7) * (1 - c) - c * 0.92);
+            },
             also: (rot, a, slide) => { const r = a.rage || 0; rot(JAW, r * 0.55); slide(HEAD, r * 0.012 * Math.sin((a.time || 0) * 31), 0, 0); },
             build(breed, horror) {
                 const D = this.D, black = (p, n) => mix3([0.085, 0.080, 0.105], [0.21, 0.17, 0.27], 0.8 * ramp(0.50, 0.72, noise3(p, 7, 51)) + (n ? 0.25 * ramp(0.4, 1, n[1]) : 0)), o = { skin: T.hide, size: 0.4, col: black }, eye = horror ? [1, 0.10, 0.14] : [0.86, 0.30, 1.0];
@@ -9516,6 +9520,8 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
 
         let W = hudCanvas.width || 780;
         let H = hudCanvas.height || 480;
+        let hudFoot = 0; // how much of the picture lies behind the squares (big view on a phone)
+        let hudDock = []; // where the buttons of the robot lie on the picture: signs keep away from them
 
         // Dynamic Viewport & Big Screen Resolution Sync — runs strictly inside requestAnimationFrame
         // (NEVER out-of-vsync from setTimeout/ResizeObserver!) so preserveDrawingBuffer:false never flashes!
@@ -9528,6 +9534,10 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             const scale = Math.min(1, maxDim / Math.max(rect.width, rect.height));
             const tw = Math.max(320, Math.round(rect.width * scale));
             const th = Math.max(200, Math.round(rect.height * scale));
+            const squares = document.getElementById('cubecraft-hotbar'), tops = [squares, document.getElementById('btn-cc-hotbar-inv')].map((el) => (el && typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null)).filter((q) => q && q.height > 0 && q.top > rect.top + rect.height / 2 && q.top < rect.bottom).map((q) => q.top);
+            hudFoot = tops.length ? Math.round((rect.bottom - Math.min(...tops)) * scale) + 4 : 0;
+            const dock = document.getElementById('cc-mech-cockpit-dock');
+            hudDock = [...((dock && !dock.hidden && dock.querySelectorAll && dock.querySelectorAll('button')) || [])].map((b) => b.getBoundingClientRect()).filter((q) => q.height > 0).map((q) => ({ x0: (q.left - rect.left) * scale - 4, x1: (q.right - rect.left) * scale + 4, y0: (q.top - rect.top) * scale - 3, y1: (q.bottom - rect.top) * scale + 3 }));
             const changed = (Math.abs(tw - W) > 24 || Math.abs(th - H) > 24); // >24px hysteresis: scrollbars/URL-bar jiggle must not reset (flash) the GL canvas every frame
             if (changed) {
                 W = tw; H = th;
@@ -9687,7 +9697,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
         function animalMood(m, species, size = getMobScale(m)) {
             const moods = m.type === 'chicken_jockey' && species === 'zombie' ? riderMoods : animalMoods;
             let a = moods.get(m);
-            if (!a) moods.set(m, a = { t: elapsed, x: m.x, y: m.y, z: m.z, yaw: m.yaw || 0, seed: Math.random() * 100, walk: Math.random(), go: 0, run: 0, still: 0, graze: 0, look: 0, nod: 0, wag: 0, wagT: 0, tail: 0, ears: 0, flap: 0, bite: 0, rage: 0, land: 0, hit: 0, time: elapsed, fuse: 0, split: 0, stride: 0, cold: 0, ride: 0, breath: 0 });
+            if (!a) moods.set(m, a = { t: elapsed, x: m.x, y: m.y, z: m.z, yaw: m.yaw || 0, seed: Math.random() * 100, walk: Math.random(), go: 0, run: 0, still: 0, graze: 0, look: 0, nod: 0, wag: 0, wagT: 0, tail: 0, ears: 0, flap: 0, bite: 0, rage: 0, land: 0, hit: 0, hold: 0, time: elapsed, fuse: 0, split: 0, stride: 0, cold: 0, ride: 0, breath: 0 });
             const dt = Math.max(0, Math.min(0.1, elapsed - a.t));
             a.t = elapsed;
             if (!(dt > 0)) return a; // paused: hold still
@@ -9743,6 +9753,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             a.green = Boolean(m.villagerZombie);
             if (!m.doorFrozen) a.time = elapsed + a.seed; // somebody who is frozen does not move at all
             ease('rage', mad, 5);
+            ease('hold', m.carry ? 1 : 0, 6);
             a.hit = mad && near < reach ? Math.max(0, Math.sin(elapsed * 5.5 + a.seed)) : 0;
             a.bite = species === 'godzilla' ? (m.jawOpen || 0) : mad ? 0.25 + 0.45 * a.hit : 0;
             a.fuse = Math.min(1, (m.fuse || 0) * 0.8);
@@ -11505,7 +11516,7 @@ precision mediump float;
                     m.isBaby ? Number(getMobGrowth(m).toFixed(2)) : 1,
                     ensureMobVariant(m),
                     m.coat || m.profession || '',
-                    (m.saddled ? 1 : 0) | (m.trappedInCage ? 2 : 0) | (m.sheared ? 4 : 0) | (m.eating > 0 ? 8 : 0)
+                    (m.saddled ? 1 : 0) | (m.trappedInCage ? 2 : 0) | (m.sheared ? 4 : 0) | (m.eating > 0 ? 8 : 0) | ((m.carry || 0) << 4)
                 ]);
             }
             return out;
@@ -11561,7 +11572,7 @@ precision mediump float;
                 }
                 if (typeof variant === 'number') m.colorVariant = variant;
                 if (look) { if (type === 'horse') m.coat = look; else if (type === 'villager') m.profession = look; else if (type === 'zombie') m.villagerZombie = look; }
-                m.saddled = Boolean(gear & 1); m.trappedInCage = Boolean(gear & 2); m.sheared = Boolean(gear & 4); m.eating = gear & 8 ? 1 : 0;
+                m.saddled = Boolean(gear & 1); m.trappedInCage = Boolean(gear & 2); m.sheared = Boolean(gear & 4); m.eating = gear & 8 ? 1 : 0; m.carry = gear >> 4;
                 m.horrorScale = horrorAnimal ? horrorScaleOf(type) : 1;
                 nextMobs.push(m);
             }
@@ -11858,18 +11869,31 @@ precision mediump float;
             return false;
         }
 
-        function equipArmorPiece(itemKey, consumeFromInv = true) {
+        const armorSlotOf = (itemKey) => ITEMS[itemKey].armorSlot || 'chestplate';
+        // Where a thing lies: in the nine squares or in the backpack
+        function whereIs(itemKey) {
+            for (const [zone, list] of [['hotbar', activeHotbarList()], ['bag', activeBagList()]]) { const idx = list.indexOf(itemKey); if (idx >= 0) return { zone, idx }; }
+            return null;
+        }
+        // 🎒 Armor that you take off goes into your backpack, or into the empty slot that you chose
+        function stowArmor(itemKey, to = null) {
+            if (mode === 'survival') inv[itemKey] = (inv[itemKey] || 0) + 1;
+            const there = whereIs(itemKey), list = to && (to.zone === 'hotbar' ? activeHotbarList() : to.zone === 'bag' ? activeBagList() : null);
+            if (there) return there;
+            if (list && to.idx >= 0 && to.idx < list.length && !list[to.idx]) { list[to.idx] = itemKey; return { zone: to.zone, idx: to.idx }; }
+            return { zone: 'bag', idx: putItemInBag(activeBagList(), itemKey) };
+        }
+        // mine: the piece comes out of your own inventory (in Creative it leaves its slot, too); the old piece goes to its place
+        function equipArmorPiece(itemKey, consumeFromInv = true, mine = false) {
             const it = ITEMS[itemKey];
             if (!it || !it.armor) return false;
-            const slot = it.armorSlot || 'chestplate';
+            const slot = armorSlotOf(itemKey), prev = equippedArmor[slot], spot = whereIs(itemKey);
             if (consumeFromInv && mode === 'survival') {
                 if (!consumeItem(itemKey, 1)) return false;
             }
-            const prev = equippedArmor[slot];
-            if (prev && prev !== itemKey && mode === 'survival') {
-                addItem(prev, 1);
-            }
+            if (mine && mode === 'creative' && spot) (spot.zone === 'hotbar' ? creativeHotbar : creativeBag)[spot.idx] = null;
             equippedArmor[slot] = itemKey;
+            if (prev && (mode === 'survival' || (mine && prev !== itemKey))) stowArmor(prev, spot);
             recomputeArmor();
             playCraftSfx('levelup');
             const goldNote = it.armorTier === 'gold' ? ' (Nether Piglins stay friendly!)' : '';
@@ -11879,18 +11903,29 @@ precision mediump float;
             return true;
         }
 
-        function unequipArmorSlot(slot) {
-            const cur = equippedArmor[slot];
-            if (!cur) return false;
+        function unequipArmorSlot(slot, to = null) {
+            const cur = equippedArmor[slot], it = ITEMS[cur];
+            if (!cur || !it) return false;
             equippedArmor[slot] = null;
-            if (mode === 'survival') addItem(cur, 1);
+            const at = stowArmor(cur, to), place = at.zone === 'hotbar' ? `Hotbar Slot ${at.idx + 1}` : `Inventory Slot ${at.idx + 1}`;
             recomputeArmor();
             playCraftSfx('place');
-            const it = ITEMS[cur];
-            announceStatus(`🎒 Removed ${it ? it.name : cur} back to Inventory. Armor: ${armor}/20 🛡️`);
-            addPopup(`🎒 Unequipped ${it ? it.icon + ' ' + it.name : slot}`, '#cbd5e1');
+            announceStatus(`🎒 You took off your ${it.icon} ${it.name}. It is in ${place}. Armor: ${armor}/20 🛡️`);
+            addPopup(`🎒 ${it.icon} ${it.name} → ${at.zone === 'hotbar' ? `Slot ${at.idx + 1}` : 'Inventory'}`, '#38bdf8');
             syncHUD();
             return true;
+        }
+        // A tap on one of the four armor slots of the inventory: put the picked piece on, or take the worn piece off
+        function tapWearSlot(slot) {
+            const list = invSelectedSlot && (invSelectedSlot.zone === 'hotbar' ? activeHotbarList() : activeBagList()), picked = list && list[invSelectedSlot.idx], s = ARMOR_SLOTS.find((q) => q.id === slot);
+            if (!s) return false;
+            invDeleteConfirmSlot = null;
+            let did = false;
+            if (picked) {
+                if (ITEMS[picked].armor && armorSlotOf(picked) === slot) { invSelectedSlot = null; did = equipArmorPiece(picked, mode === 'survival', true); } else { playCraftSfx('hit'); announceStatus(`${s.icon} Only a ${s.label} fits here!`); }
+            } else if (equippedArmor[slot]) { const to = invSelectedSlot; invSelectedSlot = null; did = unequipArmorSlot(slot, to); } else announceStatus(`${s.icon} Tap a ${s.label} in your Inventory, then tap here to wear it!`);
+            renderCraftDialog();
+            return did;
         }
         let xp = 0, xpLevel = 0, hungerDrainT = 0;
         let homePos = null; // { x, y, z } custom Bed spawn point!
@@ -11945,7 +11980,7 @@ precision mediump float;
         let portalCooldown = 0, waterTickT = 0, lavaTickT = 0;
         const DOUBLE_JUMP_MS = 380;
         let lastSpaceTap = 0, lastWTap = 0, sprinting = false, fovCur = 68;
-        let lastJumpBtnTap = 0, lastJumpBtnDownAt = 0, lastJumpBtnUpAt = 0;
+        let lastJumpBtnTap = 0, lastJumpBtnDownAt = 0, lastJumpBtnUpAt = 0, lastDownTap = 0;
 
         // Rock-solid Jump, Creative Double-Click Fly, Direct-Pointer Mining, Hold-to-Eat & Friend Finder state
         let coyoteTimer = 0, jumpBufferTimer = 0, jumpBtnHeld = false, flyDownBtnHeld = false, mineBtnHeld = false;
@@ -12335,10 +12370,9 @@ precision mediump float;
             return true;
         }
         // 🗑️ DELETE (throw away): the ONLY way to free a Survival slot held by
-        // a useless tool/food/block. Removes EVERY owned copy of the tapped
-        // item type (plus a worn copy of the same armor piece, so it can
-        // never resurrect the stack on unequip) and nulls its hotbar/bag
-        // slot. The UI always double-checks first (invDeleteConfirmSlot);
+        // a useless tool/food/block. Removes EVERY copy of the tapped item
+        // type in your inventory (armor that you wear stays on) and nulls
+        // its hotbar/bag slot. The UI always double-checks first (invDeleteConfirmSlot);
         // this core function is only reached from the explicit Yes button.
         function deleteInventorySlotItem(zone, idx) {
             if (mode === 'creative') {
@@ -12352,12 +12386,6 @@ precision mediump float;
             const itemKey = arr[i];
             const it = ITEMS[itemKey];
             const count = inv[itemKey] || 0;
-            let wornSlot = null;
-            for (const s of Object.keys(equippedArmor)) if (equippedArmor[s] === itemKey) wornSlot = s;
-            if (wornSlot) {
-                equippedArmor[wornSlot] = null;
-                recomputeArmor();
-            }
             delete inv[itemKey];
             for (let h = 0; h < survivalHotbar.length; h++) if (survivalHotbar[h] === itemKey) survivalHotbar[h] = null;
             for (let b = 0; b < survivalBag.length; b++) if (survivalBag[b] === itemKey) survivalBag[b] = null;
@@ -12787,6 +12815,7 @@ precision mediump float;
         }
         function clearThings() {
             for (const k of Object.keys(thingsOf)) thingsOf[k].length = 0;
+            enderPut.clear(); enderTook = 0; enderSaid = false;
             pileCount = 0; safeGround.dim = ''; gates.nether = gates.end = gates.cube = null; deathNote = null; respawnTrip = false; gotItems.clear(); gotWait = 0;
         }
         function packThings() {
@@ -12911,7 +12940,49 @@ precision mediump float;
         const ENDERMEN = 10;
         function addEnderman(i, near = 5, far = 17.5) {
             const a = (i / ENDERMEN) * Math.PI * 2 + 0.25, spot = world.findSafeMobSpot(0.5, 0.5, near, far, a);
-            mobs.push({ type: 'enderman', x: spot.x, y: spot.y, z: spot.z, yaw: a + Math.PI, hp: 12, timer: 1.5 + (i % 3), hurt: 0, provoked: false, tpCd: 0 });
+            mobs.push({ type: 'enderman', x: spot.x, y: spot.y, z: spot.z, yaw: a + Math.PI, hp: 12, timer: 1.5 + (i % 3), hurt: 0, provoked: false, tpCd: 0, carry: Math.floor(i) % 3 ? 0 : 1 }); // some of them bring a grass block from the Overworld
+        }
+        // 👾🟩 Like in Minecraft: a calm Enderman takes a grass block (or other soft ground) out of the land, carries it around and puts it down somewhere else.
+        // He never touches what you built, he takes nothing under a roof, and he keeps away from you.
+        const ENDER_TAKES = new Set([1, 2, 7, 69, 70, 71, 72, 73, 74, 76, 97]); // grass, dirt, sand, gravel, clay, podzol, mycelium, mud, moss
+        const enderPut = new Set(); // the blocks that Endermen put down in this world: they may take them again
+        let enderTook = 0, enderSaid = false;
+        const ENDER_MOST = 60; // so many blocks of the land at most, then they only carry the ones they have
+        function enderHands(m, dt) {
+            if (dimension !== 'overworld' && dimension !== 'end') return;
+            m.handT = (m.handT === undefined ? 2 + Math.random() * 4 : m.handT) - dt;
+            if (m.handT > 0) return;
+            m.handT = 0.7;
+            const key = (x, y, z) => `${x},${y},${z}`, built = (x, y, z) => { const k = key(x, y, z); return world.edits.has(k) && !enderPut.has(k); };
+            for (let tries = 0; tries < 6; tries++) {
+                const a = m.yaw + (Math.random() - 0.5) * 2.6, r = 1.1 + Math.random() * 1.2, x = Math.floor(m.x + Math.sin(a) * r), z = Math.floor(m.z + Math.cos(a) * r);
+                if (Math.hypot(x + 0.5 - player.x, z + 0.5 - player.z) < 2.6 || (dimension === 'end' && Math.hypot(x, z) < 9)) continue; // not beside you, not at the way home
+                const feet = Math.round(m.y);
+                for (const y of [feet + 1, feet, feet - 1]) { // y = the block of the ground, y + 1 = the air above it
+                    const id = world.get(x, y, z);
+                    if (id === 0) continue;
+                    if (world.get(x, y + 1, z) !== 0 || world.get(x, y + 2, z) !== 0 || !(ENDER_TAKES.has(id) || (m.carry && (id === 123 || id === 18)))) break;
+                    let free = !built(x, y, z);
+                    for (let dx = -1; free && dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (let dy = 0; dy <= 2; dy++) if (built(x + dx, y + dy, z + dz)) free = false; // nothing that somebody built is near
+                    for (let up = y + 3; free && dimension === 'overworld' && up < CH; up++) if (world.get(x, up, z) !== 0) free = false; // no roof, no tree
+                    if (!free) break;
+                    if (!m.carry) {
+                        const mine = enderPut.has(key(x, y, z));
+                        if (!mine && enderTook >= ENDER_MOST) break;
+                        world.set(x, y, z, 0); recordOnlineBlockEdit(x, y, z, 0);
+                        if (mine) { enderPut.delete(key(x, y, z)); world.edits.delete(key(x, y, z)); } else enderTook++;
+                        m.carry = id; m.handT = 9 + Math.random() * 12;
+                        if (!enderSaid && Math.hypot(m.x - player.x, m.z - player.z) < 18) { enderSaid = true; addPopup(`👾 An Enderman took a ${BLOCKS[id].name}!`, '#c084fc'); }
+                    } else {
+                        if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => world.get(x + dx, y + 1, z + dz) !== 0) || enderPut.has(key(x, y, z))) break; // only on open land, never a tower, never in a doorway
+                        world.set(x, y + 1, z, m.carry); recordOnlineBlockEdit(x, y + 1, z, m.carry);
+                        enderPut.add(key(x, y + 1, z));
+                        m.carry = 0; m.handT = 7 + Math.random() * 12;
+                    }
+                    if (Math.hypot(m.x - player.x, m.z - player.z) < 14) playCraftSfx('place');
+                    return;
+                }
+            }
         }
         let enderWait = 0;
         function keepEndermen(dt) {
@@ -18374,7 +18445,9 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         }
 
         function addPopup(text, color) {
-            popups.push({ x: W / 2 + (Math.random() - 0.5) * 90, y: H / 2 - 42, text, color: color || '#fde047', life: 1.2 });
+            let y = Math.max(H / 2 - 42, Math.min(H * 0.6, 124)); // it rises, but not over the hearts
+            for (const p of popups) if (p.life > 0.6) y = Math.max(y, Math.min(H * 0.8, p.y + 4 + 21 * (p.lines ? p.lines.length : Math.ceil(String(p.text).length * 9 / W)))); // two at the same time: one below the other
+            popups.push({ x: W / 2 + (Math.random() - 0.5) * 90, y, text, color: color || '#fde047', life: 1.2 });
         }
 
         function spawnBreakParticles(color, count = 10, originX, originY) {
@@ -18442,7 +18515,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const activeTm = getActiveMech();
             // ALWAYS visible whenever God Mode Titan Mech is active — so attack buttons are clearly visible in Big Screen & Normal Screen (both riding and on foot)!
             const show = Boolean(godMode && activeTm);
-            dock.hidden = !show;
+            if (dock.hidden !== !show) { dock.hidden = !show; viewportNeedsSync = true; }
             if (!show) return;
             const lBtn = document.getElementById('btn-cc-cockpit-laser');
             if (lBtn) {
@@ -18480,7 +18553,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const compactSide = W < 540;
             const mBtn = document.getElementById('btn-cc-cockpit-missile');
             if (mBtn) {
-                mBtn.textContent = compactSide ? (opMode ? '👑 Nuke' : '🚀 Nuke') : (opMode ? '👑 10¹⁸× Nuke' : '🚀 100k Nuke');
+                mBtn.textContent = compactSide ? (opMode ? '👑 Nuke' : '💥 Nuke') : (opMode ? '👑 10¹⁸× Nuke' : '💥 100k Nuke');
             }
             const fBtn = document.getElementById('btn-cc-cockpit-fly');
             if (fBtn) {
@@ -18497,7 +18570,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             if (swBtn) {
                 const rideable = getRideableMechs();
                 const showSw = Boolean(godMode && rideable.length > 1);
-                swBtn.hidden = !showSw;
+                if (swBtn.hidden !== !showSw) { swBtn.hidden = !showSw; viewportNeedsSync = true; }
                 if (showSw) {
                     const idx = ridingMech && riddenMech ? Math.max(0, rideable.indexOf(riddenMech)) : 0;
                     const shortRole = ridingMech && riddenMech
@@ -18721,13 +18794,10 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const ovJumpBtn = document.getElementById('btn-cc-overlay-jump');
             if (ovJumpBtn) {
                 const flyingNow = ridingMech ? Boolean(activeTm && activeTm.flying) : ((mode === 'creative' || godMode || opMode) && flyMode);
-                const arrow = flyingNow || Boolean(ridingMech); // flying: just an arrow up and an arrow down
-                ovJumpBtn.classList.toggle('is-flying', flyingNow);
-                ovJumpBtn.classList.toggle('is-arrow', arrow);
-                ovJumpBtn.textContent = arrow ? '' : '⬆️ JUMP';
-                ovJumpBtn.setAttribute('aria-label', arrow ? 'Fly up' : 'Jump');
+                ovJumpBtn.classList.toggle('is-flying', flyingNow); // the button itself is just an arrow (games.html draws it)
+                ovJumpBtn.setAttribute('aria-label', flyingNow || ridingMech ? 'Fly up' : 'Jump');
                 ovJumpBtn.title = flyingNow
-                    ? 'Hold to fly up (Space) • Double-click to land!'
+                    ? 'Hold to fly up (Space) • Press two times to land!'
                     : (ridingMech ? 'Press to engage Mech Flight and Fly Up!' : ((mode === 'creative' || godMode || opMode) ? 'Jump (Space) • Double-click to Fly!' : 'Jump (Space)'));
             }
             const ovMechFlyBtn = document.getElementById('btn-cc-overlay-mech-fly');
@@ -18742,6 +18812,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             if (ovDownBtn) {
                 const showDown = ridingMech ? Boolean(activeTm && activeTm.flying) : ((mode === 'creative' || godMode || opMode) && flyMode);
                 ovDownBtn.hidden = !showDown;
+                ovDownBtn.title = 'Hold to fly down (Shift) • Press two times to land!';
             }
             const flyBarBtn = document.getElementById('btn-cc-fly');
             if (flyBarBtn && ridingMech && activeTm) {
@@ -18750,7 +18821,8 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const actJumpBtn = document.getElementById('btn-cc-jump');
             if (actJumpBtn) {
                 const flyingNow = ridingMech ? Boolean(activeTm && activeTm.flying) : ((mode === 'creative' || godMode) && flyMode);
-                actJumpBtn.textContent = flyingNow ? '🕊️ FLY UP (2× Stop)' : ((mode === 'creative' || godMode) ? '⬆️ JUMP (2× Fly)' : '⬆️ JUMP (Space)');
+                actJumpBtn.setAttribute('aria-label', flyingNow ? 'Fly up' : 'Jump');
+                actJumpBtn.title = flyingNow ? 'Hold to fly up (Space) • Press two times to land!' : ((mode === 'creative' || godMode) ? 'Jump (Space) • Press two times to fly!' : 'Jump (Space)');
             }
             const diffSel = document.getElementById('cc-difficulty-select');
             if (diffSel && diffSel.value !== diff.id) diffSel.value = diff.id;
@@ -18836,7 +18908,8 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 for (const [k, need] of Object.entries(pay)) consumeItem(k, need);
             }
             const outIt = ITEMS[r.out];
-            if (outIt && outIt.armor) {
+            const wornNow = outIt && outIt.armor ? ITEMS[equippedArmor[armorSlotOf(r.out)]] : null;
+            if (outIt && outIt.armor && (mode === 'creative' || !wornNow || wornNow.armor < outIt.armor)) { // new armor that is better than the old one: you wear it at once
                 craftedCount++;
                 awardXP(8);
                 equipArmorPiece(r.out, false);
@@ -18863,7 +18936,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         function equipCreativeBlock(itemKey, opts = null) {
             if (!ITEMS[itemKey]) return false;
             const it = ITEMS[itemKey];
-            if (it.armor) {
+            if (it.armor && !(opts && opts.toBag)) {
                 equipArmorPiece(itemKey, false);
                 renderCraftDialog();
                 return true;
@@ -18948,7 +19021,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                                 <span class="cc-cat-kind">${kind} • ∞${inBag ? ' • 🎒' : ''}</span>
                             </span>
                         </button>
-                        ${it.armor ? '' : `<button type="button" class="cc-cat-bag-btn" data-cat-bag="${k}" title="Put ${it.name} into your Inventory Bag">+🎒</button>`}
+                        <button type="button" class="cc-cat-bag-btn" data-cat-bag="${k}" title="Put ${it.name} into your Inventory Bag">+🎒</button>
                     </div>
                 `;
             }).join('');
@@ -18971,6 +19044,8 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             invDeleteConfirmSlot = null;
             if (shiftKey) {
                 invSelectedSlot = null;
+                const piece = (zone === 'hotbar' ? activeHotbarList() : activeBagList())[idx];
+                if (piece && ITEMS[piece].armor && !equippedArmor[armorSlotOf(piece)]) { equipArmorPiece(piece, mode === 'survival', true); renderCraftDialog(); return; } // like in Minecraft: Shift + click puts it on
                 quickMoveInventorySlot(zone, idx);
                 return;
             }
@@ -19043,24 +19118,18 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 armorSummary.textContent = `🛡️ Defense: ${armor} / 20 (-${Math.round(Math.min(80, armor * 4))}% DMG)${piglinNote}`;
             }
             if (armorBox) {
-                const slotsHtml = ARMOR_SLOTS.map(s => {
-                    const k = equippedArmor[s.id];
-                    const it = k ? ITEMS[k] : null;
-                    if (it) {
-                        return `<button type="button" class="cc-armor-slot equipped" data-unequip-armor="${s.id}" title="Click to unequip ${it.name}"><span class="cc-armor-ico">${itemIconImgHtml(k, 'cc-armor-pic', it.name)}</span><span class="cc-armor-txt"><strong>${s.label}</strong><small>${it.name} (+${it.armor} 🛡️)</small></span></button>`;
-                    }
-                    return `<div class="cc-armor-slot empty"><span class="cc-armor-ico">${s.icon}</span><span class="cc-armor-txt"><strong>${s.label}</strong><small>Empty — Craft or Wear Armor</small></span></div>`;
-                }).join('');
                 // Quick-wear Armor Strip in Creative or when wearing from owned Survival armor!
                 const wearableKeys = Object.keys(ITEMS).filter(k => ITEMS[k].armor && (mode === 'creative' || (inv[k] || 0) > 0));
                 const quickWearHtml = wearableKeys.length > 0
                     ? `<div class="cc-armor-quick">${wearableKeys.map(k => {
                         const it = ITEMS[k];
                         const worn = equippedArmor[it.armorSlot || 'chestplate'] === k;
-                        return `<button type="button" class="cc-inv-pill${worn ? ' active' : ''}" data-wear-armor="${k}">${itemIconImgHtml(k, 'cc-pill-pic', it.name)} ${worn ? 'Wearing ' : 'Wear '}${it.name} (+${it.armor}🛡️)</button>`;
+                        return `<button type="button" class="cc-inv-pill${worn ? ' active' : ''}" ${worn ? `data-unequip-armor="${armorSlotOf(k)}"` : `data-wear-armor="${k}"`}>${itemIconImgHtml(k, 'cc-pill-pic', it.name)} ${worn ? '✕ Take off ' : 'Wear '}${it.name} (+${it.armor}🛡️)</button>`;
                     }).join('')}</div>`
                     : '';
-                armorBox.innerHTML = `<div class="cc-armor-grid">${slotsHtml}</div>${quickWearHtml}`;
+                armorBox.innerHTML = quickWearHtml;
+                const armorSec = dlg.querySelector('#cc-armor-section');
+                if (armorSec) armorSec.hidden = !quickWearHtml;
                 armorBox.querySelectorAll('[data-unequip-armor]').forEach(btn => {
                     btn.addEventListener('click', () => {
                         unequipArmorSlot(btn.getAttribute('data-unequip-armor'));
@@ -19183,12 +19252,10 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                         && invDeleteConfirmSlot.idx === invSelectedSlot.idx
                         && invDeleteConfirmSlot.itemKey === pickedKey);
                     if (deleteArmed) {
-                        const worn = Object.keys(equippedArmor).some(s => equippedArmor[s] === pickedKey);
                         const countNote = mode === 'creative' ? '' : ` ×${inv[pickedKey] || 0}`;
-                        const wornNote = worn ? ' (including the copy you are wearing)' : '';
                         const consequence = mode === 'creative'
                             ? 'it leaves your layout (re-add it from the catalog anytime)'
-                            : `you lose every copy${wornNote}`;
+                            : 'you lose every copy in your inventory';
                         barHtml = `<div id="cc-inv-swap-bar" class="cc-inv-swap-bar is-active"><span class="cc-inv-swap-msg">⚠️ <strong>Delete ${pickedIt.icon} ${pickedIt.name}${countNote} forever?</strong> This frees its slot — ${consequence}!</span><span class="cc-inv-swap-btns"><button type="button" class="cc-inv-act-btn is-danger" data-inv-delete-yes="${invSelectedSlot.zone}:${invSelectedSlot.idx}">✅ Yes, Delete</button><button type="button" class="cc-inv-act-btn is-accent" data-inv-delete-no>✕ Keep it</button></span></div>`;
                     } else {
                         const tossBtns = pickedIt
@@ -19210,18 +19277,43 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                         : '';
                     barHtml = `<div id="cc-inv-swap-bar" class="cc-inv-swap-bar"><span class="cc-inv-swap-msg">${tip}</span>${tidyBtn}</div>`;
                 }
+                // Your armor, like in Minecraft: four slots beside a picture of you
+                const wearCells = ARMOR_SLOTS.map((s) => {
+                    const k = equippedArmor[s.id], it = k ? ITEMS[k] : null, fits = Boolean(pickedIt && pickedIt.armor && armorSlotOf(pickedKey) === s.id);
+                    const say = it ? `${s.label}: ${it.name} — tap to take it off` : `${s.label}: empty — tap a ${s.label} in your Inventory, then tap here to wear it`;
+                    return `<button type="button" class="cc-wear-slot ${it ? 'is-filled' : 'is-empty'}${fits ? ' is-fit' : ''}" data-wear-slot="${s.id}" draggable="${it ? 'true' : 'false'}" title="${say}" aria-label="${say}">${it ? itemIconImgHtml(k, 'cc-slot-pic', it.name) : `<span>${s.icon}</span>`}</button>`;
+                }).join('');
+                const wearHtml = `<div class="cc-wear"><div class="cc-wear-slots" role="group" aria-label="The armor that you wear">${wearCells}</div><canvas id="cc-wear-person" class="cc-wear-person" width="180" height="210" aria-hidden="true"></canvas><div class="cc-wear-txt"><strong>🛡️ Armor ${armor} / 20</strong><span>${armor > 0 ? 'Tap a piece to take it off. It goes into your Inventory.' : 'Tap armor in your Inventory, then tap <b>🛡️ Wear Armor</b>.'}</span></div></div>`;
                 const bagCells = bag.map((k, i) => renderSlotCell('bag', i, k)).join('');
                 const hotbarCells = hotbar.map((k, i) => renderSlotCell('hotbar', i, k)).join('');
                 invBox.innerHTML = `
                     <div class="cc-inv-board">
                         ${barHtml}
+                        ${wearHtml}
                         <div class="cc-inv-sub-label">🎒 Inventory Backpack (${bagUsed} / ${bag.length} slots — overflow items go here when Hotbar is full!)</div>
                         <div id="cc-inv-bag-grid" class="cc-inv-grid" role="grid" aria-label="CubeCraft Inventory Backpack">${bagCells}</div>
                         <div class="cc-inv-sub-label cc-inv-hotbar-label">⬇️ Bottom Hotbar (${hotUsed} / 9 slots) — tap a slot to switch with your Inventory!</div>
                         <div id="cc-inv-hotbar-grid" class="cc-inv-grid cc-inv-hotbar-grid" role="grid" aria-label="CubeCraft Bottom Hotbar">${hotbarCells}</div>
                     </div>
                 `;
+                const personCanvas = invBox.querySelector('#cc-wear-person'), pen = personCanvas && typeof personCanvas.getContext === 'function' ? personCanvas.getContext('2d') : null;
+                if (pen) { paintPerson(pen, personCanvas.width, personCanvas.height); paintArmor(pen); }
                 let dragSrc = null;
+                for (const el of invBox.querySelectorAll('[data-wear-slot]') || []) {
+                    const slot = el.getAttribute('data-wear-slot');
+                    el.addEventListener('click', () => tapWearSlot(slot));
+                    el.addEventListener('dragstart', (ev) => {
+                        dragSrc = { zone: 'wear', slot };
+                        if (ev.dataTransfer) { ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', `wear:${slot}`); } catch (_) {} }
+                    });
+                    el.addEventListener('dragover', (ev) => ev.preventDefault());
+                    el.addEventListener('drop', (ev) => {
+                        ev.preventDefault();
+                        const src = dragSrc;
+                        dragSrc = null;
+                        if (src && src.zone !== 'wear') { invSelectedSlot = { zone: src.zone, idx: src.idx }; tapWearSlot(slot); }
+                    });
+                }
                 invBox.querySelectorAll('.cc-slot-cell').forEach(btn => {
                     const zone = btn.getAttribute('data-inv-zone');
                     const idx = Number(btn.getAttribute('data-inv-idx'));
@@ -19251,12 +19343,13 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                             try {
                                 const raw = ev.dataTransfer.getData('text/plain') || '';
                                 const parts = raw.split(':');
-                                if (parts.length === 2) src = { zone: parts[0], idx: Number(parts[1]) };
+                                if (parts.length === 2) src = { zone: parts[0], idx: Number(parts[1]), slot: parts[1] };
                             } catch (_) {}
                         }
                         dragSrc = null;
                         if (!src) return;
                         invSelectedSlot = null;
+                        if (src.zone === 'wear') { unequipArmorSlot(src.slot, { zone, idx }); renderCraftDialog(); return; }
                         swapInventorySlots(src.zone, src.idx, zone, idx);
                         if (zone === 'hotbar') selectedSlot = idx;
                         syncHUD();
@@ -19272,7 +19365,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 const wearEl = invBox.querySelector('[data-inv-wear]');
                 if (wearEl) wearEl.addEventListener('click', () => {
                     invSelectedSlot = null;
-                    equipArmorPiece(wearEl.getAttribute('data-inv-wear'), mode === 'survival');
+                    equipArmorPiece(wearEl.getAttribute('data-inv-wear'), mode === 'survival', true);
                     renderCraftDialog();
                 });
                 for (const el of invBox.querySelectorAll('[data-inv-toss]') || []) el.addEventListener('click', () => {
@@ -21092,8 +21185,11 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             }
             if (!cv || typeof cv.getContext !== 'function') return;
             const c = cv.getContext('2d');
-            if (!c) return;
-            const cw = cv.width, ch = cv.height;
+            if (c) paintPerson(c, cv.width, cv.height);
+        }
+        // You, from the front (180 x 210): your face, shirt, pants and shoes
+        function paintPerson(c, cw, ch) {
+            const fa = getActiveFaceInfo(), sh = getActiveOutfitPiece('shirt'), pa = getActiveOutfitPiece('pants'), so = getActiveOutfitPiece('shoes');
             c.clearRect(0, 0, cw, ch);
             // Ground shadow
             c.fillStyle = 'rgba(2, 6, 23, 0.55)';
@@ -21154,6 +21250,24 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             c.fillRect(70, 183, 13, 3); c.fillRect(97, 183, 13, 3);
             c.fillStyle = 'rgba(2, 6, 23, 0.65)';
             c.fillRect(64, 193, 25, 4); c.fillRect(91, 193, 25, 4);
+        }
+        // The armor that you wear, over the picture of paintPerson
+        function paintArmor(c) {
+            const COLOURS = { gold: ['#facc15', '#fef08a', '#b45309'], iron: ['#d3dae3', '#ffffff', '#7b8794'], diamond: ['#2dd4e8', '#cffafe', '#0e7490'], netherite: ['#4b434d', '#8b7f8f', '#231f26'] };
+            const plate = (list, tier) => {
+                const [mid, light, dark] = COLOURS[tier] || COLOURS.iron;
+                for (const [x, y, w, h] of list) {
+                    c.fillStyle = mid; c.fillRect(x, y, w, h);
+                    c.fillStyle = light; c.fillRect(x + 2, y + 2, w - 4, 3); c.fillRect(x + 2, y + 2, 3, h - 4);
+                    c.fillStyle = dark; c.fillRect(x + 2, y + h - 5, w - 4, 3); c.fillRect(x + w - 5, y + 5, 3, h - 9);
+                    c.strokeStyle = 'rgba(2, 6, 23, 0.8)'; c.lineWidth = 2; c.strokeRect(x, y, w, h);
+                }
+            };
+            const tier = (slot) => { const it = ITEMS[equippedArmor[slot]]; return it ? it.armorTier || 'iron' : ''; };
+            if (tier('leggings')) plate([[63, 118, 54, 14], [63, 132, 26, 42], [91, 132, 26, 42]], tier('leggings'));
+            if (tier('boots')) plate([[61, 168, 29, 30], [90, 168, 29, 30]], tier('boots'));
+            if (tier('chestplate')) plate([[62, 66, 56, 54], [42, 64, 24, 26], [114, 64, 24, 26]], tier('chestplate'));
+            if (tier('helmet')) plate([[62, 15, 56, 19], [62, 34, 11, 26], [107, 34, 11, 26]], tier('helmet'));
         }
         function setSkinsMessage(txt, color) {
             const msgEl = document.getElementById('cc-skins-msg');
@@ -21441,7 +21555,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         }
         function renderSkinsDialog() {
             const coinsEl = document.getElementById('cc-skins-coins');
-            if (coinsEl) coinsEl.textContent = `💰 ${getGlobalCoins().toLocaleString()}`;
+            if (coinsEl) { const have = getGlobalCoins(); coinsEl.textContent = `💰 ${have >= 1e12 && global.CubeCoins ? global.CubeCoins.show(have) : have.toLocaleString()}`; }
             renderSkinsPreview();
             renderRainbowUpgradesSection();
 
@@ -22589,6 +22703,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             } else if (m.type === 'enderman') {
                 H_API.safeCoins(20, 'Enderman Defeated!', 'cubecraft', true);
                 loot('ender_pearl', 1); // 👾 Endermen drop AT MOST ONE pearl — no pearl mountains!
+                if (m.carry && BLOCKS[m.carry]) loot(BLOCKS[m.carry].item, 1); // and the block in his hands
                 orbs(18);
                 playCraftSfx('portal');
             } else if (m.type === 'blaze') {
@@ -25058,7 +25173,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             }
             // 7. Equipping Wearable Armor directly from Hotbar into its Helmet/Chestplate/Leggings/Boots slot!
             if (heldIt && heldIt.armor) {
-                equipArmorPiece(heldK, mode === 'survival');
+                equipArmorPiece(heldK, mode === 'survival', true);
                 return true;
             }
             // 8. Eating Food requires continuous Hold-to-Eat (NEVER accidentally eats on a quick single tap!)
@@ -26589,6 +26704,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                             damagePlayer(Math.max(1.0, diff.dmg * 1.8), '👾 ENDERMAN STRIKE!');
                         }
                     } else {
+                        if (!m.provoked) enderHands(m, dt);
                         if (m.timer <= 0) { m.timer = 2.4 + Math.random() * 3.0; m.yaw += (Math.random() - 0.5) * 2.0; }
                         const nx = m.x + Math.sin(m.yaw) * 1.15 * dt, nz = m.z + Math.cos(m.yaw) * 1.15 * dt;
                         const ny = world.mobStepY(nx, nz, m.y);
@@ -28650,12 +28766,12 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             for (const q of [Math.PI / 2, -Math.PI / 2, Math.PI]) for (let k = 0; k < 4; k++) put(Math.sin(q + turn) * k * 0.045, Math.cos(q + turn) * k * 0.045, 0.04, [0.5, 0.52, 0.58]);
         }
         // lap, place, speed, turbo and a small map of the road
-        function drawRaceHUD(R, W, H) {
+        function drawRaceHUD(R, W, H, hearts) {
             const u = Math.max(0.6, Math.min(1.25, Math.min(W / 760, H / 430))), c = hctx, text = (t, x, y, size, col, align = 'center') => { c.font = `900 ${Math.round(size * u)}px system-ui, sans-serif`; c.textAlign = align; c.lineWidth = 4 * u; c.strokeStyle = 'rgba(2,6,23,0.85)'; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); };
-            c.save(); c.textBaseline = 'middle'; c.lineJoin = 'round'; const top = 92 * u;
+            c.save(); c.textBaseline = 'middle'; c.lineJoin = 'round'; const top = Math.max(92 * u, hearts + 14);
             text(`${RACE_ICON[R.place - 1]} ${R.place}/6`, W / 2 - 120 * u, top, 24, '#facc15'); text(`🏁 LAP ${R.lap}/${RACE_LAPS}`, W / 2, top, 20, '#ffffff'); text(`⏱ ${raceClock(R.end || R.time)}`, W / 2 + 125 * u, top, 20, '#7dd3fc');
             if (R.wait > 0) text(R.wait > 3 ? 'READY?' : String(Math.ceil(R.wait)), W / 2, H * 0.36, 74, ['#22c55e', '#f59e0b', '#f97316', '#ef4444'][Math.min(3, Math.ceil(R.wait))]); else if (R.time < 1) text('GO!', W / 2, H * 0.36, 84, '#22c55e');
-            if (R.wait > 0 || R.time < 5) { text('W = GAS   S = BRAKE   A / D = STEER   SPACE = TURBO', W / 2, H * 0.52, 16, '#ffffff'); text('Touch: move the stick, JUMP = turbo', W / 2, H * 0.52 + 22 * u, 13, '#cbd5e1'); }
+            if (R.wait > 0 || R.time < 5) { text('W = GAS   S = BRAKE   A / D = STEER   SPACE = TURBO', W / 2, H * 0.52, 16, '#ffffff'); text('Touch: move the stick, ⬆️ = turbo', W / 2, H * 0.52 + 22 * u, 13, '#cbd5e1'); }
             if (R.wrong > 0.7) text('↩️ TURN AROUND!', W / 2, H * 0.36, 40, '#ef4444');
             if (R.end) { text(`${RACE_ICON[R.place - 1]} ${R.place === 1 ? 'YOU WIN!' : `PLACE ${R.place}`}`, W / 2, H * 0.36, 58, '#facc15'); text(`YOUR BEST TIME: ${raceClock(raceBest())}`, W / 2, H * 0.47, 20, '#ffffff'); }
             const L = CubePark.lineOf('race'), m = 1.15 * u, mx = 52 * u, my = H * 0.42, at = (d, o = 0) => { const q = (((d / L.len) % 1 + 1) % 1) * L.N, i = Math.floor(q) % L.N; return [mx + L.points[i][0] * m + L.dir[i][2] * o * m, my + L.points[i][2] * m - L.dir[i][0] * o * m]; };
@@ -29166,22 +29282,29 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         const thingCopies = (t) => (Math.abs(t.x - player.x) + Math.abs(t.z - player.z) > 16 || t.qty < 2 ? 1 : (t.qty >= 33 ? 4 : (t.qty >= 17 ? 3 : 2)));
         const thingLift = (t) => t.y + 0.07 + 0.05 * Math.sin(t.age * 2.6); // it bobs gently
         function pushThingBlock(t, def, sun, lamp) {
-            const c = Math.cos(t.age * 1.2), s = Math.sin(t.age * 1.2), size = 0.3, own = SELF_GLOW[def.id], y = thingLift(t);
-            for (let k = thingCopies(t) - 1; k >= 0; k--) {
-                const [ox, oy, oz] = THING_COPIES[k];
-                for (const b of STAIR_BLOCK_IDS.has(def.id) ? STAIR_CUBES : (def.id === 172 ? PLATE_CUBE : WHOLE_CUBE)) for (let fi = 0; fi < 6; fi++) {
-                    const f = FACES[fi], tile = def[f.tex], col = tile % ATLAS_COLS, row = Math.floor(tile / ATLAS_COLS);
-                    const side = 0.8 + 0.1 * (f.dir[2] * c - f.dir[0] * s) + 0.03 * (f.dir[0] * c + f.dir[2] * s);
-                    const shade = def.emissive ? 1.22 : (fi < 2 ? f.light : side);
-                    wantTile(tile);
-                    for (let q = 0; q < 6; q++) {
-                        const p = f.v[QUAD_IDX[q]], lx = p[0] ? b[3] : b[0], ly = p[1] ? b[4] : b[1], lz = p[2] ? b[5] : b[2];
-                        const px = (lx - 0.5) * size + ox, pz = (lz - 0.5) * size + oz;
-                        thingVertex(t.x + px * c + pz * s, y + ly * size + oy, t.z - px * s + pz * c,
-                            (col + 0.015 + faceU(fi, lx, lz) * 0.97) / ATLAS_COLS, (row + 0.015 + faceV(fi, ly, lz) * 0.97) / ATLAS_ROWS, shade, sun, lamp, own);
-                    }
+            const c = Math.cos(t.age * 1.2), s = Math.sin(t.age * 1.2), y = thingLift(t);
+            for (let k = thingCopies(t) - 1; k >= 0; k--) { const [ox, oy, oz] = THING_COPIES[k]; pushSmallBlock(def, t.x + ox * c + oz * s, y + oy, t.z - ox * s + oz * c, c, s, 0.3, sun, lamp); }
+        }
+        // A whole block, but small: (x, y, z) is the middle of its floor, c and s turn it
+        function pushSmallBlock(def, x, y, z, c, s, size, sun, lamp) {
+            const own = SELF_GLOW[def.id];
+            for (const b of STAIR_BLOCK_IDS.has(def.id) ? STAIR_CUBES : (def.id === 172 ? PLATE_CUBE : WHOLE_CUBE)) for (let fi = 0; fi < 6; fi++) {
+                const f = FACES[fi], tile = def[f.tex], col = tile % ATLAS_COLS, row = Math.floor(tile / ATLAS_COLS);
+                const side = 0.8 + 0.1 * (f.dir[2] * c - f.dir[0] * s) + 0.03 * (f.dir[0] * c + f.dir[2] * s);
+                const shade = def.emissive ? 1.22 : (fi < 2 ? f.light : side);
+                wantTile(tile);
+                for (let q = 0; q < 6; q++) {
+                    const p = f.v[QUAD_IDX[q]], lx = p[0] ? b[3] : b[0], ly = p[1] ? b[4] : b[1], lz = p[2] ? b[5] : b[2];
+                    const px = (lx - 0.5) * size, pz = (lz - 0.5) * size;
+                    thingVertex(x + px * c + pz * s, y + ly * size, z - px * s + pz * c,
+                        (col + 0.015 + faceU(fi, lx, lz) * 0.97) / ATLAS_COLS, (row + 0.015 + faceV(fi, ly, lz) * 0.97) / ATLAS_ROWS, shade, sun, lamp, own);
                 }
             }
+        }
+        // 👾🟩 The block in the hands of an Enderman
+        function pushCarried(m, sun, lamp) {
+            const a = animalMoods.get(m), yaw = a ? a.yaw : m.yaw || 0, c = Math.cos(yaw), s = Math.sin(yaw), size = getMobScale(m);
+            pushSmallBlock(BLOCKS[m.carry], m.x + s * 0.66 * size, (a ? a.y : m.y) + (m.hopY || 0) + 1.16 * size, m.z + c * 0.66 * size, c, s, 0.5 * size, sun, lamp);
         }
         // One flat picture: (ax, ay, az) runs along its width, (bx, by, bz) up its height
         function pushThingPicture(cell, x, y, z, ax, ay, az, bx, by, bz, shade, sun, lamp, own) {
@@ -29209,8 +29332,8 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         }
         // Drawn with the program, light and fog of the blocks
         function drawThings() {
-            const list = thingsOf[dimension];
-            if (!list.length || !wLoc) return;
+            const list = thingsOf[dimension], carriers = mobs.filter((m) => m.carry && BLOCKS[m.carry]);
+            if ((!list.length && !carriers.length) || !wLoc) return;
             const flat = [];
             thingCount = 0;
             const room = () => {
@@ -29227,6 +29350,12 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 const light = world.lightAt(Math.floor(t.x), Math.floor(t.y + 0.2), Math.floor(t.z));
                 room();
                 pushThingBlock(t, def, LIGHT_CURVE[light & 15] * 255, LIGHT_CURVE[light >> 4] * 255);
+            }
+            for (const m of carriers) {
+                if (Math.hypot(m.x - player.x, m.z - player.z) > 48 || !isChunkInFrustum(frustumPlanes24, m.x - 1.5, m.y, m.z - 1.5, m.x + 1.5, m.y + 3, m.z + 1.5)) continue;
+                const light = world.lightAt(Math.floor(m.x), Math.floor(m.y + 1.3), Math.floor(m.z));
+                room();
+                pushCarried(m, LIGHT_CURVE[light & 15] * 255, LIGHT_CURVE[light >> 4] * 255);
             }
             const cubes = thingCount;
             for (const t of flat) {
@@ -29265,7 +29394,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             for (const w of [0.10 + 0.02 * Math.sin(elapsed * 3), 0.22 + 0.03 * Math.sin(elapsed * 2)]) pushBox(null, p.x - w / 2, p.y + 0.2, p.z - w / 2, w, Math.max(10, CH - 6 - p.y), w, [0.42, 1, 0.45]);
         }
         // 💚 The way back to the things you lost
-        function drawLostArrow(top) {
+        function drawLostArrow(signAt) {
             const p = lostPile();
             if (!p) return;
             const where = { overworld: 'the Overworld', nether: 'The Nether', end: 'The End' }[p.dim];
@@ -29274,7 +29403,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 + (Math.abs(dy) >= 3 ? ` • ${dy > 0 ? '▲' : '▼'} ${Math.abs(dy)}` : '');
             hctx.save();
             hctx.font = '900 12.5px Outfit, sans-serif';
-            const left = meters ? 36 : 14, w = Math.min(W - 24, Math.ceil(hctx.measureText(text).width) + left + 16), x = Math.round(W / 2 - w / 2);
+            const left = meters ? 36 : 14, w = Math.min(W - 24, Math.ceil(hctx.measureText(text).width) + left + 16), x = Math.round(W / 2 - w / 2), top = signAt(w, 30);
             hctx.fillStyle = 'rgba(2, 6, 23, 0.90)'; hctx.strokeStyle = '#4ade80'; hctx.lineWidth = 2.4;
             hctx.beginPath(); hctx.roundRect(x, top, w, 30, 15); hctx.fill(); hctx.stroke();
             if (meters) {
@@ -30102,6 +30231,45 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             return bars;
         }
 
+        // The name of the world, the place, the biome, the time and the weather: they stand on the pause picture, not in the corner of the game
+        function whereAmI() {
+            const biome = world.getBiomeAt(Math.floor(player.x), Math.floor(player.z));
+            const bLabels = {
+                forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Snow',
+                cherry: '🌸 Cherry Grove', jungle: '🌴 Jungle', badlands: '🏜️ Badlands',
+                taiga: '🌲 Taiga', swamp: '🐸 Swamp', mushroom: '🍄 Mushroom', ocean: '🌊 Ocean',
+                nether: '🔥 The Nether', basalt_deltas: '🌋 Basalt Deltas', soul_sand_valley: '💀 Soul Sand Valley', nether_wastes: '🔥 Nether Wastes', crimson_forest: '🍄 Crimson Forest', warped_forest: '🌿 Warped Forest', end: '🌌 The End', cube_heaven: '🧊 Cube-a-Verse'
+            };
+            const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
+            const inCityNow = dimension === 'overworld' && player.y < 32 && Math.hypot(player.x - ANCIENT_CITY.x, player.z - ANCIENT_CITY.z) < 22;
+            const depthTag = dimension === 'overworld'
+                ? (inCityNow ? ' • 🌌 Ancient City' : (player.y < 32 ? ' • 💎 Deepslate' : (player.y < 54 ? ' • ⛏️ Cave' : '')))
+                : '';
+            const skyHud = getSkyState(dayPhase);
+            const weatherTag = dimension === 'overworld' && weather === 'rain'
+                ? (precipSheltered ? ' • ☔ Dry (sheltered)' : (biome === 'snow' ? ' • ❄️' : ' • 🌧️'))
+                : '';
+            const timeTxt = dimension === 'nether' ? '🌋 Molten' : (dimension === 'end' ? '🐉 Boss Realm' : dimension === 'cube' ? (cubeEve(elapsed) > 0.5 ? '🎆 Evening Show' : '🌈 Sunny') : skyHud.label);
+            const realisticTag = realisticMode ? ' • ✨ Realistic' : '';
+            return `🌍 ${currentWorldName} • X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome] || bLabels.forest}${depthTag} • ${timeTxt}${weatherTag}${realisticTag} • ${diff.icon} ${diff.label}`;
+        }
+        // A pop-up that is wider than the picture gets a second or a third line
+        function popupLines(text) {
+            const lines = [''];
+            for (const word of String(text).split(' ')) {
+                const last = lines[lines.length - 1], more = last ? last + ' ' + word : word;
+                if (last && hctx.measureText(more).width > W - 24) lines.push(word); else lines[lines.length - 1] = more;
+            }
+            return lines;
+        }
+        let barsShown = null;
+        function showBarsButton(on) { // the ❤️ Bars button is only there when there is a boss
+            if (barsShown === on) return;
+            barsShown = on;
+            const b = document.getElementById('btn-cc-overlay-bossbars');
+            if (b) b.hidden = !on;
+        }
+
         function renderHUD() {
             hctx.clearRect(0, 0, W, H);
             if (!gl) { H_API.drawOverlay(hctx, W, H, '⛏️ CUBECRAFT 3D', 'WebGL is unavailable in this browser.', '#f59e0b'); return; }
@@ -30227,42 +30395,36 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 hctx.restore();
             }
 
-            // Top-Left Coordinates, Dimension, Depth, Time, Weather & Difficulty Badge
-            const bLabels = {
-                forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Snow',
-                cherry: '🌸 Cherry Grove', jungle: '🌴 Jungle', badlands: '🏜️ Badlands',
-                taiga: '🌲 Taiga', swamp: '🐸 Swamp', mushroom: '🍄 Mushroom', ocean: '🌊 Ocean',
-                nether: '🔥 The Nether', basalt_deltas: '🌋 Basalt Deltas', soul_sand_valley: '💀 Soul Sand Valley', nether_wastes: '🔥 Nether Wastes', crimson_forest: '🍄 Crimson Forest', warped_forest: '🌿 Warped Forest', end: '🌌 The End', cube_heaven: '🧊 Cube-a-Verse'
+            const low = H - hudFoot; // on a phone the squares lie on the picture: everything at the bottom stands above them
+            const hearty = mode === 'survival' || (onlineActive && pvpConsent), heartEnd = hearty ? 190 : 0, heartLow = armor > 0 ? 80 : 58, mapLeft = W >= 420 ? W - 94 : W + 1;
+            // The signs at the top stand one below the other: beside the hearts and the little map, or below them when the picture is too narrow
+            let signTop = 10;
+            const signMost = hudDock.length && hudFoot && H < 340 ? Math.max(200, W - 316) : W - 24; // the widest sign
+            const signAt = (wide, high = 24, gap = 5) => {
+                if (W / 2 - wide / 2 < heartEnd) signTop = Math.max(signTop, heartLow);
+                if (W / 2 + wide / 2 > mapLeft) signTop = Math.max(signTop, 92);
+                for (let y = signTop, n = 0; n < 12; n++) { // the buttons of the robot are in the way: go below them, but not into the middle of the picture
+                    const hit = hudDock.find((q) => q.y0 < y + high && q.y1 > y && q.x0 < W / 2 + wide / 2 && q.x1 > W / 2 - wide / 2);
+                    if (!hit) { signTop = y; break; }
+                    y = hit.y1;
+                    if (y > H * 0.45) break;
+                }
+                const y = signTop;
+                signTop += high + gap;
+                return y;
             };
-            const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
-            const inCityNow = dimension === 'overworld' && player.y < 32 && Math.hypot(player.x - ANCIENT_CITY.x, player.z - ANCIENT_CITY.z) < 22;
-            const depthTag = dimension === 'overworld'
-                ? (inCityNow ? ' • 🌌 Ancient City' : (player.y < 32 ? ' • 💎 Deepslate' : (player.y < 54 ? ' • ⛏️ Cave' : '')))
-                : '';
-            const skyHud = getSkyState(dayPhase);
-            const weatherTag = dimension === 'overworld' && weather === 'rain'
-                ? (precipSheltered ? ' • ☔ Dry (sheltered)' : (biome === 'snow' ? ' • ❄️' : ' • 🌧️'))
-                : '';
-            const timeTxt = dimension === 'nether' ? '🌋 Molten' : (dimension === 'end' ? '🐉 Boss Realm' : dimension === 'cube' ? (cubeEve(elapsed) > 0.5 ? '🎆 Evening Show' : '🌈 Sunny') : skyHud.label);
-            const realisticTag = realisticMode ? ' • ✨ Realistic' : '';
-            const coordTxt = `🌍 ${currentWorldName} • X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome] || bLabels.forest}${depthTag} • ${timeTxt}${weatherTag}${realisticTag} • ${diff.icon} ${diff.label}`;
-            hctx.save();
-            hctx.font = '800 11px Outfit, monospace';
-            const coordW = Math.ceil(hctx.measureText(coordTxt).width) + 18;
-            hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-            hctx.beginPath(); hctx.roundRect(10, 10, coordW, 24, 10); hctx.fill();
-            hctx.fillStyle = '#e2e8f0';
-            hctx.textBaseline = 'middle';
-            hctx.fillText(coordTxt, 19, 22);
-            hctx.restore();
-
-            // Authentic Minecraft 10 Hearts + Hunger Drumsticks + Armor Shields + Underwater Oxygen Bubbles!
+            // The signs at the bottom stand one above the other, over the bar of your level
+            const xpShown = W >= 360 && !(hudFoot && mode === 'creative'), phone = hudFoot > 0 || W < 520; // a phone has buttons on the picture: it needs no list of keys
+            const midX = hudFoot > 0 && W < 620 ? (W + 122) / 2 : W / 2; // an upright phone: right of the arrow pad
+            let signLow = low - (xpShown ? 38 : 8);
+            const signUp = (high = 22) => { signLow -= high + 4; return signLow + 4; };
+            // Authentic Minecraft 10 Hearts + Hunger Drumsticks + Armor + Underwater Oxygen Bubbles!
             // Also show Hearts in online PvP when Allow Punch is ON so sparring works cleanly in Creative too!
-            if (mode === 'survival' || (onlineActive && pvpConsent)) {
+            if (hearty) {
                 hctx.save();
                 const hw = MAX_HEARTS * 16 + 14;
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-                hctx.beginPath(); hctx.roundRect(10, 38, hw, 22, 9); hctx.fill();
+                hctx.beginPath(); hctx.roundRect(10, 10, hw, 22, 9); hctx.fill();
                 const drawHeart = (cx, cy, fillAmt) => {
                     const s = 5.6;
                     const pathHeart = () => {
@@ -30286,12 +30448,24 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 };
                 for (let i = 0; i < MAX_HEARTS; i++) {
                     const rem = Math.max(0, Math.min(1, hearts - i));
-                    drawHeart(22 + i * 16, 49.5, rem >= 0.75 ? 1 : (rem >= 0.25 ? 0.5 : 0));
+                    drawHeart(22 + i * 16, 21.5, rem >= 0.75 ? 1 : (rem >= 0.25 ? 0.5 : 0));
                 }
                 // 🍗 Hunger Drumsticks pill right below Hearts — crisp detailed roasted chicken legs with twin-knuckle bones!
-                const hungY = 63;
+                const hungY = 35;
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
                 hctx.beginPath(); hctx.roundRect(10, hungY, hw, 18, 8); hctx.fill();
+                const drawArmorIcon = (cx, cy, points, full) => { // 2 = whole, 1 = half, 0 = empty
+                    const path = () => { hctx.beginPath(); [[-5.4, -4.6], [-2, -4.6], [0, -2.6], [2, -4.6], [5.4, -4.6], [5.4, 0.2], [3.3, 0.2], [3.3, 4.8], [-3.3, 4.8], [-3.3, 0.2], [-5.4, 0.2]].forEach(([x, y], i) => (i ? hctx.lineTo(cx + x, cy + y) : hctx.moveTo(cx + x, cy + y))); hctx.closePath(); };
+                    path(); hctx.fillStyle = '#334155'; hctx.fill();
+                    if (points > 0) {
+                        hctx.save();
+                        if (points < 2) { hctx.beginPath(); hctx.rect(cx - 7, cy - 7, 7, 14); hctx.clip(); }
+                        path(); hctx.fillStyle = full; hctx.fill();
+                        hctx.fillStyle = 'rgba(255, 255, 255, 0.45)'; hctx.fillRect(cx - 4.4, cy - 3.6, 2, 1.6);
+                        hctx.restore();
+                    }
+                    path(); hctx.strokeStyle = '#0f172a'; hctx.lineWidth = 1.2; hctx.stroke();
+                };
                 const drawHungerDrumstick = (dx, dy, state) => {
                     hctx.save();
                     hctx.translate(dx, dy);
@@ -30369,22 +30543,17 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                     const remH = Math.max(0, Math.min(1, hunger - i));
                     drawHungerDrumstick(22 + i * 16, hungY + 9, remH);
                 }
-                // Armor Shield Pill (when wearing Iron / Gold / Diamond / Netherite Armor!)
+                // Armor: ten little chestplates, like in Minecraft (each one stands for 2 points)
                 if (armor > 0) {
-                    const armY = 84;
-                    hctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
-                    const wornIcons = ARMOR_SLOTS.map(s => equippedArmor[s.id] ? ITEMS[equippedArmor[s.id]].icon : '').join('');
-                    const armTxt = `🛡️ Armor: ${armor}/20 (-${Math.round(Math.min(80, armor * 4))}%) ${wornIcons}`;
-                    hctx.font = '800 10.5px Outfit, sans-serif';
-                    const aw = Math.ceil(hctx.measureText(armTxt).width) + 18;
-                    hctx.beginPath(); hctx.roundRect(10, armY, aw, 19, 8); hctx.fill();
-                    hctx.fillStyle = armor >= 14 ? '#22d3ee' : (isWearingGoldArmor() ? '#facc15' : '#cbd5e1');
-                    hctx.textBaseline = 'middle';
-                    hctx.fillText(armTxt, 18, armY + 9.5);
+                    const armY = 57, best = ['netherite', 'diamond', 'gold', 'iron'].find((tier) => ARMOR_SLOTS.some((s) => ITEMS[equippedArmor[s.id]] && ITEMS[equippedArmor[s.id]].armorTier === tier));
+                    const full = { netherite: '#8b7f8f', diamond: '#22d3ee', gold: '#facc15' }[best] || '#e2e8f0';
+                    hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+                    hctx.beginPath(); hctx.roundRect(10, armY, hw, 18, 8); hctx.fill();
+                    for (let i = 0; i < 10; i++) drawArmorIcon(22 + i * 16, armY + 9, armor - i * 2, full);
                 }
                 // Underwater Oxygen Bubbles (when diving!)
                 if (air < 10) {
-                    const bx0 = W / 2 - 76, by0 = H - 46;
+                    const bx0 = W / 2 - 76, by0 = signUp(20) + 10;
                     hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
                     hctx.beginPath(); hctx.roundRect(bx0 - 8, by0 - 10, 168, 20, 10); hctx.fill();
                     for (let i = 0; i < 10; i++) {
@@ -30396,30 +30565,18 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                     }
                 }
                 hctx.restore();
-            } else if (armor > 0) {
-                // Show worn Armor badge even in Creative Mode!
-                hctx.save();
-                const wornIcons = ARMOR_SLOTS.map(s => equippedArmor[s.id] ? ITEMS[equippedArmor[s.id]].icon : '').join('');
-                const armTxt = `🛡️ Wearing Armor: ${armor}/20 ${wornIcons}${isWearingGoldArmor() ? ' • 🐷 Piglins Friendly' : ''}`;
-                hctx.font = '800 11px Outfit, sans-serif';
-                const aw = Math.ceil(hctx.measureText(armTxt).width) + 18;
-                hctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
-                hctx.beginPath(); hctx.roundRect(10, 38, aw, 20, 8); hctx.fill();
-                hctx.fillStyle = '#38bdf8';
-                hctx.textBaseline = 'middle';
-                hctx.fillText(armTxt, 19, 48);
-                hctx.restore();
             }
 
             // 🏆 TOP-OF-SCREEN BOSS HEALTH BARS (Ultra Titan Mech, Ender Dragon, The Wither & The Warden!)
-            const bossBars = bossBarsVisible ? getActiveBossBars() : [];
+            const bosses = getActiveBossBars(), bossBars = bossBarsVisible ? bosses : [];
+            showBarsButton(bosses.length > 0);
             if (bossBars.length > 0) {
                 hctx.save();
-                const barW = Math.min(410, Math.max(240, W - 210));
+                const beside = W - 2 * Math.max(heartEnd, W - mapLeft, phone ? 0 : 190); // the room between the hearts and the ❤️ Bars button beside the little map
+                const barW = Math.min(410, beside >= 240 || H < 340 ? Math.max(160, beside) : W - 20), short = barW < 240; // a small picture: a short bar with percent
                 const barX = Math.round(W / 2 - barW / 2);
-                let barY = 38;
-                for (let bi = 0; bi < Math.min(3, bossBars.length); bi++) {
-                    const b = bossBars[bi];
+                for (let bi = 0; bi < Math.min(H < 260 ? 1 : 3, bossBars.length); bi++) {
+                    const b = bossBars[bi], barY = signAt(barW, 24, 4);
                     const frac = Math.max(0, Math.min(1, b.hp / Math.max(1, b.maxHp)));
                     hctx.fillStyle = 'rgba(2, 6, 23, 0.84)';
                     hctx.strokeStyle = b.border;
@@ -30439,26 +30596,25 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                     hctx.font = '900 10px Outfit, sans-serif';
                     hctx.fillStyle = '#f8fafc';
                     hctx.textAlign = 'left'; hctx.textBaseline = 'top';
-                    const hpTxt = `HP ${formatBigNum(b.hp)}/${formatBigNum(b.maxHp)}`;
+                    const hpTxt = short ? `${Math.ceil(frac * 100)}%` : `HP ${formatBigNum(b.hp)}/${formatBigNum(b.maxHp)}`;
                     const hpW = Math.ceil(hctx.measureText(hpTxt).width) + 18;
                     hctx.fillText(b.label, barX + 8, barY + 2, Math.max(80, barW - hpW));
                     hctx.textAlign = 'right';
                     hctx.fillStyle = '#fde047';
                     hctx.fillText(hpTxt, barX + barW - 8, barY + 2);
-                    barY += 28;
                 }
                 hctx.restore();
             } else if (godMode && bossBarsVisible) {
                 hctx.save();
                 const gTxt = '⚡ GOD MODE • Use 🤖 Ultra Titan Mech Spawn Egg to summon a new Mech!';
                 hctx.font = '900 11px Outfit, sans-serif';
-                const gw = Math.min(W - 24, Math.ceil(hctx.measureText(gTxt).width) + 22);
-                const gx = Math.max(12, W / 2 - gw / 2);
+                const gw = Math.min(signMost, Math.ceil(hctx.measureText(gTxt).width) + 22);
+                const gx = Math.max(12, W / 2 - gw / 2), gy = signAt(gw, 22);
                 hctx.fillStyle = 'rgba(8, 47, 73, 0.86)';
                 hctx.strokeStyle = '#22d3ee'; hctx.lineWidth = 1.6;
-                hctx.beginPath(); hctx.roundRect(gx, 38, gw, 22, 10); hctx.fill(); hctx.stroke();
+                hctx.beginPath(); hctx.roundRect(gx, gy, gw, 22, 10); hctx.fill(); hctx.stroke();
                 hctx.fillStyle = '#fde047'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
-                hctx.fillText(gTxt, gx + gw / 2, 49, gw - 12);
+                hctx.fillText(gTxt, gx + gw / 2, gy + 11, gw - 12);
                 hctx.restore();
             }
 
@@ -30468,9 +30624,9 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 const blink = Math.floor(elapsed * 8) % 2 === 0;
                 const scTxt = `🚨 STRONG MOB SCANNER! ${scannerTarget.icon} ${scannerTarget.name.toUpperCase()} (${scannerTarget.dist}m) — ${scannerAlertTimer.toFixed(1)}s`;
                 hctx.font = '900 11px Outfit, sans-serif';
-                const sw = Math.min(W - 24, Math.ceil(hctx.measureText(scTxt).width) + 26);
+                const sw = Math.min(signMost, Math.ceil(hctx.measureText(scTxt).width) + 26);
                 const sx = Math.max(12, Math.round(W / 2 - sw / 2));
-                const sy = 38 + Math.min(3, bossBars.length) * 28 + 2;
+                const sy = signAt(sw, 23);
                 hctx.fillStyle = blink ? 'rgba(185, 28, 28, 0.92)' : 'rgba(127, 29, 29, 0.88)';
                 hctx.strokeStyle = blink ? '#fde047' : '#fb7185';
                 hctx.lineWidth = 2;
@@ -30480,14 +30636,14 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 hctx.restore();
             }
 
-            if (climbingSpider && mobs.includes(climbingSpider)) {
+            if (!phone && climbingSpider && mobs.includes(climbingSpider)) {
                 hctx.save();
                 const pctC = Math.max(0, Math.min(100, Math.round(climbingLegT * 100)));
                 const spTxtC = `🕷️🪜 CLIMBING ${climbingSpider.type === 'horror_spider' ? 'HORROR SPIDER' : 'SPIDER'}'S LEGS (${pctC}%) • Hold W / Jump to climb onto back • Shift Drop Off`;
                 hctx.font = '800 10.5px Outfit, sans-serif';
                 const spwC = Math.min(W - 20, Math.ceil(hctx.measureText(spTxtC).width) + 22);
                 const spxC = Math.max(10, Math.round(W / 2 - spwC / 2));
-                const spyC = H - 30;
+                const spyC = signUp();
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
                 hctx.strokeStyle = '#c084fc';
                 hctx.lineWidth = 1.6;
@@ -30499,11 +30655,11 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 hctx.save();
                 const rHorse = player.ridingHorse;
                 const coatLbl = String(rHorse.coat || 'chestnut').toUpperCase();
-                const hTxt = `🐴💨 ${coatLbl} HORSE • ❤️ ${Math.ceil(rHorse.hp || 15)}/${rHorse.maxHp || 15} • WASD/D-Pad Gallop • Space High Jump • X/Shift Dismount`;
+                const hTxt = `🐴💨 ${coatLbl} HORSE • ❤️ ${Math.ceil(rHorse.hp || 15)}/${rHorse.maxHp || 15}${phone ? '' : ' • WASD/D-Pad Gallop • Space High Jump • X/Shift Dismount'}`;
                 hctx.font = '800 10.5px Outfit, sans-serif';
                 const hwR = Math.min(W - 20, Math.ceil(hctx.measureText(hTxt).width) + 22);
                 const hxR = Math.max(10, Math.round(W / 2 - hwR / 2));
-                const hyR = H - 30;
+                const hyR = signUp();
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
                 hctx.strokeStyle = '#f59e0b';
                 hctx.lineWidth = 1.6;
@@ -30511,7 +30667,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 hctx.fillStyle = '#fef3c7'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
                 hctx.fillText(hTxt, hxR + hwR / 2, hyR + 11, hwR - 12);
                 hctx.restore();
-            } else if (player.ridingSpider && mobs.includes(player.ridingSpider)) {
+            } else if (!phone && player.ridingSpider && mobs.includes(player.ridingSpider)) {
                 hctx.save();
                 const isGiantR = player.ridingSpider.type === 'horror_spider';
                 const spTxt = isGiantR
@@ -30520,7 +30676,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 hctx.font = '800 10.5px Outfit, sans-serif';
                 const spw = Math.min(W - 20, Math.ceil(hctx.measureText(spTxt).width) + 22);
                 const spx = Math.max(10, Math.round(W / 2 - spw / 2));
-                const spy = H - 30;
+                const spy = signUp();
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.84)';
                 hctx.strokeStyle = isGiantR ? '#ef4444' : '#a855f7';
                 hctx.lineWidth = 1.6;
@@ -30554,21 +30710,23 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                     }
                     hctx.restore();
                 }
-                hctx.save();
-                const modeTag = mechLaserCutMode ? 'Touch/Click: 👁️ LASER RUINS' : (riddenMech.bladeMode ? 'Click/B: ⚔️ Hyper Blade' : 'Click/B: ⚡ Hyper Beam');
-                const swTag = getRideableMechs().length > 1 ? ' • 🔄 ]: Switch Mech' : '';
-                const pTxt = `🎮 ${getMechDisplayName(riddenMech)} • ${modeTag} • N: ${opMode ? '10¹⁸×' : '100,000×'} Nuke • 🚀 FLYING / ⬇️ DOWN${swTag} • X: Exit`;
-                hctx.font = '800 10.5px Outfit, sans-serif';
-                const pw = Math.min(W - 20, Math.ceil(hctx.measureText(pTxt).width) + 22);
-                const px = Math.max(10, Math.round(W / 2 - pw / 2));
-                const py = H - 30;
-                hctx.fillStyle = 'rgba(2, 6, 23, 0.84)';
-                hctx.strokeStyle = mechLaserCutMode ? '#fb7185' : '#22c55e';
-                hctx.lineWidth = 1.6;
-                hctx.beginPath(); hctx.roundRect(px, py, pw, 22, 9); hctx.fill(); hctx.stroke();
-                hctx.fillStyle = mechLaserCutMode ? '#fda4af' : '#86efac'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
-                hctx.fillText(pTxt, px + pw / 2, py + 11, pw - 12);
-                hctx.restore();
+                if (!phone) {
+                    hctx.save();
+                    const modeTag = mechLaserCutMode ? 'Touch/Click: 👁️ LASER RUINS' : (riddenMech.bladeMode ? 'Click/B: ⚔️ Hyper Blade' : 'Click/B: ⚡ Hyper Beam');
+                    const swTag = getRideableMechs().length > 1 ? ' • 🔄 ]: Switch Mech' : '';
+                    const pTxt = `🎮 ${getMechDisplayName(riddenMech)} • ${modeTag} • N: ${opMode ? '10¹⁸×' : '100,000×'} Nuke • 🚀 FLYING / ⬇️ DOWN${swTag} • X: Exit`;
+                    hctx.font = '800 10.5px Outfit, sans-serif';
+                    const pw = Math.min(W - 20, Math.ceil(hctx.measureText(pTxt).width) + 22);
+                    const px = Math.max(10, Math.round(W / 2 - pw / 2));
+                    const py = signUp();
+                    hctx.fillStyle = 'rgba(2, 6, 23, 0.84)';
+                    hctx.strokeStyle = mechLaserCutMode ? '#fb7185' : '#22c55e';
+                    hctx.lineWidth = 1.6;
+                    hctx.beginPath(); hctx.roundRect(px, py, pw, 22, 9); hctx.fill(); hctx.stroke();
+                    hctx.fillStyle = mechLaserCutMode ? '#fda4af' : '#86efac'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                    hctx.fillText(pTxt, px + pw / 2, py + 11, pw - 12);
+                    hctx.restore();
+                }
             } else if (godMode && !ridingMech && getHeldItemKey() === 'god_ore' && wildMech && wildMech.role === 'wild') {
                 hctx.save();
                 const wd = Math.round(Math.hypot(wildMech.x - player.x, wildMech.z - player.z));
@@ -30581,10 +30739,11 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.84)';
                 hctx.strokeStyle = '#c084fc';
                 hctx.lineWidth = 1.6;
-                hctx.beginPath(); hctx.roundRect(gx2, H - 30, gw2, 22, 9); hctx.fill(); hctx.stroke();
+                const gy2 = signUp();
+                hctx.beginPath(); hctx.roundRect(gx2, gy2, gw2, 22, 9); hctx.fill(); hctx.stroke();
                 hctx.fillStyle = '#f5d0fe';
                 hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
-                hctx.fillText(gHint, gx2 + gw2 / 2, H - 19, gw2 - 12);
+                hctx.fillText(gHint, gx2 + gw2 / 2, gy2 + 11, gw2 - 12);
                 hctx.restore();
             } else if (hoveredMechObj && getHeldItemKey() === 'god_ore') {
                 hctx.save();
@@ -30775,9 +30934,9 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             }
 
             // Classic Glowing Lime-Green Minecraft XP Bar along Bottom-Center!
-            if (W >= 360) {
+            if (xpShown) {
                 hctx.save();
-                const xw = Math.min(220, W * 0.34), xx = W / 2 - xw / 2, xy = H - 22;
+                const xw = Math.min(220, W * 0.34), xx = midX - xw / 2, xy = low - 22;
                 const xpNeed = xpNeededForLevel(xpLevel);
                 const xpFrac = Math.max(0, Math.min(1, xp / Math.max(1, xpNeed)));
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
@@ -30787,13 +30946,13 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 hctx.font = '900 11px DynaPuff, Outfit, sans-serif';
                 hctx.textAlign = 'center'; hctx.textBaseline = 'bottom';
                 hctx.lineWidth = 3; hctx.strokeStyle = '#0f172a';
-                hctx.strokeText(`Lv ${xpLevel}`, W / 2, xy - 1);
+                hctx.strokeText(`Lv ${xpLevel}`, midX, xy - 1);
                 hctx.fillStyle = '#86efac';
-                hctx.fillText(`Lv ${xpLevel}`, W / 2, xy - 1);
+                hctx.fillText(`Lv ${xpLevel}`, midX, xy - 1);
                 hctx.restore();
             }
 
-            drawLostArrow(42 + Math.min(3, bossBars.length) * 28 + (scannerAlertTimer > 0 ? 27 : 0) + (onlineActive && friendFinderOn ? 46 : 0));
+            drawLostArrow(signAt);
 
             // 👥 Floating 3D Name Tags + Off-Screen Directional Pointers for Online Friends!
             if (onlineActive) {
@@ -30820,7 +30979,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                         const ndcX = cx / cw, ndcY = cy / cw;
                         if (Math.abs(ndcX) <= 0.98 && Math.abs(ndcY) <= 0.96) {
                             const sx = Math.max(tw / 2 + 8, Math.min(W - tw / 2 - 8, (ndcX * 0.5 + 0.5) * W));
-                            const sy = Math.max(24, Math.min(H - 36, (0.5 - ndcY * 0.5) * H));
+                            const sy = Math.max(24, Math.min(low - 36, (0.5 - ndcY * 0.5) * H));
                             if (friendFinderOn) {
                                 // 🧭 Bright X-Ray Friend Beacon & Bouncing Downward Arrow (visible even through walls/hills!)
                                 const bounce = Math.sin(elapsed * 7) * 5;
@@ -30857,7 +31016,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                     const edgeLbl = onRight ? `${label} ${dirArrow}` : `${dirArrow} ${label}`;
                     const ew = Math.ceil(hctx.measureText(edgeLbl).width) + 16;
                     const ex = onRight ? (W - ew - 10) : 10;
-                    const ey = Math.min(H - 64, 92 + offIdx * 28);
+                    const ey = Math.min(low - 64, 92 + offIdx * 28);
                     offIdx++;
                     hctx.fillStyle = friendFinderOn ? 'rgba(12, 74, 110, 0.94)' : 'rgba(2, 6, 23, 0.82)';
                     hctx.strokeStyle = friendFinderOn ? '#fde047' : col; hctx.lineWidth = friendFinderOn ? 2.4 : 1.8;
@@ -30877,7 +31036,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                         hctx.font = '900 12.5px Outfit, sans-serif';
                         const fw = Math.min(W - 24, Math.ceil(hctx.measureText(fTxt).width) + 56);
                         const fx = Math.round(W / 2 - fw / 2);
-                        const fy = 54;
+                        const fy = signAt(fw, 32);
                         hctx.fillStyle = 'rgba(2, 6, 23, 0.90)';
                         hctx.strokeStyle = '#38bdf8';
                         hctx.lineWidth = 2.4;
@@ -30906,7 +31065,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 }
             }
 
-            if (parkRide && parkRide.race) drawRaceHUD(parkRide.race, W, H);
+            if (parkRide && parkRide.race) drawRaceHUD(parkRide.race, W, H, heartEnd ? heartLow : 0);
             // Center Crosshair (only shown in FPS Pointer-Lock, Mech cockpit, or aiming Bow/Ender projectiles — hidden in touch/hand mode so you press directly on blocks to mine!)
             const heldNowCross = getHeldItemKey();
             const heldItCross = heldNowCross ? ITEMS[heldNowCross] : null;
@@ -31089,12 +31248,12 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 }
                 hctx.save();
                 hctx.font = '800 12px Outfit, sans-serif';
-                const tw = hctx.measureText(txt).width + 20;
+                const tw = Math.min(W - 10, hctx.measureText(txt).width + 20), cy = signAt(tw);
                 hctx.fillStyle = bg;
-                hctx.beginPath(); hctx.roundRect(W / 2 - tw / 2, 40, tw, 24, 12); hctx.fill();
+                hctx.beginPath(); hctx.roundRect(W / 2 - tw / 2, cy, tw, 24, 12); hctx.fill();
                 hctx.fillStyle = '#fef2f2';
                 hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
-                hctx.fillText(txt, W / 2, 52);
+                hctx.fillText(txt, W / 2, cy + 12, tw - 14);
                 hctx.restore();
             } else if (targetHit && bank.cell < 0) {
                 const def = BLOCKS[targetHit.hit.id];
@@ -31140,12 +31299,12 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                     }
                     hctx.save();
                     hctx.font = '800 12px Outfit, sans-serif';
-                    const tw = hctx.measureText(txt).width + 20;
+                    const tw = Math.min(W - 10, hctx.measureText(txt).width + 20), cy = signAt(tw);
                     hctx.fillStyle = warn ? 'rgba(127, 29, 29, 0.86)' : 'rgba(2, 6, 23, 0.74)';
-                    hctx.beginPath(); hctx.roundRect(W / 2 - tw / 2, 40, tw, 24, 12); hctx.fill();
+                    hctx.beginPath(); hctx.roundRect(W / 2 - tw / 2, cy, tw, 24, 12); hctx.fill();
                     hctx.fillStyle = warn ? '#fecaca' : '#f8fafc';
                     hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
-                    hctx.fillText(txt, W / 2, 52);
+                    hctx.fillText(txt, W / 2, cy + 12, tw - 14);
                     hctx.restore();
                 }
             }
@@ -31229,12 +31388,13 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 hctx.textBaseline = 'middle';
                 const twH = Math.ceil(hctx.measureText(heldToastText).width) + 22;
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-                hctx.beginPath(); hctx.roundRect(W / 2 - twH / 2, H - 30, twH, 22, 9); hctx.fill();
+                const ty = signUp();
+                hctx.beginPath(); hctx.roundRect(midX - twH / 2, ty, twH, 22, 9); hctx.fill();
                 hctx.lineWidth = 3;
                 hctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
-                hctx.strokeText(heldToastText, W / 2, H - 19);
+                hctx.strokeText(heldToastText, midX, ty + 11);
                 hctx.fillStyle = '#fef9c3';
-                hctx.fillText(heldToastText, W / 2, H - 19);
+                hctx.fillText(heldToastText, midX, ty + 11);
                 hctx.restore();
             }
 
@@ -31247,10 +31407,15 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 hctx.save(); hctx.globalAlpha = Math.max(0, pop.life / 1.2);
                 if (deathNote) hctx.translate(0, H * 0.34 + 104 - (H / 2 - 40)); // below the YOU DIED text
                 hctx.font = '900 17px DynaPuff, Outfit, sans-serif'; hctx.textAlign = 'center';
-                hctx.lineWidth = 4; hctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
-                hctx.strokeText(pop.text, pop.x, pop.y); hctx.fillStyle = pop.color; hctx.fillText(pop.text, pop.x, pop.y); hctx.restore();
+                hctx.lineWidth = 4; hctx.strokeStyle = 'rgba(2, 6, 23, 0.85)'; hctx.fillStyle = pop.color;
+                if (pop.wide !== W || pop.said !== pop.text) { pop.wide = W; pop.said = pop.text; pop.lines = popupLines(pop.text); }
+                pop.lines.forEach((line, i) => {
+                    const half = Math.min(W / 2, hctx.measureText(line).width / 2 + 8), x = Math.max(half, Math.min(W - half, pop.x)), y = pop.y + i * 21;
+                    hctx.strokeText(line, x, y); hctx.fillText(line, x, y);
+                });
+                hctx.restore();
             }
-            if (paused) H_API.drawOverlay(hctx, W, H, '⏸️ PAUSED', 'Press P or Pause to keep exploring CubeCraft 3D!', '#38bdf8');
+            if (paused) H_API.drawOverlay(hctx, W, H, '⏸️ PAUSED', `Press P or Pause to go on! • ${whereAmI()}`, '#38bdf8');
         }
 
         function start() {
@@ -31304,7 +31469,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         }
 
         function triggerCreativeDoubleJump(now) {
-            if (mode !== 'creative') return false;
+            if (mode !== 'creative' && !godMode) return false;
             if (lastJumpBtnTap > 0 && (now - lastJumpBtnTap) <= DOUBLE_JUMP_MS) {
                 lastJumpBtnTap = 0;
                 global.CubeCraftActions.toggleFly();
@@ -31314,13 +31479,22 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             return false;
         }
 
+        // ⬇️ ⬇️ two quick presses while you fly: you stop flying, like with ⬆️ ⬆️
+        function pressedDown(now) {
+            const flying = ridingMech ? Boolean(godMode && riddenMech && riddenMech.flying) : (mode === 'creative' || godMode) && flyMode;
+            if (!flying) { lastDownTap = 0; return false; }
+            if (lastDownTap > 0 && now - lastDownTap <= DOUBLE_JUMP_MS) { lastDownTap = 0; global.CubeCraftActions.toggleFly(); return true; }
+            lastDownTap = now;
+            return false;
+        }
+
         function togglePause() {
             if (!active) return;
             if (gameOver) { showGameOver(); return; }
             paused = !paused;
             if (paused) fadeRainAudioNow(); // 🔇 pausing silences the rain instantly!
             mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null; directMinePending = null; cancelEatingHold();
-            lastJumpBtnTap = 0; lastSpaceTap = 0;
+            lastJumpBtnTap = lastSpaceTap = lastDownTap = 0;
             clearDpadVisuals();
             if (paused && document.pointerLockElement === glCanvas && document.exitPointerLock) document.exitPointerLock();
             const pBtn = document.getElementById('btn-cubecraft-pause');
@@ -31332,7 +31506,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             fadeRainAudioNow(); // 🔇 closing/stopping CubeCraft silences the rain instantly!
             active = false; paused = false; mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null; cancelEatingHold();
             showGameOver();
-            lastJumpBtnTap = 0; lastSpaceTap = 0;
+            lastJumpBtnTap = lastSpaceTap = lastDownTap = 0;
             lookDrag.active = false;
             clearDpadVisuals();
             if (document.pointerLockElement === glCanvas && document.exitPointerLock) document.exitPointerLock();
@@ -31346,12 +31520,12 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 usingCraftingTable = false;
                 activeCraftingTablePos = null;
                 if (mode === 'survival') { flyMode = false; flyDownBtnHeld = false; hearts = Math.min(MAX_HEARTS, Math.max(1, hearts)); }
-                lastJumpBtnTap = 0; lastSpaceTap = 0;
+                lastJumpBtnTap = lastSpaceTap = lastDownTap = 0;
                 syncNightZombies(false);
                 syncHUD();
                 announceStatus(mode === 'survival'
                     ? '⚔️ Survival Mode: 10 Hearts, Hunger, XP, Armor, Wolves, Beds & Night Creepers/Skeletons/Zombies!'
-                    : '🎨 Creative Mode: Double-click ⬆️ JUMP (or Space / F) to Fly • Press E to search ALL 50+ blocks & items!');
+                    : '🎨 Creative Mode: Press ⬆️ (or Space) two times to fly. Press ⬆️ or ⬇️ two times to land. Press E to search ALL blocks & items!');
                 if (!fromHostSync) pushHostOnlineNow();
                 return true;
             },
@@ -31391,7 +31565,7 @@ announceStatus({
                     addPopup('🥾 FLY OFF', '#cbd5e1');
                 }
                 syncHUD();
-                announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold ⬆️ or Space to go up, ⬇️ or Shift to go down. Press ⬆️ two times to land!' : '🥾 Fly Mode OFF!');
+                announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold ⬆️ or Space to go up, ⬇️ or Shift to go down. Press ⬆️ or ⬇️ two times to land!' : '🥾 Fly Mode OFF!');
             },
             toggleBossBars() { return toggleBossBarsVisibility(); },
             openControls: () => openWalkDialog(),
@@ -31486,8 +31660,10 @@ announceStatus({
                 }
             },
             setFlyDownHold(on) {
+                const fresh = Boolean(on) && !flyDownBtnHeld;
                 flyDownBtnHeld = Boolean(on);
                 if (flyDownBtnHeld && (parkRide || player.ridingHorse || player.ridingSpider || climbingSpider)) exitSpiderAction();
+                else if (fresh && pressedDown(performance.now())) flyDownBtnHeld = false;
             },
             callPolice: () => callPolice(),
             secondSpot: () => { const now = performance.now(); if (now - parkTapAt < 450) return false; parkTapAt = now; return useSecondSpot(); },
@@ -31757,6 +31933,7 @@ announceStatus({
                     exitSpiderAction();
                     return;
                 }
+                if (e.code !== 'Escape' && pressedDown(performance.now())) return;
             }
             if (e.code === 'KeyY' && !e.repeat) { callPolice(); return; } // 📞
             if (e.code === 'KeyX' && !e.repeat) {

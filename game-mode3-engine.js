@@ -239,15 +239,18 @@
     function getCoins() {
         try {
             const raw = localStorage.getItem(COINS_KEY);
-            return raw === null ? 100 : (Math.max(0, parseInt(raw, 10) || 0));
+            return raw === null ? 100 : Math.min(Number.MAX_VALUE, Math.max(0, parseInt(raw, 10) || 0));
         } catch (_) { return 100; }
     }
+    // coins have no limit (arcade-accounts.js)
+    const coinMath = () => global.CubeCoins || { sum: (a, b) => String(Number(a) + b), show: String };
+    const storedCoins = () => { try { return localStorage.getItem(COINS_KEY) || '100'; } catch (_) { return '100'; } };
     function addCoins(amt, sourceId) {
         const clean = Math.max(0, Math.floor(amt || 0));
         if (!clean) return getCoins();
-        const next = getCoins() + clean;
+        const next = coinMath().sum(storedCoins(), clean);
         try {
-            localStorage.setItem(COINS_KEY, String(next));
+            localStorage.setItem(COINS_KEY, next);
             const ledger = JSON.parse(localStorage.getItem(LEDGER_KEY) || '{}');
             const k = 'gm3_' + sourceId;
             ledger[k] = (parseInt(ledger[k] || '0', 10) || 0) + clean;
@@ -1683,7 +1686,7 @@
 
         function syncHeaderUI() {
             const cEl = document.getElementById('gm3-coins-val');
-            if (cEl) cEl.textContent = String(getCoins());
+            if (cEl) cEl.textContent = coinMath().show(storedCoins());
             let totalStars = 0;
             for (const m of GAMES_META) {
                 const st = getStarsFor(m.id, getBest(m.id));
@@ -1958,6 +1961,8 @@
                 setGm3Fullscreen(!document.body.classList.contains('gm3-bigscreen'));
             });
         }
+        const bigBtn = document.getElementById('gm3-big-btn'); // the same button again beside the picture: on a phone the bar at the top is far away
+        if (bigBtn) bigBtn.addEventListener('click', () => setGm3Fullscreen(true));
         if (fsControlsBtn) {
             fsControlsBtn.addEventListener('click', () => {
                 if (!document.body.classList.contains('gm3-bigscreen')) return;

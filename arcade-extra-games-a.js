@@ -401,8 +401,8 @@
         let score = 0, best = readBestScore(BEST_KEY), round = 1, clock = 0, done = 0, bag = [], map = 0;
         let player = null, rivals = [], circle = { x: MID, y: MID, r: 190, tx: MID, ty: MID, tr: 190 }, twin = null;
         let coins = [], powers = [], powerCd = 8, bits = [], popups = [], killFeed = [], ev = { type: 'CALM', timer: 3.4, max: 3.4, age: 0, d: {} };
-        let joy = { ptrId: null, baseX: JOY_HOME.x, baseY: JOY_HOME.y, knobX: JOY_HOME.x, knobY: JOY_HOME.y, dx: 0, dy: 0 }, look = { ptrId: null, x: 0, y: 0 };
-        const keys = { up: false, down: false, left: false, right: false, camL: false, camR: false };
+        let joy = { ptrId: null, baseX: JOY_HOME.x, baseY: JOY_HOME.y, knobX: JOY_HOME.x, knobY: JOY_HOME.y, dx: 0, dy: 0, fresh: null }, look = { ptrId: null, x: 0, y: 0 };
+        const keys = { up: false, down: false, left: false, right: false, camL: false, camR: false }; let pressed = 0;
         let auto = false, lastBeep = 0, shake = 0, place = 12;
         let onlineRole = 'none', onlineSlot = 0, onlineRoster = [], onlineWinnerSlot = -1, onlineWinnerName = '';
         let guestInputs = Object.create(null), guestJumpSeq = 0, guestPushSeq = 0, hostLastJumpSeq = Object.create(null), hostLastPushSeq = Object.create(null);
@@ -412,17 +412,20 @@
         const hard = () => Math.min(1, (round - 1) * 0.13 + done * 0.035);
         const spot = (part = 0.8) => { const a = rnd(TAU), r = Math.sqrt(Math.random()) * circle.r * part; return { x: circle.x + Math.cos(a) * r, y: circle.y + Math.sin(a) * r }; };
 
-        function resetJoystick() { Object.assign(joy, { ptrId: null, baseX: JOY_HOME.x, baseY: JOY_HOME.y, knobX: JOY_HOME.x, knobY: JOY_HOME.y, dx: 0, dy: 0 }); look.ptrId = null; }
+        function resetJoystick() { Object.assign(joy, { ptrId: null, baseX: JOY_HOME.x, baseY: JOY_HOME.y, knobX: JOY_HOME.x, knobY: JOY_HOME.y, dx: 0, dy: 0, fresh: null }); look.ptrId = null; }
         function updateJoystickFromPoint(pt) {
-            const rx = pt.x - joy.baseX, ry = pt.y - joy.baseY, dist = Math.hypot(rx, ry), a = Math.atan2(ry, rx), k = Math.min(JOY_HOME.maxDist, dist), mag = dist < 4 ? 0 : Math.min(1, dist / JOY_HOME.maxDist);
+            if (joy.fresh && Math.hypot(pt.x - joy.fresh.x, pt.y - joy.fresh.y) > 6) { joy.baseX = joy.fresh.x; joy.baseY = joy.fresh.y; joy.fresh = null; }
+            const rx = pt.x - joy.baseX, ry = pt.y - joy.baseY, dist = Math.hypot(rx, ry), a = Math.atan2(ry, rx);
+            if (!joy.fresh && dist > JOY_HOME.maxDist) { joy.baseX = pt.x - Math.cos(a) * JOY_HOME.maxDist; joy.baseY = pt.y - Math.sin(a) * JOY_HOME.maxDist; }
+            const k = Math.min(JOY_HOME.maxDist, dist), mag = dist < 4 ? 0 : Math.min(1, dist / JOY_HOME.maxDist);
             joy.knobX = joy.baseX + Math.cos(a) * k; joy.knobY = joy.baseY + Math.sin(a) * k; joy.dx = Math.cos(a) * mag; joy.dy = Math.sin(a) * mag;
         }
-        // What you press, turned to the direction of the camera
+        // What you press, turned to the direction of the camera. When you hold two keys against each other, the last one wins
+        const axis = (a, b) => ((keys[a] || 0) > (keys[b] || 0) ? 1 : keys[b] ? -1 : 0);
         function myInput() {
-            let ix = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), iy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
-            if (ix || iy) { const m = Math.hypot(ix, iy); ix /= m; iy /= m; } else if (joy.ptrId !== null) { ix = joy.dx; iy = joy.dy; }
-            if (ev.type === 'REVERSE') { ix = -ix; iy = -iy; }
-            const c = Math.cos(cam.yaw), s = Math.sin(cam.yaw); return [ix * c - iy * s, ix * s + iy * c];
+            let ix = axis('right', 'left'), iy = axis('down', 'up');
+            if (ix || iy) { const m = Math.hypot(ix, iy); ix /= m; iy /= m; } else if (joy.ptrId !== null && !(joy.fresh && performance.now() - joy.fresh.t < 130)) { ix = joy.dx; iy = joy.dy; }
+            const q = cam.top ? 0 : cam.yaw, c = Math.cos(q), s = Math.sin(q); return [ix * c - iy * s, ix * s + iy * c]; // the same turn as the picture: right on the glass is always right
         }
 
         // ---- people
@@ -539,7 +542,7 @@
             FREEZE: { icon: '🚦', name: 'RED LIGHT, GREEN LIGHT', hint: 'Green: follow the circle. RED: do not move!', t: 10.4, r: 140, start: (d) => { d.red = 0; d.t = 2.4; newTarget(110); }, step: (d, dt) => { d.t -= dt; if (d.t <= 0) { d.red = d.red ? 0 : 1; d.t = d.red ? 1.5 : rnd(2.5, 1.5); d.grace = 0.42; safeSfx(d.red ? 'warning' : 'upgrade'); } if (!d.red) { if (drift(1.9 * dt * 60)) newTarget(110); } else if ((d.grace -= dt) <= 0) for (const a of living()) if (Math.hypot(a.ix || 0, a.iy || 0) > 0.3) hurt(a, 0.3, 0, 0, 5); }, stop: (a, d) => d.red && (d.grace || 0) < 0.45 - a.lag * 0.35 && !(Math.random() < 0.012 * (1 - a.skill)) },
             SPIN: { icon: '🎠', name: 'MERRY-GO-ROUND', hint: 'The floor spins! Run to the middle!', t: 9, r: 150, start: (d) => { d.a = 0; d.v = (1.15 + hard() * 0.5) * any([-1, 1]); }, step: (d, dt) => { const k = Math.min(1, ev.age / 1.5) * Math.min(1, ev.timer); d.a += d.v * k * dt; for (const a of living()) { const x = a.x - circle.x, y = a.y - circle.y; if (a.z > 2 || Math.hypot(x, y) > circle.r + 10) continue; a.x += -y * d.v * k * dt; a.y += x * d.v * k * dt; a.vx += x * 0.0052 * k * dt * 60; a.vy += y * 0.0052 * k * dt * 60; } }, want: (a) => ({ x: circle.x + Math.cos(a.wA) * 40, y: circle.y + Math.sin(a.wA) * 40 }) },
             SLIME: { icon: '🟢', name: 'HUNGRY SLIME', hint: 'The big slime hops after the closest cubie!', t: 10, r: 170, start: (d) => { const p = spot(0.6); Object.assign(d, { x: p.x, y: p.y, z: 0, t: 1.3, fx: 0, fy: 0 }); }, step: (d, dt) => { d.t -= dt; if (d.z <= 0 && d.t <= 0) { const n = living().sort((p, q) => far(d, p) - far(d, q))[0]; if (!n) return; const l = far(n, d) || 1, v = Math.min(l, 118) / 38; d.fx = (n.x - d.x) / l * v; d.fy = (n.y - d.y) / l * v; d.up = 9.5; d.z = 0.1; } if (d.z > 0) { d.x += d.fx * dt * 60; d.y += d.fy * dt * 60; d.z += d.up * dt * 60; d.up -= 0.5 * dt * 60; if (d.z <= 0) { d.z = 0; d.t = 0.62 - hard() * 0.2; shake = Math.max(shake, 5); safeSfx('bonk'); for (const a of living()) if (far(a, d) < 42 && a.z < 30) { const l = far(a, d) || 1; hurt(a, 0.36, (a.x - d.x) / l * 11, (a.y - d.y) / l * 11, 6); } } } }, want: (a, d) => flee(a, d, 120) },
-            REVERSE: { icon: '🙃', name: 'UPSIDE-DOWN KEYS', hint: 'Left is right and up is down!', t: 9, r: 128, start: () => newTarget(80), step: (d, dt) => { if (drift(1.15 * dt * 60)) newTarget(80); } },
+            HONEY: { icon: '🍯', name: 'HONEY PUDDLES', hint: 'Honey is sticky and makes you slow! Run around it!', t: 9, r: 138, start: (d) => { d.h = []; for (let i = 0; i < 40 && d.h.length < 15; i++) { const g = rnd(TAU), l = 60 + Math.sqrt(Math.random()) * 290, q = { x: circle.x + Math.cos(g) * l, y: circle.y + Math.sin(g) * l, r: rnd(44, 28) }; if (!living().some((a) => far(a, q) < q.r + 8) && !d.h.some((o) => far(o, q) < o.r + q.r + 24)) d.h.push(q); } newTarget(110); }, step: (d, dt) => { if (drift(1.5 * dt * 60)) newTarget(110); for (const a of living()) if (a.z < 4 && d.h.some((q) => far(a, q) < q.r)) { if (a === player && !(a.sticky > 0)) { pop(a, '🍯 STICKY!', '#fbbf24'); safeSfx('bonk'); } a.sticky = 0.15; } }, want: (a, d) => { const q = d.h.find((o) => far(a, o) < o.r + 26); if (!q || far(a, circle) > circle.r - 20) return null; const l = far(a, q) || 1; return { x: a.x + (a.x - q.x) / l * 60 + (circle.x - a.x) * 0.4, y: a.y + (a.y - q.y) / l * 60 + (circle.y - a.y) * 0.4 }; } },
             FLOOD: { icon: '🌋', name: 'THE FLOOR IS LAVA', hint: 'JUMP on a tower before the lava comes!', t: 10, r: 180, start: (d) => { d.p = []; const n = 7; for (let k = 0; k < n; k++) { const g = k / n * TAU + 0.3; d.p.push({ x: Math.round(circle.x + Math.cos(g) * 116), y: Math.round(circle.y + Math.sin(g) * 116), r: 36, h: 24, c: k }); } d.p.push({ x: Math.round(circle.x), y: Math.round(circle.y), r: 42, h: 24, c: 7 }); }, want: (a, d) => { const on = d.p.find((p) => far(a, p) < p.r - 6); if (on && a.z > 10) return { x: on.x, y: on.y }; const n = d.p.slice().sort((p, q) => far(a, p) - far(a, q))[a.wA > 5 ? 1 : 0]; return { x: n.x, y: n.y }; }, leap: (a, d) => a.z < 6 && d.p.some((p) => { const g = far(a, p) - p.r; return g > 0 && g < 26; }) },
             GIANTS: { icon: '🦣', name: 'GIANT CUBIES', hint: 'Everybody is huge! There is no room!', t: 8.5, r: 135 },
             PUSHPARTY: { icon: '🥊', name: 'PUSH PARTY', hint: 'Mega gloves for everybody! PUSH them out!', t: 9.5, r: 145, want: (a) => { const n = living().filter((b) => b !== a).sort((p, q) => far(a, p) - far(a, q))[0]; return n && a.wA > 2.2 ? { x: n.x + (circle.x - n.x) * 0.12, y: n.y + (circle.y - n.y) * 0.12 } : null; } },
@@ -579,8 +582,8 @@
         // ---- one step of a body: walk, slide, jump, stand on towers, burn on lava
         function moveBody(a, ix, iy, dt) {
             const step = dt * 60, ice = ev.type === 'ICE'; a.ix = ix; a.iy = iy; if (Math.hypot(ix, iy) > 0.15) { const m = Math.hypot(ix, iy); a.fx = ix / m; a.fy = iy / m; }
-            for (const k of ['hitCd', 'pushCd', 'pushT', 'speed', 'jump', 'shield', 'glove', 'sayT', 'byT']) if (a[k] > 0) a[k] = Math.max(0, a[k] - dt);
-            const k = (ice ? 0.40 : 1.22) * (a.speed > 0 ? 1.45 : 1) * (a.z > 1 && !ice ? 0.75 : 1); a.vx += ix * k * step; a.vy += iy * k * step;
+            for (const k of ['hitCd', 'pushCd', 'pushT', 'speed', 'jump', 'shield', 'glove', 'sayT', 'byT', 'sticky']) if (a[k] > 0) a[k] = Math.max(0, a[k] - dt);
+            const k = (ice ? 0.40 : 1.22) * (a.speed > 0 ? 1.45 : 1) * (a.sticky > 0 ? 0.45 : 1) * (a.z > 1 && !ice ? 0.75 : 1); a.vx += ix * k * step; a.vy += iy * k * step;
             const damp = Math.pow(ice ? 0.95 : a.z > 1 ? 0.84 : 0.78, step); a.vx *= damp; a.vy *= damp; const v = Math.hypot(a.vx, a.vy), top = a.glide || 17; if (v > top) { a.vx *= top / v; a.vy *= top / v; }
             a.x += a.vx * step; a.y += a.vy * step; const off = a.x < -4 || a.y < -4 || a.x > SIZE + 4 || a.y > SIZE + 4, ground = off ? -400 : floorAt(a.x, a.y);
             if (ground > a.z + 9 && a.z >= 0) { const p = (ev.d.p || []).find((q) => far(a, q) < q.r); if (p) { const d = far(a, p) || 1; a.x = p.x + (a.x - p.x) / d * p.r; a.y = p.y + (a.y - p.y) / d * p.r; } }
@@ -634,7 +637,7 @@
             circle.r += (circle.tr - circle.r) * Math.min(1, 0.03 * step); if (CH[ev.type].step) CH[ev.type].step(ev.d, dt); else if (ev.type !== 'SPLIT') drift(1.2 * step);
             const big = ev.type === 'GIANTS' ? 1.75 : 1; for (const a of everyone()) a.size += (big - a.size) * Math.min(1, 0.08 * step);
             // everybody walks
-            const l = living(); for (const a of l) { let v; if (a === player) v = auto ? botInput(a, dt) : myInput(); else if (a.humanSlot > 0 && onlineRole === 'host') { const g = guestInputs[a.humanSlot] || { ix: 0, iy: 0 }; v = [clamp(Number(g.ix) || 0, -1, 1), clamp(Number(g.iy) || 0, -1, 1)]; if (ev.type === 'REVERSE') v = [-v[0], -v[1]]; } else v = botInput(a, dt); moveBody(a, v[0], v[1], dt); }
+            const l = living(); for (const a of l) { let v; if (a === player) v = auto ? botInput(a, dt) : myInput(); else if (a.humanSlot > 0 && onlineRole === 'host') { const g = guestInputs[a.humanSlot] || { ix: 0, iy: 0 }; v = [clamp(Number(g.ix) || 0, -1, 1), clamp(Number(g.iy) || 0, -1, 1)]; } else v = botInput(a, dt); moveBody(a, v[0], v[1], dt); }
             for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const a = l[i], b = l[j], x = b.x - a.x, y = b.y - a.y, d = Math.hypot(x, y) || 1, n = 9 * (a.size + b.size); if (d < n && Math.abs(a.z - b.z) < 32) { const f = (n - d) * 0.16 * step / d; a.x -= x * f; a.y -= y * f; b.x += x * f; b.y += y * f; } }
             // coins and power-ups
             for (let i = coins.length - 1; i >= 0; i--) { const q = coins[i]; q.t -= dt; q.z = Math.max(9, (q.z || 9) - 5 * step); const who = q.z < 40 ? l.find((a) => far(a, q) < 21 && a.z < 40) : null; if (who) { if (who === player) { const g = safeCoins(2, 'Circle Coin!', 'circle', true); score += 15; safeSfx('coin'); popups.push({ x: q.x, y: q.y, z: 40, text: `+${g || 2} 💰`, color: '#fde047', life: 34 }); } coins.splice(i, 1); } else if (q.t <= 0) coins.splice(i, 1); }
@@ -669,7 +672,7 @@
             for (let i = bits.length - 1; i >= 0; i--) { const p = bits[i]; p.x += p.vx * step; p.y += p.vy * step; p.z += p.vz * step; p.vz -= 0.45 * step; if (p.z < 1 && p.vz < 0) { p.z = 1; p.vz *= -0.4; p.vx *= 0.7; p.vy *= 0.7; } if ((p.life -= step) <= 0) bits.splice(i, 1); }
             for (let i = popups.length - 1; i >= 0; i--) { popups[i].z += 0.7 * step; if ((popups[i].life -= step) <= 0) popups.splice(i, 1); }
             for (let i = killFeed.length - 1; i >= 0; i--) if ((killFeed[i].life -= dt) <= 0) killFeed.splice(i, 1);
-            const turn = (keys.camR ? 1 : 0) - (keys.camL ? 1 : 0); if (turn) cam.yaw += turn * 2.4 * dt;
+            const turn = (keys.camR ? 1 : 0) - (keys.camL ? 1 : 0); if (turn && !cam.top) cam.yaw += turn * 2.4 * dt;
         }
 
         // =====================================================================
@@ -794,6 +797,7 @@
             face(disc(c.x, c.y, 0.5, c.r, 56), t === 'ICE' ? '#c9efff' : out ? 'rgba(239,68,68,0.30)' : lit(col, 1.25).replace('rgb(', 'rgba(').replace(')', ',0.34)'));
             if (t === 'ICE') { const l = []; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = c.r * (0.2 + (i * 7 % 6) / 9), x = c.x + Math.cos(a) * r, y = c.y + Math.sin(a) * r; l.push([[x - 24, y, 0.8], [x + 6, y - 12, 0.8], [x + 12, y - 9, 0.8], [x - 18, y + 4, 0.8]]); } many(l, 'rgba(255,255,255,0.75)'); }
             if (t === 'COLOURS') for (let i = 0; i < 6; i++) { const p = [[c.x, c.y, 0.8]]; for (let k = 0; k <= 9; k++) { const a = (i + k / 9) / 6 * TAU - (d.turn || 0); p.push([c.x + Math.cos(a) * (c.r - 3), c.y + Math.sin(a) * (c.r - 3), 0.8]); } const gone = d.drop > 0 && i !== d.pick; face(p, gone ? '#3a0d0a' : lit(FLOOR6[i], i === d.pick && d.drop <= 0 ? 1.05 + 0.15 * Math.sin(clock * 12) : 1), 'rgba(255,255,255,0.7)'); if (gone) lava(c.x + Math.cos((i + 0.5) / 6 * TAU - d.turn) * c.r * 0.55, c.y + Math.sin((i + 0.5) / 6 * TAU - d.turn) * c.r * 0.55, c.r * 0.26); }
+            if (t === 'HONEY') for (const q of d.h || []) { const w = 1 + 0.03 * Math.sin(clock * 2 + q.x); face(disc(q.x, q.y, 0.7, q.r * w, 24), '#b45309'); face(disc(q.x, q.y, 0.8, q.r * w - 3.5, 24), '#f59e0b'); face(disc(q.x - q.r * 0.25, q.y + q.r * 0.2, 0.9, q.r * 0.42, 16), '#fbbf24'); face(disc(q.x - q.r * 0.38, q.y + q.r * 0.34, 1, q.r * 0.13, 10), '#fff7d6'); }
             if (t === 'DONUT' && d.r > 3) { band(c.x, c.y, 0.9, d.r - 2, d.r + 5, '#4a2a1c'); lava(c.x, c.y, d.r); }
             if (t === 'TILES') for (const q of d.t) { if (q.t > 0) face(square(q.x, q.y, 1, 22.5), `rgba(239,68,68,${0.35 + 0.4 * Math.abs(Math.sin(clock * (q.t < 0.6 ? 16 : 8)))})`, '#7f1d1d'); else { face(square(q.x, q.y, 1, 23), '#ff7a1a', '#5a1208'); face(square(q.x + Math.sin(clock * 3 + q.x) * 3, q.y, 1.1, 13), '#ffd34d'); box(q.x, q.y, q.t * 90 - 6, 22, 22, 3, lit(M.a, 0.8)); } }
             if (t === 'FLOOD' && ev.age > 1.6) { const k = lavaOn() ? 1 : 0.4 + 0.3 * Math.sin(clock * 14); ctx.globalAlpha = clamp(k, 0, 1); lava(c.x, c.y, c.r); ctx.globalAlpha = 1; }
@@ -921,7 +925,7 @@
             controls(me);
         }
         function controls(me) {
-            const kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0), byKeys = kx || ky, bx = byKeys ? JOY_HOME.x : joy.baseX, by = byKeys ? JOY_HOME.y : joy.baseY, m = Math.hypot(kx, ky) || 1, nx = byKeys ? bx + kx / m * 34 : joy.knobX, ny = byKeys ? by + ky / m * 34 : joy.knobY, on = byKeys || joy.ptrId !== null;
+            const kx = axis('right', 'left'), ky = axis('down', 'up'), byKeys = kx || ky, bx = byKeys ? JOY_HOME.x : joy.baseX, by = byKeys ? JOY_HOME.y : joy.baseY, m = Math.hypot(kx, ky) || 1, nx = byKeys ? bx + kx / m * 34 : joy.knobX, ny = byKeys ? by + ky / m * 34 : joy.knobY, on = byKeys || joy.ptrId !== null;
             const ring = (x, y, r, fill, line) => { ctx.fillStyle = fill; ctx.strokeStyle = line; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke(); };
             ring(bx, by, JOY_HOME.baseR, on ? 'rgba(12,16,28,0.5)' : 'rgba(12,16,28,0.34)', on ? 'rgba(56,189,248,0.9)' : 'rgba(255,255,255,0.5)'); ring(nx, ny, JOY_HOME.knobR, on ? 'rgba(56,189,248,0.9)' : 'rgba(255,255,255,0.75)', '#ffffff'); if (!on) { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '800 10px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('MOVE', bx, by + JOY_HOME.baseR + 12); }
             ring(JUMP_BTN.x, JUMP_BTN.y, JUMP_BTN.r, me && me.z > 3 ? 'rgba(56,189,248,0.85)' : 'rgba(12,16,28,0.55)', '#ffffff'); ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '900 12px DynaPuff, sans-serif'; ctx.beginPath(); ctx.moveTo(JUMP_BTN.x, JUMP_BTN.y - 20); ctx.lineTo(JUMP_BTN.x + 11, JUMP_BTN.y - 7); ctx.lineTo(JUMP_BTN.x - 11, JUMP_BTN.y - 7); ctx.closePath(); ctx.fill(); ctx.fillText('JUMP', JUMP_BTN.x, JUMP_BTN.y + 12);
@@ -942,15 +946,15 @@
             if (Math.hypot(p.x - JUMP_BTN.x, p.y - JUMP_BTN.y) <= JUMP_BTN.r + 8) { doJump(); return; } if (Math.hypot(p.x - PUSH_BTN.x, p.y - PUSH_BTN.y) <= PUSH_BTN.r + 6) { pressPush(); return; }
             try { if (typeof canvas.setPointerCapture === 'function') canvas.setPointerCapture(e.pointerId); } catch (_) {}
             if (p.x > W * 0.55) { if (look.ptrId === null) Object.assign(look, { ptrId: e.pointerId, x: p.x, y: p.y }); return; } // the right side turns the camera
-            if (joy.ptrId === null) { joy.ptrId = e.pointerId; const home = Math.hypot(p.x - JOY_HOME.x, p.y - JOY_HOME.y) <= JOY_HOME.baseR + 30; joy.baseX = home ? JOY_HOME.x : clamp(p.x, JOY_HOME.baseR + 8, W - 200); joy.baseY = home ? JOY_HOME.y : clamp(p.y, 72, H - JOY_HOME.baseR - 8); updateJoystickFromPoint(p); }
+            if (joy.ptrId === null) { joy.ptrId = e.pointerId; const home = Math.hypot(p.x - JOY_HOME.x, p.y - JOY_HOME.y) <= JOY_HOME.baseR + 6; joy.baseX = home ? JOY_HOME.x : p.x; joy.baseY = home ? JOY_HOME.y : p.y; joy.fresh = home ? { x: p.x, y: p.y, t: performance.now() } : null; updateJoystickFromPoint(p); }
         });
-        canvas.addEventListener('pointermove', (e) => { if (!active || paused) return; if (joy.ptrId !== null && e.pointerId === joy.ptrId) updateJoystickFromPoint(pointOf(e)); else if (look.ptrId !== null && e.pointerId === look.ptrId) { const p = pointOf(e); cam.yaw += (p.x - look.x) * 0.0085; look.x = p.x; look.y = p.y; } });
+        canvas.addEventListener('pointermove', (e) => { if (!active || paused) return; if (joy.ptrId !== null && e.pointerId === joy.ptrId) updateJoystickFromPoint(pointOf(e)); else if (look.ptrId !== null && e.pointerId === look.ptrId) { const p = pointOf(e); if (!cam.top) cam.yaw += (p.x - look.x) * 0.0085; look.x = p.x; look.y = p.y; } });
         const release = (e) => { if (e && e.pointerId === look.ptrId) { look.ptrId = null; return; } if (joy.ptrId !== null && (!e || e.pointerId === joy.ptrId)) { const l = look.ptrId; resetJoystick(); look.ptrId = l; } };
         canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
         const letGo = () => { resetJoystick(); for (const k of Object.keys(keys)) keys[k] = false; }; window.addEventListener('blur', letGo);
         const KEYS = { arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', q: 'camL', r: 'camR' };
         window.addEventListener('keydown', (e) => {
-            if (!isPanelActive('circle') || isTypingTarget(e) || e.ctrlKey || e.metaKey || e.altKey) return; const k = String(e.key).toLowerCase(); if (KEYS[k]) { e.preventDefault(); keys[KEYS[k]] = true; }
+            if (!isPanelActive('circle') || isTypingTarget(e) || e.ctrlKey || e.metaKey || e.altKey) return; const k = String(e.key).toLowerCase(); if (KEYS[k]) { e.preventDefault(); if (!keys[KEYS[k]]) keys[KEYS[k]] = ++pressed; }
             if (k === ' ') { e.preventDefault(); if (e.repeat && !active) return; if (!active) startCircleGame(); else doJump(); } if (k === 'e' || k === 'f') { e.preventDefault(); if (!e.repeat) pressPush(); }
         });
         window.addEventListener('keyup', (e) => { const k = KEYS[String(e.key).toLowerCase()]; if (k) keys[k] = false; });
@@ -976,14 +980,14 @@
                     if (Array.isArray(st.cn)) coins = st.cn.map((q) => ({ x: q[0], y: q[1], z: q[2], t: 5 })); if (Array.isArray(st.pw)) powers = st.pw.filter((q) => POWERS[q[2]]).map((q) => ({ x: q[0], y: q[1], k: q[2], t: 5 })); if (typeof st.mp === 'number' && MAPS[st.mp]) map = st.mp; if (typeof st.dn === 'number') done = st.dn; if (typeof st.sc === 'number') score = st.sc; if (typeof st.rd === 'number') round = st.rd; updateHud();
                     if (st.over && active) { active = false; if (raf) cancelAnimationFrame(raf); const won = st.win === onlineSlot; if (won) { safeCoins(20, 'Online Stay in the Circle Win!', 'circle', false); safeConfetti(30); safeSfx('fanfare'); } draw(won ? '👑 YOU WON THE CIRCLE!' : `👑 ${st.wn || 'Host'} WON!`, 'Press 🔄 Rematch in the live bar!', won ? '#fde047' : '#38bdf8'); }
                 },
-                packGuestInput() { let [ix, iy] = myInput(); if (ev.type === 'REVERSE') { ix = -ix; iy = -iy; } return { ix: Number(ix.toFixed(2)), iy: Number(iy.toFixed(2)), jSeq: guestJumpSeq, pSeq: guestPushSeq }; },
+                packGuestInput() { const [ix, iy] = myInput(); return { ix: Number(ix.toFixed(2)), iy: Number(iy.toFixed(2)), jSeq: guestJumpSeq, pSeq: guestPushSeq }; },
                 applyGuestInput(inp, slot) {
                     if (!inp || onlineRole !== 'host') return; const s = slot || 1, a = rivals.find((r) => r.humanSlot === s && r.alive); guestInputs[s] = { ix: Number(inp.ix) || 0, iy: Number(inp.iy) || 0 };
                     if (inp.jSeq && inp.jSeq > (hostLastJumpSeq[s] || 0)) { hostLastJumpSeq[s] = inp.jSeq; if (a) leap(a); } if (inp.pSeq && inp.pSeq > (hostLastPushSeq[s] || 0)) { hostLastPushSeq[s] = inp.pSeq; if (a) doPush(a); }
                 }
             });
         }
-        global.CircleGame = { CH, LIST, MAPS, state: () => ({ active, ev, circle, twin, player, rivals, coins, powers, round, done, map, score, place }), play: (type) => { pickNextEvent(type); return ev; }, tick: (dt) => update(dt), show: () => draw(), setMap: (i) => { map = i; }, press: (o) => Object.assign(keys, o), jump: doJump, push: pressPush, floorAt, openAt, inside, auto: (on) => { auto = Boolean(on); } };
+        global.CircleGame = { CH, LIST, MAPS, state: () => ({ active, ev, circle, twin, player, rivals, coins, powers, round, done, map, score, place }), play: (type) => { pickNextEvent(type); return ev; }, tick: (dt) => update(dt), show: () => draw(), setMap: (i) => { map = i; }, press: (o) => Object.assign(keys, o), jump: doJump, push: pressPush, floorAt, openAt, inside, input: myInput, cam, auto: (on) => { auto = Boolean(on); } };
         player = newBody({ name: 'You', look: 0 });
         registerGame('circle', {
             start: startCircleGame, togglePause: togglePauseCircle, stop() { active = false; paused = false; letGo(); if (raf) cancelAnimationFrame(raf); }, isActive: () => active, isPaused: () => paused, renderIdle, reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }

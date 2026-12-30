@@ -2756,7 +2756,7 @@
         }
         function renderShop() {
             const list = document.getElementById('battle-shop-list'); if (!shopOpen || !list || typeof list.replaceChildren !== 'function') return; const have = myCoins(), top = gunPower(GUNS[GUNS.length - 1]);
-            setElText('battle-shop-coins', have); list.replaceChildren();
+            setElText('battle-shop-coins', global.CubeCoins ? global.CubeCoins.show(have) : have); list.replaceChildren();
             for (const g of GUNS) {
                 const own = gunBag.own.includes(g.id), use = gunBag.use === g.id, card = document.createElement('div'); card.className = 'battle-gun' + (use ? ' in-use' : '');
                 const pic = document.createElement('canvas'); pic.width = 240; pic.height = 88; pic.setAttribute('role', 'img'); pic.setAttribute('aria-label', g.name); try { paintGun(pic.getContext('2d'), g, 240, 88); } catch (_) {}

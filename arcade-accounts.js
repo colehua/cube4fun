@@ -1,6 +1,52 @@
 (function (global) {
     'use strict';
 
+    // Coins have no limit. The stored amount is a text of digits: normal amounts are counted as numbers,
+    // giant ones digit by digit, so not one coin gets lost.
+    const COIN_NAMES = ['thousand', 'million', 'billion', 'trillion', 'quadrillion', 'quintillion', 'sextillion', 'septillion', 'octillion', 'nonillion', 'decillion'];
+    const CubeCoins = {
+        MOST_DIGITS: 10000, // longer texts would only make the browser slow
+        // any amount as a text of digits, or null when it is no amount
+        digits: function (v) {
+            if (typeof v === 'number') {
+                if (!Number.isFinite(v)) return null;
+                if (v < 1e21) return String(Math.max(0, Math.floor(v)));
+                return typeof BigInt === 'function' ? BigInt(v).toString() : v.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 0 });
+            }
+            const t = String(v === null || v === undefined ? '' : v).trim();
+            if (/^\d+$/.test(t)) return t.replace(/^0+(?=\d)/, '');
+            return t && Number.isFinite(Number(t)) ? CubeCoins.digits(Math.max(0, Number(t))) : null;
+        },
+        // as a number, to compare it with a price
+        num: function (v) { return Math.min(Number.MAX_VALUE, Number(CubeCoins.digits(v) || 0)); },
+        // a number while it is exact, a text of digits after that (to compare two amounts)
+        exact: function (v) { const t = CubeCoins.digits(v); return t === null ? 100 : t.length <= 15 ? Number(t) : t; },
+        // have + plus - minus, exact and never below 0
+        sum: function (have, plus, minus) {
+            const t = [have, plus, minus].map(function (v) { return CubeCoins.digits(v) || '0'; });
+            if (t.every(function (d) { return d.length <= 15; })) return String(Math.max(0, Number(t[0]) + Number(t[1]) - Number(t[2])));
+            if (typeof BigInt !== 'function') return CubeCoins.digits(Math.max(0, CubeCoins.num(t[0]) - CubeCoins.num(t[2]) + CubeCoins.num(t[1])));
+            const r = BigInt(t[0]) + BigInt(t[1]) - BigInt(t[2]);
+            return r > BigInt(0) ? r.toString() : '0';
+        },
+        // for small places: 1234567, then 1.23 quadrillion, then 1.23×10^45
+        show: function (v) {
+            const t = CubeCoins.digits(v);
+            if (t === null) return String(v);
+            if (t.length <= 12) return t;
+            const k = Math.floor((t.length - 1) / 3), cut = t.length - k * 3, name = COIN_NAMES[k - 1];
+            return name ? t.slice(0, cut) + '.' + t.slice(cut, cut + 2) + ' ' + name : t[0] + '.' + t.slice(1, 3) + '×10^' + (t.length - 1);
+        },
+        // for big places: 1,234,567,890,123,456
+        full: function (v) {
+            const t = CubeCoins.digits(v);
+            if (t === null) return String(v);
+            if (t.length > 120) return CubeCoins.show(t) + ' (' + t.length + ' digits)';
+            return t.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+    };
+    global.CubeCoins = CubeCoins;
+
     const ACCOUNTS_STORE_KEY = 'cube_arcade_accounts_v1';
     const ACTIVE_ACCOUNT_KEY = 'cube_arcade_active_account_v1';
     const GUEST_BACKUP_KEY = 'cube_arcade_guest_backup_v1';
@@ -2018,12 +2064,11 @@
         }).slice(0, MAX_TRACKED_SESSIONS);
     }
 
+    // A number, or a text of digits when the amount is too big to be an exact number
     function getCoinsFromData(data) {
-        const raw = data && data.cube_arcade_coins;
-        if (raw === null || raw === undefined || raw === '') return 100;
-        const n = parseInt(String(raw), 10);
-        return Number.isFinite(n) ? Math.max(0, n) : 100;
+        return CubeCoins.exact(data && data.cube_arcade_coins);
     }
+    const isAmount = function (v) { return Number.isFinite(v) || (typeof v === 'string' && /^\d+$/.test(v)); };
 
     function getXpFromData(data) {
         const raw = data && data.cube_arcade_xp;
@@ -3231,10 +3276,9 @@
 
         const localCoins = getCoinsFromData(l);
         const cloudCoins = getCoinsFromData(c);
-        const mergedCoins = Number.isFinite(baseCoins)
-            ? Math.max(0, cloudCoins + (localCoins - baseCoins))
-            : Math.max(cloudCoins, localCoins);
-        merged.cube_arcade_coins = String(mergedCoins);
+        merged.cube_arcade_coins = isAmount(baseCoins)
+            ? CubeCoins.sum(cloudCoins, localCoins, baseCoins)
+            : String(CubeCoins.num(localCoins) > CubeCoins.num(cloudCoins) ? localCoins : cloudCoins);
 
         const localXP = getXpFromData(l);
         const cloudXP = getXpFromData(c);
@@ -3341,8 +3385,8 @@
 
         // CASE 2: This device HAS unsynced local edits (localDirty === true)
         const cloudAdvanced = (cloudRev > syncedCloudRev) ||
-            (Number.isFinite(localAcc.syncedBaseCoins) && cloudCoins !== localAcc.syncedBaseCoins) ||
-            (cloudRev === 0 && !Number.isFinite(localAcc.syncedBaseCoins) && !sameData);
+            (isAmount(localAcc.syncedBaseCoins) && cloudCoins !== localAcc.syncedBaseCoins) ||
+            (cloudRev === 0 && !isAmount(localAcc.syncedBaseCoins) && !sameData);
 
         if (!cloudAdvanced) {
             // Only this device changed since last sync -> local wins cleanly!
@@ -3357,7 +3401,7 @@
         }
 
         // CASE 3: Concurrent edits on BOTH devices -> Delta-safe merge so neither device loses money!
-        const baseCoins = Number.isFinite(localAcc.syncedBaseCoins) ? localAcc.syncedBaseCoins : undefined;
+        const baseCoins = isAmount(localAcc.syncedBaseCoins) ? localAcc.syncedBaseCoins : undefined;
         const baseXP = Number.isFinite(localAcc.syncedBaseXP) ? localAcc.syncedBaseXP : undefined;
         const mergedData = mergeProfileDataWithBase(localAcc.data, cloudAcc.data, baseCoins, baseXP);
         const nextRev = Math.max(localRev, cloudRev) + 1;
@@ -4484,7 +4528,7 @@
             isCloud: !!acc.cloudSynced,
             cloudSynced: !!acc.cloudSynced,
             lastPlayedAt: Number(acc.lastPlayedAt || acc.createdAt || 0) || 0,
-            coins: parseInt(d.cube_arcade_coins || '100', 10) || 0,
+            coins: CubeCoins.num(getCoinsFromData(d)),
             xp: parseInt(d.cube_arcade_xp || '0', 10) || 0,
             runnerBest: parseInt(d.cube_runner_best || '0', 10) || 0,
             vaultBest: parseInt(d.cube_rocket_vault_best || '0', 10) || 0
@@ -4754,15 +4798,15 @@
     }
 
     async function setExactCoinsAdmin(amount) {
-        const clean = Math.max(0, Math.min(999999999, Math.floor(Number(amount))));
-        if (!Number.isFinite(clean)) return 0;
+        const clean = CubeCoins.digits(amount); // no limit: as many digits as you like
+        if (clean === null) return 0;
         const activeKey = getActiveAccountKey();
         if (activeKey && !hasSyncedCloudSinceBoot[activeKey] && isCloudSupported()) {
             try { await syncActiveNow(); } catch (_) {}
         }
-        safeSet('cube_arcade_coins', String(clean));
+        safeSet('cube_arcade_coins', clean);
         if (global.CubePlatform && typeof global.CubePlatform.mirrorToNativePrefs === 'function') {
-            global.CubePlatform.mirrorToNativePrefs('cube_arcade_coins', String(clean));
+            global.CubePlatform.mirrorToNativePrefs('cube_arcade_coins', clean);
         }
         if (activeKey) {
             saveActiveProgress({ immediate: true });

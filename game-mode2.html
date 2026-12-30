@@ -21,13 +21,13 @@
     <script src="mobile-bridge.js?v=1"></script>
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync30"></script>
+    <script src="arcade-accounts.js?v=sync31"></script>
     <script src="arcade-likes-history.js?v=7"></script>
     <script src="arcade-studio-fx.js?v=11"></script>
     <script src="arcade-props.js?v=5"></script>
     <script src="arcade-3d-fx.js?v=10"></script>
     <script src="arcade-realism-fx.js?v=4"></script>
-    <script src="arcade-admin.js?v=1" defer></script>
+    <script src="arcade-admin.js?v=2" defer></script>
     <style>
         /* Cross-Document View Transitions (modern-web-guidance: cross-document-transitions) */
         @media (prefers-reduced-motion: no-preference) {
@@ -913,6 +913,43 @@
             .gm2-modal-title { font-size: 1.38rem; }
             .gm2-shelf-grid { grid-template-columns: 1fr; }
         }
+        body.gm2-fullscreen .gm2-big-btn { display: none; }
+        /* 📱 On a phone, upright and sideways: small bars, so that the Big button and the whole picture fit on the screen */
+        @media (max-width: 640px), (max-height: 500px) and (max-width: 960px) {
+            .gm2-shell { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+            .gm2-topbar { gap: 6px; padding: 5px 8px; border-radius: 14px; margin-bottom: 6px; }
+            .gm2-title { font-size: 0.92rem; }
+            .gm2-status-group { gap: 5px; }
+            .gm2-hud { flex-wrap: nowrap; gap: 6px; padding: 5px 7px; }
+            .gm2-hud-icon, .gm2-hud-genre { display: none; }
+            .gm2-hud-title { flex: 0 1 auto; }
+            .gm2-hud-name { font-size: 0.78rem; line-height: 1.1; }
+            .gm2-hud-metrics { flex: 1 1 auto; flex-wrap: nowrap; gap: 4px; min-width: 0; justify-content: center; }
+            .gm2-metric-chip { flex-direction: column; align-items: center; gap: 0; min-width: 0; padding: 2px 6px; border-radius: 9px; }
+            .gm2-metric-label { font-size: 0.52rem; line-height: 1.15; }
+            .gm2-metric-val { font-size: 0.78rem; line-height: 1.15; white-space: nowrap; }
+            .gm2-star-meter { padding: 3px 5px; font-size: 0.7rem; letter-spacing: 0; }
+            .gm2-hud-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
+            .gm2-hud-actions button { min-height: 30px; height: auto; padding: 3px 7px; font-size: 0.68rem; border-radius: 9px; white-space: nowrap; }
+            .gm2-hud-actions .game-like-btn .like-btn-text { display: none; }
+            .gm2-stage-card { border-radius: 14px; }
+            .gm2-viewport { height: calc(100dvh - 54px); max-height: none; aspect-ratio: auto; min-height: 220px; }
+            .gm2-stage-footer { font-size: 0.7rem; padding: 5px 8px; }
+            .gm2-modal-card { padding: 12px 14px; max-height: 96%; overflow-y: auto; }
+            .gm2-fs-dock .gm2-fs-switch span:nth-child(2), .gm2-fs-dock .sw-track { display: none; }
+            .gm2-fs-switch { width: 26px; min-height: 26px; padding: 0; justify-content: center; }
+            .gm2-fs-exit { width: 26px; height: 26px; }
+            body.gm2-fullscreen.gm2-fs-controls-shown .gm2-shell { padding: 2px; }
+            body.gm2-fullscreen.gm2-fs-controls-shown .gm2-hud { padding-right: 76px; min-height: 38px; }
+            body.gm2-fullscreen .gm2-stage-footer { display: none !important; }
+            body.gm2-fullscreen .gm2-viewport { height: auto; min-height: 0; }
+        }
+        @media (max-width: 640px) and (orientation: portrait) {
+            .gm2-hud { flex-wrap: wrap; justify-content: flex-start; }
+            .gm2-hud-title { flex: 1 1 auto; }
+            .gm2-hud-metrics { order: 3; flex: 1 1 100%; }
+            .gm2-viewport { height: clamp(300px, 62dvh, 560px); }
+        }
 
         /* REDUCED MOTION RESPECT */
         @media (prefers-reduced-motion: reduce) {
@@ -1014,6 +1051,7 @@
                     <button type="button" class="gm2-action-btn accent" id="gm2-special-btn" hidden>⚡ Fast</button>
                     <button type="button" class="gm2-action-btn" id="gm2-pause-btn" title="Pause / Resume (P or Esc)">⏸ Pause</button>
                     <button type="button" class="gm2-action-btn" id="gm2-restart-btn" title="Instant Restart (R)">↻</button>
+                    <button type="button" class="gm2-action-btn gm2-big-btn" id="gm2-big-btn" aria-label="Big screen" title="Big Screen Mode">⛶ Big</button>
                 </div>
             </div>
 
@@ -1111,6 +1149,6 @@
         <button id="btn-gm2-fs-exit" type="button" class="gm2-fs-exit" aria-label="Exit full screen" title="Exit Big Screen">✕</button>
     </div>
 
-    <script src="game-mode2-engine.js?v=9"></script>
+    <script src="game-mode2-engine.js?v=10"></script>
 </body>
 </html>

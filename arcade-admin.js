@@ -1,7 +1,7 @@
 /* ============================================================================
    CUBE4FUN ADMIN LOGIN, COIN EDITOR & PASSWORD MANAGER (arcade-admin.js)
    - Default Admin Password: "2016 10" (stored strictly as 400-round salted SHA-256)
-   - Unlocked Admin Panel lets you set coins to ANY whole number (0..999,999,999)
+   - Unlocked Admin Panel lets you set coins to ANY whole number, there is no limit
      and syncs immediately across Game Mode 1, Game Mode 2, Rocket Vault, & Cloud
    - Built-in "Change Admin Password" button & form (persists locally + cloud sync)
    - Uses native <dialog closedby="any"> + accessible <form> patterns
@@ -16,7 +16,6 @@
     const DEFAULT_SALT = 'c4f_adm_2026_s1';
     const DEFAULT_HASH = '13864cf267bb48b6189bdda103594a192ab2a266f0c94ed7a9815e66c901aea9';
     const HASH_ROUNDS = 400;
-    const MAX_COINS = 999999999;
 
     // Fallback pure-JS SHA-256 (identical to arcade-accounts.js) in case loaded standalone
     function fallbackSha256Hex(message) {
@@ -164,26 +163,23 @@
     }
 
     function readCurrentCoins() {
-        const n = parseInt(localStorage.getItem(COINS_KEY) || '100', 10);
-        return Number.isFinite(n) && n >= 0 ? n : 100;
+        return window.CubeCoins.digits(localStorage.getItem(COINS_KEY)) || '100';
     }
 
+    // Any whole number, as long as you like. Spaces, commas and points between the digits are fine.
     function parseCoinsInput(raw) {
-        const cleaned = String(raw || '').replace(/[\s,_]/g, '');
-        if (!/^\d+$/.test(cleaned)) return null;
-        const n = parseInt(cleaned, 10);
-        if (!Number.isFinite(n) || n < 0 || n > MAX_COINS) return null;
-        return n;
+        const cleaned = String(raw || '').replace(/[\s,._'’]/g, '');
+        return /^\d+$/.test(cleaned) && cleaned.length <= window.CubeCoins.MOST_DIGITS ? window.CubeCoins.digits(cleaned) : null;
     }
 
     async function applyExactCoins(amount) {
-        const clean = Math.max(0, Math.min(MAX_COINS, Math.floor(amount)));
+        const clean = window.CubeCoins.digits(amount) || '0';
         if (window.CubeAccounts && typeof window.CubeAccounts.setExactCoinsAdmin === 'function') {
             await window.CubeAccounts.setExactCoinsAdmin(clean);
         } else {
-            localStorage.setItem(COINS_KEY, String(clean));
+            localStorage.setItem(COINS_KEY, clean);
             if (window.CubePlatform && typeof window.CubePlatform.mirrorToNativePrefs === 'function') {
-                window.CubePlatform.mirrorToNativePrefs(COINS_KEY, String(clean));
+                window.CubePlatform.mirrorToNativePrefs(COINS_KEY, clean);
             }
         }
         // Immediately refresh every page's coin displays without reload
@@ -191,7 +187,7 @@
         try { if (typeof window.syncWalletUI === 'function') window.syncWalletUI(); } catch (_) {}
         try {
             const gm2Val = document.getElementById('gm2-coins-val');
-            if (gm2Val) gm2Val.textContent = String(clean);
+            if (gm2Val) gm2Val.textContent = window.CubeCoins.show(clean);
         } catch (_) {}
         try {
             window.dispatchEvent(new CustomEvent('cube-admin-coins-changed', { detail: { coins: clean } }));
@@ -367,6 +363,7 @@
                 margin: 8px 0 12px;
                 color: #cbd5e1;
             }
+            .c4f-adm-status { overflow-wrap: anywhere; }
             .c4f-adm-status.err { color: #fda4af; }
             .c4f-adm-status.ok { color: #86efac; }
             .c4f-adm-banner {
@@ -389,6 +386,8 @@
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 4px 12px;
                 padding: 12px 14px;
                 border-radius: 14px;
                 background: rgba(251, 191, 36, 0.12);
@@ -396,7 +395,7 @@
                 margin-bottom: 14px;
             }
             .c4f-adm-current .lbl { font-size: 0.84rem; color: #fde68a; font-weight: 700; }
-            .c4f-adm-current .val { font-size: 1.3rem; color: #fef08a; font-weight: 900; font-variant-numeric: tabular-nums; }
+            .c4f-adm-current .val { font-size: 1.3rem; color: #fef08a; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 0; margin-left: auto; text-align: right; overflow-wrap: anywhere; }
             .c4f-adm-presets {
                 display: flex;
                 flex-wrap: wrap;
@@ -509,7 +508,7 @@
 
                     <form id="cube-admin-coins-form" method="post" novalidate>
                         <div class="c4f-adm-field">
-                            <label for="cube-admin-coins-input">Set Coins to Any Number (0 – 999,999,999)</label>
+                            <label for="cube-admin-coins-input">Set Coins to Any Number (no limit!)</label>
                             <input id="cube-admin-coins-input" name="admin_coins" type="text" inputmode="numeric" class="c4f-adm-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="Example: 50000" aria-describedby="cube-admin-coins-msg" required>
                         </div>
 
@@ -518,6 +517,7 @@
                             <button type="button" class="c4f-adm-chip" data-add="10000">+10,000</button>
                             <button type="button" class="c4f-adm-chip" data-add="100000">+100,000</button>
                             <button type="button" class="c4f-adm-chip" data-set="1000000">1,000,000</button>
+                            <button type="button" class="c4f-adm-chip" data-set="1000000000000">1 trillion</button>
                             <button type="button" class="c4f-adm-chip" data-set="0">Set 0</button>
                         </div>
 
@@ -599,7 +599,7 @@
 
         function refreshCoinsReadout() {
             const c = readCurrentCoins();
-            curCoinsEl.textContent = '💰 ' + c.toLocaleString();
+            curCoinsEl.textContent = '💰 ' + window.CubeCoins.full(c);
         }
 
         function syncViews() {
@@ -686,14 +686,14 @@
                 if (!isUnlocked()) return;
                 let target;
                 if (btn.hasAttribute('data-add')) {
-                    target = Math.min(MAX_COINS, readCurrentCoins() + parseInt(btn.getAttribute('data-add'), 10));
+                    target = window.CubeCoins.sum(readCurrentCoins(), btn.getAttribute('data-add'));
                 } else {
-                    target = parseInt(btn.getAttribute('data-set'), 10);
+                    target = btn.getAttribute('data-set');
                 }
                 const saved = await applyExactCoins(target);
                 coinsInput.value = String(saved);
                 refreshCoinsReadout();
-                setMsg(coinsMsg, `✅ Coins updated to ${saved.toLocaleString()} 💰!`, 'ok');
+                setMsg(coinsMsg, `✅ Coins updated to ${window.CubeCoins.full(saved)} 💰!`, 'ok');
             });
         });
 
@@ -704,14 +704,14 @@
             const parsed = parseCoinsInput(coinsInput.value);
             if (parsed === null) {
                 coinsInput.setAttribute('aria-invalid', 'true');
-                setMsg(coinsMsg, '❌ Enter a whole number between 0 and 999,999,999.', 'err');
+                setMsg(coinsMsg, /^[\d\s,._'’]+$/.test(coinsInput.value) && /\d/.test(coinsInput.value) ? '❌ That number has more than 10,000 digits. Please make it a little shorter.' : '❌ Type a whole number, only digits. It can be as big as you like!', 'err');
                 coinsInput.focus();
                 return;
             }
             const saved = await applyExactCoins(parsed);
             coinsInput.value = String(saved);
             refreshCoinsReadout();
-            setMsg(coinsMsg, `✅ Coins set to ${saved.toLocaleString()} 💰 & synced!`, 'ok');
+            setMsg(coinsMsg, `✅ Coins set to ${window.CubeCoins.full(saved)} 💰 & synced!`, 'ok');
         });
 
         // Toggle Change Password panel

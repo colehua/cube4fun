@@ -177,8 +177,10 @@
     // =========================================================================
     function getCoins() {
         const n = parseInt(localStorage.getItem(COINS_KEY) || '100', 10);
-        return Number.isFinite(n) && n >= 0 ? n : 100;
+        return n >= 0 ? Math.min(Number.MAX_VALUE, n) : 100;
     }
+    const coinMath = window.CubeCoins || { sum: (a, b) => String(Number(a) + b), show: String }; // coins have no limit (arcade-accounts.js)
+    const storedCoins = () => localStorage.getItem(COINS_KEY) || '100';
 
     function getBest(id) {
         const n = parseInt(localStorage.getItem(`cube_gm2_${id}_best`) || '0', 10);
@@ -209,8 +211,8 @@
     function awardCoins(amount, gameId, immediate = false) {
         const gain = Math.max(0, Math.floor(amount));
         if (gain <= 0) return 0;
-        const next = getCoins() + gain;
-        localStorage.setItem(COINS_KEY, String(next));
+        const next = coinMath.sum(storedCoins(), gain);
+        localStorage.setItem(COINS_KEY, next);
         try {
             const parsed = JSON.parse(localStorage.getItem(LEDGER_KEY) || '{}');
             const ledger = (parsed && typeof parsed === 'object') ? parsed : {};
@@ -3385,7 +3387,7 @@
     }
 
     function syncHeaderUI() {
-        document.getElementById('gm2-coins-val').textContent = String(getCoins());
+        document.getElementById('gm2-coins-val').textContent = coinMath.show(storedCoins());
         let totalStars = 0;
         for (const m of GAMES_META) {
             const st = getStarsFor(m.id, getBest(m.id));
@@ -3532,6 +3534,8 @@
     fsBtn.addEventListener('click', () => {
         setGm2Fullscreen(!document.body.classList.contains('gm2-fullscreen'));
     });
+    const bigBtn = document.getElementById('gm2-big-btn'); // the same button again beside the picture: on a phone the bar at the top is far away
+    if (bigBtn) bigBtn.addEventListener('click', () => setGm2Fullscreen(true));
     if (fsControlsBtn) {
         fsControlsBtn.addEventListener('click', () => {
             if (!document.body.classList.contains('gm2-fullscreen')) return;

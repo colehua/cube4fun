@@ -15,8 +15,8 @@
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-face-net.js?v=1"></script>
-    <script src="arcade-accounts.js?v=sync30"></script>
-    <script src="arcade-admin.js?v=1" defer></script>
+    <script src="arcade-accounts.js?v=sync31"></script>
+    <script src="arcade-admin.js?v=2" defer></script>
     <script src="arcade-realism-fx.js?v=4"></script>
     <script src="vault-ninja-art.js?v=1"></script>
     <style>
@@ -1351,8 +1351,10 @@
             const raw = localStorage.getItem(COINS_KEY);
             if (raw === null) return 100;
             const n = parseInt(raw, 10);
-            return Number.isFinite(n) && n >= 0 ? n : 100;
+            return n >= 0 ? Math.min(Number.MAX_VALUE, n) : 100;
         }
+        const coinMath = window.CubeCoins || { sum: (a, b) => String(Number(a) + b), show: String }; // coins have no limit (arcade-accounts.js)
+        const storedCoins = () => localStorage.getItem(COINS_KEY) || '100';
 
         function recordVaultCoinLedger(earned, sourceKey = 'ninja') {
             if (!earned || earned <= 0) return;
@@ -1367,12 +1369,11 @@
         function addCoins(amount, opts = {}) {
             const gain = Math.max(0, Math.floor(amount));
             if (gain <= 0) return getCoins();
-            const next = getCoins() + gain;
-            localStorage.setItem(COINS_KEY, String(next));
+            localStorage.setItem(COINS_KEY, coinMath.sum(storedCoins(), gain));
             recordVaultCoinLedger(gain, opts.source || 'ninja');
             if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress(opts && opts.immediate ? { immediate: true } : undefined);
             syncWalletUI();
-            return next;
+            return getCoins();
         }
 
         window.addEventListener('storage', (e) => {
@@ -1422,7 +1423,7 @@
             const coinsEl = document.getElementById('vault-coins');
             const bestEl = document.getElementById('vault-best');
             const runnerBestEl = document.getElementById('vault-runner-best');
-            if (coinsEl) coinsEl.textContent = String(getCoins());
+            if (coinsEl) coinsEl.textContent = coinMath.show(storedCoins());
             if (bestEl) bestEl.textContent = String(parseInt(localStorage.getItem(VAULT_BEST_KEY) || '0', 10));
             if (runnerBestEl) runnerBestEl.textContent = String(parseInt(localStorage.getItem('cube_runner_best') || '0', 10));
 

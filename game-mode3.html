@@ -22,13 +22,13 @@
     <script src="mobile-bridge.js?v=1"></script>
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync30"></script>
+    <script src="arcade-accounts.js?v=sync31"></script>
     <script src="arcade-likes-history.js?v=7"></script>
     <script src="arcade-studio-fx.js?v=11"></script>
     <script src="arcade-props.js?v=5"></script>
     <script src="arcade-3d-fx.js?v=10"></script>
     <script src="arcade-realism-fx.js?v=4"></script>
-    <script src="arcade-admin.js?v=1" defer></script>
+    <script src="arcade-admin.js?v=2" defer></script>
     <style>
         /* Cross-Document View Transitions (modern-web-guidance: cross-document-transitions) */
         @media (prefers-reduced-motion: no-preference) {
@@ -405,12 +405,17 @@
             width: 100%;
             aspect-ratio: 16 / 10;
             max-height: 70dvh;
-            background: #050814;
+            background: radial-gradient(circle at center, #0b1226, #04060f);
             overflow: hidden;
+            container-type: size;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        #gm3-canvas {
-            width: 100%;
-            height: 100%;
+        #gm3-canvas { /* the picture is always 16 to 10: as big as it can be, and never pulled out of shape */
+            width: min(100cqw, 160cqh);
+            height: auto;
+            aspect-ratio: 16 / 10;
             display: block;
             touch-action: none;
             user-select: none;
@@ -612,7 +617,7 @@
         body.gm3-bigscreen.gm3-fs-controls-shown .gm3-hud { padding-right: 146px; }
         body.gm3-bigscreen .gm3-stage-card { flex: 1; margin: 0; border-radius: 0; border: none; display: flex; flex-direction: column; }
         body.gm3-bigscreen.gm3-fs-controls-shown .gm3-stage-card { border-radius: 14px; }
-        body.gm3-bigscreen .gm3-viewport { flex: 1; max-height: 100dvh; }
+        body.gm3-bigscreen .gm3-viewport { flex: 1 1 0; min-height: 0; max-height: 100dvh; aspect-ratio: auto; }
         .gm3-fs-dock {
             position: fixed;
             top: max(6px, env(safe-area-inset-top, 0px));
@@ -667,6 +672,47 @@
             .gm3-hud { padding: 10px 12px; }
             .gm3-shelf-grid { grid-template-columns: 1fr; }
         }
+        body.gm3-bigscreen .gm3-big-btn { display: none; }
+        /* 📱 On a phone, upright and sideways: small bars, so that the Big button and the whole picture fit on the screen */
+        @media (max-width: 640px), (max-height: 500px) and (max-width: 960px) {
+            .gm3-shell { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+            .gm3-topbar { gap: 6px; padding: 5px 8px; border-radius: 14px; margin-bottom: 6px; }
+            .gm3-title { font-size: 0.92rem; }
+            .gm3-status-group { gap: 5px; }
+            .gm3-hud { flex-wrap: nowrap; gap: 6px; padding: 5px 7px; }
+            .gm3-hud-icon, .gm3-hud-genre { display: none; }
+            .gm3-hud-title { flex: 0 1 auto; }
+            .gm3-hud-name { font-size: 0.78rem; line-height: 1.1; }
+            .gm3-hud-metrics { flex: 1 1 auto; flex-wrap: nowrap; gap: 4px; min-width: 0; justify-content: center; }
+            .gm3-metric-chip { flex-direction: column; align-items: center; gap: 0; min-width: 0; padding: 2px 6px; border-radius: 9px; }
+            .gm3-metric-label { font-size: 0.52rem; line-height: 1.15; }
+            .gm3-metric-val { font-size: 0.78rem; line-height: 1.15; white-space: nowrap; }
+            .gm3-star-meter { padding: 3px 5px; font-size: 0.7rem; letter-spacing: 0; }
+            .gm3-hud-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
+            .gm3-hud-actions button { min-height: 30px; height: auto; padding: 3px 7px; font-size: 0.68rem; border-radius: 9px; white-space: nowrap; }
+            .gm3-hud-actions .game-like-btn .like-btn-text { display: none; }
+            .gm3-stage-card { border-radius: 14px; }
+            .gm3-viewport { height: calc(100dvh - 54px); max-height: none; aspect-ratio: auto; min-height: 220px; }
+            .gm3-stage-footer { font-size: 0.7rem; padding: 5px 8px; }
+            .gm3-overlay { padding: 8px; }
+            .gm3-modal-card { padding: 10px 14px; max-height: 98%; overflow-y: auto; gap: 7px; }
+            .gm3-modal-title { font-size: 1.25rem; line-height: 1.15; }
+            .gm3-modal-desc { font-size: 0.8rem; line-height: 1.35; }
+            .gm3-fs-dock .gm3-fs-switch span:nth-child(2), .gm3-fs-dock .sw-track { display: none; }
+            .gm3-fs-switch { width: 26px; min-height: 26px; padding: 0; justify-content: center; }
+            .gm3-fs-exit { width: 26px; height: 26px; }
+            body.gm3-bigscreen.gm3-fs-controls-shown .gm3-shell { padding: 2px; }
+            body.gm3-bigscreen.gm3-fs-controls-shown .gm3-hud { padding-right: 76px; min-height: 38px; }
+            body.gm3-bigscreen .gm3-stage-footer { display: none !important; }
+            body.gm3-bigscreen .gm3-viewport { height: auto; min-height: 0; }
+        }
+        @media (max-width: 640px) and (orientation: portrait) {
+            .gm3-hud { flex-wrap: wrap; justify-content: flex-start; }
+            .gm3-hud-title { flex: 1 1 auto; }
+            .gm3-hud-metrics { order: 3; flex: 1 1 100%; }
+            .gm3-viewport { height: clamp(300px, 50dvh, 460px); }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.001ms !important;
@@ -763,6 +809,7 @@
                     <button type="button" class="game-like-btn" id="gm3-like-btn" data-like-game-id="gm3:vaultlaser" aria-pressed="false" aria-label="Like Vault Heist Laser">Like</button>
                     <button type="button" class="gm3-action-btn" id="gm3-pause-btn" title="Pause / Resume (P)">⏸ Pause</button>
                     <button type="button" class="gm3-action-btn" id="gm3-restart-btn" title="Instant Restart (R)">↻</button>
+                    <button type="button" class="gm3-action-btn gm3-big-btn" id="gm3-big-btn" aria-label="Big screen" title="Big Screen Mode">⛶ Big</button>
                 </div>
             </div>
 
@@ -856,6 +903,6 @@
         <button id="btn-gm3-fs-exit" type="button" class="gm3-fs-exit" aria-label="Exit full screen" title="Exit Big Screen">✕</button>
     </div>
 
-    <script src="game-mode3-engine.js?v=6"></script>
+    <script src="game-mode3-engine.js?v=7"></script>
 </body>
 </html>
