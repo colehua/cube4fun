@@ -1384,6 +1384,8 @@
                 allowLocal2P: true,
                 allowMultiCount: false
             }, adapter);
+            const panel = getPanelForGame(gameId);
+            if (panel && panel.id && typeof panel.querySelector === 'function') { ensureStyles(); CubeJoin.mountGameButton(panel); }
             syncBezelButtonBadges();
         },
 
@@ -1842,46 +1844,49 @@
             if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
             ensureStyles();
             const panels = document.querySelectorAll('.game-panel[id^="panel-"]');
-            panels.forEach((panel) => {
-                const gid = panel.id.replace(/^panel-/, '');
-                // Skip non-game video panel & games with their own dedicated bezel button (battle, redlight)
-                if (!gid || gid === 'cinema' || gid === 'battle' || gid === 'redlight') return;
-                // Multiplayer only where it fits: remove/hide the button on
-                // solo-only games (no native 2P adapter).
-                const existingJoinBtn = panel.querySelector('.cube-join-bezel-btn');
-                if (!isMultiplayerGoodGame(gid)) {
-                    if (existingJoinBtn) existingJoinBtn.remove();
-                    return;
-                }
-                if (existingJoinBtn) return;
-
-                const host = panel.querySelector('.switch-bezel-center')
-                    || panel.querySelector('.hopper-direct-toolbar-group')
-                    || panel.querySelector('.switch-bezel-right')
-                    || panel.querySelector('.switch-bezel-bar');
-                if (!host) return;
-
-                // Remove legacy Cube2P toggle button if present (replaced by unified Host / Join button!)
-                const old2P = panel.querySelector('#btn-2p-' + gid);
-                if (old2P) old2P.remove();
-
-                const btn = document.createElement('button');
-                btn.id = 'btn-cj-' + gid;
-                btn.type = 'button';
-                btn.className = 'cube-join-bezel-btn';
-                btn.setAttribute('data-cj-game', gid);
-                btn.title = 'Host or Join with a Room Code (same as Battle...!)';
-                btn.textContent = '🏠 Host / Join';
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    CubeJoin.openLobby(gid);
-                });
-
-                const firstBtn = host.querySelector('button');
-                if (firstBtn) host.insertBefore(btn, firstBtn);
-                else host.appendChild(btn);
-            });
+            panels.forEach((panel) => CubeJoin.mountGameButton(panel));
             syncBezelButtonBadges();
+        },
+
+        // The code of the games comes in packs, some time after the page. A game that brings its online part later gets its button at that moment
+        mountGameButton(panel) {
+            const gid = panel.id.replace(/^panel-/, ''), packs = global.GamePacks;
+            // Skip non-game video panel & games with their own dedicated bezel button (battle, redlight)
+            if (!gid || gid === 'cinema' || gid === 'battle' || gid === 'redlight') return;
+            // Multiplayer only where it fits: remove/hide the button on
+            // solo-only games (no native 2P adapter).
+            const existingJoinBtn = panel.querySelector('.cube-join-bezel-btn');
+            if (!isMultiplayerGoodGame(gid)) {
+                if (existingJoinBtn && !(packs && packs.packOf && packs.packOf[gid] && !packs.ready(gid))) existingJoinBtn.remove(); // (its code is not here yet: wait)
+                return;
+            }
+            if (existingJoinBtn) return;
+
+            const host = panel.querySelector('.switch-bezel-center')
+                || panel.querySelector('.hopper-direct-toolbar-group')
+                || panel.querySelector('.switch-bezel-right')
+                || panel.querySelector('.switch-bezel-bar');
+            if (!host) return;
+
+            // Remove legacy Cube2P toggle button if present (replaced by unified Host / Join button!)
+            const old2P = panel.querySelector('#btn-2p-' + gid);
+            if (old2P) old2P.remove();
+
+            const btn = document.createElement('button');
+            btn.id = 'btn-cj-' + gid;
+            btn.type = 'button';
+            btn.className = 'cube-join-bezel-btn';
+            btn.setAttribute('data-cj-game', gid);
+            btn.title = 'Host or Join with a Room Code (same as Battle...!)';
+            btn.textContent = '🏠 Host / Join';
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                CubeJoin.openLobby(gid);
+            });
+
+            const firstBtn = host.querySelector('button');
+            if (firstBtn) host.insertBefore(btn, firstBtn);
+            else host.appendChild(btn);
         },
 
         getState() {
