@@ -33568,6 +33568,9 @@ announceStatus({
                     );
                     syncHUD();
                 },
+                afterQuit: 'You can play on alone in this world.',
+                onQuit() { saveAndQuitToWorlds(); }, // like Save & Quit: the world is safe and you see the list of your worlds
+                onPeerLeft(s) { delete remotePlayers[String(s)]; if (selectedGiveSlot === s) selectedGiveSlot = null; onlineRoster = onlineRoster.filter((r) => r && r.slot !== s); syncHUD(); },
                 onStopMatch() {
                     const wasGuest = onlineRole === 'guest';
                     if (wasGuest && guestWorldName) { // the friend's world gets its own place in your list, so your own world stays as it was

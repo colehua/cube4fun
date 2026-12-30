@@ -14,7 +14,7 @@
         safeSfx, safeAudio, safeCoins, safeConfetti,
         saveBestScore, readBestScore, setElText,
         isPanelActive, isTypingTarget, getCanvasPoint,
-        drawOverlay, drawMiniCubie, registerGame
+        drawOverlay, drawMiniCubie, registerGame, playAgain = () => false, againText = () => 'Tap or press START to play again!'
     } = Extra.helpers;
 
     function pauseOthers(myId) {
@@ -363,6 +363,7 @@
         }
 
         function startMarblesGame() {
+            if (playAgain('marbles')) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('marbles');
@@ -486,7 +487,7 @@
                             else safeSfx('crash');
                             onlineSeq++;
                             if (global.CubeJoin) global.CubeJoin.pushNow('marbles');
-                            draw(onlineWinner === 1 ? '🏆 YOU WON ALL 20 MARBLES!' : `🏆 ${onlinePeer} WON ALL 20 MARBLES!`, 'Press 🔄 Rematch in the live bar!', onlineWinner === 1 ? '#4ade80' : '#fb7185');
+                            draw(onlineWinner === 1 ? '🏆 YOU WON ALL 20 MARBLES!' : `🏆 ${onlinePeer} WON ALL 20 MARBLES!`, againText('marbles'), onlineWinner === 1 ? '#4ade80' : '#fb7185');
                             return;
                         }
                         onlineTurn = onlineTurn === 0 ? 1 : 0;
@@ -741,7 +742,7 @@
                         active = false;
                         if (raf) cancelAnimationFrame(raf);
                         if (st.win === 2) { safeCoins(20, 'Online Squid Marbles Win!', 'marbles', false); safeConfetti(28); safeSfx('fanfare'); }
-                        draw(st.win === 2 ? '🏆 YOU WON ALL 20 MARBLES!' : `🏆 ${onlinePeer} WON ALL 20 MARBLES!`, 'Press 🔄 Rematch in the live bar!', st.win === 2 ? '#4ade80' : '#fb7185');
+                        draw(st.win === 2 ? '🏆 YOU WON ALL 20 MARBLES!' : `🏆 ${onlinePeer} WON ALL 20 MARBLES!`, againText('marbles'), st.win === 2 ? '#4ade80' : '#fb7185');
                     }
                 },
                 packGuestInput() { return { seq: guestActSeq, act: guestLastAct }; },
@@ -1137,6 +1138,7 @@
         }
 
         function startSquidfinalGame() {
+            if (playAgain('squidfinal')) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('squidfinal');
@@ -1233,7 +1235,7 @@
                         if (onlineRole === 'host') {
                             onlineWinner = 2;
                             if (global.CubeJoin) global.CubeJoin.pushNow('squidfinal');
-                            draw(`🛡️ ${onlinePeer} (DEFENDER) WINS!`, 'Defender tagged the Attacker 3 times • Press 🔄 Rematch!', '#fb7185');
+                            draw(`🛡️ ${onlinePeer} (DEFENDER) WINS!`, `Defender tagged the Attacker 3 times • ${againText('squidfinal')}`, '#fb7185');
                             return;
                         }
                         best = saveBestScore(BEST_KEY, score, 'squidfinal-best');
@@ -1259,7 +1261,7 @@
                     active = false;
                     if (raf) cancelAnimationFrame(raf);
                     if (global.CubeJoin) global.CubeJoin.pushNow('squidfinal');
-                    draw('🏆 ATTACKER (YOU) WINS THE FINAL!', 'Conquered the Squid Court twice • Press 🔄 Rematch!', '#4ade80');
+                    draw('🏆 ATTACKER (YOU) WINS THE FINAL!', `Conquered the Squid Court twice • ${againText('squidfinal')}`, '#4ade80');
                     return;
                 }
                 round++;
@@ -1381,7 +1383,7 @@
                         active = false;
                         if (raf) cancelAnimationFrame(raf);
                         if (st.win === 2) { safeCoins(20, 'Online Squid Defender Win!', 'squidfinal', false); safeConfetti(28); safeSfx('fanfare'); }
-                        draw(st.win === 2 ? '🛡️ YOU (DEFENDER) WIN!' : `🏆 ${onlinePeer} (ATTACKER) WINS!`, 'Press 🔄 Rematch in the live bar!', st.win === 2 ? '#fb7185' : '#4ade80');
+                        draw(st.win === 2 ? '🛡️ YOU (DEFENDER) WIN!' : `🏆 ${onlinePeer} (ATTACKER) WINS!`, againText('squidfinal'), st.win === 2 ? '#fb7185' : '#4ade80');
                     }
                 },
                 packGuestInput() {
@@ -1496,6 +1498,7 @@
         }
 
         function startMingleGame() {
+            if (playAgain('mingle')) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('mingle');
@@ -1615,7 +1618,7 @@
                             if (onlineWinnerSlot === 0) { safeCoins(20, 'Online Mingle Win!', 'mingle', false); safeConfetti(28); safeSfx('fanfare'); }
                             else safeSfx('crash');
                             if (global.CubeJoin) global.CubeJoin.pushNow('mingle');
-                            draw(onlineWinnerSlot === 0 ? '👑 YOU WON MINGLE!' : `👑 ${onlineWinnerName} WON MINGLE!`, 'Press 🔄 Rematch to spin again!', onlineWinnerSlot === 0 ? '#4ade80' : '#c084fc');
+                            draw(onlineWinnerSlot === 0 ? '👑 YOU WON MINGLE!' : `👑 ${onlineWinnerName} WON MINGLE!`, againText('mingle'), onlineWinnerSlot === 0 ? '#4ade80' : '#c084fc');
                             return;
                         }
                         round++;
@@ -1749,6 +1752,7 @@
                     startMingleGame();
                 },
                 onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onPeerLeft(s) { if (onlineRole !== 'host') return; const n = npcs.find((q) => q.humanSlot === s); if (n) { n.humanSlot = 0; n.alive = true; n.name = ''; if (!rooms[n.goalRoom]) n.goalRoom = Math.floor(Math.random() * rooms.length); } humanLives[s] = 0; delete guestInputs[s]; }, // a robot takes the place
                 onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; startMingleGame(); },
                 packHostState() {
                     return {
@@ -1784,7 +1788,7 @@
                         if (raf) cancelAnimationFrame(raf);
                         const iWon = st.win === onlineSlot;
                         if (iWon) { safeCoins(20, 'Online Mingle Win!', 'mingle', false); safeConfetti(28); safeSfx('fanfare'); }
-                        draw(iWon ? '👑 YOU WON MINGLE!' : `👑 ${st.wn || 'Host'} WON MINGLE!`, 'Press 🔄 Rematch to spin again!', iWon ? '#4ade80' : '#c084fc');
+                        draw(iWon ? '👑 YOU WON MINGLE!' : `👑 ${st.wn || 'Host'} WON MINGLE!`, againText('mingle'), iWon ? '#4ade80' : '#c084fc');
                     }
                 },
                 packGuestInput() {

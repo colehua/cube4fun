@@ -14,7 +14,7 @@
         safeSfx, safeAudio, safeCoins, safeConfetti,
         saveBestScore, readBestScore, setElText,
         isPanelActive, isTypingTarget, getCanvasPoint,
-        drawOverlay, drawMiniCubie, registerGame, moveStick
+        drawOverlay, drawMiniCubie, registerGame, moveStick, playAgain = () => false, againText = () => 'Tap or press START to play again!'
     } = Extra.helpers;
 
     function pauseOthers(myId) {
@@ -2576,6 +2576,7 @@
         }
 
         function startVolleyballGame() {
+            if (playAgain('volleyball')) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('volleyball');
@@ -2689,7 +2690,7 @@
                             safeCoins(12, '2P Beach Volleyball Champion!', 'volleyball', false);
                             safeSfx('fanfare'); safeConfetti(28);
                             updateHud();
-                            draw('🏆 PLAYER 1 WINS!', `Final Set ${myPts} - ${aiPts} • Tap or START for rematch!`, '#38bdf8');
+                            draw('🏆 PLAYER 1 WINS!', `Final Set ${myPts} - ${aiPts} • ${againText('volleyball')}`, '#38bdf8');
                             return;
                         }
                         setNum++; myPts = 0; aiPts = 0; score += 220;
@@ -2712,7 +2713,7 @@
                             safeCoins(12, '2P Beach Volleyball Champion!', 'volleyball', false);
                             safeSfx('fanfare'); safeConfetti(28);
                             updateHud();
-                            draw('🏆 PLAYER 2 WINS!', `Final Set ${myPts} - ${aiPts} • Tap or START for rematch!`, '#fb7185');
+                            draw('🏆 PLAYER 2 WINS!', `Final Set ${myPts} - ${aiPts} • ${againText('volleyball')}`, '#fb7185');
                         } else {
                             const bon = Math.floor(score / 45);
                             if (bon > 0) safeCoins(bon, 'Cube Volleyball!', 'volleyball', false);
@@ -2918,7 +2919,7 @@ if (!(global.CubeProps?.draw(ctx, 'volleyball', ball.x, ball.y, ball.r * 2.1, { 
                         active = false;
                         if (raf) cancelAnimationFrame(raf);
                         if (st.win === 2) { safeCoins(12, 'Online 2P Volleyball Win!', 'volleyball', false); safeConfetti(28); }
-                        draw(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Final Set ${myPts} - ${aiPts} • Press Rematch!`, st.win === 2 ? '#fb7185' : '#38bdf8');
+                        draw(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Final Set ${myPts} - ${aiPts} • ${againText('volleyball')}`, st.win === 2 ? '#fb7185' : '#38bdf8');
                     }
                 },
                 packGuestInput() { return { l: keys2.l ? 1 : 0, r: keys2.r ? 1 : 0, u: keys2.u ? 1 : 0, px: ptr2Target ? Math.round(ptr2Target.x) : null }; },
@@ -3552,6 +3553,7 @@ if (!(global.CubeProps?.draw(ctx, 'volleyball', ball.x, ball.y, ball.r * 2.1, { 
         }
 
         function startColorsortGame() {
+            if (playAgain('colorsort')) return;
             safeAudio();
             pauseOthers('colorsort');
             active = true; paused = false;
@@ -3732,10 +3734,10 @@ if (!(global.CubeProps?.draw(ctx, 'volleyball', ball.x, ball.y, ball.r * 2.1, { 
                     }
                     safeSfx('fanfare');
                 },
-                onStopMatch() {
+                onStopMatch(info) {
                     onlineRace = false; onlineRole = 'none'; onlineSeed = 0;
                     onlineOver = false; onlineWinner = 0; onlinePaid = false; onlineClaimSeq = 0;
-                    active = false;
+                    active = false; if (info && info.why) renderIdle();
                 },
                 packHostState() {
                     return { seed: onlineSeed, over: onlineOver, winner: onlineWinner };

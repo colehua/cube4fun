@@ -21,7 +21,7 @@
             safeAudio, safeSfx, safeCoins, safeConfetti,
             readBestScore, saveBestScore, setElText, isPanelActive,
             isTypingTarget, getCanvasPoint, drawOverlay, drawMiniCubie,
-            registerGame
+            registerGame, playAgain = () => false, againText = () => 'Tap or press START to play again!'
         } = H_API;
 
         const W = canvas.width;
@@ -308,8 +308,11 @@
             return { aimX: shooterAim.x, aimZ: shooterAim.z, fireSeq: localFireSeq, moveX, reloadSeq: localReloadSeq };
         }
 
+        let endedAt = 0;
+        const nextLevel = (n) => { endedAt = Date.now(); againText('coverrun'); return `Tap or press START for ${n ? 'Level ' + n : 'a new round'}!`; };
         function startCoverRun(keepLevel = false) {
-            if (online.active && online.role === 'guest') return;
+            if (online.active && online.role === 'guest') { playAgain('coverrun'); return; }
+            if (online.active && !active && Date.now() - endedAt < 1200) return; // this tap still belongs to the old level
             safeAudio();
             onlineGameOver = false;
             lastClearedLevel = 0;
@@ -617,7 +620,7 @@
                             if (c > 0) safeCoins(c, 'Cover Run Effort!', 'coverrun', false);
                         }
                         safeSfx('crash');
-                        draw(online.active && amITheShooter() ? '🎯 YOU SNIPED THE RUNNER — YOU WIN!' : '💀 SNIPER GOT YOU!', `Level ${level} • Blocked ${shotsBlocked} shots • Score: ${score} • Host presses Rematch/START for a new round!`, '#f87171');
+                        draw(online.active && amITheShooter() ? '🎯 YOU SNIPED THE RUNNER — YOU WIN!' : '💀 SNIPER GOT YOU!', `Level ${level} • Blocked ${shotsBlocked} shots • Score: ${score} • ${nextLevel(0)}`, '#f87171');
                         return;
                     }
                 }
@@ -662,7 +665,7 @@
                 level++;
                 setElText('coverrun-status', `🏆 ${difficulty.toUpperCase()} LEVEL ${clearedLv} WIN! Crossed the Finish Line (${shotsBlocked} shots blocked) +${g || rewardCoins}💰! Press START for Level ${level}!`);
                 updateHud();
-                draw(online.active && amITheShooter() ? '🏁 RUNNER CROSSED THE LINE — YOU LOSE!' : '🏆 YOU CROSSED THE LINE — YOU WIN!', `${difficulty.toUpperCase()} Level ${clearedLv} Clear (${roundTime.toFixed(1)}s • ${shotsBlocked} blocked) +${g || rewardCoins}💰 • Host presses START/Rematch for Level ${level}!`, '#4ade80');
+                draw(online.active && amITheShooter() ? '🏁 RUNNER CROSSED THE LINE — YOU LOSE!' : '🏆 YOU CROSSED THE LINE — YOU WIN!', `${difficulty.toUpperCase()} Level ${clearedLv} Clear (${roundTime.toFixed(1)}s • ${shotsBlocked} blocked) +${g || rewardCoins}💰 • ${nextLevel(level)}`, '#4ade80');
                 return;
             }
 
@@ -1144,10 +1147,10 @@
                     safeCoins(rewardCoins, `Cover Run (${difficulty.toUpperCase()}) Level ${st.clearedLevel} Win!`, 'coverrun', false);
                     safeSfx('fanfare');
                     safeConfetti(32);
-                    draw('🏆 YOU CROSSED THE LINE — YOU WIN!', `${difficulty.toUpperCase()} Level ${st.clearedLevel} Clear • ${shotsBlocked} blocked • Host presses START/Rematch for the next level!`, '#4ade80');
+                    draw('🏆 YOU CROSSED THE LINE — YOU WIN!', `${difficulty.toUpperCase()} Level ${st.clearedLevel} Clear • ${shotsBlocked} blocked • ${nextLevel(st.clearedLevel + 1)}`, '#4ade80');
                 } else {
                     safeSfx('crash');
-                    draw('🏁 RUNNER CROSSED THE LINE — YOU LOSE!', `${online.peerName} crossed Level ${st.clearedLevel} • ${shotsBlocked} shots blocked • Host presses START/Rematch!`, '#f87171');
+                    draw('🏁 RUNNER CROSSED THE LINE — YOU LOSE!', `${online.peerName} crossed Level ${st.clearedLevel} • ${shotsBlocked} shots blocked • ${nextLevel(st.clearedLevel + 1)}`, '#f87171');
                 }
                 return;
             }
@@ -1161,10 +1164,10 @@
                     if (c > 0) safeCoins(c, 'Cover Run Effort!', 'coverrun', false);
                     if (score > best) best = saveBestScore(BEST_KEY, score, 'coverrun-best');
                     safeSfx('crash');
-                    draw('💀 SNIPER GOT YOU!', `Level ${guestLevelSeen} • Blocked ${shotsBlocked} shots • Score: ${score} • Host presses START/Rematch!`, '#f87171');
+                    draw('💀 SNIPER GOT YOU!', `Level ${guestLevelSeen} • Blocked ${shotsBlocked} shots • Score: ${score} • ${nextLevel(0)}`, '#f87171');
                 } else {
                     safeSfx('fanfare');
-                    draw('🎯 YOU SNIPED THE RUNNER — YOU WIN!', `Level ${guestLevelSeen} • Blocked ${shotsBlocked} shots • Host presses START/Rematch for a new round!`, '#f87171');
+                    draw('🎯 YOU SNIPED THE RUNNER — YOU WIN!', `Level ${guestLevelSeen} • Blocked ${shotsBlocked} shots • ${nextLevel(0)}`, '#f87171');
                 }
             }
         }
@@ -1257,7 +1260,7 @@
                     startCoverRun(false);
                 },
                 onStartMatch(ctxInfo) { startOnlineCoverRun(ctxInfo); },
-                onStopMatch() { stopOnlineCoverRun(); },
+                onStopMatch(info) { stopOnlineCoverRun(); if (info && info.why) renderIdle(); },
                 packHostState() { return packHostStateCover(); },
                 applyHostState(st) { applyHostStateCover(st); },
                 packGuestInput() { return packGuestInputCover(); },
@@ -1302,7 +1305,7 @@
         };
 
         registerGame('coverrun', {
-            start: () => startCoverRun(false),
+            start: () => startCoverRun(levelWon),
             togglePause: togglePauseCoverRun,
             stop() {
                 if (online.active && global.CubeJoin && typeof global.CubeJoin.leaveRoom === 'function') {

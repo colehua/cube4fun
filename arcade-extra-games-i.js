@@ -16,7 +16,7 @@
         safeSfx, safeAudio, safeCoins, safeConfetti,
         saveBestScore, readBestScore, setElText,
         isPanelActive, isTypingTarget, getCanvasPoint,
-        drawOverlay, drawMiniCubie, registerGame
+        drawOverlay, drawMiniCubie, registerGame, playAgain = () => false, againText = () => 'Tap or press START to play again!'
     } = Extra.helpers;
 
     function pauseOthers(myId) {
@@ -3819,7 +3819,7 @@
                         if (iWon) { safeCoins(20, '⚡ Online Tron Lightcycles Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
                         else safeSfx('gameover');
                         updateHud();
-                        draw(iWon ? '👑 YOU WON THE GRID!' : `⚡ ${win.name} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#22d3ee');
+                        draw(iWon ? '👑 YOU WON THE GRID!' : `⚡ ${win.name} WINS!`, againText(ID), iWon ? '#fde047' : '#22d3ee');
                         return;
                     }
                     continue;
@@ -3887,6 +3887,7 @@
         }
 
         function start() {
+            if (playAgain(ID)) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
@@ -3929,7 +3930,7 @@
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { if (onlineRole === 'none') start(); return; }
+            if (!active) { start(); return; }
             if (paused) { togglePause(); return; }
             swipeStart = getCanvasPoint(canvas, e);
         });
@@ -3965,7 +3966,7 @@
             if (e.key === 'ArrowUp'    || e.key === 'w' || e.key === 'W') { e.preventDefault(); setPlayerDir(3); }
             if (e.key === ' ' || e.key === 'Shift') {
                 e.preventDefault();
-                if (!active && onlineRole === 'none') start();
+                if (!active) start();
                 else if (active) boostHeld = true;
             }
         });
@@ -3988,6 +3989,7 @@
                     start();
                 },
                 onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onPeerLeft(s) { if (onlineRole !== 'host') return; const c = cycles.find((q) => q.humanSlot === s); if (c) { c.humanSlot = -1; c.boosting = false; } delete guestInputs[s]; }, // a robot takes the cycle
                 onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; start(); },
                 packHostState() {
                     return {
@@ -4036,7 +4038,7 @@
                         const iWon = st.win === onlineSlot;
                         if (iWon) { safeCoins(20, '⚡ Online Tron Lightcycles Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
                         else safeSfx('gameover');
-                        draw(iWon ? '👑 YOU WON THE GRID!' : `⚡ ${st.wn || 'HOST'} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#22d3ee');
+                        draw(iWon ? '👑 YOU WON THE GRID!' : `⚡ ${st.wn || 'HOST'} WINS!`, againText(ID), iWon ? '#fde047' : '#22d3ee');
                     }
                 },
                 packGuestInput() { return { dir: localDesiredDir, boost: boostHeld ? 1 : 0 }; },

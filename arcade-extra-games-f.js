@@ -16,7 +16,7 @@
         safeSfx, safeAudio, safeCoins, safeConfetti,
         saveBestScore, readBestScore, setElText,
         isPanelActive, isTypingTarget, getCanvasPoint,
-        drawOverlay, drawMiniCubie, registerGame
+        drawOverlay, drawMiniCubie, registerGame, playAgain = () => false, againText = () => 'Tap or press START to play again!'
     } = Extra.helpers;
 
     function pauseOthers(myId) {
@@ -908,7 +908,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                     safeConfetti(28); safeSfx('fanfare');
                     const hName = (onlineRoster[0] && onlineRoster[0].name) || 'Host';
                     updateHud(`💥 K.O.! ${hName} won the 2P Boxing Bout!`);
-                    draw(`👑 ${hName} WINS BY K.O.!`, '+20 Coins! Press 🔄 Rematch in the live bar!', '#fde047');
+                    draw(`👑 ${hName} WINS BY K.O.!`, `+20 Coins! ${againText(ID)}`, '#fde047');
                     return;
                 }
                 const koBonus = 400 + champIdx * 150 + tier * 100;
@@ -967,7 +967,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                     onlineWinner = 2;
                     safeSfx('gameover');
                     updateHud(`💥 K.O.! ${opp.name} won the 2P Boxing Bout!`);
-                    draw(`🏆 ${opp.name} WINS BY K.O.!`, 'Press 🔄 Rematch in the live bar!', '#ef4444');
+                    draw(`🏆 ${opp.name} WINS BY K.O.!`, againText(ID), '#ef4444');
                     return;
                 }
                 best = saveBestScore(BEST_KEY, score, ID + '-best');
@@ -975,11 +975,12 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                 if (coins > 0) safeCoins(coins, `🥊 Cube Punch-Out (${kos} KOs)`, ID, true);
                 safeSfx('gameover');
                 updateHud(`🥊 Down for the count! ${kos} KOs • Score ${score}`);
-                draw('🥊 T.K.O.!', `Score: ${score} • ${kos} Knockouts • Tap to Rematch!`, '#ef4444');
+                draw('🥊 T.K.O.!', `Score: ${score} • ${kos} Knockouts • ${againText(ID)}`, '#ef4444');
             }
         }
 
         function start() {
+            if (playAgain(ID)) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
@@ -1133,7 +1134,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { if (onlineRole === 'none') start(); return; }
+            if (!active) { start(); return; }
             if (paused) { togglePause(); return; }
             ptrStart = getCanvasPoint(canvas, e);
         });
@@ -1166,7 +1167,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive(ID) || isTypingTarget(e)) return;
             if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
-            if (!active && e.key === ' ' && onlineRole === 'none') { start(); return; }
+            if (!active && e.key === ' ') { start(); return; }
             if (!active || paused) return;
             const k = e.key.toLowerCase();
             if (onlineRole === 'guest') {
@@ -1228,7 +1229,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                         if (iWon) { safeCoins(20, '🥊 Online 2P Punch-Out Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
                         else safeSfx('gameover');
                         const hName = (onlineRoster[0] && onlineRoster[0].name) || 'HOST';
-                        draw(iWon ? '👑 YOU WON BY K.O.!' : `🏆 ${hName} WINS BY K.O.!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#ef4444');
+                        draw(iWon ? '👑 YOU WON BY K.O.!' : `🏆 ${hName} WINS BY K.O.!`, againText(ID), iWon ? '#fde047' : '#ef4444');
                     }
                 },
                 packGuestInput() { return { seq: guestCmdSeq, type: guestCmdType, g: guestGuardHeld ? 1 : 0 }; },
@@ -2544,8 +2545,8 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                     if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow(ID);
                     safeCoins(15, '🎾 2P Grand Slam Champion!', ID, true);
                     safeConfetti(30); safeSfx('fanfare');
-                    updateHud(`🏆 PLAYER 1 WINS ${myPts}-${aiPts}! Tap for Rematch!`);
-                    draw('🏆 PLAYER 1 WINS!', `Final Score ${myPts} - ${aiPts} • Tap or Space for Rematch!`, '#38bdf8');
+                    updateHud(`🏆 PLAYER 1 WINS ${myPts}-${aiPts}! ${againText(ID)}`);
+                    draw('🏆 PLAYER 1 WINS!', `Final Score ${myPts} - ${aiPts} • ${againText(ID)}`, '#38bdf8');
                     return;
                 }
                 const matchBonus = 450 + tier * 200;
@@ -2570,14 +2571,14 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                 if (twoP) {
                     safeCoins(15, '🎾 2P Grand Slam Champion!', ID, true);
                     safeConfetti(30); safeSfx('fanfare');
-                    updateHud(`🏆 PLAYER 2 WINS ${aiPts}-${myPts}! Tap for Rematch!`);
-                    draw('🏆 PLAYER 2 WINS!', `Final Score ${myPts} - ${aiPts} • Tap or Space for Rematch!`, '#fb7185');
+                    updateHud(`🏆 PLAYER 2 WINS ${aiPts}-${myPts}! ${againText(ID)}`);
+                    draw('🏆 PLAYER 2 WINS!', `Final Score ${myPts} - ${aiPts} • ${againText(ID)}`, '#fb7185');
                 } else {
                     const coins = Math.min(40, Math.floor(score / 320));
                     if (coins > 0) safeCoins(coins, `🎾 Grand Slam Tennis (Tier ${tier})`, ID, true);
                     safeSfx('gameover');
                     updateHud(`🎾 Match Over at Tier ${tier}! Final Score: ${score}`);
-                    draw('🎾 MATCH OVER!', `Score: ${score} • Reached Tier ${tier} • Tap for Rematch!`, '#facc15');
+                    draw('🎾 MATCH OVER!', `Score: ${score} • Reached Tier ${tier} • ${againText(ID)}`, '#facc15');
                 }
                 return;
             }
@@ -2645,6 +2646,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
         }
 
         function start() {
+            if (playAgain(ID)) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
@@ -3032,7 +3034,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                         active = false;
                         if (raf) cancelAnimationFrame(raf);
                         if (st.win === 2) { safeCoins(15, 'Online 2P Tennis Win!', ID, true); safeConfetti(30); }
-                        draw(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Final Score ${myPts} - ${aiPts} • Press Rematch!`, st.win === 2 ? '#fb7185' : '#38bdf8');
+                        draw(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Final Score ${myPts} - ${aiPts} • ${againText(ID)}`, st.win === 2 ? '#fb7185' : '#38bdf8');
                     }
                 },
                 packGuestInput() { return { x: Math.round(ai.x), y: Math.round(ai.y), swSeq: guestSwingSeq, swPow: Number(guestSwingPow.toFixed(2)) }; },
@@ -3537,6 +3539,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
         }
 
         function start() {
+            if (playAgain(ID)) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
@@ -3697,7 +3700,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                             const iWon = onlineWinSlot === 0;
                             if (iWon) { safeCoins(20, '🏁 Online F1 Grand Prix Win!', ID, false); safeConfetti(32); safeSfx('fanfare'); }
                             else safeSfx('gameover');
-                            draw(iWon ? '🏆 YOU WON THE GRAND PRIX!' : `🏁 ${c.name} WON THE GP!`, `Time: ${raceTime.toFixed(1)}s • Press 🔄 Rematch!`, iWon ? '#fde047' : '#38bdf8');
+                            draw(iWon ? '🏆 YOU WON THE GRAND PRIX!' : `🏁 ${c.name} WON THE GP!`, `Time: ${raceTime.toFixed(1)}s • ${againText(ID)}`, iWon ? '#fde047' : '#38bdf8');
                             return;
                         }
                         if (c.isPlayer && onlineRole === 'none') {
@@ -3976,6 +3979,7 @@ if (!(carPic(c))) {
                     start();
                 },
                 onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onPeerLeft(s) { if (onlineRole !== 'host') return; const i = cars.findIndex((c) => c.humanSlot === s); if (i >= 0) { cars[i].humanSlot = -1; cars[i].pace = AI_STYLES[i].pace + gpIdx * 0.025; } delete guestInputs[s]; }, // a robot drives the car
                 onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; start(); },
                 packHostState() {
                     return {
@@ -4001,7 +4005,7 @@ if (!(carPic(c))) {
                         const iWon = st.win === onlineSlot;
                         if (iWon) { safeCoins(20, '🏁 Online F1 Grand Prix Win!', ID, false); safeConfetti(32); safeSfx('fanfare'); }
                         else safeSfx('gameover');
-                        draw(iWon ? '🏆 YOU WON THE GRAND PRIX!' : `🏁 ${st.wn || 'HOST'} WON THE GP!`, `Time: ${raceTime.toFixed(1)}s • Press 🔄 Rematch!`, iWon ? '#fde047' : '#38bdf8');
+                        draw(iWon ? '🏆 YOU WON THE GRAND PRIX!' : `🏁 ${st.wn || 'HOST'} WON THE GP!`, `Time: ${raceTime.toFixed(1)}s • ${againText(ID)}`, iWon ? '#fde047' : '#38bdf8');
                     }
                 },
                 packGuestInput() {
@@ -4268,6 +4272,7 @@ if (!(carPic(c))) {
             if (ouch) bonk(); else updateHud();
         }
         function startGame() {
+            if (playAgain(ID)) return;
             safeAudio(); if (raf) cancelAnimationFrame(raf); pauseOthers(ID);
             active = true; paused = false; score = 0; side = -1; fury = 100; chopAnim = 0; shake = 0; dizzy = 0;
             logs = [{ branch: 0, col: '#b45309' }, { branch: 0, col: '#92400e' }];
@@ -4399,6 +4404,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
                 allowMultiCount: true, allowLocal2P: false, allowSolo: true, soloLabel: '🥋 Play alone',
                 onStartMatch: raceStart,
                 onStopMatch() { race = null; roll = Math.random; active = false; if (raf) { cancelAnimationFrame(raf); raf = null; } renderIdle(); updateHud(); },
+                onPeerLeft(s) { const x = race && !race.over && race.list.find((q) => q.slot === s); if (x) { x.done = x.dead = true; if (race.host) raceCheck(); } }, // nobody waits for a friend who is gone
                 onSolo() { race = null; roll = Math.random; startGame(); },
                 packHostState() { raceCheck(); return race ? { list: race.list.map((x) => [x.slot, x.n, x.dead ? 1 : 0, x.done ? 1 : 0]), over: race.over ? 1 : 0, win: race.win } : {}; },
                 applyHostState(s) {
@@ -4468,6 +4474,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
             stones.push(cur); updateHud();
         }
         function startGame() {
+            if (playAgain(ID)) return;
             safeAudio(); if (raf) cancelAnimationFrame(raf); pauseOthers(ID);
             active = true; paused = false; score = 0; endNum = 1; bluePts = 0; redPts = 0; onlineWinner = 0; pops = []; setupEnd();
             const pBtn = document.getElementById('btn-' + ID + '-pause');
@@ -4550,7 +4557,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
                             if (onlineWinner === 1) { safeCoins(20, '🥌 Online Curling Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
                             else safeSfx('gameover');
                             updateHud();
-                            draw(onlineWinner === 1 ? `👑 ${hName} WINS!` : `🏆 ${gName} WINS!`, `Final: 🔵 ${bluePts} — ${redPts} 🔴 • Press 🔄 Rematch!`, onlineWinner === 1 ? '#0284c7' : '#ef4444');
+                            draw(onlineWinner === 1 ? `👑 ${hName} WINS!` : `🏆 ${gName} WINS!`, `Final: 🔵 ${bluePts} — ${redPts} 🔴 • ${againText(ID)}`, onlineWinner === 1 ? '#0284c7' : '#ef4444');
                             return;
                         }
                         endNum++; setupEnd();
@@ -4617,7 +4624,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
         }
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { if (onlineRole === 'none') startGame(); return; }
+            if (!active) { startGame(); return; }
             if (!isMyCurlingTurn()) return;
             const pt = getCanvasPoint(canvas, e);
             if (cur && cur.thrown) {
@@ -4649,7 +4656,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
             if (e.code === 'KeyP') { e.preventDefault(); togglePause(); return; }
             if (e.code === 'Space') {
                 e.preventDefault();
-                if (!active && onlineRole === 'none') startGame();
+                if (!active) startGame();
                 else if (isMyCurlingTurn() && cur && cur.thrown) {
                     if (onlineRole === 'guest') guestSweepSeq++;
                     sweepBoost = 0.25; playTone(640, 0.05, 'sine', 0.08);
@@ -4702,7 +4709,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
                         if (iWon) { safeCoins(20, '🥌 Online Curling Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
                         else safeSfx('gameover');
                         const hName = (onlineRoster[0] && onlineRoster[0].name) || 'BLUE';
-                        draw(iWon ? '👑 YOU WON CURLING!' : `🏆 ${hName} WINS!`, `Final: 🔵 ${bluePts} — ${redPts} 🔴 • Press 🔄 Rematch!`, iWon ? '#fde047' : '#38bdf8');
+                        draw(iWon ? '👑 YOU WON CURLING!' : `🏆 ${hName} WINS!`, `Final: 🔵 ${bluePts} — ${redPts} 🔴 • ${againText(ID)}`, iWon ? '#fde047' : '#38bdf8');
                     }
                 },
                 packGuestInput() { return { tSeq: guestThrowSeq, vx: guestThrowVec.vx, vy: guestThrowVec.vy, sSeq: guestSweepSeq }; },
@@ -4801,6 +4808,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
             }
         }
         function startGame() {
+            if (playAgain(ID)) return;
             safeAudio(); if (raf) cancelAnimationFrame(raf); pauseOthers(ID);
             active = true; paused = false; score = 0; round = 1; catchT = 0; catchT2 = 0; pops = []; setupRound();
             const pBtn = document.getElementById('btn-' + ID + '-pause');
@@ -4939,7 +4947,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
                                 active = false; onlineWinner = 1;
                                 if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow(ID);
                                 safeCoins(12, '2P Dodgeball Champion!', ID, false); safeConfetti(28);
-                                draw('🏆 PLAYER 1 WINS!', 'Blue Captain knocked out Red Captain! Tap for Rematch!', '#38bdf8');
+                                draw('🏆 PLAYER 1 WINS!', `Blue Captain knocked out Red Captain! ${againText(ID)}`, '#38bdf8');
                                 return;
                             }
                             break;
@@ -4959,7 +4967,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
                                 onlineWinner = 2;
                                 if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow(ID);
                                 safeSfx('fanfare'); safeCoins(12, '2P Dodgeball Champion!', ID, false); safeConfetti(28);
-                                draw('🏆 PLAYER 2 WINS!', 'Red Captain knocked out Blue Captain! Tap for Rematch!', '#fb7185');
+                                draw('🏆 PLAYER 2 WINS!', `Red Captain knocked out Blue Captain! ${againText(ID)}`, '#fb7185');
                             } else {
                                 safeSfx('gameover'); draw('🔴 HIT BY DODGEBALL!', `Round ${round} • Score: ${score} • Tap to Retry!`, '#f87171');
                             }
@@ -5131,7 +5139,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
                         active = false;
                         if (raf) cancelAnimationFrame(raf);
                         if (st.win === 2) { safeCoins(12, 'Online 2P Dodgeball Win!', ID, false); safeConfetti(28); }
-                        draw(st.win === 2 ? '🏆 YOU WIN! (RED CAPTAIN)' : '🏆 BLUE CAPTAIN WINS!', 'Press Rematch to play again!', st.win === 2 ? '#fb7185' : '#38bdf8');
+                        draw(st.win === 2 ? '🏆 YOU WIN! (RED CAPTAIN)' : '🏆 BLUE CAPTAIN WINS!', againText(ID), st.win === 2 ? '#fb7185' : '#38bdf8');
                     }
                 },
                 packGuestInput() {

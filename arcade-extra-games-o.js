@@ -27,7 +27,7 @@
         const {
             safeAudio, safeSfx, safeCoins, safeConfetti,
             readBestScore, saveBestScore, setElText, isPanelActive,
-            isTypingTarget, getCanvasPoint, drawOverlay, registerGame
+            isTypingTarget, getCanvasPoint, drawOverlay, registerGame, playAgain = () => false, againText = () => 'Tap or press START to play again!'
         } = H_API;
 
         const W = canvas.width;
@@ -344,6 +344,7 @@
         }
 
         function startLogBalance(modeOverride, diffOverride) {
+            if (playAgain('logbalance')) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames('logbalance');
@@ -1159,7 +1160,7 @@
             const pt = getCanvasPoint(canvas, e);
             if (!active || gameOver) {
                 if (gameOver && pt.x >= LOBBY_BTN.x && pt.x <= LOBBY_BTN.x + LOBBY_BTN.w && pt.y >= LOBBY_BTN.y && pt.y <= LOBBY_BTN.y + LOBBY_BTN.h) {
-                    if (global.CubeJoin) global.CubeJoin.openLobby('logbalance');
+                    if (global.CubeJoin) global.CubeJoin.openLobby('logbalance', true);
                     return;
                 }
                 if (playMode === 'online2p' && onlineRole !== 'none' && global.CubeJoin) { global.CubeJoin.rematch(); return; }
@@ -1258,11 +1259,12 @@
                     guestLastGameOver = false;
                     startLogBalance('online2p');
                 },
-                onStopMatch() {
+                onStopMatch(info) {
                     onlineRole = 'none';
                     onlineCode = '';
                     active = false;
                     if (raf) { cancelAnimationFrame(raf); raf = null; }
+                    if (info && (info.why === 'quit' || info.why === 'left')) setTimeout(() => { if (!active) renderIdle(); }, 0); // back to the start with its lobby
                 },
                 onLocal2P() {
                     playMode = 'local2p';

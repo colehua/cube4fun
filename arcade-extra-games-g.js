@@ -16,7 +16,7 @@
         safeSfx, safeAudio, safeCoins, safeConfetti,
         saveBestScore, readBestScore, setElText,
         isPanelActive, isTypingTarget, getCanvasPoint,
-        drawOverlay, drawMiniCubie, registerGame
+        drawOverlay, drawMiniCubie, registerGame, playAgain = () => false, againText = () => 'Tap or press START to play again!'
     } = Extra.helpers;
 
     function pauseOthers(myId) {
@@ -4330,6 +4330,7 @@ if (!(heliPic())) {
         }
 
         function start() {
+            if (playAgain(ID)) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
@@ -4541,7 +4542,7 @@ if (!(heliPic())) {
                     const iWon = win.slot === 0 && aliveH.length === 1;
                     if (iWon) { safeCoins(20, '💣 Online Bomberman Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
                     else safeSfx('gameover');
-                    draw(iWon ? '👑 YOU WON BOMBERMAN!' : `💣 ${win.name} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#f97316');
+                    draw(iWon ? '👑 YOU WON BOMBERMAN!' : `💣 ${win.name} WINS!`, againText(ID), iWon ? '#fde047' : '#f97316');
                     return;
                 }
             } else if (bots.length === 0) {
@@ -4703,7 +4704,7 @@ if (!(global.CubeProps?.draw(ctx, 'bomb', 0, 0, 44, { colors: [b.timer < 0.6 ? '
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { if (onlineRole === 'none') start(); return; }
+            if (!active) { start(); return; }
             if (paused) { togglePause(); return; }
             const p = getCanvasPoint(canvas, e);
             const mb = getMyBomber();
@@ -4750,6 +4751,7 @@ if (!(global.CubeProps?.draw(ctx, 'bomb', 0, 0, 44, { colors: [b.timer < 0.6 ? '
                     start();
                 },
                 onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onPeerLeft(s) { if (onlineRole !== 'host') return; const b = bots.find((o) => o.humanSlot === s); if (b) { if (b.alive !== false) b.humanSlot = 0; else bots.splice(bots.indexOf(b), 1); } delete guestInputs[s]; }, // a robot takes the place
                 onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; start(); },
                 packHostState() {
                     return {
@@ -4785,7 +4787,7 @@ if (!(global.CubeProps?.draw(ctx, 'bomb', 0, 0, 44, { colors: [b.timer < 0.6 ? '
                         const iWon = st.win === onlineSlot;
                         if (iWon) { safeCoins(20, '💣 Online Bomberman Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
                         else safeSfx('gameover');
-                        draw(iWon ? '👑 YOU WON BOMBERMAN!' : `💣 ${st.wn || 'HOST'} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#f97316');
+                        draw(iWon ? '👑 YOU WON BOMBERMAN!' : `💣 ${st.wn || 'HOST'} WINS!`, againText(ID), iWon ? '#fde047' : '#f97316');
                     }
                 },
                 packGuestInput() {

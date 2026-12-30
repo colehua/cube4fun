@@ -16,7 +16,7 @@
         safeSfx, safeAudio, safeCoins, safeConfetti,
         saveBestScore, readBestScore, setElText,
         isPanelActive, isTypingTarget, getCanvasPoint,
-        drawOverlay, drawMiniCubie, registerGame
+        drawOverlay, drawMiniCubie, registerGame, playAgain = () => false, againText = () => 'Tap or press START to play again!'
     } = Extra.helpers;
 
     function pauseOthers(myId) {
@@ -280,6 +280,7 @@
         }
 
         function startBrawl() {
+            if (playAgain(ID)) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
@@ -370,7 +371,7 @@
                         const p2Name = (enemies[0] && enemies[0].name) || 'Friend';
                         safeSfx('gameover');
                         updateHud(`🏆 ${p2Name} won the 2P Smash Duel!`);
-                        draw(`🏆 ${p2Name} WINS!`, 'Press 🔄 Rematch in the live bar for another round!', '#f43f5e');
+                        draw(`🏆 ${p2Name} WINS!`, againText(ID), '#f43f5e');
                         return;
                     }
                     best = saveBestScore(BEST_KEY, score, ID + '-best');
@@ -378,7 +379,7 @@
                     if (coins > 0) safeCoins(coins, 'Smash Arena KO Run!', ID, false);
                     safeSfx('gameover');
                     updateHud(`Game Over! ${kos} KOs across Wave ${wave}!`);
-                    draw('🥊 KNOCKED OUT!', `KOs: ${kos} • Score: ${score} • Best: ${best} • Tap to rematch!`, '#fb7185');
+                    draw('🥊 KNOCKED OUT!', `KOs: ${kos} • Score: ${score} • Best: ${best} • ${againText(ID)}`, '#fb7185');
                     return;
                 }
                 player.x = W / 2; player.y = 110; player.vx = 0; player.vy = 0; player.pct = 0; player.invT = 2.2;
@@ -426,7 +427,7 @@
                             safeCoins(20, 'Online 2P Smash Arena Win!', ID, false);
                             safeConfetti(28); safeSfx('fanfare');
                             updateHud(`🏆 ${player.name} won the 2P Smash Duel!`);
-                            draw(`👑 ${player.name} WINS!`, '+20 Coins! Press 🔄 Rematch in the live bar!', '#fde047');
+                            draw(`👑 ${player.name} WINS!`, `+20 Coins! ${againText(ID)}`, '#fde047');
                             return;
                         }
                         e.x = W / 2; e.y = 110; e.vx = 0; e.vy = 0; e.pct = 0; e.invT = 2.2;
@@ -631,7 +632,7 @@
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { if (onlineRole === 'none') startBrawl(); return; }
+            if (!active) { startBrawl(); return; }
             if (paused) { togglePause(); return; }
             const pt = getCanvasPoint(canvas, e);
             ptrDown = true; ptrX = pt.x; ptrY = pt.y;
@@ -664,7 +665,7 @@
                     else if (player && player.jumps > 0) { player.vy = -455; player.jumps--; playTone(540, 0.09, 'triangle', 0.12); }
                 }
                 if (e.key === ' ') {
-                    if (!active && onlineRole === 'none') startBrawl();
+                    if (!active) startBrawl();
                     else if (active && !paused) chargeHeld = true;
                 }
             }
@@ -724,7 +725,7 @@
                         if (iWon) { safeCoins(20, 'Online 2P Smash Arena Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
                         else safeSfx('gameover');
                         const wName = iWon ? ((enemies[0] && enemies[0].name) || 'YOU') : ((player && player.name) || 'HOST');
-                        draw(iWon ? '👑 YOU WON!' : `🏆 ${wName} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#f43f5e');
+                        draw(iWon ? '👑 YOU WON!' : `🏆 ${wName} WINS!`, againText(ID), iWon ? '#fde047' : '#f43f5e');
                     }
                 },
                 packGuestInput() {
@@ -2111,6 +2112,7 @@
             p.boostT = 0.28; p.boostCd = 0.85; playTone(520, 0.12, 'sawtooth', 0.14);
         }
         function startGame() {
+            if (playAgain(ID)) return;
             safeAudio(); if (raf) cancelAnimationFrame(raf); pauseOthers(ID);
             active = true; paused = false; score = 0; wave = 1; shake = 0; onlineWinSlot = -1; onlineWinName = '';
             p = { x: 180, y: H / 2, vx: 0, vy: 0, hp: 5, boostT: 0, boostCd: 0, inv: 0 };
@@ -2244,7 +2246,7 @@
                     const iWon = win.slot === 0;
                     if (iWon) { safeCoins(20, 'Online Bumper Boats Win!', ID, false); safeConfetti(26); safeSfx('fanfare'); }
                     else safeSfx('gameover');
-                    draw(iWon ? '👑 YOU WON THE ARENA!' : `🏆 ${win.name} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#38bdf8');
+                    draw(iWon ? '👑 YOU WON THE ARENA!' : `🏆 ${win.name} WINS!`, againText(ID), iWon ? '#fde047' : '#38bdf8');
                     return;
                 }
             } else if (bots.length === 0) {
@@ -2330,6 +2332,7 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
                     startGame();
                 },
                 onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; if (raf) { cancelAnimationFrame(raf); raf = null; } renderIdle(); },
+                onPeerLeft(s) { if (onlineRole !== 'host') return; const b = bots.find((o) => o.humanSlot === s); if (b) { if (b.hp > 0) Object.assign(b, { humanSlot: 0, hp: 1 }); else bots.splice(bots.indexOf(b), 1); } delete guestInputs[s]; }, // a robot takes the boat
                 onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; startGame(); },
                 packHostState() {
                     return {
@@ -2352,7 +2355,7 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
                         const iWon = st.win === onlineSlot;
                         if (iWon) { safeCoins(20, 'Online Bumper Boats Win!', ID, false); safeConfetti(26); safeSfx('fanfare'); }
                         else safeSfx('gameover');
-                        draw(iWon ? '👑 YOU WON THE ARENA!' : `🏆 ${st.wn || 'HOST'} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#38bdf8');
+                        draw(iWon ? '👑 YOU WON THE ARENA!' : `🏆 ${st.wn || 'HOST'} WINS!`, againText(ID), iWon ? '#fde047' : '#38bdf8');
                     }
                 },
                 packGuestInput() {
@@ -2797,6 +2800,7 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
             p2.slamT = 0.24; p2.slamCd = 0.72; playTone(220, 0.12, 'sawtooth', 0.16);
         }
         function startGame() {
+            if (playAgain(ID)) return;
             safeAudio(); if (raf) cancelAnimationFrame(raf); pauseOthers(ID);
             active = true; paused = false; score = 0; round = 1; kos = 0; p1Wins = 0; p2Wins = 0; shake = 0; pops = [];
             spawnRound(1);
@@ -2858,7 +2862,7 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
                         if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow(ID);
                         safeCoins(12, '2P Sumo Dojo Champion!', ID, false);
                         safeSfx('fanfare'); safeConfetti(28);
-                        draw('🏆 PLAYER 2 WINS THE DOJO!', `Final Score: P1 ${p1Wins} - ${p2Wins} P2 • Tap for Rematch!`, '#fb7185');
+                        draw('🏆 PLAYER 2 WINS THE DOJO!', `Final Score: P1 ${p1Wins} - ${p2Wins} P2 • ${againText(ID)}`, '#fb7185');
                         return;
                     }
                     spawnRound(++round);
@@ -2917,7 +2921,7 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
                             if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow(ID);
                             safeCoins(12, '2P Sumo Dojo Champion!', ID, false);
                             safeSfx('fanfare'); safeConfetti(28);
-                            draw('🏆 PLAYER 1 WINS THE DOJO!', `Final Score: P1 ${p1Wins} - ${p2Wins} P2 • Tap for Rematch!`, '#38bdf8');
+                            draw('🏆 PLAYER 1 WINS THE DOJO!', `Final Score: P1 ${p1Wins} - ${p2Wins} P2 • ${againText(ID)}`, '#38bdf8');
                             return;
                         }
                         spawnRound(++round);
@@ -3073,7 +3077,7 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
                         active = false;
                         if (raf) cancelAnimationFrame(raf);
                         if (st.win === 2) { safeCoins(12, 'Online 2P Sumo Win!', ID, false); safeConfetti(28); }
-                        draw(st.win === 2 ? '🏆 YOU WIN THE DOJO! (P2)' : '🏆 PLAYER 1 WINS THE DOJO!', `Final Score: P1 ${p1Wins} - ${p2Wins} P2 • Press Rematch!`, st.win === 2 ? '#fb7185' : '#38bdf8');
+                        draw(st.win === 2 ? '🏆 YOU WIN THE DOJO! (P2)' : '🏆 PLAYER 1 WINS THE DOJO!', `Final Score: P1 ${p1Wins} - ${p2Wins} P2 • ${againText(ID)}`, st.win === 2 ? '#fb7185' : '#38bdf8');
                     }
                 },
                 packGuestInput() {

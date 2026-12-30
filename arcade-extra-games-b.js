@@ -12,7 +12,7 @@
         safeSfx, safeAudio, safeCoins, safeConfetti,
         saveBestScore, readBestScore, setElText,
         isPanelActive, isTypingTarget, getCanvasPoint,
-        drawOverlay, drawMiniCubie, registerGame
+        drawOverlay, drawMiniCubie, registerGame, playAgain = () => false, againText = () => 'Tap or press START to play again!'
     } = Extra.helpers;
 
     function pauseOthers(myId) {
@@ -72,6 +72,7 @@
         }
 
         function startHockeyGame() {
+            if (playAgain('hockey')) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('hockey');
@@ -217,7 +218,7 @@
                                 safeCoins(12, '2P Air Hockey Champion!', 'hockey', false);
                                 safeConfetti(28);
                                 updateHud();
-                                draw('🏆 PLAYER 2 WINS!', `Final Score ${myG} - ${aiG} • Tap or START for rematch!`, '#fb7185');
+                                draw('🏆 PLAYER 2 WINS!', `Final Score ${myG} - ${aiG} • ${againText('hockey')}`, '#fb7185');
                             } else {
                                 const b = Math.floor(score / 45);
                                 if (b > 0) safeCoins(b, 'Cube Air Hockey!', 'hockey', false);
@@ -251,7 +252,7 @@
                                 safeCoins(12, '2P Air Hockey Champion!', 'hockey', false);
                                 safeConfetti(28);
                                 updateHud();
-                                draw('🏆 PLAYER 1 WINS!', `Final Score ${myG} - ${aiG} • Tap or START for rematch!`, '#38bdf8');
+                                draw('🏆 PLAYER 1 WINS!', `Final Score ${myG} - ${aiG} • ${againText('hockey')}`, '#38bdf8');
                                 return;
                             }
                             round++; myG = 0; aiG = 0; score += 200;
@@ -514,7 +515,7 @@
                         active = false;
                         if (raf) cancelAnimationFrame(raf);
                         if (st.win === 2) { safeCoins(12, 'Online 2P Air Hockey Win!', 'hockey', false); safeConfetti(28); }
-                        draw(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Final Score ${myG} - ${aiG} • Press Rematch!`, st.win === 2 ? '#fb7185' : '#38bdf8');
+                        draw(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Final Score ${myG} - ${aiG} • ${againText('hockey')}`, st.win === 2 ? '#fb7185' : '#38bdf8');
                     }
                 },
                 packGuestInput() { return { x: Math.round(ai.x), y: Math.round(ai.y) }; },

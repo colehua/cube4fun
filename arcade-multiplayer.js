@@ -63,11 +63,19 @@
         matchId: '',
         rematchVotes: 0,
         myWantRematchId: '',
+        asks: 0,             // how often a friend asked for a new round
+        heardAsks: {},       // slot -> the last question that the host heard
+        endedId: '',         // the match whose end picture is on the screen, and since when
+        endedAt: 0,
+        starting: false,
         liveScores: {},      // slot -> { score, alive, ts }
         pollTimer: null,
         syncTimer: null,
         scoreTimer: null,
         pollBusy: false,
+        gone: [],            // slots of friends who quit while the match runs
+        news: {},            // slot -> when did we hear something new
+        ending: '',          // the match that ends because nobody else is left
         lastHostSnap: null,
         mountedHostEl: null,
         activePanelEl: null
@@ -250,6 +258,7 @@
                         try {
                             const res = await fetch(roomDocUrl(next.gameId, next.code, maskFields, slotSuffix), {
                                 method: 'PATCH',
+                                keepalive: Boolean(next.objVal && (next.objVal.left || next.objVal.status === 'closed')), // it leaves also when the page closes
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify(payload)
                             });
@@ -279,6 +288,21 @@
         if (!cloudWriteQueue[qKey]) cloudWriteQueue[qKey] = { busy: false, pending: null, drainPromise: null, lastOk: true };
         cloudWriteQueue[qKey].pending = { gameId, code, fieldName, objVal, liveSlotDoc };
         return flushCloudFieldQueue(qKey);
+    }
+
+    // The last word of a player ("I quit") must win. A live message that is still on its way could arrive after it, so it is said once more
+    async function writeLastWord(gameId, code, fieldName, objVal) {
+        const live = cloudWriteQueue[gameId + '|' + code + '|' + fieldName + '|live'], first = writeCloudField(gameId, code, fieldName, objVal);
+        if (!live || !live.drainPromise) return first;
+        live.pending = null;
+        try { await live.drainPromise; await first; } catch (_) {}
+        return writeCloudField(gameId, code, fieldName, objVal);
+    }
+
+    // Who closes the page cannot wait in a line: the good-bye goes out at once and into its own field, so no late message can cover it
+    function sayBye(gameId, code, slot) {
+        if (typeof fetch !== 'function' || !S.roomSessionId) return; const f = `bye${slot}Json`;
+        try { Promise.resolve(fetch(roomDocUrl(gameId, code, [f]), { method: 'PATCH', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { [f]: { stringValue: JSON.stringify({ s: S.roomSessionId, id: myClientId, name: S.myName }) } } }) })).catch(() => {}); } catch (_) {}
     }
 
     // Status-aware cloud read: 'ok' | 'missing' (404) | 'transient' (429/5xx/
@@ -336,15 +360,15 @@
                         if (slotIdx >= 0 && slotFieldDocs[slotIdx] && slotFieldDocs[slotIdx][fn] && slotFieldDocs[slotIdx][fn].stringValue) {
                             try {
                                 const liveVal = JSON.parse(slotFieldDocs[slotIdx][fn].stringValue);
-                                if (liveVal && (!cloudVal || (Number(liveVal.ts) || 0) >= (Number(cloudVal.ts) || 0))) {
-                                    cloudVal = liveVal;
-                                }
+                                const owner = S.roster.find((r) => TEAM_META[r.slot] && TEAM_META[r.slot].field === fn), rank = (v) => (v ? (owner && v.clientId === owner.clientId ? 1e15 : 0) + (Number(v.ts) || 0) : -1);
+                                if (rank(liveVal) >= rank(cloudVal)) cloudVal = liveVal; // the friend who sits there now, then the newest
                             } catch (_) {}
                         }
                         const locVal = (local && local[fn]) || null;
                         // When Firestore returns a live value, trust cloudVal over stale localStorage so cross-device clock skew or old sessions never mask a real join or match start!
                         parsed[fn] = cloudVal || locVal;
                     }
+                    parsed.bye = []; for (let s = 0; s < 4; s++) { const v = f[`bye${s}Json`]; if (v && v.stringValue) try { parsed.bye.push(JSON.parse(v.stringValue)); } catch (_) {} }
                     return { room: parsed, cloudStatus };
                 }
             } catch (_) {}
@@ -441,6 +465,19 @@
                 background: linear-gradient(135deg, #7c3aed, #2563eb);
                 border-color: #c4b5fd;
             }
+            .cube-join-bezel-btn.is-quit, .deck-pause-btn.is-quit, .fs-quit.is-quit {
+                background: linear-gradient(135deg, #dc2626, #991b1b) !important;
+                border: 1.5px solid #fca5a5 !important;
+                color: #ffffff !important;
+                box-shadow: 0 0 10px rgba(239, 68, 68, 0.55) !important;
+            }
+            .cube-join-bezel-btn.is-quit.is-asking, .deck-pause-btn.is-quit.is-asking, .fs-quit.is-quit.is-asking {
+                background: linear-gradient(135deg, #fde047, #f59e0b) !important;
+                border-color: #ffffff !important;
+                color: #1f2937 !important;
+                animation: cjAsk 0.45s ease-in-out infinite alternate;
+            }
+            @keyframes cjAsk { to { filter: brightness(1.18); transform: scale(1.07); } }
             .cube-join-code-copy {
                 cursor: pointer;
             }
@@ -873,23 +910,39 @@
         }
     }
 
+    // 🚪 QUIT: while you play with friends, the Host / Join button is a red QUIT button. The first tap asks, the second tap quits.
+    // Battle and Red Light have their own rooms, they use the same button (CubeJoin.ownRoom)
+    const QUIT_MS = 4000, ownRooms = Object.create(null), ask = { id: '', at: 0, timer: null }, hints = new Map();
+    const asking = (id) => ask.id === id && Date.now() - ask.at < QUIT_MS;
+    const roomLive = (id) => (ownRooms[id] ? Boolean(ownRooms[id].live()) : Boolean(id && S.uiView === 'playing' && S.roomCode && S.gameId === id));
+    const liveId = () => (S.uiView === 'playing' && S.roomCode ? S.gameId : Object.keys(ownRooms).find(roomLive) || '');
+    function forgetAsk() { if (ask.timer) clearTimeout(ask.timer); ask.id = ''; ask.timer = null; }
+    function dressQuit(btn, id, live) {
+        if (!btn || !btn.classList) return;
+        const a = live && asking(id); if (!hints.has(btn)) hints.set(btn, btn.title || '');
+        btn.classList.toggle('is-quit', live); btn.classList.toggle('is-asking', a);
+        btn.title = live ? 'Quit: stop playing with your friends (tap two times)' : hints.get(btn);
+        if (live) btn.textContent = a ? '❓ SURE?' : '🚪 QUIT';
+    }
+
     function syncBezelButtonBadges() {
         if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
         document.querySelectorAll('.cube-join-bezel-btn').forEach((btn) => {
             const gid = btn.getAttribute('data-cj-game') || '';
             const effId = resolveEffectiveGameId(gid);
-            const isLive = S.uiView === 'playing' && S.roomCode && (S.gameId === gid || S.gameId === effId);
+            const isLive = Boolean(gid && S.uiView === 'playing' && S.roomCode && (S.gameId === gid || S.gameId === effId));
             const isLocal2P = Boolean(!isLive && global.Cube2P && global.Cube2P.isEnabled(gid));
             btn.classList.toggle('is-live', isLive);
             btn.classList.toggle('is-local2p', isLocal2P);
-            if (isLive) {
-                btn.textContent = `🌐 ${S.roomCode} • Host / Join`;
-            } else if (isLocal2P) {
-                btn.textContent = '🏠 Host / Join (2P)';
-            } else {
-                btn.textContent = '🏠 Host / Join';
-            }
+            dressQuit(btn, S.gameId, isLive);
+            if (!isLive) btn.textContent = isLocal2P ? '🏠 Host / Join (2P)' : '🏠 Host / Join';
         });
+        for (const id of Object.keys(ownRooms)) {
+            const r = ownRooms[id], btn = document.getElementById(r.button), on = roomLive(id); if (!btn) continue;
+            dressQuit(btn, id, on); if (!on) btn.textContent = r.words;
+        }
+        const now = liveId(); dressQuit(document.getElementById('btn-fs-quit'), now, Boolean(now)); // the corner of the big view
+        if (document.body && document.body.classList && document.body.classList.toggle) document.body.classList.toggle('cj-live', Boolean(now));
     }
 
     function mountOverlayContainer(ov, adapter) {
@@ -1080,6 +1133,7 @@
             roster: S.roster.map(r => ({ slot: r.slot, clientId: r.clientId, name: r.name, avatar: r.avatar || '' })),
             kickedIds: S.kickedIds.slice(-12),
             hostScore: S.mode === 'score' ? readLiveScoreForGame(S.gameId) : 0,
+            gone: S.gone.slice(),
             gameState
         };
     }
@@ -1098,7 +1152,8 @@
             matchId: S.matchId,
             score: S.mode === 'score' ? readLiveScoreForGame(S.gameId) : 0,
             guestInput,
-            wantRematchId: S.myWantRematchId
+            wantRematchId: S.myWantRematchId,
+            asks: S.asks
         };
     }
 
@@ -1118,12 +1173,49 @@
         return next;
     }
 
+    // ---- Somebody quits
+    // Is the game of this room still running? (false = its end picture is on the screen)
+    function gameRuns(gid) {
+        try {
+            const g = global.ExtraArcadeGames && global.ExtraArcadeGames.registry && global.ExtraArcadeGames.registry[gid];
+            if (g && typeof g.isActive === 'function') return Boolean(g.isActive());
+            if (gid === 'pong' && typeof global.__getPongState === 'function') return Boolean(global.__getPongState().active);
+        } catch (_) {}
+        return true;
+    }
+    const slotName = (slot) => (S.roster.find((r) => r.slot === slot) || {}).name || (slot ? `Player ${slot + 1}` : 'The host');
+    // Nobody is left to play with. A game that still runs stops now, an end picture ("You win!") stays for some seconds
+    function endRoom(name, now) {
+        const match = S.matchId, adapter = online2PAdapters[S.gameId] || {}, stop = () => { if (S.uiView === 'playing' && S.matchId === match) CubeJoin.leaveRoom(false, { why: 'left', name }); };
+        if (S.ending === match && !now) return; S.ending = match; safeSfx('pause');
+        if (now || gameRuns(S.gameId)) { stop(); showNotice(`${name} quit. ${adapter.afterQuit || 'The game is over.'}`, '🚪'); return; }
+        showNotice(`${name} quit.`, '🚪'); if (typeof setTimeout === 'function') setTimeout(stop, 6000);
+    }
+    // A friend quits: with enough players left the game goes on (a robot or nobody takes the place), else it stops for all. true = it is over
+    function friendLeft(slot) {
+        if (!S.gone.includes(slot)) {
+            S.gone.push(slot); const adapter = online2PAdapters[S.gameId] || {}, name = slotName(slot), left = S.roster.filter((r) => !S.gone.includes(r.slot)).length;
+            if (left < 2 && !adapter.aloneOk) { endRoom(name); return S.uiView !== 'playing'; }
+            if (typeof adapter.onPeerLeft === 'function') { try { adapter.onPeerLeft(slot, name); } catch (_) {} }
+            safeSfx('pause'); showNotice(`${name} quit. ${left > 1 ? `The game goes on with ${left} players.` : 'You can play on.'}`, '🚪');
+        }
+        return false;
+    }
+    // No news from somebody for 12 seconds: say it one time. Who does not want to wait can quit
+    function heard(slot, ts) {
+        const now = Date.now(), n = S.news[slot] || (S.news[slot] = { ts: 0, at: now, told: false });
+        if (ts && ts !== n.ts) { n.ts = ts; n.at = now; n.told = false; return; }
+        if (n.told || now - n.at < 12000 || (online2PAdapters[S.gameId] || {}).aloneOk || !gameRuns(S.gameId)) return;
+        n.told = true; showNotice(`No news from ${slotName(slot)}. You can wait, or tap QUIT.`, '📡');
+    }
+
     function beginJoinedMatch(asRole, activeRoster, matchId) {
         S.role = asRole;
         S.roster = (Array.isArray(activeRoster) && activeRoster.length >= 2)
             ? activeRoster.map(r => Object.assign({}, r))
             : S.roster.slice();
         if (asRole === 'host') {
+            S.roster = S.roster.slice().sort((a, b) => a.slot - b.slot).map((r, i) => Object.assign({}, r, { slot: i })); // no empty place between two players
             S.mySlot = 0;
         } else {
             const mine = S.roster.find(r => r.clientId === myClientId);
@@ -1135,7 +1227,8 @@
         S.open = false;
         S.lastError = '';
         S.rematchVotes = 0;
-        S.myWantRematchId = '';
+        S.myWantRematchId = ''; S.asks = 0; S.askedAt = 0; S.heardAsks = {};
+        S.gone = []; S.news = {}; S.ending = ''; forgetAsk();
         S.liveScores = {};
         for (const r of S.roster) S.liveScores[r.slot] = { score: 0, ts: Date.now() };
 
@@ -1147,6 +1240,7 @@
             gameId: S.gameId,
             role: S.role,
             mySlot: S.mySlot,
+            slot: S.mySlot,
             code: S.roomCode,
             matchId: S.matchId,
             myName: S.myName,
@@ -1155,6 +1249,7 @@
         };
 
         const adapter = online2PAdapters[S.gameId];
+        S.starting = true;
         try {
             if (S.mode === 'online2p' && adapter && typeof adapter.onStartMatch === 'function') {
                 adapter.onStartMatch(matchCtx);
@@ -1164,6 +1259,7 @@
         } catch (err) {
             try { console.error('[CubeJoin] onStartMatch error:', err); } catch (_) {}
         }
+        S.starting = false;
 
         // Start fast, zero-contention match polling & state sync!
         stopTimers();
@@ -1301,13 +1397,20 @@
 
         // 3) Live Playing Match Sync
         if (S.uiView === 'playing') {
-            const adapter = online2PAdapters[S.gameId];
+            const adapter = online2PAdapters[S.gameId], byes = (room.bye || []).filter((b) => b && b.s && b.s === S.roomSessionId && b.id !== myClientId);
             if (S.role === 'host') {
+                for (const b of byes) { const r = S.roster.find((q) => q.slot > 0 && q.clientId === b.id && !S.gone.includes(q.slot)); if (r && friendLeft(r.slot)) return; }
                 let rematchVotes = 0;
                 for (let s = 1; s < S.roster.length; s++) {
-                    const g = room[TEAM_META[s].field];
+                    const g = room[TEAM_META[s].field], who = S.roster.find((r) => r.slot === s);
+                    if (S.gone.includes(s)) continue;
+                    if (g && g.left && who && g.clientId === who.clientId) { if (friendLeft(s)) return; continue; }
                     if (!g || g.left) continue;
-                    if (g.wantRematchId && g.wantRematchId === S.matchId) rematchVotes++;
+                    heard(s, g.ts);
+                    if (g.wantRematchId && g.wantRematchId === S.matchId) {
+                        rematchVotes++; const n = Number(g.asks) || 1;
+                        if (S.heardAsks[s] !== n) { S.heardAsks[s] = n; showNotice(`${slotName(s)} wants to play again! Press START for a new round.`, '🔔'); safeSfx('tick'); }
+                    }
                     if (S.mode === 'score' && typeof g.score === 'number') {
                         S.liveScores[s] = { score: g.score, ts: g.ts || Date.now() };
                     }
@@ -1320,11 +1423,10 @@
                 S.rematchVotes = rematchVotes;
                 renderLiveBar();
             } else if (S.role === 'guest' && h) {
-                if (h.status === 'closed') {
-                    showNotice('Host left the room.', '🚪');
-                    CubeJoin.leaveRoom(false);
-                    return;
-                }
+                const bye = byes.find((b) => b.id === (S.roster.find((r) => r.slot === 0) || {}).clientId);
+                if (h.status === 'closed' || bye) { endRoom((bye || h).name || slotName(0)); return; }
+                heard(0, h.ts);
+                if (Array.isArray(h.gone) && h.matchId === S.matchId) for (const s of h.gone) if (s !== S.mySlot) friendLeft(s);
                 // Host triggered Rematch!
                 if (h.status === 'playing' && h.matchId && h.matchId !== S.matchId) {
                     beginJoinedMatch('guest', h.roster || S.roster, h.matchId);
@@ -1352,8 +1454,8 @@
         if (!S.roomCode || !S.gameId || S.pollBusy) return;
         S.pollBusy = true;
         try {
-            const room = await readRoom(S.gameId, S.roomCode);
-            applyIncomingRoom(room);
+            const gid = S.gameId, code = S.roomCode, room = await readRoom(gid, code);
+            if (S.gameId === gid && S.roomCode === code) applyIncomingRoom(room); // you may have quit while the answer was on its way
         } finally {
             S.pollBusy = false;
         }
@@ -1426,7 +1528,7 @@
             }
         },
 
-        openLobby(rawGameId) {
+        openLobby(rawGameId, atOnce) {
             if (rawGameId === 'battle' && global.BattleActions && typeof global.BattleActions.openHome === 'function') {
                 global.BattleActions.openHome();
                 return;
@@ -1446,9 +1548,9 @@
             if (S.roomCode && S.gameId && S.gameId !== gameId) {
                 CubeJoin.leaveRoom(false);
             }
-            // If already playing this game in a room, return to Lobby (leave room cleanly)
+            // While a match runs this button is the QUIT button. (A "Lobby" button on an end picture goes to the lobby at once)
             if (S.roomCode && S.gameId === gameId && S.uiView === 'playing') {
-                CubeJoin.leaveRoom(true);
+                if (atOnce) CubeJoin.leaveRoom(true, { why: 'lobby' }); else CubeJoin.quitTap(gameId);
                 return;
             }
 
@@ -1792,20 +1894,54 @@
             syncBezelButtonBadges();
         },
 
+        // The game is over: every game asks here for the words under "YOU WON". So the room knows it, and a tap that still belongs to the old round does not start the next one
+        over(id) {
+            if (S.uiView === 'playing' && S.gameId === id && S.endedId !== S.matchId) { S.endedId = S.matchId; S.endedAt = Date.now(); }
+            return 'Tap or press START to play again!';
+        },
+        // START or a tap after the end, asked by the game before it starts: true = friends are here, the room does it (the host starts for all, a friend asks the host)
+        again(id) {
+            if (S.starting || S.uiView !== 'playing' || S.gameId !== id || S.role === 'none') return false;
+            if (global.event && global.event.repeat) return true; // a key that is still held down
+            CubeJoin.rematch(); return S.uiView === 'playing'; // nobody is here any more: the player starts alone
+        },
+
         rematch() {
-            if (S.uiView !== 'playing' || !S.roomCode) return;
+            if (S.uiView !== 'playing' || !S.roomCode || (S.endedId === S.matchId && Date.now() - S.endedAt < 1200)) return;
+            if (S.ending === S.matchId) { endRoom(S.role === 'host' ? slotName(S.gone[S.gone.length - 1]) : slotName(0), true); return; } // nobody is here any more
             if (S.role === 'host') {
-                beginJoinedMatch('host', S.roster, '');
+                beginJoinedMatch('host', S.roster.filter((r) => !S.gone.includes(r.slot)), '');
             } else if (S.role === 'guest') {
-                S.myWantRematchId = S.matchId;
+                if (Date.now() - (S.askedAt || 0) < 4000) return;
+                S.myWantRematchId = S.matchId; S.asks++; S.askedAt = Date.now();
                 const field = TEAM_META[S.mySlot] ? TEAM_META[S.mySlot].field : 'p2Json';
                 writeCloudField(S.gameId, S.roomCode, field, packGuestPlayingState());
-                showNotice('Rematch requested! Waiting for Host...', '🔔');
+                showNotice(`${slotName(0)} hears that you want to play again. Please wait!`, '🔔');
                 renderLiveBar();
             }
         },
 
-        leaveRoom(reopenHome) {
+        // 🚪 The QUIT button of a running match: the first tap asks, the second tap quits. false = no match runs there
+        quitTap(id) {
+            if (!roomLive(id)) return false;
+            if (!asking(id)) {
+                forgetAsk(); ask.id = id; ask.at = Date.now();
+                if (typeof setTimeout === 'function') ask.timer = setTimeout(() => { forgetAsk(); syncBezelButtonBadges(); }, QUIT_MS + 30);
+                safeSfx('tick'); showNotice('Do you want to quit? Then tap SURE?', '🚪'); syncBezelButtonBadges(); return true;
+            }
+            if (Date.now() - ask.at < 350) return true; // a double tap by accident does not quit
+            forgetAsk(); const own = ownRooms[id], adapter = online2PAdapters[id];
+            if (own) own.quit(); else CubeJoin.leaveRoom(false, { why: 'quit' });
+            if (!own && adapter && typeof adapter.onQuit === 'function') { try { adapter.onQuit(); } catch (_) {} }
+            safeSfx('pause'); showNotice('You quit the game.', '🚪'); syncBezelButtonBadges(); return true;
+        },
+        quitHere() { const id = liveId(); return id ? CubeJoin.quitTap(id) : false; },
+        // A game with its own rooms: { button: id of its lobby button, words: its text, live(): do I play with friends?, quit() }
+        ownRoom(id, o) { ownRooms[id] = o; ensureStyles(); syncBezelButtonBadges(); },
+        syncButtons: () => syncBezelButtonBadges(),
+
+        leaveRoom(reopenHome, info) {
+            if (S.uiView === 'playing' && S.roomCode && S.role !== 'none') sayBye(S.gameId, S.roomCode, S.mySlot);
             const prevGame = S.gameId;
             const prevRole = S.role;
             const prevCode = S.roomCode;
@@ -1815,9 +1951,9 @@
 
             if (prevCode && prevGame) {
                 if (prevRole === 'host') {
-                    writeCloudField(prevGame, prevCode, 'hostJson', { status: 'closed', code: prevCode, ts: Date.now() });
+                    writeLastWord(prevGame, prevCode, 'hostJson', { status: 'closed', code: prevCode, name: S.myName, ts: Date.now() });
                 } else if (prevRole === 'guest' && prevSlot > 0 && TEAM_META[prevSlot]) {
-                    writeCloudField(prevGame, prevCode, TEAM_META[prevSlot].field, { left: true, clientId: myClientId, ts: Date.now() });
+                    writeLastWord(prevGame, prevCode, TEAM_META[prevSlot].field, { left: true, clientId: myClientId, name: S.myName, ts: Date.now() + 1 });
                 }
             }
 
@@ -1826,6 +1962,7 @@
             S.roomCode = '';
             S.roster = [];
             S.kickedIds = [];
+            S.gone = []; S.news = {}; S.ending = ''; forgetAsk();
             S.lastError = '';
             S.matchId = '';
             S.rematchVotes = 0;
@@ -1835,7 +1972,7 @@
             S.open = Boolean(reopenHome);
 
             if (wasPlaying && prevGame && online2PAdapters[prevGame] && typeof online2PAdapters[prevGame].onStopMatch === 'function') {
-                try { online2PAdapters[prevGame].onStopMatch(); } catch (_) {}
+                try { online2PAdapters[prevGame].onStopMatch(info || {}); } catch (_) {}
             }
             syncLobbyUI();
         },
@@ -1943,6 +2080,8 @@
         // Re-run once window loads so late-registered game packs are synced
         if (typeof global.addEventListener === 'function') {
             global.addEventListener('load', () => { CubeJoin.mountAllGameButtons(); syncBezelButtonBadges(); });
+            // Who closes the page has quit, too: the friends hear it at once
+            global.addEventListener('pagehide', () => { if (S.roomCode) CubeJoin.leaveRoom(false, { why: 'closed' }); for (const id of Object.keys(ownRooms)) if (roomLive(id)) ownRooms[id].quit(); });
         }
     }
 

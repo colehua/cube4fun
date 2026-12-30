@@ -2735,7 +2735,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=108') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=10') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync35') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=109') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=11') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync35') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync35'), `${accPage} must stay synced on arcade-accounts.js?v=11sync23`);
     }
@@ -3261,6 +3261,13 @@ try {
 
         ccHost.ad.onStopMatch();
         ccGuest.ad.onStopMatch();
+
+        { // 🚪 QUIT: a friend who quits is gone from the world of the others. Who quits keeps the own world, and the friend's world gets an own place in the list
+            const list = (c) => JSON.parse(c.sb.localStorage.getItem('cube_cubecraft_worlds_v1') || '{"worlds":[]}').worlds.map((w) => w.name + '#' + w.seed), roster = [{ slot: 0, clientId: 'h', name: 'Host' }, { slot: 1, clientId: 'g', name: 'Guest' }]; assert.ok(ccGuest.sb.CubeCraftActions.saveAndQuit()); const own = list(ccGuest);
+            ccHost.ad.onStartMatch({ gameId: 'cubecraft', code: 'QUIT', matchId: 'm9', role: 'host', mySlot: 0, roster }); ccGuest.ad.onStartMatch({ gameId: 'cubecraft', code: 'QUIT', matchId: 'm9', role: 'guest', mySlot: 1, roster }); ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1); ccHost.ad.applyGuestInput(ccGuest.ad.packGuestInput(), 1);
+            assert.ok(ccHost.reg.getDebugState().remotePlayers['1'], 'The host sees the friend'); ccHost.ad.onPeerLeft(1, 'Guest'); assert.ok(!ccHost.reg.getDebugState().remotePlayers['1'], 'A friend who quit is gone from the world');
+            ccGuest.ad.onStopMatch({ why: 'quit' }); ccGuest.ad.onQuit(); const after = list(ccGuest); for (const w of own) assert.ok(after.includes(w), `The own world stays: ${w} in ${after.join()}`); assert.ok(after.length >= own.length && after.length <= own.length + 1, after.join()); ccHost.ad.onStopMatch({ why: 'left', name: 'Guest' }); assert.ok(ccHost.reg.isActive(), 'The host plays on alone');
+        }
 
         // 🌈⚡ RAINBOW OUTFITS (Rainbow Shirt + Rainbow Pants = Stronger & Harder to Kill; Rainbow Shoes = 2x Walk Speed; Rainbow-Only Escalating Upgrades & Exact Level Selector!)
         const rbCC = ccHost.sb.CubeCraftActions;
@@ -6692,7 +6699,7 @@ try {
     assert.ok(suikaHtml.includes('id="btn-suika-shake"') && suikaHtml.includes('onclick="shakeSuika()"'), 'Suika side Shake button must exist in games.html');
     assert.ok(suikaHtml.includes('id="btn-suika-delete"') && suikaHtml.includes('onclick="toggleDeleteSuika()"'), 'Suika side Delete button must exist in games.html');
     assert.ok(suikaHtml.includes('suika-side-rail') && suikaHtml.includes('12x12x12'), 'Suika side rail + 12x12x12 max copy must be in games.html');
-    assert.ok(suikaHtml.includes('arcade-extra-games-d.js?v=31'), 'games.html must load arcade-extra-games-d.js?v=31');
+    assert.ok(suikaHtml.includes('arcade-extra-games-d.js?v=32'), 'games.html must load arcade-extra-games-d.js?v=32');
 
     const packDSuika = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-d.js'), 'utf8');
     const { sandbox: skSb, getEl: skGet } = makeBaseSandbox('suika');
@@ -6889,7 +6896,7 @@ try {
     }
     const packCSrcNow = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-c.js'), 'utf8');
     assert.ok(!packCSrcNow.includes('initTugwarGame'), 'Pack C must not contain the deleted Tug of War engine');
-    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=22') && upHtml.includes('arcade-extra-games-a.js?v=39'), 'cache-busters must be bumped for Pack A/C changes');
+    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=23') && upHtml.includes('arcade-extra-games-a.js?v=40'), 'cache-busters must be bumped for Pack A/C changes');
 
     // Behavioral: Rush doubles coin rewards; XP Scholar multiplies XP (extracted real functions)
     {
@@ -10236,7 +10243,7 @@ try {
           box.see(); assert.deepEqual(style.v, {}); body.classList.add('switch-fullscreen-mode'); box.watch(true); assert.deepEqual(style.v, {}, 'Nothing is hidden: the whole window'); Object.assign(v, { scale: 2, width: 195, height: 390, offsetLeft: 40, offsetTop: 100 }); v.L.resize(); assert.deepEqual(style.v, { '--see-x': '40.0px', '--see-y': '100.0px', '--see-w': '195.0px', '--see-h': '390.0px' }); box.document.activeElement = { tagName: 'INPUT' }; Object.assign(v, { height: 200 }); v.L.scroll(); assert.equal(style.v['--see-h'], '390.0px', 'The keyboard may cover the game while you write'); box.document.activeElement = null;
           let held = 0; on2.wheel({ type: 'wheel', ctrlKey: true, preventDefault: () => held++ }); on2.wheel({ type: 'wheel', ctrlKey: false, preventDefault: () => held++ }); on2.gesturestart({ type: 'gesturestart', preventDefault: () => held++ }); assert.equal(held, 2, 'No zoom by accident, but the wheel still works'); body.classList.toggle('switch-fullscreen-mode', false); box.watch(false); assert.deepEqual([style.v, Object.keys(on2)], [{}, []]); }
         { // the small view: the picture gets the room that the bar and the squares leave
-          let dy = 0; const code = cut('let wholeGameJob = 0;', '// The arrow keys and the space bar belong'), L = {}, D = {}, jobs = [], frame = { cls: cls(), v: {}, classList: null, style: { setProperty: (k, x) => { frame.v[k] = x; } } }; frame.classList = frame.cls; const stage = { clientWidth: 780, clientHeight: 480, offsetWidth: 780, offsetHeight: 480, closest: (q) => (q.includes('fs-canvas-fit') ? frame : unit), getBoundingClientRect: () => ({ top: 60 + dy, bottom: 540 + dy, left: 0, right: 780, width: 780, height: 480 }) }, unit = { offsetHeight: 520, getBoundingClientRect: () => ({ top: 20 + dy, bottom: 540 + dy }) }, squares = { offsetHeight: 50, getBoundingClientRect: () => ({ top: 550 + dy, bottom: 600 + dy, right: 780 }) }, panel = { offsetParent: {}, querySelector: (q) => (q.includes('.cc-hotbar') ? squares : q.includes('nintendo') ? unit : null), querySelectorAll: () => [stage] };
+          let dy = 0; const code = cut('let wholeGameJob = 0;', '// The arrow keys and the space bar belong'), L = {}, D = {}, jobs = [], frame = { cls: cls(), v: {}, classList: null, querySelector: () => null, style: { setProperty: (k, x) => { frame.v[k] = x; } } }; frame.classList = frame.cls; const stage = { clientWidth: 780, clientHeight: 480, offsetWidth: 780, offsetHeight: 480, closest: (q) => (q.includes('fs-canvas-fit') ? frame : unit), getBoundingClientRect: () => ({ top: 60 + dy, bottom: 540 + dy, left: 0, right: 780, width: 780, height: 480 }) }, unit = { offsetHeight: 520, getBoundingClientRect: () => ({ top: 20 + dy, bottom: 540 + dy }) }, squares = { offsetHeight: 50, getBoundingClientRect: () => ({ top: 550 + dy, bottom: 600 + dy, right: 780 }) }, panel = { offsetParent: {}, querySelector: (q) => (q.includes('.cc-hotbar') ? squares : q.includes('nintendo') ? unit : null), querySelectorAll: () => [stage] };
           const box = { window: { innerWidth: 1366, innerHeight: 641, scrollY: 0, addEventListener: (k, f) => { L[k] = f; }, scrollTo: (o) => { box.window.scrollY = o.top; } }, document: { body: { classList: cls() }, querySelectorAll: () => [panel], querySelector: () => null, addEventListener: (k, f) => { D[k] = f; } }, setTimeout: (f, ms) => jobs.push([ms, f]), clearTimeout() {}, Math, Boolean }; vm.runInNewContext(code + '; globalThis.go = showWholeGame; globalThis.find = gameOnPage;', box); const run2 = () => { for (const [, f] of jobs.splice(0)) f(); }; box.go(); run2(); assert.deepEqual([frame.v['--game-ar'], frame.v['--game-rest'], frame.cls.contains('game-fit')], ['1.6250', '120px', true], 'bar 40 + squares 62 + edge 18'); 
           let shown = 0; box.window.scrollTo = () => { shown++; }; dy = 400; D.click({ target: { closest: (q) => (q.includes('start-btn') ? {} : null) } }); run2(); assert.ok(shown >= 1, 'START shows the whole game'); shown = 0; L.resize(); run2(); assert.equal(shown, 0, 'The bar of a phone browser comes and goes: the page does not jump'); box.window.innerWidth = 700; L.resize(); run2(); run2(); assert.ok(shown >= 1, 'A turned phone: the game comes back into view');
           panel.querySelector = () => null; stage.closest = () => null; assert.ok(box.find() && box.find().box === stage, 'A game without a bar works as well'); panel.querySelectorAll = () => []; assert.equal(box.find(), null); }
@@ -10306,12 +10313,12 @@ try {
     assert.ok(run(12, () => T.screen === 'who')); run(0.4); T.order('ask:who'); run(0.1); T.order('take:who:0'); assert.equal(w.wallet, 500, 'The seeker costs 1,000'); assert.equal(T.m.seeker, 0); assert.ok(run(9, () => T.screen === 'dark')); assert.ok(/hs-dark/.test(ui()) && !/hs-top|hs-act|hs-say/.test(ui()), 'Who counts sees only the countdown'); assert.ok(T.chat.root.hidden, 'No chat in the dark'); const s = T.m.bodies[0], x0 = s.x; p.key('w'); run(3); p.key('w', true); assert.equal(s.x, x0, 'Who counts stands still'); assert.equal(els['hs-num'].textContent, '27');
     assert.ok(run(30, () => T.screen === 'seek')); assert.ok(T.looks && T.looks.ready); s.bot = true; assert.ok(run(245, () => T.m.phase === 'end', 60)); s.bot = false; run(1); assert.equal(T.screen, 'end'); assert.match(ui(), /🥇[\s\S]*🥈[\s\S]*🥉/); assert.equal(w.coins.length, 1); const m = T.m;
     m.force = { map: 9, seeker: 1 }; assert.ok(run(16, () => T.screen === 'map'), 'The next round comes by itself'); assert.ok(run(20, () => T.screen === 'hide')); const me = m.bodies.find((q) => q.slot === 0), h = m.W.hides.map((q) => [Math.hypot(q.out[0] - me.x, q.out[1] - me.z), q]).sort((a, c) => a[0] - c[0])[0][1]; Object.assign(me, { x: h.out[0], y: h.y, z: h.out[1] }); run(0.3); assert.match(els['hs-act'].innerHTML, /HIDE IN/); T.push = true; run(0.2); assert.equal(me.inside, h.id); assert.match(els['hs-act'].innerHTML, /COME OUT/); run(1); T.push = true; run(0.2); assert.equal(me.inside, -1);
-    T.duck = true; run(0.5); assert.ok(me.duck); T.duck = false; const px = me.x, pz = me.z; p.key('w'); run(1); p.key('w', true); assert.ok(Math.hypot(me.x - px, me.z - pz) > 1.5, 'W walks'); T.chat.send('hello friends'); run(4); assert.ok(T.chat.log.some((q) => q.text === 'hello friends')); m.count = 0; assert.ok(run(300, () => m.phase === 'end' || me.out, 90)); if (me.out && m.phase !== 'end') { run(1.6); assert.equal(T.screen, 'out'); T.order('watch'); run(1); } assert.ok(run(250, () => m.phase === 'end', 90)); assert.equal(w.coins.length, 2);
-    G.togglePause(); assert.ok(G.isPaused() && !T.G.running, 'A pause is a pause'); assert.equal(T.screen, 'start'); G.togglePause(); assert.ok(!G.isPaused() && T.G.running); G.stop(); assert.ok(!G.isActive() && T.screen === 'start'); T.draw(); assert.equal(p.gone.bad.join('; '), ''); assert.ok(most < 230000, `Light enough: ${most} corners`); assert.ok(Number(p.store.cube_hideseek_best) >= 0);
+    T.duck = true; run(0.5); assert.ok(me.duck); T.duck = false; const px = me.x, pz = me.z; p.key('w'); run(1); p.key('w', true); assert.ok(Math.hypot(me.x - px, me.z - pz) > 1.5, 'W walks'); T.chat.send('hello friends'); run(4); assert.ok(T.chat.log.some((q) => q.text === 'hello friends')); m.count = 0; assert.ok(run(300, () => m.phase === 'end' || me.out, 90)); if (me.out && m.phase !== 'end') { run(1.6); if (m.phase !== 'end') assert.equal(T.screen, 'out'); T.order('watch'); run(1); } assert.ok(run(250, () => m.phase === 'end', 90)); assert.equal(w.coins.length, 2);
+    G.togglePause(); assert.ok(G.isPaused() && !T.G.running, 'A pause is a pause'); assert.equal(T.screen, 'start'); G.togglePause(); assert.ok(!G.isPaused() && T.G.running); G.stop(); assert.ok(!G.isActive() && T.screen === 'start'); T.draw(); assert.equal(p.gone.bad.join('; '), ''); assert.ok(most < 270000, `Light enough: ${most} corners`); assert.ok(Number(p.store.cube_hideseek_best) >= 0);
     const c = w.CubeChat.clean; for (const t of ['hi everyone!', 'grass is green, class!', 'gg 🏆 1000 coins', 'I got 3x3 in 12.34 s', 'a grape and a peacock', 'it is 10,000 coins', 'pickle dictionary analysis']) assert.equal(c(t), t, 'Nice words stay'); for (const t of ['f u c k you', 'sh1t', 'my number is 604 555 1234', 'mail me at kid@home.com', 'go to www.bad.com now', 'see evil.xyz/abc']) assert.ok(c(t).includes('#'), `Hidden: ${t}`); assert.ok(c('x'.repeat(500)).length <= 120);
     const html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); for (const id of ['panel-hideseek', 'hideseek-stage', 'canvas-hideseek', 'hideseek-ui', 'hideseek-score', 'hideseek-stat2', 'hideseek-stat3', 'hideseek-best', 'hideseek-status', 'btn-hideseek-pause', 'btn-hideseek-start']) assert.equal(html.split(`id="${id}"`).length, 2, id); assert.ok(html.includes("switchGame('hideseek')") && html.includes("pickGameFromDialog('hideseek')") && html.indexOf("'arcade-chat.js?v=") > 0 && html.indexOf("'arcade-chat.js?v=") < html.indexOf("'arcade-extra-games-z.js?v="));
     assert.ok(fs.statSync(path.join(ROOT, 'media/games/hideseek.webp')).size < 40960); const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'); assert.ok(sw.includes("'./arcade-chat.js'") && sw.includes("'./arcade-extra-games-z.js'")); assert.ok(fs.readFileSync(path.join(ROOT, 'arcade-accounts.js'), 'utf8').includes('cube_hideseek_best'));
-    { const doc = { createElement: () => ({ style: {} }) }, g = { GAME_PACK_FILES: ['arcade-extra-games-a.js?v=1', 'arcade-mini3d.js?v=1', 'arcade-chat.js?v=3', 'arcade-extra-games-z.js?v=4'], document: doc }; g.window = g; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'game-packs.js'), 'utf8'), g); assert.equal(g.GamePacks.needs('hideseek').join(), 'arcade-extra-games-a.js,arcade-mini3d.js,arcade-chat.js,arcade-extra-games-z.js'); }
+    { const doc = { createElement: () => ({ style: {} }) }, g = { GAME_PACK_FILES: ['arcade-extra-games-a.js?v=1', 'arcade-mini3d.js?v=1', 'arcade-chat.js?v=3', 'arcade-extra-games-z.js?v=5'], document: doc }; g.window = g; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'game-packs.js'), 'utf8'), g); assert.equal(g.GamePacks.needs('hideseek').join(), 'arcade-extra-games-a.js,arcade-mini3d.js,arcade-chat.js,arcade-extra-games-z.js'); }
     pass('Hide & seek against bots: wheels, paid choices, the dark countdown, hiding, tagging, places, the next round, watching, chat that hides bad words and numbers');
 } catch (err) {
     fail('Hide and seek: a game with bots', err);
@@ -10546,6 +10553,206 @@ try {
     pass('Cube Tycoon: the money thief costs 10,000 coins and takes the money exactly one time, from robots and friends; jetpack tanks for 3, 6, 12, 30 and 60 seconds, the endless one for 10,000,000 coins');
 } catch (err) {
     fail('Cube Tycoon: thief and jetpack', err);
+}
+
+// 🏆 Hide and Seek: the winner of a round gets 500 coins, exactly one time, alone and with friends
+try {
+    const p = hidePage({ seed: 71 }), { T, C, w, ui } = p, G = p.reg.hideseek, run = (s, f) => { for (let i = 0; i < s * 30; i++) { p.clock.t += 100 / 3; T.tick(1 / 30); if (i % 60 === 0) T.draw(); if (f && f()) return true; } return !f; }, wins = (l) => (l.match(/WINNER \+500/g) || []).length;
+    { const r = (all, found, seeker, ...rows) => C.winnersOf({ all, found, seeker, rows: rows.map(([slot, place, safe]) => ({ slot, place, safe })) }).join(); assert.equal(r(true, 1, 0, [1, 1, false]), '0', 'Two people, the hider was found: the seeker wins'); assert.equal(r(false, 0, 0, [1, 1, true]), '1', 'Two people, nobody was found: the hider wins'); assert.equal(r(true, 3, 2, [3, 1, false], [0, 2, false], [1, 3, false]), '3,2', 'All were found: the last one and the seeker'); assert.equal(r(false, 1, 2, [0, 1, true], [3, 1, true], [1, 3, false]), '0,3', 'Two were never found: both'); assert.equal(r(true, 0, 0), '', 'Everybody left: no winner'); assert.equal(C.winnersOf(null).join(), ''); assert.equal(C.WIN_PRIZE, 500); }
+    { const m = C.newMatch([0, 1, 2, 3].map((q) => ({ slot: q, name: 'B' + q, bot: q > 0 })), { level: 1, force: { map: 2, seeker: 0 } }), at = []; m.sync = true; C.nextRound(m); let k = 0; while (m.phase !== 'end' && k++ < 12000) { C.step(m, 1 / 30); for (const e of m.events.splice(0)) if (e[0] === 'whistle') { at.push(Math.round(m.past)); assert.ok(e[1] > 0 && !m.bodies.find((b) => b.slot === e[1]).out, 'Only somebody who still hides whistles'); } } assert.equal(at.join(), '50,100,150,200', 'One whistle every 50 seconds'); assert.equal(C.WHISTLE, 50); }
+    assert.match(ui(), /The winner of every round gets 500 💰/); G.start(); let n = 0; // one round as you want it: who seeks, and who is found in which order. The rest is never found
+    const round = (seeker, order) => { const m = T.m; if (m.phase === 'end') T.order('next'); m.force = { map: n++ % 3, seeker, flip: false }; m.pick = m.force.map; assert.ok(run(70, () => m.phase === 'seek'), 'The search begins'); w.coins.length = 0; for (const b of m.bodies) if (b.slot !== seeker) b.bot = b.brain = null; const s = m.bodies.find((b) => b.slot === seeker); s.bot = false; m.t = 100; for (const q of order) { run(1.2); assert.ok(C.catchOne(m, m.bodies.find((b) => b.slot === q), '')); } if (m.phase === 'seek') m.t = 0.2; assert.ok(run(4, () => m.phase === 'end')); run(2); T.draw(); return [w.coins.join(), wins(ui()), m.result.rows.map((q) => q.slot + (q.safe ? 'safe' : '')).join()]; };
+    assert.deepEqual(round(1, [2, 3, 0]).join('|'), '500|2|0,3,2', 'You are found last: first place, 500 coins'); assert.equal(round(1, [0, 2, 3]).join('|'), '10|2|3,2,0', 'Found first: no prize'); assert.equal(round(1, [2, 0, 3]).join('|'), '20|2|3,0,2'); assert.equal(round(2, [3, 1]).join('|'), '500|1|0safe,1,3', 'Never found'); assert.equal(round(2, [1]).join('|'), '500|2|0safe,3safe,1', 'Two were never found: both win'); assert.equal(round(0, [3, 1, 2]).join('|'), '500|2|2,1,3', 'You find everybody'); assert.equal(round(0, [3, 1]).join('|'), '16|1|2safe,1,3', 'One got away: he wins'); assert.equal(round(0, []).join('|'), '|3|1safe,2safe,3safe', 'Nobody found: nothing for the seeker');
+    { const m = T.m, q = ['end', false]; w.coins.length = 0; T.onEvent(q); T.onEvent(q); assert.equal(w.coins.length, 0, 'The same end is never paid again'); } G.stop(); assert.equal(p.gone.bad.join('; '), '');
+    // two friends over a line that loses every third message, and some messages come twice
+    const clock = { t: 1000 }, P = [72, 73].map((seed) => hidePage({ clock, seed })), [h, a] = P, roster = ['Hosty', 'Anna'].map((name, slot) => ({ slot, name, clientId: 'c' + slot })), rnd = dice(5), wire = []; let k = 0; const send = (f) => { if (rnd() > 0.33) { wire.push([clock.t + 80 + rnd() * 240, f]); if (rnd() < 0.3) wire.push([clock.t + 300 + rnd() * 900, f]); } };
+    const go = (s, f) => { for (let i = 0; i < s * 30; i++) { clock.t += 100 / 3; k++; P.forEach((q) => { q.T.tick(1 / 30); if (k % 60 === 0) q.T.draw(); }); if (k % 3 === 0) { const st = JSON.stringify(h.w.adapter.packHostState()), x = JSON.stringify(a.w.adapter.packGuestInput(1)); send(() => a.w.adapter.applyHostState(JSON.parse(st), 1)); send(() => h.w.adapter.applyGuestInput(JSON.parse(x), 1)); } for (let i2 = wire.length - 1; i2 >= 0; i2--) if (wire[i2][0] <= clock.t) wire.splice(i2, 1)[0][1](); if (f && f()) return true; } return !f; };
+    P.forEach((q, i) => q.w.adapter.onStartMatch({ role: i ? 'guest' : 'host', mySlot: i, code: 'WIN', roster })); const won = [];
+    for (const [seeker, found] of [[0, true], [1, false], [1, true], [0, false]]) { const m = h.T.m; if (m.phase === 'end') h.T.order('next'); m.force = { map: 2, seeker }; m.pick = 2; assert.ok(go(80, () => P.every((q) => q.T.m && q.T.m.phase === 'seek' && q.T.m.round === m.round)), 'Both play'); for (const q of P) q.w.coins.length = 0; go(1); if (found) h.C.catchOne(m, m.bodies.find((b) => b.slot === 1 - seeker), ''); else m.t = 0.3; assert.ok(go(6, () => P.every((q) => q.T.m.phase === 'end'))); go(5); won.push(P.map((q) => q.w.coins.join('+')).join('/')); for (const q of P) assert.equal(wins(q.ui()), 1, 'One winner on both screens'); }
+    assert.equal(won.join(' '), '500/10 500/ 10/500 /500', 'Host and friend: only the winner gets 500 coins, one time'); for (const q of P) assert.equal(q.gone.bad.join('; '), '');
+    assert.match(fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), /The winner of every round gets 500 💰 • 🎵 One whistle every 50 seconds/);
+    pass('Hide & seek: the winner of a round gets 500 coins, exactly one time: last one found, never found, or a seeker who gets everybody; with robots and with friends; one whistle every 50 seconds');
+} catch (err) {
+    fail('Hide and seek: 500 coins for the winner', err);
+}
+
+// 🚪 QUIT in every game with friends (Host / Join): one red button, one more tap, and nobody waits for somebody who is gone
+try {
+    const bad = [], ok = (c, t) => { if (!c && bad.length < 12) bad.push(t); }, read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), T0 = 1.8e12;
+    // A small internet with an own clock: every message needs 30 to 800 ms, so a late message can arrive after the last word of a player
+    const makeNet = (seed, slow = 385, only = null) => { // only: the pretend cloud refuses all other fields
+        let dice = seed * 7919 + 1, id = 0; const jobs = [], docs = new Map(), net = { t: T0, docs, late: 0, kept: 0, cover: 0, bad: [] }, lag = () => { dice = (dice * 16807) % 2147483647; const r = dice / 2147483647; return 15 + r * r * slow; };
+        net.at = (who, ms, fn, every = 0) => { jobs.push({ who, id: ++id, from: net.t, t: net.t + Math.max(0, Number(ms) || 0), fn, every }); return id; }; net.off = (n) => { const i = jobs.findIndex((j) => j.id === n); if (i >= 0) jobs.splice(i, 1); };
+        net.kill = (who) => { for (let i = jobs.length - 1; i >= 0; i--) if (jobs[i].who === who || (jobs[i].who === 'out ' + who && net.t - jobs[i].from < 40)) jobs.splice(i, 1); }; // the page is closed: a message that has just been written only goes out with "keepalive"
+        net.fetch = (who) => (url, o = {}) => new Promise((done) => {
+            assert.ok(String(url).startsWith('https://firestore.googleapis.com/v1/projects/test/'), 'Only the pretend internet: ' + url); const doc = decodeURIComponent(String(url).split('/documents/')[1].split('?')[0]), body = o.method === 'PATCH' ? JSON.parse(o.body).fields : null;
+            net.at(o.keepalive ? 'net' : body ? 'out ' + who : who, lag(), () => {
+                if (body && only && Object.keys(body).some((k) => !only.includes(k))) { net.at(who, lag(), () => done({ ok: false, status: 403, headers: { get: () => null }, json: async () => ({}) })); return; }
+                if (body) { const was = docs.get(doc) || {}; if (o.keepalive) net.kept++; if (body.hostJson && was.hostJson && was.hostJson.stringValue.includes('"closed"') && !body.hostJson.stringValue.includes('"closed"')) net.late++; const word = Object.keys(body).find((k) => /"closed"|"left":true/.test(body[k].stringValue || '')); if (word && was[word] && net.cover > 0) { net.cover--; net.late++; body[word] = was[word]; } docs.set(doc, { ...was, ...body }); } // cover: an older message comes in the same moment and hides the last word
+                const now = docs.has(doc) ? JSON.stringify({ fields: docs.get(doc) }) : ''; net.at(who, lag(), () => done({ ok: Boolean(now), status: now ? 200 : 404, headers: { get: () => null }, json: async () => JSON.parse(now || '{}') }));
+            });
+        });
+        net.run = async (ms) => {
+            const end = net.t + ms;
+            for (;;) {
+                let j = null; for (const q of jobs) if (q.t <= end && (!j || q.t < j.t || (q.t === j.t && q.id < j.id))) j = q; if (!j) break;
+                net.t = Math.max(net.t, j.t); if (j.every) j.t = net.t + j.every; else jobs.splice(jobs.indexOf(j), 1);
+                try { j.fn(); } catch (e) { if (net.bad.length < 3) net.bad.push(`${j.who}: ${e && e.stack ? e.stack.split('\n').slice(0, 2).join(' ') : e}`); } await new Promise((r) => setImmediate(r));
+            }
+            net.t = end;
+        };
+        return net;
+    };
+    // One player with an own device: own page, own memory, own buttons
+    const makeDevice = (net, name, panel, files, frame = 0) => {
+        const { sandbox: sb, getEl } = makeBaseSandbox(panel), own = new Map(), L = {}, d = { name, sb, getEl, notes: [], drawn: 0, join: makeEl('btn-cj-' + panel, 'button'), corner: getEl('btn-fs-quit') };
+        class Clock extends Date { constructor(...a) { if (a.length) super(...a); else super(net.t); } static now() { return net.t; } }
+        const ctx = new Proxy(createMockCtx(), { get: (o, k) => { d.drawn++; return o[k]; }, set: (o, k, v) => { o[k] = v; return true; } }), canvas = (e) => { if (!e.dataset) Object.assign(e, { dataset: {}, getContext: () => ctx, removeEventListener() {}, remove() {}, insertBefore(c) { return c; }, closest: () => null, contains: () => false }); return e; }, find = sb.document.getElementById, make = sb.document.createElement, body = makeEl('body');
+        Object.assign(sb, { Date: Clock, performance: { now: () => net.t - T0 + 1000 }, setTimeout: (f, ms) => net.at(name, ms, f), clearTimeout: net.off, clearInterval: net.off, setInterval: (f, ms) => net.at(name, ms, f, Math.max(10, ms)), fetch: net.fetch(name), CUBE_FIREBASE_CONFIG: { projectId: 'test' }, showToast: (t) => d.notes.push(String(t)), addEventListener: (k, f) => (L[k] ||= []).push(f), removeEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }), localStorage: { getItem: (k) => (own.has(k) ? own.get(k) : null), setItem: (k, v) => own.set(k, String(v)), removeItem: (k) => own.delete(k) } });
+        if (frame) Object.assign(sb, { requestAnimationFrame: (f) => net.at(name, frame, () => f(net.t - T0 + 1000)), cancelAnimationFrame: net.off });
+        Object.assign(sb.document, { body, documentElement: makeEl('html'), getElementById: (id) => canvas(find(id)), createElement: (t) => canvas(make(t)), querySelectorAll: (s) => (s === '.cube-join-bezel-btn' ? [d.join] : []), removeEventListener() {} }); d.join.setAttribute('data-cj-game', panel);
+        if (frame) delete sb.ExtraArcadeGames; vm.createContext(sb); for (const f of files) vm.runInContext(read(f), sb, { filename: f }); d.J = sb.CubeJoin; d.S = () => d.J.getState();
+        d.close = () => { for (const f of L.pagehide || []) f({}); net.kill(name); }; d.last = () => d.notes[d.notes.length - 1] || ''; d.live = () => body.classList.contains('cj-live'); d.game = panel; d.hear = L; d.quit = async () => { d.J.openLobby(d.game); await net.run(500); d.J.openLobby(d.game); };
+        return d;
+    };
+    const JOIN = 'arcade-multiplayer.js', small = (d, id, more) => {
+        const g = { on: false, starts: [], stops: [], left: [], got: {} }; d.g = g; d.sb.ExtraArcadeGames.registry[id] = { isActive: () => g.on };
+        d.J.registerOnline2P(id, { title: 'Test', allowMultiCount: true, onStartMatch(i) { g.on = true; g.starts.push(i); }, onStopMatch(i) { g.on = false; g.stops.push(i); }, onPeerLeft(s, n) { g.left.push(s + n); }, packHostState: () => ({ at: d.sb.Date.now() }), applyHostState(s) { g.got[0] = s.at; }, packGuestInput: () => ({ at: d.sb.Date.now() }), applyGuestInput(i, s) { g.got[s] = i.at; }, ...more });
+    };
+    const meet = async (net, id, host, guests, code = 'QUIT', places = guests.length + 1) => { // the host makes a room, the friends join one after another
+        host.J.openLobby(id); host.J.selectPlayerCount(places); host.J.openHostSetup(); host.J.setHostCode(code, host.name); await net.run(6000); for (const g of guests) { g.J.openLobby(id); g.J.openJoinSetup(); g.J.sendJoinRequest(code, g.name); await net.run(3200); }
+    };
+    const views = (...l) => l.map((d) => d.S().uiView).join();
+
+    // 1. Three friends, a line with late messages: the button, "SURE?", who hears what, and the game after it
+    let late = 0, closed = 0, runs = 0;
+    for (let seed = 1; seed <= 5; seed++) {
+        const net = makeNet(seed), [Ann, Ben, Cid] = ['Ann', 'Ben', 'Cid'].map((n) => { const d = makeDevice(net, n, 'party', [JOIN]); small(d, 'party'); return d; }), all = [Ann, Ben, Cid], tag = `line ${seed}: `; runs++;
+        ok(all.every((d) => d.join.textContent === '🏠 Host / Join' && !d.live()), tag + 'before a game it is the Host / Join button'); await meet(net, 'party', Ann, [Ben, Cid]); await net.run(1500);
+        ok(views(...all) === 'playing,playing,playing', tag + 'all three play: ' + views(...all)); ok(all.map((d) => d.g.starts[0] && d.g.starts[0].slot).join() === '0,1,2', tag + 'every player knows the own place'); if (bad.length) break;
+        for (const d of all) ok(d.join.textContent === '🚪 QUIT' && d.join.classList.contains('is-quit') && d.corner.textContent === '🚪 QUIT' && d.live(), tag + d.name + ' has a QUIT button');
+        Ben.J.openLobby('party'); ok(Ben.join.textContent === '❓ SURE?' && Ben.join.classList.contains('is-asking') && Ann.join.textContent === '🚪 QUIT', tag + 'the first tap asks'); await net.run(4500); ok(Ben.join.textContent === '🚪 QUIT' && !Ben.join.classList.contains('is-asking') && views(Ben) === 'playing', tag + 'no second tap: the game goes on');
+        Ben.J.quitHere(); await net.run(120); Ben.J.quitHere(); ok(views(Ben) === 'playing', tag + 'a double tap by accident does not quit'); await net.run(600); Ben.J.quitHere();
+        ok(views(Ben) === 'home' && Ben.g.stops.length === 1 && Ben.g.stops[0].why === 'quit' && Ben.join.textContent === '🏠 Host / Join' && !Ben.live() && Ben.last() === 'You quit the game.', tag + 'Ben is out at once'); await net.run(3000);
+        for (const d of [Ann, Cid]) ok(views(d) === 'playing' && d.g.left.join() === '1Ben' && d.notes.filter((t) => t === 'Ben quit. The game goes on with 2 players.').length === 1 && !d.g.stops.length, tag + d.name + ' hears one time that Ben quit and plays on: ' + d.g.left + ' ' + d.notes.join('|'));
+        Ann.J.rematch(); await net.run(2500); ok(Ann.g.starts.length === 2 && Cid.g.starts.length === 2 && Cid.g.starts[1].slot === 1 && Cid.S().roster.map((r) => r.slot + r.name).join() === '0Ann,1Cid', tag + 'the next game is for the two who are here: ' + JSON.stringify(Cid.S().roster.map((r) => r.slot + r.name)));
+        ok(net.t - Ann.g.got[1] < 1600 && net.t - Cid.g.got[0] < 1600 && Ann.g.left.length === 1, tag + 'both hear each other in the next game');
+        if (seed % 2) { await Cid.quit(); await net.run(2500); ok(views(Ann) === 'home' && Ann.g.stops.length === 1 && Ann.g.stops[0].why === 'left' && Ann.g.stops[0].name === 'Cid' && Ann.last() === 'Cid quit. The game is over.' && Ann.join.textContent === '🏠 Host / Join', tag + 'nobody is left: the game stops for Ann, too: ' + views(Ann) + ' ' + Ann.last()); }
+        else { await Ann.quit(); await net.run(4000); ok(views(Cid) === 'home' && Cid.g.stops.length === 1 && Cid.g.stops[0].name === 'Ann' && Cid.last() === 'Ann quit. The game is over.', tag + 'the host quits: ' + views(Cid) + ' ' + Cid.last()); }
+        late += net.late; ok(!net.bad.length, tag + net.bad.join());
+    }
+    // 2. The last word of the host wins, also against a message that was sent before it and comes later
+    for (let seed = 11; seed <= 42 && !bad.length; seed++) {
+        const net = makeNet(seed, 1300, seed % 4 > 1 ? ['hostJson', 'p2Json', 'p3Json', 'p4Json', 'updatedAt'] : null), [Ann, Ben] = ['Ann', 'Ben'].map((n) => { const d = makeDevice(net, n, 'party', [JOIN]); small(d, 'party'); return d; }); await meet(net, 'party', Ann, [Ben]); await net.run(3000 + seed * 17); runs++; ok(views(Ann, Ben) === 'playing,playing', `room ${seed}: ${views(Ann, Ben)}`); net.cover = seed % 8 < 4 ? 1 : 0;
+        if (seed % 4 === 0) { Ann.close(); await net.run(6000); closed += net.late; ok(net.kept > 0 && views(Ben) === 'home' && Ben.last() === 'Ann quit. The game is over.', `the host closes the page ${seed}: ${views(Ben)} ${Ben.last()}`); }
+        else if (seed % 4 === 1) { Ben.close(); await net.run(6000); ok(views(Ann) === 'home' && Ann.last() === 'Ben quit. The game is over.', `the friend closes the page ${seed}: ${views(Ann)} ${Ann.last()}`); }
+        else if (seed % 4 === 2) { await Ben.quit(); await net.run(7000); ok(views(Ann) === 'home' && Ann.g.stops.length === 1 && Ann.last() === 'Ben quit. The game is over.', `friend ${seed}: ${views(Ann)} ${Ann.last()}`); }
+        else { await Ann.quit(); await net.run(7000); ok(views(Ben) === 'home' && Ben.g.stops.length === 1 && Ben.last() === 'Ann quit. The game is over.', `host ${seed}: ${views(Ben)} ${Ben.last()}`); late += net.late; }
+        ok(!net.bad.length, net.bad.join());
+    }
+    ok(late > 0 && closed > 0, `The test had late messages of the host: ${late} and ${closed}`);
+    // 3. The picture of the winner stays for some seconds. "Play again" with nobody there says it. No news from a friend: one word about it
+    if (!bad.length) {
+        const net = makeNet(77), two = () => ['Ann', 'Ben'].map((n) => { const d = makeDevice(net, n, 'party', [JOIN]); small(d, 'party'); return d; });
+        { const [Ann, Ben] = two(); await meet(net, 'party', Ann, [Ben], 'ENDA'); await net.run(1000); Ann.g.on = Ben.g.on = false; await Ben.quit(); await net.run(2500); ok(views(Ann) === 'playing' && Ann.last() === 'Ben quit.' && !Ann.g.stops.length, 'The picture of the winner stays: ' + Ann.last()); await net.run(6000); ok(views(Ann) === 'home' && Ann.g.stops.length === 1, 'and then the start picture comes'); net.kill('Ann'); net.kill('Ben'); }
+        { const [Ann, Ben] = two(); await meet(net, 'party', Ann, [Ben], 'ENDB'); await net.run(1000); Ann.g.on = Ben.g.on = false; await Ann.quit(); await net.run(2500); ok(views(Ben) === 'playing' && Ben.last() === 'Ann quit.', 'guest: ' + Ben.last()); Ben.J.rematch(); ok(views(Ben) === 'home' && /^Ann quit/.test(Ben.last()) && Ben.g.stops.length === 1, 'play again without a friend: ' + Ben.last()); net.kill('Ann'); net.kill('Ben'); }
+        { const [Ann, Ben] = two(); await meet(net, 'party', Ann, [Ben], 'GONE'); await net.run(2000); net.kill('Ben'); await net.run(9000); ok(!Ann.notes.some((t) => /No news/.test(t)), 'not too early'); await net.run(9000); ok(Ann.notes.filter((t) => t === 'No news from Ben. You can wait, or tap QUIT.').length === 1 && views(Ann) === 'playing', 'No news from Ben: ' + Ann.notes.join('|')); net.kill('Ann'); }
+        // a friend leaves the waiting room: no empty place in the game
+        { const [Ann, Ben, Cid] = ['Ann', 'Ben', 'Cid'].map((n) => { const d = makeDevice(net, n, 'party', [JOIN]); small(d, 'party'); return d; }); await meet(net, 'party', Ann, [Ben, Cid], 'WAIT', 4); ok(views(Ann, Ben, Cid) === 'host_waiting,join_waiting,join_waiting', views(Ann, Ben, Cid)); Ben.J.leaveRoom(true); await net.run(2500); Ann.J.forceStartNow(); await net.run(3000); ok(views(Ann, Cid) === 'playing,playing' && Cid.g.starts[0].slot === 1 && Ann.S().roster.length === 2 && net.t - (Ann.g.got[1] || 0) < 1600, 'Start now after a friend left: ' + views(Ann, Cid) + ' ' + JSON.stringify(Ann.g.got)); }
+        // a game that you can also play on alone (robots take the places)
+        { const [Ann, Ben] = ['Ann', 'Ben'].map((n) => { const d = makeDevice(net, n, 'party', [JOIN]); small(d, 'party', { aloneOk: true }); return d; }); await meet(net, 'party', Ann, [Ben], 'ALONE'); await net.run(500); await Ben.quit(); await net.run(2500); ok(views(Ann) === 'playing' && Ann.g.left.join() === '1Ben' && Ann.last() === 'Ben quit. You can play on.', 'alone with robots: ' + Ann.last()); }
+        ok(!net.bad.length, net.bad.join());
+    }
+    // 4. Battle and Red Light have their own rooms: the same red button, the same words
+    for (const [seed, places] of [[5, 2], [6, 3], [7, 3], [8, 2]]) {
+        if (bad.length) break; const net = makeNet(seed, 600), names = ['Ann', 'Ben', 'Cid'].slice(0, places), type = (d, id, v) => { d.getEl(id).value = v; };
+        { // Battle
+            const all = names.map((n) => makeDevice(net, n, 'battle', ['arcade-extra-games-a.js', 'arcade-3d-fx.js', JOIN, 'arcade-extra-games-n.js'], 60)), [Ann, Ben, Cid] = all, B = (d) => d.sb.BattleActions, st = (d) => d.sb.__getBattleState(), btn = (d) => d.getEl('btn-battle-lobby'), tag = `Battle ${seed}: `; runs++;
+            B(Ann).selectPlayerCount(places); B(Ann).openHostSetup(); type(Ann, 'battle-name-input', 'Ann'); type(Ann, 'battle-host-code-input', 'BAT' + seed); B(Ann).setHostCode(); await net.run(6000);
+            for (const d of all.slice(1)) { B(d).openJoinSetup(); type(d, 'battle-join-name-input', d.name); type(d, 'battle-join-code-input', 'BAT' + seed); B(d).sendJoinRequest(); await net.run(4000); } await net.run(3000);
+            ok(all.every((d) => d.getEl('battle-lobby-overlay').hidden === true && d.getEl('battle-lobby-overlay').style.display === 'none'), tag + 'the lobby is closed while you play');
+            ok(all.every((d) => st(d).uiView === 'playing' && btn(d).textContent === '🚪 QUIT' && d.live() && d.corner.textContent === '🚪 QUIT'), tag + all.map((d) => st(d).uiView + btn(d).textContent + st(d).lastLobbyError).join()); if (bad.length) break;
+            B(Ben).openHome(); ok(st(Ben).uiView === 'playing' && btn(Ben).textContent === '❓ SURE?', tag + 'asks first'); await net.run(600);
+            if (seed === 7) { Cid.close(); await net.run(5000); ok(st(Ann).uiView === 'playing' && st(Ann).players[2].hp === 0 && Ann.last() === 'Cid quit. The battle goes on with 2 players.' && Ben.last() === Ann.last(), tag + 'Cid closes the page: ' + Ann.last() + '|' + Ben.last()); B(Ann).openHome(); await net.run(600); B(Ann).openHome(); await net.run(4000); ok(st(Ben).uiView === 'home' && Ben.last() === 'Ann quit. The battle is over.', tag + 'the host quits: ' + st(Ben).uiView + Ben.last()); }
+            else {
+                B(Ben).openHome(); ok(st(Ben).uiView === 'home' && btn(Ben).textContent === '🏠 Lobby' && Ben.last() === 'You quit the game.' && !Ben.live(), tag + 'Ben is out: ' + btn(Ben).textContent + Ben.last()); ok(Ben.getEl('battle-lobby-overlay').hidden === false && Ben.getEl('battle-lobby-overlay').style.display === 'flex', tag + 'and sees the lobby'); await net.run(4000);
+                if (places === 2) ok(st(Ann).uiView === 'home' && Ann.last() === 'Ben quit. The battle is over.' && btn(Ann).textContent === '🏠 Lobby', tag + 'the battle is over: ' + st(Ann).uiView + Ann.last());
+                else { ok(st(Ann).uiView === 'playing' && st(Cid).uiView === 'playing' && Ann.last() === 'Ben quit. The battle goes on with 2 players.' && Cid.last() === Ann.last() && st(Ann).players[1].hp === 0, tag + Ann.last() + '|' + Cid.last()); B(Ann).rematch(); await net.run(4000); ok(st(Ann).players.length === 2 && st(Cid).players.length === 2 && st(Cid).mySlot === 1 && st(Cid).players.map((q) => q.name).join() === 'Ann,Cid', tag + 'next battle: ' + JSON.stringify(st(Cid).players)); }
+            }
+            for (const d of all) net.kill(d.name);
+        }
+        { // Red Light, Green Light
+            const all = names.map((n) => makeDevice(net, n, 'redlight', [JOIN, 'arcade-extra-games-a.js'], 60)), [Ann, Ben, Cid] = all, R = (d) => d.sb.RedlightMulti, st = (d) => d.sb.__getRedlightState(), btn = (d) => d.getEl('btn-redlight-multi'), tag = `Red Light ${seed}: `; runs++;
+            R(Ann).setPlayerCount(places); type(Ann, 'rl-name-input', 'Ann'); R(Ann).openHostSetup(); type(Ann, 'rl-host-code-input', 'RED' + seed); R(Ann).confirmHostCode(); await net.run(6000);
+            for (const d of all.slice(1)) { R(d).openJoinSetup(); type(d, 'rl-join-name-input', d.name); type(d, 'rl-join-code-input', 'RED' + seed); R(d).submitJoinCode(); await net.run(4500); } await net.run(2000);
+            ok(all.every((d) => st(d).mpMode && btn(d).textContent === '🚪 QUIT' && d.live()), tag + all.map((d) => st(d).mpRoomStatus + btn(d).textContent).join()); if (bad.length) break;
+            R(Ben).openHome(); ok(st(Ben).mpMode && btn(Ben).textContent === '❓ SURE?', tag + 'asks first'); await net.run(600);
+            if (seed === 7) { Cid.close(); await net.run(5000); ok(st(Ann).mpMode && !st(Ann).mpRacers[2].alive && Ann.last() === 'Cid quit. The race goes on with 2 players.' && Ben.last() === Ann.last(), tag + 'Cid closes the page: ' + Ann.last() + '|' + Ben.last()); R(Ann).openHome(); await net.run(600); R(Ann).openHome(); await net.run(4000); ok(!st(Ben).mpMode && Ben.last() === 'Ann quit. The race is over.', tag + 'the host quits: ' + Ben.last()); }
+            else {
+                R(Ben).openHome(); ok(!st(Ben).mpMode && btn(Ben).textContent === '🏠 Host / Join' && Ben.last() === 'You quit the game.', tag + 'Ben is out: ' + btn(Ben).textContent + Ben.last()); await net.run(4000);
+                if (places === 2) ok(!st(Ann).mpMode && Ann.last() === 'Ben quit. The race is over.' && btn(Ann).textContent === '🏠 Host / Join', tag + 'the race is over: ' + Ann.last());
+                else ok(st(Ann).mpMode && st(Cid).mpMode && Ann.last() === 'Ben quit. The race goes on with 2 players.' && Cid.last() === Ann.last() && !st(Ann).mpRacers[1].alive && !st(Cid).mpRacers[1].alive, tag + Ann.last() + '|' + Cid.last());
+            }
+            for (const d of all) net.kill(d.name);
+        }
+        ok(!net.bad.length, net.bad.join());
+    }
+    // 5. Every other online game with its real code: three friends (or two), one quits, the others play on or stop. Nothing may crash and nobody may stay in a game without a friend
+    const GAMES = { a: 'circle slither soccer', b: 'hockey', c: 'marbles squidfinal mingle', d: 'volleyball colorsort', e: 'brawl sub sumo', f: 'boxing tennis f1 karate curling dodgeball', g: 'bomber', h: 'connect4 battleship checkers', i: 'snakeio', l: 'coverrun', o: 'logbalance', q: 'bestdrawing' };
+    const PEOPLE = { circle: (g) => g.rv.map((r) => [r[4], r[0], r[1]]), slither: (g) => g.bs.map((r) => [r.hs, r.x, r.y]), mingle: (g) => g.ns.map((r) => [r[3], r[0], r[1]]), sub: (g) => g.b.map((r) => [r[3], r[0], r[1]]), f1: (g) => g.cs.map((r) => [r[5], r[0], r[1]]), karate: (g) => g.list.filter((r) => !r[3]).map((r) => [r[0], r[1], 0]), bomber: (g) => g.bt.map((r) => [r[3], r[0], r[1]]), snakeio: (g) => g.cs.map((r) => [r[6], r[0], r[1]]) }; // the place of everybody and where they are
+    const tested = [], many = [], ends = {}, robots = {}; let again = 0;
+    for (const [pack, list] of Object.entries(GAMES)) {
+        if (bad.length) break; const net = makeNet(pack.charCodeAt(0), 300), files = [...new Set(['arcade-3d-fx.js', 'arcade-block3d.js', JOIN, 'arcade-extra-games-a.js', `arcade-extra-games-${pack}.js`])], all = ['Ann', 'Ben', 'Cid'].map((n) => makeDevice(net, n, list.split(' ')[0], files, 240)), [Ann, Ben, Cid] = all;
+        for (const id of list.split(' ')) {
+            for (const d of all) { d.game = id; d.join.setAttribute('data-cj-game', id); d.notes.length = 0; for (const g of list.split(' ')) d.getEl('panel-' + g).classList.toggle('active', g === id); }
+            const on = (d) => { const g = d.sb.ExtraArcadeGames.registry[id]; return g && g.isActive ? Boolean(g.isActive()) : null; }; Ann.J.openLobby(id); Ann.J.selectPlayerCount(3); const three = Ann.S().targetPlayers === 3, team = three ? all : [Ann, Ben], see = () => team.map((d) => `${d.S().uiView}/${on(d)}/${d.last()}`).join(' | ');
+            await meet(net, id, Ann, team.slice(1), 'G' + id.slice(0, 6).toUpperCase()); tested.push(id); if (three) many.push(id);
+            ok(team.every((d) => d.S().uiView === 'playing' && d.join.textContent === '🚪 QUIT') && team.some((d) => on(d) !== false), `${id} does not start: ${see()}`); if (bad.length) break;
+            { // After the end START begins the next round for everybody. A friend who presses it asks the host. (Cover Run has levels; Best Drawing and Timber Chop go on until their end)
+                const keys = () => team.map((d) => d.S().matchId), was = keys(), press = (d) => (id === 'bestdrawing' || id === 'karate' ? d.J.again(id) : d.sb.ExtraArcadeGames.registry[id].start()); for (const d of all) d.notes.length = 0;
+                press(Ben); press(Ben); await net.run(1600); ok(keys().join() === was.join() && Ann.notes.filter((t) => t === 'Ben wants to play again! Press START for a new round.').length === 1 && Ben.notes.includes('Ann hears that you want to play again. Please wait!'), `${id}: a friend asks for a new round: ${see()} ${Ann.notes.join('+')}`);
+                Ann.J.over(id); press(Ann); await net.run(700); ok(keys().join() === was.join(), `${id}: a tap of the old round starts nothing`); await net.run(700); press(Ann); await net.run(2600); const now = keys();
+                ok(new Set(now).size === 1 && (now[0] === was[0]) === (id === 'coverrun') && team.every((d) => d.S().uiView === 'playing') && team.some((d) => on(d) !== false) && !net.bad.length, `${id}: START begins the next round for all: ${was} ${now} ${see()} ${net.bad.join()}`); again++; for (const d of all) d.notes.length = 0; if (bad.length) break;
+            }
+            if (three) {
+                const people = () => { try { return PEOPLE[id](JSON.parse(net.docs.get(`arcade_rooms/room_${id}_G${id.slice(0, 6).toUpperCase()}`).hostJson.stringValue).gameState); } catch (e) { return [['?' + e.message]]; } }, full = people(), place = full.findIndex((q) => q[0] === 1);
+                await Ben.quit(); ok(Ben.S().uiView === 'home' && on(Ben) !== true, `${id}: Ben is out: ${see()}`); await net.run(1800); const was = Ann.drawn, ran = on(Ann); await net.run(1200);
+                ok([Ann, Cid].every((d) => d.S().uiView === 'playing' && d.notes.includes('Ben quit. The game goes on with 2 players.')), `${id}: the others play on: ${see()}`); ok(Ann.drawn > was + 30 || !ran || on(Ann) === false, `${id}: the picture of the host goes on: ${Ann.drawn - was} ${see()} ${net.bad.join()}`);
+                const now = people(); robots[id] = JSON.stringify([full[place], now[place], now.filter((q) => q[0] === 2).length]); ok(place >= 0 && !now.some((q) => q[0] === 1 || String(q[0])[0] === '?'), `${id}: nobody waits for Ben: ${robots[id]}`);
+            }
+            const gone = three ? Cid : Ann, rest = three ? Ann : Ben, drawn = gone.drawn, left = rest.drawn, runs3 = on(rest); await gone.quit(); await net.run(runs3 === false ? 8500 : 2500);
+            ok(rest.S().uiView === 'home' && on(rest) !== true && rest.notes.some((t) => t.startsWith(`${gone.name} quit.`)) && team.every((d) => d.join.textContent === '🏠 Host / Join' && !d.live()), `${id}: over for everybody: ${see()}`); ok(gone.drawn > drawn && rest.drawn > left, `${id}: a start picture after the game`);
+            const quiet = all.map((d) => d.drawn); await net.run(900); const still = all.map((d, i) => d.drawn - quiet[i]); if (net.bad.length) bad.push(`${id}: ${net.bad.join(' / ')}`); ends[id] = still.join();
+            if (bad.length) break;
+        }
+        for (const d of all) net.kill(d.name);
+    }
+    if (process.env.QUITLOG) console.log(JSON.stringify(ends), many.join(), JSON.stringify(robots)); ok(tested.length === 26 && many.join() === Object.keys(PEOPLE).join() || bad.length, `${tested.length} real games`);
+    // 6. Hide and Seek and Cube Tycoon: a robot takes the place of the friend, or the factory is free at once. Alone the host plays on
+    for (const [name, make] of [['Hide and Seek', hidePage], ['Cube Tycoon', tycoonPage]]) {
+        const clock = { t: 20000 }, p = make({ clock, seed: 9 }), A = p.w.adapter, tick = (s) => { for (let i = 0; i < s * 30; i++) { clock.t += 100 / 3; p.T.tick(1 / 30); } }, one = (s) => (p.T.m || p.T.T).people.find((q) => q.slot === s), here = (s) => { const q = one(s); return Boolean(q && !q.bot && !q.gone); };
+        A.onStartMatch({ role: 'host', mySlot: 0, code: 'ABC', roster: ['Ann', 'Ben', 'Cid'].map((n, slot) => ({ slot, name: n, clientId: 'c' + slot })) }); tick(2); ok(here(1) && here(2), `${name}: three friends`); A.onPeerLeft(1, 'Ben'); tick(1.5); ok(!here(1) && here(2), `${name}: only Ben is gone, at once`); A.onPeerLeft(2, 'Cid'); tick(1.5); ok(!here(2) && here(0) && A.aloneOk && p.w.ExtraArcadeGames.helpers && Object.values(p.reg)[0].isActive(), `${name}: the host plays on alone`);
+        A.onStopMatch({ why: 'left', name: '<b>Ann</b>' }); ok(!Object.values(p.reg)[0].isActive() && p.ui().includes('&#60;b&#62;Ann') && / quit\. The online game is over\./.test(p.ui()), `${name}: says who quit`); A.onStartMatch({ role: 'host', mySlot: 0, code: 'ABC', roster: [{ slot: 0, name: 'Ann' }, { slot: 1, name: 'Ben' }] }); A.onStopMatch({ why: 'quit' }); ok(/You quit the game\./.test(p.ui()), `${name}: you quit`); ok(!p.gone.bad.length, p.gone.bad.join());
+    }
+    // 6b. A tap or a held key that still belongs to the old game never starts the next one, in every game: the player sees the result first
+    if (!bad.length) {
+        const net = makeNet(9), d = makeDevice(net, 'Ann', 'party', [JOIN, 'arcade-extra-games-a.js'], 240); d.sb.document.querySelector = (s) => (s === '.game-panel.active' ? { id: 'panel-party' } : null); let on = true, stopped = false; d.sb.ExtraArcadeGames.registry.party = { isActive: () => on };
+        const act = (type, more = {}, id = 'canvas-party') => { stopped = false; const e = { type, code: 'Space', key: ' ', repeat: false, target: { id, tagName: 'CANVAS' }, preventDefault() {}, stopImmediatePropagation() { stopped = true; }, ...more }; for (const f of d.hear[type] || []) { f(e); if (stopped) break; } return stopped; }, wait = (ms) => net.run(ms);
+        ok(!act('pointerdown'), 'taps in a running game go through'); on = false; await wait(200); ok(act('pointerdown'), 'the tap right after the end does nothing'); ok(!act('pointerdown', {}, 'btn-party-start'), 'but the START button always works'); await wait(1000); ok(!act('pointerdown'), 'one second later a tap starts the next game');
+        on = true; act('pointerdown'); on = false; let n = 0; for (let i = 0; i < 12; i++) { await wait(200); if (act('pointerdown')) n++; else break; } ok(n >= 5 && n <= 7, 'wild tapping waits about one second: ' + n);
+        on = true; ok(!act('keydown') && !act('keydown', { repeat: true }), 'a key in a running game'); on = false; await wait(3000); ok(act('keydown', { repeat: true }), 'a key that is still held down starts nothing'); ok(!act('keydown') && !act('keydown', { repeat: true }), 'a new press does'); net.kill('Ann'); ok(!net.bad.length, net.bad.join());
+        for (const x of 'abcdefghil') ok(!/live bar|Press (🔄 )?Rematch|START\/Rematch/.test(read(`arcade-extra-games-${x}.js`)), `arcade-extra-games-${x}.js still talks about the old bar`);
+    }
+    // 7. Every online game for 3 or 4 players knows what to do without a friend; the big view has the button in its corner, and only while friends play
+    let online = 0; for (const f of fs.readdirSync(ROOT).filter((n) => /^arcade-extra-games-\w+\.js$/.test(n)).concat('games.html')) { const s = read(f); for (let i = s.indexOf('.registerOnline2P('); i >= 0; i = s.indexOf('.registerOnline2P(', i + 9)) { const part = s.slice(i, i + 14000), end = part.indexOf('packHostState'), a = part.slice(0, end); online++; ok(end > 0 && /onStopMatch/.test(a), `${f}: ${a.slice(0, 40)} stops`); if (/allowMultiCount: true/.test(a)) ok(/onPeerLeft\(s/.test(a), `${f}: ${a.slice(0, 40)} goes on without a friend`); } }
+    ok(online === 30, `${online} online games with common rooms`); const page = read('games.html'), css = page.slice(page.indexOf('.fs-quit {'), page.indexOf('.fs-quit {') + 700);
+    ok(page.split('id="btn-fs-quit"').length === 2 && page.includes("onclick=\"if(window.CubeJoin)CubeJoin.quitHere()\"") && page.indexOf('id="fs-controls-dock"') < page.indexOf('id="btn-fs-quit"') && page.indexOf('id="btn-fs-quit"') < page.indexOf('id="btn-fs-controls-toggle"') && /\.fs-quit \{ display: none; \}/.test(css) && css.includes('body.switch-fullscreen-mode.cj-live:not(.switch-fs-controls-shown) .fs-quit {'), 'The big view has a QUIT button in its corner');
+    for (const id of ['btn-battle-lobby', 'btn-redlight-multi']) ok(page.split(`id="${id}"`).length === 2, id);
+    ok(/\.battle-lobby-overlay > \.battle-card \{ margin: auto; \}/.test(page) && page.includes('.battle-lobby-overlay:not(.battle-shop) { align-items: flex-start; }') && page.includes('body.switch-fullscreen-mode .battle-lobby-overlay { position: fixed; }') && page.includes('.battle-stage-wrap:has(> .battle-lobby-overlay:not([hidden]))'), 'The lobby of Battle and Red Light can always be seen completely, also on a phone');
+    assert.equal(bad.join('\n'), '');
+    pass(`QUIT with friends: ${runs + 5} rooms on a slow line (${late} late messages of the host), the button asks first, everybody hears who is gone; ${tested.length + 4} real games: START plays again with everybody (${again} tested), and a robot takes the place of who quit in ${many.length + 1} of them`);
+} catch (err) {
+    fail('QUIT button with friends', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

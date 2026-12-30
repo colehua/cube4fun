@@ -23,7 +23,7 @@
         const {
             safeAudio, safeSfx, safeCoins, safeConfetti,
             readBestScore, saveBestScore, setElText, isPanelActive,
-            isTypingTarget, getCanvasPoint, drawOverlay, drawMiniCubie, registerGame
+            isTypingTarget, getCanvasPoint, drawOverlay, drawMiniCubie, registerGame, playAgain = () => false
         } = H_API;
 
         const W = canvas.width;
@@ -1984,6 +1984,7 @@
         function start() {
             if (mode === 'online' && onlineRole !== 'none' && global.CubeJoin && typeof global.CubeJoin.isOnlineActive === 'function' && global.CubeJoin.isOnlineActive('bestdrawing')) {
                 // Never reset an active Online 2P match back to Bot mode if the player taps the bezel Start button!
+                if (phase === 'gameover' && playAgain('bestdrawing')) return;
                 paused = false;
                 setPauseBtn('bestdrawing', false);
                 lastTs = performance.now();
@@ -2469,10 +2470,11 @@
                     if (!raf) raf = requestAnimationFrame(loop);
                     draw();
                 },
-                onStopMatch() {
+                onStopMatch(info) {
                     onlineRole = 'none';
                     active = false;
                     if (raf) { cancelAnimationFrame(raf); raf = null; }
+                    if (info && info.why) { mode = 'bot'; meIdx = 0; players = []; renderIdle(); }
                 },
                 onLocal2P() {
                     active = true; paused = false;

@@ -16,7 +16,7 @@
         safeSfx, safeAudio, safeCoins, safeConfetti,
         saveBestScore, readBestScore, setElText,
         isPanelActive, isTypingTarget, getCanvasPoint,
-        drawOverlay, drawMiniCubie, registerGame
+        drawOverlay, drawMiniCubie, registerGame, playAgain = () => false, againText = () => 'Tap or press START to play again!'
     } = Extra.helpers;
 
     function pauseOthers(myId) {
@@ -1014,7 +1014,7 @@
                 fx.popup(BX + (COLS * CELL) / 2, BY + 40, 'DRAW! +80', '#38bdf8', 22);
                 roundPhase = 'draw';
                 roundTimer = 1.6;
-                updateHud(is2P() ? '🤝 Board full — Draw! Click or wait for rematch!' : '🤝 Board full — Draw! Rematching same AI level!');
+                updateHud(is2P() ? '🤝 Board full — Draw! The next round starts soon!' : '🤝 Board full — Draw! Rematching same AI level!');
                 return;
             }
 
@@ -1038,6 +1038,7 @@
         }
 
         function start() {
+            if (playAgain(ID)) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
@@ -1678,7 +1679,7 @@
                             safeConfetti(34); safeSfx('fanfare');
                             battlePhase = 'win';
                             updateHud('🏆 VICTORY! You sunk your friend\'s entire fleet!');
-                            draw('👑 FLEET VICTORY!', '+20 Coins! Press 🔄 Rematch in the live bar!', '#fde047');
+                            draw('👑 FLEET VICTORY!', `+20 Coins! ${againText(ID)}`, '#fde047');
                             return;
                         }
                         const acc = Math.round((hitsLanded / Math.max(1, shotsFired)) * 100);
@@ -1743,7 +1744,7 @@
                             battlePhase = 'lose';
                             const gName = (onlineRoster[1] && onlineRoster[1].name) || 'Friend';
                             updateHud(`💀 ${gName} sunk your fleet!`);
-                            draw(`⚓ ${gName} WINS!`, 'Press 🔄 Rematch in the live bar!', '#ef4444');
+                            draw(`⚓ ${gName} WINS!`, againText(ID), '#ef4444');
                             return;
                         }
                         safeSfx('gameover');
@@ -1763,6 +1764,7 @@
         }
 
         function start() {
+            if (playAgain(ID)) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
@@ -1990,7 +1992,7 @@
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { if (onlineRole === 'none') start(); return; }
+            if (!active) { start(); return; }
             if (paused) { togglePause(); return; }
             if (battlePhase === 'win' && onlineRole === 'none') { setupBattle(sector + 1); return; }
             const pt = getCanvasPoint(canvas, e);
@@ -2082,7 +2084,7 @@
                         if (iWon) { safeCoins(20, '⚓ Online Battleship Victory!', ID, false); safeConfetti(34); safeSfx('fanfare'); }
                         else safeSfx('gameover');
                         const hName = (onlineRoster[0] && onlineRoster[0].name) || 'HOST';
-                        draw(iWon ? '👑 FLEET VICTORY!' : `⚓ ${hName} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#ef4444');
+                        draw(iWon ? '👑 FLEET VICTORY!' : `⚓ ${hName} WINS!`, againText(ID), iWon ? '#fde047' : '#ef4444');
                     }
                 },
                 packGuestInput() { return { seq: guestShotSeq, act: guestPendingAct }; },
@@ -2448,7 +2450,7 @@
                     phase = 'win';
                     phaseTimer = 2.2;
                     if (onlineRole === 'host') { hostMoveSeq++; if (global.CubeJoin) global.CubeJoin.pushNow(ID); }
-                    updateHud(`👑 PLAYER ${winnerP} (${winnerP === 1 ? 'CYAN' : 'RED'}) WINS! (${p1Wins}-${p2Wins}) Tap for Rematch!`);
+                    updateHud(`👑 PLAYER ${winnerP} (${winnerP === 1 ? 'CYAN' : 'RED'}) WINS! (${p1Wins}-${p2Wins}) The next round starts soon!`);
                     return;
                 }
                 if (turn === -1) {
@@ -2501,6 +2503,7 @@
         }
 
         function start() {
+            if (playAgain(ID)) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);

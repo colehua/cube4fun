@@ -41,7 +41,7 @@
     <script src="arcade-block3d.js?v=5"></script>
     <script src="arcade-3d-fx.js?v=10"></script>
     <script src="arcade-realism-fx.js?v=4"></script>
-    <script src="arcade-multiplayer.js?v=10"></script>
+    <script src="arcade-multiplayer.js?v=11"></script>
     <script src="arcade-likes-history.js?v=7"></script>
     <script src="game-home.js?v=9"></script>
     <script src="arcade-admin.js?v=2" defer></script>
@@ -1771,6 +1771,22 @@
             touch-action: manipulation;
         }
         .fs-exit-mini:hover { background: #dc2626; border-color: #fecaca; }
+        /* 🚪 QUIT in the corner of the big view: only while you play with friends and the bar with its QUIT button is hidden */
+        .fs-quit { display: none; }
+        body.switch-fullscreen-mode.cj-live:not(.switch-fs-controls-shown) .fs-quit {
+            display: inline-flex;
+            align-items: center;
+            min-height: 26px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        body.switch-fullscreen-mode.cj-live .fs-controls-dock { opacity: 0.96; }
         @media (pointer: coarse) {
             .fs-controls-switch::after,
             .fs-exit-mini::after {
@@ -6118,6 +6134,17 @@
             padding: 14px;
             background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88), rgba(2, 6, 23, 0.94));
             overflow-y: auto;
+        }
+        /* The whole lobby can always be seen: it starts at the top and scrolls when the picture is small. In the big view it uses the whole screen, on a narrow phone the picture grows with it */
+        .battle-lobby-overlay > .battle-card { margin: auto; }
+        .battle-lobby-overlay:not(.battle-shop) { align-items: flex-start; }
+        body.switch-fullscreen-mode .battle-lobby-overlay { position: fixed; }
+        @media (max-width: 700px) {
+            body:not(.switch-fullscreen-mode) .fs-canvas-fit > .battle-stage-wrap:has(> .battle-lobby-overlay:not([hidden])),
+            body:not(.switch-fullscreen-mode) .fs-canvas-fit > .redlight-stage-wrap:has(> .battle-lobby-overlay:not([hidden])) { aspect-ratio: auto; max-width: 100% !important; }
+            body:not(.switch-fullscreen-mode) .battle-lobby-overlay:not([hidden]) { position: relative; min-height: 210px; }
+            body:not(.switch-fullscreen-mode) .battle-lobby-overlay.battle-shop:not([hidden]) { max-height: 74vh; }
+            body:not(.switch-fullscreen-mode) .battle-shop:not([hidden]) ~ .battle-lobby-overlay { display: none !important; }
         }
         .battle-killall { background: linear-gradient(135deg, #991b1b, #ef4444) !important; color: #ffffff !important; }
         .battle-btn-shop { background: linear-gradient(135deg, #b45309, #f59e0b); border-color: #fde68a; }
@@ -17619,7 +17646,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    🙈 <strong>The wheel chooses the map and the seeker</strong> (or you choose: 10,000 💰 for the map, 1,000 💰 for the seeker) • The seeker counts to 30 in the dark, then finds and <strong>TAGS</strong> everybody • Hide behind things, duck, or get into barrels, closets, tents and more • The last one who is found is 🥇 first • 📣 Tell the seeker: buy it one time for 9,000,000 💰, then write “i see Bibo” in the chat and the seeker comes • Keys: WASD or arrows run, Space jump, C duck, E or click = hide, come out, look in, TAG • Drag to look around • Phone: left thumb runs, right side looks • 💬 Chat with your friends: be kind, and never tell your real name or address
+                    🙈 <strong>The wheel chooses the map and the seeker</strong> (or you choose: 10,000 💰 for the map, 1,000 💰 for the seeker) • The seeker counts to 30 in the dark, then finds and <strong>TAGS</strong> everybody • Hide behind things, duck, or get into barrels, closets, tents and more • The last one who is found is 🥇 first • 🏆 The winner of every round gets 500 💰 • 🎵 One whistle every 50 seconds: somebody who hides must whistle • 📣 Tell the seeker: buy it one time for 9,000,000 💰, then write “i see Bibo” in the chat and the seeker comes • Keys: WASD or arrows run, Space jump, C duck, E or click = hide, come out, look in, TAG • Drag to look around • Phone: left thumb runs, right side looks • 💬 Chat with your friends: be kind, and never tell your real name or address
                 </div>
             </div>
 
@@ -19795,7 +19822,8 @@
             const frame = g && g.stage.closest('.fs-canvas-fit, .runner-canvas-container'), wide = g ? g.stage.offsetWidth : 0, high = g ? g.stage.offsetHeight : 0;
             if (!frame || high < 20 || wide < 20 || document.body.classList.contains('switch-fullscreen-mode')) return;
             const rest = g.box.offsetHeight - high + (g.squares ? g.squares.offsetHeight + 12 : 0) + 18;
-            frame.style.setProperty('--game-ar', (wide / high).toFixed(4)); frame.style.setProperty('--game-rest', Math.round(Math.max(40, Math.min(rest, window.innerHeight * 0.6))) + 'px'); frame.classList.add('game-fit');
+            const lobby = frame.querySelector('.battle-lobby-overlay:not([hidden])'), ratio = lobby && g.stage.width && g.stage.height ? g.stage.width / g.stage.height : wide / high; // an open lobby can be higher than the picture
+            frame.style.setProperty('--game-ar', ratio.toFixed(4)); frame.style.setProperty('--game-rest', Math.round(Math.max(40, Math.min(rest, window.innerHeight * 0.6))) + 'px'); frame.classList.add('game-fit');
         };
         function showWholeGame() {
             const job = ++wholeGameJob; let at = window.scrollY || 0;
@@ -34167,6 +34195,7 @@ if (!(mechOk)) {
         }
 
         function startPongGame() {
+            if (window.CubeJoin && typeof window.CubeJoin.again === 'function' && window.CubeJoin.again('pong')) return;
             getAudioContext();
             if (pongAnimId) cancelAnimationFrame(pongAnimId);
             pongActive = true;
@@ -34325,7 +34354,7 @@ if (!(mechOk)) {
                     if (st) st.textContent = twoP
                         ? `🏆 PLAYER 1 WINS ${pongPlayerScore}-${pongAiScore}! +30 💰!`
                         : `🏆 YOU BEAT ROBO-CUBER ${pongPlayerScore}-${pongAiScore}! +30 💰 CHAMPION BONUS!`;
-                    drawPongScene(twoP ? '🏆 PLAYER 1 WINS!' : '🏆 YOU WIN! +30 💰', `Score ${pongPlayerScore}-${pongAiScore} • Tap or press START to play again!`);
+                    drawPongScene(twoP ? '🏆 PLAYER 1 WINS!' : '🏆 YOU WIN! +30 💰', `Score ${pongPlayerScore}-${pongAiScore} • ${window.CubeJoin && typeof window.CubeJoin.over === 'function' ? window.CubeJoin.over('pong') : 'Tap or press START to play again!'}`);
                     return;
                 }
                 resetPongBall(false);
@@ -34347,7 +34376,7 @@ if (!(mechOk)) {
                     if (st) st.textContent = twoP
                         ? `🏆 PLAYER 2 WINS ${pongAiScore}-${pongPlayerScore}! +30 💰!`
                         : `🤖 Robo-Cuber won ${pongAiScore}-${pongPlayerScore}! Tap screen or START for a rematch!`;
-                    drawPongScene(twoP ? '🏆 PLAYER 2 WINS!' : '🤖 ROBO-CUBER WINS!', `Score ${pongPlayerScore}-${pongAiScore} • Tap or press START for rematch!`);
+                    drawPongScene(twoP ? '🏆 PLAYER 2 WINS!' : '🤖 ROBO-CUBER WINS!', `Score ${pongPlayerScore}-${pongAiScore} • ${window.CubeJoin && typeof window.CubeJoin.over === 'function' ? window.CubeJoin.over('pong') : 'Tap or press START to play again!'}`);
                     return;
                 }
                 resetPongBall(true);
@@ -34460,7 +34489,7 @@ if (!(mechOk)) {
                             addArcadeCoins(30, 'Cube Pong Online 2P Win!');
                             if (typeof triggerConfetti === 'function') triggerConfetti(28);
                         }
-                        drawPongScene(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Score ${pongPlayerScore}-${pongAiScore} • Press Rematch!`);
+                        drawPongScene(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Score ${pongPlayerScore}-${pongAiScore} • ${window.CubeJoin && typeof window.CubeJoin.over === 'function' ? window.CubeJoin.over('pong') : 'Tap or press START to play again!'}`);
                     }
                 },
                 packGuestInput() { return { y: Math.round(pongAiY) }; },
@@ -50623,23 +50652,23 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
     <!-- The games: their code loads after the home screen, see game-packs.js -->
     <script>
         window.GAME_PACK_FILES = [
-            'arcade-extra-games-a.js?v=39',
-            'arcade-extra-games-b.js?v=20',
-            'arcade-extra-games-c.js?v=22',
-            'arcade-extra-games-d.js?v=31',
-            'arcade-extra-games-e.js?v=23',
-            'arcade-extra-games-f.js?v=25',
-            'arcade-extra-games-g.js?v=20',
-            'arcade-extra-games-h.js?v=22',
-            'arcade-extra-games-i.js?v=27',
+            'arcade-extra-games-a.js?v=40',
+            'arcade-extra-games-b.js?v=21',
+            'arcade-extra-games-c.js?v=23',
+            'arcade-extra-games-d.js?v=32',
+            'arcade-extra-games-e.js?v=24',
+            'arcade-extra-games-f.js?v=26',
+            'arcade-extra-games-g.js?v=21',
+            'arcade-extra-games-h.js?v=23',
+            'arcade-extra-games-i.js?v=28',
             'arcade-extra-games-j.js?v=5',
-            'arcade-extra-games-k.js?v=108',
-            'arcade-extra-games-l.js?v=12',
+            'arcade-extra-games-k.js?v=109',
+            'arcade-extra-games-l.js?v=13',
             'arcade-extra-games-m.js?v=6',
-            'arcade-extra-games-n.js?v=19',
-            'arcade-extra-games-o.js?v=10',
+            'arcade-extra-games-n.js?v=20',
+            'arcade-extra-games-o.js?v=11',
             'arcade-extra-games-p.js?v=8',
-            'arcade-extra-games-q.js?v=9',
+            'arcade-extra-games-q.js?v=10',
             'arcade-extra-games-r.js?v=8',
             'arcade-extra-games-s.js?v=6',
             'arcade-extra-games-t.js?v=3',
@@ -50649,8 +50678,8 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             'arcade-extra-games-x.js?v=3',
             'arcade-extra-games-y.js?v=2',
             'arcade-chat.js?v=3',
-            'arcade-extra-games-z.js?v=4',
-            'arcade-extra-games-za.js?v=3',
+            'arcade-extra-games-z.js?v=5',
+            'arcade-extra-games-za.js?v=4',
             'arcade-extra-games-w.js?v=5',
             'arcade-mega-200-art.js?v=1',
             'arcade-mega-200-engines-a.js?v=3',
@@ -50666,6 +50695,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
 
     <!-- Compact Top-Right Full-Screen Controls Switch (Starts ON; OFF keeps Jump & Forwards/Back/Left/Right!) + Mini Exit -->
     <div id="fs-controls-dock" class="fs-controls-dock" role="region" aria-label="Full screen controls switch" hidden>
+        <button id="btn-fs-quit" type="button" class="fs-quit" onclick="if(window.CubeJoin)CubeJoin.quitHere()" title="Quit: stop playing with your friends (tap two times)">🚪 QUIT</button>
         <button id="btn-fs-controls-toggle" type="button" class="fs-controls-switch" role="switch" aria-checked="true" onclick="toggleFullscreenControls()" aria-label="Hide extra control buttons" title="Hide extra buttons (keeps Jump + Forwards/Back/Left/Right!)">
             <span aria-hidden="true">🎛️</span>
             <span class="fs-sw-label">Controls</span>

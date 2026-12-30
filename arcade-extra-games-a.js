@@ -301,13 +301,33 @@
         registry[id] = api;
     }
 
+    // With friends (Host / Join): a game asks playAgain(id) before it starts. true = the room starts the next round for everybody
+    function playAgain(id) { const J = global.CubeJoin; return Boolean(J && typeof J.again === 'function' && J.again(id)); }
+    function againText(id) { const J = global.CubeJoin; return J && typeof J.over === 'function' ? J.over(id) : 'Tap or press START to play again!'; }
+
+    // Who taps very fast or holds a key down when the game ends wants to see the result first: such a tap or key never starts the next game
+    const old = { id: '', on: false, t: 0, from: 0, keys: {} };
+    function tooEarly(e) {
+        if (!e || typeof e.stopImmediatePropagation !== 'function' || isTypingTarget(e)) return;
+        const panel = document.querySelector('.game-panel.active'), id = panel && panel.id ? String(panel.id).replace('panel-', '') : '', g = registry[id]; if (!g || typeof g.isActive !== 'function') return;
+        const tap = e.type === 'pointerdown'; if (tap && !(e.target && e.target.id === 'canvas-' + id)) return;
+        const on = Boolean(g.isActive()), now = Date.now(); let stop = false;
+        if (!tap && e.repeat) stop = !on && old.keys[e.code] === id; else {
+            if (!tap) old.keys[e.code] = on ? id : '';
+            if (!on && old.on && old.id === id && now - old.t < 650) { if (!old.from) old.from = now; stop = now - old.from < 1100; }
+            if (stop) old.t = now; else Object.assign(old, { id, on, t: now, from: 0 });
+        }
+        if (stop) { e.stopImmediatePropagation(); if (typeof e.preventDefault === 'function' && (tap || /^(Space|Arrow|Enter)/.test(e.code || ''))) e.preventDefault(); }
+    }
+    if (typeof global.addEventListener === 'function') { global.addEventListener('pointerdown', tooEarly, true); global.addEventListener('keydown', tooEarly, true); }
+
     const ExtraArcadeGames = {
         registry,
         helpers: {
             safeSfx, safeAudio, safeCoins, safeConfetti,
             saveBestScore, readBestScore, setElText,
             isPanelActive, isTypingTarget, getCanvasPoint,
-            drawOverlay, drawMiniCubie, registerGame, moveStick
+            drawOverlay, drawMiniCubie, registerGame, moveStick, playAgain, againText
         },
         getIds() {
             return Object.keys(registry);
@@ -608,6 +628,7 @@
         }
 
         function startCircleGame() {
+            if (playAgain('circle')) return;
             safeAudio(); if (raf) cancelAnimationFrame(raf); pauseOthers('circle');
             mountChat(); talks = []; if (chat) { if (onlineRole === 'none' || onlineNew) chat.reset(); chat.show(true); } onlineNew = false;
             active = true; paused = false; score = 0; round = 1; clock = 0; done = 0; bag = []; map = 0; twin = null; shake = 0; place = 12; cam.yaw = 0;
@@ -654,7 +675,7 @@
                 if (humans.length <= 1) {
                     onlineWinnerSlot = humans.length ? humans[0].slot : 0; onlineWinnerName = humans.length ? humans[0].name : 'Draw'; active = false; if (raf) cancelAnimationFrame(raf);
                     if (onlineWinnerSlot === 0) { safeCoins(20, 'Online Stay in the Circle Win!', 'circle', false); safeConfetti(30); safeSfx('fanfare'); } else safeSfx('crash'); if (global.CubeJoin) global.CubeJoin.pushNow('circle');
-                    draw(onlineWinnerSlot === 0 ? '👑 YOU WON THE CIRCLE!' : `👑 ${onlineWinnerName} WON!`, 'Press 🔄 Rematch in the live bar for another round!', onlineWinnerSlot === 0 ? '#fde047' : '#38bdf8'); return;
+                    draw(onlineWinnerSlot === 0 ? '👑 YOU WON THE CIRCLE!' : `👑 ${onlineWinnerName} WON!`, againText('circle'), onlineWinnerSlot === 0 ? '#fde047' : '#38bdf8'); return;
                 }
             }
             if (onlineRole === 'none' && !rivalLeft && ev.type !== 'WIN') {
@@ -983,6 +1004,7 @@
                 title: '⭕ Stay in the Circle', desc: 'Online 2P–4P + robots! Your friends join your circle. Push, jump and outlast everybody to win!', allowSolo: true, allowLocal2P: false, allowMultiCount: true, soloLabel: '🤖 1P vs 11 Bots',
                 onStartMatch(info) { onlineRole = info.role; onlineSlot = info.mySlot || info.slot || 0; onlineRoster = Array.isArray(info.roster) ? info.roster.slice() : []; guestInputs = Object.create(null); hostLastJumpSeq = Object.create(null); hostLastPushSeq = Object.create(null); guestJumpSeq = 0; guestPushSeq = 0; stamp = 0; hostHeard = Object.create(null); onlineNew = matchOf !== String(info.code); matchOf = String(info.code); startCircleGame(); const st = document.getElementById('circle-status'); if (st) st.textContent = `🌐 ONLINE (${info.code}) • ${onlineRoster.length} players + ${12 - onlineRoster.length} robots! Stay in the circle!`; },
                 onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; matchOf = ''; if (raf) cancelAnimationFrame(raf); if (chat) chat.show(false); renderIdle(); },
+                onPeerLeft(s, name) { addFeed(`👋 ${name} quit`, '#fca5a5'); if (chat) chat.note(`${name} quit.`); if (onlineRole !== 'host') return; const a = rivals.find((r) => r.humanSlot === s); if (a) a.humanSlot = 0; delete guestInputs[s]; }, // a robot takes the place
                 onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; startCircleGame(); },
                 packHostState() {
                     const row = (a) => [Math.round(a.x), Math.round(a.y), Math.round(a.z * 10) / 10, a.alive === false ? 0 : 1, a.humanSlot || 0, a.name, Number((a.outSec || 0).toFixed(2)), short([a.fx, a.fy]), short(a.size), (a.speed > 0 ? 1 : 0) + (a.jump > 0 ? 2 : 0) + (a.shield > 0 ? 4 : 0) + (a.glove > 0 ? 8 : 0) + (a.pushT > 0 ? 16 : 0) + (a.hitCd > 0.1 ? 32 : 0), a.sayT > 0 ? a.say : ''];
@@ -995,7 +1017,7 @@
                     const read = (a, r) => { if (!a || !Array.isArray(r)) return; const was = a.alive !== false; Object.assign(a, { x: r[0], y: r[1], z: r[2], alive: r[3] !== 0, humanSlot: r[4] || 0, outSec: r[6] || 0 }); if (r[5] && a !== player) a.name = r[5]; if (Array.isArray(r[7])) { a.fx = r[7][0]; a.fy = r[7][1]; } if (r[8]) a.size = r[8]; const f = r[9] || 0; a.speed = f & 1; a.jump = f & 2; a.shield = f & 4; a.glove = f & 8; a.pushT = f & 16 ? 0.2 : 0; const hit = Boolean(f & 32); if (hit && !(a.hitCd > 0.1) && a === mine()) { safeSfx('bonk'); shake = 8; } a.hitCd = hit ? 0.3 : 0; a.say = r[10] || ''; a.sayT = r[10] ? 1 : 0; if (was && a.alive === false) { burst(a.x, a.y, 16, HUES[(a.look || 0) % HUES.length], 20, 5); addFeed(`💥 ${a === mine() ? 'You are' : nameOf(a, mine()) + ' is'} out!`, '#fca5a5'); } };
                     read(player, st.p); if (Array.isArray(st.rv)) for (let i = 0; i < Math.min(rivals.length, st.rv.length); i++) read(rivals[i], st.rv[i]);
                     if (Array.isArray(st.cn)) coins = st.cn.map((q) => ({ x: q[0], y: q[1], z: q[2], t: 5 })); if (Array.isArray(st.pw)) powers = st.pw.filter((q) => POWERS[q[2]]).map((q) => ({ x: q[0], y: q[1], k: q[2], t: 5 })); if (typeof st.mp === 'number' && MAPS[st.mp]) map = st.mp; if (typeof st.dn === 'number') done = st.dn; if (typeof st.sc === 'number') score = st.sc; if (typeof st.rd === 'number') round = st.rd; updateHud();
-                    if (st.over && active) { active = false; if (raf) cancelAnimationFrame(raf); const won = st.win === onlineSlot; if (won) { safeCoins(20, 'Online Stay in the Circle Win!', 'circle', false); safeConfetti(30); safeSfx('fanfare'); } draw(won ? '👑 YOU WON THE CIRCLE!' : `👑 ${st.wn || 'Host'} WON!`, 'Press 🔄 Rematch in the live bar!', won ? '#fde047' : '#38bdf8'); }
+                    if (st.over && active) { active = false; if (raf) cancelAnimationFrame(raf); const won = st.win === onlineSlot; if (won) { safeCoins(20, 'Online Stay in the Circle Win!', 'circle', false); safeConfetti(30); safeSfx('fanfare'); } draw(won ? '👑 YOU WON THE CIRCLE!' : `👑 ${st.wn || 'Host'} WON!`, againText('circle'), won ? '#fde047' : '#38bdf8'); }
                 },
                 packGuestInput() { const [ix, iy] = myInput(); return { ix: Number(ix.toFixed(2)), iy: Number(iy.toFixed(2)), jSeq: guestJumpSeq, pSeq: guestPushSeq, q: Date.now(), ch: chat ? chat.pack() : [] }; },
                 applyGuestInput(inp, slot) {
@@ -1058,6 +1080,7 @@
         }
 
         function startSlitherGame() {
+            if (playAgain('slither')) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('slither');
@@ -1281,7 +1304,7 @@
                     if (onlineWinnerSlot === 0) { safeCoins(20, 'Online Slither Win!', 'slither', false); safeConfetti(28); safeSfx('fanfare'); }
                     else safeSfx('crash');
                     if (global.CubeJoin) global.CubeJoin.pushNow('slither');
-                    draw(onlineWinnerSlot === 0 ? '👑 YOU WON SLITHER!' : `👑 ${onlineWinnerName} WON!`, 'Press 🔄 Rematch to slither again!', onlineWinnerSlot === 0 ? '#4ade80' : '#f43f5e');
+                    draw(onlineWinnerSlot === 0 ? '👑 YOU WON SLITHER!' : `👑 ${onlineWinnerName} WON!`, againText('slither'), onlineWinnerSlot === 0 ? '#4ade80' : '#f43f5e');
                     return;
                 }
             }
@@ -1549,6 +1572,7 @@
                     startSlitherGame();
                 },
                 onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onPeerLeft(s) { if (onlineRole !== 'host') return; const b = bots.find((w) => w.humanSlot === s); if (b) { b.humanSlot = 0; b.aiT = 0; } delete guestInputs[s]; }, // a robot takes the place
                 onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; startSlitherGame(); },
                 packHostState() {
                     const packW = (w) => {
@@ -1586,7 +1610,7 @@
                         if (raf) cancelAnimationFrame(raf);
                         const iWon = st.win === onlineSlot;
                         if (iWon) { safeCoins(20, 'Online Slither Win!', 'slither', false); safeConfetti(28); safeSfx('fanfare'); }
-                        draw(iWon ? '👑 YOU WON SLITHER!' : `👑 ${st.wn || 'Host'} WON!`, 'Press 🔄 Rematch to slither again!', iWon ? '#4ade80' : '#f43f5e');
+                        draw(iWon ? '👑 YOU WON SLITHER!' : `👑 ${st.wn || 'Host'} WON!`, againText('slither'), iWon ? '#4ade80' : '#f43f5e');
                     }
                 },
                 packGuestInput() {
@@ -1720,8 +1744,9 @@
         let mpPollBusy = false;
         let mpLastBcSyncAt = 0;
         let mpLastFsSyncAt = 0;
-        let mpCloudWriteQueue = Promise.resolve();
+        let mpCloudWriteQueue = Promise.resolve(), mpLastJob = null;
         let mpJoinPendingSlot = -1;
+        let mpInList = false; // has the host taken me into the list? Only then I can be removed from it
         let mpLastJoinReqAt = 0;
 
         // Interactive canvas hit boxes on MP end-of-race podium overlay
@@ -1794,24 +1819,29 @@
             }
             const url = `${mpFsUrl(code)}?${maskParams.join('&')}`;
             const maxAttempts = Math.max(1, Math.min(4, Math.floor(Number(opts && opts.maxAttempts) || 2)));
+            const job = { sig: `${code}|${keys.join()}`, body: JSON.stringify({ fields }), tries: maxAttempts, started: false, done: null };
+            // The newest news count: a message that still waits in the line is replaced. Before, the line got longer and longer on slow internet and the friends saw an old race
+            if (mpLastJob && !mpLastJob.started && mpLastJob.sig === job.sig) { mpLastJob.body = job.body; mpLastJob.tries = Math.max(mpLastJob.tries, job.tries); return mpLastJob.done; }
+            mpLastJob = job;
             const attemptWrite = async () => {
-                for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                job.started = true;
+                for (let attempt = 0; attempt < job.tries; attempt++) {
                     try {
                         const r = await fetch(url, {
                             method: 'PATCH',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ fields })
+                            body: job.body
                         });
                         if (r && r.ok) return true;
-                        if (attempt < maxAttempts - 1) await new Promise(res => setTimeout(res, mpRetryDelayMs(r, attempt)));
+                        if (attempt < job.tries - 1) await new Promise(res => setTimeout(res, mpRetryDelayMs(r, attempt)));
                     } catch (_) {
-                        if (attempt < maxAttempts - 1) await new Promise(res => setTimeout(res, mpRetryDelayMs(null, attempt)));
+                        if (attempt < job.tries - 1) await new Promise(res => setTimeout(res, mpRetryDelayMs(null, attempt)));
                     }
                 }
                 return false;
             };
-            mpCloudWriteQueue = mpCloudWriteQueue.then(attemptWrite).catch(() => false);
-            return mpCloudWriteQueue;
+            job.done = mpCloudWriteQueue = mpCloudWriteQueue.then(attemptWrite).catch(() => false);
+            return job.done;
         }
 
         // Status-aware cloud read: 'ok' | 'missing' (404) | 'transient'
@@ -2003,6 +2033,7 @@
                 timeLeft: Number(timeLeft.toFixed(2)),
                 roundElapsed: Number(roundElapsed.toFixed(2)),
                 raceDone: mpRaceDone,
+                gone: mpRacers.filter((r) => r.gone).map((r) => r.id), // friends who quit
                 finalPodium: mpFinalPodium,
                 racer: myR ? {
                     id: myR.id, slot: 0, name: myR.name, matchId: mpMatchId,
@@ -2125,6 +2156,7 @@
             rivals = []; // Real people race has NO fake NPCs!
 
             mpShowOverlay(false);
+            if (global.CubeJoin && global.CubeJoin.syncButtons) global.CubeJoin.syncButtons();
             const pBtn = document.getElementById('btn-redlight-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             setElText('redlight-status', `🏁 ${mpRoster.length}P REAL PEOPLE RACE (${mpRoomCode}) — HOLD to run on 🟢 GREEN, FREEZE on 🔴 RED!`);
@@ -2182,7 +2214,7 @@
             if (!rData || rData.id === mpClientId) return;
             if (rData.matchId && mpMatchId && rData.matchId !== mpMatchId) return;
             const target = mpRacers.find(r => r.slot === rData.slot || r.id === rData.id);
-            if (!target || target.isMe) return;
+            if (!target || target.isMe || target.gone) return;
             if (typeof rData.x === 'number') target.targetX = Math.max(START_X, Math.min(FINISH_X + 20, rData.x));
             if (typeof rData.vx === 'number') target.vx = rData.vx;
             target.moving = Boolean(rData.moving);
@@ -2199,6 +2231,24 @@
                 zapBeams.push({ tx: target.x, ty: target.y, life: 0.48 });
                 popups.push({ x: target.x, y: target.y - 20, text: `⚡ ${target.name} MOVED!`, color: '#fca5a5', life: 45 });
             }
+        }
+
+        // The page may be closing: this short message goes out at once, beside the waiting line and into its own field
+        function mpSayBye() {
+            if (typeof fetch !== 'function' || !mpRoomCode || !mpMatchId) return; const f = `bye${mpRole === 'host' ? 0 : mpMySlot}Json`;
+            try { Promise.resolve(fetch(`${mpFsUrl(mpRoomCode)}?updateMask.fieldPaths=${f}`, { method: 'PATCH', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { [f]: { stringValue: JSON.stringify({ m: mpMatchId, id: mpClientId, name: mpMyName }) } } }) })).catch(() => {}); } catch (_) {}
+        }
+
+        // A friend quits: out of the list in the waiting room, out of the race on the track. Nobody left to run with: the race is over
+        function mpFriendLeft(id, name) {
+            const m = mpRoster.find((q) => q.id === id); if (!m || id === mpClientId || !mpRoomCode) return;
+            const who = cleanName(m.name || name, 'Your friend'), tell = (text) => { if (typeof global.showToast === 'function') global.showToast(text, '🚪'); };
+            if (mpRoomStatus === 'waiting') { if (mpRole === 'host') { mpRoster = mpRoster.filter((q) => q.id !== id); mpRenderRosterLists(); mpSyncHostNow(); tell(`${who} left the room.`); } return; }
+            const r = mpRacers.find((q) => q.id === id); if (!r || r.gone) return;
+            r.gone = true; r.moving = false; r.vx = 0; if (!r.finished) r.alive = false;
+            const left = mpRacers.filter((q) => !q.gone).length; safeSfx('pause');
+            if (left < 2 && !mpRaceDone && mpRole === 'host') { mpLeaveRoom(true); mpSetError(''); mpShowOverlay(true); mpShowView('rl-view-home'); tell(`${who} quit. The race is over.`); return; }
+            tell(left < 2 ? `${who} quit.` : `${who} quit. The race goes on with ${left} players.`);
         }
 
         function mpComputeLivePodium() {
@@ -2264,20 +2314,22 @@
         function mpApplyHostSnap(snap) {
             if (!snap || mpRole !== 'join') return;
             if (snap.status === 'closed') {
-                mpLeaveRoom(false);
+                const inRace = mpMode; mpLeaveRoom(false);
                 mpShowOverlay(true);
                 mpShowView('rl-view-join-setup');
-                mpSetMsg('rl-join-setup-msg', 'Host closed the room.', '#f87171');
+                mpSetMsg('rl-join-setup-msg', `${snap.name || 'The host'} ${inRace ? 'quit. The race is over.' : 'closed the room.'}`, '#f87171');
+                if (inRace && typeof global.showToast === 'function') global.showToast(`${snap.name || 'The host'} quit. The race is over.`, '🚪');
                 return;
             }
+            if (Array.isArray(snap.gone)) for (const id of snap.gone) mpFriendLeft(id, '');
             if (typeof snap.targetPlayers === 'number') mpTargetPlayers = snap.targetPlayers;
             if (Array.isArray(snap.roster)) {
                 mpRoster = snap.roster.map(m => ({ id: m.id, name: m.name, slot: m.slot }));
                 const me = mpRoster.find(m => m.id === mpClientId);
                 if (me) {
                     mpMySlot = me.slot;
-                    mpJoinPendingSlot = me.slot;
-                } else if (mpMySlot > 0 && snap.status === 'waiting') {
+                    mpJoinPendingSlot = me.slot; mpInList = true;
+                } else if (mpInList && snap.status === 'waiting') {
                     // Was kicked by host!
                     mpLeaveRoom(false);
                     mpShowOverlay(true);
@@ -2323,6 +2375,8 @@
                 mpHostAcceptJoiner(msg.from, msg.name);
             } else if (msg.type === 'host_sync' && mpRole === 'join') {
                 mpApplyHostSnap(msg.snap);
+            } else if (msg.type === 'racer_left') {
+                mpFriendLeft(msg.from, msg.name);
             } else if (msg.type === 'racer_sync' && mpMode && mpRoomStatus === 'playing') {
                 if (msg.snap && msg.snap.racer) mpApplyRemoteRacer(msg.snap.racer);
             } else if (msg.type === 'room_full' && msg.targetId === mpClientId && mpRole === 'join') {
@@ -2350,8 +2404,13 @@
                                     mpSendBc({ type: 'join_req', name: mpMyName });
                                 }
                             }
-                            const doc = await mpCloudRead(mpRoomCode);
-                            if (doc && mpRoomCode) {
+                            const readCode = mpRoomCode, doc = await mpCloudRead(readCode);
+                            if (doc && mpRoomCode === readCode) {
+                                if (mpMode) for (let s = 0; s < 4; s++) { // a friend has closed the page
+                                    const b = mpParseJson(mpGetFieldStr(doc, `bye${s}Json`)); if (!b || !b.m || b.m !== mpMatchId || b.id === mpClientId) continue;
+                                    if (s === 0 && mpRole === 'join') { mpApplyHostSnap({ code: readCode, status: 'closed', name: b.name, ts: Date.now() }); break; }
+                                    if (s && mpRole === 'host') mpFriendLeft(b.id, b.name);
+                                }
                                 const hostSnap = mpParseJson(mpGetFieldStr(doc, 'hostJson'));
                                 if (mpRole === 'join' && hostSnap) {
                                     // If not yet in roster and room is waiting with free slot, write join claim to an open slot
@@ -2387,6 +2446,7 @@
                                 for (let s = 1; s < RL_SLOT_FIELDS.length; s++) {
                                     const gSnap = mpParseJson(mpGetFieldStr(doc, RL_SLOT_FIELDS[s]));
                                     if (!gSnap) continue;
+                                    if (gSnap.left) { if (mpRole === 'host') mpFriendLeft(gSnap.id, gSnap.name); continue; }
                                     if (mpRole === 'host' && mpRoomStatus === 'waiting' && gSnap.joinClaim && gSnap.joinClaim.code === mpRoomCode) {
                                         mpHostAcceptJoiner(gSnap.joinClaim.id, gSnap.joinClaim.name);
                                     }
@@ -2416,10 +2476,14 @@
             const wasHost = mpRole === 'host';
             const oldCode = mpRoomCode;
             mpStopPolling();
+            if (notifyClose && mpMode) mpSayBye();
             if (notifyClose && wasHost && oldCode) {
-                const closedSnap = { code: oldCode, status: 'closed', ts: Date.now() };
+                const closedSnap = { code: oldCode, status: 'closed', name: mpMyName, ts: Date.now() };
                 mpSendBc({ type: 'host_sync', snap: closedSnap });
                 mpCloudWriteFields(oldCode, { hostJson: JSON.stringify(closedSnap) });
+            } else if (notifyClose && mpRole === 'join' && oldCode && mpMySlot > 0 && RL_SLOT_FIELDS[mpMySlot]) { // the others hear that I quit
+                mpSendBc({ type: 'racer_left', name: mpMyName });
+                mpCloudWriteFields(oldCode, { [RL_SLOT_FIELDS[mpMySlot]]: JSON.stringify({ left: true, id: mpClientId, name: mpMyName, ts: Date.now() }) });
             }
             if (mpBc) { try { mpBc.close(); } catch (_) {} mpBc = null; }
             mpMode = false;
@@ -2432,17 +2496,19 @@
             mpRaceDone = false;
             mpFinalPodium = null;
             mpMySlot = 0;
-            mpJoinPendingSlot = -1;
+            mpJoinPendingSlot = -1; mpInList = false;
             active = false;
             paused = false;
             holding = false;
             if (raf) { cancelAnimationFrame(raf); raf = null; }
+            if (global.CubeJoin && global.CubeJoin.syncButtons) global.CubeJoin.syncButtons();
         }
 
         // Public RedlightMulti lobby API wired to HTML buttons (100% matching Battle... flow!)
         const RedlightMulti = {
             openHome() {
                 safeAudio();
+                if (mpMode && global.CubeJoin && global.CubeJoin.quitTap && global.CubeJoin.quitTap('redlight')) return; // in a race this is the QUIT button
                 if (mpRoomCode) mpLeaveRoom(true);
                 else {
                     active = false; paused = false; holding = false;
@@ -2694,11 +2760,14 @@
             },
             rematch() {
                 if (mpMode && mpRole === 'host' && mpRaceDone) {
+                    mpRoster = mpRoster.filter((m) => !(mpRacers.find((r) => r.id === m.id) || {}).gone).sort((a, b) => a.slot - b.slot);
+                    if (mpRoster.length < 2) { RedlightMulti.leaveRoom(); if (typeof global.showToast === 'function') global.showToast('Your friends quit. Make a new room!', '🚪'); return; }
                     mpHostStartMatch();
                 }
             }
         };
         global.RedlightMulti = RedlightMulti;
+        if (global.CubeJoin && global.CubeJoin.ownRoom) global.CubeJoin.ownRoom('redlight', { button: 'btn-redlight-multi', words: '🏠 Host / Join', live: () => Boolean(mpMode && mpRole && mpRoomCode), quit: () => RedlightMulti.leaveRoom() });
 
         // Wire Enter key, auto-uppercase codes, click-to-copy badge & account name sync identically to Battle...
         const autoUpperRlCode = (e) => {
@@ -5817,6 +5886,7 @@
         }
 
         function startSoccerGame() {
+            if (playAgain('soccer')) return;
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('soccer');
@@ -5985,7 +6055,7 @@
                             safeCoins(12, '2P Head Soccer Champion!', 'soccer', false);
                             safeConfetti(28);
                             updateHud();
-                            draw('🏆 PLAYER 2 WINS!', `Final Score ${myGoals} - ${aiGoals} • Tap or START for rematch!`, '#fb7185');
+                            draw('🏆 PLAYER 2 WINS!', `Final Score ${myGoals} - ${aiGoals} • ${againText('soccer')}`, '#fb7185');
                         } else {
                             const b = Math.floor(score / 45);
                             if (b > 0) safeCoins(b, 'Cube Head Soccer!', 'soccer', false);
@@ -6023,7 +6093,7 @@
                             safeCoins(12, '2P Head Soccer Champion!', 'soccer', false);
                             safeConfetti(28);
                             updateHud();
-                            draw('🏆 PLAYER 1 WINS!', `Final Score ${myGoals} - ${aiGoals} • Tap or START for rematch!`, '#38bdf8');
+                            draw('🏆 PLAYER 1 WINS!', `Final Score ${myGoals} - ${aiGoals} • ${againText('soccer')}`, '#38bdf8');
                             return;
                         }
                         round++; myGoals = 0; aiGoals = 0; score += 220;
@@ -6396,7 +6466,7 @@ if (!(global.CubeProps?.draw(ctx, 'soccer', ball.x, ball.y, ball.r * 2.1, { angl
                         active = false;
                         if (raf) cancelAnimationFrame(raf);
                         if (st.win === 2) { safeCoins(12, 'Online 2P Head Soccer Win!', 'soccer', false); safeConfetti(28); }
-                        draw(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Final Score ${myGoals} - ${aiGoals} • Press Rematch!`, st.win === 2 ? '#fb7185' : '#38bdf8');
+                        draw(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Final Score ${myGoals} - ${aiGoals} • ${againText('soccer')}`, st.win === 2 ? '#fb7185' : '#38bdf8');
                     }
                 },
                 packGuestInput() {
