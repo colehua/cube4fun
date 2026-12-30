@@ -142,7 +142,7 @@ void main() {
         const ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
         return {
             gl, drawn: 0,
-            mesh(make) { const b = builder(); make(b); const buf = gl.createBuffer(), data = new Float32Array(b.data); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); last = null; return { buf, n: data.length / 10 }; },
+            mesh(make) { let b = make; if (typeof make === 'function') make(b = builder()); const buf = gl.createBuffer(), data = new Float32Array(b.data); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); last = null; return { buf, n: data.length / 10 }; },
             drop(mesh) { if (mesh && mesh.buf) { gl.deleteBuffer(mesh.buf); mesh.buf = null; mesh.n = 0; last = null; } },
             // env: sun [direction], sunCol, sky, ground, mist, near, far, top, mid, low, stars, lamps [{at, reach, col}]
             begin(cam, e, time) {
@@ -184,6 +184,7 @@ body.switch-fullscreen-mode .m3-stage{width:100%!important;height:100%!important
             try { const ac = typeof global.getAudioContext === 'function' ? global.getAudioContext() : null; if (!ac) return; const osc = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + wait; osc.type = type; osc.frequency.setValueAtTime(Math.max(30, freq), t); if (to) osc.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + dur); g.gain.setValueAtTime(Math.max(0.001, gain), t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); osc.connect(g); g.connect(ac.destination); osc.start(t); osc.stop(t + dur + 0.02); } catch (_) {}
         };
         S.tune = (notes, len = 0.09, type = 'triangle', gain = 0.09) => notes.forEach((f, i) => S.tone(f, len * 1.8, type, gain, 0, i * len));
+        if (typeof global.ResizeObserver === 'function') { let wait = 0; new global.ResizeObserver(() => { if (wait || S.running || !P || lost) return; wait = requestAnimationFrame(() => { wait = 0; if (S.running || !P || lost || !(box.getBoundingClientRect().width > 9)) return; try { S.paint(); } catch (_) {} }); }).observe(box); } // a game that rests also gets a new picture when its window changes, so nothing looks stretched
         S.at = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / (r.width || 1), (e.clientY - r.top) / (r.height || 1)]; };
         S.label = (paused, id) => { const b = document.getElementById(`btn-${id}-pause`); if (b) { b.classList.toggle('paused', Boolean(paused)); b.textContent = paused ? '▶ Resume' : '⏸️ Pause'; } };
         return S;
