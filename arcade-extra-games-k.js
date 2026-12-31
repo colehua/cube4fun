@@ -1,5 +1,5 @@
 // =========================================================================
-// ⛏️ CUBECRAFT 3D v3 — PURE MINECRAFT-GRADE INFINITE 3D VOXEL SANDBOX
+// ⛏️ CCUBECRAFT 3D v3 — PURE MINECRAFT-GRADE INFINITE 3D VOXEL SANDBOX
 // Pure zero-dependency WebGL 3D engine (Offline & iOS/Android Portable):
 // - Wild Natural Infinite World: Rolling grassy hills, Oak trees, water
 //   lakes, 4 biomes (Forest, Plains, Desert, Alpine Snow) — build your own house!
@@ -28,16 +28,19 @@
     const STRONGHOLD = { x: 40, y: 18, z: 40 }; // Deep underground Overworld Stronghold with End Portal Room!
     const ANCIENT_CITY = { x: -40, y: 14, z: -40 }; // Deep Dark underground Ancient City — home of THE WARDEN!
     const OCEAN_BAY = { x: 76, z: -16, r: 34 }; // Guaranteed scenic Deep Ocean Bay near spawn — home of the KRAKEN!
-    const OVERWORLD_BIOMES = ['forest', 'plains', 'desert', 'snow', 'cherry', 'jungle', 'badlands', 'taiga', 'swamp', 'mushroom', 'ocean'];
-    const FLAMMABLE_BLOCKS = new Set([4, 5, 6, 17, 26, 29, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 127, 132, 149]);
-    // 🔥 Strictly WOOD & MADE-OF-WOOD blocks that burn up & disappear when lit with Flint & Steel!
-    // Non-wood blocks (Grass, Dirt, Stone, Cobblestone, Bricks, Sand, Wool, Glass, Metal, Obsidian, etc.) NEVER burn up!
+    const OVERWORLD_BIOMES = ['forest', 'plains', 'desert', 'snow', 'cherry', 'jungle', 'badlands', 'taiga', 'swamp', 'mushroom', 'ocean', 'bamboo'];
+    const FLAMMABLE_BLOCKS = new Set([205, 4, 5, 6, 17, 26, 29, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 127, 132, 149]);
+    // 🔥 What burns up and disappears in a fire: wood and everything made of wood, wool, leaves and bamboo.
+    // Everything else (grass, dirt, stone, bricks, sand, glass, metal, mushrooms...) NEVER burns up!
     const WOOD_BURNABLE_BLOCKS = new Set([
         4, 26, 51, 54, 57, 60, 63, 67,           // All Wood Logs & Bamboo Block
         6, 49, 52, 55, 58, 61, 64, 66, 68,       // All Wood Planks (Oak, Birch, Spruce, Jungle, Acacia, Dark Oak, Cherry, Mangrove, Bamboo)
         17, 29, 127, 145, 149,                   // Wood-made blocks: Crafting Table, Oak Chest, Bookshelf, Note Block, Barrel
         166, 167, 172, 173, 174, 175, 177, 178,  // Oak Door, Oak Pressure Plate, Oak Trapdoor, Ladder, Oak Fence
-        179, 180, 181, 182                       // Oak, Birch, Spruce & Cherry Saplings
+        179, 180, 181, 182,                      // Oak, Birch, Spruce & Cherry Saplings
+        33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, // Wool in all 16 colours
+        5, 50, 53, 56, 59, 62, 65,               // Leaves of every tree
+        205                                      // Bamboo
     ]);
     const MAX_HEARTS = 10;  // Authentic Minecraft 10 Hearts (20 HP with crisp half-hearts!)
     const MAX_HUNGER = 10;  // Authentic Minecraft 10 Hunger Drumsticks!
@@ -48,7 +51,7 @@
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;   // all block pictures lie on one sheet of 16 by 16 tiles, 64 pixels each
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 246; // 0..214: one painted material per block face, 215..237: other flavours of grass, sand, stone..., 238: Cube Portal, 239..241: Bee Hive, 242..245: Bee Nest
+    const ATLAS_TILES = 255; // 0..214: one painted material per block face, 215..237: other flavours of grass, sand, stone..., 238: Cube Portal, 239..241: Bee Hive, 242..245: Bee Nest, 246..252: mushrooms, 253 and 254: bamboo
     const MAX_GOD_ORE_PER_WORLD = 10; // Super-duper rare rainbow God Ore: strictly ONLY 10 in one world!
     const BABY_GROW_SECONDS = 600; // 🍼 Babies (Mech + Animals) take 10 REAL minutes to grow up!
     const BREED_COOLDOWN_MS = 86400000; // 📅 After breeding a baby, the next baby is 1 REAL day later!
@@ -277,8 +280,20 @@
         { id: 197, item: 'b_196', name: 'Bee Hive (full of honey)', icon: '🍯', top: 241, side: 240, bot: 241, minTier: 0, toolType: 'axe', breakTime: 0.9, hardness: 'Easy', color: '#f5b52e', tags: 'bee hive honey full sweet' },
         // The wild nest hangs on a tree. Its door (244, 245) looks away from the trunk
         { id: 198, item: 'b_198', name: 'Bee Nest', icon: '🐝', top: 242, side: 243, bot: 242, door: 244, minTier: 0, toolType: 'axe', breakTime: 0.6, hardness: 'Easy', color: '#e2a63a', tags: 'bee nest hive bees honey wild tree home' },
-        { id: 199, item: 'b_198', name: 'Bee Nest (full of honey)', icon: '🍯', top: 242, side: 243, bot: 242, door: 245, minTier: 0, toolType: 'axe', breakTime: 0.6, hardness: 'Easy', color: '#f5b52e', tags: 'bee nest honey full sweet' }
+        { id: 199, item: 'b_198', name: 'Bee Nest (full of honey)', icon: '🍯', top: 242, side: 243, bot: 242, door: 245, minTier: 0, toolType: 'axe', breakTime: 0.6, hardness: 'Easy', color: '#f5b52e', tags: 'bee nest honey full sweet' },
+        // 🍄 Mushrooms. shroom: which small mushroom the hat of a giant one gives you
+        { id: 200, item: 'b_200', name: 'Red Mushroom Block', icon: '🟥', top: 246, side: 246, bot: 250, minTier: 0, toolType: 'axe', breakTime: 0.45, hardness: 'Easy', color: '#c22a26', shroom: 203, tags: 'red mushroom block giant big hat cap white spots island' },
+        { id: 201, item: 'b_201', name: 'Brown Mushroom Block', icon: '🟫', top: 248, side: 248, bot: 250, minTier: 0, toolType: 'axe', breakTime: 0.45, hardness: 'Easy', color: '#9a6a4a', shroom: 204, tags: 'brown mushroom block giant big flat hat cap island' },
+        { id: 202, item: 'b_202', name: 'Mushroom Stem', icon: '⬜', top: 250, side: 249, bot: 250, minTier: 0, toolType: 'axe', breakTime: 0.45, hardness: 'Easy', color: '#dcd3c2', tags: 'mushroom stem trunk white giant big island' },
+        { id: 203, item: 'b_203', name: 'Red Mushroom', icon: '🍄', top: 251, side: 251, bot: 251, minTier: 0, toolType: 'none', breakTime: 0.15, hardness: 'Instant', color: '#d8322c', transparent: true, nonSolid: true, giant: 200, tags: 'red mushroom sapling small little plant grow giant big bone meal stew white dots nature' },
+        { id: 204, item: 'b_204', name: 'Brown Mushroom', icon: '🟤', top: 252, side: 252, bot: 252, minTier: 0, toolType: 'none', breakTime: 0.15, hardness: 'Instant', color: '#a87450', transparent: true, nonSolid: true, giant: 201, tags: 'brown mushroom sapling small little plant grow giant big flat bone meal stew nature' },
+        // 🎋 One piece of a stalk of bamboo. Only there live the pandas
+        { id: 205, item: 'b_205', name: 'Bamboo', icon: '🎋', top: 253, side: 253, bot: 253, minTier: 0, toolType: 'axe', breakTime: 0.25, hardness: 'Easy', color: '#6fa63a', transparent: true, nonSolid: true, tags: 'bamboo stalk cane plant panda food jungle grow stick bone meal green nature' }
     ];
+    const THIN_PLANT = new Uint8Array(256); // small plants: you and the animals walk through them, and they fall when the block below is gone
+    for (const id of [179, 180, 181, 182, 203, 204, 205]) THIN_PLANT[id] = 1;
+    const PLANT_SOIL = new Set([1, 2, 72, 73, 74, 76]); // grass, dirt, podzol, mycelium, mud and moss: here saplings, mushrooms and bamboo grow
+    const isGiantMushroom = (id) => id >= 200 && id <= 202;
     const STAIR_BLOCK_IDS = new Set([184, 185, 186, 187, 188]); // 🪜 stair blocks (mesh + physics + placement orientation)
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe', 'Netherite Pickaxe'];
@@ -595,7 +610,7 @@
         { id: 'neth_legs',   out: 'netherite_leggings', qty: 1, cost: { b_113: 2, diamond: 3 }, grid: ['⬛','💎','⬛','💎','','💎','⬛','','⬛'], tip: 'Ultra-Strong Netherite Leggings (+5 🛡️!)' },
         { id: 'neth_boots',  out: 'netherite_boots', qty: 1, cost: { b_113: 2, diamond: 1 }, grid: ['','','','⬛','','⬛','💎','','💎'], tip: 'Ultra-Strong Netherite Boots (+4 🛡️!)' },
         { id: 'bone_block',  out: 'b_137',         qty: 1, cost: { bone: 3 },               grid: ['🦴','🦴','🦴','','','','','',''], tip: 'Craft Bone Blocks from Skeleton bones!' },
-        { id: 'bone_meal',   out: 'bone_meal',     qty: 3, cost: { bone: 1 },               grid: ['','','','','🦴','','','',''], tip: 'Grow ANY Sapling, Wheat Crop, Cactus, Bamboo or Grass WAY faster!' },
+        { id: 'bone_meal',   out: 'bone_meal',     qty: 3, cost: { bone: 1 },               grid: ['','','','','🦴','','','',''], tip: 'Grow ANY Sapling, Wheat Crop, Cactus, Bamboo or Grass WAY faster! Only Bone Meal makes a small Mushroom GIANT!' },
         { id: 'saddle',      out: 'saddle',        qty: 1, cost: { wool: 2, iron: 1 },      grid: ['','','','⬜','⬜','⬜','','⚙️',''], tip: 'Equip on any freed or wild 🐴 Horse to RIDE & GALLOP fast!' },
         { id: 'iron_bars',   out: 'b_183',         qty: 8, cost: { iron: 6 },               grid: ['','','','⚙️','⚙️','⚙️','⚙️','⚙️','⚙️'], tip: 'See-through forged Iron Cage Bars!' },
         { id: 'wheat_hay',   out: 'wheat',         qty: 3, cost: { b_132: 1 },            grid: ['🌾','🌾','🌾','','','','','',''], tip: 'Hay Bale unravels into 3 Wheat — feed Wheat to Cows & Sheep to breed babies (no hitting!)' },
@@ -604,7 +619,11 @@
         { id: 'bricks',      out: 'b_9',           qty: 4, cost: { b_14: 4, coal: 1 },      grid: ['🪨','🪨','','🪨','🪨','','','⚫',''], tip: 'Classic red house bricks!' },
         { id: 'portal',      out: 'b_32',          qty: 1, cost: { b_16: 4, diamond: 1 },   grid: ['🟣','🟣','🟣','🟣','💎','🟣','🟣','🟣','🟣'], tip: 'Magic Warp Portal — tap to teleport biomes!' },
         { id: 'beacon',      out: 'b_148',         qty: 1, cost: { nether_star: 1, b_10: 5, b_16: 3 }, grid: ['🪟','🪟','🪟','🪟','⭐','🪟','🟣','🟣','🟣'], tip: 'Craft a Legendary Beacon from the Wither Nether Star!' },
-        { id: 'trophy',      out: 'b_20',          qty: 1, cost: { diamond: 1, b_11: 2 },   grid: ['','💡','','','💎','','','💡',''], tip: 'Legendary glowing CubeCraft Trophy! Build a frame like a Nether Portal with them and light it: a Cube Portal!' }
+        { id: 'mushroom_stew', out: 'mushroom_stew', qty: 1, cost: { b_203: 1, b_204: 1 }, grid: ['b_203','b_204','','','','','','',''], tip: 'A red and a brown mushroom make a hot soup. It fills you up!' },
+        { id: 'bamboo_stick',  out: 'stick',         qty: 1, cost: { b_205: 2 },           grid: ['','b_205','','','b_205','','','',''], tip: 'Two pieces of bamboo make one stick' },
+        { id: 'bamboo_block',  out: 'b_67',          qty: 1, cost: { b_205: 9 },           grid: ['b_205','b_205','b_205','b_205','b_205','b_205','b_205','b_205','b_205'], tip: 'Nine pieces of bamboo make one strong block' },
+        { id: 'bamboo_planks', out: 'b_68',          qty: 2, cost: { b_67: 1 },            grid: ['b_67','','','','','','','',''], tip: 'Light yellow planks for a house in the jungle' },
+        { id: 'trophy',      out: 'b_20',          qty: 1, cost: { diamond: 1, b_11: 2 },   grid: ['','💡','','','💎','','','💡',''], tip: 'Legendary glowing CCubeCraft Trophy! Build a frame like a Nether Portal with them and light it: a Cube Portal!' }
     ];
 
     // Creative Mode bottom hotbar starts completely EMPTY (9 empty squares — pick blocks from the Creative Catalog!).
@@ -1777,6 +1796,34 @@
             212: () => { rock(ramp('#131114 #221f23 #332f34 #474248 #625c62'), 7, 0.05, 5); light(0.8, 0.55); }, 213: () => soulSand(false),
             214: () => { const c = cells(5, 5, 274), b = hills(4, 4, 3, 275); each((x, y, i) => { const e = soft(0.02, 0.12, c.edge[i]), r = Math.sin(c.mid[i] * 24) * 0.05; H[i] = e * 1.4 + b[i] * 0.3; dab(i, ramp('#2a2a2d #424247 #5b5b60 #77777c #97979b'), 0.16 + e * 0.30 + r + b[i] * 0.12 + c.tone[c.id[i]] * 0.05); }); light(0.65, 0.45); },
         });
+        // 🍄 The skin of a giant mushroom: smooth like leather. The red one has thick white warts; none of them touches the border, so all flavours fit together
+        function mushroomSkin(row, s, warts) {
+            const b = hills(3, 3, 3, s), f = noise(20, 20, s + 1), g = noise(64, 64, 53);
+            each((x, y, i) => { H[i] = b[i] * 0.55 + f[i] * 0.15; dab(i, row, 0.50 + b[i] * 0.13 + f[i] * 0.05 + g[i] * 0.03); });
+            for (const [x, y, r] of warts) wart(x, y, r, 1.5);
+            light(0.75, 0.5, 0.10);
+        }
+        function wart(cx, cy, r, high) { // a round white spot that stands out a little, with a ragged rim
+            const rim = noise(12, 12, 292), rough = noise(32, 32, 293), reach = Math.ceil(r * 1.45);
+            for (let oy = -reach; oy <= reach; oy++) for (let ox = -reach; ox <= reach; ox++) {
+                const i = at(Math.floor(cx + ox), Math.floor(cy + oy)), d = span(ox, oy) / r + rim[i] * 0.17;
+                if (d > 1.25 || hole[i]) continue;
+                if (d > 1) { dim(i, 0.74 + (d - 1) * 1.04); continue; }
+                const up = Math.sqrt(1 - Math.max(0, d) ** 2); dab(i, WARTROW, 0.56 + up * 0.26 + rough[i] * 0.07); H[i] = 0.7 + up * high + rough[i] * 0.3;
+            }
+        }
+        // A small mushroom: a pale stem and a hat (wide = half its width, tall = its height, foot = where the hat ends)
+        function toadstool(row, wide, tall, foot, flat, warts) {
+            blank(); endless = false;
+            const v = noise(32, 3, 298), b = hills(8, 8, 2, 301), cx = 31.5;
+            for (let y = foot; y < 64; y++) { const p = (y - foot) / (63 - foot), w = 4.6 - p * 1.2 + p * p * 3.4; for (let x = 18; x < 46; x++) { const u = (x - cx) / w; if (Math.abs(u) > 1) continue; const i = at(x, y); hole[i] = 0; dab(i, STEMROW, 0.64 + v[i] * 0.10 - u * 0.10 - Math.max(0, 0.34 - p * 1.6)); H[i] = Math.sqrt(1 - u * u) * 2.6; } }
+            for (let y = foot - tall; y < foot + 5; y++) for (let x = 0; x < 64; x++) {
+                const u = (x - cx) / wide, q = y < foot ? (foot - y) / tall : (y - foot) / 4.5, d = Math.pow(Math.abs(u), flat) + Math.pow(q, flat); if (d > 1) continue;
+                const i = at(x, y), low = y >= foot, dome = Math.pow(1 - d, 0.5); hole[i] = 0; dab(i, low ? PORESROW : row, low ? 0.42 + (Math.sin(x * 1.9) > 0.2 ? 0.10 : 0) : 0.50 + b[i] * 0.10 + dome * 0.10 - u * 0.06); H[i] = low ? 0.6 : dome * 7 + b[i] * 0.4;
+            }
+            light(0.42, 0.25, 0.12);
+            const shine = ramp('#ffffff'); for (const [x, y, r] of warts) for (let oy = -r - 1; oy <= r + 1; oy++) for (let ox = -r - 1; ox <= r + 1; ox++) { const X = Math.round(x + ox), Y = Math.round(y + oy), i = at(X, Y), d = span(ox, oy * 1.15) / r; if (Y < 0 || Y > 63 || hole[i] || d > 1.25) continue; if (d > 1) dim(i, 0.78); else { dab(i, WARTROW, 0.84 - Math.max(0, (ox + oy) / r) * 0.20); if (ox + oy < -r * 0.5) glaze(i, shine, 0, 0.35); } }
+        }
         function netherrack(s) {
             const c = cells(10, 10, 280 + s, 4), b = hills(4, 4, 4, 281 + s), f = noise(32, 32, 282), g = noise(64, 64, 53);
             each((x, y, i) => { const pit = 1 - soft(0.02, 0.24, c.edge[i] + f[i] * 0.05), t = c.tone[c.id[i]]; H[i] = 1 - pit * 0.6 + b[i] * 1.1 + f[i] * 0.35 + t * 0.2; dab(i, NETHER, 0.45 - pit * 0.11 + b[i] * 0.18 + t * 0.08 + f[i] * 0.07 + g[i] * 0.05); });
@@ -1798,11 +1845,41 @@
             const b = hills(3, 3, 3, 287); each((x, y, i) => { const d = Math.min(x, y, 63 - x, 63 - y), heart = d >= 12; dab(i, row, (heart ? 0.34 : 0.62) + b[i] * 0.10 + (d < 2 ? 0.20 : 0) + (d === 12 || d === 13 ? -0.10 : 0)); H[i] = Math.min(1, d / 4) * 1.5 + (heart ? 0.8 : 0); }); light(0.35, 0.2, 0.3);
             for (let k = 0; k < 12; k++) { const x = from(4, 60), y = from(4, 60); lump(x, y, from(0.8, 1.8), from(0.8, 1.8), 0, row, 0.86, 1); } for (let k = 0; k < 14; k++) { glaze(at(7 + k, 18 - k), ramp('#ffffff'), 0, 0.6); glaze(at(8 + k, 18 - k), ramp('#ffffff'), 0, 0.35); }
         }
+        const WARTROW = ramp('#8a7f70 #c9bfae #ece5d8 #fffdf7'), STEMROW = ramp('#7b7062 #ab9f8d #d2c8b6 #e8e0d1 #f8f4ea'), PORESROW = ramp('#6d5138 #9a7a58 #c3a57e #dcc6a3 #ecdcc0');
+        const REDSKIN = ramp('#4f0b0a #861512 #b92420 #d63a30 #ef6a55'), BROWNSKIN = ramp('#48301f #6d4a31 #916644 #ad8159 #cba67c'), CANE = ramp('#2f4d13 #4c7420 #6f9c30 #93bd49 #c2dd7e'), CANELEAF = ramp('#1f4310 #37691a #568f29 #7cb43f #a9d565');
+        Object.assign(PAINT, {
+            246: () => mushroomSkin(REDSKIN, 290, [[17, 18, 9.5], [45, 13, 6], [46, 42, 10.5], [19, 47, 6.5], [33, 30, 3.6]]),
+            247: () => mushroomSkin(REDSKIN, 294, [[14, 43, 8.5], [40, 20, 11], [50, 50, 5.5], [15, 15, 5], [33, 54, 3.6]]),
+            248: () => { // the flat brown one: soft like suede, with a few pale flecks
+                const b = hills(2, 2, 3, 296), f = noise(16, 16, 297), g = noise(64, 64, 53); each((x, y, i) => { H[i] = b[i] * 0.4 + f[i] * 0.08; dab(i, BROWNSKIN, 0.55 + b[i] * 0.12 + f[i] * 0.03 + g[i] * 0.025); });
+                for (let k = 0; k < 46; k++) { const x = rnd() * N, y = rnd() * N, r = from(0.7, 1.9); for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) if (span(ox, oy) < r) glaze(at(Math.floor(x + ox), Math.floor(y + oy)), BROWNSKIN, 0.86, 0.34); } light(0.6, 0.45, 0.06);
+            },
+            249: () => { // the stem: long pale fibres
+                const v = noise(32, 3, 298), w = noise(12, 2, 299), b = hills(3, 2, 3, 300), g = noise(64, 64, 53);
+                each((x, y, i) => { H[i] = v[i] * 0.32 + w[i] * 0.45; dab(i, STEMROW, 0.60 + v[i] * 0.055 + w[i] * 0.07 + b[i] * 0.08 + g[i] * 0.025); }); light(0.6, 0.45);
+                for (let k = 0; k < 60; k++) { const x = Math.floor(rnd() * N), y = Math.floor(rnd() * N), long = from(3, 11); for (let q = 0; q < long; q++) dim(at(x, y + q), 0.93); }
+            },
+            250: () => { // the underside of the hat: thousands of small tubes
+                const c = cells(14, 14, 302, 1.5), b = hills(3, 3, 3, 303), g = noise(64, 64, 53);
+                each((x, y, i) => { const pit = 1 - soft(0.12, 0.42, c.mid[i]); H[i] = b[i] * 0.5 - pit * 0.7; dab(i, PORESROW, 0.66 - pit * 0.26 + b[i] * 0.10 + g[i] * 0.04 + c.tone[c.id[i]] * 0.05); }); light(0.55, 0.4);
+            },
+            251: () => toadstool(REDSKIN, 21, 23, 40, 2, [[24, 25, 3.4], [37, 21, 2.7], [42, 32, 3.2], [30, 34, 2.4], [17, 35, 2.3]]),
+            252: () => toadstool(BROWNSKIN, 24, 12, 42, 2.6, []),
+            253: () => { // one stalk of bamboo seen from the side: round, with rings
+                const v = noise(24, 2, 304), g = noise(64, 64, 53), rings = [12, 44];
+                each((x, y, i) => { const u = (x - 31.5) / 32, k = Math.min(...rings.map((r) => Math.abs(y - r))); H[i] = Math.sqrt(1 - u * u * 0.96) * 5 + (k < 4 ? (4 - k) * 0.9 : 0); dab(i, CANE, 0.56 + v[i] * 0.07 + g[i] * 0.03 - Math.abs(u) * 0.22 - (u > 0 ? u * 0.10 : 0) + (k < 1.5 ? -0.30 : k < 4 ? 0.14 : 0)); }); light(0.30, 0.3, 0.12);
+            },
+            254: () => { // its leaves: long, thin and pointed, they hang down a little
+                blank(); endless = false;
+                for (let k = 0; k < 38; k++) { const s = k % 2 ? 1 : -1, up = k / 38, y = 60 - up * 46 + from(-5, 5), out = from(0, 9), long = from(17, 28) * (1 - up * 0.25), down = from(-0.75, 0.55); leaf(31.5 + s * out, y, s > 0 ? down : Math.PI - down, long, from(1.7, 2.7), CANELEAF, 0.28 + rnd() * 0.34, rnd(), 0.12); }
+                for (let k = 0; k < 7; k++) blade(31.5, 62 - k * 7, k % 2 ? -0.5 : -2.64, 14, CANE, 0.4, 0.55, 0.4, 0.2, 1);
+                light(0.55, 0.3);
+            }
+        });
         // Other flavours of the blocks that cover big areas. They share a border, so all of them fit together
         const FLAVOURS = { 0: [215, 216, 217], 1: [218], 2: [219], 3: [220, 221], 6: [222], 8: [223, 224], 19: [225], 55: [226], 59: [227], 63: [228], 67: [229], 71: [230], 75: [231], 80: [232], 104: [233], 111: [234], 130: [235, 236], 137: [237] };
         const FLAVOUR_OF = {};
         for (const base of Object.keys(FLAVOURS)) FLAVOURS[base].forEach((t, k) => { FLAVOUR_OF[t] = [Number(base), k + 1]; });
-        const TILES = 246;
 
         function paintPlain(tile, kind) {
             flavour = kind; dice = tile * 7919 + 13 + kind * 104729; endless = true;
@@ -1877,6 +1954,7 @@
         TILE_MIX[base] = Array.from({ length: 16 }, (_, k) => all[k % all.length]);
     }
     TILE_MIX[0] = [0, 0, 0, 0, 0, 215, 215, 215, 215, 215, 216, 216, 216, 216, 216, 217];
+    TILE_MIX[246] = Array.from({ length: 16 }, (_, k) => 246 + (k & 1)); // the white spots of two red mushroom blocks beside each other are different
 
     // One sixteenth of a tile (x, y = 0..15): its colour, and whether you can see through it
     function tileCell(tile, x, y) {
@@ -3142,6 +3220,60 @@
             '......oooo......',
             '................'
         ],
+        mushroom: [
+            '................',
+            '................',
+            '.....oooooo.....',
+            '...oorRRwwroo...',
+            '..orwwRRwwRRdo..',
+            '..orwwRRRRRRdo..',
+            '.orRRRRRwwRRRdo.',
+            '.orRwwRRwwRRwwo.',
+            '.oRRwwRRRRRRwwo.',
+            '.oddddddddddddo.',
+            '..ooooSSSsoooo..',
+            '.....oSSSso.....',
+            '.....oSSSso.....',
+            '....oSSSSsso....',
+            '....oSSSSsso....',
+            '.....oooooo.....'
+        ],
+        flat_mushroom: [
+            '................',
+            '................',
+            '................',
+            '................',
+            '....oooooooo....',
+            '..oorrrRRRRRoo..',
+            '.orrrRRRRRRRRdo.',
+            '.oRRRRRRRRRRddo.',
+            '.oddddddddddddo.',
+            '..ooooSSSsoooo..',
+            '.....oSSSso.....',
+            '.....oSSSso.....',
+            '.....oSSSso.....',
+            '....oSSSSsso....',
+            '....oSSSSsso....',
+            '.....oooooo.....'
+        ],
+        bamboo: [
+            '..........oo....',
+            '.....oo..oGho...',
+            '....oGho.oGhooo.',
+            '.oo.oGho.oGhGGgo',
+            'oGGooGhooohhoggo',
+            'ogGGGhho.oGho.o.',
+            '.oogoGho.oGho...',
+            '...ooGho.oGhooo.',
+            '....ohho.oGhGGgo',
+            '....oGhooohhoggo',
+            '..ooGGho.oGho.o.',
+            '.oGGoGho.oGho...',
+            '.ogooGho.oGho...',
+            '..o.ohho.ohho...',
+            '....oGho.oGho...',
+            '.....oo...oo....'
+        ],
         spruce_sapling: [
             '................',
             '.......oo.......',
@@ -3289,6 +3421,9 @@
         if (itemKey === 'b_180') return { grid: PIXEL_GRIDS.sapling, pal: { o: '#365314', G: '#a3e635', h: '#ecfccb', d: '#65a30d', W: '#e2e8f0', b: '#94a3b8' } };
         if (itemKey === 'b_181') return { grid: PIXEL_GRIDS.spruce_sapling, pal: Object.assign({ o: '#052e16', G: '#166534', h: '#4ade80', d: '#064e3b' }, HANDLE_PAL) };
         if (itemKey === 'b_182') return { grid: PIXEL_GRIDS.sapling, pal: { o: '#500724', G: '#f472b6', h: '#fce7f3', d: '#db2777', W: '#5c2432', b: '#3b1520' } };
+        if (itemKey === 'b_203') return { grid: PIXEL_GRIDS.mushroom, pal: { o: '#450a0a', r: '#f87171', R: '#dc2626', d: '#991b1b', w: '#ffffff', S: '#f3ede0', s: '#c9bda6' } };
+        if (itemKey === 'b_204') return { grid: PIXEL_GRIDS.flat_mushroom, pal: { o: '#3b2314', r: '#d1a37c', R: '#a87450', d: '#7a4f33', S: '#f3ede0', s: '#c9bda6' } };
+        if (itemKey === 'b_205') return { grid: PIXEL_GRIDS.bamboo, pal: { o: '#1f3d0c', G: '#7cb43f', h: '#c2e07a', g: '#4c8a22' } };
         if (itemKey === 'b_183') return { grid: PIXEL_GRIDS.iron_bars, pal: { o: '#0f172a', M: '#64748b', l: '#cbd5e1' } };
         if (itemKey === 'mushroom_stew') return { grid: PIXEL_GRIDS.stew, pal: { o: '#2e1606', w: '#8a4b16', W: '#b46927', d: '#5c2d0c', s: '#c98a58', S: '#e0ab7a', r: '#dc2626', p: '#fef2f2', t: '#a16207' } };
         if (itemKey === 'bone_meal') return { grid: PIXEL_GRIDS.bone_meal, pal: { o: '#64748b', w: '#f8fafc', h: '#ffffff', l: '#e2e8f0', d: '#cbd5e1' } };
@@ -3624,6 +3759,21 @@
         return smoothNoise(x * 0.038, z * 0.038, seed) * 0.58
              + smoothNoise(x * 0.095, z * 0.095, seed + 17) * 0.30
              + smoothNoise(x * 0.21, z * 0.21, seed + 53) * 0.12;
+    }
+
+    // 🍄 The shape of a giant mushroom as [dx, dy, dz, block], from the foot of its stem. The red hat is like a bell: three rings without corners and a lid,
+    // hollow and open below. The brown hat is one flat plate. high = how many blocks of stem
+    function giantMushroom(hat, high) {
+        const out = [];
+        for (let k = 0; k < high; k++) out.push([0, k, 0, 202]);
+        const wide = hat === 201 ? 3 : 2;
+        for (let dx = -wide; dx <= wide; dx++) for (let dz = -wide; dz <= wide; dz++) {
+            const rx = Math.abs(dx) === wide, rz = Math.abs(dz) === wide;
+            if (hat === 201) { if (!(rx && rz)) out.push([dx, high, dz, 201]); }
+            else if (!rx && !rz) out.push([dx, high, dz, 200]);
+            else if (!(rx && rz)) for (let k = 1; k <= 3; k++) out.push([dx, high - k, dz, 200]);
+        }
+        return out;
     }
 
     // 🐝 Where the door of a bee nest looks: away from the trunk that it hangs on
@@ -4698,18 +4848,18 @@
         const tones = (c) => [1, 0.93, 1.07, 0.86].map((k) => c.map((v) => Math.min(1, v * k))); // four shades of one colour
         const grainy = (c, seed) => { const t = tones(c); return (f, u, v) => { const q = hash((u >> 1) + f * 31, (v >> 1) + seed * 17, seed); return t[q < 0.44 ? 0 : q < 0.72 ? 1 : q < 0.90 ? 2 : 3]; }; };
         const CUBECOL = [[0.90, 0.16, 0.18], [0.16, 0.42, 0.92], [0.98, 0.98, 0.96], [0.99, 0.84, 0.14], [0.14, 0.68, 0.32], [0.98, 0.52, 0.10]];
-        const ZFACE = ['', '', '', '', '..BBBBB.........', '..........BBBB..', '..LLLL....LLLL..', '..WWWW....WWWW..', '..WWPP....WPPW..', '..WWPP....WPPW..', '...DD......DD...', '.CC..........CC.', '..MMMMTTMMMMMM..', '..MRRMTTMMRRMM..', '...MMMMMMTTMM...', ''];
+        const ZFACE = ['', '', '', '', '..BB........BB..', '..BBBB....BBBB..', '..SSBBB..BBBSS..', '..SWWSS..SSWWS..', '..SWPS....SPWS..', '...SSS....SSS...', '.C..D......D.XC.', '.CC..........CX.', '..C.MMMMMMMM.XC.', '...MTMMTMMTMMX..', '...MMMMMMMMMM...', '....MTMMMTMM....']; // ZGRIM: deep eyes, angry brows, a scar and a crooked mouth
         const ZEVIL = ['', '', '', '', '.KK..........KK.', '..KKK......KKK..', '..KKKK....KKKK..', '..KGGK....KGGK..', '..KGGK....KGGK..', '...KK......KK...', '', '', '.MMMMMMMMMMMMMM.', '.MTMTMTMTMTMTMM.', '.MMTMTMTMTMTMTM.', '..MMMMMMMMMMMM..'];
         const ZOMBIE = [ // own clothes: a hoodie with a cube, striped pyjamas with a night cap, a checked shirt with dungarees
-            { wear: 'hoodie', skin: [0.55, 0.74, 0.42], hair: [0.36, 0.23, 0.13], shirt: [0.93, 0.47, 0.14], trim: [0.99, 0.93, 0.80], pants: [0.42, 0.45, 0.53], shoe: [0.82, 0.24, 0.22] },
-            { wear: 'pyjamas', skin: [0.60, 0.76, 0.62], hair: [0.60, 0.60, 0.58], shirt: [0.50, 0.68, 0.93], trim: [0.96, 0.96, 0.98], pants: [0.50, 0.68, 0.93], shoe: [0.97, 0.60, 0.72] },
-            { wear: 'dungarees', skin: [0.68, 0.77, 0.40], hair: [0.90, 0.44, 0.13], shirt: [0.76, 0.16, 0.18], trim: [0.97, 0.82, 0.36], pants: [0.46, 0.31, 0.19], shoe: [0.25, 0.21, 0.19] }];
+            { wear: 'hoodie', skin: [0.45, 0.59, 0.36], hair: [0.21, 0.15, 0.10], shirt: [0.70, 0.33, 0.11], trim: [0.78, 0.71, 0.58], pants: [0.28, 0.31, 0.38], shoe: [0.42, 0.15, 0.14] },
+            { wear: 'pyjamas', skin: [0.47, 0.58, 0.50], hair: [0.40, 0.40, 0.39], shirt: [0.33, 0.43, 0.60], trim: [0.70, 0.70, 0.67], pants: [0.33, 0.43, 0.60], shoe: [0.36, 0.29, 0.28] },
+            { wear: 'dungarees', skin: [0.55, 0.61, 0.33], hair: [0.55, 0.25, 0.09], shirt: [0.50, 0.12, 0.13], trim: [0.70, 0.57, 0.27], pants: [0.32, 0.22, 0.14], shoe: [0.16, 0.14, 0.13] }];
         const ZDARK = { wear: 'rags', skin: [0.47, 0.51, 0.42], hair: [0.06, 0.06, 0.07], shirt: [0.17, 0.15, 0.18], trim: [0.30, 0.25, 0.24], pants: [0.12, 0.11, 0.14], shoe: [0.09, 0.08, 0.09] };
         // A zombie out of boxes: square head, box body, two box arms, two box legs. o = one of the lists above (robe = a villager zombie)
         function boxZombie(D, o, horror) {
-            const X = 0.232, Z = 0.116, top = D.neck, hip = D.hip, dark = (c, k = 0.6) => c.map((v) => v * k), skin = grainy(o.skin, 5), shirt = grainy(o.shirt, 6), pants = grainy(o.pants, 7), trim = grainy(o.trim, 8), hair = grainy(o.hair, 9), shoe = grainy(o.shoe, 10), torn = (u, seed) => Math.floor(hash(u >> 1, seed, 12) * 3);
-            const black = [0.07, 0.07, 0.09], lid = dark(o.skin, 0.72), bag = dark(o.skin, 0.82), white = [0.97, 0.97, 0.94], hot = Object.assign([1, 0.16, 0.10], { glow: 1 }), blood = [0.34, 0.09, 0.10], bone = [0.80, 0.76, 0.66], bandage = [0.95, 0.92, 0.84], line = dark(o.skin, 0.64);
-            const inks = { B: dark(o.hair, 0.8), L: lid, W: white, P: black, D: bag, C: mix3(o.skin, [1, 0.45, 0.48], 0.45), M: [0.24, 0.09, 0.12], R: [0.86, 0.36, 0.40], T: [0.99, 0.97, 0.86], K: [0.10, 0.07, 0.09], G: hot }, face = horror ? ZEVIL : ZFACE;
+            const X = 0.232, Z = 0.116, top = D.neck, hip = D.hip, dark = (c, k = 0.6) => c.map((v) => v * k), skin = grainy(o.skin, 5), mud = (g, seed) => (horror ? g : (f, u, v) => { const c = g(f, u, v); return hash((u >> 2) + f * 7, v >> 2, seed) > 0.80 && hash(u >> 1, v >> 1, seed + f) > 0.34 ? c.map((q, i) => q * [0.70, 0.64, 0.56][i]) : c; }), shirt = mud(grainy(o.shirt, 6), 41), pants = mud(grainy(o.pants, 7), 43), trim = grainy(o.trim, 8), hair = grainy(o.hair, 9), shoe = grainy(o.shoe, 10), torn = (u, seed) => Math.floor(hash(u >> 1, seed, 12) * 3);
+            const black = [0.07, 0.07, 0.09], bag = dark(o.skin, 0.82), white = [0.80, 0.79, 0.74], hot = Object.assign([1, 0.16, 0.10], { glow: 1 }), blood = [0.34, 0.09, 0.10], bone = [0.80, 0.76, 0.66], bandage = [0.95, 0.92, 0.84], line = dark(o.skin, 0.64);
+            const inks = { B: dark(o.hair, 0.8), W: [0.93, 0.90, 0.58], P: black, D: bag, C: dark(o.skin, 0.80), S: dark(o.skin, 0.42), X: [0.40, 0.15, 0.13], M: [0.13, 0.05, 0.06], T: [0.86, 0.81, 0.58], K: [0.10, 0.07, 0.09], G: hot }, face = horror ? ZEVIL : ZFACE;
             // the head, with a nose, two ears and hair (or a night cap)
             const y = top + X;
             pixelBox(HEAD, [0, y, 0], [X, X, X], [16, 16, 16], (f, u, v) => { if (f === 0) { const q = inks[(face[v] || '')[u]]; if (q) return q; } if (f === 2 && v > 6 && v < 14 && (u === 3 || (v % 2 && (u === 2 || u === 4)))) return line; return skin(f, u, v); }, o.skin); // stitches on one cheek
@@ -4718,7 +4868,7 @@
             const cap = o.wear === 'pyjamas', crest = o.wear === 'dungarees', long = o.robe ? 1 : cap ? 6 : crest ? 3 : 8;
             pixelBox(HEAD, [0, y, 0], [X + 0.012, X + 0.012, X + 0.012], [16, 16, 16], (f, u, v) => (f === 4 || (f === 1 && v < long + torn(u, 1)) || (f > 1 && f < 4 && v < long * 0.5 + (u > 11 ? 2 : 0) + torn(u, f)) || (f === 0 && v < (cap || crest || o.robe ? 1 : 2) + (u % 5 ? torn(u, 4) : 0)) ? hair(f, u, v) : null));
             if (cap) { // the night cap falls to one side
-                const red = grainy([0.30, 0.36, 0.78], 21), stripe = (f, u, v) => (f < 4 && v % 4 > 1 ? trim(f, u, v) : red(f, u, v)), h = y + X;
+                const red = grainy([0.20, 0.23, 0.46], 21), stripe = (f, u, v) => (f < 4 && v % 4 > 1 ? trim(f, u, v) : red(f, u, v)), h = y + X;
                 pixelBox(HEAD, [0, h + 0.010, 0], [X + 0.028, 0.034, X + 0.028], [16, 2, 16], trim, o.trim); pixelBox(HEAD, [0.010, h + 0.095, -0.005], [0.200, 0.055, 0.200], [14, 4, 14], stripe, o.shirt); pixelBox(HEAD, [0.055, h + 0.195, -0.010], [0.140, 0.048, 0.140], [10, 4, 10], stripe, o.shirt); pixelBox(HEAD, [0.185, h + 0.190, -0.015], [0.105, 0.042, 0.085], [8, 4, 6], stripe, o.shirt);
                 pixelBox(HEAD, [0.300, h + 0.085, -0.015], [0.048, 0.120, 0.052], [4, 8, 4], stripe, o.shirt); pixelBox(HEAD, [0.300, h - 0.075, -0.015], [0.058, 0.050, 0.058], [4, 4, 4], trim, o.trim);
             }
@@ -4730,12 +4880,12 @@
                 if (horror && f === 0 && u > 7 && u < 14 && v > 5 && v < 15) return (u + v) % 9 === 0 ? null : v % 3 === 1 ? bone : blood; // a tear with some ribs
                 if (v > 22 - torn(u, 13 + f)) return horror ? null : pants(f, u, v); // the seam is torn
                 if (o.wear === 'hoodie') {
-                    const a = u - 3, b = v - 7; if (f === 0 && a >= 0 && a < 10 && b >= 0 && b < 10) return a % 3 === 0 || b % 3 === 0 ? black : CUBECOL[Math.floor(hash(a / 3 | 0, b / 3 | 0, 15) * 6)];
+                    const a = u - 3, b = v - 7; if (f === 0 && a >= 0 && a < 10 && b >= 0 && b < 10) return a % 3 === 0 || b % 3 === 0 ? black : dark(CUBECOL[Math.floor(hash(a / 3 | 0, b / 3 | 0, 15) * 6)], 0.80);
                     if (v < 1) return dark(o.shirt, 0.72); if (f === 0 && v < 6 && (u === 5 || u === 10)) return o.trim; if (v === 20) return dark(o.shirt, 0.8);
                 }
                 if (o.wear === 'pyjamas') { if (f === 0 && (u === 7 || u === 8)) return v % 6 > 3 ? dark(o.shirt, 0.45) : trim(f, u, v); if (v < 2) return trim(f, u, v); return u % 4 < 2 ? shirt(f, u, v) : trim(f, u, v); }
                 if (o.wear === 'dungarees') {
-                    const strap = (u > 2 && u < 5) || (u > 10 && u < 13); if (f === 0 && strap && (v === 8 || v === 9)) return o.trim; if ((f < 2 && strap && v < 9) || (f === 0 && u > 2 && u < 13 && v > 7) || v > (f ? 15 : 14)) return f === 0 && u > 5 && u < 10 && v > 10 && v < 15 ? CUBECOL[((u - 6) >> 1) + ((v - 11) >> 1) * 2] : pants(f, u, v);
+                    const strap = (u > 2 && u < 5) || (u > 10 && u < 13); if (f === 0 && strap && (v === 8 || v === 9)) return o.trim; if ((f < 2 && strap && v < 9) || (f === 0 && u > 2 && u < 13 && v > 7) || v > (f ? 15 : 14)) return f === 0 && u > 5 && u < 10 && v > 10 && v < 15 ? dark(CUBECOL[((u - 6) >> 1) + ((v - 11) >> 1) * 2], 0.80) : pants(f, u, v);
                     return u % 6 === 2 ? (v % 6 === 2 ? white : o.trim) : v % 6 === 2 ? o.trim : (u % 6 > 2) === (v % 6 > 2) ? shirt(f, u, v) : dark(o.shirt, 0.72);
                 }
                 return shirt(f, u, v);
@@ -5819,7 +5969,7 @@
             }
         });
 
-        // ---- 🐝 wild animals and CubeCraft's own creatures. One builder for everything with four legs; the look decides the coat
+        // ---- 🐝 wild animals and CCubeCraft's own creatures. One builder for everything with four legs; the look decides the coat
         // joints: body 0, head 1, legs 2-5 (front left, front right, back left, back right), tail 6, ears or horns 7 8
         const beast = (o) => rig([[-1, [0, o.leg + o.fat, 0]], [0, [0, o.neck[0], o.neck[1]]], ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([s, f]) => [0, [s * o.fat * 0.62, o.leg + o.fat * 0.35, f * o.long * 0.62]]), [0, [0, o.leg + o.fat * 1.2, -o.long * 0.95]], [1, [-o.face * 0.5, o.neck[0] + o.face, o.neck[1] + o.face * 0.4]], [1, [o.face * 0.5, o.neck[0] + o.face, o.neck[1] + o.face * 0.4]]], {
             breeds: o.coats.length, reach: 1.7, gait: { swing: 0, lift: 0, stride: o.stride || 0.8, bob: 0 },
@@ -6796,6 +6946,36 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             if (landRules.land === 'water') return landHeight(wx, wz, biome) > WATER_Y ? 'forest' : 'ocean';
             return biome;
         }
+        // 🕰️ OLD LAND: a world from the time before bamboo and real mushrooms. Around everything that was built there the land stays as it was:
+        // nothing new grows into a house, and the giant mushrooms keep their old shape. Boxes of chunks: [from x, from z, to x, to z]
+        let oldLand = [];
+        const isOldLand = (cx, cz) => oldLand.some((b) => cx >= b[0] && cz >= b[1] && cx <= b[2] && cz <= b[3]);
+        function setOldLand(boxes, px = 0, pz = 0, gl = null) {
+            const next = (Array.isArray(boxes) ? boxes : []).filter((b) => Array.isArray(b) && b.length === 4 && b.every(Number.isFinite)).slice(0, 40);
+            if (dimension !== 'overworld' || JSON.stringify(next) === JSON.stringify(oldLand)) return false;
+            oldLand = next;
+            remakeLand(px, pz, gl);
+            return true;
+        }
+        // The chunks that somebody has changed, one chunk more on every side, as a short list of boxes. spots: other places that must not change
+        function landAroundEdits(spots = []) {
+            const boxes = [], add = (x, z) => boxes.push([x - 1, z - 1, x + 1, z + 1]);
+            for (const [ck, ce] of chunkEdits) if (ce.size) add(...ck.split(',').map(Number));
+            for (const p of spots) if (p && Number.isFinite(p.x) && Number.isFinite(p.z)) add(floorDiv(Math.floor(p.x), CS), floorDiv(Math.floor(p.z), CS));
+            const join = (a, b) => { a[0] = Math.min(a[0], b[0]); a[1] = Math.min(a[1], b[1]); a[2] = Math.max(a[2], b[2]); a[3] = Math.max(a[3], b[3]); };
+            for (let before = -1; before !== boxes.length;) { // boxes that touch become one
+                before = boxes.length;
+                for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+                    const a = boxes[i], b = boxes[j]; if (a[0] <= b[2] + 1 && b[0] <= a[2] + 1 && a[1] <= b[3] + 1 && b[1] <= a[3] + 1) { join(a, b); boxes.splice(j, 1); j = i; }
+                }
+            }
+            while (boxes.length > 24) { // too many small ones: each joins its nearest neighbour
+                const b = boxes.pop(); let best = null, far = Infinity; for (const a of boxes) { const d = Math.hypot(a[0] + a[2] - b[0] - b[2], a[1] + a[3] - b[1] - b[3]); if (d < far) { far = d; best = a; } } join(best, b);
+            }
+            return boxes;
+        }
+        // 🎋 Groves of bamboo, about 20 blocks wide, are only in the jungle
+        const isGrove = (wx, wz) => !landRules.noTrees && smoothNoise(wx * 0.052 + 17, wz * 0.052 - 83, seed + 631) > 0.50 && !isOldLand(floorDiv(wx, CS), floorDiv(wz, CS));
         // Villages, horse cages, castles and surface God Ore stand on the land the rules make (and go back home when the rules end)
         function standOnLand(it) {
             if (it.homeY === undefined) it.homeY = it.y;
@@ -6809,7 +6989,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
         }
         function clearPlacedTrees() {
             const leaves = [];
-            for (const [k, id] of edits) if (LEAF_BLOCK_IDS.has(id)) leaves.push(k);
+            for (const [k, id] of edits) if (LEAF_BLOCK_IDS.has(id)) leaves.push(k); else if (id === 205) edits.set(k, 0);
             const isLog = (x, y, z) => LOG_BLOCK_IDS.has(edits.get(eKey(x, y, z)));
             for (const k of leaves) {
                 edits.set(k, 0);
@@ -6838,6 +7018,11 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             if (felled) clearPlacedTrees();
             fluidQueue.clear();
             for (const it of [...villages, ...horseCages, ...hauntedCastles, ...godOreSpots.filter((sp) => sp.surface)]) standOnLand(it);
+            remakeLand(px, pz, gl);
+            return true;
+        }
+        // The land around (px, pz) is made again: the nearest chunks at once, the others by ensureAround
+        function remakeLand(px, pz, gl) {
             const pcx = floorDiv(Math.floor(px), CS), pcz = floorDiv(Math.floor(pz), CS);
             for (const [k, ch] of chunks) {
                 const away = Math.max(Math.abs(ch.cx - pcx), Math.abs(ch.cz - pcz));
@@ -6845,7 +7030,6 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
                 else if (away > 1) ch.stale = true;
                 else remakeChunk(ch);
             }
-            return true;
         }
 
         // 🏘️ VILLAGES: 2 seeded surface villages per Overworld (flattened ground, houses, paths & lanterns!)
@@ -7783,6 +7967,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
                 }
             } else {
                 // 🌍 OVERWORLD: Deep 112-block world — mine 60-80 blocks down through Stone & Deepslate to Bedrock!
+                const old = isOldLand(cx, cz), landOf = new Array(CS * CS), topOf = new Int16Array(CS * CS); // for the small plants below
                 const caveNoise = makeSmoothNoise3(baseX * 0.12, (baseX + CS - 1) * 0.12, 3 * 0.14, 54 * 0.14, baseZ * 0.12, (baseZ + CS - 1) * 0.12, seed + 404);
                 for (let lz = 0; lz < CS; lz++) {
                     for (let lx = 0; lx < CS; lx++) {
@@ -7790,6 +7975,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
                         const wz = baseZ + lz;
                         const biome = landBiomeAt(wx, wz);
                         const h = landHeight(wx, wz, biome);
+                        landOf[lz * CS + lx] = biome; topOf[lz * CS + lx] = h;
 
                         for (let y = 0; y <= h; y++) {
                             // Authentic jagged Bedrock bottom (y=0 solid, y=1..2 speckled bedrock!)
@@ -7840,6 +8026,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
                                 else if (biome === 'snow' && h >= 73) setL(lx, y, lz, 18);
                                 else if (biome === 'taiga') setL(lx, y, lz, 72);                    // Podzol forest floor!
                                 else if (biome === 'mushroom') setL(lx, y, lz, 73);                 // Purple Mycelium!
+                                else if (biome === 'jungle' && isGrove(wx, wz) && smoothNoise(wx * 0.23, wz * 0.23, seed + 633) > 0.42) setL(lx, y, lz, 72); // dark ground under the bamboo
                                 else if (biome === 'swamp') setL(lx, y, lz, (wx + wz) % 3 === 0 ? 76 : 74); // Moss & Mud!
                                 else setL(lx, y, lz, 1);
                             }
@@ -7866,10 +8053,15 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
                                 const ch = 2 + (Math.floor(tr * 150) % 2);
                                 for (let ty = 1; ty <= ch; ty++) setL(lx, h + ty, lz, 19);
                             } else if (!onSpawnFoot && biome === 'mushroom' && tr < 0.022 && topBlk === 73) {
-                                // Giant Red Mushroom cap!
-                                for (let ty = 1; ty <= 4; ty++) setL(lx, h + ty, lz, 114);
-                                for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
-                                    if (Math.abs(dx) + Math.abs(dz) <= 3 && getL(lx + dx, h + 5, lz + dz) === 0) setL(lx + dx, h + 5, lz + dz, 47);
+                                if (old) { // the shape of the early days, but made of real mushroom
+                                    for (let ty = 1; ty <= 4; ty++) setL(lx, h + ty, lz, 202);
+                                    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+                                        if (Math.abs(dx) + Math.abs(dz) <= 3 && getL(lx + dx, h + 5, lz + dz) === 0) setL(lx + dx, h + 5, lz + dz, 200);
+                                    }
+                                } else { // 🍄 a giant red or brown mushroom, where there is room for its hat
+                                    const brown = hash2(wx, wz, seed + 635) < 0.4 && lx >= 3 && lx <= CS - 4 && lz >= 3 && lz <= CS - 4;
+                                    const shape = giantMushroom(brown ? 201 : 200, 5 + Math.floor(hash2(wx, wz, seed + 636) * 2.999));
+                                    if (shape.every(([dx, dy, dz]) => getL(lx + dx, h + 1 + dy, lz + dz) === 0)) for (const [dx, dy, dz, id] of shape) setL(lx + dx, h + 1 + dy, lz + dz, id);
                                 }
                             } else if (landRules.noTrees) {
                                 // 💻 "No more trees": nothing grows here
@@ -7927,6 +8119,16 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
                             }
                         }
                     }
+                }
+
+                // 🎋🍄 Bamboo in its groves and small mushrooms in the woods: only in free cells, not at the start and not in a village
+                if (!old) for (let lz = 0; lz < CS; lz++) for (let lx = 0; lx < CS; lx++) {
+                    const wx = baseX + lx, wz = baseZ + lz, h = topOf[lz * CS + lx], land = landOf[lz * CS + lx], r = hash2(wx, wz, seed + 637);
+                    const often = land === 'mushroom' ? 0.05 : land === 'swamp' || land === 'taiga' ? 0.008 : land === 'forest' ? 0.0035 : 0, cane = land === 'jungle' && r < 0.18;
+                    if ((!cane && r < 1 - often) || h <= WATER_Y + 1 || Math.hypot(wx, wz) < 9 || getL(lx, h + 1, lz) !== 0 || !PLANT_SOIL.has(getL(lx, h, lz))) continue;
+                    if (villages.some((v) => Math.abs(wx - v.x) < 16 && Math.abs(wz - v.z) < 16) || horseCages.some((c) => Math.abs(wx - c.x) < 8 && Math.abs(wz - c.z) < 8)) continue;
+                    if (!cane) setL(lx, h + 1, lz, hash2(wx, wz, seed + 638) < 0.5 ? 203 : 204);
+                    else if (isGrove(wx, wz)) for (let k = 1, high = 6 + Math.floor(hash2(wx, wz, seed + 639) * 7.999); k <= high && getL(lx, h + k, lz) === 0; k++) setL(lx, h + k, lz, 205);
                 }
 
                 // Guarantee at least one nearby natural Oak Tree + golden Wheat patch in starter chunk (0,0) so Survival always has trees & wheat!
@@ -8509,12 +8711,18 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             return true;
         }
 
+        const loosePlants = []; // plants that have just lost their ground: [x, y, z, block]
         function set(wx, wy, wz, id) {
             if (!setRaw(wx, wy, wz, id)) return false;
             const k = eKey(wx, wy, wz);
             if (id === 8 || id === 25) fluidLevels.set(k, 0); // Player-placed liquid is a source block (level 0)
             else fluidLevels.delete(k);
             enqueueFluidArea(wx, wy, wz);
+            const plant = wy + 1 < CH ? get(wx, wy + 1, wz) : 0;
+            if (THIN_PLANT[plant] && !PLANT_SOIL.has(id) && !(plant === 205 && id === 205)) { // its ground is gone: it falls, and a stalk of bamboo falls piece by piece
+                if (loosePlants.length < 400) loosePlants.push([wx, wy + 1, wz, plant]);
+                set(wx, wy + 1, wz, 0);
+            }
             return true;
         }
 
@@ -8680,21 +8888,22 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
         }
 
         function isMobFloorBlock(id) {
-            // Never allow animals or hostiles to stand on Air(0), Logs(4,26), Leaves(5), Water(8), Cactus(19), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone/Lever/Plates(168..173), Open Trapdoor(175), Fire(176), Ladder(177), Oak Fence(178), Saplings(179..182), or Iron Bars(183)!
-            return id !== 0 && id !== CubeLand.WALL && id !== 198 && id !== 199 && !LEAF_BLOCK_IDS.has(id) && !LOG_BLOCK_IDS.has(id) && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26 && id !== 30 && id !== 153 && id !== 194 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && id !== 178 && (id < 179 || id > 183);
+            // Never allow animals or hostiles to stand on Air(0), Logs(4,26), Leaves(5), Water(8), Cactus(19), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone/Lever/Plates(168..173), Open Trapdoor(175), Fire(176), Ladder(177), Oak Fence(178), small plants (saplings, mushrooms, bamboo), giant mushrooms or Iron Bars(183)!
+            return id !== 0 && !THIN_PLANT[id] && !isGiantMushroom(id) && id !== CubeLand.WALL && id !== 198 && id !== 199 && !LEAF_BLOCK_IDS.has(id) && !LOG_BLOCK_IDS.has(id) && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26 && id !== 30 && id !== 153 && id !== 194 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && id !== 178 && (id < 179 || id > 183);
         }
 
         function hasTreeDirectlyUnder(ix, floorY, iz) {
             for (let cy = floorY - 1; cy >= Math.max(1, floorY - 6); cy--) {
                 const cid = get(ix, cy, iz);
-                if (cid === 4 || cid === 5 || cid === 26) return true;
+                if (cid === 4 || cid === 5 || cid === 26 || isGiantMushroom(cid)) return true;
             }
             return false;
         }
 
         function isMobWalkThroughCell(id) {
-            return id === 0 || id === 167 || id === 153 || id === 194 || id === 156;
+            return id === 0 || id === 167 || id === 153 || id === 194 || id === 156 || THIN_PLANT[id] === 1;
         }
+        const isAir = (id) => id === 0 || THIN_PLANT[id] === 1; // free for a body: nothing there, or only a small plant
 
         // Is there room for the body? With canClimb, one-block steps next to the mob are no obstacle: it walks up or down them
         // (without this every animal stayed on its own flat patch and turned around at each little step of a hill).
@@ -8716,9 +8925,9 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             for (let y = topSearch; y >= minSearch; y--) {
                 const id = get(ix, y, iz);
                 if (id === 0) continue;
-                if (requireOpenSky && dimension === 'overworld' && (id === 4 || id === 5 || id === 8 || id === 19 || id === 25 || id === 26)) return null;
+                if (requireOpenSky && dimension === 'overworld' && (id === 4 || id === 5 || id === 8 || id === 19 || id === 25 || id === 26 || isGiantMushroom(id))) return null;
                 if (!isMobFloorBlock(id)) continue;
-                if (get(ix, y + 1, iz) === 0 && get(ix, y + 2, iz) === 0
+                if (isAir(get(ix, y + 1, iz)) && isAir(get(ix, y + 2, iz))
                     && !hasTreeDirectlyUnder(ix, y, iz)
                     && isMobFootprintClear(wx, y + 1, wz, 0.28)) {
                     return y + 1;
@@ -8772,7 +8981,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             // Prefer real solid ground with clear headroom, never spawning on top of tree leaves/trunks/cacti!
             for (let y = topY; y >= 1; y--) {
                 const id = get(ix, y, iz);
-                if (isMobFloorBlock(id) && get(ix, y + 1, iz) === 0 && get(ix, y + 2, iz) === 0) return y + 1;
+                if (isMobFloorBlock(id) && isAir(get(ix, y + 1, iz)) && isAir(get(ix, y + 2, iz))) return y + 1;
             }
             for (let y = topY; y >= 1; y--) {
                 const id = get(ix, y, iz);
@@ -8829,14 +9038,16 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             setWildMechTrail, stampWildTrailInChunk,
             isGodOreEnabled: () => godOreEnabled,
             get, set, getBlockDir, setBlockDir, deleteBlockDir, getChunk, isChunkLoadedAt, ensureAround, getFluidLevel, stepFluids, enqueueFluidArea,
-            ensureLight, lightAt, rainTopAt, landRules, setLandRules,
+            ensureLight, lightAt, rainTopAt, landRules, setLandRules, setOldLand, landAroundEdits, isGrove, getOldLand: () => oldLand, loosePlants,
             groundHeight, estimateGroundY, isMobFloorBlock, mobColumnGround, mobStepY, findSafeMobSpot,
             getBiomeAt: (x, z) => {
                 if (dimension === 'nether') {
                     const nb = fbm(x * 0.016, z * 0.016, seed + 677);
                     return nb < 0.20 ? 'basalt_deltas' : (nb < 0.38 ? 'soul_sand_valley' : (nb < 0.60 ? 'nether_wastes' : (nb < 0.80 ? 'crimson_forest' : 'warped_forest')));
                 }
-                return dimension === 'end' ? 'end' : dimension === 'cube' ? 'cube_heaven' : landBiomeAt(x, z);
+                if (dimension === 'end' || dimension === 'cube') return dimension === 'end' ? 'end' : 'cube_heaven';
+                const land = landBiomeAt(x, z);
+                return land === 'jungle' && isGrove(x, z) ? 'bamboo' : land; // 🎋 the part of the jungle where the pandas live
             }
         };
     }
@@ -9032,10 +9243,12 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
     }
 
     const cornerSun = new Uint8Array(4), cornerLamp = new Uint8Array(4);
+    let realFlames = false; // true: the fire program paints the flames, so the meshes only tell where they are
     function buildChunkMesh(world, ch) {
         let outLen = 0;
         let waterOutLen = 0;
         let minY = CH, maxY = 0;
+        const fires = []; // for each fire: x, y, z, 1 = it stands on something, and on which side something burns
         const vox = ch.vox;
         const bx = ch.cx * CS, bz = ch.cz * CS;
         const STRIDE_Y = CS * CS;
@@ -9088,6 +9301,22 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             ];
             for (const pt of pts) { for (let k = 0; k < 5; k++) buf[outLen++] = pt[k]; buf[outLen++] = shade; }
         };
+        // One piece of a stalk around (cx, cz): four sides that show the whole picture, and a lid only on the top piece
+        const emitStalk = (cx, y, cz, half, lid, tile) => {
+            ensureChunkScratch(outLen + 180);
+            wantTile(tile);
+            const buf = chunkMeshScratch, col = tile % ATLAS_COLS, row = Math.floor(tile / ATLAS_COLS);
+            for (let fi = 0; fi < 6; fi++) {
+                const f = FACES[fi]; if (f.dir[1] && !(lid && f.dir[1] > 0)) continue;
+                for (let qi = 0; qi < 6; qi++) {
+                    const vi = QUAD_IDX[qi], p = f.v[vi];
+                    buf[outLen++] = cx + (p[0] ? half : -half); buf[outLen++] = y + p[1]; buf[outLen++] = cz + (p[2] ? half : -half);
+                    buf[outLen++] = (col + 0.015 + (f.dir[1] ? 0.3 + p[0] * 0.3 : QUAD_UV[vi][0]) * 0.97) / ATLAS_COLS; buf[outLen++] = (row + 0.015 + (f.dir[1] ? 0.3 + p[2] * 0.1 : QUAD_UV[vi][1]) * 0.97) / ATLAS_ROWS; buf[outLen++] = f.light;
+                }
+            }
+        };
+        // Inside the hat of a giant mushroom you see its underside: does this side look through air at the stem or at the other side of the hat?
+        const insideHat = (x, y, z, dx, dz) => { for (let k = 1; k <= 4; k++) { const n = world.get(x + dx * k, y, z + dz * k); if (isGiantMushroom(n)) return k > 1; if (n !== 0) return false; } return false; };
         for (let y = 0; y < CH; y++) {
             const yOff = y * STRIDE_Y;
             for (let lz = 0; lz < CS; lz++) {
@@ -9137,14 +9366,29 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
                     const isLadderBlk = (id === 177);
                     const isFenceBlk = (id === 178);
                     const isStairBlk = STAIR_BLOCK_IDS.has(id);
-                    const isSaplingBlk = (id >= 179 && id <= 182);
+                    const isSaplingBlk = (id >= 179 && id <= 182) || id === 203 || id === 204;
                     const isIronBarsBlk = (id === 183);
+                    if (isFireBlk && realFlames) {
+                        const full = (step) => { const n = padBlocks[cell + step]; return OPAQUE_ID[n] === 1 || WOOD_BURNABLE_BLOCKS.has(n) ? 1 : 0; }, stands = full(-PAD_LAYER);
+                        fires.push(wx, y, wz, stands, stands ? 0 : full(1) - full(-1), stands ? 0 : full(PAD_ROW) - full(-PAD_ROW));
+                        continue;
+                    }
                     if (isSaplingBlk) {
-                        // 🌱🌿🌲🌸 Authentic Minecraft 3D Cross-Plane X-Foliage Sapling!
+                        // 🌱🍄 A small plant: two upright pictures that cross
                         if (y < minY) minY = y;
                         if (y + 1 > maxY) maxY = y + 1;
                         emitCrossQuad(wx + 0.14, wz + 0.14, wx + 0.86, wz + 0.86, y, y + 0.92, def.side, 0.94);
                         emitCrossQuad(wx + 0.86, wz + 0.14, wx + 0.14, wz + 0.86, y, y + 0.92, def.side, 0.94);
+                        flatLight(false, padSun[cell], padLamp[cell], 0);
+                        continue;
+                    }
+                    if (id === 205) { // 🎋 bamboo: a round stalk that does not stand exactly in the middle, with leaves near its top
+                        if (y < minY) minY = y;
+                        if (y + 1 > maxY) maxY = y + 1;
+                        const px = 0.5 + (hash2(wx, wz, 641) - 0.5) * 0.44, pz = 0.5 + (hash2(wx, wz, 643) - 0.5) * 0.44;
+                        let over = 0; while (over < 3 && padBlocks[cell + (over + 1) * PAD_LAYER] === 205) over++; // how many pieces stand on this one
+                        emitStalk(wx + px, y, wz + pz, 0.095, over === 0, def.side);
+                        if (over < 3) { const w = over === 2 ? 0.42 : 0.66, up = over === 0 ? 1.25 : 0.95; emitCrossQuad(wx + px - w, wz + pz - w, wx + px + w, wz + pz + w, y, y + up, 254, 0.98); emitCrossQuad(wx + px + w, wz + pz - w, wx + px - w, wz + pz + w, y, y + up, 254, 0.92); if (over === 0 && y + 2 > maxY) maxY = Math.min(CH, y + 2); }
                         flatLight(false, padSun[cell], padLamp[cell], 0);
                         continue;
                     }
@@ -9197,6 +9441,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
                                 else { tile = (id === 160 ? 179 : 178); pistonSideOriented = true; }
                             }
                         }
+                        else if (def.shroom && f.tex === 'side' && insideHat(wx, y, wz, nxDir, nzDir)) tile = 250;
                         if (!isCustomSubBox && TILE_MIX[tile]) tile = TILE_MIX[tile][((Math.imul(wx, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(wz, 83492791)) >>> 11) & 15];
                         wantTile(tile);
                         const tCol = tile % ATLAS_COLS;
@@ -9447,6 +9692,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
         }
         ch.minY = minY <= maxY ? minY : 0;
         ch.maxY = minY <= maxY ? maxY : CH;
+        ch.fires = fires.length ? fires : null;
         ch.waterMesh = waterOutLen > 0 ? waterMeshScratch.slice(0, waterOutLen) : null;
         ch.waterLight = waterOutLen > 0 ? waterLightScratch.slice(0, (waterOutLen / 6) * 4) : null;
         ch.meshLight = chunkLightScratch.slice(0, (outLen / 6) * 4);
@@ -9540,7 +9786,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
     };
 
     // -------------------------------------------------------------------------
-    // 5. MAIN CUBECRAFT 3D INTERACTIVE RUNTIME
+    // 5. MAIN CCUBECRAFT 3D INTERACTIVE RUNTIME
     // -------------------------------------------------------------------------
     function initCubeCraftGame() {
         const glCanvas = typeof document !== 'undefined' ? document.getElementById('canvas-cubecraft') : null;
@@ -9679,6 +9925,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
         const FURRY = { sheep: 1.25, wolf: 1.05, cow: 0.62, horse: 0.42, pig: 0.26, chicken: 0.55, hoglin: 0.85, spider: 0.7, creeper: 0.7 };
         let cloudProg = null, cloudLoc = null, cloudTex = null, cloudVbo = null, cloudVao = null; // ☁️ real clouds
         let skyProg = null, skyLoc = null, skyTex = null, skyVbo = null, skyVao = null, skyLen = 0;
+        let flameProg = null, flameLoc = null; // 🔥 fire, smoke and sparks; it shares the list of pictures with the sky
         const skyVerts = new Float32Array(9 * 6 * 500); // room for 500 pictures
         const ANIMAL_ATTRIBS = [['aPos', 3, 'FLOAT', false, 0], ['aSkin', 2, 'FLOAT', false, 12], ['aNor', 3, 'BYTE', true, 20], ['aCol', 4, 'UNSIGNED_BYTE', true, 24], ['aBone', 4, 'UNSIGNED_BYTE', false, 28]];
         const animalBodies = new Map(); // "cow 1" -> { vbo, ibo, vao, count }
@@ -9892,7 +10139,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             if (scaryLevel !== 'hard' && (TOY_COLOURS[species] || look === 'horror')) { drawAnimalBoxes(species, look === 'horror' ? 0 : look, at, a, m.hurt > 0, true); return; }
             if (!animalProg) { drawAnimalBoxes(species, look, at, a, m.hurt > 0); return; }
             const flash = m.type === 'creeper' && (m.fuse || 0) > 0 && Math.floor(elapsed * 7) % 2 === 0; // swells and lights up before it goes boom
-            animalQueue.push({ species, look, worn: (body && body.worn) || '', a, at, light: flash ? 2.4 : isNightmare(m.type) || m.type === 'door_watcher' ? Math.max(0.62, dynMul) : dynMul, hurt: m.hurt > 0 ? 0.5 : 0 });
+            animalQueue.push({ species, look, worn: (body && body.worn) || '', a, at, light: flash ? 2.4 : isNightmare(m.type) || m.type === 'door_watcher' ? Math.max(0.62, dynMul) : dynMul, hurt: m.hurt > 0 ? (m._fire ? 0.2 : 0.5) : 0, fire: species === 'chicken' ? 0 : m._fire || 0, coal: m._fire ? 1 - Math.max(0, Math.min(1, m.hp / (m.maxHp || 6))) : 0 });
         }
         // Puts one finished body into this picture (with the box failsafe)
         function showBody(species, look, at, a, light = dynMul, hurt = 0) { if (animalProg) animalQueue.push({ species, look, worn: '', a, at, light, hurt }); else drawAnimalBoxes(species, look, at, a, hurt > 0); }
@@ -10003,7 +10250,8 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
                 const cubes = isBlocky(it.species, it.look);
                 const cut = cubes && blockyBody(it.species, it.look, body, it.worn, worn); if (cut) { body = cut; worn = null; }
                 gl.uniform4fv(aLoc.uBones, AnimalKit.pose(it.species, it.at, it.a));
-                gl.uniform4f(aLoc.uTint, it.light, it.light, it.light, it.hurt);
+                if (it.fire) { const w = (1 + 0.10 * Math.sin(elapsed * 23) * Math.sin(elapsed * 7.3)) * (1 - 0.5 * it.coal) * Math.max(0.8, it.light), warm = (c) => it.light + (w * c - it.light) * it.fire; gl.uniform4f(aLoc.uTint, warm(1.22), warm(0.95), warm(0.70), it.hurt); }
+                else gl.uniform4f(aLoc.uTint, it.light, it.light, it.light, it.hurt);
                 for (const part of worn ? [body, worn] : [body]) { bindAnimalBody(part); gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_SHORT, 0); }
                 if (!cubes && furProg && FURRY[it.species] && furPace < 0.042) { const far = Math.hypot(it.at.x - player.x, it.at.y - player.y, it.at.z - player.z) / Math.max(0.5, it.at.scale || 1); if (far < 13) furry.push([far, it, body]); }
             }
@@ -10148,7 +10396,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
                 gl.compileShader(sh);
                 if (typeof gl.getShaderParameter === 'function' && gl.getShaderParameter(sh, gl.COMPILE_STATUS) === false) {
                     const log = typeof gl.getShaderInfoLog === 'function' ? gl.getShaderInfoLog(sh) : 'compile failed';
-                    if (typeof console !== 'undefined' && console.error) console.error('[CubeCraft GLSL]', log);
+                    if (typeof console !== 'undefined' && console.error) console.error('[CCubeCraft GLSL]', log);
                     return null;
                 }
                 return sh;
@@ -10164,7 +10412,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
                 gl.linkProgram(p);
                 if (typeof gl.getProgramParameter === 'function' && gl.getProgramParameter(p, gl.LINK_STATUS) === false) {
                     const log = typeof gl.getProgramInfoLog === 'function' ? gl.getProgramInfoLog(p) : 'link failed';
-                    if (typeof console !== 'undefined' && console.error) console.error('[CubeCraft GLSL Link]', log);
+                    if (typeof console !== 'undefined' && console.error) console.error('[CCubeCraft GLSL Link]', log);
                     return null;
                 }
                 return p;
@@ -10552,6 +10800,65 @@ precision mediump float;
                 gl.bufferData(gl.ARRAY_BUFFER, skyVerts.byteLength, gl.DYNAMIC_DRAW);
                 if (vaoEnabled) { skyVao = createGpuVao(); bindGpuVao(skyVao); skyAttribs(); bindGpuVao(null); }
             }
+            // 🔥 The fire program. Corner colour = kind of picture (0 flame, 1 spark, 2 smoke, 3 light), seed, power, how much of it you see
+            flameProg = null;
+            if (skyProg) flameProg = makeP(
+                `precision highp float;
+                 attribute vec3 aPos; attribute vec2 aPic; attribute vec4 aCol;
+                 uniform mat4 uProj; uniform mat4 uView;
+                 varying mediump vec2 vPic; varying mediump vec4 vKind;
+                 void main() { vPic = aPic; vKind = aCol; gl_Position = uProj * uView * vec4(aPos, 1.0); }`,
+                `#ifdef GL_FRAGMENT_PRECISION_HIGH
+                 precision highp float;
+                 #else
+                 precision mediump float;
+                 #endif
+                 varying mediump vec2 vPic; varying mediump vec4 vKind;
+                 uniform sampler2D uPuff; uniform vec4 uGo; uniform vec2 uRise;
+                 void main() {
+                   float u = vPic.x, v = vPic.y, s = vKind.y, power = vKind.z, al = vKind.w;
+                   if (vKind.x < 0.5) { // a flame: hot gas that is torn into tongues while it climbs
+                     vec4 a = texture2D(uPuff, vec2(u * 0.21 + s, uGo.x - v * 0.34 + fract(s * 3.7)));
+                     vec4 b = texture2D(uPuff, vec2(u * 0.55 - fract(s * 2.3), uGo.y - v * 0.80 + fract(s * 1.9)));
+                     float x = u + (a.r - 0.5) * (0.10 + 1.25 * v) + (b.g - 0.5) * (0.05 + 0.55 * v);
+                     vec4 c = texture2D(uPuff, vec2(x * 0.62 + fract(s * 5.1), uGo.z - v * 0.42));
+                     vec4 e = texture2D(uPuff, vec2(x * 1.5 - s, uGo.w - v * 0.9));
+                     float wide = 0.42 * (1.0 - v * 0.75) + 0.84 * sqrt(max(v, 0.0)) * (1.0 - v); // round at the foot, thin at the tip
+                     float body = 1.0 - abs(x) / max(wide, 0.05);
+                     float tongues = (c.g - 0.42) * (1.0 + 1.5 * v) + (e.r - 0.5) * (0.35 + 0.5 * v);
+                     float f = body * 0.95 + tongues * 1.05 - v * v * 0.55 - (1.0 - power) * 0.55;
+                     f = f * smoothstep(0.0, 0.16, v + (a.g - 0.5) * 0.10);
+                     float d = smoothstep(0.06, 0.46, f);
+                     float heat = clamp(f * 1.05 - v * 0.42 + 0.10, 0.0, 1.0) * mix(0.42, 1.0, power);
+                     vec3 col = mix(vec3(0.42, 0.03, 0.0), vec3(0.95, 0.24, 0.015), smoothstep(0.02, 0.26, heat));
+                     col = mix(col, vec3(1.0, 0.58, 0.08), smoothstep(0.20, 0.48, heat));
+                     col = mix(col, vec3(1.0, 0.85, 0.38), smoothstep(0.46, 0.80, heat));
+                     col = mix(col, vec3(1.0, 0.97, 0.80), smoothstep(0.80, 1.10, heat));
+                     float solid = d * (0.30 + 0.62 * smoothstep(0.05, 0.70, heat)) * (0.30 + 0.70 * smoothstep(0.45, 0.85, power));
+                     float k = al * (1.0 - smoothstep(0.84, 1.0, abs(u))) * (1.0 - smoothstep(0.90, 1.0, v));
+                     gl_FragColor = vec4(col * (d * k * (0.72 + 0.28 * heat)), solid * k);
+                     return;
+                   }
+                   float y = v * 2.0 - 1.0;
+                   if (vKind.x < 1.5) { // a spark
+                     float f = clamp(1.0 - u * u - y * y, 0.0, 1.0); f = f * f * al;
+                     gl_FragColor = vec4(f * 1.7, f * (0.35 + 0.75 * power), f * (0.05 + 0.55 * power * power), f * 0.5);
+                   } else if (vKind.x < 2.5) { // smoke, lit from below by the fire
+                     vec4 n = texture2D(uPuff, vec2(u * 0.16 + s, uRise.x - y * 0.16 + fract(s * 2.1)));
+                     vec4 m = texture2D(uPuff, vec2(u * 0.42 - s, uRise.y - y * 0.42 + fract(s * 3.0)));
+                     float q = sqrt(u * u + y * y) + (n.r - 0.5) * 1.0 + (m.g - 0.5) * 0.45;
+                     float d = (1.0 - smoothstep(0.20, 0.98, q)) * (1.0 - smoothstep(0.78, 1.0, max(abs(u), abs(y)))) * al;
+                     float g = 0.13 + 0.16 * clamp(n.g + y * 0.35, 0.0, 1.0);
+                     gl_FragColor = vec4(d * (g + power * 0.62), d * (g + power * 0.17), d * (g + power * 0.02), d);
+                   } else { // light in the air and on the ground
+                     float f = clamp(1.0 - sqrt(u * u + y * y), 0.0, 1.0); f = f * f * al;
+                     gl_FragColor = vec4(f, f * 0.40, f * 0.09, 0.0);
+                   }
+                 }`,
+                { aPos: skyLoc.aPos, aPic: skyLoc.aPic, aCol: skyLoc.aCol }
+            );
+            if (flameProg) { flameLoc = {}; for (const name of ['uProj', 'uView', 'uPuff', 'uGo', 'uRise']) flameLoc[name] = gl.getUniformLocation(flameProg, name); }
+            realFlames = Boolean(flameProg);
             // ☁️ Real clouds: a layer of soft heaps with thickness. For every dot of the sky the shader walks through the layer and adds up light and shadow
             cloudTex = null; cloudVbo = null; cloudVao = null;
             cloudProg = makeP(
@@ -12545,6 +12852,15 @@ precision mediump float;
                     const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 1.4), ac.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < ch.length; i++) { const u = i / ch.length; ch[i] = (Math.random() * 2 - 1) * (Math.exp(-u * 9) + (u > 0.25 && Math.random() < 0.004 ? 2.2 * (1 - u) : 0)); }
                     const src = ac.createBufferSource(), filt = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; filt.type = 'lowpass'; filt.frequency.setValueAtTime(900, t); filt.frequency.exponentialRampToValueAtTime(260, t + 0.5); g.gain.setValueAtTime(Math.max(0.0001, FIRE.loud), t); src.connect(filt); filt.connect(g); g.connect(ac.destination); src.start(t); return;
                 }
+                if (kind === 'crackle') { // tiny pops of a fire, every one is different
+                    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.16), ac.sampleRate), ch = buf.getChannelData(0), pops = 1 + Math.floor(Math.random() * 3); ch.fill(0);
+                    for (let k = 0; k < pops; k++) { const from = Math.floor(Math.random() * ch.length * 0.7), long = 30 + Math.random() * 220, v = 0.4 + Math.random() * 0.6; for (let i = 0; i < long * 5 && from + i < ch.length; i++) ch[from + i] += (Math.random() * 2 - 1) * v * Math.exp(-i / long); }
+                    const src = ac.createBufferSource(), filt = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; filt.type = 'bandpass'; filt.frequency.setValueAtTime(1300 + Math.random() * 2300, t); g.gain.setValueAtTime(Math.max(0.0001, FIRE_VIEW.loud * 2.2), t); src.connect(filt); filt.connect(g); g.connect(ac.destination); src.start(t); return;
+                }
+                if (kind === 'whoosh') { // the air catches fire
+                    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.75), ac.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < ch.length; i++) { const u = i / ch.length; ch[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * Math.sqrt(u)), 1.6); }
+                    const src = ac.createBufferSource(), filt = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; filt.type = 'lowpass'; filt.frequency.setValueAtTime(260, t); filt.frequency.exponentialRampToValueAtTime(1100, t + 0.22); filt.frequency.exponentialRampToValueAtTime(240, t + 0.7); g.gain.setValueAtTime(Math.max(0.0001, FIRE_VIEW.loud * 1.6), t); src.connect(filt); filt.connect(g); g.connect(ac.destination); src.start(t); return;
+                }
                 if (kind === 'punch') { // a soft cartoon thump
                     const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.09), ac.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 2.6);
                     const src = ac.createBufferSource(), filt = ac.createBiquadFilter(), g = ac.createGain(), low = ac.createOscillator(), lg = ac.createGain(); src.buffer = buf; filt.type = 'lowpass'; filt.frequency.setValueAtTime(1300, t); g.gain.setValueAtTime(0.42, t); src.connect(filt); filt.connect(g); g.connect(ac.destination); src.start(t);
@@ -12938,7 +13254,7 @@ precision mediump float;
             const isNew = xpLevel > bestLevel; // levels you only got back after dying pay no coins again
             bestLevel = Math.max(bestLevel, xpLevel);
             playCraftSfx('levelup');
-            if (isNew) H_API.safeCoins(5, `CubeCraft Level ${xpLevel}!`, 'cubecraft', true);
+            if (isNew) H_API.safeCoins(5, `CCubeCraft Level ${xpLevel}!`, 'cubecraft', true);
             const text = `✨ LEVEL UP! Lv ${xpLevel}${isNew ? ' (+5 💰)' : ''}`;
             if (popups.includes(levelPopup)) { levelPopup.text = text; levelPopup.life = 1.2; } // many orbs at once: one pop-up that counts up
             else { addPopup(text, '#86efac'); levelPopup = popups[popups.length - 1]; }
@@ -13762,8 +14078,8 @@ precision mediump float;
                 playCraftSfx('hit');
                 addPopup('🧱 CLASSIC MODE ON', '#cbd5e1');
                 announceStatus(realisticOwned
-                    ? '🧱 Classic CubeCraft graphics restored. Press O or ✨ Realistic Mode anytime to turn Realistic Mode back ON!'
-                    : '🧱 Classic CubeCraft graphics active.');
+                    ? '🧱 Classic CCubeCraft graphics restored. Press O or ✨ Realistic Mode anytime to turn Realistic Mode back ON!'
+                    : '🧱 Classic CCubeCraft graphics active.');
                 syncHUD();
                 if (active && gl && worldProg) { render3D(); renderHUD(); }
                 return false;
@@ -13800,7 +14116,7 @@ precision mediump float;
                 announceStatus('✨ Realistic Mode ON! Enjoy rippling sunlight water, volumetric clouds, glowing fireflies, golden sunbeams, soft ground shadows, and realistic wildlife & monsters!');
             } else {
                 addPopup('🧱 CLASSIC MODE ON', '#cbd5e1');
-                announceStatus('🧱 Classic CubeCraft graphics restored. Press O or ✨ Realistic Mode anytime to turn Realistic Mode back ON!');
+                announceStatus('🧱 Classic CCubeCraft graphics restored. Press O or ✨ Realistic Mode anytime to turn Realistic Mode back ON!');
             }
             syncHUD();
             if (active && gl && worldProg) {
@@ -14193,11 +14509,64 @@ precision mediump float;
             spawnBreakParticles('#bbf7d0', 14);
             return cfg.name;
         }
+        // 🍄 A small mushroom never grows by itself. Bone Meal makes a GIANT out of it, when there is room for the whole hat. Answer: how high its stem is, 0 = no room
+        function growGiantMushroom(x, y, z, small) {
+            const hat = BLOCKS[small].giant, first = 5 + Math.floor(Math.random() * 3);
+            const free = (id) => id === 0 || THIN_PLANT[id] === 1 || LEAF_BLOCK_IDS.has(id);
+            const inYou = (bx, by, bz) => Math.abs(bx + 0.5 - player.x) < 0.8 && Math.abs(bz + 0.5 - player.z) < 0.8 && by < player.y + 1.85 && by + 1 > player.y;
+            for (const high of [first, 6, 5]) {
+                const shape = giantMushroom(hat, high);
+                if (y + high >= CH - 2 || !shape.every(([dx, dy, dz]) => free(world.get(x + dx, y + dy, z + dz)) && ((!dx && !dz && dy < 3) || !inYou(x + dx, y + dy, z + dz)))) continue;
+                for (const [dx, dy, dz, id] of shape) { world.set(x + dx, y + dy, z + dz, id); recordOnlineBlockEdit(x + dx, y + dy, z + dz, id); }
+                if (shape.some(([dx, dy, dz]) => inYou(x + dx, y + dy, z + dz))) { // you stand in the stem: one step to the side
+                    const way = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([a, b]) => !playerCollides(x + 0.5 + a, player.y, z + 0.5 + b)) || [1, 0]; player.x = x + 0.5 + way[0]; player.z = z + 0.5 + way[1];
+                }
+                playCraftSfx('levelup'); spawnBreakParticles(BLOCKS[hat].color, 22); spawnBreakParticles('#fef3c7', 12);
+                return high;
+            }
+            return 0;
+        }
+        // 🎋 A stalk of bamboo becomes up to n pieces longer. Every stalk stops at its own height, 7 to 13 pieces
+        function growBamboo(x, y, z, n) {
+            let low = y, top = y; while (world.get(x, low - 1, z) === 205) low--; while (world.get(x, top + 1, z) === 205) top++;
+            const most = 7 + Math.floor(hash2(x, z, 649) * 6.999); let grown = 0;
+            while (grown < n && top + 1 - low < most && top < CH - 3 && world.get(x, top + 1, z) === 0) { top++; world.set(x, top, z, 205); recordOnlineBlockEdit(x, top, z, 205); grown++; }
+            return grown;
+        }
+        // 🌱 Plants that have lost their ground lie there as items (in creative they just go)
+        function pickLoosePlants() {
+            const list = world.loosePlants, heaps = new Map(); if (!list.length) return;
+            for (const [x, y, z, id] of list) { const k = `${x},${z},${id}`, h = heaps.get(k); if (h) { h.n++; h.y = Math.min(h.y, y); } else heaps.set(k, { x, y, z, id, n: 1 }); }
+            list.length = 0;
+            if (mode === 'survival') for (const h of heaps.values()) dropThing(BLOCKS[h.id].item, h.n, h.x + 0.5, h.y + 0.3, h.z + 0.5);
+        }
         function applyBoneMealAt(x, y, z) {
             const bx = Math.floor(x), by = Math.floor(y), bz = Math.floor(z);
-            const id = world.get(bx, by, bz);
+            const id = world.get(bx, by, bz), above = world.get(bx, by + 1, bz);
+            if (!THIN_PLANT[id] && PLANT_SOIL.has(id) && THIN_PLANT[above]) return applyBoneMealAt(bx, by + 1, bz); // you tapped the ground of a plant: you mean the plant
             let grewMsg = null;
-            if (id >= 179 && id <= 182) {
+            if (id === 203 || id === 204) {
+                // 🍄 Small mushroom -> a GIANT one
+                if (!growGiantMushroom(bx, by, bz, id)) {
+                    playCraftSfx('hit');
+                    addPopup('🍄 NO ROOM! A giant mushroom needs free space around and above!', '#fde047');
+                    announceStatus(`🍄 There is no room for a giant mushroom. Keep ${id === 203 ? 2 : 3} blocks free on every side and 8 blocks free above it!`);
+                    return false;
+                }
+                grewMsg = `✨🍄 BONE MEAL! A GIANT ${id === 203 ? 'RED' : 'BROWN'} MUSHROOM!`;
+            } else if (id === 73) {
+                // 🍄 Mycelium -> small mushrooms come out of the ground
+                let up = 0;
+                for (const [dx, dz] of [[0, 0], [1, 1], [-1, 0], [0, -1], [2, 0], [-1, 2], [1, -2], [-2, -1]]) {
+                    const nx = bx + dx, nz = bz + dz; if (up >= 4) break;
+                    for (const ny of [by + 1, by, by + 2]) if (PLANT_SOIL.has(world.get(nx, ny - 1, nz)) && world.get(nx, ny, nz) === 0) { const kind = up % 2 ? 204 : 203; world.set(nx, ny, nz, kind); recordOnlineBlockEdit(nx, ny, nz, kind); up++; break; }
+                }
+                if (up > 0) grewMsg = `✨🍄 BONE MEAL! ${up} SMALL MUSHROOM${up > 1 ? 'S' : ''} CAME UP!`;
+            } else if (id === 205) {
+                const grown = growBamboo(bx, by, bz, 2);
+                if (!grown) { playCraftSfx('hit'); addPopup('🎋 This bamboo is as tall as it can be!', '#fde047'); return false; }
+                grewMsg = `✨🎋 BAMBOO SHOT UP +${grown} BLOCK${grown > 1 ? 'S' : ''}!`;
+            } else if (id >= 179 && id <= 182) {
                 // 🌱 Sapling -> INSTANT full towering 3D Tree!
                 const tName = growTreeFromSapling(bx, by, bz, id);
                 if (tName) grewMsg = `✨🌱 BONE MEAL! ${tName.toUpperCase()} GREW INSTANTLY!`;
@@ -14265,7 +14634,7 @@ precision mediump float;
             }
             if (!grewMsg) {
                 playCraftSfx('hit');
-                addPopup('✨ Tap Bone Meal on any Sapling, Wheat, Grass, Cactus, Bamboo or Crop!', '#fde047');
+                addPopup('✨ Tap Bone Meal on any Sapling, Mushroom, Wheat, Grass, Cactus, Bamboo or Crop!', '#fde047');
                 return false;
             }
             if (mode === 'survival' && !opMode) consumeItem('bone_meal', 1);
@@ -14279,11 +14648,16 @@ precision mediump float;
             return true;
         }
         function stepPlantedPlants(dt) {
+            pickLoosePlants();
             if (plantedPlants.size === 0 || dimension !== 'overworld') return;
             for (const [pk, entry] of plantedPlants.entries()) {
                 const cur = world.get(entry.x, entry.y, entry.z);
                 if (cur !== entry.id) { plantedPlants.delete(pk); continue; }
                 entry.age += dt;
+                if (entry.id === 205) { // 🎋 your own bamboo grows piece by piece
+                    if (entry.age >= 9) { entry.age = 0; if (!growBamboo(entry.x, entry.y, entry.z, 1)) plantedPlants.delete(pk); }
+                    continue;
+                }
                 if (entry.age >= 45.0) {
                     growTreeFromSapling(entry.x, entry.y, entry.z, entry.id);
                 }
@@ -17584,7 +17958,7 @@ precision mediump float;
         }
 
         function isMovableByPiston(id) {
-            return id !== 0 && id !== 8 && id !== 21 && id !== 16 && id !== 25 && id !== 153 && id !== 194 && id !== 154 && id !== 155 && id !== 156 && id !== 159 && id !== 160 && id !== 161 && id !== 166 && id !== 167 && (id < 168 || id > 173) && id !== 176;
+            return id !== 0 && !THIN_PLANT[id] && id !== 8 && id !== 21 && id !== 16 && id !== 25 && id !== 153 && id !== 194 && id !== 154 && id !== 155 && id !== 156 && id !== 159 && id !== 160 && id !== 161 && id !== 166 && id !== 167 && (id < 168 || id > 173) && id !== 176;
         }
 
         function computePistonFacingFromPlayer(x, y, z) {
@@ -17662,6 +18036,7 @@ precision mediump float;
                     if (cy <= 0 || cy >= CH - 1) { canPush = false; break; }
                     const cid = world.get(cx, cy, cz);
                     if (cid === 0 || cid === 8 || cid === 25) { canPush = true; break; }
+                    if (THIN_PLANT[cid]) { canPush = true; world.loosePlants.push([cx, cy, cz, cid]); break; } // a plant is in the way: it falls
                     if (!isMovableByPiston(cid)) { canPush = false; break; }
                     chain.push({ x: cx, y: cy, z: cz, id: cid });
                 }
@@ -18043,10 +18418,14 @@ precision mediump float;
             }
         }
 
-        // 🔥 FLINT & STEEL GROUND FIRE + WOOD-ONLY BURNING ENGINE (burns wood & wood-made blocks completely away; leaves stone/dirt/grass/non-wood untouched!)
-        function isBurnableWoodAt(x, y, z) {
+        // 🔥 FLINT & STEEL GROUND FIRE: wood and wood-made blocks, wool, leaves and bamboo burn completely away; stone, dirt, grass and the rest stay untouched!
+        const LEAF_FIRE_FAR = 16; // leaves only burn near the place where the fire began, or one spark would eat a whole forest
+        const burnSeconds = (id) => (LEAF_BLOCK_IDS.has(id) || id === 205 ? 1.1 : id >= 33 && id <= 48 ? 1.6 : 2.0);
+        function isBurnableWoodAt(x, y, z, from = null) { // from: the place where the fire began, [x, z]
             const id = world.get(x, y, z);
             if (!WOOD_BURNABLE_BLOCKS.has(id)) return false;
+            if (dimension === 'cube' && !world.edits.has(`${x},${y},${z}`)) return false; // the houses and pillows of the Cube-a-Verse never burn, only what you built there
+            if (from && LEAF_BLOCK_IDS.has(id) && Math.hypot(x - from[0], z - from[1]) > LEAF_FIRE_FAR) return false;
             if (id === 29 && isRainbowChestAt(x, y, z)) return false; // Never destroy the unique buried Rainbow Sword chest!
             return true;
         }
@@ -18073,16 +18452,17 @@ precision mediump float;
             world.set(fx, fy, fz, 176);
             recordOnlineBlockEdit(fx, fy, fz, 176);
             const underId = world.get(fx, fy - 1, fz);
-            const nearWood = ORTHO_6.some(([ox, oy, oz]) => isBurnableWoodAt(fx + ox, fy + oy, fz + oz));
+            const fuel = ORTHO_6.map(([ox, oy, oz]) => (isBurnableWoodAt(fx + ox, fy + oy, fz + oz) ? world.get(fx + ox, fy + oy, fz + oz) : 0)).find(Boolean) || 0;
+            const nearWood = fuel > 0, what = LEAF_BLOCK_IDS.has(fuel) ? 'Leaves' : fuel === 205 ? 'Bamboo' : fuel >= 33 && fuel <= 48 ? 'Wool' : 'Wood';
             const maxLife = (underId === 15 || underId === 16) ? 25.0 : 10.0;
-            activeFires.set(`${fx},${fy},${fz}`, { x: fx, y: fy, z: fz, age: 0, maxLife, spreadCd: 0.75 });
+            activeFires.set(`${fx},${fy},${fz}`, { x: fx, y: fy, z: fz, age: 0, maxLife, spreadCd: 0.75, from: (opts && opts.from) || [fx, fz] });
             if (!silent) {
                 playCraftSfx('place');
                 spawnBreakParticles('#f97316', 12);
                 spawnBreakParticles('#fde047', 8);
-                addPopup(nearWood ? '🔥 WOOD CAUGHT FIRE!' : '🔥 LIT FIRE ON THE GROUND!', '#fb923c');
+                addPopup(nearWood ? `🔥 ${what.toUpperCase()} CAUGHT FIRE!` : '🔥 LIT FIRE ON THE GROUND!', '#fb923c');
                 announceStatus(nearWood
-                    ? '🔥 Wood caught fire! Wooden blocks will burn up and disappear — non-wood ground stays safe!'
+                    ? `🔥 ${what} caught fire! Wood, wool, leaves and bamboo burn up and disappear. Stone, dirt and grass stay safe!`
                     : '🔥 Fire lit on the ground with Flint & Steel!');
             }
             return true;
@@ -18116,24 +18496,26 @@ precision mediump float;
                     continue;
                 }
 
-                // Check all 6 adjacent blocks for WOOD / MADE-OF-WOOD blocks!
+                // Check all 6 adjacent blocks for something that burns!
                 const adjWood = [];
                 for (const [ox, oy, oz] of ORTHO_6) {
                     const wx = f.x + ox, wy = f.y + oy, wz = f.z + oz;
-                    if (isBurnableWoodAt(wx, wy, wz)) adjWood.push([wx, wy, wz]);
+                    if (isBurnableWoodAt(wx, wy, wz, f.from)) adjWood.push([wx, wy, wz]);
                 }
 
-                // Burn ONLY adjacent wood blocks — after ~2.0s of fire, the wood block burns up & disappears completely!
+                // Only these blocks burn: after 2 seconds of fire wood is gone, wool and leaves are faster!
                 for (const [wx, wy, wz] of adjWood) {
                     const wk = `${wx},${wy},${wz}`;
                     if (burnedWoodKeys.has(wk)) continue;
                     const nextProg = (woodBurnProgress.get(wk) || 0) + stepDt;
-                    if (nextProg >= 2.0) {
+                    if (nextProg >= burnSeconds(world.get(wx, wy, wz))) {
+                        if (world.get(wx, wy, wz) === 205) for (let k = wy + 1; world.get(wx, k, wz) === 205; k++) if ((k - wy) % 2) ashes.push({ x: wx + 0.5, y: k, z: wz + 0.5, k: 0.5, at: elapsed + (k - wy) * 0.07, seed: hash2(wx + k, wz, 615) });
                         burnedWoodKeys.add(wk);
                         woodBurnProgress.delete(wk);
                         const wid = world.get(wx, wy, wz);
                         const doorYs = isDoorBlockId(wid) ? getDoorPairYs(wx, wy, wz) : null;
                         world.set(wx, wy, wz, 0);
+                        if (wid === 205) world.loosePlants.length = 0; // it burns, nothing falls down
                         recordOnlineBlockEdit(wx, wy, wz, 0);
                         if (doorYs) {
                             for (const dy of doorYs) {
@@ -18154,9 +18536,9 @@ precision mediump float;
                         }
                         spawnBreakParticles('#fb923c', 8);
                         // If more wood touches the burned spot, leave a flame there so wooden walls/trees finish burning cleanly!
-                        const stillMoreWood = ORTHO_6.some(([ox, oy, oz]) => isBurnableWoodAt(wx + ox, wy + oy, wz + oz));
+                        const stillMoreWood = ORTHO_6.some(([ox, oy, oz]) => isBurnableWoodAt(wx + ox, wy + oy, wz + oz, f.from));
                         if (stillMoreWood && activeFires.size + toIgnite.length < MAX_ACTIVE_FIRES) {
-                            toIgnite.push([wx, wy, wz]);
+                            toIgnite.push([wx, wy, wz, f.from]);
                         }
                     } else {
                         woodBurnProgress.set(wk, nextProg);
@@ -18172,7 +18554,7 @@ precision mediump float;
                             for (const [ox, oy, oz] of [[0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) {
                                 const sx = wx + ox, sy = wy + oy, sz = wz + oz;
                                 if (sy > 0 && sy < CH - 1 && world.get(sx, sy, sz) === 0 && !activeFires.has(`${sx},${sy},${sz}`)) {
-                                    toIgnite.push([sx, sy, sz]);
+                                    toIgnite.push([sx, sy, sz, f.from]);
                                     break;
                                 }
                             }
@@ -18191,7 +18573,7 @@ precision mediump float;
 
                 // Extinguish fire naturally once its wood fuel is gone (or maxLife expires on non-wood ground)
                 const underNow = world.get(f.x, f.y - 1, f.z);
-                const anyWoodNow = ORTHO_6.some(([ox, oy, oz]) => isBurnableWoodAt(f.x + ox, f.y + oy, f.z + oz));
+                const anyWoodNow = ORTHO_6.some(([ox, oy, oz]) => isBurnableWoodAt(f.x + ox, f.y + oy, f.z + oz, f.from));
                 f.age += stepDt;
                 if ((!anyWoodNow && underNow === 0) || (!anyWoodNow && f.age >= f.maxLife)) {
                     activeFires.delete(fk);
@@ -18202,9 +18584,9 @@ precision mediump float;
                 }
             }
 
-            for (const [ix, iy, iz] of toIgnite) {
+            for (const [ix, iy, iz, from] of toIgnite) {
                 if (activeFires.size >= MAX_ACTIVE_FIRES) break;
-                igniteGroundFireAt(ix, iy, iz, { silent: true });
+                igniteGroundFireAt(ix, iy, iz, { silent: true, from });
             }
         }
 
@@ -18311,26 +18693,27 @@ precision mediump float;
             return m.colorVariant;
         }
 
-        // 🐝🦊 WILD ANIMALS and CubeCraft's own creatures. fly = how high it flies; food = what makes it your friend
+        // 🐝🦊 WILD ANIMALS and CCubeCraft's own creatures. fly = how high it flies; food = what makes it your friend
         const WILD = {
             bee: { hp: 3, speed: 2.4, fly: 1.3 }, fox: { hp: 5, speed: 1.6, shy: 4, food: ['raw_chicken', 'cooked_chicken', 'apple', 'honey_jar'] }, rabbit: { hp: 3, speed: 1.7, shy: 4, food: ['apple', 'wheat', 'melon_slice'], drops: [['raw_meat', 1]] },
             cat: { hp: 5, speed: 1.3, shy: 3, food: ['raw_chicken', 'cooked_chicken', 'raw_mutton', 'raw_meat'] }, frog: { hp: 3, speed: 1.2, food: ['honey_jar', 'melon_slice'] }, turtle: { hp: 8, speed: 0.4, food: ['melon_slice', 'apple', 'wheat'] },
-            goat: { hp: 6, speed: 1.0, food: ['wheat', 'apple'], drops: [['raw_mutton', 1]] }, bear: { hp: 14, speed: 0.9, food: ['honey_jar', 'apple'], drops: [['raw_meat', 2]] }, parrot: { hp: 3, speed: 2.8, fly: 2.6, food: ['wheat', 'melon_slice', 'apple'] },
+            goat: { hp: 6, speed: 1.0, food: ['wheat', 'apple'], drops: [['raw_mutton', 1]] }, bear: { hp: 14, speed: 0.9, food: ['b_205', 'apple', 'honey_jar'], drops: [['raw_meat', 2]] }, parrot: { hp: 3, speed: 2.8, fly: 2.6, food: ['wheat', 'melon_slice', 'apple'] },
 llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }, axolotl: { hp: 5, speed: 0.6, food: ['raw_chicken', 'melon_slice'] }, armadillo: { hp: 5, speed: 0.6, shy: 3, food: ['apple', 'melon_slice'] }, allay: { hp: 6, speed: 1.6, fly: 1.4, food: ['honey_jar', 'emerald'] },
             mooshroom: { hp: 4, speed: 0.7, food: ['wheat'], drops: [['raw_meat', 2]] }, slime: { hp: 7, speed: 1.5, drops: [['b_134', 1]] }
         };
         // 🗺️ Every animal has its home. Nobody walks around in the wrong land
         const HOMES = {
-            pig: ['forest', 'plains', 'swamp'], cow: ['forest', 'plains', 'cherry'], sheep: ['forest', 'plains', 'cherry'], chicken: ['forest', 'plains', 'jungle', 'cherry'], wolf: ['forest', 'taiga', 'snow'], horse: ['plains', 'badlands'],
-            bee: ['forest', 'plains', 'cherry'], fox: ['forest', 'taiga', 'snow'], rabbit: ['forest', 'plains', 'cherry', 'desert', 'snow', 'taiga'], cat: ['forest', 'plains', 'jungle'], frog: ['swamp', 'jungle'], turtle: ['ocean', 'swamp'], goat: ['snow', 'badlands'],
-            bear: ['snow', 'jungle'], parrot: ['jungle'], llama: ['plains', 'badlands'], axolotl: ['swamp', 'ocean'], armadillo: ['badlands', 'desert', 'plains'], allay: ['forest', 'cherry'], mooshroom: ['mushroom'], slime: ['swamp']
+            pig: ['forest', 'plains', 'swamp'], cow: ['forest', 'plains', 'cherry'], sheep: ['forest', 'plains', 'cherry'], chicken: ['forest', 'plains', 'jungle', 'bamboo', 'cherry'], wolf: ['forest', 'taiga', 'snow'], horse: ['plains', 'badlands'],
+            bee: ['forest', 'plains', 'cherry'], fox: ['forest', 'taiga', 'snow'], rabbit: ['forest', 'plains', 'cherry', 'desert', 'snow', 'taiga'], cat: ['forest', 'plains', 'jungle', 'bamboo'], frog: ['swamp', 'jungle', 'bamboo'], turtle: ['ocean', 'swamp'], goat: ['snow', 'badlands'],
+            bear: ['snow', 'bamboo'], parrot: ['jungle', 'bamboo'], llama: ['plains', 'badlands'], axolotl: ['swamp', 'ocean'], armadillo: ['badlands', 'desert', 'plains'], allay: ['forest', 'cherry'], mooshroom: ['mushroom'], slime: ['swamp']
         };
-        // The coat fits the land: in the snow lives the polar bear, in the jungle the panda. Foxes and rabbits are white in the snow
+        // The coat fits the land: in the snow lives the polar bear, and the panda lives only where bamboo grows. Foxes and rabbits are white in the snow
         const COATS = { bear: { snow: 1, any: 0 }, fox: { snow: 1, any: 0 }, rabbit: { snow: 1, desert: 3, any: 0 }, goat: { badlands: 1, any: 0 } };
         const landAt = (x, z) => world.getBiomeAt(Math.floor(x), Math.floor(z));
         const livesAt = (type, land) => !HOMES[type] || HOMES[type].includes(land);
         const coatAt = (type, land) => { const c = COATS[type]; return c ? (c[land] ?? c.any) : (nextMobVariantCounter++) % 12; };
         const wildName = (m) => (m.type === 'bear' && ensureMobVariant(m) % 2 === 1 ? 'Polar Bear' : m.type === 'fox' && ensureMobVariant(m) % 3 === 1 ? 'Snow Fox' : ANIMAL_META[m.type].name);
+        const likes = (m, held) => { const w = WILD[m.type]; return Boolean(w && w.food && w.food.includes(held) && !(held === 'b_205' && ensureMobVariant(m) % 2 === 1)); }; // a polar bear does not eat bamboo
         const isHive = (id) => id >= 196 && id <= 199, isFullHive = (id) => id === 197 || id === 199;
         const HIVE_FULL = 3, HIVE_SEES = 12; // three loads of pollen fill a hive
         let hiveHoney = Object.create(null); // "x,y,z" -> loads
@@ -18355,7 +18738,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             if (dimension !== 'overworld') return;
             const hive = findHive(px, world.groundHeight(px, pz), pz, 14) || (livesAt('bee', landAt(px, pz)) ? nestOnTree(px, pz) : null); if (hive) addBees(hive);
             const used = new Set(['bee', 'slime']);
-            for (let i = 0; i < 4; i++) { const s = world.findSafeMobSpot(px, pz, 8, 18, i * 1.57 + 0.8), land = landAt(s.x, s.z), pool = Object.keys(WILD).filter((t) => !used.has(t) && livesAt(t, land)); if (!pool.length) continue; const type = pool[Math.floor(Math.random() * pool.length)]; used.add(type); mobs.push(wildAt(type, s.x, s.y, s.z)); }
+            for (let i = 0; i < 4; i++) { const s = world.findSafeMobSpot(px, pz, 8, 18, i * 1.57 + 0.8), land = landAt(s.x, s.z), pool = Object.keys(WILD).filter((t) => !used.has(t) && livesAt(t, land)); if (!pool.length) continue; const type = land === 'bamboo' && pool.includes('bear') ? 'bear' : pool[Math.floor(Math.random() * pool.length)]; used.add(type); mobs.push(wildAt(type, s.x, s.y, s.z)); }
         }
         // You walk into another land: its animals appear. The ones far behind you go away, but never your friends or your farm
         const HERD_NEAR = 9, ROAM_FAR = 72; let roamT = 0;
@@ -18365,12 +18748,18 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const held = getHeldItemKey(); let near = 0;
             for (let i = mobs.length - 1; i >= 0; i--) {
                 const m = mobs[i]; if (!HOMES[m.type] || m.type === 'slime') continue; const d = Math.hypot(m.x - player.x, m.z - player.z);
-                if (m.roams && !isPet(m)) { if (d > ROAM_FAR) { mobs.splice(i, 1); continue; } if (d < 7 && (held === 'wheat' || held === 'b_178' || held === 'horse_bait' || (WILD[m.type] && WILD[m.type].food && WILD[m.type].food.includes(held)))) m.kept = true; } // you lead it or build a fence for it: it stays for ever
+                if (m.roams && !isPet(m)) { if (d > ROAM_FAR) { mobs.splice(i, 1); continue; } if (d < 7 && (held === 'wheat' || held === 'b_178' || held === 'horse_bait' || likes(m, held))) m.kept = true; else if (m.type === 'bear' && d > 30 && !livesAt('bear', landAt(m.x, m.z))) { mobs.splice(i, 1); continue; } } // you lead it or build a fence for it: it stays for ever
                 if (d < 48) near++;
+            }
+            // 🐼 Bamboo near you: up to three pandas live in it
+            if (mobs.length < 34 && mobs.filter((m) => m.type === 'bear' && Math.hypot(m.x - player.x, m.z - player.z) < 60).length < 3) for (let k = 0; k < 14; k++) {
+                const a = Math.random() * 6.28, d = 12 + Math.random() * 30, x = player.x + Math.sin(a) * d, z = player.z + Math.cos(a) * d; if (landAt(x, z) !== 'bamboo') continue;
+                const q = world.findSafeMobSpot(x, z, 0, 3, a); if (landAt(q.x, q.z) !== 'bamboo' || Math.hypot(q.x - player.x, q.z - player.z) < 9 || world.mobColumnGround(q.x, q.z) === null) continue;
+                mobs.push(wildAt('bear', q.x, q.y, q.z, { roams: true })); return 1;
             }
             if (near >= HERD_NEAR || mobs.length >= 34) return 0;
             const s = world.findSafeMobSpot(player.x, player.z, 24, 38, Math.random() * 6.28); if (Math.hypot(s.x - player.x, s.z - player.z) < 20 || world.mobColumnGround(s.x, s.z) === null) return 0;
-            const land = landAt(s.x, s.z), here = (t) => mobs.reduce((n, m) => n + (m.type === t ? 1 : 0), 0), pool = Object.keys(HOMES).filter((t) => t !== 'slime' && livesAt(t, land)).map((t) => [t, here(t) * 2 + Math.random() * 3]).sort((a, b) => a[1] - b[1]);
+            const land = landAt(s.x, s.z), here = (t) => mobs.reduce((n, m) => n + (m.type === t ? 1 : 0), 0), pool = Object.keys(HOMES).filter((t) => t !== 'slime' && livesAt(t, land)).map((t) => [t, here(t) * 2 + (t === 'bear' && land === 'bamboo' ? -1 : Math.random() * 3)]).sort((a, b) => a[1] - b[1]);
             for (const [type] of pool) {
                 if (type === 'bee') { const hive = findHive(s.x, s.y, s.z, 10); if (!hive || mobs.some((m) => m.type === 'bee' && m.hive && m.hive.x === hive.x && m.hive.z === hive.z)) continue; addBees(hive, { roams: true }); return 3; }
                 if (WILD[type]) { mobs.push(wildAt(type, s.x, s.y, s.z, { roams: true })); return 1; }
@@ -18418,6 +18807,12 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         function updateWild(m, dt, diff) {
             const w = WILD[m.type], px = player.x - m.x, pz = player.z - m.z, far = Math.hypot(px, pz); m.moving = false; m.gemT = Math.max(0, (m.gemT || 0) - dt);
             if (w.fly) m.hopY = 0;
+            if (m.eating > 0) m.eating -= dt;
+            if (m.type === 'bear' && !(m.madT > 0) && !(m.fleeTimer > 0) && !(m.friend && far > 3.2) && ensureMobVariant(m) % 2 === 0) { // 🎋 a panda sits down beside the bamboo and eats for a while
+                m.snackT = (m.snackT ?? 3 + Math.random() * 7) - dt;
+                if (m.snackT <= 0) { m.snackT = 10 + Math.random() * 14; const X = Math.floor(m.x), Y = Math.floor(m.y + 0.5), Z = Math.floor(m.z); let best = null; for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) if (world.get(X + dx, Y, Z + dz) === 205 && (!best || dx * dx + dz * dz < best[2])) best = [X + dx + 0.5, Z + dz + 0.5, dx * dx + dz * dz]; if (best) { m.eating = 4.5; m.yaw = Math.atan2(best[0] - m.x, best[1] - m.z); } }
+                if (m.eating > 0) return;
+            }
             if (m.type === 'bee') updateBee(m, dt, diff);
             else if (m.type === 'slime') { // it hops to you and bumps into you
                 if (active && far < 18 && mode === 'survival' && diff.dmg > 0) {
@@ -18431,7 +18826,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             } else if (m.friend) { if (w.fly) flyTo(m, m.x, m.z, w.fly, 0, dt); }
             else if (w.fly) roamAir(m, dt, w, 3, 9, m.x, m.z);
             else {
-                if (w.shy && far < w.shy && !(m.fleeTimer > 0) && !WILD[m.type].food.includes(getHeldItemKey())) { m.fleeTimer = 1.4; m.yaw = Math.atan2(-px, -pz) + (Math.random() - 0.5) * 0.7; } // shy animals run away, but not from their favourite food
+                if (w.shy && far < w.shy && !(m.fleeTimer > 0) && !likes(m, getHeldItemKey())) { m.fleeTimer = 1.4; m.yaw = Math.atan2(-px, -pz) + (Math.random() - 0.5) * 0.7; } // shy animals run away, but not from their favourite food
                 if (m.fleeTimer > 0) { const s = w.speed * 2.3 * dt, nx = m.x + Math.sin(m.yaw) * s, nz = m.z + Math.cos(m.yaw) * s, ny = world.mobStepY(nx, nz, m.y); if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; m.moving = true; } else m.yaw += 2.1; }
                 else wanderToPlaces(m, dt, w.speed, () => placeAround(m, 4, 13));
             }
@@ -18444,7 +18839,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         // You tap one of them. true = something nice happened, and nobody gets hurt
         function touchWild(m, held, item) {
             const w = WILD[m.type], meta = ANIMAL_META[m.type]; if (m.type === 'slime') return false;
-            if (w.food && w.food.includes(held)) {
+            if (likes(m, held)) {
                 if (m.friend) { m.hp = m.maxHp || w.hp; addPopup(`${meta.icon} ${meta.cry} Yum!`, '#f9a8d4'); } else { m.friend = true; m.fleeTimer = 0; m.madT = 0; playCraftSfx('levelup'); addPopup(`❤️ ${wildName(m)} is your FRIEND now!`, '#f472b6'); announceStatus(`❤️ The ${wildName(m)} likes you. It follows you now!`); }
                 consumeItem(held, 1); m.eating = 1.2; spawnBreakParticles('#f472b6', 10); handSwing = 1; syncHUD(); return true;
             }
@@ -19345,9 +19740,9 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                         ${barHtml}
                         ${wearHtml}
                         <div class="cc-inv-sub-label">🎒 Inventory Backpack (${bagUsed} / ${bag.length} slots — overflow items go here when Hotbar is full!)</div>
-                        <div id="cc-inv-bag-grid" class="cc-inv-grid" role="grid" aria-label="CubeCraft Inventory Backpack">${bagCells}</div>
+                        <div id="cc-inv-bag-grid" class="cc-inv-grid" role="grid" aria-label="CCubeCraft Inventory Backpack">${bagCells}</div>
                         <div class="cc-inv-sub-label cc-inv-hotbar-label">⬇️ Bottom Hotbar (${hotUsed} / 9 slots) — tap a slot to switch with your Inventory!</div>
-                        <div id="cc-inv-hotbar-grid" class="cc-inv-grid cc-inv-hotbar-grid" role="grid" aria-label="CubeCraft Bottom Hotbar">${hotbarCells}</div>
+                        <div id="cc-inv-hotbar-grid" class="cc-inv-grid cc-inv-hotbar-grid" role="grid" aria-label="CCubeCraft Bottom Hotbar">${hotbarCells}</div>
                     </div>
                 `;
                 const personCanvas = invBox.querySelector('#cc-wear-person'), pen = personCanvas && typeof personCanvas.getContext === 'function' ? personCanvas.getContext('2d') : null;
@@ -19731,6 +20126,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 babyAnimalBornCount,
                 hauntedMode,
                 codeRules: Object.assign({}, codeRules),
+                gen: 2, oldLand: ow.getOldLand(), // 2 = the land has bamboo and real mushrooms
                 starterKitTaken: starterKitGrantedWorldKey === starterWorldKey(),
                 p: { x: here.x, y: here.y, z: here.z, yaw: player.yaw, pitch: player.pitch },
                 things: packThings(),
@@ -19835,10 +20231,11 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                     if (v === 172 || v === 173) pressurePlates.add(k);
                     if (v === 176) {
                         const pts = k.split(',');
-                        if (pts.length === 3) activeFires.set(k, { x: Number(pts[0]), y: Number(pts[1]), z: Number(pts[2]), age: 0, maxLife: 10.0, spreadCd: 0.75 });
+                        if (pts.length === 3) activeFires.set(k, { x: Number(pts[0]), y: Number(pts[1]), z: Number(pts[2]), age: 0, maxLife: 10.0, spreadCd: 0.75, from: [Number(pts[0]), Number(pts[2])] });
                     }
                 }
             }
+            world.setOldLand(d.gen >= 2 ? d.oldLand : world.landAroundEdits([d.p, d.homePos])); // before the first chunk is made
             if (Array.isArray(d.pistonDirs) && world.blockDirs) {
                 for (const [k, dir] of d.pistonDirs) {
                     const norm = normalizeFacingDir(dir);
@@ -23617,6 +24014,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             return attackMobByRay(lookDir());
         }
 
+        let hatWasEmpty = false; // the last piece of a giant mushroom gave you nothing
         function finishBreakingBlock(hit) {
             const { x, y, z, id } = hit;
             const def = BLOCKS[id];
@@ -23687,9 +24085,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             if (id === 176) {
                 activeFires.delete(`${x},${y},${z}`);
             }
-            if (id >= 179 && id <= 182) {
-                plantedPlants.delete(`${x},${y},${z}`);
-            }
+            if (THIN_PLANT[id]) plantedPlants.delete(`${x},${y},${z}`);
             // 🐴⛓️ Breaking ANY Iron Bar or wall block of a Horse Cage FREES the trapped Horse inside!
             if (id === 183 || id === 31) {
                 const hitCage = isBlockPartOfHorseCage(x, y, z);
@@ -23782,7 +24178,11 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 announceStatus(`⚠️ ${def.name} broke without dropping! Craft a ${req} (press E) to harvest it!`);
             } else {
                 if (mode === 'survival') {
-                    if (def.item) {
+                    if (def.shroom && getHeldItemKey() !== 'shears') { // 🍄 the hat of a giant falls apart into small mushrooms (with Shears you get the block). Never nothing twice in a row
+                        const luck = Math.random(), n = luck < 0.15 ? 2 : luck < 0.62 || hatWasEmpty ? 1 : 0;
+                        hatWasEmpty = n === 0; playCraftSfx('mine');
+                        if (n) { fall(BLOCKS[def.shroom].item, n); if (dropTips > 0) { dropTips--; addPopup(`🍄 A small ${BLOCKS[def.shroom].name}! Plant it and use Bone Meal!`, '#fca5a5'); } }
+                    } else if (def.item) {
                         fall(def.item, def.dropQty || 1); // it lies on the ground until you walk over it
                         if (def.xp) dropOrbs(def.xp, x + 0.5, y + 0.4, z + 0.5);
                         if (def.coinBonus) {
@@ -25246,6 +25646,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 return false;
             }
             let { x, y, z } = hit.prev;
+            if (heldIt.blockId === 205 && hit.hit.id === 205) { x = hit.hit.x; y = hit.hit.y; z = hit.hit.z; while (world.get(x, y, z) === 205) y++; if (world.get(x, y, z) !== 0) return false; } // 🎋 bamboo on bamboo: the stalk gets longer
             if (y <= 0 || y >= CH - 1) return false;
             if (inVents(x, y, z)) { addPopup('🌬️ NO ROOM TO BUILD IN HERE!', '#facc15'); return false; }
             if (inFort(x, y, z)) { addPopup('🧸 THE FORT IS ALREADY PERFECT!', '#f9a8d4'); return false; }
@@ -25277,11 +25678,11 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                     return false;
                 }
             }
-            // 🌱 Saplings (179..182) must be planted on Grass, Dirt, Podzol, Mycelium or Moss!
-            if (heldIt.blockId >= 179 && heldIt.blockId <= 182) {
+            // 🌱 Saplings, small mushrooms and bamboo grow on Grass, Dirt, Podzol, Mycelium, Mud or Moss!
+            if (THIN_PLANT[heldIt.blockId]) {
                 const soil = world.get(x, y - 1, z);
-                if (soil !== 1 && soil !== 2 && soil !== 72 && soil !== 73 && soil !== 76) {
-                    addPopup('🌱 Plant Saplings on Grass or Dirt! (Tap with ✨ Bone Meal to grow instantly!)', '#4ade80');
+                if (!PLANT_SOIL.has(soil) && !(heldIt.blockId === 205 && soil === 205)) {
+                    addPopup(heldIt.blockId < 183 ? '🌱 Plant Saplings on Grass or Dirt! (Tap with ✨ Bone Meal to grow instantly!)' : `${heldIt.icon} Plant ${heldIt.name} on Grass, Dirt or Mycelium!`, '#4ade80');
                     return false;
                 }
             }
@@ -25293,7 +25694,9 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 world.set(x, y, z, heldIt.blockId);
                 recordOnlineBlockEdit(x, y, z, heldIt.blockId);
             }
-            if (heldIt.blockId >= 179 && heldIt.blockId <= 182) {
+            if (heldIt.blockId === 203 || heldIt.blockId === 204) addPopup(`🍄 Planted a ${heldIt.name}! It stays small. ✨ Bone Meal makes it GIANT!`, '#fca5a5'); // never by itself
+            else if (heldIt.blockId === 205) plantedPlants.set(`${x},${y},${z}`, { x, y, z, id: 205, age: 0 });
+            else if (heldIt.blockId >= 179 && heldIt.blockId <= 182) {
                 plantedPlants.set(`${x},${y},${z}`, { x, y, z, id: heldIt.blockId, age: 0 });
                 addPopup(`🌱 Planted ${ITEMS[heldK].name}! Tap with ✨ Bone Meal to grow WAY faster!`, '#4ade80');
             }
@@ -25394,9 +25797,9 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             }
             // Authentic Minecraft 1.5-block-tall Oak Fence barrier: blocks jumping over a single fence post!
             if (id === 0 && (y - iy) < 0.52 && iy > 0 && world.get(ix, iy - 1, iz) === 178) return true;
-            // Walk-through / fall-through: Air(0), Water(8), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone Dust(168,169), Lever(170,171), Pressure Plate(172,173), Open Trapdoor(175), Fire(176), Ladder(177), Saplings(179..182)!
+            // Walk-through / fall-through: Air(0), Water(8), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone Dust(168,169), Lever(170,171), Pressure Plate(172,173), Open Trapdoor(175), Fire(176), Ladder(177), small plants (saplings, mushrooms, bamboo)!
             // Closed Oak Door (166), Closed Oak Trapdoor (174), Oak Fence (178) & Iron Bars (183) ARE solid!
-            return id !== 0 && id !== 8 && id !== 25 && id !== 30 && id !== 153 && id !== 194 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && (id < 179 || id > 182);
+            return id !== 0 && id !== 8 && id !== 25 && id !== 30 && id !== 153 && id !== 194 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && !THIN_PLANT[id];
         }
 
         function isPlayerOnLadder(px = player.x, py = player.y, pz = player.z) {
@@ -29161,18 +29564,142 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             for (let i = 0; i < size * size; i++) { px[i * 4] = a[i] * 255; px[i * 4 + 1] = b[i] * 255; px[i * 4 + 2] = 0; px[i * 4 + 3] = 255; }
             return px;
         }
+        function usePuffs() { // the soft heaps as a picture for clouds, fire and smoke; painted when it is needed for the first time
+            if (cloudTex) { gl.bindTexture(gl.TEXTURE_2D, cloudTex); return; }
+            cloudTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, cloudTex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, paintClouds(256));
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+            gl.generateMipmap(gl.TEXTURE_2D);
+        }
+        // ---- 🔥 Fire that looks real. Every flame is a sheet that turns to you; the fire program lets it climb, bends it with moving noise and colours it by its heat
+        const burningMobs = new Map(), fireCells = new Map(), ashes = [], torchTips = []; // who burns, which blocks burn, where something has just burned up, torches near you
+        const FIRE_VIEW = { proj: null, view: null, world: null, turn: 0, last: 0, sent: false, whoosh: -9, pop: 0, loud: 0.1, rx: 1, rz: 0, ex: 0, ez: 1, ux: 0, uy: 1, uz: 0, k: 1, x: 0, y: 0, z: 0, al: 1 };
+        const FLAME_SHEET = 0, FLAME_SPARK = 1, FLAME_SMOKE = 2, FLAME_LIGHT = 3, FLAME_CORNERS = [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]];
+        // The fire that we paint now: its foot, its size, how strong it is to be seen. Its sheets look at your eye; seen from above they lean back a little
+        function aimFire(x, y, z, k, al) {
+            const F = FIRE_VIEW, c = camPosVec3, v = F.view, l = Math.hypot(c[0] - x, c[2] - z), near = l > 0.25;
+            F.x = x; F.y = y; F.z = z; F.k = k; F.al = al;
+            F.ex = near ? (c[0] - x) / l : -v[8]; F.ez = near ? (c[2] - z) / l : v[0]; F.rx = F.ez; F.rz = -F.ex;
+            const ux = 0.42 * v[1], uy = 0.58 + 0.42 * v[5], uz = 0.42 * v[9], ul = Math.hypot(ux, uy, uz) || 1; F.ux = ux / ul; F.uy = uy / ul; F.uz = uz / ul;
+        }
+        function putCorner(o, x, y, z, u, v, kind, seed, power, al) { const V = skyVerts; V[o] = x; V[o + 1] = y; V[o + 2] = z; V[o + 3] = u; V[o + 4] = v; V[o + 5] = kind; V[o + 6] = seed; V[o + 7] = power; V[o + 8] = al; }
+        // One picture of the fire: side = to the right of its foot, up, front = towards your eye, half = half its width
+        function putFlame(kind, side, up, front, half, high, seed, power, al) {
+            const F = FIRE_VIEW, k = F.k, x = F.x + (F.rx * side + F.ex * front) * k, y = F.y + up * k, z = F.z + (F.rz * side + F.ez * front) * k, c = camPosVec3, d = Math.hypot(x - c[0], y - c[1], z - c[2]);
+            al *= F.al * (kind === FLAME_LIGHT ? 1 : Math.max(0, Math.min(1, (d - 0.35) / 0.9))); if (al < 0.01) return; // a flame right in your eye would hide everything
+            if (skyLen + 54 > skyVerts.length) sendFlames();
+            for (const q of FLAME_CORNERS) { const w = half * k * q[0], h = high * k * q[1]; putCorner(skyLen, x + F.rx * w + F.ux * h, y + F.uy * h, z + F.rz * w + F.uz * h, q[0], q[1], kind, seed, power, al); skyLen += 9; }
+        }
+        function putGroundLight(half, al) { // the fire shines on the ground around it
+            const F = FIRE_VIEW; if (al * F.al < 0.01) return; if (skyLen + 54 > skyVerts.length) sendFlames(); half *= F.k;
+            for (const q of FLAME_CORNERS) { putCorner(skyLen, F.x + half * q[0], F.y + 0.045, F.z - half * (q[1] * 2 - 1), q[0], q[1], FLAME_LIGHT, 0, 1, al * F.al); skyLen += 9; }
+        }
+        const flicker = (s) => 0.88 + 0.12 * Math.sin(elapsed * 18.85 + s * 40) * Math.sin(elapsed * 7.854 + s);
+        function putSparks(n, seed, wide, low, high, f) { // little pieces that glow, dance up and go out
+            for (let i = 0; i < n; i++) {
+                const long = 0.8 + 0.9 * ((i * 0.618 + seed) % 1), q = (elapsed / long + i * 0.377 + seed) % 1, a = i * 2.4 + seed * 9, z = 0.5 + 0.8 * ((i * 0.71) % 1), r = wide * (0.33 + q);
+                putFlame(FLAME_SPARK, Math.sin(a + q * 4 + Math.sin(elapsed * 3 + i)) * r, low + ((i * 0.37) % 1) * high * 0.6 + q * high, Math.cos(a * 1.7) * r, 0.013 * z, 0.034 * z, 0, Math.pow(1 - q, 1.5), (1 - q * q) * (0.6 + 0.4 * Math.sin(elapsed * 40 + i * 9)) * f);
+            }
+        }
+        function putSmoke(n, seed, low, up, thin, thick, f, hot) { // puffs that rise, spread and fade
+            for (let i = 0; i < n; i++) {
+                const q = (elapsed / 3.2 + i / n + seed) % 1, half = thin + thick * q;
+                putFlame(FLAME_SMOKE, Math.sin(i * 2.1 + q * 2 + seed * 5) * 0.16 + 0.25 * q * q, low + q * up - half * 0.5, -0.33, half, half * 2, i * 0.37 + seed, Math.max(0, hot - q * 1.4), Math.min(1, q * 6) * Math.pow(1 - q, 1.1) * f);
+            }
+        }
+        // A burning body: f = how strong the fire is, yaw = where it looks (its arms burn too)
+        function burnBody(x, y, z, yaw, k, f, seed, far, see) {
+            const S = seed, near = far < 16, high = 0.4 + 0.6 * f;
+            aimFire(x, y, z, k, see);
+            putGroundLight(1.6, 0.62 * f * flicker(S));
+            putFlame(FLAME_LIGHT, 0, -0.40, -0.34, 1.75, 3.2, 0, 1, 0.26 * f * flicker(S + 0.3));
+            putSmoke(near ? 7 : 4, S, 1.55, 2.6, 0.24, 0.62, 0.60 * f, 0.28);
+            putFlame(FLAME_SHEET, -0.03, -0.10, -0.32, 0.86, 2.95 * high, S + 0.13, 1, f); putFlame(FLAME_SHEET, 0.10, -0.08, -0.28, 0.74, 2.45 * high, S + 0.57, 1, 0.95 * f);
+            if (far < 30) putFlame(FLAME_SHEET, -0.16, -0.08, -0.24, 0.60, 2.1 * high, S + 0.83, 0.9, 0.9 * f);
+            if (far < 30) { // in front of the body: over the legs, on both arms, and the hair
+                putFlame(FLAME_SHEET, -0.05, -0.10, 0.30, 0.64, 1.9 * high, S + 0.31, 0.56, 0.80 * f);
+                const F = FIRE_VIEW, fx = Math.sin(yaw), fz = Math.cos(yaw), X = F.x, Z = F.z;
+                for (const s of [-1, 1]) { F.x = X + (fx * 0.42 + fz * 0.34 * s) * k; F.z = Z + (fz * 0.42 - fx * 0.34 * s) * k; putFlame(FLAME_SHEET, 0, 1.12, 0.14, 0.22, 0.95 * high, S + 0.84 + s * 0.07, 0.72, 0.90 * f); }
+                F.x = X; F.z = Z;
+                putFlame(FLAME_SHEET, 0.02, 1.70, 0.30, 0.36, 1.0 * high, S + 0.45, 1, 0.95 * f); putFlame(FLAME_SHEET, -0.14, 1.64, 0.32, 0.20, 0.7 * high, S + 0.05, 0.9, 0.9 * f);
+            }
+            putSparks(near ? 26 : far < 30 ? 10 : 0, S, 0.55, 0.2, 2.1, f);
+        }
+        // Fire on the ground, or on the side of something that burns (sx, sz: on which side that is)
+        function burnBlock(x, y, z, stands, sx, sz, f, seed, far, see, crowd) {
+            const S = seed, near = far < 16, high = 0.35 + 0.65 * f, foot = stands ? -0.06 : 0;
+            aimFire(x + 0.5 + sx * 0.34, y, z + 0.5 + sz * 0.34, 1, see);
+            if (stands) putGroundLight(1.5, 0.50 * f * flicker(S) * crowd);
+            putFlame(FLAME_LIGHT, 0, -0.35, -0.36, 1.25, 2.4, 0, 1, 0.22 * f * flicker(S + 0.3) * crowd);
+            if (far < 30) putSmoke(near ? 4 : 2, S, 1.0, 2.5, 0.20, 0.52, 0.42 * f, 0.30);
+            putFlame(FLAME_SHEET, -0.04, foot, -0.32, 0.66, 1.65 * high, S, 1, 0.96 * f); putFlame(FLAME_SHEET, 0.22, foot, -0.04, 0.44, 1.20 * high, S + 0.31, 1, 0.92 * f);
+            if (far < 30) { putFlame(FLAME_SHEET, -0.22, foot, 0.12, 0.42, 1.05 * high, S + 0.57, 0.95, 0.92 * f); putFlame(FLAME_SHEET, 0.04, foot, 0.34, 0.54, 0.85 * high, S + 0.73, 0.82, 0.86 * f); }
+            if (near) putSparks(7, S, 0.42, 0.1, 1.5, f);
+        }
+        function burnTorch(x, y, z, seed, see) {
+            aimFire(x, y, z, 1, see);
+            putFlame(FLAME_LIGHT, 0, -0.26, -0.03, 0.36, 0.72, 0, 1, 0.34 * flicker(seed)); putSmoke(2, seed, 0.30, 0.42, 0.03, 0.07, 0.20, 0.2);
+            putFlame(FLAME_SHEET, 0, -0.09, 0, 0.125, 0.46, seed, 1, 1); putFlame(FLAME_SHEET, 0.01, -0.08, 0.05, 0.075, 0.28, seed + 0.4, 1, 0.9);
+        }
+        // Something has just burned up: the last flames sink, smoke and sparks rise
+        function burnAsh(a, see) {
+            const q = (elapsed - a.at) / 1.7, f = Math.max(0, 1 - q * 1.7), S = a.seed; aimFire(a.x, a.y, a.z, a.k, see);
+            putGroundLight(1.3, 0.5 * f);
+            for (let i = 0; i < 6; i++) { const p = q * 1.25 - i * 0.05; if (p > 0 && p < 1) putFlame(FLAME_SMOKE, Math.sin(i * 2.4 + S * 9) * (0.16 + 0.3 * p), 0.15 + i * 0.22 + p * 1.3 - 0.3, -0.1 + i * 0.03, 0.26 + 0.5 * p, 0.52 + p, i * 0.31 + S, Math.max(0, 0.25 - p), 0.62 * Math.min(1, p * 7) * Math.pow(1 - p, 1.2)); }
+            if (f > 0) { putFlame(FLAME_SHEET, -0.05, -0.06, 0, 0.55, 1.5 * f + 0.2, S, 0.6 + 0.4 * f, f); putFlame(FLAME_SHEET, 0.16, -0.06, 0.1, 0.36, 1.0 * f + 0.15, S + 0.4, 0.6 + 0.4 * f, f); }
+            putSparks(14, S, 0.5, 0.1, 1.9, Math.max(0, 1 - q));
+        }
+        function sendFlames() {
+            const F = FIRE_VIEW, t = elapsed, go = (n) => (t * n) % 1; if (!skyLen) return;
+            gl.useProgram(flameProg);
+            gl.uniformMatrix4fv(flameLoc.uProj, false, F.proj); gl.uniformMatrix4fv(flameLoc.uView, false, F.view);
+            gl.activeTexture(gl.TEXTURE0); usePuffs(); gl.uniform1i(flameLoc.uPuff, 0);
+            gl.uniform4f(flameLoc.uGo, go(0.4375), go(0.8125), go(1.0625), go(1.625)); gl.uniform2f(flameLoc.uRise, go(0.0625), go(0.125));
+            if (vaoEnabled && skyVao) bindGpuVao(skyVao); else skyAttribs();
+            gl.bindBuffer(gl.ARRAY_BUFFER, skyVbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, skyVerts.subarray(0, skyLen));
+            gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE); // light is added, smoke covers
+            gl.drawArrays(gl.TRIANGLES, 0, skyLen / 9);
+            gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND);
+            if (vaoEnabled && skyVao) bindGpuVao(null);
+            skyLen = 0; F.sent = true;
+        }
+        // All fires of this picture, the far ones first. Answer: whether something was painted
+        function drawFires(proj, view, fogFar) {
+            const F = FIRE_VIEW, c = camPosVec3, dt = Math.max(0, Math.min(0.1, elapsed - F.last)), list = [], sees = (x, y, z, r, up) => isChunkInFrustum(frustumPlanes24, x - r, y - 0.6, z - r, x + r, y + up, z + r);
+            F.last = elapsed; F.proj = proj; F.view = view; F.turn++; let ear = 99, cells = 0;
+            if (F.world !== world) { F.world = world; burningMobs.clear(); fireCells.clear(); ashes.length = 0; }
+            const add = (x, y, z, r, up, paint) => { const far = Math.hypot(x - c[0], y + 0.8 - c[1], z - c[2]), see = Math.max(0, Math.min(1, (fogFar * 0.96 - far) / (fogFar * 0.35))); if (see > 0 && far < 90 && sees(x, y, z, r, up)) list.push([far, paint, see]); return far; };
+            for (const m of mobs) {
+                if (!m.sunBurning && !m._fire) continue;
+                const rides = m.type === 'chicken_jockey', k = getMobScale(m) * (rides ? 0.56 : 1), y = m.y + (m.hopY || 0) + (rides ? 0.16 : 0), fresh = !burningMobs.has(m); let b = burningMobs.get(m);
+                m._fire = Math.max(0, Math.min(1, (m._fire || 0) + (m.sunBurning ? dt * 2.4 : -dt * 1.8))); if (!m._fire && !m.sunBurning) { burningMobs.delete(m); continue; } // it went out: water or a roof
+                if (fresh) burningMobs.set(m, b = { x: 0, y: 0, z: 0, k: 1, turn: 0, seed: hash2(Math.floor(m.x * 7), Math.floor(m.z * 7), 611) });
+                b.x = m.x; b.y = y; b.z = m.z; b.k = k; b.turn = F.turn;
+                const far = add(m.x, y, m.z, 1.9 * k, 4.4 * k, (d, see) => burnBody(b.x, b.y, b.z, m.yaw || 0, k, m._fire, b.seed, d, see)); ear = Math.min(ear, far);
+                if (fresh && far < 22 && elapsed - F.whoosh > 0.9) { F.whoosh = elapsed; F.loud = 0.30 * Math.exp(-far / 11); if (active && !paused) playCraftSfx('whoosh'); }
+            }
+            for (const [m, b] of burningMobs) if (b.turn !== F.turn) { burningMobs.delete(m); if (!mobs.includes(m)) ashes.push({ x: b.x, y: b.y, z: b.z, k: b.k, at: elapsed, seed: b.seed }); }
+            for (const ch of world.chunks.values()) if (ch.fires) cells += ch.fires.length / 6;
+            const crowd = 1 / Math.sqrt(1 + cells * 0.25); // many fires side by side are not brighter than the sun
+            if (cells) for (const ch of world.chunks.values()) for (let i = 0; ch.fires && i < ch.fires.length; i += 6) {
+                const [x, y, z, stands, sx, sz] = ch.fires.slice(i, i + 6), key = `${x},${y},${z}`; let b = fireCells.get(key);
+                if (!b) fireCells.set(key, b = { x: x + 0.5, y, z: z + 0.5, k: 0.62, turn: 0, from: elapsed, seed: hash2(x, z * 3 + y, 613) }); b.turn = F.turn;
+                const f = Math.max(0.05, Math.min(1, (elapsed - b.from) * 2.6)), far = add(b.x, y, b.z, 1.6, 3.6, (d, see) => burnBlock(x, y, z, stands, sx, sz, f, b.seed, d, see, crowd)); ear = Math.min(ear, far);
+            }
+            for (const [key, b] of fireCells) if (b.turn !== F.turn) { fireCells.delete(key); ashes.push({ x: b.x, y: b.y, z: b.z, k: b.k, at: elapsed, seed: b.seed }); }
+            for (let i = ashes.length - 1; i >= 0; i--) { const a = ashes[i], old = elapsed - a.at; if (old < -3 || old > 1.7 || i < ashes.length - 40) ashes.splice(i, 1); else if (old >= 0) add(a.x, a.y, a.z, 1.4 * a.k, 3.6 * a.k, (d, see) => burnAsh(a, see)); }
+            for (let i = 0; i < torchTips.length; i += 3) { const x = torchTips[i], y = torchTips[i + 1], z = torchTips[i + 2]; add(x, y, z, 0.4, 0.9, (d, see) => burnTorch(x, y, z, hash2(Math.floor(x * 9), Math.floor(z * 9 + y), 619), see)); }
+            if (ear < 15 && active && !paused && elapsed > F.pop) { F.pop = elapsed + 0.07 + Math.random() * 0.34; F.loud = 0.16 * Math.exp(-ear / 6) * (0.5 + Math.random() * 0.5); playCraftSfx('crackle'); } else if (F.pop > elapsed + 2) F.pop = 0;
+            if (!list.length) return false;
+            F.sent = false; list.sort((a, b) => b[0] - a[0]); for (const [far, paint, see] of list) paint(far, see);
+            sendFlames(); return F.sent;
+        }
         // From below the clouds are painted behind the whole world; when you fly above them they lie under you
         function drawClouds(proj, view, tone, above) {
             gl.useProgram(cloudProg);
             gl.activeTexture(gl.TEXTURE0);
-            if (cloudTex) gl.bindTexture(gl.TEXTURE_2D, cloudTex);
-            else {
-                cloudTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, cloudTex);
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, paintClouds(256));
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-                gl.generateMipmap(gl.TEXTURE_2D);
-            }
+            usePuffs();
             const high = Math.max(12, Math.abs(CLOUD_Y - camPosVec3[1])), storm = weatherIntensity, dull = 1 - 0.42 * storm, c = camPosVec3;
             gl.uniform1i(cloudLoc.uPuff, 0);
             gl.uniformMatrix4fv(cloudLoc.uProj, false, proj); gl.uniformMatrix4fv(cloudLoc.uView, false, view);
@@ -29818,7 +30345,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             }
             drawPolice();
             // 🔥 Rising glowing 3D spark embers drifting off live ground Fires (176)!
-            if (activeFires.size > 0) {
+            if (activeFires.size > 0 && !flameProg) {
                 for (const f of activeFires.values()) {
                     if (Math.hypot(f.x - player.x, f.z - player.z) > 28) continue;
                     for (let e = 0; e < 2; e++) {
@@ -29834,6 +30361,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             // 🔥 Authentic Minecraft Torch Flickering Flame Core + Tiny Smoke Wisp above nearby Torches (30) & Blaze Spawners (161)!
             {
                 const tpx = Math.floor(player.x), tpy = Math.floor(player.y), tpz = Math.floor(player.z);
+                torchTips.length = 0;
                 for (let tx = tpx - 10; tx <= tpx + 10; tx++) {
                     for (let tz = tpz - 10; tz <= tpz + 10; tz++) {
                         for (let ty = Math.max(1, tpy - 4); ty <= Math.min(CH - 2, tpy + 6); ty++) {
@@ -29844,6 +30372,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                                 const tipX = tx + 0.5 + (isWall ? td.dx * 0.18 : 0);
                                 const tipY = ty + (isWall ? 0.81 : 0.65);
                                 const tipZ = tz + 0.5 + (isWall ? td.dz * 0.18 : 0);
+                                if (flameProg) { torchTips.push(tipX, tipY, tipZ); continue; }
                                 const flk = 0.055 + Math.sin(elapsed * 16 + tx * 3.1 + tz * 2.7) * 0.015;
                                 pushBox(dynVerts, tipX - flk, tipY - flk * 0.5, tipZ - flk, flk * 2, flk * 2.2, flk * 2, [1.0, 0.86, 0.25]);
                                 const smP = ((elapsed * 0.85 + tx * 0.41 + tz * 0.29) % 1);
@@ -29995,8 +30524,8 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 queueAnimal(m, body.species, body.look, body);
                 pushMonsterEffects(m, bob);
                 dynMul = 1; // flames & love hearts glow
-                // ☀️🔥 Flickering 3D SUNLIGHT FLAMES around burning Zombies!
-                if (m.sunBurning) {
+                // ☀️🔥 Flames around burning zombies, for graphics chips without the fire program
+                if (m.sunBurning && !flameProg) {
                     const fWave = Math.sin(elapsed * 22 + m.x * 3) * 0.08;
                     const fWave2 = Math.cos(elapsed * 19 + m.z * 3) * 0.08;
                     B(-0.42 + fWave, 0.12, -0.32, 0.20, 0.92 + fWave, 0.20, [1.0, 0.42, 0.05]);
@@ -30102,6 +30631,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             if (cloudProg && dimension === 'overworld' && camPosVec3[1] > CLOUD_Y + 2) { drawClouds(proj, view, skyState.cloud, true); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.useProgram(colorProg); } // you fly over the clouds
 
             if (dimension === 'cube' && skyProg && !inFort(player.x, player.y, player.z) && !inBankVault(player.x, player.y, player.z) && !inVents(player.x, player.y, player.z)) { drawFireworks(proj, view); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.useProgram(colorProg); } // 🎆
+            if (flameProg && drawFires(proj, view, fogFarVal)) { gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.useProgram(colorProg); } // 🔥
 
             // Pass 4: rain or snow, tested against the depth of the finished scene — a roof, tree or hill in front simply hides it
             if (dynFloatLen > rainStart) {
@@ -30290,7 +30820,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const biome = world.getBiomeAt(Math.floor(player.x), Math.floor(player.z));
             const bLabels = {
                 forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Snow',
-                cherry: '🌸 Cherry Grove', jungle: '🌴 Jungle', badlands: '🏜️ Badlands',
+                cherry: '🌸 Cherry Grove', jungle: '🌴 Jungle', bamboo: '🎋 Bamboo Jungle', badlands: '🏜️ Badlands',
                 taiga: '🌲 Taiga', swamp: '🐸 Swamp', mushroom: '🍄 Mushroom', ocean: '🌊 Ocean',
                 nether: '🔥 The Nether', basalt_deltas: '🌋 Basalt Deltas', soul_sand_valley: '💀 Soul Sand Valley', nether_wastes: '🔥 Nether Wastes', crimson_forest: '🍄 Crimson Forest', warped_forest: '🌿 Warped Forest', end: '🌌 The End', cube_heaven: '🧊 Cube-a-Verse'
             };
@@ -30326,8 +30856,8 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
 
         function renderHUD() {
             hctx.clearRect(0, 0, W, H);
-            if (!gl) { H_API.drawOverlay(hctx, W, H, '⛏️ CUBECRAFT 3D', 'WebGL is unavailable in this browser.', '#f59e0b'); return; }
-            if (!active) { H_API.drawOverlay(hctx, W, H, '⛏️ CUBECRAFT 3D MINECRAFT+', 'Infinite Biomes, Ambient Occlusion, Wolves, Creepers, Beds, Bows & Flying! Press START!', '#4ade80'); return; }
+            if (!gl) { H_API.drawOverlay(hctx, W, H, '⛏️ CCUBECRAFT 3D', 'WebGL is unavailable in this browser.', '#f59e0b'); return; }
+            if (!active) { H_API.drawOverlay(hctx, W, H, '⛏️ CCUBECRAFT 3D MINECRAFT+', 'Infinite Biomes, Ambient Occlusion, Wolves, Creepers, Beds, Bows & Flying! Press START!', '#4ade80'); return; }
 
             drawNightmareScreen(W, H);
             const biome = world.getBiomeAt(Math.floor(player.x), Math.floor(player.z));
@@ -30855,7 +31385,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                             hctx.fillStyle = eId === 123 ? '#e6e4a8' : '#1e1b4b';
                         } else {
                             const topId = world.get(px0 + dx, WATER_Y, pz0 + dz);
-                            const bmCols = { desert: '#eab308', badlands: '#c25e2c', snow: '#e2e8f0', taiga: '#166534', cherry: '#f9a8d4', jungle: '#16a34a', swamp: '#3f6212', mushroom: '#8b5cf6', forest: '#15803d', plains: '#4ade80', ocean: '#0284c7' };
+                            const bmCols = { desert: '#eab308', badlands: '#c25e2c', snow: '#e2e8f0', taiga: '#166534', cherry: '#f9a8d4', jungle: '#16a34a', bamboo: '#65a30d', swamp: '#3f6212', mushroom: '#8b5cf6', forest: '#15803d', plains: '#4ade80', ocean: '#0284c7' };
                             hctx.fillStyle = topId === 8 ? '#0284c7' : (bmCols[bm] || '#4ade80');
                         }
                         hctx.fillRect(mx0 + 5 + (dx + rad) * cell, my0 + 5 + (dz + rad) * cell, cell * 2.1, cell * 2.1);
@@ -31507,7 +32037,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             }
             spawnMobsAround(player.x, player.z);
             syncHUD();
-            announceStatus('⛏️ CubeCraft 3D Minecraft+! 10 Hearts, Hunger, XP, Wolves, Creepers, Beds, Bows, Ambient Occlusion & Creative 2× Jump Fly!');
+            announceStatus('⛏️ CCubeCraft 3D Minecraft+! 10 Hearts, Hunger, XP, Wolves, Creepers, Beds, Bows, Ambient Occlusion & Creative 2× Jump Fly!');
             const pBtn = document.getElementById('btn-cubecraft-pause');
             if (pBtn) pBtn.textContent = '⏸️ Pause';
         }
@@ -31557,7 +32087,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
 
         function stop() {
             autosave();
-            fadeRainAudioNow(); // 🔇 closing/stopping CubeCraft silences the rain instantly!
+            fadeRainAudioNow(); // 🔇 closing/stopping CCubeCraft silences the rain instantly!
             active = false; paused = false; mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null; cancelEatingHold();
             showGameOver();
             lastJumpBtnTap = lastSpaceTap = lastDownTap = 0;
@@ -33548,11 +34078,11 @@ announceStatus({
             }
         });
 
-        // 🏠🌐 CUBECRAFT 3D ONLINE MULTIPLAYER (2P-4P SHARED WORLD VIA CUBEJOIN!)
+        // 🏠🌐 CCUBECRAFT 3D ONLINE MULTIPLAYER (2P-4P SHARED WORLD VIA CUBEJOIN!)
         if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
             global.CubeJoin.registerOnline2P('cubecraft', {
-                title: '⛏️ CubeCraft 3D Online',
-                desc: 'Play CubeCraft 3D together (2P–4P)! Share your world seed, block builds, craters & Titan Mechs — see each other live in 3D!',
+                title: '⛏️ CCubeCraft 3D Online',
+                desc: 'Play CCubeCraft 3D together (2P–4P)! Share your world seed, block builds, craters & Titan Mechs — see each other live in 3D!',
                 allowSolo: true,
                 allowLocal2P: false,
                 allowMultiCount: true,
@@ -33611,14 +34141,14 @@ announceStatus({
                     paused = false;
                     addPopup(
                         onlineRole === 'host'
-                            ? `🌐 CUBECRAFT ONLINE (${onlineRoster.length || 2}P) — YOU CONTROL THE MODES!`
-                            : `🌐 CUBECRAFT ONLINE (${onlineRoster.length || 2}P) — JOINING HOST!`,
+                            ? `🌐 CCUBECRAFT ONLINE (${onlineRoster.length || 2}P) — YOU CONTROL THE MODES!`
+                            : `🌐 CCUBECRAFT ONLINE (${onlineRoster.length || 2}P) — JOINING HOST!`,
                         '#4ade80'
                     );
                     announceStatus(
                         onlineRole === 'host'
-                            ? `🌐 Connected to CubeCraft 3D Online (👑 HOST)! Your friends spawn right in front of you and match your modes!`
-                            : `🌐 Connected to CubeCraft 3D Online (👥 GUEST)! Spawning right beside the Host in the exact same mode!`
+                            ? `🌐 Connected to CCubeCraft 3D Online (👑 HOST)! Your friends spawn right in front of you and match your modes!`
+                            : `🌐 Connected to CCubeCraft 3D Online (👥 GUEST)! Spawning right beside the Host in the exact same mode!`
                     );
                     syncHUD();
                 },
@@ -33688,6 +34218,7 @@ announceStatus({
                         skyTargetPhase: typeof skyTargetPhase === 'number' ? Number(skyTargetPhase.toFixed(3)) : null,
                         weather,
                         codeRules: Object.assign({}, codeRules),
+                        oldLand: worlds.overworld ? worlds.overworld.getOldLand() : [],
                         godMode,
                         hauntedMode,
                         opMode,
@@ -33768,13 +34299,14 @@ announceStatus({
                             onlineEditLog.push([onlineEditSeq, bx, by, bz, bid]);
                             if (onlineEditLog.length > 200) onlineEditLog.shift();
                         }
+                        world.loosePlants.length = 0;
                         hostAppliedGuestSeq[key] = lastS;
                     }
                 },
                 packGuestInput() {
                     if (!onlineActive || onlineRole !== 'guest') return null;
                     const me = onlineRoster.find(r => r && r.slot === onlineSlot) || onlineRoster[onlineSlot] || { name: 'Guest', avatar: '🎮' };
-                    const editsOut = pendingGuestEdits.slice(-30);
+                    const editsOut = pendingGuestEdits.slice(-60);
                     return {
                         x: Number(player.x.toFixed(2)), y: Number(player.y.toFixed(2)), z: Number(player.z.toFixed(2)),
                         yaw: Number(player.yaw.toFixed(2)), pitch: Number(player.pitch.toFixed(2)),
@@ -33810,6 +34342,7 @@ announceStatus({
                         hudDirty = true;
                     }
                     // 1b) The host's 💻 Code rules shape the same land here
+                    if (Array.isArray(st.oldLand) && worlds.overworld && worlds.overworld.setOldLand(st.oldLand, player.x, player.z, gl) && dimension === 'overworld') { player.y = world.groundHeight(player.x, player.z) + 0.001; player.vy = 0; fallPeakY = player.y; }
                     useCodeRules(st.codeRules);
                     // 2) Sync exact dimension (Overworld / Nether / End) so players are never split across dimensions!
                     if (typeof st.dimension === 'string' && (st.dimension === 'overworld' || st.dimension === 'nether' || st.dimension === 'end' || st.dimension === 'cube') && st.dimension !== dimension) {
@@ -33899,6 +34432,7 @@ announceStatus({
                             guestAppliedSeq = seq;
                             world.set(bx, by, bz, bid);
                         }
+                        world.loosePlants.length = 0;
                     }
                     if (Array.isArray(st.craters) && st.craters.length > guestAppliedCraters) {
                         for (let ci = guestAppliedCraters; ci < st.craters.length; ci++) {

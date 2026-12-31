@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 200 unique Rubik's Cube arcade games (including Mint Detective, Untangle, Boomerang Blitz, Magnet Flip, Shadow Heist, Beat Maker DJ, Gravity Slingshot, Rail Switcher, Alchemy Lab, CubeCraft 3D 183-block Minecraft with Realistic Mode, Horses, Saplings &amp; Bone Meal, Make Your Game &amp; Battle... 2P–4P!) and watch CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 200 unique Rubik's Cube arcade games (including Mint Detective, Untangle, Boomerang Blitz, Magnet Flip, Shadow Heist, Beat Maker DJ, Gravity Slingshot, Rail Switcher, Alchemy Lab, CCubeCraft 3D 183-block Minecraft with Realistic Mode, Horses, Saplings &amp; Bone Meal, Make Your Game &amp; Battle... 2P–4P!) and watch CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
-    <meta property="og:description" content="200 unique Rubik's Cube arcade games (including Mint Detective, Untangle, Boomerang Blitz, Magnet Flip, Shadow Heist, Beat Maker DJ, Gravity Slingshot, Rail Switcher, Alchemy Lab, CubeCraft 3D 183-block Minecraft with Realistic Mode, Horses &amp; Bone Meal &amp; Make Your Game!), CubeTube cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
+    <meta property="og:description" content="200 unique Rubik's Cube arcade games (including Mint Detective, Untangle, Boomerang Blitz, Magnet Flip, Shadow Heist, Beat Maker DJ, Gravity Slingshot, Rail Switcher, Alchemy Lab, CCubeCraft 3D 183-block Minecraft with Realistic Mode, Horses &amp; Bone Meal &amp; Make Your Game!), CubeTube cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
     <meta property="og:url" content="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:image" content="https://colehua.github.io/cube4fun/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -40,10 +40,10 @@
     <script src="arcade-hopper-world.js?v=1"></script>
     <script src="arcade-block3d.js?v=5"></script>
     <script src="arcade-3d-fx.js?v=10"></script>
-    <script src="arcade-realism-fx.js?v=4"></script>
+    <script src="arcade-realism-fx.js?v=5"></script>
     <script src="arcade-multiplayer.js?v=12"></script>
     <script src="arcade-likes-history.js?v=7"></script>
-    <script src="game-home.js?v=9"></script>
+    <script src="game-home.js?v=10"></script>
     <script src="arcade-admin.js?v=2" defer></script>
     <style>
         @media (prefers-reduced-motion: no-preference) {
@@ -1650,7 +1650,7 @@
         body.switch-fullscreen-mode .game-panel.active > div:last-child:not(.runner-arena):not(.nintendo-switch-console):not(.hopper-direct-stage):not(.cubetube-theater-wrap) {
             display: none !important;
         }
-        /* FULLSCREEN ("BIG") CONTROLS SWITCH: starts ON by default; turning it OFF hides extra bars/clutter while ALWAYS keeping Jump & Forwards/Back/Left/Right visible in CubeCraft! */
+        /* FULLSCREEN ("BIG") CONTROLS SWITCH: starts ON by default; turning it OFF hides extra bars/clutter while ALWAYS keeping Jump & Forwards/Back/Left/Right visible in CCubeCraft! */
         body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .switch-bezel-bar,
         body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .joycon,
         body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .maze-diff-bar {
@@ -3855,7 +3855,7 @@
             border-radius: 999px;
             cursor: pointer;
         }
-        /* CubeCraft 3D Toolbar, Hotbar & Layered WebGL+HUD Viewport (modern-web-guidance: toolbar) */
+        /* CCubeCraft 3D Toolbar, Hotbar & Layered WebGL+HUD Viewport (modern-web-guidance: toolbar) */
         .cc-sr-only { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap; }
         .cc-toolbar, .cc-hotbar {
             display: flex;
@@ -4534,7 +4534,7 @@
         @media (pointer: coarse) {
             .cc-act-btn { min-block-size: 46px; min-inline-size: 96px; }
         }
-        /* CubeCraft 3D Native Crafting & Inventory Dialog (modern-web-guidance: dialog) */
+        /* CCubeCraft 3D Native Crafting & Inventory Dialog (modern-web-guidance: dialog) */
         .cc-craft-dialog {
             width: min(760px, calc(100vw - 24px));
             max-height: min(86dvh, 720px);
@@ -5046,7 +5046,7 @@
             outline: 3px solid #fde047;
             outline-offset: 2px;
         }
-        /* 👕 CubeCraft Skins Wardrobe Dialog */
+        /* 👕 CCubeCraft Skins Wardrobe Dialog */
         .cc-skins-preview-row {
             display: flex;
             flex-wrap: wrap;
@@ -5744,7 +5744,7 @@
             font-size: 0.68rem;
             color: #94a3b8;
         }
-        /* Big Screen Fix for CubeCraft 3D: show the ENTIRE game cleanly inside 100dvw x 100dvh on every device! */
+        /* Big Screen Fix for CCubeCraft 3D: show the ENTIRE game cleanly inside 100dvw x 100dvh on every device! */
         body.switch-fullscreen-mode .cube-ios-tabbar,
         body.switch-fullscreen-mode #panel-mega200 .cc-toolbar,
         body.switch-fullscreen-mode #panel-cubecraft .cc-touch-actions,
@@ -5882,7 +5882,7 @@
             font-size: 0.74rem !important;
             white-space: nowrap !important;
         }
-        /* 📱 CubeCraft on a phone: the many buttons wait behind "☰ More", the squares are small, and in the big view the picture takes the whole window */
+        /* 📱 CCubeCraft on a phone: the many buttons wait behind "☰ More", the squares are small, and in the big view the picture takes the whole window */
         .cc-tools-btn { display: none; }
         @media (max-width: 700px), (max-height: 500px) {
             .cc-tools-btn { display: inline-flex; background: linear-gradient(135deg, #7c3aed, #2563eb); border-color: #c4b5fd; }
@@ -6011,7 +6011,7 @@
             body.switch-fullscreen-mode #panel-cubecraft .cc-hotbar .cc-hotbar-inv-btn { position: static; width: auto; padding: 2px 5px !important; font-size: 0.62rem !important; }
             body.switch-fullscreen-mode #panel-cubecraft :is(.cc-overlay-dismount, .cc-overlay-second, .cc-overlay-police) { margin-block-end: 8px; }
         }
-        /* 🎁 CubeCraft Give Items to Online Friend Dialog */
+        /* 🎁 CCubeCraft Give Items to Online Friend Dialog */
         .cc-give-players {
             display: flex;
             flex-wrap: wrap;
@@ -6086,7 +6086,7 @@
             touch-action: manipulation;
         }
         .cc-give-send-btn:hover { background: #16a34a; }
-        /* Clean Fullscreen ("Big") for CubeCraft 3D when Controls switch is turned OFF:
+        /* Clean Fullscreen ("Big") for CCubeCraft 3D when Controls switch is turned OFF:
            Hide extra toolbars & clutter while ALWAYS keeping Jump / Fly up (.cc-overlay-jump), Fly down, Forwards/Back/Left/Right (.cc-dpad), Hotbar & Get Off Spider visible! */
         body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-toolbar,
         body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-bossbars,
@@ -9621,7 +9621,7 @@
                     💥 Cube Smash Fest <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('cubecraft')">
-                    ⛏️ CubeCraft 3D <span class="badge-best">best!</span> <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span>
+                    ⛏️ CCubeCraft 3D <span class="badge-best">best!</span> <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('battle')">
                     ⚔️ Battle... <span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P–4P!</span>
@@ -10067,7 +10067,7 @@
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head" style="flex-wrap: wrap; gap: 10px;">
                 <h2 id="games-picker-title">🎮 All 200 Unique Games &amp; 20 Videos</h2>
-                <input id="games-picker-search" type="search" autocomplete="off" placeholder="🔍 Search 200 unique games (Mint Detective, Untangle, Boomerang, Magnet Flip, Shadow Heist, Alchemy, CubeCraft)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
+                <input id="games-picker-search" type="search" autocomplete="off" placeholder="🔍 Search 200 unique games (Mint Detective, Untangle, Boomerang, Magnet Flip, Shadow Heist, Alchemy, CCubeCraft)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
@@ -10101,7 +10101,7 @@
                     <h3 class="games-picker-cat-title" style="color: #f97316;">💥 Smash Fest &amp; Physics Chaos</h3>
                     <div class="games-picker-grid">
                         <button type="button" class="games-picker-item" data-game-search="smashfest cube smash fest 3d cannon knock down physics blocks smash fest 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('smashfest')"><span>💥 Cube Smash Fest</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="cubecraft 3d minecraft voxel craft blocks build mine creative survival sandbox" onclick="pickGameFromDialog('cubecraft')"><span>⛏️ CubeCraft 3D</span><span class="badge-best">best!</span><span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="ccubecraft cubecraft 3d minecraft voxel craft blocks build mine creative survival sandbox" onclick="pickGameFromDialog('cubecraft')"><span>⛏️ CCubeCraft 3D</span><span class="badge-best">best!</span><span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="battle multiplayer 2p 3p 4p host join set code auto start arena fight pvp 3d" onclick="pickGameFromDialog('battle')"><span>⚔️ Battle... (2P–4P Multiplayer!)</span><span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P–4P!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="logbalance log balance minecraft blocks weight seesaw lava 2p bot countdown coop" onclick="pickGameFromDialog('logbalance')"><span>🪵 Log Balance (Minecraft 2P + Bot!)</span><span class="badge-best" style="background: linear-gradient(135deg, #b45309, #ea580c);">2P + BOT!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="coverrun cover run sniper gun npc cars walls block shots finish line easy normal hard 3d dash" onclick="pickGameFromDialog('coverrun')"><span>🎯 Cover Run (Sniper 3D)</span><span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">3D!</span></button>
@@ -13870,7 +13870,7 @@
 
             <div id="panel-cubecraft" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">⛏️ CubeCraft 3D <span class="badge-best">best!</span> <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">INFINITE 3D!</span></h2>
+                    <h2 class="game-title-text">⛏️ CCubeCraft 3D <span class="badge-best">best!</span> <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">INFINITE 3D!</span></h2>
                     <div class="game-score-display">
                         <span>CRAFT SCORE: <span id="cubecraft-score">0</span></span>
                         <span>HELD: <span id="cubecraft-stat2">Bare Hand</span></span>
@@ -13879,10 +13879,10 @@
                     </div>
                 </div>
                 <div id="cubecraft-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    ⛏️ CubeCraft 3D Minecraft+! ✨ Realistic Mode Shaders &amp; Rippling Water, 🐴 Rescue &amp; Ride Caged Horses, 🌱 Saplings &amp; 🦴 Bone Meal, 11 Biomes, 🏰 Haunted Castles &amp; ⚡ God Mode Titan Mechs!
+                    ⛏️ CCubeCraft 3D! ✨ Realistic Mode Shaders &amp; Rippling Water, 🐴 Rescue &amp; Ride Caged Horses, 🍄 Giant Mushrooms with 🦴 Bone Meal, 🎋 Bamboo &amp; Pandas, 12 Biomes, 🏰 Haunted Castles &amp; ⚡ God Mode Titan Mechs!
                 </div>
                 <p id="cubecraft-live-status" role="status" class="cc-sr-only"></p>
-                <div id="cubecraft-toolbar" class="cc-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="CubeCraft 3D mode, difficulty and world tools" aria-controls="canvas-cubecraft">
+                <div id="cubecraft-toolbar" class="cc-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="CCubeCraft 3D mode, difficulty and world tools" aria-controls="canvas-cubecraft">
                     <div role="group" aria-label="Game Mode">
                         <button id="btn-cc-survival" type="button" class="cc-tool-btn" aria-pressed="true" onclick="CubeCraftActions.setMode('survival')" title="Survival Mode: 10 Hearts, Hunger, XP, Wearable Armor, Wolves, Beds &amp; Night Mobs">⚔️ Survival</button>
                         <button id="btn-cc-creative" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.setMode('creative')" title="Creative Mode: Search ALL 193 blocks &amp; items (E) + Double-click Jump to Fly!">🎨 Creative</button>
@@ -13905,7 +13905,7 @@
                     </div>
                     <span role="separator" aria-orientation="vertical"></span>
                     <div role="group" aria-label="Difficulty Setting">
-                        <label for="cc-difficulty-select" class="cc-sr-only">CubeCraft Difficulty</label>
+                        <label for="cc-difficulty-select" class="cc-sr-only">CCubeCraft Difficulty</label>
                         <select id="cc-difficulty-select" class="cc-tool-select" onchange="CubeCraftActions.setDifficulty(this.value)" title="Peaceful: no evil mobs, raw food is fine. Easy: weak mobs, raw food is fine. Normal: cook your meat. Hard: very strong mobs and only one life!">
                             <option value="peaceful">🕊️ Peaceful (no evil mobs)</option>
                             <option value="easy">🙂 Easy</option>
@@ -13917,7 +13917,7 @@
                     <div role="group" aria-label="Crafting and World Options">
                         <button id="btn-cc-inventory" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openInventory()" title="Open Inventory &amp; Wearable Armor Slots (I)">🎒 Inventory (I)</button>
                         <button id="btn-cc-toolbar-craft" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openCraft()" title="Hand-craft a 🧰 Crafting Table (E) — place &amp; tap a Crafting Table to craft all other items!">🧰 Craft Table (E)</button>
-                        <button id="btn-cc-books" type="button" class="cc-tool-btn" style="border-color:#f59e0b;background:linear-gradient(135deg,rgba(120,53,15,0.75),rgba(30,41,59,0.92));color:#fef3c7;" onclick="CubeCraftBooks.open()" title="📚 Four funny story books about CubeCraft, about 100 pages each. Swipe to turn a page!">📚 Books</button>
+                        <button id="btn-cc-books" type="button" class="cc-tool-btn" style="border-color:#f59e0b;background:linear-gradient(135deg,rgba(120,53,15,0.75),rgba(30,41,59,0.92));color:#fef3c7;" onclick="CubeCraftBooks.open()" title="📚 Four funny story books about CCubeCraft, about 100 pages each. Swipe to turn a page!">📚 Books</button>
                         <button id="btn-cc-skins" type="button" class="cc-tool-btn" style="border-color:#f472b6;background:linear-gradient(135deg,rgba(190,24,93,0.42),rgba(30,41,59,0.92));color:#fdf2f8;" onclick="CubeCraftActions.openSkins()" title="Switch Faces, Draw Your Own Face (700 coins), Rainbow Outfits &amp; Upgrades!">👕 Skins</button>
                         <button id="btn-cc-give" type="button" class="cc-tool-btn" style="border-color:#4ade80;background:linear-gradient(135deg,rgba(21,128,61,0.45),rgba(30,41,59,0.92));color:#dcfce7;" onclick="CubeCraftActions.openGive()" title="Give food, blocks, tools, or any item to another online player!">🎁 Give</button>
                         <button id="btn-cc-find-friend" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleFriendFinder()" title="Show a big glowing arrow pointing straight to your online friend(s) — even through walls and hills!">🧭 Find Friend: OFF</button>
@@ -13943,12 +13943,12 @@
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">INFINITE 3D WEBGL VOXEL ENGINE • CUBECRAFT</span>
+                                <span class="switch-bezel-label">INFINITE 3D WEBGL VOXEL ENGINE • CCUBECRAFT</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-cj-cubecraft" type="button" class="cube-join-bezel-btn" data-cj-game="cubecraft" title="Host or Join a CubeCraft 3D Online World (2P-4P together!)" onclick="if(window.CubeJoin)CubeJoin.openLobby('cubecraft')">🏠 Host / Join</button>
+                                <button id="btn-cj-cubecraft" type="button" class="cube-join-bezel-btn" data-cj-game="cubecraft" title="Host or Join a CCubeCraft 3D Online World (2P-4P together!)" onclick="if(window.CubeJoin)CubeJoin.openLobby('cubecraft')">🏠 Host / Join</button>
                                 <button id="btn-cubecraft-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('cubecraft')" title="Pause / Resume (P)">⏸️ Pause</button>
-                                <button id="btn-cubecraft-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('cubecraft')" title="Start ⛏️ CubeCraft 3D">
+                                <button id="btn-cubecraft-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('cubecraft')" title="Start ⛏️ CCubeCraft 3D">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -13963,7 +13963,7 @@
                         </div>
                         <div class="fs-canvas-fit">
                             <div class="cc-stage-wrap">
-                                <canvas id="canvas-cubecraft" width="780" height="480" title="⛏️ CubeCraft 3D"></canvas>
+                                <canvas id="canvas-cubecraft" width="780" height="480" title="⛏️ CCubeCraft 3D"></canvas>
                                 <canvas id="canvas-cubecraft-hud" width="780" height="480" aria-hidden="true"></canvas>
                                 <div id="cc-haunted-overlay" hidden aria-hidden="true"></div>
                                 <div id="cc-game-over" class="cc-game-over" role="alertdialog" aria-labelledby="cc-game-over-title" aria-describedby="cc-game-over-why" hidden>
@@ -14008,7 +14008,7 @@
                         </div>
                     </div>
                 </div>
-                <div id="cubecraft-hotbar" class="cc-hotbar" role="toolbar" focusgroup="toolbar wrap" aria-label="CubeCraft Hotbar" aria-controls="canvas-cubecraft" style="margin-top:8px;">
+                <div id="cubecraft-hotbar" class="cc-hotbar" role="toolbar" focusgroup="toolbar wrap" aria-label="CCubeCraft Hotbar" aria-controls="canvas-cubecraft" style="margin-top:8px;">
                     <button type="button" class="cc-hotbar-slot is-empty" aria-pressed="true" onclick="CubeCraftActions.selectSlot(0)" title="Slot 1"><span class="cc-hb-num">1</span><span class="cc-hb-empty">·</span></button>
                     <button type="button" class="cc-hotbar-slot is-empty" aria-pressed="false" onclick="CubeCraftActions.selectSlot(1)" title="Slot 2"><span class="cc-hb-num">2</span><span class="cc-hb-empty">·</span></button>
                     <button type="button" class="cc-hotbar-slot is-empty" aria-pressed="false" onclick="CubeCraftActions.selectSlot(2)" title="Slot 3"><span class="cc-hb-num">3</span><span class="cc-hb-empty">·</span></button>
@@ -14029,8 +14029,8 @@
                     <button id="btn-cc-jump" type="button" class="cc-act-btn cc-act-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); CubeCraftActions.setJumpHold(true)" onpointerup="CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="CubeCraftActions.jump()" title="Jump (Space)" aria-label="Jump"></button>
                 </div>
                 <div class="cc-controls-hint" style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.84em; max-width: 860px; line-height: 1.48;">
-                    🎮 <strong>Minecraft+ Controls</strong>: <strong>▲▼◀▶ / WASD</strong> Walk • <strong>Hold Block</strong> Press directly on a block to mine • <strong>Tap Block</strong> Place / Use Bone Meal / Saddle &amp; Ride Horses / Open Crafting Table • <strong>I / E</strong> Inventory, Wearable Armor &amp; 183-Block Search • <strong>G</strong> ⚡ God Mode • <strong>B</strong> 🤖 Mech Beam • <strong>H</strong> Home!<br> • <strong>Q</strong> or <strong>🫳 Toss</strong> Toss 1 item (Shift+Q or hold: all) • <strong>Mined blocks</strong> drop on the ground: walk over them • <strong>If you die</strong> your items and green level dots wait where it happened: follow the green arrow!
-                    🌾 <strong>Breeding</strong>: hold <strong>🌾 Wheat</strong> and TAP a Cow/Sheep/Pig/Chicken to feed it (never hits!) — feed a second one in love to make a baby! Babies grow up in <strong>10 real minutes</strong>; next baby after <strong>1 real day</strong>. • 🌈 <strong>Place God Ore</strong> on the ground to summon a <strong>Titan Mech</strong> (a line of 10 summons a bonus Mech!) • 🌈⚔️ Dig up the ONE buried chest for the <strong>Rainbow Sword</strong> (Mech dies in 10 hits!) • 🏘️ Find <strong>Villages</strong> &amp; trade Emeralds with Villagers! • 🪑 <strong>Sit (Z)</strong> makes Mechs sit &amp; stay • 👻 <strong>Haunted Mode</strong> = scary ghosts &amp; goo! • 🐔🧟 Watch out for <strong>Chicken Jockeys</strong> at night! • 👑 OP Mode is bought <strong>once per account</strong> and syncs to all your phones (Mech eyes go rainbow!)
+                    🎮 <strong>Minecraft+ Controls</strong>: <strong>▲▼◀▶ / WASD</strong> Walk • <strong>Hold Block</strong> Press directly on a block to mine • <strong>Tap Block</strong> Place / Use Bone Meal / Saddle &amp; Ride Horses / Open Crafting Table • <strong>I / E</strong> Inventory, Wearable Armor &amp; Block Search • <strong>G</strong> ⚡ God Mode • <strong>B</strong> 🤖 Mech Beam • <strong>H</strong> Home!<br> • <strong>Q</strong> or <strong>🫳 Toss</strong> Toss 1 item (Shift+Q or hold: all) • <strong>Mined blocks</strong> drop on the ground: walk over them • <strong>If you die</strong> your items and green level dots wait where it happened: follow the green arrow!
+                    🌾 <strong>Breeding</strong>: hold <strong>🌾 Wheat</strong> and TAP a Cow/Sheep/Pig/Chicken to feed it (never hits!) — feed a second one in love to make a baby! Babies grow up in <strong>10 real minutes</strong>; next baby after <strong>1 real day</strong>. • 🌈 <strong>Place God Ore</strong> on the ground to summon a <strong>Titan Mech</strong> (a line of 10 summons a bonus Mech!) • 🌈⚔️ Dig up the ONE buried chest for the <strong>Rainbow Sword</strong> (Mech dies in 10 hits!) • 🏘️ Find <strong>Villages</strong> &amp; trade Emeralds with Villagers! • 🍄 <strong>Small mushrooms</strong> come out of the red and brown hats: they stay small until you use <strong>🦴 Bone Meal</strong>, then they are GIANT! • 🎋 <strong>Pandas</strong> live where bamboo grows • 🔥 <strong>Wool, leaves &amp; wood</strong> burn! • 🪑 <strong>Sit (Z)</strong> makes Mechs sit &amp; stay • 👻 <strong>Haunted Mode</strong> = scary ghosts &amp; goo! • 🐔🧟 Watch out for <strong>Chicken Jockeys</strong> at night! • 👑 OP Mode is bought <strong>once per account</strong> and syncs to all your phones (Mech eyes go rainbow!)
                 </div>
                 <dialog id="cubecraft-craft-dialog" class="cc-craft-dialog" closedby="closerequest" aria-labelledby="cc-craft-title">
                     <div class="cc-craft-header">
@@ -14113,7 +14113,7 @@
                 </dialog>
                 <dialog id="cubecraft-code-dialog" class="cc-craft-dialog" closedby="closerequest" aria-labelledby="cc-code-title">
                     <div class="cc-craft-header">
-                        <h1 id="cc-code-title">💻 CubeCraft Code</h1>
+                        <h1 id="cc-code-title">💻 CCubeCraft Code</h1>
                         <form method="dialog">
                             <button type="submit" value="close" class="cc-craft-close">✕ Close</button>
                         </form>
@@ -14151,7 +14151,7 @@
                 </dialog>
                 <dialog id="cubecraft-worlds-dialog" class="cc-craft-dialog" closedby="any" aria-labelledby="cc-worlds-title">
                     <div class="cc-craft-header">
-                        <h1 id="cc-worlds-title">🗺️ CubeCraft Worlds • Make Infinite Worlds!</h1>
+                        <h1 id="cc-worlds-title">🗺️ CCubeCraft Worlds • Make Infinite Worlds!</h1>
                         <form method="dialog">
                             <button type="submit" value="close" class="cc-craft-close">✕ Close</button>
                         </form>
@@ -14178,7 +14178,7 @@
                 </dialog>
                 <dialog id="cubecraft-skins-dialog" class="cc-craft-dialog" closedby="any" aria-labelledby="cc-skins-title">
                     <div class="cc-craft-header">
-                        <h1 id="cc-skins-title">👕 CubeCraft Skins Wardrobe</h1>
+                        <h1 id="cc-skins-title">👕 CCubeCraft Skins Wardrobe</h1>
                         <div style="display:inline-flex;align-items:center;gap:8px;">
                             <span id="cc-skins-coins" class="cc-skins-coins-pill" title="Your unified Cube4Fun Coins">💰 0</span>
                             <form method="dialog" style="margin:0;">
@@ -14188,9 +14188,9 @@
                     </div>
                     <div class="cc-craft-body">
                         <div class="cc-skins-preview-row">
-                            <canvas id="cc-skin-preview-canvas" width="180" height="220" aria-label="Live CubeCraft character outfit preview"></canvas>
+                            <canvas id="cc-skin-preview-canvas" width="180" height="220" aria-label="Live CCubeCraft character outfit preview"></canvas>
                             <div class="cc-skins-preview-info">
-                                <div style="font-weight:900;font-size:1rem;color:#f8fafc;">🧑‍🎨 Your CubeCraft Outfit</div>
+                                <div style="font-weight:900;font-size:1rem;color:#f8fafc;">🧑‍🎨 Your CCubeCraft Outfit</div>
                                 <div id="cc-skin-summary" style="font-size:0.86rem;font-weight:800;color:#7dd3fc;">🙂 Classic Smile • 👕 Blue Shirt • 🩳 Orange Shorts • 👟 Black Shoes</div>
                                 <div class="cc-skins-preview-actions">
                                     <button id="btn-cc-rename-active-face" type="button" class="cc-face-tool-btn cc-face-rename-trigger" onclick="CubeCraftActions.openRenameCustomFace()" hidden>🏷️ Name / Rename This Face</button>
@@ -19142,7 +19142,7 @@
     </div>
 
     <!-- ARCADE SYNTHESIS & GAME ENGINE SCRIPT -->
-    <script src="cubecraft-books.js?v=7"></script>
+    <script src="cubecraft-books.js?v=8"></script>
     <script src="arcade-mega-200-catalog.js?v=4"></script>
     <script src="game-packs.js?v=4"></script>
     <script>if (window.GameHome) window.GameHome._start();</script>
@@ -20065,7 +20065,7 @@
             { id: 'gm2_skyhop', label: '☁️ GM2: Sky Hopper' },
             { id: 'gm2_vortex', label: '🌌 GM2: Gravity Vortex' },
             { id: 'gm2_lumina', label: '✨ GM2: Lumina Match' },
-            { id: 'cubecraft', label: '⛏️ CubeCraft 3D' },
+            { id: 'cubecraft', label: '⛏️ CCubeCraft 3D' },
             { id: 'battle', label: '⚔️ Battle...' },
             { id: 'logbalance', label: '🪵 Log Balance (2P)' },
             { id: 'coverrun', label: '🎯 Cover Run' },
@@ -20663,7 +20663,7 @@
             if (!panel || !panel.classList) return;
             const resolvedGameId = gameId || (panel.id ? panel.id.replace('panel-', '') : '');
             let tray = panel.querySelector(':scope > .upgrade-tray');
-            // CubeCraft has its own dedicated "👕 Skins" wardrobe button in #cubecraft-toolbar — skip the generic top "Skin" tray only for CubeCraft.
+            // CCubeCraft has its own dedicated "👕 Skins" wardrobe button in #cubecraft-toolbar — skip the generic top "Skin" tray only for CCubeCraft.
             if (resolvedGameId === 'cubecraft' || panel.id === 'panel-cubecraft') {
                 if (tray) tray.remove();
                 return;
@@ -22967,7 +22967,7 @@
         if (window.visualViewport) for (const kind of ['resize', 'scroll']) window.visualViewport.addEventListener(kind, seePart);
         const noZoom = (e) => { if (e.type !== 'wheel' || e.ctrlKey) e.preventDefault(); }; // two fingers on the touchpad do not zoom a big game by accident
         function watchZoom(on) { for (const kind of ['wheel', 'gesturestart']) window[on ? 'addEventListener' : 'removeEventListener'](kind, noZoom, { passive: false }); seePart(); }
-        // 📱 On a phone the many buttons of CubeCraft wait behind "☰ More", so the picture gets the room
+        // 📱 On a phone the many buttons of CCubeCraft wait behind "☰ More", so the picture gets the room
         function toggleCubeCraftTools(on) {
             const panel = document.getElementById('panel-cubecraft'), btn = document.getElementById('btn-cc-tools'), bar = btn && btn.closest('.switch-bezel-bar'); if (!panel || !bar) return false;
             const open = typeof on === 'boolean' ? on : !panel.classList.contains('cc-tools-open');
@@ -50662,7 +50662,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             'arcade-extra-games-h.js?v=23',
             'arcade-extra-games-i.js?v=28',
             'arcade-extra-games-j.js?v=5',
-            'arcade-extra-games-k.js?v=110',
+            'arcade-extra-games-k.js?v=111',
             'arcade-extra-games-l.js?v=13',
             'arcade-extra-games-m.js?v=6',
             'arcade-extra-games-n.js?v=20',
@@ -50679,7 +50679,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             'arcade-extra-games-y.js?v=2',
             'arcade-chat.js?v=3',
             'arcade-extra-games-z.js?v=7',
-            'arcade-extra-games-za.js?v=4',
+            'arcade-extra-games-za.js?v=5',
             'arcade-extra-games-w.js?v=5',
             'arcade-mega-200-art.js?v=1',
             'arcade-mega-200-engines-a.js?v=3',

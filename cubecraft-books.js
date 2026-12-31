@@ -1,4 +1,4 @@
-// 📚 The story books of CubeCraft: comics full of word bubbles. Swipe to turn a page, or use the buttons and the arrow keys.
+// 📚 The story books of CCubeCraft: comics full of word bubbles. Swipe to turn a page, or use the buttons and the arrow keys.
 // The words are in media/books/<book>.txt: "= title | subtitle", "# chapter", "@picture", and one page per line ("/" = new paragraph).
 // Every page is a comic page with one or two pictures. The bubbles are inside the picture, next to the one who speaks; thoughts are clouds.
 // A real comic page has lines "> picture | words | 2: person 2 says it | 1! shouts it | 0? thinks it | *BOOM!*", one line per panel, an empty line between two pages.
@@ -122,7 +122,7 @@
         for (const b of BOOKS) {
             const c = el('button', 'cb-book'); c.type = 'button'; c.style.setProperty('--c', b.color); c.append(picture(b.id, b.cover), el('strong', '', b.title), el('span', '', b.about), el('em', '', was[b.id] > 0 ? `📖 Go on at page ${was[b.id] + 1}` : '✨ Start to read')); c.addEventListener('click', () => read(b.id)); box.append(c);
         }
-        dlg.replaceChildren(top('📚 CubeCraft Books'), box);
+        dlg.replaceChildren(top('📚 CCubeCraft Books'), box);
     }
     function read(id) {
         book = BOOKS.find((b) => b.id === id); const mine = book;

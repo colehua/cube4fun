@@ -72,7 +72,7 @@
         '  html.cube-realism-on .gm2-tab,',
         '  html.cube-realism-on .gm3-tab { transition: none !important; transform: none !important; }',
         '}',
-        '/* Keep CubeCraft stacked WebGL2 + 2D HUD canvases free of CSS filters to prevent Windows DWM/Intel Arc MPO blinking (tone grade runs inside CubeCraft shader) */',
+        '/* Keep CCubeCraft stacked WebGL2 + 2D HUD canvases free of CSS filters to prevent Windows DWM/Intel Arc MPO blinking (tone grade runs inside CCubeCraft shader) */',
         'html.cube-realism-on #panel-cubecraft canvas,',
         'html.cube-realism-on #panel-cubecraft.active canvas,',
         'html.cube-realism-on #canvas-cubecraft,',

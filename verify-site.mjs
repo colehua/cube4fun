@@ -104,7 +104,7 @@ function makeEl(id, tag = 'div') {
     };
 }
 
-// CubeCraft runs with local names for the built-ins: Node looks up every sandbox global slowly (browsers do not), this makes its tests 2-3 times faster
+// CCubeCraft runs with local names for the built-ins: Node looks up every sandbox global slowly (browsers do not), this makes its tests 2-3 times faster
 const BUILT_INS = 'Math, Map, Set, Array, Object, Number, String, JSON, Float32Array, Float64Array, Uint8Array, Uint8ClampedArray, Uint16Array, Int16Array, Int32Array, Uint32Array, DataView, parseInt, parseFloat';
 function runCubeCraft(sandbox, edit = (code) => code) {
     const code = edit(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8'));
@@ -807,7 +807,7 @@ try {
     hostSb.CubeJoin.leaveRoom(false);
     guestSb.CubeJoin.leaveRoom(false);
 
-    // Real-world regression: Host/Join with 1-hour cross-device clock skew AND CubeCraft 3D onStartMatch(matchCtx) object unpacking!
+    // Real-world regression: Host/Join with 1-hour cross-device clock skew AND CCubeCraft 3D onStartMatch(matchCtx) object unpacking!
     {
         const skewStore = new Map();
         const mkSkewClient = (gameId, clockOffsetMs, loadCubeCraft) => {
@@ -846,12 +846,12 @@ try {
         assert.equal(await ccGuest.CubeJoin.sendJoinRequest('DAD2P', 'Cole'), true);
         await ccHost.CubeJoin._pollNow();
         await ccGuest.CubeJoin._pollNow();
-        assert.equal(ccHost.CubeJoin.getState().uiView, 'playing', 'CubeCraft Host must auto-start at 2/2 even with 1h clock skew (no onStartMatch crash)');
-        assert.equal(ccGuest.CubeJoin.getState().uiView, 'playing', 'CubeCraft Guest must auto-start at 2/2 and never stay stuck on wait until all 2 players join');
+        assert.equal(ccHost.CubeJoin.getState().uiView, 'playing', 'CCubeCraft Host must auto-start at 2/2 even with 1h clock skew (no onStartMatch crash)');
+        assert.equal(ccGuest.CubeJoin.getState().uiView, 'playing', 'CCubeCraft Guest must auto-start at 2/2 and never stay stuck on wait until all 2 players join');
         const hostReg = ccHost.ExtraArcadeGames.registry.cubecraft;
         const guestReg = ccGuest.ExtraArcadeGames.registry.cubecraft;
-        assert.equal(hostReg.getDebugState().onlineRole, 'host', 'CubeCraft Host onlineRole must be string "host", not matchCtx object');
-        assert.equal(guestReg.getDebugState().onlineRole, 'guest', 'CubeCraft Guest onlineRole must be string "guest", not matchCtx object');
+        assert.equal(hostReg.getDebugState().onlineRole, 'host', 'CCubeCraft Host onlineRole must be string "host", not matchCtx object');
+        assert.equal(guestReg.getDebugState().onlineRole, 'guest', 'CCubeCraft Guest onlineRole must be string "guest", not matchCtx object');
         ccHost.CubeJoin.leaveRoom(false);
         ccGuest.CubeJoin.leaveRoom(false);
     }
@@ -928,13 +928,13 @@ try {
         assert.equal(await dGuest.CubeJoin.sendJoinRequest('DELAY9', 'Alex'), true, 'Guest must keep looking and join a room that appears moments later');
         assert.equal(dGuest.CubeJoin.getState().uiView, 'join_waiting', 'Delayed-room guest must land in join_waiting');
     }
-    pass('Unified Battle-style CubeJoin: 2-client Host/Join/Error/Auto-Start (Log Balance + CubeCraft 3D with 1h clock-skew guard) + Red Light Firebase/HTML verified');
+    pass('Unified Battle-style CubeJoin: 2-client Host/Join/Error/Auto-Start (Log Balance + CCubeCraft 3D with 1h clock-skew guard) + Red Light Firebase/HTML verified');
 } catch (err) {
     fail('Unified CubeJoin VM smoke test', err);
 }
 
 try {
-    // 4e. CubeCraft 3D Minecraft+ (#123): 171 unique tiles, 152 blocks, unlimited Creative fly, Wool as block, animal food drops, eat-on-press food!
+    // 4e. CCubeCraft 3D Minecraft+ (#123): 171 unique tiles, 152 blocks, unlimited Creative fly, Wool as block, animal food drops, eat-on-press food!
     const { sandbox } = makeBaseSandbox('cubecraft');
     let fakeNow = 1000;
     sandbox.performance = { now: () => fakeNow };
@@ -946,34 +946,36 @@ try {
     const CC = sandbox.CubeCraftActions;
     const reg = sandbox.ExtraArcadeGames.registry.cubecraft;
     assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
-    assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
-    assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
-    assert.equal(Core.ATLAS_TILES, 246, 'CubeCraft must have 246 painted tiles (215 materials + 23 flavours of grass, stone, sand, leaves... + the Cube Portal + 3 for the Bee Hive + 4 for the Bee Nest)');
-    assert.equal(Core.BLOCKS.filter(Boolean).length, 198, 'CubeCraft must have 198 blocks (Cube Portal 194, Bee Hive 196 and 197, Bee Nest 198 and 199, incl. 4 Saplings 179..182, Iron Bars 183, 5 Stairs 184..188, Crimson/Warped Nylium 189-190, Basalt 191, Blackstone 192 & Soul Soil 193)');
-    assert.ok(Core.ITEMS.b_179 && Core.ITEMS.b_180 && Core.ITEMS.b_181 && Core.ITEMS.b_182 && Core.ITEMS.b_183 && Core.ITEMS.bone_meal && Core.ITEMS.saddle && Core.ITEMS.egg_horse, 'CubeCraft must include 4 Saplings (179..182), Iron Bars (183), Bone Meal, Saddle & Horse Spawn Egg');
+    assert.equal(Core.MAX_HEARTS, 10, 'CCubeCraft must have authentic 10 Hearts');
+    assert.equal(Core.MAX_HUNGER, 10, 'CCubeCraft must have authentic 10 Hunger');
+    assert.equal(Core.ATLAS_TILES, 255, 'CCubeCraft must have 255 painted tiles (215 materials + 23 flavours of grass, stone, sand, leaves... + the Cube Portal + 3 for the Bee Hive + 4 for the Bee Nest + 7 for mushrooms + 2 for bamboo)');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 204, 'CCubeCraft must have 204 blocks (3 of giant mushrooms 200..202, small mushrooms 203 and 204, Bamboo 205, Cube Portal 194, Bee Hive 196 and 197, Bee Nest 198 and 199, incl. 4 Saplings 179..182, Iron Bars 183, 5 Stairs 184..188, Crimson/Warped Nylium 189-190, Basalt 191, Blackstone 192 & Soul Soil 193)');
+    assert.ok(Core.ITEMS.b_179 && Core.ITEMS.b_180 && Core.ITEMS.b_181 && Core.ITEMS.b_182 && Core.ITEMS.b_183 && Core.ITEMS.bone_meal && Core.ITEMS.saddle && Core.ITEMS.egg_horse, 'CCubeCraft must include 4 Saplings (179..182), Iron Bars (183), Bone Meal, Saddle & Horse Spawn Egg');
     assert.ok(Core.WOOD_BURNABLE_BLOCKS.has(4) && Core.WOOD_BURNABLE_BLOCKS.has(6) && Core.WOOD_BURNABLE_BLOCKS.has(17) && Core.WOOD_BURNABLE_BLOCKS.has(166) && Core.WOOD_BURNABLE_BLOCKS.has(174) && Core.WOOD_BURNABLE_BLOCKS.has(177) && Core.WOOD_BURNABLE_BLOCKS.has(178), 'WOOD_BURNABLE_BLOCKS must include wood logs, planks, Ladder, Oak Fence & wood-made blocks');
-    assert.ok(!Core.WOOD_BURNABLE_BLOCKS.has(1) && !Core.WOOD_BURNABLE_BLOCKS.has(2) && !Core.WOOD_BURNABLE_BLOCKS.has(3) && !Core.WOOD_BURNABLE_BLOCKS.has(9) && !Core.WOOD_BURNABLE_BLOCKS.has(14) && !Core.WOOD_BURNABLE_BLOCKS.has(33), 'WOOD_BURNABLE_BLOCKS must NEVER burn non-wood blocks (grass, dirt, stone, bricks, cobble, wool)');
+    assert.ok(!Core.WOOD_BURNABLE_BLOCKS.has(1) && !Core.WOOD_BURNABLE_BLOCKS.has(2) && !Core.WOOD_BURNABLE_BLOCKS.has(3) && !Core.WOOD_BURNABLE_BLOCKS.has(9) && !Core.WOOD_BURNABLE_BLOCKS.has(14) && [200, 201, 202, 203, 204].every((b) => !Core.WOOD_BURNABLE_BLOCKS.has(b)), 'Grass, dirt, stone, bricks, cobble and mushrooms must NEVER burn');
+    for (let b = 33; b <= 48; b++) assert.ok(Core.WOOD_BURNABLE_BLOCKS.has(b), `Wool ${b} burns like wood`);
+    for (const b of [5, 50, 53, 56, 59, 62, 65, 205]) assert.ok(Core.WOOD_BURNABLE_BLOCKS.has(b), `Leaves and bamboo burn like wood (${b})`);
     assert.equal(Core.MAX_GOD_ORE_PER_WORLD, 10, 'Rainbow God Ore must be limited to strictly 10 per world');
-    assert.ok(Core.CH >= 96 && Core.WATER_Y >= 60, `CubeCraft world must be extra deep to Bedrock (CH=${Core.CH}, WATER_Y=${Core.WATER_Y})`);
-    assert.ok(Core.OVERWORLD_BIOMES && Core.OVERWORLD_BIOMES.length >= 10, 'CubeCraft must have at least 10 Overworld biomes');
+    assert.ok(Core.CH >= 96 && Core.WATER_Y >= 60, `CCubeCraft world must be extra deep to Bedrock (CH=${Core.CH}, WATER_Y=${Core.WATER_Y})`);
+    assert.ok(Core.OVERWORLD_BIOMES && Core.OVERWORLD_BIOMES.length >= 10, 'CCubeCraft must have at least 10 Overworld biomes');
     // Sample wide Overworld coordinates to verify new biomes (cherry, jungle, badlands, taiga, swamp, desert, snow, forest, plains) generate!
     const foundBiomes = new Set();
     for (let x = -400; x <= 400; x += 25) for (let z = -400; z <= 400; z += 25) foundBiomes.add(Core.getBiomeAt(x, z, 2026));
     assert.ok(foundBiomes.size >= 8, `Overworld must generate at least 8 distinct biomes across map (got ${[...foundBiomes].join(',')})`);
-    assert.ok(Core.ITEMS.flint_steel && Core.ITEMS.ender_pearl && Core.ITEMS.eye_ender && Core.ITEMS.bone && Core.ITEMS.gunpowder && Core.ITEMS.blaze_rod && Core.ITEMS.nether_star, 'CubeCraft must include Flint & Steel, Ender Pearl, Eye of Ender, Bone, Gunpowder, Blaze Rod & Nether Star');
-    assert.ok(Core.ITEMS.b_157 && Core.ITEMS.b_158 && Core.ITEMS.b_161 && Core.ITEMS.b_162 && Core.ITEMS.b_163 && Core.ITEMS.god_ore, 'CubeCraft must include Piston (157), Sticky Piston (158), Mob Spawner (161), Wither Skull (162) & Rainbow God Ore (163 / god_ore)');
-    assert.ok(Core.ITEMS.b_168 && Core.ITEMS.b_170 && Core.ITEMS.b_172 && Core.ITEMS.b_174, 'CubeCraft must include Redstone Dust (168), Lever (170), Oak Pressure Plate (172) & Oak Trapdoor (174)');
+    assert.ok(Core.ITEMS.flint_steel && Core.ITEMS.ender_pearl && Core.ITEMS.eye_ender && Core.ITEMS.bone && Core.ITEMS.gunpowder && Core.ITEMS.blaze_rod && Core.ITEMS.nether_star, 'CCubeCraft must include Flint & Steel, Ender Pearl, Eye of Ender, Bone, Gunpowder, Blaze Rod & Nether Star');
+    assert.ok(Core.ITEMS.b_157 && Core.ITEMS.b_158 && Core.ITEMS.b_161 && Core.ITEMS.b_162 && Core.ITEMS.b_163 && Core.ITEMS.god_ore, 'CCubeCraft must include Piston (157), Sticky Piston (158), Mob Spawner (161), Wither Skull (162) & Rainbow God Ore (163 / god_ore)');
+    assert.ok(Core.ITEMS.b_168 && Core.ITEMS.b_170 && Core.ITEMS.b_172 && Core.ITEMS.b_174, 'CCubeCraft must include Redstone Dust (168), Lever (170), Oak Pressure Plate (172) & Oak Trapdoor (174)');
     assert.equal(Core.BLOCKS[100].item, 'b_168', 'Redstone Ore (100) must drop Redstone Dust (b_168)');
     assert.equal(Core.BLOCKS[100].dropQty, 4, 'Redstone Ore (100) must drop 4 Redstone Dust');
     for (const rid of ['lever', 'pressure_plate', 'trapdoor', 'redstone_block', 'redstone_dust']) {
-        assert.ok(Core.RECIPES.some(r => r.id === rid), `CubeCraft RECIPES must include ${rid}`);
+        assert.ok(Core.RECIPES.some(r => r.id === rid), `CCubeCraft RECIPES must include ${rid}`);
     }
-    assert.ok(Core.ITEMS.gold_helmet && Core.ITEMS.iron_chestplate && Core.ITEMS.diamond_leggings && Core.ITEMS.netherite_boots, 'CubeCraft must include wearable Helmet, Chestplate, Leggings & Boots armor');
-    assert.ok(Core.ITEMS.egg_creeper && Core.ITEMS.egg_warden && Core.ITEMS.egg_dragon && Core.ITEMS.egg_titan_mech && Core.ITEMS.egg_titan_mech.godOnly, 'CubeCraft must include Mob Spawn Eggs and God Mode Ultra Titan Mech Spawn Egg');
-    assert.ok(Core.ITEMS.wheat && Core.ITEMS.wheat.breedAnimal && Core.ITEMS.b_164 && Core.ITEMS.b_164.blockId === 164 && Core.ITEMS.b_164.breedAnimal, 'CubeCraft must include Wheat breeding item + Wheat Crop block (b_164) with breedAnimal');
+    assert.ok(Core.ITEMS.gold_helmet && Core.ITEMS.iron_chestplate && Core.ITEMS.diamond_leggings && Core.ITEMS.netherite_boots, 'CCubeCraft must include wearable Helmet, Chestplate, Leggings & Boots armor');
+    assert.ok(Core.ITEMS.egg_creeper && Core.ITEMS.egg_warden && Core.ITEMS.egg_dragon && Core.ITEMS.egg_titan_mech && Core.ITEMS.egg_titan_mech.godOnly, 'CCubeCraft must include Mob Spawn Eggs and God Mode Ultra Titan Mech Spawn Egg');
+    assert.ok(Core.ITEMS.wheat && Core.ITEMS.wheat.breedAnimal && Core.ITEMS.b_164 && Core.ITEMS.b_164.blockId === 164 && Core.ITEMS.b_164.breedAnimal, 'CCubeCraft must include Wheat breeding item + Wheat Crop block (b_164) with breedAnimal');
     assert.ok(Core.ITEMS.b_163 && Core.ITEMS.b_163.breedMech && Core.ITEMS.b_163.godOnly, 'Creative catalog b_163 (God Ore block) must also carry breedMech and godOnly');
-    assert.ok(Core.ITEMS.rainbow_sword && Core.ITEMS.rainbow_sword.rainbowSword && Core.ITEMS.rainbow_sword.dmg === 15000, 'CubeCraft must include the Rainbow Sword (15,000 DMG = 10-hit Mech kill)');
-    assert.ok(Core.ITEMS.egg_villager && Core.ITEMS.egg_villager.spawnMob === 'villager' && Core.ITEMS.egg_ghost && Core.ITEMS.egg_chicken_jockey, 'CubeCraft must include Villager, Ghost & Chicken Jockey Spawn Eggs');
+    assert.ok(Core.ITEMS.rainbow_sword && Core.ITEMS.rainbow_sword.rainbowSword && Core.ITEMS.rainbow_sword.dmg === 15000, 'CCubeCraft must include the Rainbow Sword (15,000 DMG = 10-hit Mech kill)');
+    assert.ok(Core.ITEMS.egg_villager && Core.ITEMS.egg_villager.spawnMob === 'villager' && Core.ITEMS.egg_ghost && Core.ITEMS.egg_chicken_jockey, 'CCubeCraft must include Villager, Ghost & Chicken Jockey Spawn Eggs');
     const wheatSearch = Core.searchCreativeItems('wheat');
     assert.ok(wheatSearch.includes('wheat') && wheatSearch.includes('b_164'), `Creative search "wheat" must find Wheat + Wheat Crop (got ${wheatSearch.join(',')})`);
     assert.ok(Core.searchCreativeItems('rainbow sword').includes('rainbow_sword'), 'Creative search "rainbow sword" must find the Rainbow Sword');
@@ -1025,7 +1027,7 @@ try {
     assert.equal(wTest.get(fv.x - 8, fv.y + 1, fv.z - 7), 6, 'Village House A corner wall must generate as Oak Planks');
 
     reg.start();
-    assert.ok(reg.getDebugState().cloudY >= 80, `CubeCraft clouds must fly high (cloudY=${reg.getDebugState().cloudY}, above the 64-block world)`);
+    assert.ok(reg.getDebugState().cloudY >= 80, `CCubeCraft clouds must fly high (cloudY=${reg.getDebugState().cloudY}, above the 64-block world)`);
 
     // Survival mode: double-clicking Jump button must NOT enable fly
     CC.setMode('survival');
@@ -1162,7 +1164,7 @@ try {
     CC.setMode('creative');
 
     // 🪜 STAIR BLOCKS: 5 stair types, oriented collision shape (bottom slab + raised back), upside-down flip, crafting!
-    assert.ok(Core.BLOCKS[184] && Core.BLOCKS[184].stairs && Core.BLOCKS[188] && Core.BLOCKS[188].stairs, 'CubeCraft must define stair blocks 184..188');
+    assert.ok(Core.BLOCKS[184] && Core.BLOCKS[184].stairs && Core.BLOCKS[188] && Core.BLOCKS[188].stairs, 'CCubeCraft must define stair blocks 184..188');
     assert.equal(reg._testPlaceStair(24, 85, 24, 184, { dx: 0, dy: 0, dz: 1 }), true, 'Must place a normal Oak Stair ascending +Z');
     assert.equal(reg._testIsSolid(24.5, 85.25, 24.5), true, 'Stair bottom slab must be solid');
     assert.equal(reg._testIsSolid(24.5, 85.75, 24.75), true, 'Stair raised BACK-top half must be solid');
@@ -2189,13 +2191,13 @@ try {
         assert.ok(Math.abs(singleSt.titanMech.x - (sx + 0.5)) < 2.5 && Math.abs(singleSt.titanMech.z - (sz + 0.5)) < 2.5, 'The Titan Mech must appear at the placed God Ore');
         assert.equal(reg._testGetBlock(sx, sy, sz), 163, 'The placed God Ore block stays as a glowing summon pad');
     }
-    // 🚀 Verify CubeCraft GPU engine configuration (preserveDrawingBuffer: false, desynchronized: false anti-blink, frustum culling, GPU telemetry)
+    // 🚀 Verify CCubeCraft GPU engine configuration (preserveDrawingBuffer: false, desynchronized: false anti-blink, frustum culling, GPU telemetry)
     {
         const gpuSt = reg.getDebugState();
-        assert.equal(gpuSt.preserveDrawingBuffer, false, 'CubeCraft WebGL must use preserveDrawingBuffer: false for zero-copy GPU swapchain flip');
-        assert.equal(gpuSt.desynchronized, false, 'CubeCraft WebGL must use desynchronized: false so Windows Intel Arc / Optimus laptops never blink under stacked HUD overlays');
-        assert.equal(gpuSt.frustumCulling, true, 'CubeCraft must enable 6-plane View-Projection chunk frustum culling');
-        assert.ok(typeof gpuSt.gpuBackend === 'string' && typeof gpuSt.vaoEnabled === 'boolean', 'CubeCraft debug state must expose gpuBackend and vaoEnabled telemetry');
+        assert.equal(gpuSt.preserveDrawingBuffer, false, 'CCubeCraft WebGL must use preserveDrawingBuffer: false for zero-copy GPU swapchain flip');
+        assert.equal(gpuSt.desynchronized, false, 'CCubeCraft WebGL must use desynchronized: false so Windows Intel Arc / Optimus laptops never blink under stacked HUD overlays');
+        assert.equal(gpuSt.frustumCulling, true, 'CCubeCraft must enable 6-plane View-Projection chunk frustum culling');
+        assert.ok(typeof gpuSt.gpuBackend === 'string' && typeof gpuSt.vaoEnabled === 'boolean', 'CCubeCraft debug state must expose gpuBackend and vaoEnabled telemetry');
     }
     // 🏘️ VILLAGES & VILLAGERS: seeded villages with houses/paths, villagers wander & trade!
     {
@@ -2537,7 +2539,7 @@ try {
             assert.equal(CC.dismountSpider(), true, 'CubeCraftActions.dismountSpider() must cleanly dismount normal Spider');
             assert.equal(reg._testIsRidingSpider(), false, 'Player must no longer be riding after dismount');
             // 🧪🩸 Horror Potion: turns normal Spiders into giant Horror Spiders & normal Animals into Horror Animals!
-            assert.ok(Core.ITEMS.horror_potion && Core.ITEMS.horror_potion.infectsHorror, 'CubeCraft must define Horror Potion item');
+            assert.ok(Core.ITEMS.horror_potion && Core.ITEMS.horror_potion.infectsHorror, 'CCubeCraft must define Horror Potion item');
             assert.equal(reg._testUseSpawnEgg('egg_cow'), true, 'Must spawn a normal cow for Horror Potion test');
             const horrorAnimalsBefore = reg.getDebugState().horrorAnimalCount;
             assert.equal(reg._testDrinkHorrorPotion(), true, 'Drinking Horror Potion must succeed');
@@ -2612,8 +2614,8 @@ try {
         assert.equal(reg._testKillHostileType('chicken_jockey'), true, 'Chicken Jockey must be defeatable');
         assert.equal(reg.getDebugState().chickenJockeyCount, 0, 'Chicken Jockey must be gone after defeat');
         assert.ok(reg.getDebugState().animals.filter(a => a.type === 'chicken').length >= chickensBefore + 1, 'The Jockeys Chicken must survive and run away after the rider is blasted');
-        // 💀 Skeletons are in CubeCraft: spawn egg + night/spawner pools + bow shooter (egg-spawn proof here)
-        assert.ok(Core.ITEMS.egg_skeleton && Core.ITEMS.egg_skeleton.spawnMob === 'skeleton', 'CubeCraft must include the Skeleton Spawn Egg');
+        // 💀 Skeletons are in CCubeCraft: spawn egg + night/spawner pools + bow shooter (egg-spawn proof here)
+        assert.ok(Core.ITEMS.egg_skeleton && Core.ITEMS.egg_skeleton.spawnMob === 'skeleton', 'CCubeCraft must include the Skeleton Spawn Egg');
         reg._testGiveAndSelect('egg_skeleton', 1);
         assert.equal(reg._testUseSpawnEgg('egg_skeleton'), true, 'Skeleton egg must spawn a skeleton');
         assert.ok(reg.getDebugState().zombies.some(z => z.type === 'skeleton'), 'Spawned skeleton must be a live hostile mob (bow shooter)');
@@ -2632,9 +2634,9 @@ try {
         reg._testRegenArea(oz.x, oz.z, 20);
         reg._testMove(oz.x + 0.5, Core.WATER_Y + 0.2, oz.z + 0.5, 0, 0);
         assert.equal(reg._testGetBlock(oz.x, Core.WATER_Y, oz.z), 8, 'Deep Ocean zone must be filled with Water at WATER_Y');
-        // Normal CubeCraft (Haunted OFF, God OFF) must have NO natural Krakens!
-        assert.equal(reg._testSyncOceanKrakens(), 0, 'Normal CubeCraft must NOT spawn natural Krakens in the Ocean');
-        assert.equal(reg.getDebugState().krakenCount, 0, 'krakenCount must be 0 in normal CubeCraft');
+        // Normal CCubeCraft (Haunted OFF, God OFF) must have NO natural Krakens!
+        assert.equal(reg._testSyncOceanKrakens(), 0, 'Normal CCubeCraft must NOT spawn natural Krakens in the Ocean');
+        assert.equal(reg.getDebugState().krakenCount, 0, 'krakenCount must be 0 in normal CCubeCraft');
         // Haunted Mode alone must NOT spawn Krakens — natural Krakens are God-Mode only!
         reg._testToggleHaunted(true);
         assert.equal(reg._testSyncOceanKrakens(), 0, 'Haunted Mode must NOT spawn natural Krakens (God Mode only)');
@@ -2725,17 +2727,17 @@ try {
     assert.equal(reg._testDeleteWorld(w3.id), true, 'Must delete World 3');
     assert.ok(!reg._testListWorlds().some(w => w.id === w3.id), 'Deleted world must no longer appear in Worlds list');
 
-    // 🏠🌐 CUBECRAFT 3D HOST / JOIN ONLINE MULTIPLAYER (2P-4P SHARED WORLD!)
+    // 🏠🌐 CCUBECRAFT 3D HOST / JOIN ONLINE MULTIPLAYER (2P-4P SHARED WORLD!)
     const gamesHtmlSrc = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
-    assert.ok(gamesHtmlSrc.includes('id="btn-cj-cubecraft"'), 'games.html must include CubeCraft Host / Join button (#btn-cj-cubecraft)');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cj-cubecraft"'), 'games.html must include CCubeCraft Host / Join button (#btn-cj-cubecraft)');
     assert.ok(gamesHtmlSrc.includes('id="cubecraft-chest-dialog"'), 'games.html must include the Minecraft-style chest dialog (#cubecraft-chest-dialog)');
-    assert.ok(gamesHtmlSrc.includes('id="btn-cc-op"'), 'games.html must include CubeCraft OP button (#btn-cc-op)');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-op"'), 'games.html must include CCubeCraft OP button (#btn-cc-op)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-overlay-mech-fly"'), 'games.html must include dedicated In-Mech Flying button (#btn-cc-overlay-mech-fly)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-cockpit-switch"') && gamesHtmlSrc.includes('id="btn-cc-mech-switch"'), 'games.html must include Switch Mech buttons for riding all 3 bred Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=110') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=12') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync35') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=111') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=12') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync35') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CCubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync35'), `${accPage} must stay synced on arcade-accounts.js?v=11sync23`);
     }
@@ -2746,8 +2748,8 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-give"') && gamesHtmlSrc.includes('CubeCraftActions.openGive()') && gamesHtmlSrc.includes('id="cubecraft-give-dialog"') && gamesHtmlSrc.includes('id="cc-give-players"') && gamesHtmlSrc.includes('id="cc-give-items"'), 'games.html must include the 🎁 Give button (#btn-cc-give) and Give Items dialog (#cubecraft-give-dialog)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-hotbar-inv"') && gamesHtmlSrc.includes('CubeCraftActions.openInventory()'), 'games.html must include Bag Inventory button (#btn-cc-hotbar-inv) on the bottom hotbar');
     assert.ok(gamesHtmlSrc.includes('id="cc-craft-table-locked"') && gamesHtmlSrc.includes('id="cc-craft-recipes-section"'), 'games.html must include the Survival Crafting Table Required notice inside #cubecraft-craft-dialog');
-    assert.ok(gamesHtmlSrc.indexOf('id="cc-survival-inv-section"') < gamesHtmlSrc.indexOf('id="cc-armor-section"'), 'Inventory & Hotbar switcher section must appear at the top of the CubeCraft Inventory dialog');
-    assert.ok(gamesHtmlSrc.includes('id="btn-cc-skins"') && gamesHtmlSrc.includes('👕 Skins') && gamesHtmlSrc.includes('id="cubecraft-skins-dialog"') && gamesHtmlSrc.includes('id="cc-skin-preview-canvas"') && gamesHtmlSrc.includes('id="cc-skins-faces-grid"') && gamesHtmlSrc.includes('id="cc-face-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-unlock-face-draw"') && gamesHtmlSrc.includes('id="btn-cc-face-done"') && gamesHtmlSrc.includes('id="cc-face-name-input"') && gamesHtmlSrc.includes('id="cc-face-rename-bar"') && gamesHtmlSrc.includes('id="cc-face-rename-input"') && gamesHtmlSrc.includes('id="btn-cc-face-rename-save"') && gamesHtmlSrc.includes('id="btn-cc-rename-active-face"') && gamesHtmlSrc.includes('CubeCraftActions.openRenameCustomFace()') && gamesHtmlSrc.includes('id="btn-cc-face-size-toggle"') && gamesHtmlSrc.includes('id="cc-face-size-input"') && gamesHtmlSrc.includes('id="btn-cc-face-size-apply"') && gamesHtmlSrc.includes('CubeCraftActions.finishCustomFace()') && gamesHtmlSrc.includes('id="cc-outfit-studio"') && gamesHtmlSrc.includes('id="cc-outfit-draw-locked"') && gamesHtmlSrc.includes('id="btn-cc-unlock-outfit-draw"') && gamesHtmlSrc.includes('id="cc-outfit-draw-editor"') && gamesHtmlSrc.includes('CubeCraftActions.unlockOutfitDesigner()') && gamesHtmlSrc.includes('100,000 💰') && gamesHtmlSrc.includes('id="cc-outfit-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-design-shirt"') && gamesHtmlSrc.includes('id="btn-cc-design-pants"') && gamesHtmlSrc.includes('id="btn-cc-design-shoes"') && gamesHtmlSrc.includes('id="btn-cc-outfit-done"') && gamesHtmlSrc.includes('700 💰') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-panel"') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-grid"'), 'games.html must include CubeCraft Skins button, faces grid, 700-coin Face Drawer with Name/Rename UI, Done & ?x? Frame buttons, Custom Shirt/Pants/Shoes Designer Studio, and Rainbow Outfit Upgrades + Level Selector');
+    assert.ok(gamesHtmlSrc.indexOf('id="cc-survival-inv-section"') < gamesHtmlSrc.indexOf('id="cc-armor-section"'), 'Inventory & Hotbar switcher section must appear at the top of the CCubeCraft Inventory dialog');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-skins"') && gamesHtmlSrc.includes('👕 Skins') && gamesHtmlSrc.includes('id="cubecraft-skins-dialog"') && gamesHtmlSrc.includes('id="cc-skin-preview-canvas"') && gamesHtmlSrc.includes('id="cc-skins-faces-grid"') && gamesHtmlSrc.includes('id="cc-face-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-unlock-face-draw"') && gamesHtmlSrc.includes('id="btn-cc-face-done"') && gamesHtmlSrc.includes('id="cc-face-name-input"') && gamesHtmlSrc.includes('id="cc-face-rename-bar"') && gamesHtmlSrc.includes('id="cc-face-rename-input"') && gamesHtmlSrc.includes('id="btn-cc-face-rename-save"') && gamesHtmlSrc.includes('id="btn-cc-rename-active-face"') && gamesHtmlSrc.includes('CubeCraftActions.openRenameCustomFace()') && gamesHtmlSrc.includes('id="btn-cc-face-size-toggle"') && gamesHtmlSrc.includes('id="cc-face-size-input"') && gamesHtmlSrc.includes('id="btn-cc-face-size-apply"') && gamesHtmlSrc.includes('CubeCraftActions.finishCustomFace()') && gamesHtmlSrc.includes('id="cc-outfit-studio"') && gamesHtmlSrc.includes('id="cc-outfit-draw-locked"') && gamesHtmlSrc.includes('id="btn-cc-unlock-outfit-draw"') && gamesHtmlSrc.includes('id="cc-outfit-draw-editor"') && gamesHtmlSrc.includes('CubeCraftActions.unlockOutfitDesigner()') && gamesHtmlSrc.includes('100,000 💰') && gamesHtmlSrc.includes('id="cc-outfit-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-design-shirt"') && gamesHtmlSrc.includes('id="btn-cc-design-pants"') && gamesHtmlSrc.includes('id="btn-cc-design-shoes"') && gamesHtmlSrc.includes('id="btn-cc-outfit-done"') && gamesHtmlSrc.includes('700 💰') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-panel"') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-grid"'), 'games.html must include CCubeCraft Skins button, faces grid, 700-coin Face Drawer with Name/Rename UI, Done & ?x? Frame buttons, Custom Shirt/Pants/Shoes Designer Studio, and Rainbow Outfit Upgrades + Level Selector');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-overlay-dismount"') && gamesHtmlSrc.includes('id="btn-cc-spider-dismount"') && gamesHtmlSrc.includes('CubeCraftActions.dismountSpider()'), 'games.html must expose on-screen and toolbar Get Off Spider buttons');
     assert.ok(gamesHtmlSrc.includes('id="cc-face-shades"') && gamesHtmlSrc.includes('id="cc-outfit-shades"') && gamesHtmlSrc.includes('.cc-shade-picker'), 'games.html must render the 7-level Color Shade Picker below both Face and Outfit palettes');
     const ccOnlineAdapters = [];
@@ -2980,7 +2982,7 @@ try {
     ccGuest.ad.onStopMatch();
     assert.equal(ccGuest.sb.document.getElementById('btn-cc-survival').disabled, false, 'Leaving online match must re-enable Guest mode buttons for solo play');
 
-    // 👕 CubeCraft Skins Wardrobe: free starters (Green/Blue/Red shirts, Orange/Brown/Green shorts, Black/Brown/White shoes), buyable ~400-coin Shirts, Long Pants in all colors, Shoes & online 3D sync!
+    // 👕 CCubeCraft Skins Wardrobe: free starters (Green/Blue/Red shirts, Orange/Brown/Green shorts, Black/Brown/White shoes), buyable ~400-coin Shirts, Long Pants in all colors, Shoes & online 3D sync!
     {
         const w0 = ccHost.sb.CubeCraftActions.getWardrobeState();
         for (const freeId of ['face_classic', 'face_cool', 'face_happy', 'face_ninja', 'shirt_green', 'shirt_blue', 'shirt_red', 'shorts_orange', 'shorts_brown', 'shorts_green', 'shoes_black', 'shoes_brown', 'shoes_white']) {
@@ -3487,7 +3489,7 @@ try {
             // The Delete BUTTON must double-check every time (source-level UI
             // contract: first press arms, explicit Yes deletes, Keep cancels).
             const ccDelSrc = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8');
-            assert.ok(ccDelSrc.includes('function deleteInventorySlotItem'), 'CubeCraft must expose a real delete/throw-away inventory action');
+            assert.ok(ccDelSrc.includes('function deleteInventorySlotItem'), 'CCubeCraft must expose a real delete/throw-away inventory action');
             assert.ok(ccDelSrc.includes('data-inv-delete-yes') && ccDelSrc.includes('✅ Yes, Delete') && ccDelSrc.includes('data-inv-delete-no') && ccDelSrc.includes('✕ Keep it'), 'Inventory Delete must double-check with Yes, Delete / Keep it confirmation every time');
             assert.ok(ccDelSrc.includes('invDeleteConfirmSlot'), 'Inventory Delete must require the armed double-check state before deleting');
         }
@@ -3759,7 +3761,7 @@ try {
 
         // 6. MINECRAFT HD 24x24 & 16x16 PIXEL-ART & 3D ISOMETRIC BLOCK PICTURES (UPGRADED CHICKEN LEGS, FOODS & TOOLS!)
         const allItemKeys = Object.keys(Core.ITEMS);
-        assert.ok(allItemKeys.length >= 200, `CubeCraft must have 200+ items/blocks (got ${allItemKeys.length})`);
+        assert.ok(allItemKeys.length >= 200, `CCubeCraft must have 200+ items/blocks (got ${allItemKeys.length})`);
         for (const ik of allItemKeys) {
             const spInfo = Core.getItemSpriteInfo(ik);
             assert.ok(spInfo && spInfo.hasArt && typeof spInfo.dataUrl === 'string' && spInfo.dataUrl.startsWith('data:image/'), `Item "${ik}" must have a real Minecraft pixel-art or 3D isometric picture (got ${JSON.stringify(spInfo)})`);
@@ -3816,8 +3818,8 @@ try {
         assert.ok(gamesHtmlSrc.includes('.cc-item-pic') && gamesHtmlSrc.includes('image-rendering: pixelated') && gamesHtmlSrc.includes('.cc-hb-pic'), 'games.html must style square pixel-art hotbar & item pictures');
 
         // 7. 🪜 MINECRAFT LADDERS (ID 177): Crafting (7 Sticks -> 3 Ladders), Wall-Mounted 3D Mesh, Climb Up, Hold with Shift & Zero Fall Damage!
-        assert.ok(Core.ITEMS.b_177 && Core.ITEMS.b_177.blockId === 177 && Core.ITEMS.b_177.name === 'Ladder', 'CubeCraft must include Ladder item (b_177 / blockId 177)');
-        assert.ok(Core.RECIPES.some(r => r.id === 'ladder' && r.out === 'b_177' && r.qty === 3 && r.cost.stick === 7), 'CubeCraft RECIPES must include authentic Minecraft Ladder recipe (7 Sticks -> 3 Ladders)');
+        assert.ok(Core.ITEMS.b_177 && Core.ITEMS.b_177.blockId === 177 && Core.ITEMS.b_177.name === 'Ladder', 'CCubeCraft must include Ladder item (b_177 / blockId 177)');
+        assert.ok(Core.RECIPES.some(r => r.id === 'ladder' && r.out === 'b_177' && r.qty === 3 && r.cost.stick === 7), 'CCubeCraft RECIPES must include authentic Minecraft Ladder recipe (7 Sticks -> 3 Ladders)');
         CC.setMode('survival');
         reg._testResetSurvivalInventory();
         reg._testGiveItem('stick', 7);
@@ -3854,9 +3856,9 @@ try {
         assert.equal(reg.getDebugState().hearts, 10, `Catching a Ladder from a high drop must deal ZERO fall damage (got hearts=${reg.getDebugState().hearts})`);
 
         // 🪵 AUTHENTIC MINECRAFT OAK FENCE (178): pixel-art icon, crafting recipe (4 Planks + 2 Sticks -> 3 Fences), 1.5-block animal pen barrier & auto-connecting 3D horizontal cross-rails!
-        assert.ok(Core.ITEMS.b_178 && Core.ITEMS.b_178.blockId === 178 && Core.ITEMS.b_178.name === 'Oak Fence', 'CubeCraft must include Oak Fence item (b_178 / blockId 178)');
+        assert.ok(Core.ITEMS.b_178 && Core.ITEMS.b_178.blockId === 178 && Core.ITEMS.b_178.name === 'Oak Fence', 'CCubeCraft must include Oak Fence item (b_178 / blockId 178)');
         assert.equal(Core.getItemSpriteInfo('b_178').hasArt, true, 'Oak Fence (b_178) must have a crisp pixel-art sprite');
-        assert.ok(Core.RECIPES.some(r => r.id === 'fence' && r.out === 'b_178' && r.qty === 3 && r.cost.b_6 === 4 && r.cost.stick === 2), 'CubeCraft RECIPES must include Oak Fence recipe (4 Oak Planks + 2 Sticks -> 3 Oak Fences)');
+        assert.ok(Core.RECIPES.some(r => r.id === 'fence' && r.out === 'b_178' && r.qty === 3 && r.cost.b_6 === 4 && r.cost.stick === 2), 'CCubeCraft RECIPES must include Oak Fence recipe (4 Oak Planks + 2 Sticks -> 3 Oak Fences)');
         reg._testResetSurvivalInventory();
         reg._testGiveItem('b_6', 4);
         reg._testGiveItem('stick', 2);
@@ -3945,14 +3947,14 @@ try {
 
         // 🥚 Verify all 6 new Minecraft Nether Spawn Eggs exist with crisp pixel-art sprites!
         for (const ek of ['egg_ghast', 'egg_zombified_piglin', 'egg_piglin_brute', 'egg_magma_cube', 'egg_hoglin', 'egg_strider']) {
-            assert.ok(Core.ITEMS[ek] && Core.ITEMS[ek].spawnMob, `CubeCraft must include ${ek}`);
+            assert.ok(Core.ITEMS[ek] && Core.ITEMS[ek].spawnMob, `CCubeCraft must include ${ek}`);
             assert.equal(Core.getItemSpriteInfo(ek).hasArt, true, `${ek} must render a crisp pixel-art Spawn Egg picture`);
         }
 
-        // Verify upgraded CubeCraft 3D visuals (living animated mob limbs/wagging wolf tails, 40-star night sky, fire embers & N/E/S/W radar compass)
+        // Verify upgraded CCubeCraft 3D visuals (living animated mob limbs/wagging wolf tails, 40-star night sky, fire embers & N/E/S/W radar compass)
         const ccSrcCheck = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8');
-        assert.ok(ccSrcCheck.includes('const AnimalKit') && ccSrcCheck.includes('function queueAnimal') && ccSrcCheck.includes('function monsterMood') && ccSrcCheck.includes('function animalMood'), 'CubeCraft must ship the skinned AnimalKit bodies plus animated legs and wings for the other mobs');
-        assert.ok(ccSrcCheck.includes("hctx.fillText('N'") && ccSrcCheck.includes("hctx.fillText('E'") && ccSrcCheck.includes("hctx.fillText('S'") && ccSrcCheck.includes("hctx.fillText('W'") && ccSrcCheck.includes('1.5-Block Animal Pen Barrier!'), 'CubeCraft HUD must render N/E/S/W radar compass & Oak Fence crosshair callout');
+        assert.ok(ccSrcCheck.includes('const AnimalKit') && ccSrcCheck.includes('function queueAnimal') && ccSrcCheck.includes('function monsterMood') && ccSrcCheck.includes('function animalMood'), 'CCubeCraft must ship the skinned AnimalKit bodies plus animated legs and wings for the other mobs');
+        assert.ok(ccSrcCheck.includes("hctx.fillText('N'") && ccSrcCheck.includes("hctx.fillText('E'") && ccSrcCheck.includes("hctx.fillText('S'") && ccSrcCheck.includes("hctx.fillText('W'") && ccSrcCheck.includes('1.5-Block Animal Pen Barrier!'), 'CCubeCraft HUD must render N/E/S/W radar compass & Oak Fence crosshair callout');
 
         // 👆⛏️ DIRECT PRESS-ON-BLOCK-ONLY MINING: pressing sky/empty air NEVER breaks the block behind the center '+' sign!
         CC.setMode('survival');
@@ -3972,7 +3974,7 @@ try {
         assert.equal(reg._testGetBlock(40, 102, 37), 0, 'Holding directly on the Dirt block for >1s must mine and break it cleanly');
 
         // 🧑‍🌾🐾 UPGRADED VILLAGERS & ANIMALS: clean normal faces, Villager professions/hats/emerald eyes/continuous robe!
-        assert.ok(ccSrcCheck.includes("const FACE_STYLES = ['normal']") && ccSrcCheck.includes('VILLAGER_PROFS') && ccSrcCheck.includes('SPECIES.villager = person('), 'CubeCraft must ship upgraded Villagers and clean animal faces');
+        assert.ok(ccSrcCheck.includes("const FACE_STYLES = ['normal']") && ccSrcCheck.includes('VILLAGER_PROFS') && ccSrcCheck.includes('SPECIES.villager = person('), 'CCubeCraft must ship upgraded Villagers and clean animal faces');
 
         // 🐴⛓️🪑 HORSES IN CAGES + BREAK CAGE + RESCUE CHEST SADDLE + RIDE HORSE!
         const cages = reg._testGetHorseCages();
@@ -4040,29 +4042,29 @@ try {
         // ✨🌅 REALISTIC MODE & ULTRA-REALISTIC ANIMALS: WebGL shaders (water waves, Fresnel reflection, ACES tone map, Mie fog), volumetric clouds, sunbeams, fireflies, ground shadows & lifelike breed coats!
         const gamesHtmlRealistic = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
         assert.ok(gamesHtmlRealistic.includes('id="btn-cc-realistic"') && gamesHtmlRealistic.includes('CubeCraftActions.toggleRealisticMode()'), 'games.html must include the Realistic Mode toolbar toggle button');
-        assert.ok(ccSrcCheck.includes('uniform mediump float uRealistic') && ccSrcCheck.includes('uniform mediump float uIsWater') && ccSrcCheck.includes('uniform vec3 uSunDir') && ccSrcCheck.includes('uniform mediump float uUnlit') && ccSrcCheck.includes('uniform vec4 uHeldGlow'), 'CubeCraft WebGL shaders must wire matching-precision uRealistic, uIsWater, uSunDir, uUnlit & uHeldGlow uniforms');
+        assert.ok(ccSrcCheck.includes('uniform mediump float uRealistic') && ccSrcCheck.includes('uniform mediump float uIsWater') && ccSrcCheck.includes('uniform vec3 uSunDir') && ccSrcCheck.includes('uniform mediump float uUnlit') && ccSrcCheck.includes('uniform vec4 uHeldGlow'), 'CCubeCraft WebGL shaders must wire matching-precision uRealistic, uIsWater, uSunDir, uUnlit & uHeldGlow uniforms');
         // Static GLSL ES 1.00 link-safety audit: verify shared VS/FS uniforms declare identical explicit precision so ANGLE/Chrome NEVER drops worldProg!
         assert.equal((ccSrcCheck.match(/uniform mediump float uRealistic; uniform mediump float uTime; uniform mediump float uIsWater;/g) || []).length, 2, 'worldProg VS and FS must BOTH declare identical mediump precision on shared uniforms (uRealistic, uTime, uIsWater) so WebGL linking always succeeds');
-        assert.ok(ccSrcCheck.includes('gl.LINK_STATUS') && ccSrcCheck.includes('gl.COMPILE_STATUS'), 'CubeCraft WebGL shader compiler must verify COMPILE_STATUS & LINK_STATUS with automatic failsafe fallback');
+        assert.ok(ccSrcCheck.includes('gl.LINK_STATUS') && ccSrcCheck.includes('gl.COMPILE_STATUS'), 'CCubeCraft WebGL shader compiler must verify COMPILE_STATUS & LINK_STATUS with automatic failsafe fallback');
         assert.ok((ccSrcCheck.match(/varying UVP vec2 vUv; varying mediump float vLight; varying mediump float vDist; varying mediump vec3 vWorldPos;/g) || []).length === 2 && (ccSrcCheck.match(/`\$\{UV_PRECISION\}/g) || []).length === 4 && (ccSrcCheck.match(/varying UVP vec3 vRel; varying UVP vec3 vRay; varying mediump vec3 vGlow; varying mediump float vDeep; varying mediump float vSide;/g) || []).length === 2, 'World terrain VS+FS must declare identical varyings (strict drivers reject differing varying precision at link time, which hides ALL terrain while mobs stay visible)');
         assert.ok(ccSrcCheck.includes('culledChunks') && ccSrcCheck.includes('SELF-HEAL') && ccSrcCheck.includes('Number.isFinite(fogFarVal)'), 'Terrain must self-heal: zero-drawn-chunks redraws unculled, and fog/sky uniforms are NaN-sanitized before upload');
         assert.ok(ccSrcCheck.includes('function pushGroundShadow') && ccSrcCheck.includes('function flushGroundShadows'), 'Animals must stand on soft round shadows');
         assert.ok(Number(ccSrcCheck.match(/SHADOW_LAYER_ALPHA = ([\d.]+)/)[1]) <= 0.08, 'Animal ground shadows must be WAY lighter (no more near-black shadow blobs!)');
         assert.ok(ccSrcCheck.includes('SPECIES.creeper = ') && ccSrcCheck.includes('SPECIES.skeleton = ') && ccSrcCheck.includes('SPECIES.zombie = ') && ccSrcCheck.includes('function ensureMobVariant'), 'Realistic Mode must upgrade Zombies, Skeletons, Creepers & other mobs and lock every animal color permanently via ensureMobVariant');
-        assert.ok(ccSrcCheck.includes('function precipColumnInfo') && ccSrcCheck.includes('function updatePrecipDrops') && ccSrcCheck.includes('precipSheltered') && ccSrcCheck.includes('Dry (sheltered)') && ccSrcCheck.includes("kind === 'thunder'") && ccSrcCheck.includes('function updateRainAudio'), 'CubeCraft rain must be Minecraft-style 3D precipitation: per-column shelter ceilings (no rain under roofs/canopies), splash ripples, thunder, and shelter-muffled rain audio');
+        assert.ok(ccSrcCheck.includes('function precipColumnInfo') && ccSrcCheck.includes('function updatePrecipDrops') && ccSrcCheck.includes('precipSheltered') && ccSrcCheck.includes('Dry (sheltered)') && ccSrcCheck.includes("kind === 'thunder'") && ccSrcCheck.includes('function updateRainAudio'), 'CCubeCraft rain must be Minecraft-style 3D precipitation: per-column shelter ceilings (no rain under roofs/canopies), splash ripples, thunder, and shelter-muffled rain audio');
         assert.ok((ccSrcCheck.match(/updateRainAudio\(dt\);/g) || []).length >= 2 && ccSrcCheck.includes('function fadeRainAudioNow') && ccSrcCheck.includes('visibilitychange') && ccSrcCheck.includes("H_API.isPanelActive('cubecraft')"), 'Rain audio must be driven from the RAF loop (not only update()) and silenced on pause/stop/panel-close/dialog/tab-hidden');
-        assert.ok(ccSrcCheck.includes("const animalTypes = ['pig', 'cow', 'sheep', 'chicken', 'wolf', 'pig', 'cow', 'chicken'];"), 'CubeCraft initial herd must be a little smaller (8 animals, down from 10) while keeping every species present');
-        assert.ok(!ccSrcCheck.includes('ensureSpawnCraftingTable') && ccSrcCheck.includes('NO starter Crafting Table at spawn'), 'CubeCraft must NOT place a starter Crafting Table next to the player at spawn');
-        assert.ok(ccSrcCheck.includes('function runCodeCommand') && ccSrcCheck.includes('function setLandRules') && gamesHtmlRealistic.includes('id="btn-cc-code"') && gamesHtmlRealistic.includes('id="cubecraft-code-dialog"'), 'CubeCraft must ship the 💻 Code button + command dialog with always-day/night/clear, no-water, no-trees, flat, flood & animal-rain commands');
+        assert.ok(ccSrcCheck.includes("const animalTypes = ['pig', 'cow', 'sheep', 'chicken', 'wolf', 'pig', 'cow', 'chicken'];"), 'CCubeCraft initial herd must be a little smaller (8 animals, down from 10) while keeping every species present');
+        assert.ok(!ccSrcCheck.includes('ensureSpawnCraftingTable') && ccSrcCheck.includes('NO starter Crafting Table at spawn'), 'CCubeCraft must NOT place a starter Crafting Table next to the player at spawn');
+        assert.ok(ccSrcCheck.includes('function runCodeCommand') && ccSrcCheck.includes('function setLandRules') && gamesHtmlRealistic.includes('id="btn-cc-code"') && gamesHtmlRealistic.includes('id="cubecraft-code-dialog"'), 'CCubeCraft must ship the 💻 Code button + command dialog with always-day/night/clear, no-water, no-trees, flat, flood & animal-rain commands');
         assert.ok(!ccSrcCheck.includes('cost: { ender_pearl: 1, gold: 1 }') && ccSrcCheck.includes("cost: { ender_pearl: 1, blaze_rod: 1 }"), 'Eye of Ender must ONLY be craftable from Ender Pearl + Blaze Rod (gold recipe removed!)');
         { let veins = 0; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const [r, g, b] = [1, 3, 5].map(k => parseInt(Core.getAtlasPixelColor(16, x, y).slice(k, k + 2), 16)); if (r - b > 24) veins++; assert.ok(r - b < 105, `Iron Ore must be beige raw iron, never golden (${r},${g},${b})`); } assert.ok(veins > 20, `Iron Ore must show beige veins (${veins} of 256 cells)`); }
-        assert.ok(ccSrcCheck.includes("potion_healing:") && ccSrcCheck.includes("potion: 'healing'") && ccSrcCheck.includes("potion: 'fireresist'") && ccSrcCheck.includes("out: 'potion_strength'") && ccSrcCheck.includes('potionStrengthMult'), 'CubeCraft must ship Minecraft-style brewed potions (healing/regen/swiftness/strength/night-vision/fire-resist/water-breathing/invisibility) with recipes & effects');
+        assert.ok(ccSrcCheck.includes("potion_healing:") && ccSrcCheck.includes("potion: 'healing'") && ccSrcCheck.includes("potion: 'fireresist'") && ccSrcCheck.includes("out: 'potion_strength'") && ccSrcCheck.includes('potionStrengthMult'), 'CCubeCraft must ship Minecraft-style brewed potions (healing/regen/swiftness/strength/night-vision/fire-resist/water-breathing/invisibility) with recipes & effects');
         assert.ok(ccSrcCheck.includes('function tryInfectAnimalWithHorrorPotion') && (ccSrcCheck.match(/tryInfectAnimalWithHorrorPotion\(/g) || []).length >= 3, 'Holding Horror Potion and pressing/tapping an animal must infect it (both tap paths + definition)');
         assert.ok(ccSrcCheck.includes("HORROR_POTION_ANIMAL_TYPES = new Set(['cow', 'pig', 'sheep', 'chicken', 'wolf', 'horse', 'villager'])"), 'Horses AND Villagers must be horror-infectable (potion set includes horse + villager)');
-        assert.ok(ccSrcCheck.includes('emitStairBox') && ccSrcCheck.includes('STAIR_BLOCK_IDS') && ccSrcCheck.includes("out: 'b_184'") && ccSrcCheck.includes("out: 'b_188'"), 'CubeCraft must ship stair blocks (custom slab+raised-half mesh, shaped collision, 6-blocks-to-4-stairs recipes)');
+        assert.ok(ccSrcCheck.includes('emitStairBox') && ccSrcCheck.includes('STAIR_BLOCK_IDS') && ccSrcCheck.includes("out: 'b_184'") && ccSrcCheck.includes("out: 'b_188'"), 'CCubeCraft must ship stair blocks (custom slab+raised-half mesh, shaped collision, 6-blocks-to-4-stairs recipes)');
         assert.ok(ccSrcCheck.includes('function isInGateSkull') && ccSrcCheck.includes("slots[ti] = { id: 'diamond', qty: 64 }") && ccSrcCheck.includes("slots[ti] = { id: 'b_113', qty: 64 }"), 'Gate skulls must contain treasure chests stacked with diamonds & Blocks of Netherite');
         assert.ok(ccSrcCheck.includes("loot('ender_pearl', 1)") && ccSrcCheck.includes('basalt_deltas') && ccSrcCheck.includes('crimson_forest') && ccSrcCheck.includes('soul_sand_valley'), 'Endermen must drop at most 1 pearl; all 5 Nether biomes must exist with labels');
-        assert.ok(ccSrcCheck.includes('const STARTER_COST = 1000000') && ccSrcCheck.includes('function grantStarterKit') && ccSrcCheck.includes('function maybeGrantStarterKitForNewWorld') && gamesHtmlRealistic.includes('id="btn-cc-starter"'), 'CubeCraft must ship the 1,000,000-coin Starting Tools purchase with per-world kit grants + new-world auto-grant');
+        assert.ok(ccSrcCheck.includes('const STARTER_COST = 1000000') && ccSrcCheck.includes('function grantStarterKit') && ccSrcCheck.includes('function maybeGrantStarterKitForNewWorld') && gamesHtmlRealistic.includes('id="btn-cc-starter"'), 'CCubeCraft must ship the 1,000,000-coin Starting Tools purchase with per-world kit grants + new-world auto-grant');
         assert.ok(!/const\s+(?:sheepVar|cowVar|chkVar)\s*=\s*Math\.abs\(Math\.floor\(\(m\.x/.test(ccSrcCheck), 'Animal breed/coat colors must NEVER be derived from moving m.x/m.z coordinates (prevents color flickering while walking!)');
         // Ensure zero accidental duplicate Horse branch inside render3D()
         const horseBranches = ccSrcCheck.match(/\} else if \(m\.type === 'horse'\) \{/g) || [];
@@ -4309,15 +4311,15 @@ try {
         }
     }
 
-    // 🧰 Every NEW world auto-grants Starting Tools when owned (last CubeCraft check before pass!)
+    // 🧰 Every NEW world auto-grants Starting Tools when owned (last CCubeCraft check before pass!)
     reg._testCreateWorld('Starter Kit World', 'survival', 'normal');
     const dbgNewWorld = reg.getDebugState();
     assert.ok((dbgNewWorld.inv.iron_sword || 0) >= 1 && (dbgNewWorld.inv.iron_pick || 0) >= 1 && (dbgNewWorld.inv.iron_axe || 0) >= 1, 'A brand-new world must AUTO-GRANT Starting Tools (owned) without pressing the button');
     assert.ok((dbgNewWorld.inv.b_30 || 0) >= 32 && (dbgNewWorld.inv.b_17 || 0) >= 1 && (dbgNewWorld.inv.steak || 0) >= 1, 'New-world starter kit must include torches, Crafting Table & food');
     assert.equal(dbgNewWorld.starterKitInCurrentWorld, true, 'New world must count Starting Tools as claimed there');
-    pass('CubeCraft 3D Minecraft+ (#123): Realistic Mode Shaders/Water/Sunbeams/Shadows, Lifelike Animals & Villagers, Caged Horses + Saddle Riding, Saplings + Bone Meal, Direct Press Mining, Survival Crafting Table, Host/Join Online, God/OP/Haunted Modes & Multiple Infinite Worlds verified');
+    pass('CCubeCraft 3D Minecraft+ (#123): Realistic Mode Shaders/Water/Sunbeams/Shadows, Lifelike Animals & Villagers, Caged Horses + Saddle Riding, Saplings + Bone Meal, Direct Press Mining, Survival Crafting Table, Host/Join Online, God/OP/Haunted Modes & Multiple Infinite Worlds verified');
 } catch (err) {
-    fail('CubeCraft 3D Minecraft+ VM smoke test', err);
+    fail('CCubeCraft 3D Minecraft+ VM smoke test', err);
 }
 
 try {
@@ -6415,7 +6417,7 @@ try {
     fail('Secret hold / saved levels / Color Sort race check', err);
 }
 
-// 4t. CubeCraft anti-shake/anti-flash fixes, see-through glass, Creative stealth & God-Mode-only natural bosses
+// 4t. CCubeCraft anti-shake/anti-flash fixes, see-through glass, Creative stealth & God-Mode-only natural bosses
 try {
     const kSrc = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8');
     assert.ok(kSrc.includes('tex.a < 0.5') && kSrc.includes('discard'), 'Glass must be see-through via shader discard of transparent atlas pixels');
@@ -6424,9 +6426,9 @@ try {
     assert.ok(kSrc.includes('shiverCd'), 'Ghost proximity shake must pulse on a cooldown, not retrigger every frame');
     assert.ok(kSrc.includes('Math.pow(Math.max(0, Math.sin(elapsed * 0.43)), 24)'), 'Haunted lightning must be a smooth swell, not a high-frequency strobe');
     assert.ok(kSrc.includes('Math.abs(tw - W) > 24'), 'Viewport resizes must use hysteresis so the GL canvas is not reset by jitter');
-    assert.ok(kSrc.includes('desynchronized: false') && !kSrc.includes('desynchronized: true'), 'CubeCraft WebGL must use desynchronized: false to eliminate Windows laptop blinking');
-    assert.ok(!kSrc.includes('setTimeout(() => syncViewportSize'), 'CubeCraft must never render WebGL out-of-vsync from setTimeout');
-    assert.ok(kSrc.includes('initGlResources()') && kSrc.includes('webglcontextrestored'), 'CubeCraft must rebuild GPU resources cleanly on webglcontextrestored');
+    assert.ok(kSrc.includes('desynchronized: false') && !kSrc.includes('desynchronized: true'), 'CCubeCraft WebGL must use desynchronized: false to eliminate Windows laptop blinking');
+    assert.ok(!kSrc.includes('setTimeout(() => syncViewportSize'), 'CCubeCraft must never render WebGL out-of-vsync from setTimeout');
+    assert.ok(kSrc.includes('initGlResources()') && kSrc.includes('webglcontextrestored'), 'CCubeCraft must rebuild GPU resources cleanly on webglcontextrestored');
     assert.ok(kSrc.includes('CREATIVE_STEALTH_TYPES.has(m.type)'), 'Creative Mode must make hostile mobs ignore the player');
     assert.ok(kSrc.includes('allowNaturalKrakens = Boolean(godMode)'), 'Natural Krakens must spawn only in God Mode');
     assert.ok(kSrc.includes("if (!godMode || dimension !== 'overworld') return mobs.filter(m => m.type === 'godzilla')"), 'Natural Godzillas must spawn only in God Mode');
@@ -6453,11 +6455,11 @@ try {
     assert.ok(kSrc.includes('ax <= 13 && rz >= -12 && rz <= 10') && kSrc.includes('ax <= 10 && rz >= -11 && rz <= 8'), 'Middle tower (keep + bell chamber) must be MEGA thicker (21-wide bell chamber)');
     assert.ok(kSrc.includes('placeBedPair') && kSrc.includes("id === 27 ? 165 : 27"), 'Beds must be placed and broken as two-block head+foot pairs');
     assert.ok(kSrc.includes('words.includes(q)') && kSrc.includes('name.startsWith(q)'), 'Creative search must rank whole-word name matches (bed) above substrings (bedrock)');
-    assert.ok(kSrc.includes("spawnMob: 'skeleton'") && kSrc.includes("m.type === 'skeleton' && active"), 'CubeCraft skeletons must exist (spawn egg + bow-shooter AI)');
+    assert.ok(kSrc.includes("spawnMob: 'skeleton'") && kSrc.includes("m.type === 'skeleton' && active"), 'CCubeCraft skeletons must exist (spawn egg + bow-shooter AI)');
     assert.ok(kSrc.includes('placeGateSkull') && kSrc.includes('eyeL') && kSrc.includes('bridge'), 'Gate skulls must have separated realistic eye sockets, nose, and bone bridge');
-    pass('CubeCraft anti-shake/anti-flash fixes, see-through glass, Creative stealth, and God-Mode-only natural Krakens/Godzillas verified');
+    pass('CCubeCraft anti-shake/anti-flash fixes, see-through glass, Creative stealth, and God-Mode-only natural Krakens/Godzillas verified');
 } catch (err) {
-    fail('CubeCraft shake/flash/glass/stealth check', err);
+    fail('CCubeCraft shake/flash/glass/stealth check', err);
 }
 
 // 4r. Universal 3D Mode & Make Your Game complex command compiler regression
@@ -6506,7 +6508,7 @@ try {
     assert.equal(createdById.has('btn-3d-parking'), false, 'No flat paper-tilt 3D button may be created for Parking Jam');
     assert.equal(createdById.has('btn-3d-2048'), false, 'No flat paper-tilt 3D button may be created for 2048');
     assert.equal(createdById.has('btn-3d-mega200'), false, 'No flat paper-tilt 3D button may be created for Mega 200');
-    assert.equal(createdById.has('btn-3d-cubecraft'), false, 'Native WebGL CubeCraft must not get universal CSS 3D toggle');
+    assert.equal(createdById.has('btn-3d-cubecraft'), false, 'Native WebGL CCubeCraft must not get universal CSS 3D toggle');
     assert.equal(createdById.has('btn-3d-cinema'), false, 'CubeTube cinema panel must not get universal 3D toggle');
     assert.equal(uSb.Cube3D.isUniversalEnabled('parking'), false, 'Universal stage stays OFF and unmounted');
     assert.equal(uSb.Cube3D.initGameMode2Page('orbit'), null, 'GM2 must not get a fake paper-tilt stage');
@@ -6668,9 +6670,9 @@ try {
         assert.ok(realismSrc.includes(needle), `arcade-realism-fx.js must contain ${needle}`);
     }
     for (const page of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
-        assert.ok(fs.readFileSync(path.join(ROOT, page), 'utf8').includes('arcade-realism-fx.js?v=4'), `${page} must load arcade-realism-fx.js?v=4`);
+        assert.ok(fs.readFileSync(path.join(ROOT, page), 'utf8').includes('arcade-realism-fx.js?v=5'), `${page} must load arcade-realism-fx.js?v=5`);
     }
-    assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
+    assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CCubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
     assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && /cube4fun-app-v(2[1-9]\d|[3-9]\d\d)'/.test(swRealism), 'sw.js must precache arcade-realism-fx.js in version 210 or newer');
     const injectedStyles = [];
@@ -6688,7 +6690,7 @@ try {
     assert.equal(rSandbox.window.CubeRealism.version, 3, 'CubeRealism exposes version 3');
     assert.ok(rootClasses.includes('cube-realism-on'), 'Realism layer marks html.cube-realism-on');
     assert.ok(injectedStyles.length === 1 && injectedStyles[0].id === 'cube-realism-fx-style' && injectedStyles[0].textContent.includes('saturate(1.16)'), 'Realism layer injects the filmic tone stylesheet');
-    pass('Visual Realism Polish v3 (photo-tone, hover card lift, reduced-motion guard, CubeCraft anti-blink exemption, wired across GM1/GM2/GM3/Vault & sw.js v135) verified');
+    pass('Visual Realism Polish v3 (photo-tone, hover card lift, reduced-motion guard, CCubeCraft anti-blink exemption, wired across GM1/GM2/GM3/Vault & sw.js v135) verified');
 } catch (err) {
     fail('Visual Realism Polish verification', err);
 }
@@ -6828,8 +6830,8 @@ try {
     assert.ok(upHtml.includes('hintSense: 0, timeBank: 0, xpBoost: 0, chromaSkin: 0'), 'universal upgrade defaults must be present');
     assert.ok(upHtml.includes('installUniversalUpgradeTrays') && upHtml.includes('ensureUniversalUpgradeTray'), 'universal upgrade tray installer must exist');
     assert.ok(upHtml.includes('tray-skin-btn') && !upHtml.includes('tray-hint-btn') && !upHtml.includes('tray-rush-btn') && !upHtml.includes('tray-shop-btn'), 'every game panel tray must keep ONLY the Skin button (no Hint, Rush, or Upgrades buttons)');
-    assert.ok(upHtml.includes("#panel-cubecraft > .upgrade-tray { display: none !important; }") && upHtml.includes("resolvedGameId === 'cubecraft' || panel.id === 'panel-cubecraft'"), 'games.html must omit the top generic Skin tray ONLY for CubeCraft while keeping CubeCraft Skins button (#btn-cc-skins)');
-    // Behavioral: ensureUniversalUpgradeTray skips CubeCraft (removing any stale tray) while still injecting the Skin button for every other game
+    assert.ok(upHtml.includes("#panel-cubecraft > .upgrade-tray { display: none !important; }") && upHtml.includes("resolvedGameId === 'cubecraft' || panel.id === 'panel-cubecraft'"), 'games.html must omit the top generic Skin tray ONLY for CCubeCraft while keeping CCubeCraft Skins button (#btn-cc-skins)');
+    // Behavioral: ensureUniversalUpgradeTray skips CCubeCraft (removing any stale tray) while still injecting the Skin button for every other game
     {
         const mTray = upHtml.match(/function ensureUniversalUpgradeTray\b[\s\S]*?\n        \}\n/);
         assert.ok(mTray, 'must extract ensureUniversalUpgradeTray from games.html');
@@ -6882,7 +6884,7 @@ try {
         vm.runInNewContext(mTray[0], traySb, { filename: 'games-tray.js' });
         const ccPanel = makeMockPanel('panel-cubecraft', true);
         traySb.ensureUniversalUpgradeTray(ccPanel, 'cubecraft');
-        assert.equal(ccPanel.children.length, 0, 'CubeCraft must NOT render the generic top Skin tray button');
+        assert.equal(ccPanel.children.length, 0, 'CCubeCraft must NOT render the generic top Skin tray button');
         const runnerPanel = makeMockPanel('panel-runner', false);
         traySb.ensureUniversalUpgradeTray(runnerPanel, 'runner');
         assert.equal(runnerPanel.children.length, 1, 'Other games (like Cube Runner) must still get the generic top Skin tray button');
@@ -7744,7 +7746,7 @@ try {
     fail('Plants vs Cubes solid mist check', err);
 }
 
-// CubeCraft rules checked inside the running game (a test hook is added to the loaded copy only)
+// CCubeCraft rules checked inside the running game (a test hook is added to the loaded copy only)
 const bootCraft = (prepare) => {
     const { sandbox } = makeBaseSandbox('cubecraft');
     const kept = new Map();
@@ -7770,7 +7772,7 @@ try { // Blocks, light and rain
         assert.ok(cellsOf(sizes[2]).filter(p => p[3] > 127).length > 12, `Tile ${t} must not be empty`);
     });
     for (const b of Core.BLOCKS.filter(Boolean)) for (const f of ['top', 'side', 'bot']) {
-        assert.ok(b[f] >= 0 && (b[f] < 215 || (b[f] >= 238 && b[f] < 246)), `${b.name} must use a real tile (${f}: ${b[f]})`);
+        assert.ok(b[f] >= 0 && (b[f] < 215 || (b[f] >= 238 && b[f] < 254 && b[f] !== 247)), `${b.name} must use a real tile (${f}: ${b[f]})`);
         if (!b.transparent) assert.ok(cellsOf(tiles[b[f]][0]).every(p => p[3] === 255), `${b.name} is solid: its picture must not have holes`);
     }
     const holes = (t) => cellsOf(tiles[t][0]).filter(p => p[3] < 128).length / 4096;
@@ -7819,9 +7821,9 @@ try { // Blocks, light and rain
         assert.equal(inside, 0, `No rain may fall below a roof of ${Core.BLOCKS[roof].name}`);
         assert.ok(above > 60, `It must still rain outside and above (${above} drops)`);
     }
-    pass('CubeCraft: painted blocks, special shapes, complete darkness, light and rain shelter');
+    pass('CCubeCraft: painted blocks, special shapes, complete darkness, light and rain shelter');
 } catch (err) {
-    fail('CubeCraft blocks, light and rain', err);
+    fail('CCubeCraft blocks, light and rain', err);
 }
 
 try { // One netherite, the dragon, Code rules
@@ -7877,9 +7879,9 @@ try { // One netherite, the dragon, Code rules
     // ☠️ The outbreak starts with an animal: a Villager would take it away when the village is left behind
     run("mobs.length = 0; for (const [type, d] of [['villager', 2], ['pig', 9], ['cow', 14]]) mobs.push({ type, face: 'normal', x: player.x + d, y: player.y, z: player.z, hp: 5, maxHp: 5 }); setHorrorAnimals(true)");
     assert.equal(run("mobs.filter((m) => m.horrorAnimal).map((m) => m.type).join()"), 'pig', 'The nearest animal must be the first horror animal, not a Villager');
-    pass('CubeCraft: one netherite (old saves too), 100 dragon levels, Code rules that keep your buildings, Mob Spawner choice in Creative only');
+    pass('CCubeCraft: one netherite (old saves too), 100 dragon levels, Code rules that keep your buildings, Mob Spawner choice in Creative only');
 } catch (err) {
-    fail('CubeCraft netherite, dragon and Code rules', err);
+    fail('CCubeCraft netherite, dragon and Code rules', err);
 }
 
 try { // Ghasts, walking animals and their bodies
@@ -7930,9 +7932,9 @@ try { // Ghasts, walking animals and their bodies
         for (let v = 0; v < body.verts; v++) for (let k = 0; k < 3; k++) { const d = Math.abs(num[v * 8 + k]); if (!(d <= far)) far = d; }
         assert.ok(far < limit, `${species} ${look}: a corner flies away (${far} of ${limit})`);
     }
-    pass('CubeCraft: Ghast fireballs (press to bounce back, arrows one-shot), animals that walk to places, detailed animal bodies');
+    pass('CCubeCraft: Ghast fireballs (press to bounce back, arrows one-shot), animals that walk to places, detailed animal bodies');
 } catch (err) {
-    fail('CubeCraft Ghasts and animals', err);
+    fail('CCubeCraft Ghasts and animals', err);
 }
 
 try { // things on the ground: drops, tossing, dying, level orbs, saving, playing with a friend
@@ -8020,9 +8022,9 @@ try { // things on the ground: drops, tossing, dying, level orbs, saving, playin
     // an animal in creative gives nothing, in survival it does
     for (const [how, some] of [['creative', false], ['survival', true]]) { run(`clearThings(); mode = '${how}'`); const xp = run('xpLevel * 100000 + xp'); run("mobs.push({ type: 'cow', x: player.x + 3, y: player.y, z: player.z, hp: 0, maxHp: 10 }); handleMobDeath(mobs[mobs.length - 1], mobs.length - 1)"); assert.equal(things().length > 0, some, `A cow in ${how} mode`); if (!some) assert.equal(run('xpLevel * 100000 + xp'), xp); } run('clearThings()');
     for (let i = 0; i < 3; i++) run('render3D(); renderHUD()');
-    pass('CubeCraft: mined blocks drop, items can be tossed, everything waits where you died (saved, in every dimension, online)');
+    pass('CCubeCraft: mined blocks drop, items can be tossed, everything waits where you died (saved, in every dimension, online)');
 } catch (err) {
-    fail('CubeCraft things on the ground', err);
+    fail('CCubeCraft things on the ground', err);
 }
 
 try { // the new monsters, the people of Haunted Mode, and the Shears
@@ -8107,9 +8109,9 @@ try { // the new monsters, the people of Haunted Mode, and the Shears
     const sea = run('paintWaves()'), N = run('WAVE_SIZE'), jump = (i, j) => Math.abs(sea[i * 4 + 2] - sea[j * 4 + 2]); let inside = 0, seam = 0;
     assert.equal(sea.length, N * N * 4); for (let q = 0; q < N; q++) { for (let x = 0; x < N - 1; x++) inside = Math.max(inside, jump(q * N + x, q * N + x + 1), jump(x * N + q, (x + 1) * N + q)); seam = Math.max(seam, jump(q * N, q * N + N - 1), jump(q, (N - 1) * N + q)); }
     assert.ok(inside > 3 && seam <= inside * 1.2, `The waves must repeat without a seam (${seam} at the edge, ${inside} inside)`);
-    pass('CubeCraft: 29 new monster bodies, the people of Haunted Mode, Shears (wool, eating grass, leaves)');
+    pass('CCubeCraft: 29 new monster bodies, the people of Haunted Mode, Shears (wool, eating grass, leaves)');
 } catch (err) {
-    fail('CubeCraft monsters, Haunted Mode and Shears', err);
+    fail('CCubeCraft monsters, Haunted Mode and Shears', err);
 }
 
 try { // the horror movie people never end, and most of them guard the castles
@@ -8137,9 +8139,9 @@ try { // the horror movie people never end, and most of them guard the castles
     // a guard hunts you when it sees you, and goes back when you are gone
     const g = guards().find((m) => m.homeY > hc.y); Object.assign(g, { x: g.homeX, y: g.homeY, z: g.homeZ, alert: 0 }); Object.assign(P, { x: g.x + 3, y: g.y, z: g.z }); run('updateMobs(0.05)'); assert.ok(g.alert > 0, 'It must notice you'); stay(); P.y = 130; run('flyMode = true; mode = "creative"'); go(150); assert.equal(g.alert || 0, 0, 'It must calm down');
     run('mode = "survival"; toggleHauntedMode(false)'); assert.equal(run('mobs.filter((m) => isNightmare(m.type)).length'), 0, 'Without Haunted Mode everybody is gone'); go(60); assert.equal(run('mobs.filter((m) => isNightmare(m.type)).length'), 0);
-    pass('CubeCraft: endless horror movie people, 7 guards at the Haunted Castle, each one is replaced at once');
+    pass('CCubeCraft: endless horror movie people, 7 guards at the Haunted Castle, each one is replaced at once');
 } catch (err) {
-    fail('CubeCraft castle guards', err);
+    fail('CCubeCraft castle guards', err);
 }
 
 try { // Peaceful, Easy, Normal and Hard are really different
@@ -8179,9 +8181,9 @@ try { // Peaceful, Easy, Normal and Hard are really different
     CC.makeWorld('Again', 'survival', 'hard'); assert.equal(run('gameOver'), false, 'A new world is a new life'); run('update(0.05)'); assert.equal(run('paused'), false);
     run(`applyLoadedWorldRecord(${JSON.stringify(saved)}); syncHUD()`); assert.equal(run('gameOver && paused'), true, 'Loading the old world does not give a second life');
     CC.makeWorld('Build', 'creative', 'hard'); run('damagePlayer(99, "TEST")'); assert.equal(run('gameOver'), false, 'Creative has no Game Over');
-    pass('CubeCraft: Peaceful without evil mobs, raw food on Peaceful and Easy, cooking on Normal, strong mobs and one life on Hard');
+    pass('CCubeCraft: Peaceful without evil mobs, raw food on Peaceful and Easy, cooking on Normal, strong mobs and one life on Hard');
 } catch (err) {
-    fail('CubeCraft difficulty rules', err);
+    fail('CCubeCraft difficulty rules', err);
 }
 
 try { // the Cube Portal and the Cube-a-Verse behind it
@@ -8259,9 +8261,9 @@ try { // the Cube Portal and the Cube-a-Verse behind it
     run('hearts = MAX_HEARTS'); const back = run('getRespawnPoint()'); assert.ok(back.y > 41 && back.y < 41.1 && back.x === 0.5);
     run(`applyLoadedWorldRecord(${JSON.stringify(saved)})`); assert.equal(run('dimension'), 'overworld'); run('worlds.cube.getChunk(0, 0, true)'); assert.equal(run('worlds.cube.get(5, 45, 5)'), 12, 'Loading must bring your cube buildings back');
     run(`applyLoadedWorldRecord(${JSON.stringify(Object.assign({}, saved, { cubeLand: undefined, cubeEdits: [['12,45,5', 12], ['25,45,-181', 0], ['0,40,-20', 0], ['0,43,-90', 7]] }))})`); assert.equal(run('worlds.cube.edits.size'), 1, 'A save from the old Cube Heaven keeps your blocks, but makes no holes in the park');
-    pass('CubeCraft: the Cube Portal (trophy frame + Flint & Steel), the Cube-a-Verse with 20 rides, twelve lands, 10 shops, visitors, pets, the castle, 10 statues, golden cubes, light jumps, bounce pads, saving and the way home');
+    pass('CCubeCraft: the Cube Portal (trophy frame + Flint & Steel), the Cube-a-Verse with 20 rides, twelve lands, 10 shops, visitors, pets, the castle, 10 statues, golden cubes, light jumps, bounce pads, saving and the way home');
 } catch (err) {
-    fail('CubeCraft Cube Portal', err);
+    fail('CCubeCraft Cube Portal', err);
 }
 try { // the bigger park: twelve lands, twenty rides
     const { run, CC } = bootCraft(); CC.makeWorld('Big', 'survival', 'peaceful'); run("travelToDimension('cube'); mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false");
@@ -8282,9 +8284,9 @@ try { // the bigger park: twelve lands, twenty rides
     assert.equal(keep(2).join('|'), '12,45,5|20,40,-20'); assert.equal(keep(3).length, 3); run("if (dimension !== 'cube') travelToDimension('cube')");
     // the parade and the pictures
     Object.assign(P, { x: 0.5, y: 41.001, z: 66 }); run('stepPark(0.01); animalProg = {}; animalQueue.length = 0; drawAnimals = () => {}; frustumPlanes24.fill(0); dynFloatLen = 0; drawCubeAVerse()'); const shown = new Set(run('animalQueue.map((q) => q.species)')); for (const s of ['park_land', 'park_way', 'park_car', 'park_float', 'park_deco', 'park_balloon', 'park_jumbo']) assert.ok(shown.has(s), `${s} is in the picture`); assert.ok(run('animalQueue.every((q) => [q.at.x, q.at.y, q.at.z, q.at.yaw].every(Number.isFinite))'));
-    pass('CubeCraft: the bigger Cube-a-Verse has twelve lands and twenty rides; all cars run smoothly, the tree house can be climbed, and the parade is there');
+    pass('CCubeCraft: the bigger Cube-a-Verse has twelve lands and twenty rides; all cars run smoothly, the tree house can be climbed, and the parade is there');
 } catch (err) {
-    fail('CubeCraft bigger park', err);
+    fail('CCubeCraft bigger park', err);
 }
 
 try { // the Cube King walks around the park, and the sneaky crooks
@@ -8311,9 +8313,9 @@ try { // the Cube King walks around the park, and the sneaky crooks
     // the pictures
     Object.assign(P, { x: king.x + 20, z: king.z }); run('Object.assign(crooks[2], { x: player.x + 4, z: player.z, far: 4 }); animalProg = {}; animalQueue.length = 0; drawAnimals = () => {}; frustumPlanes24.fill(0); dynFloatLen = 0; drawCubeAVerse()'); const shown = run('animalQueue.slice()'); for (const name of ['titan_mech', 'cube_sneak']) { const q = shown.find((o) => o.species === name); assert.ok(q, `${name} must be drawn`); assert.ok([...kit.pose(q.species, q.at, q.a)].every(Number.isFinite)); }
     assert.match(fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), /\.cc-overlay-dismount \{[^}]*font-size: 0\.68rem/, 'The button near a ride is small');
-    pass('CubeCraft: the Cube King walks around the Cube-a-Verse every five minutes, six sneaky crooks hide, freeze, run and can be caught');
+    pass('CCubeCraft: the Cube King walks around the Cube-a-Verse every five minutes, six sneaky crooks hide, freeze, run and can be caught');
 } catch (err) {
-    fail('CubeCraft Cube King and crooks', err);
+    fail('CCubeCraft Cube King and crooks', err);
 }
 
 try { // 🔒 the prison of the Cube-a-Verse
@@ -8353,9 +8355,9 @@ try { // 🔒 the prison of the Cube-a-Verse
       run('camPosVec3[0] = 0.5; camPosVec3[1] = 44; camPosVec3[2] = -60; frustumPlanes24.fill(0); __glow = []; __push = pushGlow; pushGlow = (...a) => { __glow.push(a); }'.replace(/__/g, 'globalThis.__')); let most = 0, some = 0; const t0 = run('elapsed');
       for (let i = 0; i < 300; i++) { run('elapsed += 0.05; globalThis.__glow.length = 0; drawFireworks(new Float32Array(16), new Float32Array(16))'); const G = run('globalThis.__glow'); most = Math.max(most, G.length); if (G.length) some++; for (const q of G) for (let k = 0; k < 11; k++) assert.ok(Number.isFinite(q[k]), 'A broken spark'); for (const q of G) assert.ok(q[1] > 41 && q[7] <= 1.001 && q[8] <= 1.001 && q[9] <= 1.001 && q[7] >= 0 && q[8] >= 0 && q[9] >= 0, 'Colours and height'); }
       assert.ok(some > 280 && most > 150 && most < 2600, `${some} pictures with sparks, at most ${most}`); run('pushGlow = globalThis.__push; globalThis.__sent = 0; globalThis.__send = sendSky; sendSky = () => { globalThis.__sent += skyLen / 54; for (let k = 0; k < skyLen; k++) if (!Number.isFinite(skyVerts[k])) throw new Error("broken corner"); skyLen = 0; }; drawFireworks(new Float32Array(16), new Float32Array(16)); sendSky = globalThis.__send'); assert.equal(run('skyLen'), 0, 'All sparks are sent'); assert.ok(run('globalThis.__sent') > 20); assert.ok(run('elapsed') > t0); }
-    pass('CubeCraft: the Cube Prison has nine cells; every crook that you, the police or the King catch sits behind bars, and you can visit and talk to them');
+    pass('CCubeCraft: the Cube Prison has nine cells; every crook that you, the police or the King catch sits behind bars, and you can visit and talk to them');
 } catch (err) {
-    fail('CubeCraft prison', err);
+    fail('CCubeCraft prison', err);
 }
 
 try { // 🏦 the bank: 1000 chests, the alarm, the lasers, the jail and a friend with the keys
@@ -8402,9 +8404,9 @@ try { // 🏦 the bank: 1000 chests, the alarm, the lasers, the jail and a frien
     const look = () => { run('parkLookCd = 0; stepPark(0.01)'); return spot(); }; assert.equal(run('bankPals()').map((o) => `${o.slot}:${o.cell}`).join(), '1:1'); go(park.PRISON, cell[0], -1.5); assert.equal(look(), 'bankfree'); run('useParkSpot()'); assert.ok(!run('freshThings()').some((e) => e[1] === 'jailfree'), 'Not without keys');
     go(park.PRISON, 5.6, 4.3); run('elapsed = 129'); assert.equal(look(), 'bankkeys'); run('useParkSpot()'); assert.equal(bank.keys, false, 'The guard is awake'); run('elapsed = 133'); look(); run('useParkSpot()'); assert.equal(bank.keys, true); go(park.PRISON, cell[0], -1.5); look(); run('useParkSpot()'); const ev = run('freshThings()').find((e) => e[1] === 'jailfree'); assert.ok(ev && ev[2] === 1 && ev[3] === 'Ann' && !bank.keys, 'The message goes to the friend');
     run("delete remotePlayers['1']; onlineRole = 'guest'; onlineSlot = 1; sharedThingIds.clear(); bank.loot = { b_113: 5 }; bankJail('x')"); bank.loot.b_113 = 5; const had = run('inv.b_113 || 0'); run('receiveThings')([['z1', 'jailfree', 0, 'Ann']]); assert.ok(bank.cell >= 0, 'Not for me'); run('receiveThings')([['z2', 'jailfree', 1, 'Ann']]); assert.equal(bank.cell, -1); assert.equal(run('inv.b_113'), had + 5, 'Free with all the money'); run("bank.on = false"); run('receiveThings')([['z3', 'bankalarm', 1]]); assert.equal(bank.on, true, 'The lasers are on for everybody');
-    pass('CubeCraft: the Cube Bank has 1000 chests of netherite; the first thief goes to jail for five minutes, every laser can be passed, and a friend can steal the keys');
+    pass('CCubeCraft: the Cube Bank has 1000 chests of netherite; the first thief goes to jail for five minutes, every laser can be passed, and a friend can steal the keys');
 } catch (err) {
-    fail('CubeCraft bank', err);
+    fail('CCubeCraft bank', err);
 }
 
 try { // 🏎️ the Cube Speedway: you drive the car yourself
@@ -8432,9 +8434,9 @@ try { // 🏎️ the Cube Speedway: you drive the car yourself
     { const body = run('AnimalKit').build('park_land', 'race'), f = new Float32Array(body.data), pts = park.lineOf('race').points; let bad = 0; for (let i = 0; i < body.verts; i++) { const x = f[i * 8], y = f[i * 8 + 1], z = f[i * 8 + 2]; if (y > 0.35 && y < 2 && pts.some((p) => Math.hypot(p[0] - x, p[2] - z) < 3.1)) bad++; } assert.equal(bad, 0, 'Nothing stands on the road'); }
     // the picture: six cars with six drivers' seats, the map and the wheel
     R = start(); run('animalProg = {}; animalQueue.length = 0; drawAnimals = () => {}; frustumPlanes24.fill(0); dynFloatLen = 0; drawCubeAVerse(); renderHUD()'); const cars = run("animalQueue.filter((q) => q.species === 'park_car' && String(q.look).startsWith('race'))"); assert.equal(cars.length, 6); assert.ok(Math.hypot(cars[0].at.x - P.x, cars[0].at.z - P.z) < 1.5, 'You sit in the first car'); run('leaveParkRide()');
-    pass(`CubeCraft: on the Cube Speedway you drive yourself (gas, brake, steer, turbo, three laps; the test driver was number ${good.place})`);
+    pass(`CCubeCraft: on the Cube Speedway you drive yourself (gas, brake, steer, turbo, three laps; the test driver was number ${good.place})`);
 } catch (err) {
-    fail('CubeCraft Speedway', err);
+    fail('CCubeCraft Speedway', err);
 }
 
 try { // 🦘 walk over one block without a jump
@@ -8451,9 +8453,9 @@ try { // 🦘 walk over one block without a jump
     { const r = course((put) => { for (let k = 0; k < 4; k++) for (let x = -8; x <= 9; x++) for (let z = -14; z <= -3 - k; z++) put(x, 120 + k, z); }, { secs: 3 }); assert.ok(Math.abs(r.y - 4) < 0.05, `up a hill of 4 blocks ${JSON.stringify(r)}`); }
     for (const [name, make, o] of [['two blocks', wall(2)], ['a fence', wall(1, 178)], ['a cactus', wall(1, 19)], ['a low ceiling', (put) => { field(put); for (let x = -8; x <= 9; x++) for (let z = -14; z <= 8; z++) put(x, 122, z); }], ['sneaking', field, { sneak: true }]]) { const r = course(make, o); assert.ok(r.z > -2 && r.top < (name === 'a cactus' ? 0.6 : 0.05), `${name}: you stay down ${JSON.stringify(r)}`); }
     { const r = course((put) => { for (let z = -14; z <= 8; z++) put(1, 120, z); }, { yaw: -0.25 }); assert.ok(r.top < 0.05 && r.z < -4, `You walk along a low wall and do not hop onto it ${JSON.stringify(r)}`); }
-    pass('CubeCraft: you walk over one block without a jump, two blocks and fences stop you');
+    pass('CCubeCraft: you walk over one block without a jump, two blocks and fences stop you');
 } catch (err) {
-    fail('CubeCraft walk over one block', err);
+    fail('CCubeCraft walk over one block', err);
 }
 
 try { // 🧱 solid things, and 🏰 the pillow fort: tiny outside, giant inside
@@ -8481,9 +8483,9 @@ try { // 🧱 solid things, and 🏰 the pillow fort: tiny outside, giant inside
     put(X, Z + 28.5, G); run('parkLookCd = 0'); step(1); assert.equal(spot(), 'fortout'); run('useParkSpot()'); step(3); assert.ok(P.y > 40.9 && Math.hypot(P.x - F.x, P.z - F.z) < 6 && !run('playerCollides(player.x, player.y, player.z)'), 'You are back in the park');
     // the visitors do not walk through the fort
     for (const p of park.CROWD.concat(park.PETS)) for (let s = 0; s < p.way.len; s += 1) { const [x, z] = p.way.at(s); assert.ok(Math.hypot(x - F.x, z - F.z) > 2.2, 'No visitor walks through the pillow fort'); }
-    pass('CubeCraft: the things in the Cube-a-Verse are solid (people and pets are not); the pillow fort is tiny outside and giant inside, with stairs, a slide, toys, snacks and a bed');
+    pass('CCubeCraft: the things in the Cube-a-Verse are solid (people and pets are not); the pillow fort is tiny outside and giant inside, with stairs, a slide, toys, snacks and a bed');
 } catch (err) {
-    fail('CubeCraft pillow fort', err);
+    fail('CCubeCraft pillow fort', err);
 }
 
 try { // the police, and the food of the park
@@ -8515,9 +8517,9 @@ try { // the police, and the food of the park
         run("addItem('apple', 2); travelToDimension('overworld'); parkLookCd = 0; stepPark(0.05)"); for (const f of foods) assert.ok(!run(`inv['${f}']`) && !run(`[...survivalHotbar, ...survivalBag, ...creativeHotbar, ...creativeBag].includes('${f}')`), `${m}: ${f} stays in the park`); assert.ok(run('inv.apple') >= 2, 'Other food stays with you'); assert.ok(run('inv.gold_helmet') >= 1, 'The hat too');
     }
     assert.ok(fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8').includes('CubeCraftActions.callPolice()'), 'The button calls the police');
-    pass('CubeCraft: crooks, police and park animals are only in the Cube-a-Verse, and the helicopter takes all six crooks; the food of the Cube-a-Verse is real, eaten, lost at home and not in the search');
+    pass('CCubeCraft: crooks, police and park animals are only in the Cube-a-Verse, and the helicopter takes all six crooks; the food of the Cube-a-Verse is real, eaten, lost at home and not in the search');
 } catch (err) {
-    fail('CubeCraft police and park food', err);
+    fail('CCubeCraft police and park food', err);
 }
 
 // 🤖🐉 New machines in God Mode, the new Ender Dragon, and Endermen that never disappear
@@ -8565,9 +8567,9 @@ try {
     assert.ok(run("['sheep', 'wolf', 'cow', 'horse', 'pig', 'chicken'].every((k) => FURRY[k] > 0) && Object.keys(FURRY).every((k) => AnimalKit.SPECIES[k])"), 'Animals must have real fur, and only creatures that exist');
     const kFur = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8'); assert.ok(kFur.includes('furPace < 0.042') && kFur.includes('if (!cubes && furProg &&'), 'A slow device, or a graphics card that refuses the hair, must still draw the animals');
     run('animalProg = null; render3D(); primedTnts = []; arrows = []; enderProjs = []; mechMissiles = []; mechBeams = []; mechExplosions = [];');
-    pass('CubeCraft: Endermen stay in every mode, the Ender Dragon fights (fire, dives, rest, fury), realistic metal mechs with a working door, real bodies for everything that flies');
+    pass('CCubeCraft: Endermen stay in every mode, the Ender Dragon fights (fire, dives, rest, fury), realistic metal mechs with a working door, real bodies for everything that flies');
 } catch (err) {
-    fail('CubeCraft dragon, Endermen and mechs', err);
+    fail('CCubeCraft dragon, Endermen and mechs', err);
 }
 
 try { // 🧱 Blocky Mode: everybody is built from real blocks, keeps its colours, joints and clothes, and the switch is remembered
@@ -8602,9 +8604,9 @@ try { // 🧱 Blocky Mode: everybody is built from real blocks, keeps its colour
     for (let i = 0; i < 6; i++) frame(); assert.ok(!run('[...animalBodies.keys()]').some((k) => k.startsWith('blocky')), 'No blocks while it is off'); drawn = 0; frame(); assert.equal(drawn, 4);
     assert.equal(run('ExtraArcadeGames.registry.cubecraft._testBlocky(true)'), true); assert.equal(sandbox.localStorage.getItem('cube_craft_blocky'), '1'); drawn = 0; frame(); assert.equal(drawn, 4, 'Everybody stays in sight'); for (let i = 0; i < 6; i++) frame(); const keys = run('[...animalBodies.keys()]').filter((k) => k.startsWith('blocky')); assert.equal([...keys].sort().join(), 'blocky cow 1,blocky horse 0+saddle'); drawn = 0; frame(); assert.equal(drawn, 3, 'Horse and saddle are one body now');
     CC.toggleBlocky(); assert.equal(run('blockyMode'), false); assert.equal(sandbox.localStorage.getItem('cube_craft_blocky'), '0'); assert.equal(gone, 4, 'The memory is free again'); drawn = 0; frame(); assert.equal(drawn, 4);
-    pass(`CubeCraft Blocky Mode: ${alive.length} kinds of creatures are built from blocks, with their own colours and joints; saddles stay on top; the switch is remembered`);
+    pass(`CCubeCraft Blocky Mode: ${alive.length} kinds of creatures are built from blocks, with their own colours and joints; saddles stay on top; the switch is remembered`);
 } catch (err) {
-    fail('CubeCraft Blocky Mode', err);
+    fail('CCubeCraft Blocky Mode', err);
 }
 
 // 📰 Cubing news: official stories, newest first, new ones come by themselves
@@ -9225,14 +9227,14 @@ try { // the light, the places and the materials that every arcade game gets
     const page = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), canvases = [...page.matchAll(/id="canvas-([a-z0-9]+)"/g)].map((m) => m[1]);
     assert.ok(canvases.length > 100 && canvases.every((id) => S.placeOf(id) === 'none' || S.places.includes(S.placeOf(id))), 'Every game must have a place that exists');
 
-    // The sun, the moon and the ten steps of cracks in CubeCraft
+    // The sun, the moon and the ten steps of cracks in CCubeCraft
     const k = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8'), from = k.indexOf('const SKY_SHEET ='), px = new Function(`${k.slice(from, k.indexOf('function paintWaves', from))}; return paintSkySheet();`)();
     const at = (x, y) => [...px.subarray((y * 1024 + x) * 4, (y * 1024 + x) * 4 + 4)];
     assert.ok(at(127, 127)[0] > 250 && at(127, 127)[3] === 255 && at(1, 1)[3] === 0, 'The sun must be a bright disc with soft edges');
     assert.ok(at(384, 128)[3] === 255 && at(258, 2)[3] === 0, 'The moon must be round');
     let before = 0; for (let s = 0; s < 10; s++) { let dark = 0; for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const p = at(512 + (s % 4) * 128 + x, (s >> 2) * 128 + y); if (p[3] > 200 && p[0] < 40) dark++; } assert.ok(dark > before, `Crack step ${s + 1} must show more than step ${s}`); before = dark; }
     assert.ok(before > 1200 && before < 7000, 'The last step must be full of cracks, and the block still visible');
-    pass(`Every arcade game: ${S.places.length} painted places, ${S.materials.length} materials, light on balls, boxes and emojis, a work limit and an off switch; CubeCraft sun, moon and 10 crack steps`);
+    pass(`Every arcade game: ${S.places.length} painted places, ${S.materials.length} materials, light on balls, boxes and emojis, a work limit and an off switch; CCubeCraft sun, moon and 10 crack steps`);
 } catch (err) {
     fail('Studio light, sun, moon and cracks check', err);
 }
@@ -9569,7 +9571,7 @@ try { // Stay in the Circle: 47 challenges, 8 maps, every one works and can be s
     fail('Stay in the Circle', err);
 }
 
-try { // 📚 the story books of CubeCraft are comics, and you turn a page with a swipe
+try { // 📚 the story books of CCubeCraft are comics, and you turn a page with a swipe
     let clock = 0; const store = new Map(), all = [];
     class El { constructor(tag) { this.tagName = tag; this.kids = []; this.on = {}; this.style = { setProperty() {} }; this.clientWidth = 600; this.scrollTop = 0; this.cls = new Set(); this.classList = { add: (c) => this.cls.add(c) }; this.attr = {}; all.push(this); }
         set className(v) { this.cls = new Set(v.split(' ')); } get className() { return [...this.cls].join(' '); } append(...k) { this.kids.push(...k); } replaceChildren(...k) { this.kids = k; } setAttribute(k, v) { this.attr[k] = v; } addEventListener(t, f) { (this.on[t] ??= []).push(f); } fire(t, ev = {}) { for (const f of this.on[t] || []) f({ target: this, preventDefault() {}, stopPropagation() {}, type: t, ...ev }); }
@@ -9599,9 +9601,9 @@ try { // 📚 the story books of CubeCraft are comics, and you turn a page with 
     // in the game: the button, the bookshelf, and the world waits
     const page = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), k = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8'); assert.ok(page.includes('onclick="CubeCraftBooks.open()"') && /<script src="cubecraft-books\.js\?v=\d+">/.test(page)); assert.ok(k.includes('hit.hit.id === 127 && global.CubeCraftBooks')); assert.ok(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'./cubecraft-books.js'"));
     const { run, sandbox, CC } = bootCraft(); CC.makeWorld('Read', 'survival', 'peaceful'); run("mode = 'survival'; paused = false; active = true"); let opened = 0; sandbox.CubeCraftBooks = { open: () => { opened++; return true; }, isOpen: () => opened > 0 }; run('keys.KeyW = true; openStoryBooks()'); assert.equal(opened, 1); assert.equal(run('keys.KeyW'), false); const z = run('player.x + player.z + player.y'); run('keys.KeyW = true; for (let i = 0; i < 20; i++) update(0.05)'); assert.equal(run('player.x + player.z + player.y'), z, 'The world waits while you read'); run('keys.KeyW = false');
-    pass(`CubeCraft books: ten stories as comics with ${bubbles} word bubbles and ${panels} panels; bubbles stand next to the speaker, thoughts are clouds; swipe, buttons and keys turn the pages, and your place is saved`);
+    pass(`CCubeCraft books: ten stories as comics with ${bubbles} word bubbles and ${panels} panels; bubbles stand next to the speaker, thoughts are clouds; swipe, buttons and keys turn the pages, and your place is saved`);
 } catch (err) {
-    fail('CubeCraft books', err);
+    fail('CCubeCraft books', err);
 }
 
 try { // 🪓 Timber Chop race: a host and two guests chop the same tree for 30 seconds; the most wood wins, a branch makes you dizzy
@@ -9657,7 +9659,7 @@ try { // 🤳 Face Scan with the face network: the owner gets in, a stranger doe
     fail('Face Scan network', err);
 }
 
-try { // 🐝 bees, hives, wild animals and CubeCraft's own creatures
+try { // 🐝 bees, hives, wild animals and CCubeCraft's own creatures
     const { run, sandbox, CC } = bootCraft(); CC.makeWorld('Bees', 'survival', 'normal'); run("mode = 'survival'; paused = false; active = true; isNight = false"); const count = (t) => run(`mobs.filter((m) => m.type === '${t}').length`), KINDS = run('Object.keys(WILD)');
     assert.equal(KINDS.length, 15); assert.equal(run('BLOCKS.findIndex((b, i) => (i === 195 ? b !== undefined : i > 0 && (!b || b.id !== i)))'), -1, 'Every block stands at its own number, and the invisible wall 195 has no picture'); assert.equal(run('ITEMS.b_196.blockId'), 196); assert.equal(run('ITEMS.b_198.name'), 'Bee Nest'); assert.ok(!run('Boolean(ITEMS.b_195)')); assert.equal(count('bee'), 3, 'Three bees live at the hive'); assert.ok(run('Boolean(mobs.find((m) => m.type === "bee").hive)')); assert.equal(run('mobs.filter((m) => WILD[m.type] && m.type !== "bee").length'), 4);
     const kit = run('AnimalKit'); for (const t of KINDS) { const S = kit.SPECIES[t]; assert.ok(S && run(`Boolean(ITEMS.egg_${t} && ANIMAL_META.${t})`), t); for (let l = 0; l < S.breeds; l++) { const b = kit.build(t, l); assert.ok(b.verts > 300 && b.verts < 12000, `${t} ${l}: ${b.verts} corners`); assert.ok(new Float32Array(b.data).slice(0, 3).every(Number.isFinite)); } }
@@ -9675,8 +9677,8 @@ try { // 🐝 bees, hives, wild animals and CubeCraft's own creatures
     // the legs of every animal touch its body: no leg hangs in the air
     for (const t of ['fox', 'rabbit', 'cat', 'frog', 'turtle', 'goat', 'bear', 'llama', 'axolotl', 'armadillo']) { const b = kit.build(t, 0), f = new Float32Array(b.data), u = new Uint8Array(b.data); for (let leg = 2; leg < 6; leg++) { let hip = 0; for (let v = 0; v < b.verts; v++) if (u[v * 32 + 28] === 0 && u[v * 32 + 29] === leg && u[v * 32 + 30] < 128) hip++; assert.ok(hip > 20, `${t}: leg ${leg} grows out of the body`); } void f; }
     // every animal lives in its own land, with the coat of that land; nests hang on trees
-    { const LANDS = ['forest', 'plains', 'desert', 'snow', 'cherry', 'jungle', 'badlands', 'taiga', 'swamp', 'mushroom', 'ocean']; for (const t of [...KINDS, 'pig', 'cow', 'sheep', 'chicken', 'wolf', 'horse']) assert.ok(run(`HOMES.${t}.length > 0 && HOMES.${t}.every((l) => ${JSON.stringify(LANDS)}.includes(l))`), t); for (const l of LANDS) assert.ok(run(`Object.keys(HOMES).some((t) => t !== 'slime' && livesAt(t, '${l}'))`), l);
-        assert.equal(run("coatAt('bear', 'snow') % 2"), 1, 'A white bear in the snow'); assert.equal(run("coatAt('bear', 'jungle') % 2"), 0, 'A panda in the jungle'); assert.equal(run("wildName({ type: 'bear', colorVariant: 0 })"), 'Panda'); assert.equal(run("wildName({ type: 'bear', colorVariant: 1 })"), 'Polar Bear'); assert.ok(run("!livesAt('parrot', 'snow') && !livesAt('cow', 'desert') && livesAt('bear', 'snow')"));
+    { const LANDS = ['forest', 'plains', 'desert', 'snow', 'cherry', 'jungle', 'badlands', 'taiga', 'swamp', 'mushroom', 'ocean', 'bamboo']; for (const t of [...KINDS, 'pig', 'cow', 'sheep', 'chicken', 'wolf', 'horse']) assert.ok(run(`HOMES.${t}.length > 0 && HOMES.${t}.every((l) => ${JSON.stringify(LANDS)}.includes(l))`), t); for (const l of LANDS) assert.ok(run(`Object.keys(HOMES).some((t) => t !== 'slime' && livesAt(t, '${l}'))`), l);
+        assert.equal(run("coatAt('bear', 'snow') % 2"), 1, 'A white bear in the snow'); assert.equal(run("coatAt('bear', 'bamboo') % 2"), 0, 'A panda where bamboo grows'); assert.ok(run("!livesAt('bear', 'jungle') && !livesAt('bear', 'forest')"), 'No panda without bamboo'); assert.equal(run("wildName({ type: 'bear', colorVariant: 0 })"), 'Panda'); assert.equal(run("wildName({ type: 'bear', colorVariant: 1 })"), 'Polar Bear'); assert.ok(run("!livesAt('parrot', 'snow') && !livesAt('cow', 'desert') && livesAt('bear', 'snow')"));
         run(`world.set(${X}, ${HY}, ${Z}, 0)`); run("mobs = []; spawnMobsAround(player.x, player.z)"); assert.ok(run("mobs.every((m) => !HOMES[m.type] || livesAt(m.type, landAt(m.x, m.z)))"), 'Everybody at home'); const hv = JSON.parse(run("JSON.stringify(mobs.find((m) => m.type === 'bee').hive)")); assert.equal(run(`world.get(${hv.x}, ${hv.y}, ${hv.z})`), 198, 'A wild nest'); assert.ok(run(`FOUR_WAYS.some((w) => LOG_BLOCK_IDS.has(world.get(${hv.x} - w.x, ${hv.y}, ${hv.z} - w.z)))`), 'It hangs on a trunk'); assert.ok(run(`[1, 2, 3].some((k) => LEAF_BLOCK_IDS.has(world.get(${hv.x}, ${hv.y} + k, ${hv.z})))`), 'Under the leaves'); assert.equal(run(`world.get(${hv.x}, ${hv.y} - 1, ${hv.z})`), 0);
         run('mobs = mobs.filter((m) => m.type === "bee").slice(0, 1); mobs[0].lookT = 99'); for (let k = 0; k < 3; k++) { run('mobs[0].pollen = true'); for (let i = 0; i < 400 && run('mobs[0].pollen'); i++) run('updateWild(mobs[0], 0.05, DIFFICULTIES.normal)'); } assert.equal(run(`world.get(${hv.x}, ${hv.y}, ${hv.z})`), 199, 'Bees fill the nest'); run(`useHive({ x: ${hv.x}, y: ${hv.y}, z: ${hv.z} })`); assert.equal(run(`world.get(${hv.x}, ${hv.y}, ${hv.z})`), 198);
         // walk to other lands: new animals, all at home; the old ones go, a friend stays
@@ -9688,9 +9690,9 @@ try { // 🐝 bees, hives, wild animals and CubeCraft's own creatures
     run("mobs = [wildAt('slime', player.x, player.y, player.z)]; player.vy = -4; player.y += 0.6; updateWild(mobs[0], 0.01, DIFFICULTIES.normal)"); assert.ok(run('player.vy') > 10 && run('player.softUntil > elapsed')); assert.equal(run("isHostileMob({ type: 'slime' })"), true); assert.equal(run("isHostileMob({ type: 'bee' })"), false);
     // everybody walks and flies for a while without an error, by day and at night
     run("mobs = Object.keys(WILD).map((t, i) => wildAt(t, player.x + 4 + (i % 5), player.y, player.z + 3 + Math.floor(i / 5)))"); for (const night of [false, true]) { run(`isNight = ${night}`); for (let i = 0; i < 120; i++) run('for (const m of mobs) updateWild(m, 0.05, DIFFICULTIES.normal)'); } assert.ok(run('mobs.every((m) => [m.x, m.y, m.z, m.yaw, m.hopY].every(Number.isFinite))')); assert.ok(run("RECIPES.some((r) => r.id === 'bee_hive')"));
-    pass('CubeCraft bees and creatures: bees fill the hive with honey, real animals like the llama, the axolotl and the mooshroom live in the world, friends follow you, every animal lives in its own land, and nests hang on trees');
+    pass('CCubeCraft bees and creatures: bees fill the hive with honey, real animals like the llama, the axolotl and the mooshroom live in the world, friends follow you, every animal lives in its own land, and nests hang on trees');
 } catch (err) {
-    fail('CubeCraft bees and creatures', err);
+    fail('CCubeCraft bees and creatures', err);
 }
 
 try { // 🏠 game mode opens with a home screen: every game has a picture, and there is a search field
@@ -10129,12 +10131,12 @@ try { // 👊 You can punch the cube people. A kill or a punch on the King = jai
         run("damagePlayer(4, 'x', true)"); assert.equal(run('hearts'), 0.5, 'Safe in the first moment'); step(130); { const save = run('JSON.parse(JSON.stringify(snapshotCurrentWorld()))'); assert.equal(save.hearts, 0.5); }
         trip(10, 'potionWaterBreathUntil = elapsed + 60'); assert.equal(run('hearts'), 10, 'Who can breathe under water loses nothing'); run('potionWaterBreathUntil = 0'); jailMe(); run('useSecondSpot()'); step(2); run('parkLookCd = 0; stepPark(0.02); useParkSpot()'); step(80); assert.equal(run('diveStage()'), 'pipe'); run('bankRelease("Bo")'); step(3); assert.ok(run('diveStage()') === '' && Math.abs(P.y - 41.001) < 0.01 && secret.dive < 0, 'A friend can free you on the way'); assert.ok(!run("JAIL_WORDS.some((w) => /toilet|flush/i.test(w))"), 'It is still a secret'); }
     { const html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); assert.ok(html.includes('id="btn-cc-overlay-second"') && html.includes('CubeCraftActions.secondSpot()')); assert.equal(typeof CC.secondSpot, 'function'); for (const kind of ['punch', 'clang', 'blub']) run(`playCraftSfx('${kind}')`); }
-    pass('CubeCraft: you can punch the cube people (hearts, words, they run away); a kill or a punch on the King brings you to jail; in jail you can flush yourself through a long pipe and come out of the fountain with half a heart');
+    pass('CCubeCraft: you can punch the cube people (hearts, words, they run away); a kill or a punch on the King brings you to jail; in jail you can flush yourself through a long pipe and come out of the fountain with half a heart');
 } catch (err) {
-    fail('CubeCraft: punch, jail and the toilet', err);
+    fail('CCubeCraft: punch, jail and the toilet', err);
 }
 
-try { // 🕹️ The round move stick of Gobblox Escape for every game: the helper itself, Cube Hole.io and the two controls of CubeCraft
+try { // 🕹️ The round move stick of Gobblox Escape for every game: the helper itself, Cube Hole.io and the two controls of CCubeCraft
     const code = /function moveStick\(o\) \{[\s\S]*?\n    \}\n/.exec(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-a.js'), 'utf8'))[0], clock = { t: 0 };
     const node = (l, t, w, h) => { const L = {}, cls = new Set(); return { L, cls, style: {}, hidden: false, className: '', appendChild() {}, setAttribute() {}, setPointerCapture() {}, addEventListener(k, f) { (L[k] ||= []).push(f); }, fire(k, e) { for (const f of L[k] || []) f({ ...e, type: k }); }, getBoundingClientRect: () => ({ left: l, top: t, width: w, height: h }), classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c) } }; };
     const makeStick = (win) => new Function('document', 'window', 'performance', `${code} return moveStick;`)({ createElement: () => node(20, 360, 104, 104) }, { addEventListener(k, f) { (win[k] ||= []).push(f); } }, { now: () => clock.t });
@@ -10149,7 +10151,7 @@ try { // 🕹️ The round move stick of Gobblox Escape for every game: the help
     // Cube Hole.io: the hole goes where you pull, a half pull is slower, a tiny pull is nothing
     { const { sandbox } = makeBaseSandbox('holeio'); sandbox.document.querySelectorAll = () => []; const on = {}; sandbox.addEventListener = (k, f) => (on[k] ||= []).push(f); vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-d.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-d.js' }); const g = sandbox.ExtraArcadeGames.registry.holeio, T = g._testStick(); g.start(); const go = (x, y) => { const h = g._testHole(700, 700, 22); h.props.length = 1; T.x = x; T.y = y; g._testStep(0.05); return [h.hole.x - 700, h.hole.y - 700]; };
       const f = go(1, 0), half = go(0.5, 0), up = go(0, -1), tiny = go(0.08, 0.05); assert.ok(f[0] > 11 && f[1] === 0 && Math.abs(half[0] * 2 - f[0]) < 0.2 && up[1] < -11 && up[0] === 0); assert.deepEqual(tiny, [0, 0]); for (const k of on.keydown) k({ key: 'a', preventDefault() {} }); assert.ok(go(1, 0)[0] < -11, 'A key wins over the stick'); g.stop(); }
-    // CubeCraft: you choose between 1. the little arrows and 2. the stick; the device remembers it
+    // CCubeCraft: you choose between 1. the little arrows and 2. the stick; the device remembers it
     const craft = (kept) => { const on = {}; let ring = null; const b = bootCraft((sb) => { if (kept) sb.localStorage.setItem('cube_cc_walk', kept); sb.document.getElementById('canvas-cubecraft').parentElement = makeEl('stage'); sb.addEventListener = (k, f) => (on[k] ||= []).push(f); const real = makeStick(on); sb.ExtraArcadeGames.helpers.moveStick = (o) => { const st = real({ ...o, box: node(0, 0, 780, 480), canvas: node(0, 0, 780, 480) }); ring = st.ring; return st; }; }); return { ...b, on, ring, send: (k, e) => { for (const f of on[k] || []) f({ ...e, type: k }); } }; };
     const c = craft(), { run, CC, sandbox: sb } = c, st = run('walkStick'), pad = sb.document.getElementById('cc-dpad'), P = run('player'); assert.ok(st && run('walkKind') === 'arrows' && c.ring.hidden && !pad.hidden, 'The little arrows are the first choice');
     run("mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false; difficulty = 'peaceful'"); assert.equal(CC.setControls('stick'), 'stick'); assert.ok(!c.ring.hidden && pad.hidden && sb.localStorage.getItem('cube_cc_walk') === 'stick'); assert.match(sb.document.getElementById('btn-cc-walk').innerHTML, /Stick/);
@@ -10162,12 +10164,12 @@ try { // 🕹️ The round move stick of Gobblox Escape for every game: the help
     }
     run('togglePause()'); assert.ok(!st.takes(at(12, 200, 330)), 'Not while the game waits'); run('togglePause()'); assert.equal(CC.setControls('arrows'), 'arrows'); assert.ok(c.ring.hidden && !pad.hidden && sb.localStorage.getItem('cube_cc_walk') === 'arrows'); assert.equal(CC.setControls('nonsense'), 'arrows'); assert.ok(craft('stick').run("walkKind === 'stick' && !walkStick.ring.hidden"), 'The device remembers the stick');
     { const html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); assert.ok(/\.move-stick \{/.test(html) && /id="btn-cc-hotbar-inv"[^\n]*\n\s*<button id="btn-cc-toss"[^\n]*\n\s*<button id="btn-cc-walk"[^>]*CubeCraftActions\.openControls\(\)/.test(html) && html.includes('id="cubecraft-walk-dialog"')); const cards = [...html.matchAll(/data-cc-walk="(\w+)"/g)].map((m) => m[1]); assert.deepEqual(cards, ['arrows', 'stick'], 'First the little arrows, second the stick'); }
-    pass('Move stick: it comes to the finger, half pull = slow, a short touch still taps; it steers Cube Hole.io and CubeCraft, where you choose between arrows and stick');
+    pass('Move stick: it comes to the finger, half pull = slow, a short touch still taps; it steers Cube Hole.io and CCubeCraft, where you choose between arrows and stick');
 } catch (err) {
     fail('Move stick', err);
 }
 
-// CubeCraft in your hands: arrows instead of words, two presses to land, armor on and off, signs that do not lie on each other, Endermen with grass blocks, and every game whole on every screen
+// CCubeCraft in your hands: arrows instead of words, two presses to land, armor on and off, signs that do not lie on each other, Endermen with grass blocks, and every game whole on every screen
 try {
     const page = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), clock = { t: 5000 }, on = {};
     const b = bootCraft((s) => { s.performance = { now: () => clock.t }; s.addEventListener = (k, f) => (on[k] ||= []).push(f); }), { run, CC, reg } = b, P = run('player');
@@ -10241,7 +10243,7 @@ try {
           assert.ok(hud.includes(`id="${p}-big-btn"`) && new RegExp(`getElementById\\('${p}-big-btn'\\)[\\s\\S]{0,160}setGm${n}Fullscreen\\(true\\)`).test(j), `Game Mode ${n}: Big beside the picture`);
           assert.ok(h.includes(`body.${full} .${p}-big-btn { display: none; }`) && h.includes('@media (max-width: 640px), (max-height: 500px) and (max-width: 960px) {'), `Game Mode ${n}: small bars on a phone`);
         }
-        // CubeCraft on a phone: nine squares in one row on the picture, the other buttons behind "☰ More"
+        // CCubeCraft on a phone: nine squares in one row on the picture, the other buttons behind "☰ More"
         assert.ok(/id="btn-cc-tools"[^>]*aria-controls="cubecraft-toolbar" onclick="toggleCubeCraftTools\(\)"/.test(page) && /body\.switch-fullscreen-mode #panel-cubecraft \.cc-hotbar \{\s*position: absolute;\s*inset: auto 0 4px 0;/.test(page));
         const cut = (a, z) => { const i = page.indexOf(a), j = page.indexOf(z, i); assert.ok(i > 0 && j > i, a); return page.slice(i, j); }, cls = () => { const s = new Set(); return { s, toggle: (k, v) => (v ? s.add(k) : s.delete(k)), contains: (k) => s.has(k), add: (k) => s.add(k) }; };
         { const code = cut('function toggleCubeCraftTools(on) {', 'async function enterSwitchFullscreen()'), panel = { classList: cls(), style: { v: {}, setProperty(k, v) { this.v[k] = v; } }, getBoundingClientRect: () => ({ top: 8 }) }, btn = { a: {}, setAttribute(k, v) { this.a[k] = v; }, closest: () => ({ getBoundingClientRect: () => ({ bottom: 60 }) }) }, L = {}, box = { document: { getElementById: (id) => (id === 'panel-cubecraft' ? panel : btn), addEventListener: (k, f) => { L[k] = f; } }, Math }; vm.runInNewContext(code + '; globalThis.go = toggleCubeCraftTools;', box);
@@ -10256,9 +10258,9 @@ try {
           let shown = 0; box.window.scrollTo = () => { shown++; }; dy = 400; D.click({ target: { closest: (q) => (q.includes('start-btn') ? {} : null) } }); run2(); assert.ok(shown >= 1, 'START shows the whole game'); shown = 0; L.resize(); run2(); assert.equal(shown, 0, 'The bar of a phone browser comes and goes: the page does not jump'); box.window.innerWidth = 700; L.resize(); run2(); run2(); assert.ok(shown >= 1, 'A turned phone: the game comes back into view');
           panel.querySelector = () => null; stage.closest = () => null; assert.ok(box.find() && box.find().box === stage, 'A game without a bar works as well'); panel.querySelectorAll = () => []; assert.equal(box.find(), null); }
     }
-    pass('CubeCraft: only arrows, two presses to land, armor on and off, no words at the top left, no sign on another, Endermen carry grass blocks; every game fits the screen and the Big button is always there');
+    pass('CCubeCraft: only arrows, two presses to land, armor on and off, no words at the top left, no sign on another, Endermen carry grass blocks; every game fits the screen and the Big button is always there');
 } catch (err) {
-    fail('CubeCraft arrows, armor, signs, Endermen and whole games', err);
+    fail('CCubeCraft arrows, armor, signs, Endermen and whole games', err);
 }
 
 // 84. Coins have no limit: the admin login, the coin bank and all pages count giant amounts digit by digit
@@ -10831,6 +10833,135 @@ try {
     Ann.J.openLobby('four'); assert.equal(Ann.S().targetPlayers <= 4, true); Ann.J.selectPlayerCount(9); Ann.J.openHostSetup(); assert.equal(Ann.S().targetPlayers, 4); assert.equal(pills(Ann), '2,3,4'); assert.equal(Ann.getEl('btn-cj-players-4').textContent, '👥 4 Players'); pass(`Rooms for ten: nine friends join at the same moment and all have a place after ${took} s, each hears the host, who quits is gone, other games stay at four`);
 } catch (err) {
     fail('Rooms for up to ten friends', err);
+}
+
+// 🍄🎋 CCubeCraft: mushrooms made of real mushroom blocks, small ones that stay small, giants with Bone Meal, bamboo with pandas, and old worlds stay as they were
+try {
+    const { run, CC } = bootCraft(), J = (code) => JSON.parse(run(`JSON.stringify(${code})`)), at = (x, y, z) => run(`world.get(${x}, ${y}, ${z})`), put = (x, y, z, id) => run(`world.set(${x}, ${y}, ${z}, ${id})`);
+    // the shapes: a red hat like a bell with four walls and a lid, open below; a brown hat is one flat plate
+    const red = J('giantMushroom(200, 6)'), brown = J('giantMushroom(201, 6)'), only = (list, id) => list.filter((c) => c[3] === id), rows = (list) => [...new Set(list.map((c) => c[1]))].sort().join();
+    assert.equal(only(red, 202).length, 6); assert.equal(only(brown, 202).length, 6); assert.equal(rows(only(red, 200)), '3,4,5,6'); assert.equal(rows(only(brown, 201)), '6', 'The top of a brown mushroom is flat'); assert.equal(only(brown, 201).length, 45);
+    assert.equal(only(red, 200).filter((c) => c[1] === 6).length, 9); for (const y of [3, 4, 5]) { const ring = only(red, 200).filter((c) => c[1] === y); assert.equal(ring.length, 12); assert.ok(ring.every((c) => Math.max(Math.abs(c[0]), Math.abs(c[2])) === 2), 'Hollow like a hat'); }
+    for (const list of [red, brown]) assert.equal(new Set(list.map(String)).size, list.length, 'No cell twice');
+    // the land of the mushrooms: only mushroom blocks, no wool and no quartz
+    CC.makeWorld('Mushrooms', 'survival', 'peaceful'); run("releaseWorldVBOs(world); worlds = { overworld: createInfiniteWorld(2026, 'overworld'), nether: null, end: null }; world = worlds.overworld");
+    const home = J("(() => { for (let r = 40; r < 1500; r += 14) for (let k = 0; k < 40; k++) { const x = Math.floor(Math.cos(k * 0.157) * r), z = Math.floor(Math.sin(k * 0.157) * r); let n = 0; for (let i = -16; i <= 16; i += 8) for (let j = -16; j <= 16; j += 8) if (world.getBiomeAt(x + i, z + j) === 'mushroom') n++; if (n >= 24) return [x, z]; } return null; })()");
+    assert.ok(home, 'A mushroom land'); const kinds = J(`(() => { const n = {}; world.ensureAround(${home[0]}, ${home[1]}, null, 40); for (const ch of world.chunks.values()) for (let i = 60 * 256; i < ch.vox.length; i++) { const id = ch.vox[i]; if (id) n[id] = (n[id] || 0) + 1; } return n; })()`);
+    for (const id of [200, 201, 202, 203, 204]) assert.ok(kinds[id] > 3, `Block ${id} grows here: ${kinds[id]}`); for (let id = 33; id <= 48; id++) assert.ok(!kinds[id], `No wool in the land (${id}: ${kinds[id]})`); assert.ok(!kinds[114], 'No quartz in the land');
+    const bad = run("(() => { let bad = 0; for (const ch of world.chunks.values()) for (let y = 61; y < 150; y++) for (let k = 0; k < 256; k++) { const i = y * 256 + k, id = ch.vox[i], under = ch.vox[i - 256], over = ch.vox[i + 256]; if (id === 201 && over === 201) bad++; if ((id === 203 || id === 204) && !PLANT_SOIL.has(under)) bad += 100; if (id === 205 && under !== 205 && !PLANT_SOIL.has(under)) bad += 10000; } return bad; })()"); assert.equal(bad, 0, 'Brown hats are flat, plants stand on soil');
+    // a garden to try things: soil in the open air
+    const G = 120, clean = () => run(`for (let x = -12; x <= 12; x++) for (let z = -12; z <= 12; z++) for (let y = ${G} - 2; y <= ${G} + 16; y++) world.set(x, y, z, y < ${G} ? 2 : 0); world.loosePlants.length = 0; plantedPlants.clear(); for (const k of Object.keys(thingsOf)) thingsOf[k].length = 0`), things = (item) => run(`thingsOf[dimension].filter((t) => t.id === '${item}').reduce((s, t) => s + t.qty, 0)`);
+    run("mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false"); clean(); run(`player.x = 9.5; player.z = 9.5; player.y = ${G}`);
+    // they never grow alone
+    for (const [x, id] of [[0, 203], [6, 204]]) { put(x, G, 0, id); assert.ok(run(`plantedPlants.size === 0`)); } for (let i = 0; i < 300; i++) run('stepPlantedPlants(4)'); assert.equal(at(0, G, 0), 203, 'A small red mushroom stays small'); assert.equal(at(6, G, 0), 204, 'A small brown mushroom stays small');
+    // Bone Meal makes a giant; the other way there is no room, and then nothing is used up
+    assert.ok(run(`applyBoneMealAt(0, ${G}, 0)`)); const high = J('[5, 6, 7]').find((h) => at(0, G + h, 0) === 200 && at(0, G + h - 1, 0) === 202); assert.ok(high, 'The red giant stands'); for (const [dx, dy, dz, id] of J(`giantMushroom(200, ${high})`)) assert.equal(at(dx, G + dy, dz), id); assert.equal(at(1, G + high - 1, 1), 0, 'Hollow'); assert.equal(at(2, G + high - 1, 2), 0, 'No corners');
+    clean(); put(0, G, 0, 204); assert.ok(run(`applyBoneMealAt(0, ${G} - 1, 0)`), 'A tap on the ground under it works too'); const flat = [5, 6, 7].find((h) => at(3, G + h, 0) === 201); assert.ok(flat); assert.equal(at(0, G + flat, 0), 201); assert.equal(at(3, G + flat, 3), 0); assert.equal(at(3, G + flat - 1, 0), 0, 'Flat');
+    clean(); put(0, G, 0, 203); for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) put(x, G + 4, z, 3); assert.equal(run(`applyBoneMealAt(0, ${G}, 0)`), false, 'No room'); assert.equal(at(0, G, 0), 203); assert.equal(at(0, G + 1, 0), 0);
+    clean(); put(0, G, 0, 203); run(`player.x = 0.5; player.z = 0.5; player.y = ${G}; applyBoneMealAt(0, ${G}, 0)`); assert.equal(run('playerCollides(player.x, player.y + 0.01, player.z)'), false, 'You never get stuck in the stem'); run('player.x = 9.5; player.z = 9.5');
+    clean(); put(0, G - 1, 0, 73); assert.ok(run(`applyBoneMealAt(0, ${G} - 1, 0)`)); assert.ok(run(`(() => { let n = 0; for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) if (world.get(x, ${G}, z) === 203 || world.get(x, ${G}, z) === 204) n++; return n; })()`) >= 3, 'Small mushrooms come out of the mycelium');
+    // the red hat gives small mushrooms, the brown hat brown ones, Shears the block; never nothing twice in a row
+    const mine = (id, held) => { clean(); put(0, G, 0, id); run(`survivalHotbar[selectedSlot] = ${held ? `'${held}'` : 'null'}; ${held ? `inv['${held}'] = 1;` : ''} finishBreakingBlock({ x: 0, y: ${G}, z: 0, id: ${id} }); pickLoosePlants()`); return [things('b_203'), things('b_204'), things(`b_${id}`)]; };
+    let got = 0, miss = 0; for (let i = 0; i < 60; i++) { const n = mine(200)[0]; assert.ok(n <= 2); assert.equal(things('b_200'), 0); assert.ok(!(n === 0 && miss === 1), 'Two misses in a row'); miss = n === 0 ? 1 : 0; got += n; } assert.ok(got >= 30 && got <= 90, `Red hats give small mushrooms: ${got} of 60`); let tan = 0; for (let i = 0; i < 20; i++) { const n = mine(201); assert.equal(n[0], 0); tan += n[1]; } assert.ok(tan >= 9, `${tan}`); assert.equal(mine(200, 'shears')[2], 1, 'Shears give the block itself'); assert.equal(mine(202)[2], 1, 'The stem gives the stem'); assert.equal(mine(203)[0], 1);
+    // a plant without ground falls: one mushroom, a whole stalk of bamboo, also in creative (there you get nothing)
+    clean(); put(0, G, 0, 203); for (let k = 0; k < 8; k++) put(4, G + k, 0, 205); run(`finishBreakingBlock({ x: 0, y: ${G} - 1, z: 0, id: 2 }); finishBreakingBlock({ x: 4, y: ${G} + 2, z: 0, id: 205 }); pickLoosePlants()`); assert.equal(at(0, G, 0), 0); assert.equal(things('b_203'), 1); assert.equal(at(4, G + 1, 0), 205); assert.equal(at(4, G + 2, 0) + at(4, G + 7, 0), 0); assert.equal(things('b_205'), 6, 'Six pieces of bamboo');
+    clean(); put(0, G, 0, 204); run("mode = 'creative'"); put(0, G - 1, 0, 0); run('pickLoosePlants()'); assert.equal(at(0, G, 0), 0); assert.equal(things('b_204'), 0); run("mode = 'survival'");
+    // bamboo that you planted grows to its own height and stops; Bone Meal helps
+    clean(); put(0, G, 0, 205); run(`plantedPlants.set('0,${G},0', { x: 0, y: ${G}, z: 0, id: 205, age: 0 })`); const tall = () => { let n = 0; while (at(0, G + n, 0) === 205) n++; return n; }; for (let i = 0; i < 12; i++) run('stepPlantedPlants(1)'); assert.equal(tall(), 2); assert.ok(run(`applyBoneMealAt(0, ${G}, 0)`)); assert.equal(tall(), 4); for (let i = 0; i < 200; i++) run('stepPlantedPlants(1)'); const end = tall(); assert.ok(end >= 7 && end <= 13, `${end}`); assert.equal(run('plantedPlants.size'), 0); assert.equal(run(`applyBoneMealAt(0, ${G}, 0)`), false, 'As tall as it can be');
+    // you walk through small plants, but not through giants
+    for (const id of [203, 204, 205]) { put(0, G, 0, id); assert.equal(run(`isSolidAt(0.5, ${G} + 0.5, 0.5)`), false); } for (const id of [200, 201, 202]) { put(0, G, 0, id); assert.equal(run(`isSolidAt(0.5, ${G} + 0.5, 0.5)`), true); }
+    // planting with the hand: only on soil; mushrooms are never on the list of things that grow, bamboo is; bamboo on bamboo makes the stalk longer
+    clean(); run(`player.x = 6.5; player.z = 6.5; player.y = ${G}`); const use = (key, x, y, z, id) => run(`inv['${key}'] = 5; survivalHotbar[selectedSlot] = '${key}'; placeOrUseAction({ hit: { x: ${x}, y: ${y}, z: ${z}, id: ${id} }, prev: { x: ${x}, y: ${y} + 1, z: ${z} } })`);
+    put(0, G - 1, 0, 3); for (const k of ['b_203', 'b_204', 'b_205']) { use(k, 0, G - 1, 0, 3); assert.equal(at(0, G, 0), 0, `${k} does not grow on stone`); }
+    use('b_203', 2, G - 1, 0, 2); use('b_204', 3, G - 1, 0, 2); assert.equal(at(2, G, 0), 203); assert.equal(at(3, G, 0), 204); assert.equal(run('plantedPlants.size'), 0); use('b_205', 4, G - 1, 0, 2); use('b_205', 4, G, 0, 205); assert.equal(at(4, G + 1, 0), 205); assert.equal(run('plantedPlants.has("4,' + G + ',0")'), true); assert.equal(run('inv.b_205'), 4);
+    pass(`CCubeCraft mushrooms: real mushroom blocks in the land (${kinds[200]} red, ${kinds[201]} brown, ${kinds[202]} stem), small ones stay small, Bone Meal makes giants (red hat like a bell, brown one flat), hats give small mushrooms, plants without ground fall, bamboo stops at ${end}`);
+} catch (err) {
+    fail('CCubeCraft: mushrooms and bamboo', err);
+}
+
+// 🎋🐼 CCubeCraft: pandas live only where bamboo grows; worlds from before keep their land around everything that was built
+try {
+    const { run, CC } = bootCraft(), J = (code) => JSON.parse(run(`JSON.stringify(${code})`)); const fresh = (seed = 2026) => run(`releaseWorldVBOs(world); dimension = 'overworld'; worlds = { overworld: createInfiniteWorld(${seed}, 'overworld'), nether: null, end: null }; world = worlds.overworld`);
+    CC.makeWorld('Bamboo', 'survival', 'peaceful'); fresh(); run("mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false");
+    const count = (id, x, z, r = 2) => run(`(() => { let n = 0; const cx = Math.floor(${x} / 16), cz = Math.floor(${z} / 16); for (let a = -${r}; a <= ${r}; a++) for (let b = -${r}; b <= ${r}; b++) { const ch = world.getChunk(cx + a, cz + b, true); for (let i = 0; i < ch.vox.length; i++) if (ch.vox[i] === ${id}) n++; } return n; })()`);
+    const spot = (land, need) => J(`(() => { for (let r = 24; r < 1500; r += 9) for (let k = 0; k < 48; k++) { const x = Math.floor(Math.cos(k * 0.131) * r), z = Math.floor(Math.sin(k * 0.131) * r); let n = 0; for (let i = -12; i <= 12; i += 6) for (let j = -12; j <= 12; j += 6) if (world.getBiomeAt(x + i, z + j) === '${land}') n++; if (n >= ${need}) return [x, z]; } return null; })()`), grove = spot('bamboo', 13), jungle = spot('jungle', 25);
+    assert.ok(grove && jungle, 'A grove and a jungle'); assert.ok(count(205, ...grove) > 60, `Much bamboo in the grove: ${count(205, ...grove)}`); assert.equal(run("(() => { let bad = 0; for (const ch of world.chunks.values()) for (let y = 61; y < 150; y++) for (let k = 0; k < 256; k++) if (ch.vox[y * 256 + k] === 205 && world.getBiomeAt(ch.cx * 16 + (k & 15), ch.cz * 16 + (k >> 4)) !== 'bamboo') bad++; return bad; })()"), 0, 'Bamboo only in the bamboo land');
+    // new animals around you: in the grove a panda comes, in the jungle beside it none; bears are at home everywhere
+    const meet = (x, z) => { run(`mobs = []; player.x = ${x} + 0.5; player.z = ${z} + 0.5; world.ensureAround(player.x, player.z, null, 40); player.y = world.groundHeight(player.x, player.z); for (let i = 0; i < 25; i++) updateRoamers(3)`); return J('mobs.map((m) => [m.type, landAt(m.x, m.z), ensureMobVariant(m) % 2])'); };
+    let pandas = 0; for (let i = 0; i < 4; i++) { const list = meet(...grove); pandas += list.filter((q) => q[0] === 'bear').length; for (const [t, land, coat] of list) if (t === 'bear') assert.ok(land === 'bamboo' && coat === 0, `${t} ${land} ${coat}`); } assert.ok(pandas >= 10, `Three pandas in the grove each time: ${pandas} of 12`); for (let i = 0; i < 3; i++) assert.ok(meet(...jungle).every((q) => q[0] !== 'bear' || q[1] === 'bamboo'), 'No panda in the jungle without bamboo');
+    // food: a panda loves bamboo and becomes your friend, a polar bear does not want it; a panda sits down to eat
+    run("mobs = [wildAt('bear', player.x + 2, player.y, player.z, { colorVariant: 0 }), wildAt('bear', player.x - 2, player.y, player.z, { colorVariant: 1 })]; addItem('b_205', 4)"); assert.equal(run("likes(mobs[0], 'b_205')"), true); assert.equal(run("likes(mobs[1], 'b_205')"), false); assert.equal(run("likes(mobs[1], 'apple')"), true); assert.equal(run("touchWild(mobs[0], 'b_205', ITEMS.b_205)"), true); assert.ok(run('mobs[0].friend'));
+    run("mobs.length = 1; mobs[0].friend = false; mobs[0].snackT = 0.01; mobs[0].eating = 0; (() => { const x = Math.floor(mobs[0].x) + 1, z = Math.floor(mobs[0].z), y = Math.floor(mobs[0].y + 0.5); world.set(x, y - 1, z, 2); world.set(x, y, z, 205); })(); updateWild(mobs[0], 0.05, DIFFICULTIES.normal)"); assert.ok(run('mobs[0].eating') > 3, 'It eats'); for (let i = 0; i < 120; i++) run('updateWild(mobs[0], 0.05, DIFFICULTIES.normal)'); assert.ok(run('mobs[0].eating') <= 0, 'and goes on');
+    // a world from before (no gen): around what was built nothing new grows, far away everything is new. Saved again it stays like that
+    const [gx, gz] = grove, old = { id: 'w-old', name: 'Old', seed: 2026, p: { x: gx + 0.5, y: 90, z: gz + 0.5 }, edits: [[`${gx},100,${gz}`, 6]], mode: 'survival', inv: {}, hotbar: [] }; run(`global.__old = JSON.parse(${JSON.stringify(JSON.stringify(old))}); applyLoadedWorldRecord(global.__old)`);
+    assert.equal(count(205, gx, gz, 1), 0, 'No bamboo in an old house'); assert.equal(run(`world.get(${gx}, 100, ${gz})`), 6); assert.equal(run(`landAt(${gx}, ${gz})`), 'jungle'); const boxes = J('world.getOldLand()'); assert.equal(boxes.length, 1); const saved = J('snapshotCurrentWorld()'); assert.equal(saved.gen, 2); assert.equal(JSON.stringify(saved.oldLand), JSON.stringify(boxes)); fresh(5); run(`global.__old = JSON.parse(${JSON.stringify(JSON.stringify(saved))}); applyLoadedWorldRecord(global.__old)`); assert.equal(count(205, gx, gz, 1), 0); assert.equal(JSON.stringify(J('world.getOldLand()')), JSON.stringify(boxes));
+    const other = J(`(() => { for (let r = 200; r < 1500; r += 9) for (let k = 0; k < 48; k++) { const x = Math.floor(${gx} + Math.cos(k * 0.131) * r), z = Math.floor(${gz} + Math.sin(k * 0.131) * r); let n = 0; for (let i = -12; i <= 12; i += 6) for (let j = -12; j <= 12; j += 6) if (world.getBiomeAt(x + i, z + j) === 'bamboo') n++; if (n >= 13) return [x, z]; } return null; })()`); assert.ok(other && count(205, ...other) > 40, 'Far away the old world has bamboo too');
+    // the giant mushrooms of an old world keep their shape, but they are not wool any more; a new world has no old land; many builds make at most 24 boxes
+    const shroom = spot('mushroom', 25); run(`global.__old = JSON.parse(${JSON.stringify(JSON.stringify({ ...old, p: { x: shroom[0], y: 90, z: shroom[1] }, edits: [[`${shroom[0]},120,${shroom[1]}`, 6]] }))}); applyLoadedWorldRecord(global.__old)`); assert.ok(count(200, ...shroom, 1) > 0 && count(202, ...shroom, 1) > 0 && count(203, ...shroom, 1) === 0 && count(201, ...shroom, 1) === 0 && count(47, ...shroom, 1) === 0 && count(114, ...shroom, 1) === 0, 'Old mushrooms in new blocks');
+    fresh(); run('for (let i = 0; i < 60; i++) world.edits.set(`${(i % 8) * 900},80,${Math.floor(i / 8) * 900}`, 3)'); assert.ok(J('world.landAroundEdits()').length <= 24); fresh(); run("for (let i = 0; i < 40; i++) world.edits.set(`${i * 16},80,0`, 3)"); assert.equal(J('world.landAroundEdits()').length, 1, 'One long box'); assert.equal(J('world.getOldLand()').length, 0);
+    pass(`CCubeCraft pandas: ${pandas} pandas in the bamboo, none in the jungle beside it, they eat bamboo; old worlds keep their land where somebody built, and get bamboo and mushrooms far away`);
+} catch (err) {
+    fail('CCubeCraft: pandas and old worlds', err);
+}
+
+// 🔥 CCubeCraft: wool, leaves and bamboo burn like wood; flames look real on burning zombies, on blocks and on torches
+try {
+    const { run, CC, sandbox } = bootCraft(), at = (x, y, z) => run(`world.get(${x}, ${y}, ${z})`), put = (x, y, z, id) => run(`world.set(${x}, ${y}, ${z}, ${id})`), G = 120;
+    CC.makeWorld('Fire', 'survival', 'peaceful'); run("mode = 'survival'; paused = false; active = true; flyMode = godMode = opMode = false; dayPhase = 0.2; weather = 'clear'");
+    const clean = () => run(`activeFires.clear(); woodBurnProgress.clear(); for (let x = -6; x <= 40; x++) for (let z = -6; z <= 6; z++) for (let y = ${G} - 1; y <= ${G} + 9; y++) world.set(x, y, z, y < ${G} ? 3 : 0); world.loosePlants.length = 0; for (const k of Object.keys(thingsOf)) thingsOf[k].length = 0`), step = (s) => { for (let i = 0; i < s * 10; i++) run('elapsed += 0.1; updateFires(0.1)'); };
+    run(`player.x = 0.5; player.z = -4.5; player.y = ${G}`); clean();
+    // one of each kind beside its own fire: all gone after a few seconds, the stone and the mushrooms stay
+    const burn = [[33, 'white wool'], [47, 'red wool'], [48, 'black wool'], [5, 'leaves'], [50, 'leaves'], [53, 'leaves'], [56, 'leaves'], [59, 'leaves'], [62, 'leaves'], [65, 'leaves'], [6, 'planks']]; for (const [id, name] of burn) { clean(); put(1, G, 0, id); put(0, G, 1, 200); put(-1, G, 0, 14); assert.ok(run(`igniteGroundFireAt(0, ${G}, 0)`)); step(6); assert.equal(at(1, G, 0), 0, `${name} (${id}) burns away`); assert.equal(at(0, G, 1), 200, 'Mushrooms do not burn'); assert.equal(at(-1, G, 0), 14); assert.equal(at(0, G - 1, 0), 3); }
+    // leaves are the fastest
+    const secs = (id) => { clean(); put(1, G, 0, id); run(`igniteGroundFireAt(0, ${G}, 0)`); let t = 0; while (at(1, G, 0) && t < 9) { step(0.1); t += 0.1; } return t; }, w = [secs(5), secs(33), secs(6)]; assert.ok(w[0] < w[2] && w[1] <= w[2] && w[2] < 3, w.join());
+    // a wall of wool burns down completely; a long roof of leaves only near the place where the fire began, and every fire goes out
+    clean(); for (let x = 1; x <= 5; x++) for (let y = 0; y < 3; y++) put(x, G + y, 0, 35); run(`igniteGroundFireAt(0, ${G}, 0)`); step(45); for (let x = 1; x <= 5; x++) for (let y = 0; y < 3; y++) assert.equal(at(x, G + y, 0), 0, `Wool wall ${x} ${y}`); assert.equal(run('activeFires.size'), 0);
+    clean(); for (let x = 1; x <= 38; x++) put(x, G, 0, 5); run(`igniteGroundFireAt(0, ${G}, 0)`); step(90); assert.equal(at(10, G, 0), 0); assert.equal(at(30, G, 0), 5, 'A forest never burns down from one spark'); assert.equal(at(38, G, 0), 5); assert.equal(run('activeFires.size'), 0, 'The fire goes out');
+    // a stalk of bamboo flares up as a whole and leaves nothing on the ground
+    clean(); put(1, G - 1, 0, 2); for (let k = 0; k < 6; k++) put(1, G + k, 0, 205); run(`igniteGroundFireAt(0, ${G}, 0)`); step(4); for (let k = 0; k < 6; k++) assert.equal(at(1, G + k, 0), 0); run('pickLoosePlants()'); assert.equal(run('thingsOf[dimension].length'), 0); assert.ok(run('ashes.length') >= 3, 'Flames run up the stalk'); run('ashes.length = 0');
+    // the houses and the pillow fort of the Cube-a-Verse never burn, only what somebody built there
+    run("travelToDimension('cube')"); const cx = 4, cy = 60, cz = 4; run(`world.getChunk(0, 0, true).vox[(${cy} * CS + ${cz}) * CS + ${cx}] = 33`); assert.equal(run(`isBurnableWoodAt(${cx}, ${cy}, ${cz})`), false, 'Its own wool is safe'); put(cx + 1, cy, cz, 33); assert.equal(run(`isBurnableWoodAt(${cx} + 1, ${cy}, ${cz})`), true, 'Yours burns'); run("travelToDimension('overworld')");
+    // ---- the flames: a pretend graphics card writes down what is sent
+    const sent = [], none = () => {}; sandbox.fakeGl = new Proxy({ createBuffer: () => ({}), createTexture: () => ({}), bufferSubData: (t, o, d) => { sent.push(Array.from(d)); } }, { get: (t, k) => (k in t ? t[k] : /^[A-Z_0-9]+$/.test(String(k)) ? 1 : none) }); run('gl = global.fakeGl; vaoEnabled = false; frustumPlanes24.fill(0); skyLoc = { aPos: 0, aPic: 1, aCol: 2 }; skyVbo = {}; flameProg = {}; flameLoc = {}; cloudTex = {}; skyLen = 0');
+    const eye = (x, y, z) => run(`camPosVec3[0] = ${x}; camPosVec3[1] = ${y}; camPosVec3[2] = ${z}`), VIEW = '[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]', draw = (dt = 0.05) => { sent.length = 0; run(`elapsed += ${dt}`); const any = run(`drawFires([], ${VIEW}, 80)`), out = []; for (const d of sent) { assert.equal(d.length % 54, 0); assert.ok(d.every(Number.isFinite), 'Only real numbers'); for (let i = 0; i < d.length; i += 54) out.push({ kind: d[i + 5], y0: d[i + 1], y1: d[i + 19], x: (d[i] + d[i + 9]) / 2, z: d[i + 2], al: d[i + 8] }); } assert.equal(any, out.length > 0); return out; };
+    clean(); run('mobs = []; torchTips.length = 0; ashes.length = 0'); eye(0.5, G + 1.6, 6); assert.equal(draw().length, 0, 'No fire, nothing is painted');
+    run(`mobs = [{ type: 'zombie', x: 0.5, y: ${G}, z: 0.5, yaw: 0, hp: 4, maxHp: 6, sunBurning: true, face: 'normal', hopY: 0 }]`); for (let i = 0; i < 30; i++) draw(); const pics = draw(), of = (k) => pics.filter((p) => p.kind === k); assert.ok(of(0).length >= 8 && of(1).length >= 15 && of(2).length >= 4 && of(3).length === 2, `flames ${of(0).length} sparks ${of(1).length} smoke ${of(2).length} light ${of(3).length}`); assert.ok(Math.max(...of(0).map((p) => p.y1)) > G + 2.4, 'Higher than the zombie'); assert.ok(of(0).every((p) => Math.abs(p.x - 0.5) < 1 && p.al <= 1.001)); assert.ok(run('mobs[0]._fire') === 1);
+    // it fits the size; it goes out in the shade; who burns up leaves smoke and sinking flames for a moment, and then nothing
+    run('mobs[0].isBaby = true; mobs[0].growth = 0'); const small = draw().filter((p) => p.kind === 0); assert.ok(Math.max(...small.map((p) => p.y1)) < G + 1.9, 'A baby has a small fire'); run('mobs[0].isBaby = false; mobs[0].sunBurning = false'); for (let i = 0; i < 20; i++) draw(); assert.equal(draw().length, 0, 'It goes out'); assert.equal(run('ashes.length'), 0);
+    run('mobs[0].sunBurning = true'); for (let i = 0; i < 20; i++) draw(); run('mobs = []'); assert.ok(draw().some((p) => p.kind === 0), 'No picture without fire in between'); const last = draw(0.25); assert.ok(last.some((p) => p.kind === 2) && last.some((p) => p.kind === 0), 'Smoke and last flames'); for (let i = 0; i < 40; i++) draw(); assert.equal(draw().length, 0); assert.equal(run('burningMobs.size + ashes.length'), 0, 'Nothing is kept');
+    // fire on blocks: the meshes tell where it burns (also for friends who only get the blocks), the flames stand on the ground or lean to what burns
+    const flamesOf = (x, z) => run(`(() => { realFlames = true; const ch = world.getChunk(Math.floor(${x} / 16), Math.floor(${z} / 16), true); ch.vertCount = buildChunkMesh(world, ch).length; return ch.fires && Array.from(ch.fires); })()`), boxes = run('(() => { realFlames = false; return 0; })()'); void boxes; clean(); put(3, G, 3, 176); put(4, G + 3, 3, 176); put(5, G + 3, 3, 4); const cells = Array.from(flamesOf(3, 3)); assert.equal(cells.length, 12); assert.equal(cells.join(), `3,${G},3,1,0,0,4,${G + 3},3,0,1,0`); eye(3.5, G + 1.6, 9); for (let i = 0; i < 20; i++) draw(); const ground = draw(); assert.ok(ground.filter((p) => p.kind === 0).length >= 6); assert.ok(ground.some((p) => p.kind === 0 && Math.abs(p.x - 4.84) < 0.4 && p.y0 > G + 2.5), 'It leans to the log'); put(3, G, 3, 0); put(4, G + 3, 3, 0); flamesOf(3, 3); draw(); assert.ok(draw(0.25).some((p) => p.kind === 2), 'Smoke when it goes out'); for (let i = 0; i < 45; i++) draw(); assert.equal(draw().length, 0);
+    // torches; a very far fire costs little; without the fire program everything looks as before
+    run(`torchTips.push(3.5, ${G} + 0.65, 3.5)`); const torch = draw(); assert.equal(torch.filter((p) => p.kind === 0).length, 2); assert.ok(torch.every((p) => Math.abs(p.x - 3.5) < 0.5)); run('torchTips.length = 0'); run(`mobs = [{ type: 'zombie', x: 0.5, y: ${G}, z: -52, yaw: 0, hp: 4, maxHp: 6, sunBurning: true, face: 'normal', hopY: 0 }]`); for (let i = 0; i < 20; i++) draw(); assert.ok(draw().length <= 8, `Far away: ${draw().length}`); run('mobs = []; burningMobs.clear()'); assert.equal(run('realFlames'), true);
+    run('realFlames = false'); put(3, G, 3, 176); const oldLen = run('(() => { const ch = world.getChunk(0, 0, true); const n = buildChunkMesh(world, ch).length; return ch.fires ? -1 : n; })()'); run('realFlames = true'); const newLen = run('(() => { const ch = world.getChunk(0, 0, true); const n = buildChunkMesh(world, ch).length; return ch.fires ? n : -1; })()'); assert.ok(oldLen > newLen && newLen > 0, 'The old flames are the reserve'); run('realFlames = false; flameProg = null');
+    pass(`CCubeCraft fire: 16 kinds of wool, leaves and bamboo burn (${w.map((q) => q.toFixed(1)).join(', ')} s for leaves, wool, wood), forests stay, the Cube-a-Verse is safe; a burning zombie has ${of(0).length} flames, ${of(1).length} sparks and ${of(2).length} puffs of smoke`);
+} catch (err) {
+    fail('CCubeCraft: fire', err);
+}
+
+// 👫 CCubeCraft with friends: the same mushrooms, bamboo and old land on every device; a giant mushroom of a friend arrives complete; the new name stands everywhere
+try {
+    const device = () => { let game = null; const d = bootCraft((sandbox) => { sandbox.CubeJoin = new Proxy({ registerOnline2P(id, o) { if (id === 'cubecraft') game = o; } }, { get: (t, k) => (k in t ? t[k] : () => null) }); }); assert.ok(game, 'The game knows Host / Join'); return { ...d, game, at: (x, y, z) => d.run(`world.get(${x}, ${y}, ${z})`), J: (code) => JSON.parse(d.run(`JSON.stringify(${code})`)) }; };
+    const host = device(), guest = device(), roster = [{ slot: 0, name: 'Ann', avatar: '😎' }, { slot: 1, name: 'Ben', avatar: '🎮' }], wire = (o) => JSON.parse(JSON.stringify(o)), G = 120;
+    // the host plays in a world from before, with a house beside the bamboo
+    host.CC.makeWorld('Friends', 'survival', 'peaceful'); guest.CC.makeWorld('Mine', 'survival', 'peaceful'); const grove = host.J("(() => { const w = createInfiniteWorld(2026, 'overworld'); for (let r = 24; r < 1500; r += 9) for (let k = 0; k < 48; k++) { const x = Math.floor(Math.cos(k * 0.131) * r), z = Math.floor(Math.sin(k * 0.131) * r); let n = 0; for (let i = -12; i <= 12; i += 6) for (let j = -12; j <= 12; j += 6) if (w.getBiomeAt(x + i, z + j) === 'bamboo') n++; if (n >= 13) return [x, z]; } return null; })()");
+    host.run(`global.__old = JSON.parse(${JSON.stringify(JSON.stringify({ id: 'w-old', name: 'Old', seed: 2026, p: { x: grove[0] + 0.5, y: 90, z: grove[1] + 0.5 }, edits: [[`${grove[0]},100,${grove[1]}`, 6]], mode: 'survival', inv: {}, hotbar: [] }))}); applyLoadedWorldRecord(global.__old)`);
+    for (const d of [host, guest]) d.run("paused = false; active = true; flyMode = godMode = opMode = false; sharedThings = []");
+    host.game.onStartMatch({ role: 'host', roster, mySlot: 0 }); guest.game.onStartMatch({ role: 'guest', roster, mySlot: 1 }); guest.game.applyHostState(wire(host.game.packHostState()), 1);
+    assert.equal(guest.run('world.seed'), 2026); assert.equal(guest.run('JSON.stringify(world.getOldLand())'), host.run('JSON.stringify(world.getOldLand())')); assert.equal(host.J('world.getOldLand()').length, 1);
+    const sum = `(() => { let h = 7, n = 0; const cx = Math.floor(${grove[0]} / 16), cz = Math.floor(${grove[1]} / 16); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const ch = world.getChunk(cx + a, cz + b, true); for (let i = 0; i < ch.vox.length; i++) { h = (h * 31 + ch.vox[i]) | 0; if (ch.vox[i] === 205) n++; } } return h + ' ' + n; })()`; assert.equal(guest.run(sum), host.run(sum), 'The same land on both devices');
+    // the friend plants a small mushroom and uses Bone Meal: every block of the giant arrives, also the last one
+    const garden = (d) => d.run(`for (let x = -8; x <= 8; x++) for (let z = -8; z <= 8; z++) for (let y = ${G} - 2; y <= ${G} + 12; y++) world.set(x, y, z, y < ${G} ? 2 : 0); world.loosePlants.length = 0; mode = 'survival'; player.x = 6.5; player.z = 6.5; player.y = ${G}`); garden(host); garden(guest);
+    for (const [small, hat] of [[203, 200], [204, 201]]) { garden(host); garden(guest); guest.run(`world.set(0, ${G}, 0, ${small}); recordOnlineBlockEdit(0, ${G}, 0, ${small}); applyBoneMealAt(0, ${G}, 0)`); host.game.applyGuestInput(wire(guest.game.packGuestInput()), 1); let n = 0; for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) for (let y = G; y <= G + 8; y++) { const a = guest.at(x, y, z); if (a >= 200) n++; assert.equal(host.at(x, y, z), a, `${x} ${y} ${z}`); } assert.ok(n >= 40, `${hat}: ${n}`); assert.ok(host.game.packHostState().edits.length >= n, 'and goes on to the other friends'); }
+    // the friend digs the ground of a bamboo away: it falls on both devices, but only the one who dug gets the pieces
+    garden(host); garden(guest); for (const d of [host, guest]) d.run(`for (let k = 0; k < 5; k++) world.set(2, ${G} + k, 2, 205); for (const k of Object.keys(thingsOf)) thingsOf[k].length = 0`); guest.run(`finishBreakingBlock({ x: 2, y: ${G} - 1, z: 2, id: 2 }); pickLoosePlants()`); const input = wire(guest.game.packGuestInput()); host.game.applyGuestInput({ ...input, things: [] }, 1); host.run('stepPlantedPlants(0.1)'); for (const d of [host, guest]) for (let k = 0; k < 5; k++) assert.equal(d.at(2, G + k, 2), 0); const lie = (d) => d.run("thingsOf[dimension].filter((t) => t.id === 'b_205').reduce((s, t) => s + t.qty, 0)"); assert.equal(lie(guest), 5); assert.equal(lie(host), 0);
+    // every new block has a name, a picture and a small icon; the old and the new name of the game lead to it
+    const names = host.J("[200, 201, 202, 203, 204, 205].map((b) => [BLOCKS[b].name, ITEMS['b_' + b].name, /<img|<canvas/.test(itemIconImgHtml('b_' + b))])"); assert.equal(names.map((n) => n[0]).join(), 'Red Mushroom Block,Brown Mushroom Block,Mushroom Stem,Red Mushroom,Brown Mushroom,Bamboo'); assert.ok(names.every((n) => n[1] && n[2]));
+    const page = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), item = page.split('\n').find((l) => l.includes('class="games-picker-item"') && l.includes("'cubecraft'")); assert.ok(/data-game-search="[^"]*ccubecraft cubecraft /.test(item)); for (const file of ['games.html', 'cubecraft-books.js', 'arcade-extra-games-za.js', 'arcade-realism-fx.js', 'manifest.webmanifest', 'theme.js']) { const text = fs.readFileSync(path.join(ROOT, file), 'utf8'); assert.ok(!/(^|[^A-Za-z0-9_.])CubeCraft(?![A-Za-z0-9_])/.test(text) && !/\bCUBECRAFT\b/.test(text), `The old name in ${file}`); }
+    assert.ok(page.includes('⛏️ CCubeCraft 3D'));
+    pass('CCubeCraft with friends: same bamboo and old land on both devices, a giant mushroom with all its blocks arrives, only the one who digs gets the plants, new blocks have names and pictures, the new name stands everywhere');
+} catch (err) {
+    fail('CCubeCraft: friends and the new name', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
