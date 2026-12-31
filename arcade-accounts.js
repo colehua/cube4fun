@@ -283,6 +283,8 @@
         cube_tycoon_best: '0',
         cube_tycoon_save: '', // Cube Tycoon: the one factory of the time before the worlds
         cube_tycoon_worlds: '', // Cube Tycoon: all worlds with their names, factories, cash, stars and gear; perks and codes
+        cube_jumper_best: '0',
+        cube_jumper_save: '', // Cube Jumper: strength, wins, gear, pets, roads
         cube_gobblox_gun_best: '0', // the cube gun of Gobblox Escape, 1 = bought
         cube_cubegarden_best: '0',
         cube_boomerang_best: '0',
@@ -3347,6 +3349,9 @@
                     const size = (s) => (Number(s.s) || 0) * 67 + (Number(s.n) || 0), time = (s) => Number(s.t) || 0, [newer, older] = time(a) >= time(b) ? [a, b] : [b, a], both = (q) => [...new Set([a, b].flatMap((s) => (Array.isArray(s[q]) ? s[q] : [])))];
                     merged[k] = JSON.stringify({ ...(size(newer) >= size(older) || (Number(newer.z) || 0) > time(older) ? newer : older), k: both('k'), d: both('d') });
                 } else merged[k] = a ? l[k] : b ? c[k] : '';
+            } else if (k === 'cube_jumper_save') { // the cubie that came farther stays: golden starts, the very end, open roads, things jumped over, all wins; then the newer one
+                const open = (s) => { try { const o = JSON.parse(s || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (_) { return null; } }, a = open(l[k]), b = open(c[k]), far = (o) => ['gold', 'end', 'open', 'far', 'all', 'last'].map((q) => Number(o[q]) || 0);
+                if (a && b) { const p = far(a), q = far(b), i = p.findIndex((v, n) => v !== q[n]); merged[k] = i < 0 || p[i] > q[i] ? l[k] : c[k]; } else merged[k] = a ? l[k] : b ? c[k] : '';
             } else if (k === 'cube_tycoon_worlds') { // all worlds of both stay: of each world the bigger factory and the newest name. A deleted world stays deleted
                 const open = (s) => { try { const o = JSON.parse(s || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (_) { return null; } }, a = open(l[k]), b = open(c[k]);
                 if (a && b) {

@@ -9,14 +9,14 @@
         f: 'baseball boxing skate ski surf tennis bmx f1 darts karate curling dodgeball', g: 'mech sniper zombie heli wizard pirate ninja bomber turret brawler gladiator alien',
         h: 'mine connect4 battleship checkers memory pipes blocks wordle mahjong sudoku nonogram tower', i: 'burger sushi lemonade farm claw gravity snakeio piano rope stackjump draw bossrush',
         j: 'mazeescape', k: 'cubecraft', l: 'coverrun', m: 'trainescape floorislava siegecatapult ufoabduct pirateship snowboard', n: 'battle', o: 'logbalance', p: 'stuff', q: 'bestdrawing', r: 'mygame',
-        s: 'polarity shadowmaze beatmaker orbitsling railswitch alchemylab', t: 'mintdetective untangle boomerang', u: 'cubegarden', v: 'gobblox', w: 'obby', x: 'bonkdummy', y: 'smashfest', z: 'hideseek', za: 'tycoon'
+        s: 'polarity shadowmaze beatmaker orbitsling railswitch alchemylab', t: 'mintdetective untangle boomerang', u: 'cubegarden', v: 'gobblox', w: 'obby', x: 'bonkdummy', y: 'smashfest', z: 'hideseek', za: 'tycoon', zb: 'jumper'
     };
-    const NEEDS_3D = 'uvwxyz', packOf = {}; for (const k of Object.keys(WHERE)) for (const id of WHERE[k].split(' ')) packOf[id] = `${X}${k}.js`;
+    const NEEDS_3D = 'uvwxyz', ALSO = { circle: 'arcade-chat.js', hideseek: 'arcade-chat.js', tycoon: 'arcade-chat.js', jumper: 'book-art.js' }, packOf = {}; for (const k of Object.keys(WHERE)) for (const id of WHERE[k].split(' ')) packOf[id] = `${X}${k}.js`;
     const files = () => global.GAME_PACK_FILES || [], base = (f) => f.split('?')[0], state = {}; // state: file -> promise, then .ok = true
     const isMega = (id) => /^m_/.test(id) || id === 'mega200' || (Array.isArray(global.MEGA_200_GAMES) && global.MEGA_200_GAMES.some((g) => g && g.id === id));
     function needs(id) { // the files that a game needs, in the right order
         const list = [`${X}a.js`], own = packOf[id];
-        if (isMega(String(id))) list.push('arcade-mega-200-art.js', 'arcade-mega-200-engines-a.js', 'arcade-mega-200-engines-c.js', 'arcade-mega-200-engines-b.js'); else if (!own) return []; else { if (NEEDS_3D.includes(own.slice(X.length, X.length + 1))) list.push('arcade-mini3d.js'); if (/-z[a-z]?\.js$/.test(own) || id === 'circle') list.push('arcade-chat.js'); if (own !== list[0]) list.push(own); }
+        if (isMega(String(id))) list.push('arcade-mega-200-art.js', 'arcade-mega-200-engines-a.js', 'arcade-mega-200-engines-c.js', 'arcade-mega-200-engines-b.js'); else if (!own) return []; else { if (NEEDS_3D.includes(own.slice(X.length, X.length + 1))) list.push('arcade-mini3d.js'); if (ALSO[id]) list.push(ALSO[id]); if (own !== list[0]) list.push(own); }
         return list.filter((f) => files().some((q) => base(q) === f));
     }
     const has = (f) => Boolean(state[f] && state[f].ok), ready = (id) => needs(id).every(has);
