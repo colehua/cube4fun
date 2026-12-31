@@ -3239,7 +3239,7 @@
         egg_allay: { b: '#38bdf8', h: '#ffffff', s: '#e0f2fe', d: '#e0f2fe' },
         egg_mooshroom: { b: '#b91c1c', h: '#ffffff', s: '#f1f5f9', d: '#f1f5f9' },
         egg_slime: { b: '#4ade80', h: '#ffffff', s: '#166534', d: '#166534' },
-        egg_zombie:          { b: '#0d9488', h: '#2dd4bf', s: '#4ade80', d: '#115e59' },
+        egg_zombie:          { b: '#ea7a24', h: '#fbb36b', s: '#7fae57', d: '#a14a10' },
         egg_skeleton:        { b: '#e2e8f0', h: '#ffffff', s: '#64748b', d: '#94a3b8' },
         egg_creeper:         { b: '#22c55e', h: '#86efac', s: '#0f172a', d: '#15803d' },
         egg_wither_skeleton: { b: '#27272a', h: '#52525b', s: '#71717a', d: '#09090b' },
@@ -4676,43 +4676,96 @@
         const bowArms = (rot, a, m) => { rot(7, -1.52 + a.nod * 0.5, 0.06, 0.02); rot(8, -0.05); rot(4, -1.42 + a.nod * 0.5, 0.62, 0); rot(5, -0.95 - 0.35 * (a.hit || 0), 0, 0); };
         const swordArm = (raise) => (rot, a, m) => { rot(4, m.sw * 0.8, 0, -0.10 - m.idle); rot(5, -0.32 - 0.2 * m.go); const h = a.hit || 0; rot(7, -raise - 1.2 * h - m.sw * 0.25, 0, 0.10); rot(8, -0.55 + 0.5 * h); rot(9, -0.25 - 0.5 * h); };
 
-        const ZOMBIE = [
-            { skin: [0.56, 0.80, 0.46], rot: [0.50, 0.75, 0.42], shirt: [0.16, 0.62, 0.74], pants: [0.24, 0.32, 0.62], hair: [0.30, 0.20, 0.12] },
-            { skin: [0.64, 0.84, 0.52], rot: [0.58, 0.79, 0.47], shirt: [0.92, 0.50, 0.20], pants: [0.30, 0.36, 0.44], hair: [0.52, 0.32, 0.14] },
-            { skin: [0.50, 0.78, 0.60], rot: [0.45, 0.73, 0.55], shirt: [0.80, 0.30, 0.46], pants: [0.34, 0.26, 0.54], hair: [0.16, 0.13, 0.12] }];
-        // Normal zombies are sleepy, silly and friendly to look at (children play here). Only Haunted Mode has the eerie ones
-        SPECIES.zombie = person({ hip: 0.86, knee: 0.46, waist: 1.0, shoulder: 1.32, neck: 1.385, jaw: 1.46, sx: 0.235, upper: 0.29, fore: 0.27, lean: 0.06 }, {
-            breeds: 3, arms: reachArms(1.12),
-            build(breed, horror) {
-                const D = this.D, c = horror ? { skin: [0.50, 0.53, 0.46], rot: [0.27, 0.22, 0.24], shirt: [0.15, 0.13, 0.16], pants: [0.11, 0.10, 0.13], hair: [0.05, 0.05, 0.06] } : ZOMBIE[breed];
-                const flesh = { skin: T.hide, size: 0.42, col: blotch(c.skin, c.rot, 9, 31, 0.50, 0.66) }, dirty = (base) => (p) => !horror ? mix3(base, [0.45, 0.36, 0.24], 0.22 * ramp(0.60, 0.74, noise3(p, 7, 33))) : mix3(base, [0.25, 0.20, 0.14], 0.65 * ramp(0.52, 0.70, noise3(p, 7, 33)) + 0.3 * ramp(0.5, 0.1, p[1]));
-                trunk(D, 0.222, 0.132, { col: dirty(c.shirt), bump: (p) => 0.008 * Math.sin(p[1] * 46 + 6 * noise3(p, 5, 34)) });
-                trunk({ ...D, shoulder: D.hip + 0.13, neck: D.hip + 0.17, waist: D.hip + 0.06 }, 0.218, 0.138, { col: dirty(c.pants) });
-                put(0, [[0, D.hip + 0.075, 0, 0.186, 0.140], [0, D.hip + 0.125, 0, 0.186, 0.140]], { skin: MAT.leather, size: 0.2, col: [0.30, 0.18, 0.10], seg: 20, round: 2.5 }); lump(0, [0, D.hip + 0.10, 0.142], [0.030, 0.024, 0.010], { skin: MAT.metal, col: [0.80, 0.66, 0.30] });
-                if (horror) rags(0, [0, D.hip + 0.12, 0], 0.196, 0.146, 11, 0.16, dirty(c.shirt)); // the torn shirt hangs over the belt
-                put([1, HEAD], [[0, D.shoulder + 0.02, -0.01, 0.075, 0.07, 0], [0, D.neck + 0.05, 0.0, 0.064, 0.066, 1]], { ...flesh, seg: 12 });
-                const h = horror ? { y: 1.45, top: 1.80, w: 0.128, d: 0.150, z: 0.022, eyeX: 0.056, eyeY: 1.645, eyeR: 0.034 } : { y: 1.44, top: 1.83, w: 0.150, d: 0.160, z: 0.022, eyeX: 0.064, eyeY: 1.650, eyeR: 0.046 };
-                headOf(h, { ...flesh, bump: (p) => 0.006 * (noise3(p, 24, 35) - 0.5) }); noseOf(h, 0.075, 0.023, flesh); earsOf(h, flesh);
-                if (horror) embers(HEAD, h, [1, 0.10, 0.08], 0.020); else {
-                    eyesOf(h, EYE.dark, 0); const f = h.z + h.d; // big kind eyes, a smile with one funny tooth, pink cheeks and a plaster on the forehead
-                    put(HEAD, [-1, -0.5, 0, 0.5, 1].map((q) => [q * 0.056, 1.516 + 0.024 * q * q, f - 0.006 - 0.018 * q * q, 0.006, 0.007]), { skin: MAT.plain, col: [0.34, 0.12, 0.14], seg: 8, per: 3, side: [0, 1, 0] }); plate(HEAD, [0.018, 1.505, f - 0.003], [0.011, 0.012, 0.004], { skin: MAT.plain, col: [0.99, 0.98, 0.92], shine: 0.4, cut: 0.002, worn: false });
-                    both((s) => lump(HEAD, [s * 0.098, 1.560, f - 0.036], [0.024, 0.018, 0.010], { skin: MAT.plain, col: mix3(c.skin, [1, 0.50, 0.52], 0.55), dir: [s * 0.6, 0, 1], seg: 10 }));
-                    for (const t of [0.6, -0.6]) plate(HEAD, [0.070, 1.752, f - 0.030], [0.034, 0.010, 0.004], { skin: MAT.plain, col: [0.98, 0.86, 0.68], turn: [-0.35, 0.28, t], cut: 0.003, worn: false });
+        // ---- 🧱 bodies out of boxes: every side of a box is a small picture out of squares
+        // c = the middle, half = half sizes, n = squares [wide, high, deep], pic(side, u, v) = the colour of one square (null = a hole)
+        // Sides: 0 front, 1 back, 2 and 3 the flanks (u from the front to the back), 4 top, 5 bottom (v from the back to the front). Squares of one colour become one quad
+        function pixelBox(bone, c, half, n, pic, under) {
+            const [hx, hy, hz] = half, [W, H, D] = n, U = [W, W, D, D, W, W], V = [H, H, H, H, D, D], out = [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]];
+            const at = [(u, v) => [u * hx, -v * hy, hz], (u, v) => [-u * hx, -v * hy, -hz], (u, v) => [hx, -v * hy, -u * hz], (u, v) => [-hx, -v * hy, -u * hz], (u, v) => [u * hx, hy, v * hz], (u, v) => [u * hx, -hy, v * hz]];
+            if (under) plate(bone, c, half.map((h) => h - 0.0025), { col: under, skin: MAT.plain, shine: 0, worn: false }); // behind the squares: no light shines through the thin lines between them
+            gloss = 0;
+            for (let f = 0; f < 6; f++) {
+                const w = U[f], h = V[f], cells = []; for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) cells.push(pic(f, u, v) || null);
+                for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) {
+                    const col = cells[v * w + u]; if (!col) continue; let a = 1, b = 1; while (u + a < w && cells[v * w + u + a] === col) a++;
+                    for (let good = true; v + b < h; b++) { for (let i = 0; i < a && good; i++) good = cells[(v + b) * w + u + i] === col; if (!good) break; }
+                    for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) cells[(v + j) * w + u + i] = null;
+                    const p = (x, y) => { const q = at[f](x / w * 2 - 1, y / h * 2 - 1); return [c[0] + q[0], c[1] + q[1], c[2] + q[2]]; };
+                    quadOf(bone, p(u, v), p(u + a, v), p(u, v + b), p(u + a, v + b), out[f], { skin: MAT.plain, size: 9, col, glow: col.glow || 0, worn: false, mid: 0 });
                 }
-                if (horror) mouthOf(h, 1.505, 0.062, flesh, [0.12, 0.03, 0.03], 0.022);
-                hairOf(HEAD, h, horror ? 60 : 96, horror ? 0.12 : 0.10, c.hair);
-                both((s, i) => {
-                    armOf(D, i, 0.052, flesh); handOf(D, i, 0.036, { ...flesh, claw: horror ? [0.13, 0.08, 0.08] : mix3(c.skin, [1, 1, 0.9], 0.45) }, horror ? 0.075 : 0.006);
-                    armOf(D, i, 0.068, { skin: T.cloth, size: 0.3, col: dirty(c.shirt) }, 0, i ? 0.22 : 0.42); if (horror) rags(ARM[i][1], [s * D.sx, D.shoulder - (i ? 0.13 : 0.24), 0], 0.060, 0.060, 6, 0.09, dirty(c.shirt), { seed: 5 + i });
-                    legOf(D, i, 0.070, { skin: T.cloth, size: 0.34, col: dirty(c.pants), bump: (p) => 0.006 * Math.sin(p[1] * 60) }, 0, i || !horror ? 0.98 : 0.80); if (!i && horror) { legOf(D, i, 0.056, flesh, 0.6, 1); rags(SHANK[0][2], [-D.hx, 0.30, 0], 0.056, 0.060, 7, 0.10, dirty(c.pants), { seed: 8 }); }
-                    if (horror) lump(SHANK[i][2], [s * D.hx, D.knee, 0.066], [0.036, 0.045, 0.016], flesh); else if (i) plate(SHANK[i][2], [s * D.hx, D.knee, 0.070], [0.040, 0.042, 0.008], { skin: T.cloth, size: 0.2, col: c.shirt, shine: 0, cut: 0.004 }); // a hole, or a neat patch, at the knee
-                    shoe(D, i, 0.060, { col: dirty([0.27, 0.19, 0.13]) });
-                });
-                if (!horror) { puzzle(CHEST, [0, 1.20, 0.128], 0.052, { leave: [3], mixed: breed + 1 }); return; } // a cube fan: the shirt has a cube on it
-                const bones = { col: [0.80, 0.74, 0.66] };
-                lump(CHEST, [0.085, 1.20, 0.118], [0.075, 0.095, 0.022], { skin: T.comb, size: 0.1, col: [0.42, 0.10, 0.10] }); // a tear with three ribs
-                for (let k = 0; k < 3; k++) put(CHEST, [[0.020, 1.245 - k * 0.045, 0.130, 0.008, 0.008], [0.090, 1.250 - k * 0.045, 0.142, 0.010, 0.010], [0.150, 1.262 - k * 0.045, 0.118, 0.008, 0.008]], { ...BONY, ...bones, seg: 6, per: 2, side: [0, 1, 0] });
             }
+        }
+        const tones = (c) => [1, 0.93, 1.07, 0.86].map((k) => c.map((v) => Math.min(1, v * k))); // four shades of one colour
+        const grainy = (c, seed) => { const t = tones(c); return (f, u, v) => { const q = hash((u >> 1) + f * 31, (v >> 1) + seed * 17, seed); return t[q < 0.44 ? 0 : q < 0.72 ? 1 : q < 0.90 ? 2 : 3]; }; };
+        const CUBECOL = [[0.90, 0.16, 0.18], [0.16, 0.42, 0.92], [0.98, 0.98, 0.96], [0.99, 0.84, 0.14], [0.14, 0.68, 0.32], [0.98, 0.52, 0.10]];
+        const ZFACE = ['', '', '', '', '..BBBBB.........', '..........BBBB..', '..LLLL....LLLL..', '..WWWW....WWWW..', '..WWPP....WPPW..', '..WWPP....WPPW..', '...DD......DD...', '.CC..........CC.', '..MMMMTTMMMMMM..', '..MRRMTTMMRRMM..', '...MMMMMMTTMM...', ''];
+        const ZEVIL = ['', '', '', '', '.KK..........KK.', '..KKK......KKK..', '..KKKK....KKKK..', '..KGGK....KGGK..', '..KGGK....KGGK..', '...KK......KK...', '', '', '.MMMMMMMMMMMMMM.', '.MTMTMTMTMTMTMM.', '.MMTMTMTMTMTMTM.', '..MMMMMMMMMMMM..'];
+        const ZOMBIE = [ // own clothes: a hoodie with a cube, striped pyjamas with a night cap, a checked shirt with dungarees
+            { wear: 'hoodie', skin: [0.55, 0.74, 0.42], hair: [0.36, 0.23, 0.13], shirt: [0.93, 0.47, 0.14], trim: [0.99, 0.93, 0.80], pants: [0.42, 0.45, 0.53], shoe: [0.82, 0.24, 0.22] },
+            { wear: 'pyjamas', skin: [0.60, 0.76, 0.62], hair: [0.60, 0.60, 0.58], shirt: [0.50, 0.68, 0.93], trim: [0.96, 0.96, 0.98], pants: [0.50, 0.68, 0.93], shoe: [0.97, 0.60, 0.72] },
+            { wear: 'dungarees', skin: [0.68, 0.77, 0.40], hair: [0.90, 0.44, 0.13], shirt: [0.76, 0.16, 0.18], trim: [0.97, 0.82, 0.36], pants: [0.46, 0.31, 0.19], shoe: [0.25, 0.21, 0.19] }];
+        const ZDARK = { wear: 'rags', skin: [0.47, 0.51, 0.42], hair: [0.06, 0.06, 0.07], shirt: [0.17, 0.15, 0.18], trim: [0.30, 0.25, 0.24], pants: [0.12, 0.11, 0.14], shoe: [0.09, 0.08, 0.09] };
+        // A zombie out of boxes: square head, box body, two box arms, two box legs. o = one of the lists above (robe = a villager zombie)
+        function boxZombie(D, o, horror) {
+            const X = 0.232, Z = 0.116, top = D.neck, hip = D.hip, dark = (c, k = 0.6) => c.map((v) => v * k), skin = grainy(o.skin, 5), shirt = grainy(o.shirt, 6), pants = grainy(o.pants, 7), trim = grainy(o.trim, 8), hair = grainy(o.hair, 9), shoe = grainy(o.shoe, 10), torn = (u, seed) => Math.floor(hash(u >> 1, seed, 12) * 3);
+            const black = [0.07, 0.07, 0.09], lid = dark(o.skin, 0.72), bag = dark(o.skin, 0.82), white = [0.97, 0.97, 0.94], hot = Object.assign([1, 0.16, 0.10], { glow: 1 }), blood = [0.34, 0.09, 0.10], bone = [0.80, 0.76, 0.66], bandage = [0.95, 0.92, 0.84], line = dark(o.skin, 0.64);
+            const inks = { B: dark(o.hair, 0.8), L: lid, W: white, P: black, D: bag, C: mix3(o.skin, [1, 0.45, 0.48], 0.45), M: [0.24, 0.09, 0.12], R: [0.86, 0.36, 0.40], T: [0.99, 0.97, 0.86], K: [0.10, 0.07, 0.09], G: hot }, face = horror ? ZEVIL : ZFACE;
+            // the head, with a nose, two ears and hair (or a night cap)
+            const y = top + X;
+            pixelBox(HEAD, [0, y, 0], [X, X, X], [16, 16, 16], (f, u, v) => { if (f === 0) { const q = inks[(face[v] || '')[u]]; if (q) return q; } if (f === 2 && v > 6 && v < 14 && (u === 3 || (v % 2 && (u === 2 || u === 4)))) return line; return skin(f, u, v); }, o.skin); // stitches on one cheek
+            const nose = o.robe ? [0.040, 0.082, 0.042] : [0.030, 0.034, 0.022]; pixelBox(HEAD, [0, y + 0.012 - nose[1], X + nose[2]], nose, [2, 4, 2], (f, u, v) => (f === 5 || v === 3 ? bag : skin(f, u, v)));
+            both((s, i) => pixelBox(HEAD, [s * (X + 0.016), y - 0.015, -0.01], [0.016, 0.052, 0.036], [1, 4, 3], (f, u, v) => (i && v === 0 && u > 0 ? null : f > 1 && f < 4 && u === 1 && v > 0 && v < 3 ? bag : skin(f, u, v))));
+            const cap = o.wear === 'pyjamas', crest = o.wear === 'dungarees', long = o.robe ? 1 : cap ? 6 : crest ? 3 : 8;
+            pixelBox(HEAD, [0, y, 0], [X + 0.012, X + 0.012, X + 0.012], [16, 16, 16], (f, u, v) => (f === 4 || (f === 1 && v < long + torn(u, 1)) || (f > 1 && f < 4 && v < long * 0.5 + (u > 11 ? 2 : 0) + torn(u, f)) || (f === 0 && v < (cap || crest || o.robe ? 1 : 2) + (u % 5 ? torn(u, 4) : 0)) ? hair(f, u, v) : null));
+            if (cap) { // the night cap falls to one side
+                const red = grainy([0.30, 0.36, 0.78], 21), stripe = (f, u, v) => (f < 4 && v % 4 > 1 ? trim(f, u, v) : red(f, u, v)), h = y + X;
+                pixelBox(HEAD, [0, h + 0.010, 0], [X + 0.028, 0.034, X + 0.028], [16, 2, 16], trim, o.trim); pixelBox(HEAD, [0.010, h + 0.095, -0.005], [0.200, 0.055, 0.200], [14, 4, 14], stripe, o.shirt); pixelBox(HEAD, [0.055, h + 0.195, -0.010], [0.140, 0.048, 0.140], [10, 4, 10], stripe, o.shirt); pixelBox(HEAD, [0.185, h + 0.190, -0.015], [0.105, 0.042, 0.085], [8, 4, 6], stripe, o.shirt);
+                pixelBox(HEAD, [0.300, h + 0.085, -0.015], [0.048, 0.120, 0.052], [4, 8, 4], stripe, o.shirt); pixelBox(HEAD, [0.300, h - 0.075, -0.015], [0.058, 0.050, 0.058], [4, 4, 4], trim, o.trim);
+            }
+            if (crest) for (let k = 0; k < 6; k++) pixelBox(HEAD, [0, y + X + 0.040 + 0.024 * Math.sin((k + 0.6) * 0.62), 0.180 - k * 0.075], [0.036, 0.052 + 0.024 * Math.sin((k + 0.6) * 0.62), 0.032], [2, 4, 2], (f, u, v) => (v < 1 ? trim(f, u, v) : hair(f, u, v)), o.hair);
+            // the body
+            const chest = (f, u, v) => {
+                if (f > 3) return shirt(f, u, v);
+                if (o.robe) { if (f === 0 && u > 4 && u < 11) return v > 1 && v < 20 && (u === 7 || u === 8) && v % 5 === 3 ? black : trim(f, u, v); if (v === 21 || v === 22) return grainy(o.sash, 11)(f, u, v); return v > 14 && f > 0 && hash(u >> 1, v >> 1, 24 + f) > 0.93 ? skin(f, u, v) : shirt(f, u, v); }
+                if (horror && f === 0 && u > 7 && u < 14 && v > 5 && v < 15) return (u + v) % 9 === 0 ? null : v % 3 === 1 ? bone : blood; // a tear with some ribs
+                if (v > 22 - torn(u, 13 + f)) return horror ? null : pants(f, u, v); // the seam is torn
+                if (o.wear === 'hoodie') {
+                    const a = u - 3, b = v - 7; if (f === 0 && a >= 0 && a < 10 && b >= 0 && b < 10) return a % 3 === 0 || b % 3 === 0 ? black : CUBECOL[Math.floor(hash(a / 3 | 0, b / 3 | 0, 15) * 6)];
+                    if (v < 1) return dark(o.shirt, 0.72); if (f === 0 && v < 6 && (u === 5 || u === 10)) return o.trim; if (v === 20) return dark(o.shirt, 0.8);
+                }
+                if (o.wear === 'pyjamas') { if (f === 0 && (u === 7 || u === 8)) return v % 6 > 3 ? dark(o.shirt, 0.45) : trim(f, u, v); if (v < 2) return trim(f, u, v); return u % 4 < 2 ? shirt(f, u, v) : trim(f, u, v); }
+                if (o.wear === 'dungarees') {
+                    const strap = (u > 2 && u < 5) || (u > 10 && u < 13); if (f === 0 && strap && (v === 8 || v === 9)) return o.trim; if ((f < 2 && strap && v < 9) || (f === 0 && u > 2 && u < 13 && v > 7) || v > (f ? 15 : 14)) return f === 0 && u > 5 && u < 10 && v > 10 && v < 15 ? CUBECOL[((u - 6) >> 1) + ((v - 11) >> 1) * 2] : pants(f, u, v);
+                    return u % 6 === 2 ? (v % 6 === 2 ? white : o.trim) : v % 6 === 2 ? o.trim : (u % 6 > 2) === (v % 6 > 2) ? shirt(f, u, v) : dark(o.shirt, 0.72);
+                }
+                return shirt(f, u, v);
+            };
+            const memo = new Map(), once = (fn, name) => (f, u, v) => { const c = fn(f, u, v); if (!c) return c; const k = c.join(); if (!memo.has(k)) memo.set(k, c); return memo.get(k); }; // equal colours are one colour: big quads
+            const mid = (hip + top) / 2, tall = (top - hip) / 2; pixelBox(CHEST, [0, mid, 0], [X, tall, Z], [16, 24, 8], once(chest), horror ? blood : o.shirt);
+            if (o.wear === 'hoodie') pixelBox(CHEST, [0, top - 0.075, -Z - 0.040], [0.165, 0.085, 0.042], [12, 6, 4], (f, u, v) => (f === 4 && v > 0 && u > 0 && u < 11 ? dark(o.shirt, 0.5) : f === 1 && (u < 1 || u > 10 || v < 1 || v > 4) ? dark(o.shirt, 0.78) : shirt(f, u, v)), o.shirt); // the hood
+            pixelBox(0, [0, hip - 0.015, 0], [X - 0.007, 0.052, Z - 0.007], [16, 4, 8], (f, u, v) => (o.wear === 'pyjamas' && u % 4 > 1 ? trim(f, u, v) : o.robe ? shirt(f, u, v) : pants(f, u, v)), o.pants); // the hips: no gap when the legs swing
+            both((s, i) => {
+                // the arm: a sleeve with a torn end, then skin and fingers
+                const cut = horror ? (i ? 6 : 10) : o.robe ? (i ? 19 : 14) : o.wear === 'hoodie' ? (i ? 19 : 13) : i ? 17 : 11, sleeve = (f, u, v) => (o.wear === 'pyjamas' ? (u % 4 < 2 ? shirt(f, u, v) : trim(f, u, v)) : o.wear === 'dungarees' ? (u % 6 === 2 || v % 6 === 2 ? o.trim : shirt(f, u, v)) : o.robe && v > cut - 3 ? trim(f, u, v) : i && o.wear === 'hoodie' && v > 8 && v < 13 && f === 1 ? trim(f, u, v) : shirt(f, u, v));
+                pixelBox(ARM[i][1], [s * (X + 0.118), mid, 0], [0.114, tall, 0.114], [8, 24, 8], once((f, u, v) => {
+                    if (f === 4) return sleeve(f, u, v); if (f === 5) return u === 2 || u === 5 ? line : skin(f, u, v);
+                    if (v < cut + torn(u, 16 + i * 4 + f)) return sleeve(f, u, v); if (!i && !horror && !o.robe && v > 16 && v < 20) return v === 18 && u % 3 === 0 ? dark(bandage, 0.8) : bandage;
+                    return v > 20 && (u === 2 || u === 5) ? line : v === 23 && !horror ? mix3(o.skin, white, 0.4) : skin(f, u, v);
+                }), o.skin);
+                // the leg: trousers with a hole at one knee, one short trouser leg, and a shoe
+                const leg = (f, u, v) => (o.wear === 'pyjamas' ? (u % 4 < 2 ? pants(f, u, v) : trim(f, u, v)) : o.robe && v < 9 ? (f === 0 && (i ? u < 3 : u > 4) ? trim(f, u, v) : shirt(f, u, v)) : pants(f, u, v)), x = s * 0.116, end = i ? 21 : horror ? 13 : 17;
+                pixelBox(SHANK[i][1], [x, hip / 2, 0], [0.1158, hip / 2, 0.113], [8, 24, 8], once((f, u, v) => {
+                    if (f === 4) return leg(f, u, v); if (f === 5) return dark(o.shoe, 0.6); if (v > 20) return v === 23 ? (horror ? dark(o.shoe, 0.6) : bandage) : shoe(f, u, v);
+                    if (i && f === 0 && v > 9 && v < 14 && u > 1 && u < 6 && !(v === 10 && u === 2)) return skin(f, u, v); return v < end + torn(u, 30 + f) ? leg(f, u, v) : skin(f, u, v);
+                }), o.pants);
+                pixelBox(SHANK[i][1], [x, 0.043, 0.113 + 0.030], [0.110, 0.040, 0.032], [8, 3, 2], (f, u, v) => (v === 2 && !horror && f < 4 ? bandage : shoe(f, u, v)), o.shoe); // the tip of the shoe
+            });
+        }
+        // Stiff arms, stretched to the front. They swing a little, and go down when the zombie hits
+        const boxArms = (rot, a, m) => { const t = a.time || 0, r = 1.46 - 0.55 * (a.hit || 0); rot(4, -r + 0.06 * Math.sin(t * 1.7) + m.sw * 0.10, 0.03, -0.02); rot(7, -r - 0.06 * Math.sin(t * 1.9 + 1) - m.sw * 0.10, -0.03, 0.02); };
+        // Normal zombies are sleepy, silly and friendly to look at (children play here). Only Haunted Mode has the eerie ones
+        SPECIES.zombie = person({ hip: 0.696, knee: 0.35, ankle: 0.06, waist: 0.70, shoulder: 1.276, neck: 1.392, jaw: 1.42, sx: 0.350, hx: 0.116, upper: 0.34, fore: 0.30, lean: 0.03 }, {
+            breeds: 3, swing: 0.62, arms: boxArms, build(breed, horror) { boxZombie(this.D, horror ? ZDARK : ZOMBIE[breed], horror); }
         });
         const bonesOf = (dark) => ({ col: (p) => mix3(dark ? [0.20, 0.19, 0.22] : [0.90, 0.87, 0.77], dark ? [0.09, 0.08, 0.10] : [0.58, 0.49, 0.35], ramp(0.46, 0.68, noise3(p, 13, 36))) });
         SPECIES.skeleton = person({ hip: 0.88, knee: 0.47, waist: 1.02, shoulder: 1.37, neck: 1.43, jaw: 1.50, sx: 0.205, upper: 0.29, fore: 0.28 }, {
@@ -4830,12 +4883,13 @@
         const JOBS = [
             { robe: [0.50, 0.34, 0.19], trim: [0.68, 0.50, 0.30], sash: [0.24, 0.50, 0.24] }, { robe: [0.60, 0.20, 0.20], trim: [0.88, 0.84, 0.74], sash: [0.86, 0.68, 0.26] },
             { robe: [0.42, 0.31, 0.24], trim: [0.24, 0.24, 0.27], sash: [0.58, 0.60, 0.66] }, { robe: [0.42, 0.20, 0.56], trim: [0.60, 0.34, 0.74], sash: [0.92, 0.76, 0.28] }];
-        const greenArms = reachArms(1.12); // a villager zombie walks with its arms out
         SPECIES.villager = person({ hip: 0.74, knee: 0.40, waist: 0.96, shoulder: 1.30, neck: 1.37, jaw: 1.45, sx: 0.225, hx: 0.10, upper: 0.28, fore: 0.26 }, {
             breeds: 4, swing: 0.45, extra: [{ at: [0, 0.80, 0], on: 0 }],
-            arms: (rot, a, m) => { if (a.green) return greenArms(rot, a, m); rot(4, -0.62 + m.sw * 0.08, 0.10, -0.02); rot(5, -1.02, 0.95); rot(7, -0.62 - m.sw * 0.08, -0.10, 0.02); rot(8, -1.02, -0.95); },
+            arms: (rot, a, m) => { if (a.green) return boxArms(rot, a, m); // a villager zombie walks with its arms out
+                rot(4, -0.62 + m.sw * 0.08, 0.10, -0.02); rot(5, -1.02, 0.95); rot(7, -0.62 - m.sw * 0.08, -0.10, 0.02); rot(8, -1.02, -0.95); },
             also: (rot, a, slide, step) => { rot(16, 0.05 * Math.sin(step * 2) * a.go, 0, 0.05 * Math.sin(step) * a.go); },
             build(breed, horror, green) {
+                if (green) { const j = JOBS[breed]; return boxZombie(this.D, { robe: true, wear: 'robe', skin: [[0.55, 0.74, 0.42], [0.64, 0.77, 0.50], [0.47, 0.68, 0.42], [0.55, 0.74, 0.60]][breed], hair: [0.30, 0.22, 0.16], shirt: j.robe, trim: j.trim, sash: j.sash, pants: j.robe.map((v) => v * 0.6), shoe: [0.24, 0.17, 0.12] }, false); }
                 const D = this.D, j = JOBS[breed], dim = (c) => (horror ? [c[0] * 0.34, c[1] * 0.30, c[2] * 0.34] : c), skinC = green ? [[0.56, 0.80, 0.46], [0.64, 0.84, 0.52], [0.46, 0.70, 0.42], [0.50, 0.78, 0.60]][breed] : horror ? [0.46, 0.52, 0.45] : [[0.84, 0.62, 0.48], [0.90, 0.70, 0.56], [0.66, 0.45, 0.33], [0.78, 0.56, 0.42]][breed];
                 const flesh = { skin: T.hide, size: 0.4, col: horror ? blotch(skinC, [0.30, 0.20, 0.20], 8, 71) : (p) => mix3(skinC, green ? [0.40, 0.66, 0.36] : [0.88, 0.48, 0.40], 0.30 * ramp(0.55, 0.70, noise3(p, 9, 72))) }, robe = { skin: T.cloth, size: 0.32, col: (p) => mix3(dim(j.robe), [0.20, 0.15, 0.10], 0.35 * ramp(0.35, 0.05, p[1]) + 0.18 * noise3(p, 6, 73)) }, trim = { ...robe, col: dim(j.trim) };
                 const folds = (p) => 0.016 * Math.sin(Math.atan2(p[0], p[2]) * 11 + 2 * noise3(p, 4, 74)) * ramp(0.95, 0.35, p[1]);
@@ -9666,7 +9720,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
         }
         // 🧱 Blocky Mode: everybody who lives here is built from blocks (buildings, rides and fire stay as they are)
         const NOT_ALIVE = /^(ride_|coaster_|park_|mech_fire|ray|blast|flying|cube_(castle|shop|prison|bank|sign|island|fountain|statue|pipe))/;
-        const isBlocky = (species, look) => blockyMode && !NOT_ALIVE.test(species) && !String(look).startsWith('far') && look !== 'shield';
+        const isBlocky = (species, look) => blockyMode && species !== 'zombie' && !(species === 'villager' && String(look).startsWith('green')) && !NOT_ALIVE.test(species) && !String(look).startsWith('far') && look !== 'shield';
         let blockJob = null; // the body that is cut into blocks now
         // What it wears (saddle, collar, door) is cut together with the body, so it is never hidden in the blocks
         function blockyBody(species, look, real, wornLook, worn) {
