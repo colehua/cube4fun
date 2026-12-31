@@ -25,9 +25,16 @@
         { slot: 0, field: 'hostJson', label: 'BLUE',   emoji: '🔵', color: '#38bdf8' },
         { slot: 1, field: 'p2Json',   label: 'RED',    emoji: '🔴', color: '#fb7185' },
         { slot: 2, field: 'p3Json',   label: 'GREEN',  emoji: '🟢', color: '#4ade80' },
-        { slot: 3, field: 'p4Json',   label: 'PURPLE', emoji: '🟣', color: '#c084fc' }
+        { slot: 3, field: 'p4Json',   label: 'PURPLE', emoji: '🟣', color: '#c084fc' },
+        // only for games with rooms for more than four (maxPlayers)
+        { slot: 4, field: 'p5Json',   label: 'ORANGE', emoji: '🟠', color: '#fb923c' },
+        { slot: 5, field: 'p6Json',   label: 'YELLOW', emoji: '🟡', color: '#facc15' },
+        { slot: 6, field: 'p7Json',   label: 'PINK',   emoji: '🌸', color: '#f472b6' },
+        { slot: 7, field: 'p8Json',   label: 'CYAN',   emoji: '🧊', color: '#22d3ee' },
+        { slot: 8, field: 'p9Json',   label: 'WHITE',  emoji: '⚪', color: '#f1f5f9' },
+        { slot: 9, field: 'p10Json',  label: 'LIME',   emoji: '🍏', color: '#a3e635' }
     ];
-    const GUEST_FIELDS = ['p2Json', 'p3Json', 'p4Json'];
+    const GUEST_FIELDS = TEAM_META.slice(1).map((t) => t.field);
 
     const myClientId = 'cj_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
     let bc = null;
@@ -44,6 +51,9 @@
         gameDesc: '',
         mode: 'score',       // 'online2p' | 'score'
         allowMultiCount: true,
+        maxPlayers: 4,       // a game can ask for more (up to 10)
+        lastDue: {},         // when did we send and ask the last time
+        turn: 0,
         uiView: 'home',      // home | host_setup | host_waiting | join_setup | join_waiting | playing
         role: 'none',        // none | host | guest
         mySlot: 0,
@@ -143,8 +153,7 @@
 
     function sanitizePlayerCount(n, allowMulti) {
         if (!allowMulti) return 2;
-        const v = Math.floor(Number(n) || 2);
-        return v === 4 ? 4 : (v === 3 ? 3 : 2);
+        return Math.max(2, Math.min(S.maxPlayers || 4, Math.floor(Number(n) || 2)));
     }
 
     function safeSfx(kind) {
@@ -328,7 +337,7 @@
 
     async function readRoomWithStatus(gameId, code) {
         const local = readLocalRoom(gameId, code);
-        const allFields = ['hostJson', 'p2Json', 'p3Json', 'p4Json'];
+        const allFields = TEAM_META.map((t) => t.field);
         let cloudStatus = 'offline';
         if (typeof fetch === 'function') {
             try {
@@ -336,14 +345,17 @@
                 const wantGuestSlotDocs = S.uiView === 'playing' && S.roomCode === code && S.gameId === gameId;
                 const guestFieldsToRead = [];
                 if (wantGuestSlotDocs && (S.role === 'host' || S.mode === 'score')) {
-                    const maxSlot = Math.max(2, Math.min(4, S.roster.length || S.targetPlayers || 2));
+                    const maxSlot = Math.max(2, Math.min(TEAM_META.length, S.roster.length || S.targetPlayers || 2));
+                    const big = S.role === 'host' && S.roster.length > 4 && S.mode === 'online2p' ? online2PAdapters[gameId] : null; S.turn++;
                     for (let s = 1; s < maxSlot; s++) {
                         if (S.role === 'guest' && s === S.mySlot) continue;
+                        if (big && (S.gone.includes(s) || ((S.turn + s) % 3 && typeof big.calm === 'function' && big.calm(s)))) continue; // somebody who stands still: every third time is enough
                         if (TEAM_META[s]) guestFieldsToRead.push(TEAM_META[s].field);
                     }
                 }
+                const skipBase = wantGuestSlotDocs && S.role === 'host' && S.roster.length > 4 && S.turn % 4 !== 1; // the room paper only says who quits
                 const [base, ...slotFieldDocs] = await Promise.all([
-                    fetchCloudDocWithStatus(gameId, code, ''),
+                    skipBase ? { fields: null, status: 'ok' } : fetchCloudDocWithStatus(gameId, code, ''),
                     ...guestFieldsToRead.map(fn => fetchCloudDocWithStatus(gameId, code, fn).then(r => r.fields))
                 ]);
                 cloudStatus = base.status;
@@ -368,7 +380,7 @@
                         // When Firestore returns a live value, trust cloudVal over stale localStorage so cross-device clock skew or old sessions never mask a real join or match start!
                         parsed[fn] = cloudVal || locVal;
                     }
-                    parsed.bye = []; for (let s = 0; s < 4; s++) { const v = f[`bye${s}Json`]; if (v && v.stringValue) try { parsed.bye.push(JSON.parse(v.stringValue)); } catch (_) {} }
+                    parsed.bye = []; for (let s = 0; s < TEAM_META.length; s++) { const v = f[`bye${s}Json`]; if (v && v.stringValue) try { parsed.bye.push(JSON.parse(v.stringValue)); } catch (_) {} }
                     return { room: parsed, cloudStatus };
                 }
             } catch (_) {}
@@ -481,6 +493,11 @@
             .cube-join-code-copy {
                 cursor: pointer;
             }
+            .battle-mode-pill.cj-num { min-inline-size: 34px; padding: 6px 4px; }
+            #cj-players-row:has(.cj-num) { gap: 5px; }
+            .battle-roster-list.cj-many { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+            .cj-many .battle-roster-row { padding: 3px 8px; font-size: 0.74rem; gap: 4px; }
+            .cj-many .battle-roster-left { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .cj-code-row {
                 display: flex;
                 align-items: center;
@@ -568,6 +585,7 @@
                         <button id="btn-cj-players-2" type="button" class="battle-mode-pill players-pill active" aria-pressed="true">👥 2 Players</button>
                         <button id="btn-cj-players-3" type="button" class="battle-mode-pill players-pill" aria-pressed="false">👥 3 Players</button>
                         <button id="btn-cj-players-4" type="button" class="battle-mode-pill players-pill" aria-pressed="false">👥 4 Players</button>
+                        ${[5, 6, 7, 8, 9, 10].map((c) => `<button id="btn-cj-players-${c}" type="button" class="battle-mode-pill players-pill" aria-pressed="false" hidden>${c}</button>`).join('')}
                     </div>
                     <p id="cj-host-count-note" class="battle-mode-desc">2 Players • Auto-starts as soon as all players join!</p>
                     <div class="battle-input-stack" style="margin-top: 6px;">
@@ -667,7 +685,7 @@
         on('btn-cj-solo', 'click', () => CubeJoin.closeAndSolo());
         on('btn-cj-players-2', 'click', () => CubeJoin.selectPlayerCount(2));
         on('btn-cj-players-3', 'click', () => CubeJoin.selectPlayerCount(3));
-        on('btn-cj-players-4', 'click', () => CubeJoin.selectPlayerCount(4));
+        for (let c = 4; c <= TEAM_META.length; c++) on('btn-cj-players-' + c, 'click', () => CubeJoin.selectPlayerCount(c));
         on('btn-cj-set-code', 'click', () => CubeJoin.setHostCode());
         on('btn-cj-random-code', 'click', () => CubeJoin.randomHostCode());
         on('btn-cj-host-back', 'click', () => CubeJoin.openHomeView());
@@ -868,6 +886,7 @@
         if (countEl) countEl.textContent = `${S.roster.length} / ${count} • Auto-starts when full!`;
         if (!listEl) return;
         listEl.replaceChildren();
+        if (listEl.classList) listEl.classList.toggle('cj-many', count > 4);
 
         for (let s = 0; s < count; s++) {
             const tm = TEAM_META[s] || TEAM_META[0];
@@ -981,7 +1000,7 @@
         const descEl = byId('cj-home-desc');
         if (descEl) descEl.textContent = S.gameDesc || 'Set a code, watch players join the list, and auto-start when full!';
 
-        const tag = S.allowMultiCount ? '2P–4P' : '2P';
+        const tag = S.allowMultiCount ? `2P–${S.maxPlayers}P` : '2P';
         const hostBtn = byId('btn-cj-host');
         const joinBtn = byId('btn-cj-join');
         if (hostBtn) hostBtn.textContent = `👑 Host (${tag})`;
@@ -1036,14 +1055,17 @@
         const hostSetupDesc = byId('cj-host-setup-desc');
         if (hostSetupDesc) {
             hostSetupDesc.innerHTML = S.allowMultiCount
-                ? 'Pick <strong>Players (2P / 3P / 4P)</strong> &amp; code — match starts automatically when full!'
+                ? (S.maxPlayers > 4 ? `How many players? <strong>2 to ${S.maxPlayers}</strong>. Then set a code — the match starts when everybody is here!` : 'Pick <strong>Players (2P / 3P / 4P)</strong> &amp; code — match starts automatically when full!')
                 : 'Pick your room code and press <strong>Set Code</strong> — match auto-starts as soon as Player 2 joins!';
         }
 
-        for (const c of [2, 3, 4]) {
+        for (let c = 2; c <= TEAM_META.length; c++) {
             const btn = byId('btn-cj-players-' + c);
             if (btn) {
-                const on = S.selectedPlayerCount === c;
+                const on = S.selectedPlayerCount === c, few = S.maxPlayers < 5;
+                btn.hidden = c > S.maxPlayers;
+                btn.textContent = few ? `👥 ${c} Players` : String(c);
+                btn.classList.toggle('cj-num', !few);
                 btn.classList.toggle('active', on);
                 btn.setAttribute('aria-pressed', on ? 'true' : 'false');
             }
@@ -1272,7 +1294,7 @@
 
         S.pollTimer = setInterval(pollRoomTick, pollMs);
         S.syncTimer = setInterval(() => {
-            if (S.uiView !== 'playing' || !S.roomCode) return;
+            if (S.uiView !== 'playing' || !S.roomCode || !due('sendEvery')) return;
             if (S.role === 'host') {
                 if (S.mode === 'score') {
                     S.liveScores[0] = { score: readLiveScoreForGame(S.gameId), ts: Date.now() };
@@ -1356,10 +1378,10 @@
                     S.mySlot = myEntry.slot;
                 } else if (h.status === 'waiting') {
                     const taken = new Set(S.roster.map(r => r.slot));
-                    let freeSlot = -1;
-                    for (let s = 1; s < S.targetPlayers; s++) {
-                        if (!taken.has(s)) { freeSlot = s; break; }
-                    }
+                    const free = [];
+                    for (let s = 1; s < S.targetPlayers; s++) if (!taken.has(s)) free.push(s);
+                    // In a big room many friends come at the same moment: keep the own place while it is free, else take any free one
+                    const freeSlot = !free.length ? -1 : S.targetPlayers < 5 ? free[0] : free.includes(S.mySlot) ? S.mySlot : free[Math.floor(Math.random() * free.length)];
                     if (freeSlot > 0 && freeSlot !== S.mySlot) {
                         S.mySlot = freeSlot;
                         writeCloudField(S.gameId, S.roomCode, TEAM_META[S.mySlot].field, {
@@ -1450,8 +1472,15 @@
         }
     }
 
+    // A game can say how many milliseconds between two messages are enough at this moment: sendEvery(role, players), askEvery(role, players).
+    // So a big room, or a player who only stands and waits, does not use up the free data of the day
+    function due(what) {
+        const a = online2PAdapters[S.gameId], f = S.mode === 'online2p' && a && a[what], now = Date.now(); let ms = 0; if (typeof f === 'function') { try { ms = Number(f(S.role, S.roster.length)) || 0; } catch (_) {} }
+        if (ms > 0 && now - (S.lastDue[what] || 0) < ms - 20 && now >= (S.lastDue[what] || 0)) return false; S.lastDue[what] = now; return true;
+    }
+
     async function pollRoomTick() {
-        if (!S.roomCode || !S.gameId || S.pollBusy) return;
+        if (!S.roomCode || !S.gameId || S.pollBusy || (S.uiView === 'playing' && !due('askEvery'))) return;
         S.pollBusy = true;
         try {
             const gid = S.gameId, code = S.roomCode, room = await readRoom(gid, code);
@@ -1559,11 +1588,12 @@
             S.gameId = gameId;
             S.mode = adapter ? 'online2p' : 'score';
             S.allowMultiCount = adapter ? Boolean(adapter.allowMultiCount) : true;
+            S.maxPlayers = Math.max(2, Math.min(TEAM_META.length, (adapter && adapter.maxPlayers) || 4));
             S.gameTitle = getGameTitleFromPanel(gameId);
             S.gameDesc = adapter
                 ? adapter.desc
                 : `2P–4P Room Battle! Set a code, watch friends join the list, and auto-start ${S.gameTitle} together with a live scoreboard!`;
-            S.selectedPlayerCount = S.allowMultiCount ? S.selectedPlayerCount : 2;
+            S.selectedPlayerCount = sanitizePlayerCount(S.selectedPlayerCount, S.allowMultiCount);
             S.targetPlayers = S.selectedPlayerCount;
             S.lastError = '';
             S.open = true;
@@ -1674,7 +1704,7 @@
                 syncLobbyUI();
                 return false;
             }
-            for (const fn of GUEST_FIELDS) {
+            for (const fn of GUEST_FIELDS.slice(0, Math.max(3, S.targetPlayers - 1))) {
                 await writeCloudField(S.gameId, S.roomCode, fn, { clientId: '', sessionId: S.roomSessionId, ts: Date.now() });
             }
             S.uiView = 'host_waiting';
@@ -1806,7 +1836,7 @@
             const now = Date.now();
             const existingRoster = Array.isArray(h.roster) ? h.roster : [{ slot: 0, clientId: h.hostId, name: h.hostName || 'Host' }];
 
-            let chosenSlot = -1;
+            let chosenSlot = -1; const freeSlots = [];
             for (let s = 1; s < S.targetPlayers; s++) {
                 const slotObj = existing[TEAM_META[s].field];
                 const inHostRoster = existingRoster.find(r => r.slot === s);
@@ -1815,8 +1845,9 @@
                 const slotSameSession = !S.roomSessionId || !slotObj || !slotObj.sessionId || slotObj.sessionId === S.roomSessionId;
                 const occupiedByOther = (inHostRoster && inHostRoster.clientId !== myClientId) ||
                     (slotSameSession && slotObj && slotObj.clientId && !slotObj.left && Math.abs(now - (slotObj.ts || 0)) < 60000);
-                if (!occupiedByOther) { chosenSlot = s; break; }
+                if (!occupiedByOther) { if (S.targetPlayers < 5) { chosenSlot = s; break; } freeSlots.push(s); }
             }
+            if (chosenSlot < 0 && freeSlots.length) chosenSlot = freeSlots[Math.floor(Math.random() * freeSlots.length)];
             if (chosenSlot < 0) {
                 S.lastError = `❌ Room "${S.roomCode}" is already full (${S.targetPlayers}/${S.targetPlayers} players)!`;
                 S.roomCode = '';
