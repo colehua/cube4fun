@@ -2,7 +2,7 @@
 // The list comes from the game picker and the game catalog in the page, so a new game shows up here by itself.
 (function (global) {
     'use strict';
-    const doc = global.document, V = '2', NEWER = { cubecraft: 3, hopper: 3, holeio: 4, circle: 3, obby: 3 }; // NEWER: pictures that changed after the others
+    const doc = global.document, V = '2', NEWER = { hideseek: 3, cubecraft: 3, hopper: 3, holeio: 4, circle: 3, obby: 3 }; // NEWER: pictures that changed after the others
     const POPULAR = ['cubecraft', 'pvz', 'battle', 'holeio', 'slither', 'runner', 'cinema', 'obby', 'circle', 'crush', 'hopper', 'rope', 'golf', 'parking', 'mazeescape', 'suika', 'tetris', 'racer'];
     const CHIPS = [ // short names for the groups; the words are looked for in the group titles
         ['all', '🎮 All', null], ['action', '💥 Action', /smash|boss|action|shooter/i], ['sports', '🏆 Sports', /sport|racing|aim/i], ['puzzle', '🧩 Puzzle', /puzzle|brain|board|speedcubing/i],
