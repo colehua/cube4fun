@@ -1,9 +1,9 @@
 // =========================================================================
-// 🎮 AGENT COLE'S CUBE ARCADE — MEGA 200 ENGINES PART B (ENGINES 14–25)
-//    + UNIFIED MEGA-ARCADE 200 RUNTIME, PICKER INJECTOR & CLOUD BEST SYNC
-// 14. lander_flight  15. dig_treasure  16. wave_surfer  17. card_board
-// 18. target_frenzy  19. orbit_hook    20. balance_tower 21. ocean_action
-// 22. winter_sky     23. cyber_hack    24. rhythm_dodge 25. party_chaos
+// 🎮 AGENT COLE'S CUBE ARCADE — CATALOG ENGINES, PART B
+//    + THE FRAME OF THE CATALOG: choice, pause, best points, coins
+// card_board  target_frenzy  rhythm_dodge  party_chaos  mirror_optics
+// star_constellation  sonar_ping  clockwork_gears  sand_physics  sheep_herder
+// logic_gates  bot_programmer  sym_mirror  pipe_valves
 // =========================================================================
 (function (global) {
     'use strict';
@@ -15,327 +15,7 @@
     const rint = (a, b) => Math.floor(rand(a, b + 1));
 
     // =========================================================================
-    // 14. LANDER_FLIGHT (Mars lander, cave chopper, balloon, wingsuit, sub, UFO)
-    // =========================================================================
-    E.lander_flight = {
-        init(S) {
-            const st = S.game.cfg.style;
-            S.p = { x: st === 'lander' ? S.W / 2 : 120, y: st === 'lander' ? 80 : S.H / 2, vx: 0, vy: 0, fuel: 100 };
-            S.pad = { x: rand(140, S.W - 140), y: S.H - 42, w: 110 };
-            S.rings = Array.from({ length: 5 }, (_, i) => ({ x: 260 + i * 160, y: rand(90, S.H - 90), got: false }));
-            S.rocks = Array.from({ length: 4 }, (_, i) => ({ x: 320 + i * 190, y: rand(70, S.H - 70), r: 22 }));
-            S.statA = 0; S.setStats('100%', '0');
-        },
-        update(dt, S) {
-            const c = S.game.cfg, p = S.p, W = S.W, H = S.H;
-            const thrust = S.keys.Space || S.keys.ArrowUp || S.keys.KeyW || S.ptr.down;
-            const lr = (S.keys.ArrowRight || S.keys.KeyD ? 1 : 0) - (S.keys.ArrowLeft || S.keys.KeyA ? 1 : 0);
-            if (c.style === 'lander') {
-                if (thrust && p.fuel > 0) { p.vy -= (c.gravity * 2.3) * dt; p.fuel = Math.max(0, p.fuel - 16 * dt); S.burst(p.x, p.y + 18, '#fb923c', 1); }
-                let ax = lr; if (S.ptr.down && !ax) ax = clamp((S.ptr.x - p.x) / 90, -1, 1);
-                p.vx += ax * 165 * dt; p.vy += (c.gravity || 100) * dt;
-                p.x = clamp(p.x + p.vx * dt, 24, W - 24); p.y = clamp(p.y + p.vy * dt, 24, H - 24);
-                if (p.y + 16 >= S.pad.y && Math.abs(p.x - S.pad.x) < S.pad.w / 2) {
-                    if (Math.abs(p.vy) < 135) {
-                        S.statA++; S.addScore(100 + Math.round(p.fuel), '🚀 SOFT LANDING!'); S.sfx('power');
-                        p.x = rand(140, W - 140); p.y = 70; p.vx = 0; p.vy = 0; p.fuel = 100; S.pad.x = rand(140, W - 140);
-                    } else S.gameOver('Hard Crash! Touch down slower!');
-                } else if (p.y >= H - 25) S.gameOver('Missed the Landing Pad!');
-                S.setStats(Math.round(p.fuel) + '%', String(S.statA));
-                return;
-            }
-            if (c.style === 'ufo') {
-                let ax = lr, ay = ((S.keys.ArrowDown || S.keys.KeyS) ? 1 : 0) - ((S.keys.ArrowUp || S.keys.KeyW) ? 1 : 0);
-                if (S.ptr.down && !ax && !ay) { ax = clamp((S.ptr.x - p.x) / 50, -1, 1); ay = clamp((S.ptr.y - p.y) / 50, -1, 1); }
-                p.x = clamp(p.x + ax * 260 * dt, 40, W - 40); p.y = clamp(p.y + ay * 200 * dt, 40, H - 120);
-                for (const r of S.rings) {
-                    r.y = H - 36;
-                    if (Math.abs(p.x - r.x) < 38) { S.statA++; S.addScore(25, '🛸 BEAMED!', r.x, r.y - 30); S.sfx('coin'); r.x = rand(70, W - 70); }
-                }
-                for (const rk of S.rocks) { rk.x -= 160 * dt; if (rk.x < -30) { rk.x = W + 30; rk.y = rand(50, H - 120); } if (dist(p.x, p.y, rk.x, rk.y) < rk.r + 16) S.gameOver('Hit interceptor jet!'); }
-                S.setStats(String(S.statA), '100%');
-                return;
-            }
-            // Tunnel / Balloon / Wingsuit / Sub
-            if (thrust) { p.vy -= 560 * dt; S.burst(p.x - 12, p.y + 8, S.game.accent, 1); }
-            p.vy = clamp(p.vy + (c.gravity || 210) * dt, -280, 290);
-            p.y = clamp(p.y + p.vy * dt, 24, H - 24);
-            const spd = 200 + Math.min(140, S.score * 0.25);
-            S.addScore(dt * 10);
-            for (const r of S.rings) {
-                r.x -= spd * dt;
-                if (dist(p.x, p.y, r.x, r.y) < 34) { S.statA++; S.addScore(30, '⭐ RING!', r.x, r.y); S.sfx('coin'); r.x = W + rand(60, 180); r.y = rand(75, H - 75); }
-                if (r.x < -30) { r.x = W + rand(50, 150); r.y = rand(75, H - 75); }
-            }
-            for (const rk of S.rocks) {
-                rk.x -= spd * dt;
-                if (rk.x < -30) { rk.x = W + rand(80, 220); rk.y = rand(60, H - 60); }
-                if (dist(p.x, p.y, rk.x, rk.y) < rk.r + 14) { S.gameOver('Crashed into obstacle!'); return; }
-            }
-            S.setStats(String(S.statA), Math.round(H - p.y) + 'm');
-        },
-        render(ctx, S) {
-            const st = S.game.cfg.style, p = S.p, W = S.W, H = S.H;
-            if (st === 'lander') {
-                ctx.fillStyle = '#475569'; ctx.fillRect(0, H - 26, W, 26);
-                ctx.fillStyle = '#4ade80'; ctx.fillRect(S.pad.x - S.pad.w / 2, S.pad.y, S.pad.w, 16);
-            } else {
-                for (const r of S.rings) { ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(r.x, r.y, 18, 0, Math.PI * 2); ctx.stroke(); }
-                for (const rk of S.rocks) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(rk.x, rk.y, rk.r, 0, Math.PI * 2); ctx.fill(); }
-            }
-            if (st === 'ufo') {
-                ctx.fillStyle = 'rgba(163,230,53,0.22)'; ctx.beginPath(); ctx.moveTo(p.x - 14, p.y + 12); ctx.lineTo(p.x - 42, H - 20); ctx.lineTo(p.x + 42, H - 20); ctx.lineTo(p.x + 14, p.y + 12); ctx.closePath(); ctx.fill();
-            }
-            if (global.CubeSkin && global.CubeSkin.isCustom()) {
-                global.CubeSkin.drawCube2D(ctx, p.x, p.y, 30, { grid: 2, radius: 7, lineWidth: 2.5 });
-            } else {
-                ctx.fillStyle = S.game.accent; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
-                ctx.beginPath(); ctx.roundRect(p.x - 18, p.y - 12, 36, 24, 10); ctx.fill(); ctx.stroke();
-            }
-        }
-    };
-
-    // =========================================================================
-    // 15. DIG_TREASURE (Dig, boulder dash, pearl diver, sonar dig, fossil, rails)
-    // =========================================================================
-    E.dig_treasure = {
-        init(S) {
-            const st = S.game.cfg.style;
-            S.cols = 15; S.rows = 10;
-            // 0=dug, 1=dirt, 2=gem, 3=rock
-            S.grid = Array.from({ length: S.rows }, (_, r) => Array.from({ length: S.cols }, (_, c) => {
-                if (r === 0) return 0;
-                if (r === 1) return Math.random() < 0.15 ? 2 : 1; // Rock-free top tunnel layer!
-                const x = Math.random();
-                if (x < 0.14) return 2;
-                if (x < 0.24 && st !== 'brush' && st !== 'sonar') return 3;
-                return 1;
-            }));
-            // BFS reachability guarantee: ensure 100% of gems can be reached without getting walled off by rocks!
-            const vis = Array.from({ length: S.rows }, () => new Array(S.cols).fill(false));
-            const q = [[0, 7]]; vis[0][7] = true;
-            while (q.length) {
-                const [r, c] = q.shift();
-                for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-                    const nr = r + dr, nc = c + dc;
-                    if (nr >= 0 && nr < S.rows && nc >= 0 && nc < S.cols && !vis[nr][nc] && S.grid[nr][nc] !== 3) {
-                        vis[nr][nc] = true; q.push([nr, nc]);
-                    }
-                }
-            }
-            for (let r = 1; r < S.rows; r++) for (let c = 0; c < S.cols; c++) {
-                if (S.grid[r][c] === 2 && !vis[r][c]) S.grid[r][c] = 1; // Never leave an unreachable gem!
-            }
-            if (S.grid.flat().filter(x => x === 2).length < 4) {
-                for (let c = 4; c <= 10; c += 2) S.grid[1][c] = 2;
-            }
-            S.pr = 0; S.pc = 7; S.o2 = 100; S.found = 0; S.shovels = 22; S.lane = 1; S.rails = []; S.spawnT = 0.5;
-            S.chest = { r: rint(2, S.rows - 1), c: rint(1, S.cols - 2) };
-            S.setStats('0', st === 'sonar' ? String(S.shovels) : '100%');
-        },
-        stepDig(S, dr, dc) {
-            const nr = clamp(S.pr + dr, 0, S.rows - 1), nc = clamp(S.pc + dc, 0, S.cols - 1);
-            if (S.grid[nr][nc] === 3) { S.sfx('hurt'); return; }
-            S.pr = nr; S.pc = nc;
-            if (S.grid[nr][nc] === 2) { S.found++; S.addScore(35, '💎 +35'); S.sfx('coin'); }
-            else if (S.grid[nr][nc] === 1) { S.addScore(5); S.sfx('hit'); }
-            S.grid[nr][nc] = 0;
-            // Safe boulder gravity (falls into open pits below without instant-crushing player on step!)
-            for (let r = S.rows - 2; r >= 1; r--) for (let c = 0; c < S.cols; c++) {
-                if (S.grid[r][c] === 3 && S.grid[r + 1][c] === 0 && !(S.pr === r + 1 && S.pc === c)) {
-                    S.grid[r][c] = 0; S.grid[r + 1][c] = 3;
-                }
-            }
-            if (S.grid.flat().filter(x => x === 2).length === 0) { S.addScore(150, '🏆 CAVERN CLEARED!'); S.sfx('power'); this.init(S); }
-        },
-        onKeyDown(code, key, S) {
-            const st = S.game.cfg.style;
-            if (st === 'rails') {
-                if (code === 'ArrowUp' || code === 'KeyW') S.lane = Math.max(0, S.lane - 1);
-                if (code === 'ArrowDown' || code === 'KeyS') S.lane = Math.min(2, S.lane + 1);
-                return;
-            }
-            if (code === 'ArrowUp' || code === 'KeyW') this.stepDig(S, -1, 0);
-            if (code === 'ArrowDown' || code === 'KeyS') this.stepDig(S, 1, 0);
-            if (code === 'ArrowLeft' || code === 'KeyA') this.stepDig(S, 0, -1);
-            if (code === 'ArrowRight' || code === 'KeyD') this.stepDig(S, 0, 1);
-            if (code === 'Space' && st === 'bombdig') {
-                for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-                    const rr = S.pr + dr, cc = S.pc + dc;
-                    if (rr >= 0 && rr < S.rows && cc >= 0 && cc < S.cols) {
-                        if (S.grid[rr][cc] === 2) { S.found++; S.addScore(35); }
-                        S.grid[rr][cc] = 0;
-                    }
-                }
-                S.sfx('boom');
-            }
-        },
-        onPointerDown(x, y, btn, S) {
-            const st = S.game.cfg.style;
-            if (st === 'rails') { S.lane = clamp(Math.floor((y - 90) / 110), 0, 2); return; }
-            const cw = S.W / S.cols, ch = S.H / S.rows;
-            const c = clamp(Math.floor(x / cw), 0, S.cols - 1), r = clamp(Math.floor(y / ch), 0, S.rows - 1);
-            if (st === 'sonar' || st === 'brush') {
-                if (S.grid[r][c] === 0) return;
-                S.grid[r][c] = 0; S.shovels--; S.sfx('hit');
-                if (st === 'sonar') {
-                    const d = Math.abs(r - S.chest.r) + Math.abs(c - S.chest.c);
-                    if (d === 0) { S.found++; S.shovels += 8; S.addScore(120, '💰 TREASURE!'); S.sfx('power'); S.chest = { r: rint(1, S.rows - 1), c: rint(1, S.cols - 2) }; S.grid[S.chest.r][S.chest.c] = 1; }
-                    else S.addPopup(d <= 2 ? '🔥 BURNING HOT!' : (d <= 5 ? '🟡 WARM' : '❄️ COLD'), d <= 2 ? '#ef4444' : '#38bdf8');
-                    if (S.shovels <= 0) S.gameOver('Out of Shovels! Chests: ' + S.found);
-                } else {
-                    if (Math.random() < 0.25) { S.found++; S.addScore(40, '🦴 FOSSIL!'); S.sfx('coin'); } else S.addScore(5);
-                }
-            } else {
-                const dr = r > S.pr ? 1 : r < S.pr ? -1 : 0, dc = c > S.pc ? 1 : c < S.pc ? -1 : 0;
-                if (Math.abs(r - S.pr) > Math.abs(c - S.pc)) this.stepDig(S, dr, 0); else this.stepDig(S, 0, dc);
-            }
-        },
-        update(dt, S) {
-            const st = S.game.cfg.style;
-            if (st === 'diver') {
-                if (S.pr === 0) S.o2 = Math.min(100, S.o2 + 45 * dt); else S.o2 -= 8 * dt;
-                if (S.o2 <= 0) S.gameOver('Ran out of Oxygen!');
-            } else if (st === 'rails') {
-                S.addScore(dt * 15); S.spawnT -= dt;
-                if (S.spawnT <= 0) { S.rails.push({ x: S.W + 30, lane: rint(0, 2), gem: Math.random() < 0.55 }); S.spawnT = 0.72; }
-                for (let i = S.rails.length - 1; i >= 0; i--) {
-                    const o = S.rails[i]; o.x -= 280 * dt;
-                    if (Math.abs(o.x - 130) < 30 && o.lane === S.lane) {
-                        if (o.gem) { S.found++; S.addScore(30, '💎 +30'); S.sfx('coin'); S.rails.splice(i, 1); }
-                        else { S.gameOver('Minecart slammed a barrier!'); return; }
-                    } else if (o.x < -30) S.rails.splice(i, 1);
-                }
-            }
-            S.setStats(String(S.found), st === 'sonar' ? String(S.shovels) : Math.round(S.o2) + '%');
-        },
-        render(ctx, S) {
-            const st = S.game.cfg.style;
-            if (st === 'rails') {
-                for (let l = 0; l < 3; l++) {
-                    const y = 140 + l * 110;
-                    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(S.W, y); ctx.stroke();
-                }
-                for (const o of S.rails) { ctx.fillStyle = o.gem ? '#fde047' : '#ef4444'; ctx.beginPath(); ctx.arc(o.x, 140 + o.lane * 110, 18, 0, Math.PI * 2); ctx.fill(); }
-                if (global.CubeSkin && global.CubeSkin.isCustom()) {
-                    global.CubeSkin.drawCube2D(ctx, 130, 140 + S.lane * 110, 44, { grid: 2, radius: 8, lineWidth: 2.5 });
-                } else {
-                    ctx.fillStyle = S.game.accent; ctx.beginPath(); ctx.roundRect(104, 118 + S.lane * 110, 52, 44, 10); ctx.fill();
-                }
-                return;
-            }
-            const cw = S.W / S.cols, ch = S.H / S.rows;
-            for (let r = 0; r < S.rows; r++) for (let c = 0; c < S.cols; c++) {
-                const v = S.grid[r][c];
-                if (v === 0) continue;
-                ctx.fillStyle = v === 3 ? '#64748b' : (v === 2 && st !== 'sonar' && st !== 'brush' ? S.game.accent : (st === 'diver' ? '#0369a1' : '#78350f'));
-                ctx.fillRect(c * cw + 1, r * ch + 1, cw - 2, ch - 2);
-                if (v === 2 && st !== 'sonar' && st !== 'brush') { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(c * cw + cw / 2, r * ch + ch / 2, 10, 0, Math.PI * 2); ctx.fill(); }
-            }
-            if (st !== 'sonar' && st !== 'brush') {
-                if (global.CubeSkin && global.CubeSkin.isCustom()) {
-                    global.CubeSkin.drawCube2D(ctx, S.pc * cw + cw / 2, S.pr * ch + ch / 2, 28, { grid: 2, radius: 6, lineWidth: 2.5, face: true });
-                } else {
-                    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = S.game.accent; ctx.lineWidth = 3;
-                    ctx.beginPath(); ctx.arc(S.pc * cw + cw / 2, S.pr * ch + ch / 2, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                }
-            }
-        }
-    };
-
-    // =========================================================================
-    // 16. WAVE_SURFER (Geometry Wave, 3D Warp Tube, Orbit Flip, Laser Limbo)
-    // =========================================================================
-    E.wave_surfer = {
-        init(S) {
-            S.y = S.H / 2; S.vy = 0; S.ang = 0; S.orbitIn = false; S.trail = []; S.gates = []; S.spawnT = 0.6; S.statA = 0;
-            S.setStats('0', '1x');
-        },
-        onPointerDown(x, y, btn, S) {
-            if (S.game.cfg.style === 'orbit') { S.orbitIn = !S.orbitIn; S.sfx('jump'); }
-        },
-        onKeyDown(code, key, S) {
-            if (code === 'Space' && S.game.cfg.style === 'orbit') { S.orbitIn = !S.orbitIn; S.sfx('jump'); }
-        },
-        update(dt, S) {
-            const st = S.game.cfg.style, W = S.W, H = S.H;
-            S.addScore(dt * 16);
-            if (st === 'orbit' || st === 'tube') {
-                const dir = ((S.keys.ArrowRight || S.keys.KeyD) ? 1 : 0) - ((S.keys.ArrowLeft || S.keys.KeyA) ? 1 : 0);
-                S.ang += (st === 'orbit' ? 2.4 : (dir * 3.2 || (S.ptr.down ? clamp((S.ptr.x - W / 2) / 140, -1, 1) * 3.4 : 0))) * dt;
-                S.spawnT -= dt;
-                if (S.spawnT <= 0) { S.gates.push({ a: rand(0, 6.28), r: st === 'tube' ? 15 : (Math.random() < 0.5 ? 105 : 165), orb: Math.random() < 0.5 }); S.spawnT = 0.75; }
-                const pr = st === 'tube' ? 175 : (S.orbitIn ? 105 : 165);
-                const px = W / 2 + Math.cos(S.ang) * pr, py = H / 2 + Math.sin(S.ang) * pr;
-                for (let i = S.gates.length - 1; i >= 0; i--) {
-                    const g = S.gates[i];
-                    if (st === 'tube') g.r += 140 * dt;
-                    const gx = W / 2 + Math.cos(g.a) * g.r, gy = H / 2 + Math.sin(g.a) * g.r;
-                    if (dist(px, py, gx, gy) < 24) {
-                        if (g.orb) { S.statA++; S.addScore(25, '⭐ +25', gx, gy); S.sfx('coin'); S.gates.splice(i, 1); }
-                        else { S.gameOver('Hit orbiting hazard!'); return; }
-                    } else if (st === 'tube' && g.r > 240) S.gates.splice(i, 1);
-                }
-                S.setStats(String(S.statA), 'MAX');
-                return;
-            }
-            const up = S.keys.Space || S.keys.ArrowUp || S.keys.KeyW || (S.ptr.down && S.ptr.y < H * 0.72);
-            if (st === 'limbo') {
-                const duck = S.keys.ArrowDown || S.keys.KeyS || (S.ptr.down && S.ptr.y >= H * 0.72);
-                S.y = duck ? H - 48 : (up ? H - 155 : H - 85);
-            } else {
-                const spdY = 270;
-                S.y = clamp(S.y + (up ? -spdY : spdY) * dt, 26, H - 26);
-            }
-            S.trail.push([150, S.y]); S.trail.forEach(pt => (pt[0] -= 260 * dt));
-            while (S.trail.length && S.trail[0][0] < -10) S.trail.shift();
-            S.spawnT -= dt;
-            if (S.spawnT <= 0) {
-                const prevY = S.gates.length ? S.gates[S.gates.length - 1].gapY : H / 2;
-                const gapY = clamp(prevY + rand(-120, 120), 105, H - 105);
-                S.gates.push({ x: W + 30, gapY, gapH: 152, passed: false });
-                S.spawnT = 1.05;
-            }
-            for (let i = S.gates.length - 1; i >= 0; i--) {
-                const g = S.gates[i]; g.x -= (S.game.cfg.speed || 250) * dt;
-                if (Math.abs(g.x - 150) < 22 && Math.abs(S.y - g.gapY) > g.gapH / 2) { S.gameOver('Clipped the neon barrier!'); return; }
-                if (!g.passed && g.x < 130) { g.passed = true; S.statA++; S.addScore(20); S.sfx('coin'); }
-                if (g.x < -40) S.gates.splice(i, 1);
-            }
-            S.setStats(String(S.statA), Math.round(S.score) + 'm');
-        },
-        render(ctx, S) {
-            const st = S.game.cfg.style, W = S.W, H = S.H;
-            if (st === 'orbit' || st === 'tube') {
-                ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.arc(W / 2, H / 2, 135, 0, Math.PI * 2); ctx.stroke();
-                const pr = st === 'tube' ? 175 : (S.orbitIn ? 105 : 165);
-                for (const g of S.gates) { ctx.fillStyle = g.orb ? '#fde047' : '#ef4444'; ctx.beginPath(); ctx.arc(W / 2 + Math.cos(g.a) * g.r, H / 2 + Math.sin(g.a) * g.r, 12, 0, Math.PI * 2); ctx.fill(); }
-                if (global.CubeSkin && global.CubeSkin.isCustom()) {
-                    global.CubeSkin.drawCube2D(ctx, W / 2 + Math.cos(S.ang) * pr, H / 2 + Math.sin(S.ang) * pr, 28, { grid: 2, radius: 6, lineWidth: 2.2 });
-                } else {
-                    ctx.fillStyle = S.game.accent; ctx.beginPath(); ctx.arc(W / 2 + Math.cos(S.ang) * pr, H / 2 + Math.sin(S.ang) * pr, 14, 0, Math.PI * 2); ctx.fill();
-                }
-                return;
-            }
-            for (const g of S.gates) {
-                ctx.fillStyle = '#ef4444';
-                ctx.fillRect(g.x - 14, 0, 28, g.gapY - g.gapH / 2);
-                ctx.fillRect(g.x - 14, g.gapY + g.gapH / 2, 28, H - (g.gapY + g.gapH / 2));
-            }
-            const mSkWv = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
-            ctx.strokeStyle = mSkWv ? mSkWv.primary : S.game.accent; ctx.lineWidth = 6; ctx.beginPath();
-            S.trail.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
-            if (mSkWv && global.CubeSkin) {
-                global.CubeSkin.drawCube2D(ctx, 150, S.y, 26, { grid: 2, radius: 5, lineWidth: 2.2 });
-            } else {
-                ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(168, S.y); ctx.lineTo(138, S.y - 12); ctx.lineTo(138, S.y + 12); ctx.closePath(); ctx.fill();
-            }
-        }
-    };
-
-    // =========================================================================
-    // 17. CARD_BOARD (8 distinct classic card, dice & strategy board games!)
+    // CARD_BOARD (8 distinct classic card, dice & strategy board games!)
     // =========================================================================
     E.card_board = {
         init(S) {
@@ -572,7 +252,7 @@
     };
 
     // =========================================================================
-    // 18. TARGET_FRENZY (Ducks, Chain Bubble, Balloons, Moles, Frog Tongue!)
+    // TARGET_FRENZY (Ducks, Chain Bubble, Balloons, Moles, Frog Tongue!)
     // =========================================================================
     E.target_frenzy = {
         init(S) {
@@ -637,419 +317,7 @@
     };
 
     // =========================================================================
-    // 19. ORBIT_HOOK (Planet slingshot, grapple swing, polarity, zero-G, tether)
-    // =========================================================================
-    E.orbit_hook = {
-        init(S) {
-            const st = S.game.cfg.style;
-            S.planets = [{ x: 180, y: S.H / 2, r: 34 }, { x: 420, y: S.H / 2 - 60, r: 30 }, { x: 640, y: S.H / 2 + 50, r: 32 }];
-            S.curP = 0; S.ang = 0; S.flying = false; S.p = { x: 180, y: S.H / 2 - 58, vx: 0, vy: 0, pol: 1 };
-            S.ball = { x: S.W / 2, y: S.H / 2, vx: 60, vy: 40 }; S.targets = Array.from({ length: 6 }, () => ({ x: rand(90, S.W - 90), y: rand(70, S.H - 70) }));
-            S.statA = 0; S.setStats('0', '1x');
-        },
-        launch(S) {
-            if (S.game.cfg.style === 'planets' && !S.flying) {
-                S.flying = true; S.p.vx = -Math.sin(S.ang) * 410; S.p.vy = Math.cos(S.ang) * 410; S.sfx('jump');
-            } else if (S.game.cfg.style === 'polarity') { S.p.pol *= -1; S.statA++; S.sfx('hit'); }
-        },
-        onPointerDown(x, y, btn, S) { this.launch(S); },
-        onKeyDown(code, key, S) { if (code === 'Space') this.launch(S); },
-        update(dt, S) {
-            const st = S.game.cfg.style, p = S.p, W = S.W, H = S.H;
-            if (st === 'planets') {
-                if (!S.flying) {
-                    S.ang += 2.8 * dt;
-                    const pl = S.planets[S.curP]; p.x = pl.x + Math.cos(S.ang) * (pl.r + 22); p.y = pl.y + Math.sin(S.ang) * (pl.r + 22);
-                } else {
-                    p.x += p.vx * dt; p.y += p.vy * dt;
-                    for (let i = 0; i < S.planets.length; i++) {
-                        if (i === S.curP) continue;
-                        const pl = S.planets[i];
-                        if (dist(p.x, p.y, pl.x, pl.y) < pl.r + 30) {
-                            S.curP = i; S.flying = false; S.ang = Math.atan2(p.y - pl.y, p.x - pl.x);
-                            S.statA++; S.addScore(40, '🪐 LANDED!', pl.x, pl.y); S.sfx('power');
-                            const other = (i + 1) % S.planets.length;
-                            S.planets[other] = { x: rand(120, W - 120), y: rand(90, H - 90), r: rand(26, 36) };
-                            break;
-                        }
-                    }
-                    if (p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30) S.gameOver('Drifted into deep space! Planets: ' + S.statA);
-                }
-            } else if (st === 'tether' || st === 'zerog') {
-                const mx = S.ptr.moved ? S.ptr.x : W / 2 + Math.cos(S.elapsed) * 140;
-                const my = S.ptr.moved ? S.ptr.y : H / 2 + Math.sin(S.elapsed) * 90;
-                p.vx = (p.vx + (mx - p.x) * 8 * dt) * 0.94; p.vy = (p.vy + (my - p.y) * 8 * dt) * 0.94;
-                p.x = clamp(p.x + p.vx * dt, 20, W - 20); p.y = clamp(p.y + p.vy * dt, 20, H - 20);
-                for (const t of S.targets) {
-                    if (dist(p.x, p.y, t.x, t.y) < 34) {
-                        S.statA++; S.addScore(25, '⛓️ SMASH!', t.x, t.y); S.burst(t.x, t.y, S.game.accent, 10); S.sfx('hit');
-                        t.x = rand(60, W - 60); t.y = rand(60, H - 60);
-                    }
-                }
-            } else { // swing / polarity
-                const hook = S.keys.Space || S.ptr.down;
-                p.vy += (st === 'polarity' ? 380 * p.pol : (hook ? -420 : 480)) * dt;
-                p.y = clamp(p.y + p.vy * dt, 30, H - 30); p.x = 180;
-                S.addScore(dt * 15);
-                for (const t of S.targets) {
-                    t.x -= 210 * dt;
-                    if (dist(p.x, p.y, t.x, t.y) < 30) { S.statA++; S.addScore(25, '⭐ +25', t.x, t.y); S.sfx('coin'); t.x = W + rand(40, 140); t.y = rand(60, H - 60); }
-                    if (t.x < -20) { t.x = W + rand(40, 140); t.y = rand(60, H - 60); }
-                }
-            }
-            S.setStats(String(S.statA), S.game.cfg.style === 'polarity' ? (p.pol > 0 ? 'SOUTH' : 'NORTH') : '1x');
-        },
-        render(ctx, S) {
-            const st = S.game.cfg.style;
-            if (st === 'planets') {
-                S.planets.forEach((pl, i) => {
-                    ctx.fillStyle = i === S.curP ? S.game.accent : '#6366f1'; ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2); ctx.fill();
-                });
-            } else {
-                if (st === 'tether' && S.ptr.moved) { ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(S.ptr.x, S.ptr.y); ctx.lineTo(S.p.x, S.p.y); ctx.stroke(); }
-                for (const t of S.targets) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(t.x, t.y, 13, 0, Math.PI * 2); ctx.fill(); }
-            }
-            if (global.CubeSkin && global.CubeSkin.isCustom()) {
-                global.CubeSkin.drawCube2D(ctx, S.p.x, S.p.y, 28, { grid: 2, radius: 6, lineWidth: 2.5 });
-            } else {
-                ctx.fillStyle = '#fff'; ctx.strokeStyle = S.game.accent; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.arc(S.p.x, S.p.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            }
-        }
-    };
-
-    // =========================================================================
-    // 20. BALANCE_TOWER (Seesaw, Crate Crane, Bridge, Domino, Cups, Sand, Unicycle)
-    // =========================================================================
-    E.balance_tower = {
-        init(S) {
-            S.tilt = 0; S.tiltV = 0; S.leftW = rint(3, 8); S.rightW = 0; S.crates = []; S.cx = S.W / 2; S.statA = 0; S.hp = 100; S.targetCup = rint(0, 5);
-            S.setStats('0', '100%');
-        },
-        onPointerDown(x, y, btn, S) {
-            const st = S.game.cfg.style;
-            if (st === 'seesaw') {
-                const add = Math.max(1, Math.min(5, Math.ceil((x - S.W / 2) / 55)));
-                if (x > S.W / 2) {
-                    S.rightW += add; S.sfx('place');
-                    if (S.rightW === S.leftW) { S.statA++; S.addScore(60, '⚖️ BALANCED!'); S.sfx('power'); S.leftW = rint(3, 12); S.rightW = 0; }
-                    else if (S.rightW > S.leftW) { S.sfx('hurt'); S.addPopup('TOO HEAVY!', '#ef4444'); S.rightW = 0; }
-                }
-            } else if (st === 'crane') {
-                const prevX = S.crates.length ? S.crates[S.crates.length - 1].x : S.W / 2;
-                if (Math.abs(S.cx - prevX) > 65) S.gameOver('Crate Tower Toppled! Height: ' + S.crates.length);
-                else { S.crates.push({ x: S.cx, y: S.H - 40 - S.crates.length * 36 }); S.statA++; S.addScore(30, '🏗️ STACK ' + S.crates.length); S.sfx('place'); }
-            } else if (st === 'cups') {
-                const idx = clamp(Math.floor((x - 140) / 85), 0, 5);
-                if (idx === S.targetCup) { S.statA++; S.addScore(25, '🥤 FAST!'); S.sfx('coin'); S.targetCup = rint(0, 5); } else S.sfx('hurt');
-            } else if (st === 'sand' || st === 'bridge' || st === 'domino') {
-                S.hp = Math.min(100, S.hp + 18); S.statA++; S.addScore(15, '🛡️ REINFORCED!'); S.sfx('place');
-            } else { S.tiltV += x < S.W / 2 ? -1.4 : 1.4; }
-        },
-        onKeyDown(code, key, S) { if (code === 'Space') this.onPointerDown(S.W / 2 + 110, S.H / 2, 0, S); },
-        update(dt, S) {
-            const st = S.game.cfg.style;
-            S.cx = S.W / 2 + Math.sin(S.elapsed * (1.8 + S.statA * 0.1)) * 180;
-            if (st === 'unicycle') {
-                if (S.keys.ArrowLeft || S.keys.KeyA) S.tiltV -= 4.5 * dt;
-                if (S.keys.ArrowRight || S.keys.KeyD) S.tiltV += 4.5 * dt;
-                S.tiltV += (Math.sin(S.elapsed * 2.2) * 1.1 + S.tilt * 1.5) * dt; S.tilt += S.tiltV * dt; S.tiltV *= 0.96;
-                S.addScore(dt * 18);
-                if (Math.abs(S.tilt) > 1.05) S.gameOver('Lost Balance!');
-            } else if (st === 'sand' || st === 'bridge' || st === 'domino') {
-                S.hp -= (12 + S.statA * 0.4) * dt; S.addScore(dt * 12);
-                if (S.hp <= 0) S.gameOver('Structure Collapsed!');
-            }
-            S.setStats(String(S.statA), st === 'seesaw' ? `${S.rightW}/${S.leftW}` : Math.round(S.hp) + '%');
-        },
-        render(ctx, S) {
-            const st = S.game.cfg.style, W = S.W, H = S.H;
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            if (st === 'seesaw') {
-                const ang = clamp((S.rightW - S.leftW) * 0.06, -0.4, 0.4);
-                ctx.save(); ctx.translate(W / 2, H - 140); ctx.rotate(ang);
-                ctx.fillStyle = S.game.accent; ctx.fillRect(-240, -10, 480, 20);
-                ctx.fillStyle = '#ef4444'; ctx.fillRect(-200, -68, 64, 58);
-                ctx.fillStyle = '#fff'; ctx.font = '900 26px Outfit'; ctx.fillText(String(S.leftW), -168, -38);
-                ctx.fillStyle = '#22c55e'; ctx.fillRect(136, -68, 64, 58);
-                ctx.fillStyle = '#fff'; ctx.fillText(String(S.rightW), 168, -38);
-                for (let w = 1; w <= 5; w++) {
-                    ctx.fillStyle = '#0f172a'; ctx.font = '800 12px Outfit';
-                    ctx.fillText('+' + w, (w - 0.5) * 48, 4);
-                }
-                ctx.restore();
-                ctx.fillStyle = '#e2e8f0'; ctx.font = '800 18px Outfit'; ctx.fillText('Click RIGHT side to match Left Weight (' + S.leftW + ')!', W / 2, 70);
-            } else if (st === 'crane') {
-                ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(S.cx, 0); ctx.lineTo(S.cx, 90); ctx.stroke();
-                ctx.fillStyle = '#fde047'; ctx.fillRect(S.cx - 34, 90, 68, 34);
-                S.crates.slice(-9).forEach((c, i) => { ctx.fillStyle = S.game.accent; ctx.fillRect(c.x - 34, H - 40 - i * 36, 68, 34); });
-            } else if (st === 'cups') {
-                for (let i = 0; i < 6; i++) {
-                    ctx.fillStyle = i === S.targetCup ? '#4ade80' : '#1e293b'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-                    ctx.beginPath(); ctx.roundRect(140 + i * 85, H / 2 - 40, 70, 90, 12); ctx.fill(); ctx.stroke();
-                }
-            } else if (st === 'unicycle') {
-                ctx.save(); ctx.translate(W / 2, H - 90); ctx.rotate(S.tilt);
-                ctx.strokeStyle = S.game.accent; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -150); ctx.stroke();
-                ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, -150, 22, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
-            } else {
-                ctx.fillStyle = S.game.accent; ctx.fillRect(W / 2 - 140, H - 60 - S.hp * 2.4, 280, S.hp * 2.4);
-                ctx.fillStyle = '#fff'; ctx.font = '900 22px Outfit'; ctx.fillText('TAP TO REINFORCE! (' + Math.round(S.hp) + '%)', W / 2, 70);
-            }
-        }
-    };
-
-    // =========================================================================
-    // 21. OCEAN_ACTION (Surf, Kayak, Whale, Harbor, Octopus Ink, Reef, Pirate)
-    // =========================================================================
-    E.ocean_action = {
-        init(S) {
-            S.p = { x: 150, y: S.H / 2, vy: 0, hp: 4 }; S.objs = []; S.spawnT = 0.5; S.statA = 0; S.inkT = 0;
-            S.setStats('0', '❤️❤️❤️❤️');
-        },
-        onPointerDown(x, y, btn, S) {
-            if (S.game.cfg.style === 'squid' || S.game.cfg.style === 'broadside') { S.inkT = 1.0; S.sfx('boom'); S.burst(S.p.x, S.p.y, S.game.accent, 14); }
-            else { S.p.vy = -260; S.sfx('jump'); }
-        },
-        onKeyDown(code, key, S) { if (code === 'Space') this.onPointerDown(S.p.x, S.p.y, 0, S); },
-        update(dt, S) {
-            const st = S.game.cfg.style, p = S.p, W = S.W, H = S.H;
-            if (S.inkT > 0) S.inkT -= dt;
-            const ud = ((S.keys.ArrowDown || S.keys.KeyS) ? 1 : 0) - ((S.keys.ArrowUp || S.keys.KeyW) ? 1 : 0);
-            const lr = ((S.keys.ArrowRight || S.keys.KeyD) ? 1 : 0) - ((S.keys.ArrowLeft || S.keys.KeyA) ? 1 : 0);
-            if (st === 'whale') {
-                p.vy += (S.ptr.down || S.keys.ArrowDown ? 380 : -220) * dt; p.vy = clamp(p.vy, -320, 320); p.y = clamp(p.y + p.vy * dt, 40, H - 40);
-            } else {
-                if (S.ptr.down) { p.x = clamp(p.x + (S.ptr.x - p.x) * 6 * dt, 35, W - 35); p.y = clamp(p.y + (S.ptr.y - p.y) * 6 * dt, 35, H - 35); }
-                else { p.x = clamp(p.x + lr * 250 * dt, 35, W - 35); p.y = clamp(p.y + ud * 250 * dt, 35, H - 35); }
-            }
-            S.addScore(dt * 12); S.spawnT -= dt;
-            if (S.spawnT <= 0) {
-                S.objs.push({ x: W + 25, y: rand(55, H - 55), good: Math.random() < 0.55, r: 18 });
-                S.spawnT = 0.58;
-            }
-            for (let i = S.objs.length - 1; i >= 0; i--) {
-                const o = S.objs[i]; o.x -= (210 + S.score * 0.2) * dt;
-                if (dist(p.x, p.y, o.x, o.y) < o.r + 18) {
-                    if (o.good || S.inkT > 0) { S.statA++; S.addScore(30, '+30 🌊', o.x, o.y); S.sfx('coin'); S.objs.splice(i, 1); }
-                    else { S.objs.splice(i, 1); p.hp--; S.sfx('hurt'); if (p.hp <= 0) S.gameOver('Sunk at Sea!'); }
-                } else if (o.x < -30) S.objs.splice(i, 1);
-            }
-            S.setStats(String(S.statA), '❤️'.repeat(Math.max(0, p.hp)));
-        },
-        render(ctx, S) {
-            ctx.fillStyle = 'rgba(14,165,233,0.18)'; ctx.fillRect(0, S.H / 2, S.W, S.H / 2);
-            for (const o of S.objs) {
-                ctx.fillStyle = o.good ? '#fde047' : '#ef4444'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
-            }
-            if (S.inkT > 0) { ctx.strokeStyle = S.game.accent; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(S.p.x, S.p.y, 65, 0, Math.PI * 2); ctx.stroke(); }
-            if (global.CubeSkin && global.CubeSkin.isCustom()) {
-                global.CubeSkin.drawCube2D(ctx, S.p.x, S.p.y, 32, { grid: 2, radius: 7, lineWidth: 2.5, face: true });
-            } else {
-                ctx.fillStyle = S.game.accent; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.roundRect(S.p.x - 20, S.p.y - 14, 40, 28, 10); ctx.fill(); ctx.stroke();
-            }
-        }
-    };
-
-    // =========================================================================
-    // 22. WINTER_SKY (Slalom Ski, Halfpipe Flip, Snowball Fight, Ice Skate, Cloud)
-    // =========================================================================
-    E.winter_sky = {
-        init(S) {
-            S.p = { x: S.W / 2, y: S.H - 90, vx: 0, vy: 0, spin: 0, hp: 4 };
-            S.items = []; S.balls = []; S.spawnT = 0.5; S.statA = 0;
-            S.setStats('0', '❤️❤️❤️❤️');
-        },
-        onPointerDown(x, y, btn, S) {
-            if (S.game.cfg.style === 'snowball') {
-                const a = Math.atan2(y - S.p.y, x - S.p.x);
-                S.balls.push({ x: S.p.x, y: S.p.y, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460 }); S.sfx('shoot');
-            } else { S.p.vy = -340; S.sfx('jump'); }
-        },
-        onKeyDown(code, key, S) { if (code === 'Space') this.onPointerDown(S.W / 2, 100, 0, S); },
-        update(dt, S) {
-            const st = S.game.cfg.style, p = S.p, W = S.W, H = S.H;
-            const lr = ((S.keys.ArrowRight || S.keys.KeyD) ? 1 : 0) - ((S.keys.ArrowLeft || S.keys.KeyA) ? 1 : 0);
-            if (S.ptr.down && st !== 'snowball') p.x = clamp(p.x + (S.ptr.x - p.x) * 7 * dt, 30, W - 30);
-            else p.x = clamp(p.x + lr * 310 * dt, 30, W - 30);
-            if (st === 'ramp' || st === 'cloud') {
-                p.vy += 680 * dt; p.y += p.vy * dt;
-                if (p.y > H - 65) { p.y = H - 65; p.vy = 0; if (Math.abs(p.spin) > 2) { S.statA++; S.addScore(50, '🏂 TRICK LAND!'); S.sfx('power'); } p.spin = 0; }
-                else if (S.keys.Space || S.ptr.down) p.spin += 7 * dt;
-            }
-            S.addScore(dt * 12); S.spawnT -= dt;
-            if (S.spawnT <= 0) {
-                S.items.push({ x: rand(50, W - 50), y: -25, good: Math.random() < 0.55, r: 18 });
-                S.spawnT = 0.55;
-            }
-            for (let i = S.balls.length - 1; i >= 0; i--) {
-                const b = S.balls[i]; b.x += b.vx * dt; b.y += b.vy * dt;
-                for (let j = S.items.length - 1; j >= 0; j--) if (dist(b.x, b.y, S.items[j].x, S.items[j].y) < 26) {
-                    S.statA++; S.addScore(30, '⛄ HIT!', b.x, b.y); S.sfx('hit'); S.items.splice(j, 1); S.balls.splice(i, 1); break;
-                }
-            }
-            for (let i = S.items.length - 1; i >= 0; i--) {
-                const it = S.items[i]; it.y += (195 + S.score * 0.18) * dt;
-                if (dist(p.x, p.y, it.x, it.y) < 30) {
-                    if (it.good) { S.statA++; S.addScore(25, '❄️ +25', it.x, it.y); S.sfx('coin'); S.items.splice(i, 1); }
-                    else { S.items.splice(i, 1); p.hp--; S.sfx('hurt'); if (p.hp <= 0) S.gameOver('Wiped out on the Slopes!'); }
-                } else if (it.y > H + 30) S.items.splice(i, 1);
-            }
-            S.setStats(String(S.statA), '❤️'.repeat(Math.max(0, p.hp)));
-        },
-        render(ctx, S) {
-            for (const b of S.balls) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, Math.PI * 2); ctx.fill(); }
-            for (const it of S.items) { ctx.fillStyle = it.good ? '#38bdf8' : '#ef4444'; ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2); ctx.fill(); }
-            ctx.save(); ctx.translate(S.p.x, S.p.y); ctx.rotate(S.p.spin);
-            if (global.CubeSkin && global.CubeSkin.isCustom()) {
-                global.CubeSkin.drawCube2D(ctx, 0, 0, 34, { grid: 2, radius: 7, lineWidth: 2.5, face: true });
-            } else {
-                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = S.game.accent; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.roundRect(-16, -20, 32, 40, 8); ctx.fill(); ctx.stroke();
-            }
-            ctx.restore();
-        }
-    };
-
-    // =========================================================================
-    // 23. CYBER_HACK (Firewall Sort, Wave Tuner, Reactor Heat, Blink, Matrix, EMP)
-    // =========================================================================
-    E.cyber_hack = {
-        init(S) {
-            S.hp = 5; S.statA = 0;
-            S.packets = [
-                { x: 140, y: 160, virus: true },
-                { x: 260, y: 310, virus: false }
-            ];
-            S.spawnT = 0.45;
-            S.tFreq = rand(2, 5); S.tAmp = rand(40, 110); S.freq = 1.5; S.amp = 30;
-            S.cores = [35, 40, 30, 45]; S.px = 80; S.py = S.H / 2; S.empR = 0; S.targetHex = 'A7'; S.hexGrid = [];
-            this.newHex(S);
-            S.setStats('0', '❤️ 5');
-        },
-        newHex(S) {
-            const pool = ['A7','F3','9C','E1','4B','7D','2F','8A','C5','0E','5B','D4'];
-            S.hexGrid = pool.sort(() => Math.random() - 0.5); S.targetHex = S.hexGrid[rint(0, 11)];
-        },
-        onPointerDown(x, y, btn, S) {
-            const st = S.game.cfg.style;
-            if (st === 'reactor') {
-                const idx = clamp(Math.floor((x - 110) / 145), 0, 3);
-                S.cores[idx] = Math.max(10, S.cores[idx] - 28); S.statA++; S.addScore(15); S.sfx('hit');
-            } else if (st === 'matrix') {
-                for (let i = 0; i < 12; i++) {
-                    const bx = S.W / 2 - 220 + (i % 4) * 114, by = 130 + Math.floor(i / 4) * 95;
-                    if (x >= bx && x <= bx + 100 && y >= by && y <= by + 80) {
-                        if (S.hexGrid[i] === S.targetHex) { S.statA++; S.addScore(40, '💻 HACKED!'); S.sfx('power'); this.newHex(S); }
-                        else { S.hp--; S.sfx('hurt'); if (S.hp <= 0) S.gameOver('Firewall Lockout!'); }
-                    }
-                }
-            } else if (st === 'blink') {
-                S.px = x; S.py = y; S.statA++; S.sfx('jump');
-            } else if (st === 'emp') {
-                S.empR = 14; S.sfx('power');
-            } else { // firewall / prism / dish
-                for (let i = S.packets.length - 1; i >= 0; i--) {
-                    const pk = S.packets[i];
-                    if (dist(x, y, pk.x, pk.y) < 34) {
-                        S.packets.splice(i, 1);
-                        if (pk.virus) { S.statA++; S.addScore(25, '🛡️ BLOCKED!', pk.x, pk.y); S.sfx('coin'); }
-                        else { S.hp--; S.sfx('hurt'); S.addPopup('DELETED GOOD DATA!', '#ef4444'); if (S.hp <= 0) S.gameOver('System Corrupted!'); }
-                        return;
-                    }
-                }
-            }
-        },
-        onKeyDown(code, key, S) { if (code === 'Space') this.onPointerDown(S.W / 2, S.H / 2, 0, S); },
-        update(dt, S) {
-            const st = S.game.cfg.style, W = S.W, H = S.H;
-            if (st === 'signal') {
-                if (S.ptr.down) { S.freq = clamp(1 + (S.ptr.x / W) * 5, 1, 6); S.amp = clamp((1 - S.ptr.y / H) * 130, 15, 130); }
-                else {
-                    S.freq = clamp(S.freq + (((S.keys.ArrowRight || S.keys.KeyD) ? 1 : 0) - ((S.keys.ArrowLeft || S.keys.KeyA) ? 1 : 0)) * 2 * dt, 1, 6);
-                    S.amp = clamp(S.amp + (((S.keys.ArrowUp || S.keys.KeyW) ? 1 : 0) - ((S.keys.ArrowDown || S.keys.KeyS) ? 1 : 0)) * 60 * dt, 15, 130);
-                }
-                const err = Math.abs(S.freq - S.tFreq) * 22 + Math.abs(S.amp - S.tAmp) * 0.7;
-                if (err < 14) { S.statA++; S.addScore(100, '📻 SIGNAL LOCKED!'); S.sfx('power'); S.tFreq = rand(1.5, 5.5); S.tAmp = rand(35, 115); }
-                S.setStats(String(S.statA), Math.max(0, Math.round(100 - err)) + '%');
-                return;
-            }
-            if (st === 'reactor') {
-                S.addScore(dt * 15);
-                for (let i = 0; i < 4; i++) { S.cores[i] += rand(7, 15) * dt; if (S.cores[i] >= 100) S.gameOver('Reactor Meltdown on Core ' + (i + 1) + '!'); }
-                S.setStats(String(S.statA), Math.round(Math.max(...S.cores)) + '°');
-                return;
-            }
-            if (S.empR > 0) {
-                S.empR += 320 * dt;
-                for (let i = S.packets.length - 1; i >= 0; i--) if (Math.abs(dist(W / 2, H / 2, S.packets[i].x, S.packets[i].y) - S.empR) < 28) { S.statA++; S.addScore(25); S.packets.splice(i, 1); }
-                if (S.empR > 260) S.empR = 0;
-            }
-            S.spawnT -= dt;
-            if (S.spawnT <= 0) {
-                S.packets.push({ x: st === 'emp' ? (Math.random() < 0.5 ? 0 : W) : -20, y: rand(60, H - 60), virus: Math.random() < 0.65 });
-                S.spawnT = 0.65;
-            }
-            for (let i = S.packets.length - 1; i >= 0; i--) {
-                const pk = S.packets[i];
-                if (st === 'emp') { const a = Math.atan2(H / 2 - pk.y, W / 2 - pk.x); pk.x += Math.cos(a) * 140 * dt; pk.y += Math.sin(a) * 140 * dt; if (dist(pk.x, pk.y, W / 2, H / 2) < 26) { S.packets.splice(i, 1); S.hp--; S.sfx('hurt'); if (S.hp <= 0) S.gameOver('Core Breached!'); } }
-                else if (st === 'blink') { if (dist(S.px, S.py, pk.x, pk.y) < 30) { S.statA++; S.addScore(30, '✨ DATA!'); S.sfx('coin'); S.packets.splice(i, 1); } else pk.x += 120 * dt; if (pk.x > W + 20) S.packets.splice(i, 1); }
-                else {
-                    pk.x += 165 * dt;
-                    if (pk.x > W - 25) {
-                        S.packets.splice(i, 1);
-                        if (pk.virus) { S.hp--; S.sfx('hurt'); if (S.hp <= 0) S.gameOver('Firewall Breached!'); }
-                        else { S.addScore(15); }
-                    }
-                }
-            }
-            S.setStats(String(S.statA), '❤️'.repeat(Math.max(0, S.hp)));
-        },
-        render(ctx, S) {
-            const st = S.game.cfg.style, W = S.W, H = S.H;
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            if (st === 'signal') {
-                const drawW = (freq, amp, col) => { ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); for (let x = 20; x < W - 20; x += 6) { const y = H / 2 + Math.sin(x * 0.015 * freq + S.elapsed * 3) * amp; x === 20 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); };
-                drawW(S.tFreq, S.tAmp, '#fde047'); drawW(S.freq, S.amp, '#22d3ee');
-                ctx.fillStyle = '#fff'; ctx.font = '800 16px Outfit'; ctx.fillText('DRAG OR USE WASD TO MATCH THE GOLD WAVE!', W / 2, 46);
-            } else if (st === 'reactor') {
-                S.cores.forEach((v, i) => {
-                    const x = 120 + i * 145;
-                    ctx.fillStyle = '#1e293b'; ctx.fillRect(x, 80, 90, 300);
-                    ctx.fillStyle = v > 75 ? '#ef4444' : '#22c55e'; ctx.fillRect(x + 8, 380 - v * 2.9, 74, v * 2.9);
-                    ctx.fillStyle = '#fff'; ctx.font = '800 18px Outfit'; ctx.fillText('CORE ' + (i + 1), x + 45, 410);
-                });
-            } else if (st === 'matrix') {
-                ctx.fillStyle = '#4ade80'; ctx.font = '900 32px monospace'; ctx.fillText('DECRYPT TARGET: [ ' + S.targetHex + ' ]', W / 2, 68);
-                S.hexGrid.forEach((code, i) => {
-                    const bx = W / 2 - 220 + (i % 4) * 114, by = 130 + Math.floor(i / 4) * 95;
-                    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.5;
-                    ctx.beginPath(); ctx.roundRect(bx, by, 100, 80, 10); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = '#4ade80'; ctx.font = '900 24px monospace'; ctx.fillText(code, bx + 50, by + 40);
-                });
-            } else {
-                if (st === 'emp') {
-                    ctx.fillStyle = S.game.accent; ctx.beginPath(); ctx.arc(W / 2, H / 2, 24, 0, Math.PI * 2); ctx.fill();
-                    if (S.empR > 0) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(W / 2, H / 2, S.empR, 0, Math.PI * 2); ctx.stroke(); }
-                } else if (st === 'blink') {
-                    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(S.px, S.py, 16, 0, Math.PI * 2); ctx.fill();
-                } else {
-                    ctx.fillStyle = 'rgba(74, 222, 128, 0.22)'; ctx.fillRect(W - 36, 20, 22, H - 40);
-                    ctx.strokeStyle = S.game.accent; ctx.lineWidth = 4; ctx.strokeRect(W - 36, 20, 22, H - 40);
-                }
-                for (const pk of S.packets) {
-                    ctx.fillStyle = pk.virus ? '#ef4444' : '#4ade80';
-                    ctx.beginPath(); ctx.roundRect(pk.x - 16, pk.y - 16, 32, 32, 8); ctx.fill();
-                    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px monospace'; ctx.fillText(pk.virus ? '!' : 'OK', pk.x, pk.y + 1);
-                }
-            }
-        }
-    };
-
-    // =========================================================================
-    // 24. RHYTHM_DODGE (Laser Floor, Anvils, Saws, Trains, Spotlight, Fences)
+    // RHYTHM_DODGE (Laser Floor, Anvils, Saws, Trains, Spotlight, Fences)
     // =========================================================================
     E.rhythm_dodge = {
         init(S) {
@@ -1115,7 +383,7 @@
     };
 
     // =========================================================================
-    // 25. PARTY_CHAOS (Trampoline Flip, Pogo, Cart, Cat Laser, Paper Toss, Eggs, Keepy-Uppy!)
+    // PARTY_CHAOS (Trampoline Flip, Pogo, Cart, Cat Laser, Paper Toss, Eggs, Keepy-Uppy!)
     // =========================================================================
     E.party_chaos = {
         init(S) {
@@ -1211,7 +479,7 @@
     // sand_physics, sheep_herder, logic_gates, bot_programmer, sym_mirror, pipe_valves
     // =========================================================================
 
-    // 26. MIRROR_OPTICS (Prism Light Lab — 45° laser reflection bench)
+    // MIRROR_OPTICS (Prism Light Lab — 45° laser reflection bench)
     E.mirror_optics = {
         LEVELS: [
             { emit: [0, 2, 1, 0], targets: [[5, 0]], walls: [[3, 2]], hint: 'Place / at (2,2) and \\ at (2,0) — or route around the block!' },
@@ -1313,7 +581,7 @@
         }
     };
 
-    // 27. STAR_CONSTELLATION (Star Weaver — Euler-path single-stroke constellation tracer)
+    // STAR_CONSTELLATION (Star Weaver — Euler-path single-stroke constellation tracer)
     E.star_constellation = {
         PATTERNS: [
             { name: 'Lyra Triangle', pts: [[260, 140], [520, 140], [390, 355], [390, 225]], edges: [[0,1],[1,2],[2,0],[0,3],[3,1]] },
@@ -1371,7 +639,7 @@
         }
     };
 
-    // 28. SONAR_PING (Deep Sea Sonar — pitch-black abyss echolocation)
+    // SONAR_PING (Deep Sea Sonar — pitch-black abyss echolocation)
     E.sonar_ping = {
         init(S) {
             S.sub = { x: S.W / 2, y: S.H / 2, hp: 3, inv: 0 };
@@ -1439,7 +707,7 @@
         }
     };
 
-    // 29. CLOCKWORK_GEARS (Clockwork Gears — real gear-meshing transmission puzzle)
+    // CLOCKWORK_GEARS (Clockwork Gears — real gear-meshing transmission puzzle)
     E.clockwork_gears = {
         STAGES: [
             { wantDir: 1, pegs: [[260, 240], [385, 240], [510, 240], [385, 130]] },
@@ -1529,7 +797,7 @@
         }
     };
 
-    // 30. SAND_PHYSICS (Falling Sand Lab — live cellular automata water/sand/stone/seed)
+    // SAND_PHYSICS (Falling Sand Lab — live cellular automata water/sand/stone/seed)
     E.sand_physics = {
         init(S) {
             S.gw = 78; S.gh = 44; S.cell = 10;
@@ -1626,7 +894,7 @@
         }
     };
 
-    // 31. SHEEP_HERDER (Cyber Sheep Herder — Reynolds Boids flocking simulation)
+    // SHEEP_HERDER (Cyber Sheep Herder — Reynolds Boids flocking simulation)
     E.sheep_herder = {
         init(S) {
             S.dog = { x: 90, y: S.H / 2 }; S.penned = 0; S.timeLeft = 60; S.flockWave = 1;
@@ -1700,7 +968,7 @@
         }
     };
 
-    // 32. LOGIC_GATES (Logic Gate Hacker — live AND/OR/XOR/NAND digital circuit puzzle)
+    // LOGIC_GATES (Logic Gate Hacker — live AND/OR/XOR/NAND digital circuit puzzle)
     E.logic_gates = {
         evalGate(type, a, b) {
             if (type === 'AND') return a & b;
@@ -1801,7 +1069,7 @@
         }
     };
 
-    // 33. BOT_PROGRAMMER (Bot Queue Coder — visual command-queue robot programmer)
+    // BOT_PROGRAMMER (Bot Queue Coder — visual command-queue robot programmer)
     E.bot_programmer = {
         STAGES: [
             { start: [0, 2, 0], goal: [5, 2], walls: [[2, 2], [3, 2]] },
@@ -1899,7 +1167,7 @@
         }
     };
 
-    // 34. SYM_MIRROR (Pixel Symmetry Studio — mirror-draw missing half of pixel art)
+    // SYM_MIRROR (Pixel Symmetry Studio — mirror-draw missing half of pixel art)
     E.sym_mirror = {
         ART: [
             ['..1.','1111','.111','..11','..11','.111','1111','..1.'], // Butterfly
@@ -1956,7 +1224,7 @@
         }
     };
 
-    // 35. PIPE_VALVES (Hydro Dam Engineer — real-time fluid level & turbine power control)
+    // PIPE_VALVES (Hydro Dam Engineer — real-time fluid level & turbine power control)
     E.pipe_valves = {
         init(S) {
             S.water = 55; S.inflow = 14; S.stormT = 4;

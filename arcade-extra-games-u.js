@@ -182,7 +182,7 @@
         const turn = (i) => { const [x, z] = middle(root(S, i)); if (Math.hypot(x - me.x, z - me.z) > 0.25) me.a = Math.atan2(x - me.x, z - me.z); me.act = 0.3; };
         function tap(i, sweep) {
             const [x, z] = middle(root(S, i));
-            if (shovel) { if (sweep) return; if (dig(S, i)) { spray(x, 0.2, z, '#7c5233', 14); G.tone(150, 0.14, 'square', 0.06, 80); walk(i); dirty = 1; } return; }
+            if (shovel) { if (sweep) return; if (dig(S, i)) { spray(x, 0.2, z, '#7c5233', 14); G.tone(150, 0.14, 'square', 0.06, 80); turn(i); dirty = 1; } return; }
             if (sweep && TOOLS[S.pick] && S.pick !== 'can' && !ripe(S.beds[root(S, i)])) return; const r = act(S, i); if (!r) return; if (!(sweep && r.no)) turn(i);
             if (r.no) {
                 if (r.no === 'seed') { const other = KINDS.find((k) => S.seeds[k] > 0); if (other) { S.pick = other; tap(i, sweep); } else if (!sweep) say('🛒 You have no seeds. Walk to the green Seed Shop!'); return; }

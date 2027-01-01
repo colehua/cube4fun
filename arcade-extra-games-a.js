@@ -2776,7 +2776,7 @@
         // Wire Enter key, auto-uppercase codes, click-to-copy badge & account name sync identically to Battle...
         const autoUpperRlCode = (e) => {
             if (!e || !e.target) return;
-            const cleaned = mpCleanCode(e.target.value);
+            const cleaned = cleanCode(e.target.value);
             if (e.target.value !== cleaned) e.target.value = cleaned;
         };
         const rlHostCodeInp = document.getElementById('rl-host-code-input');
