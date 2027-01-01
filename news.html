@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="theme.css">
     <script src="site-lang.js?v=1"></script>
     <script src="theme.js"></script>
+    <script src="arcade-admin.js?v=3"></script>
     <script src="news-feed.js?v=1"></script>
     <style>
         html {
@@ -1367,7 +1368,7 @@
                     if (data && data.session) return true;
                 } catch (e) {}
             }
-            return localStorage.getItem('cube4fun_admin_logged_in') === 'true';
+            return Boolean(window.CubeAdmin && window.CubeAdmin.loggedIn());
         }
 
         async function updateAdminUI() {
@@ -1408,7 +1409,7 @@
                     await supabaseClient.auth.signOut();
                 } catch (e) {}
             }
-            localStorage.removeItem('cube4fun_admin_logged_in');
+            if (window.CubeAdmin) window.CubeAdmin.forget();
             showToast("Logged out as Admin! 🚪");
             await updateAdminUI();
             renderArticles();
@@ -1435,7 +1436,7 @@
                         });
                         if (error) throw error;
 
-                        localStorage.setItem('cube4fun_admin_logged_in', 'true');
+                        window.CubeAdmin.remember();
                         showToast("Welcome back, Cole! 🔓 Admin Mode Active.");
                         adminModal.style.display = 'none';
                         await updateAdminUI();
@@ -1446,10 +1447,11 @@
                     }
                 }
 
-                // Local mode fallback
+                // The admin password decides. It is the same for the whole site
                 if (email && password) {
-                    localStorage.setItem('cube4fun_admin_logged_in', 'true');
-                    showToast("Logged in as Admin (Local Mode)! 🔓");
+                    if (!(Boolean(window.CubeAdmin) && await window.CubeAdmin.verifyPassword(password).catch(() => false))) { adminPasswordInput.value = ''; showToast("❌ Wrong admin password! Please try again."); return; }
+                    window.CubeAdmin.remember();
+                    showToast("Logged in as Admin! 🔓");
                     adminModal.style.display = 'none';
                     await updateAdminUI();
                     renderArticles();

@@ -44,9 +44,9 @@
     <script src="arcade-realism-fx.js?v=5"></script>
     <script src="arcade-multiplayer.js?v=12"></script>
     <script src="arcade-likes-history.js?v=8"></script>
-    <script src="arcade-stars.js?v=1"></script>
+    <script src="arcade-stars.js?v=2"></script>
     <script src="game-home.js?v=18"></script>
-    <script src="arcade-admin.js?v=2" defer></script>
+    <script src="arcade-admin.js?v=3" defer></script>
     <style>
         @media (prefers-reduced-motion: no-preference) {
             @view-transition { navigation: auto; }
@@ -25734,8 +25734,7 @@
 
         function isCubeTubeAdmin() {
             try {
-                if (localStorage.getItem('cube4fun_admin_logged_in') === 'true') return true;
-                if (window.CubeAdmin && typeof window.CubeAdmin.isUnlocked === 'function' && window.CubeAdmin.isUnlocked()) return true;
+                if (window.CubeAdmin && typeof window.CubeAdmin.isUnlocked === 'function' && (window.CubeAdmin.isUnlocked() || window.CubeAdmin.loggedIn())) return true;
             } catch (e) {}
             return false;
         }

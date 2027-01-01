@@ -32,6 +32,7 @@
     <script src="db-config.js"></script>
     <link rel="stylesheet" href="theme.css">
     <script src="theme.js"></script>
+    <script src="arcade-admin.js?v=3"></script>
     <script src="gangnam-music.js"></script>
     <style>
         /* Intense Music Pulsing state */
@@ -4330,7 +4331,7 @@
                     console.warn("Session check warning:", e);
                 }
             }
-            return localStorage.getItem('cube4fun_admin_logged_in') === 'true';
+            return Boolean(window.CubeAdmin && window.CubeAdmin.loggedIn());
         }
 
         async function checkAdminSession() {
@@ -4354,7 +4355,7 @@
                     if (isSupabaseActive && supabaseClient) {
                         try { await supabaseClient.auth.signOut(); } catch (e) {}
                     }
-                    localStorage.removeItem('cube4fun_admin_logged_in');
+                    if (window.CubeAdmin) window.CubeAdmin.forget();
                     alert("Logged out as Admin! 🚪");
                     checkAdminSession();
                 } else {
@@ -4383,7 +4384,7 @@
                         });
 
                         if (!error && data && data.session) {
-                            localStorage.setItem('cube4fun_admin_logged_in', 'true');
+                            window.CubeAdmin.remember();
                             alert("Welcome, Admin! 🔓 You can now edit Cole's records.");
                             adminModal.style.display = 'none';
                             checkAdminSession();
@@ -4394,9 +4395,10 @@
                     }
                 }
 
-                // Resilient Local Mode fallback (Cole can always log in)
+                // The admin password decides. It is the same for the whole site
                 if (email && password) {
-                    localStorage.setItem('cube4fun_admin_logged_in', 'true');
+                    if (!(Boolean(window.CubeAdmin) && await window.CubeAdmin.verifyPassword(password).catch(() => false))) { adminPasswordInput.value = ''; alert("❌ Wrong admin password! Please try again."); return; }
+                    window.CubeAdmin.remember();
                     alert("Welcome back, Admin! 🔓 Admin Mode is active.");
                     adminModal.style.display = 'none';
                     checkAdminSession();

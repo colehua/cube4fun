@@ -7614,7 +7614,9 @@ try {
         }
         sb.window = sb;
         sb.globalThis = sb;
+        Object.assign(sb, { crypto: globalThis.crypto, TextEncoder, Uint8Array, Error, unescape, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} } });
         vm.createContext(sb);
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-admin.js'), 'utf8'), sb, { filename: 'arcade-admin.js' });
         vm.runInContext(commentScriptSrc, sb, { filename: 'index-comments.js' });
         // Trigger DOMContentLoaded
         (docListeners.DOMContentLoaded || []).forEach(fn => fn());
@@ -7641,7 +7643,11 @@ try {
     // 2) Admin logs in via #admin-login-form with email + password -> modal closes & Delete buttons appear on ALL comments!
     env1.adminModal.style.display = 'flex';
     env1.adminEmailInput.value = 'cole@cube4fun.com';
-    env1.adminPasswordInput.value = 'secret123';
+    for (const wrong of ['secret123', '2016 10', 'admin', 'pass']) { env1.adminPasswordInput.value = wrong; await env1.adminLoginForm.dispatch('submit'); assert.equal(await env1.sb.__CubeComments.isAdminLoggedIn(), false, `A wrong password must not open the admin mode: ${wrong}`); assert.equal(env1.adminModal.style.display, 'flex'); }
+    adminStorage.set('cube4fun_admin_logged_in', 'true'); assert.equal(await env1.sb.__CubeComments.isAdminLoggedIn(), false, 'A login from before the password changed is over'); adminStorage.delete('cube4fun_admin_logged_in');
+    const A = env1.sb.CubeAdmin; adminStorage.set('cube_arcade_admin_pw_hash', JSON.stringify({ salt: 'c4f_adm_2026_s1', hash: '13864cf267bb48b6189bdda103594a192ab2a266f0c94ed7a9815e66c901aea9', updatedAt: 1790000000000 })); assert.equal(await A.verifyPassword('2016 10'), false, 'a password that was saved before this one is over');
+    await A.changePassword('a word of the test'); assert.equal(JSON.parse(adminStorage.get('cube_arcade_admin_pw_hash')).v, 2); assert.equal(await A.verifyPassword('another word'), false); assert.equal(await A.verifyPassword(''), false);
+    env1.adminPasswordInput.value = 'a word of the test';
     await env1.adminLoginForm.dispatch('submit');
     assert.equal(await env1.sb.__CubeComments.isAdminLoggedIn(), true, 'Admin login must activate admin session');
     assert.equal(env1.adminModal.style.display, 'none', 'Admin modal must close after successful login');
@@ -7678,7 +7684,8 @@ try {
     assert.ok(visitorList.some(c => c.id === 'comment-rest-test'), 'Fresh visitor via REST fallback must load live cloud comments');
     // Admin logs in on REST-only browser with username ("cole") and deletes comment-rest-test + bundled comment-liam-1
     freshVisitorEnv.adminEmailInput.value = 'cole';
-    freshVisitorEnv.adminPasswordInput.value = 'pass';
+    await freshVisitorEnv.sb.CubeAdmin.changePassword('test word two');
+    freshVisitorEnv.adminPasswordInput.value = 'test word two';
     await freshVisitorEnv.adminLoginForm.dispatch('submit');
     assert.equal(await freshVisitorEnv.sb.__CubeComments.deleteComment('comment-rest-test'), true, 'REST fallback must delete other user cloud comment');
     assert.equal(cloudDb.has('comment-rest-test'), false, 'REST DELETE must remove cloud comment from Firestore');
@@ -7688,6 +7695,9 @@ try {
     await freshVisitorEnv.sb.__CubeComments.logoutAdmin();
     assert.equal(await freshVisitorEnv.sb.__CubeComments.isAdminLoggedIn(), false, 'Logout must clear admin state');
     assert.equal(freshVisitorEnv.getDeleteBtns().length, 0, 'Logout must remove all Delete buttons');
+    // every login of the website asks for the one admin password, and the password itself stands nowhere
+    for (const f of ['index.html', 'blog.html', 'news.html', 'timer.html']) { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); assert.ok(/window\.CubeAdmin\.verifyPassword\(password\)/.test(t) && /<script src="arcade-admin\.js\?v=\d+"><\/script>/.test(t), `${f} must check the admin password`); assert.ok(!/cube4fun_admin_logged_in/.test(t), `${f} must not open the admin mode by itself`); }
+    { const t = fs.readFileSync(path.join(ROOT, 'arcade-admin.js'), 'utf8'), games = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); assert.ok(!/Default Admin Password|DEFAULT_HASH/.test(t) && /SLOW_ROUNDS = 600000/.test(t) && /hash: '[0-9a-f]{64}'/.test(t)); assert.ok(!/cube4fun_admin_logged_in/.test(games)); }
 
     pass('Comments Admin Login & Comment Deletion (email/username login, 2-tap confirm, delete other users Firestore comments + replies, cloud tombstones for bundled comments.json, REST fallback, logout guard & CubeTube admin delete) verified');
 } catch (err) {
@@ -11678,7 +11688,7 @@ try {
       querySelectorAll(s) { return this.all().filter((k) => k.fits(s)); } querySelector(s) { return this.querySelectorAll(s)[0] || null; } focus() {} blur() {} showModal() { this.open = true; } close() { this.open = false; } }
     const world115 = (saved = {}, how = 40) => {
         const body = new El115('body'), home = new El115('section'), bar = new El115('div'), books = new El115('button'), paid = [], toasts = [], on = {}, W = { now: 1.8e12, saved, paid, toasts, body, home, on }; home.id = 'game-home'; books.id = 'btn-game-books'; bar.append(books); body.append(home, bar); body.className = 'at-game-home';
-        const games = [...Array(how)].map((_, i) => ({ id: 'g' + i, icon: '🎮', name: 'Game ' + i, cat: 'x' })); for (const id of ['golf', 'pairs', 'm_ski_jump']) games.push({ id, icon: '🎮', name: id, cat: 'x' }); const panels = {}; for (const g of games.concat([{ id: 'mega200' }])) { const p = panels[g.id] = new El115('div'); p.className = 'game-panel'; p.id = 'panel-' + g.id; body.append(p); }
+        const games = [...Array(how)].map((_, i) => ({ id: 'g' + i, icon: '🎮', name: 'Game ' + i, cat: 'x' })); for (const id of ['golf', 'pairs', 'm_ski_jump']) games.push({ id, icon: '🎮', name: id, cat: 'x' }); const panels = {}; for (const g of games.concat(['mega200', 'cubecraft', 'battle', 'cinema'].map((id) => ({ id })))) { const p = panels[g.id] = new El115('div'); p.className = 'game-panel'; p.id = 'panel-' + g.id; body.append(p); }
         const doc = { readyState: 'complete', body, head: new El115('head'), activeElement: null, visibilityState: 'visible', createElement: (t) => new El115(t), createDocumentFragment: () => { const f = new El115('f'); f.frag = true; return f; }, getElementById: (id) => body.all().find((e) => e.id === id) || null, querySelector: (s) => (s === '.game-panel.active' ? body.querySelectorAll('.game-panel.active')[0] || null : null), querySelectorAll: () => [], addEventListener: (n, f) => { on['doc ' + n] = f; } };
         const win = { document: doc, location: { hostname: 'localhost', protocol: 'http:', pathname: '/games.html', search: '' }, navigator: {}, scrollY: 0, scrollTo() {}, addEventListener: (n, f) => { on[n] = f; }, CubeLikesHistory: { getLikedIds: () => [], getHistory: () => [] }, pauseAllActiveGames(k) { W.paused = k; }, history: { state: null, pushState() {}, replaceState() {}, back() {} }, URLSearchParams, MEGA_200_GAMES: games, MEGA_200_CATEGORIES: [{ id: 'x', title: '🎮 Games' }], MegaArcade200: { current: () => ({ id: 'm_ski_jump' }) },
             localStorage: { get length() { return Object.keys(saved).length; }, key: (i) => Object.keys(saved)[i], getItem: (k) => (k in saved ? saved[k] : null), setItem: (k, v) => { saved[k] = String(v); } }, setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {}, console, Math, Number, JSON, Object, String, Set, Map, Array, Promise, Error, Boolean, encodeURIComponent, Date: class extends Date { static now() { return W.now; } }, showToast: (t) => toasts.push(t), addArcadeCoins: (n, l, o) => { assert.equal(o.exact, true); paid.push(n); } };
@@ -11702,6 +11712,14 @@ try {
         const all = {}; for (let i = 0; i < 3; i++) all['g' + i] = 1900; for (let i = 0; i < 3; i++) all[`g${i}:p`] = 3; const w = world115({ cube_game_stars: JSON.stringify(all) }); w.open('g9'); w.play(121); assert.deepEqual(w.paid, [100, 1000], 'ten stars'); assert.ok(w.toasts.some((t) => /10 stars! You get 1,000 coins/.test(t))); w.play(30); assert.equal(w.paid.length, 2);
         const b = w.doc.getElementById('btn-game-stars'); assert.equal(b.textContent, '★★★'); assert.ok(/^1 of 3 stars/.test(b.attr['aria-label'])); b.onclick(); const d = w.doc.getElementById('stars-dialog'); assert.equal(d.open, true); assert.equal(w.paused, 'stars'); assert.equal(d.querySelectorAll('.st-goal').length, 3); assert.equal(d.querySelectorAll('.st-goal.on').length, 1); assert.ok(/All games: 10 of 129 stars. The next prize is at 25 stars: 5,000 coins!/.test(d.textContent), d.textContent); d.querySelector('.st-x').onclick(); assert.equal(d.open, false);
         w.open(''); w.play(1); w.win.GameHome.draw(); const cards = w.home.all().filter((e) => e.attr['data-home-game'] === 'g0'); assert.ok(cards.length && cards.every((c) => c.querySelector('.gh-stars') && /3 of 3 stars/.test(c.attr['aria-label']))); const chip = w.home.all().find((e) => e.attr['data-group'] === 'stars'); chip.onclick(); const text = w.home.textContent; assert.ok(/⭐ 10 of 129 stars/.test(text) && /Almost there/.test(text) && /All three stars/.test(text) && /No star yet/.test(text), text.slice(0, 200)); assert.equal(w.home.all().filter((e) => e.attr['data-home-game']).length, 43, 'every game stands there once');
+    }
+    { // the words fit the game: where you simply play there is no "best", and only the time counts. The record of the pairs is a text with the moves; the first battle that you win counts; a film counts while it plays
+        const w = world115({ cube_cubecraft_best: '50', cube_pairs_best: '01:10 (24m)' }), page = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), at = [...page.matchAll(/id="panel-([a-z0-9]+)"/g)].map((m) => [m[1], m.index]), G = (id) => w.S.goals(id).map((g) => g.text); assert.ok(at.length >= 150);
+        for (const [id, i] of at) { const [a, b, c] = G(id); assert.ok(/^(Play|Watch) for 2 minutes$/.test(a) && /^(Play|Watch) for 10 minutes$/.test(b), a + b); if (w.S.plain.has(id)) { assert.ok(/^(Play|Watch) for 30 minutes$/.test(c), `${id}: ${c}`); continue; } if (id === 'mega200') continue; assert.ok(/^[A-Z][a-z ]+, or play for 30 minutes$/.test(c), `${id}: ${c}`); const bar = page.slice(i, i + 9000).split('<canvas')[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); assert.ok(/BEST|RECORD|WINS|🏆 LEVEL/.test(bar), `${id} shows no best number, so its star must not ask for one`); if (/best score/.test(c)) assert.ok(/SCORE|POINTS/.test(bar), `${id} counts no points: ${c}`); }
+        for (const id of ['cubecraft', 'cubegarden', 'tycoon', 'hideseek', 'mygame', 'cinema']) assert.ok(!/best|score|record/i.test(G(id).join(' ')), `${id}: ${G(id)}`); assert.equal(G('golf')[2], 'Beat your best score, or play for 30 minutes'); assert.equal(G('m_ski_jump')[2], G('golf')[2]); assert.ok([...w.S.plain].every((id) => at.some((a) => a[0] === id)));
+        w.open('cubecraft'); w.play(8); w.saved.cube_cubecraft_best = '90'; w.play(20); assert.equal(w.S.of('cubecraft').beat, 0, 'points in CCubeCraft bring no star'); w.doc.getElementById('btn-game-stars').onclick(); const d = w.doc.getElementById('stars-dialog'); assert.ok(/Play for 30 minutes/.test(d.textContent) && !/best/i.test(d.textContent.split('All games')[0]), d.textContent); d.close(); w.play(1780); assert.equal(w.S.of('cubecraft').n, 3);
+        w.open('pairs'); w.play(8); w.saved.cube_pairs_best = '00:50 (26m)'; w.play(8); assert.equal(w.S.of('pairs').beat, 0, 'quicker, but with more moves'); w.saved.cube_pairs_best = '01:30 (20m)'; w.play(8); assert.equal(w.S.of('pairs').beat, 1); w.open('battle'); w.play(8); w.saved.cube_battle_best = '1'; w.play(8); assert.equal(w.S.of('battle').beat, 1, 'the first battle that you win');
+        const film = new El115('video'); film.id = 'cube-comedy-video'; film.paused = false; w.panels.cinema.append(film); w.open('cinema'); w.play(200, false); assert.ok(w.S.of('cinema').sec > 190, 'who watches a film touches nothing'); film.paused = true; w.play(200, false); assert.ok(w.S.of('cinema').sec < 260, `the film stands still: ${w.S.of('cinema').sec}`);
     }
     { const page = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), acc = fs.readFileSync(path.join(ROOT, 'arcade-accounts.js'), 'utf8'); assert.ok(page.indexOf('src="arcade-stars.js?v=') > 0 && page.indexOf('src="arcade-stars.js?v=') < page.indexOf('src="game-home.js?v=')); assert.ok(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'./arcade-stars.js'")); assert.equal((acc.match(/cube_game_stars/g) || []).length, 5, 'saved with the account, the highest number of both devices'); }
     pass('Stars: three goals in every game, all possible, paid once, prizes for many stars, own list for every account, group on the home screen');

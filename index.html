@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="theme.css">
     <script src="site-lang.js?v=1"></script>
     <script src="theme.js"></script>
+    <script src="arcade-admin.js?v=3"></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -3892,14 +3893,14 @@
                         console.warn("Session fetch warning:", e);
                     }
                 }
-                return localStorage.getItem('cube4fun_admin_logged_in') === 'true';
+                return Boolean(window.CubeAdmin && window.CubeAdmin.loggedIn());
             }
 
             async function logoutAdmin() {
                 if (isSupabaseActive && supabase) {
                     try { await supabase.auth.signOut(); } catch (e) {}
                 }
-                localStorage.removeItem('cube4fun_admin_logged_in');
+                if (window.CubeAdmin) window.CubeAdmin.forget();
                 localStorage.removeItem('cube4fun_admin_user');
                 adminStatusMessage = '';
                 await renderComments();
@@ -4372,7 +4373,7 @@
             }
 
             async function completeAdminLogin(identity) {
-                localStorage.setItem('cube4fun_admin_logged_in', 'true');
+                window.CubeAdmin.remember();
                 localStorage.setItem('cube4fun_admin_user', identity || 'Admin');
                 showAdminLoginError('');
                 if (adminPasswordInput) adminPasswordInput.value = '';
@@ -4411,7 +4412,13 @@
                         }
                     }
 
-                    // Resilient Admin Login (works seamlessly with Firebase Firestore & local mode)
+                    // The admin password decides. It is the same for the whole site
+                    showAdminLoginError('⏳ One moment...');
+                    if (!(Boolean(window.CubeAdmin) && await window.CubeAdmin.verifyPassword(password).catch(() => false))) {
+                        showAdminLoginError('❌ Wrong admin password! Please try again.');
+                        if (adminPasswordInput) { adminPasswordInput.value = ''; if (adminPasswordInput.focus) adminPasswordInput.focus(); }
+                        return;
+                    }
                     await completeAdminLogin(email);
                 });
             }

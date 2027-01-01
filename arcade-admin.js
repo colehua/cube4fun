@@ -1,6 +1,7 @@
 /* ============================================================================
    CUBE4FUN ADMIN LOGIN, COIN EDITOR & PASSWORD MANAGER (arcade-admin.js)
-   - Default Admin Password: "2016 10" (stored strictly as 400-round salted SHA-256)
+   - One admin password for the whole site: games, comments, blog, news and timer.
+     The password itself stands nowhere, only a salted PBKDF2 hash of it (600,000 rounds, so guessing is slow)
    - Unlocked Admin Panel lets you set coins to ANY whole number, there is no limit
      and syncs immediately across Game Mode 1, Game Mode 2, Rocket Vault, & Cloud
    - Built-in "Change Admin Password" button & form (persists locally + cloud sync)
@@ -11,11 +12,12 @@
 
     const ADMIN_PW_STORAGE_KEY = 'cube_arcade_admin_pw_hash';
     const ADMIN_PW_DEVICE_KEY = 'cube_arcade_admin_pw_hash_device';
-    const ADMIN_SESSION_KEY = 'cube_admin_unlocked_v1';
+    const ADMIN_SESSION_KEY = 'cube_admin_unlocked_v2';
+    const LOGIN_FLAG = 'cube4fun_admin_logged_in', LOGIN_STAMP = 'cube4fun_admin_stamp'; // the login of the pages (comments, blog, news, timer)
     const COINS_KEY = 'cube_arcade_coins';
-    const DEFAULT_SALT = 'c4f_adm_2026_s1';
-    const DEFAULT_HASH = '13864cf267bb48b6189bdda103594a192ab2a266f0c94ed7a9815e66c901aea9';
-    const HASH_ROUNDS = 400;
+    const DEFAULT_RECORD = { v: 2, salt: 'c4f_adm_b348c3bbccce0d0c672c6a195fefbf9e', hash: '8457823e692342c4c84a2641344ee5daec94c9c40bbc46dbe59e09097460f527', updatedAt: 1798828550119 };
+    const SLOW_ROUNDS = 600000;
+    const HASH_ROUNDS = 400; // records of older versions
 
     // Fallback pure-JS SHA-256 (identical to arcade-accounts.js) in case loaded standalone
     function fallbackSha256Hex(message) {
@@ -81,6 +83,14 @@
         return digest;
     }
 
+    async function slowHash(password, salt) {
+        const sub = window.crypto && window.crypto.subtle;
+        if (!sub) throw new Error('This page has no safe connection');
+        const bytes = (t) => new TextEncoder().encode(t), key = await sub.importKey('raw', bytes(String(password || '').trim()), 'PBKDF2', false, ['deriveBits']);
+        const bits = await sub.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes('cube4fun_admin_v2|' + salt), iterations: SLOW_ROUNDS }, key, 256);
+        return Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
     function safeEqual(a, b) {
         if (window.CubeAccounts && typeof window.CubeAccounts.constantTimeEqual === 'function') {
             return window.CubeAccounts.constantTimeEqual(a, b);
@@ -116,26 +126,30 @@
     function getActivePasswordRecord() {
         const accRec = parseRecord(localStorage.getItem(ADMIN_PW_STORAGE_KEY));
         const devRec = parseRecord(localStorage.getItem(ADMIN_PW_DEVICE_KEY));
-        if (accRec && devRec) {
-            return Number(accRec.updatedAt || 0) >= Number(devRec.updatedAt || 0) ? accRec : devRec;
-        }
-        return accRec || devRec || { salt: DEFAULT_SALT, hash: DEFAULT_HASH, updatedAt: 0 };
+        // The newest password counts: a password that was saved before this one is over
+        return [accRec, devRec].reduce((best, rec) => (rec && Number(rec.updatedAt || 0) > Number(best.updatedAt || 0) ? rec : best), DEFAULT_RECORD);
     }
 
-    function verifyAdminPassword(candidate) {
+    async function verifyAdminPassword(candidate) {
         const clean = String(candidate || '').trim();
         if (!clean) return false;
         const rec = getActivePasswordRecord();
-        const attempt = hashAdminPassword(clean, rec.salt);
+        const attempt = rec.v === 2 ? await slowHash(clean, rec.salt) : hashAdminPassword(clean, rec.salt);
         return safeEqual(attempt, rec.hash);
     }
+
+    // The login of the pages: it ends when the password changes
+    const loginStamp = () => getActivePasswordRecord().hash.slice(0, 20);
+    function rememberLogin() { localStorage.setItem(LOGIN_FLAG, 'true'); localStorage.setItem(LOGIN_STAMP, loginStamp()); }
+    function forgetLogin() { localStorage.removeItem(LOGIN_FLAG); localStorage.removeItem(LOGIN_STAMP); }
+    function isLoggedIn() { try { return localStorage.getItem(LOGIN_FLAG) === 'true' && localStorage.getItem(LOGIN_STAMP) === loginStamp(); } catch (_) { return false; } }
 
     async function saveNewAdminPassword(newPassword) {
         const clean = String(newPassword || '').trim();
         if (!clean) return false;
         const salt = randomSalt();
-        const hash = hashAdminPassword(clean, salt);
-        const recJson = JSON.stringify({ salt, hash, updatedAt: Date.now() });
+        const hash = await slowHash(clean, salt);
+        const recJson = JSON.stringify({ v: 2, salt, hash, updatedAt: Math.max(Date.now(), DEFAULT_RECORD.updatedAt + 1) });
         localStorage.setItem(ADMIN_PW_STORAGE_KEY, recJson);
         localStorage.setItem(ADMIN_PW_DEVICE_KEY, recJson);
         if (window.CubePlatform && typeof window.CubePlatform.mirrorToNativePrefs === 'function') {
@@ -652,9 +666,15 @@
         });
 
         // Login submission
-        loginForm.addEventListener('submit', (e) => {
+        let checking = false;
+        loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (verifyAdminPassword(pwInput.value)) {
+            if (checking) return;
+            checking = true; setMsg(loginMsg, '⏳ One moment...', '');
+            let right = false, trouble = '';
+            try { right = await verifyAdminPassword(pwInput.value); } catch (err) { trouble = '❌ ' + err.message + '. Open the website with https.'; }
+            checking = false;
+            if (right) {
                 setUnlocked(true);
                 if (window.CubePlatform && typeof window.CubePlatform.haptic === 'function') {
                     window.CubePlatform.haptic('success');
@@ -664,7 +684,7 @@
                 coinsInput.select();
             } else {
                 pwInput.setAttribute('aria-invalid', 'true');
-                setMsg(loginMsg, '❌ Incorrect Admin Password. Please try again.', 'err');
+                setMsg(loginMsg, trouble || '❌ Incorrect Admin Password. Please try again.', 'err');
                 if (window.CubePlatform && typeof window.CubePlatform.haptic === 'function') {
                     window.CubePlatform.haptic('error');
                 }
@@ -803,6 +823,9 @@
         isUnlocked,
         lock() { setUnlocked(false); if (dialogEl && dialogEl._syncViews) dialogEl._syncViews(); },
         verifyPassword: verifyAdminPassword,
+        loggedIn: isLoggedIn,
+        remember: rememberLogin,
+        forget: forgetLogin,
         changePassword: saveNewAdminPassword,
         setCoins: applyExactCoins
     };
