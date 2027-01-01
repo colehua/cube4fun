@@ -13943,7 +13943,7 @@
                         <button id="btn-cc-skins" type="button" class="cc-tool-btn" style="border-color:#f472b6;background:linear-gradient(135deg,rgba(190,24,93,0.42),rgba(30,41,59,0.92));color:#fdf2f8;" onclick="CubeCraftActions.openSkins()" title="Switch Faces, Draw Your Own Face (700 coins), Rainbow Outfits &amp; Upgrades!">👕 Skins</button>
                         <button id="btn-cc-give" type="button" class="cc-tool-btn" style="border-color:#4ade80;background:linear-gradient(135deg,rgba(21,128,61,0.45),rgba(30,41,59,0.92));color:#dcfce7;" onclick="CubeCraftActions.openGive()" title="Give food, blocks, tools, or any item to another online player!">🎁 Give</button>
                         <button id="btn-cc-find-friend" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleFriendFinder()" title="Show a big glowing arrow pointing straight to your online friend(s) — even through walls and hills!">🧭 Find Friend: OFF</button>
-                        <button id="btn-cc-pvp" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.togglePvpConsent()" title="Choose whether online friends can punch &amp; hurt you (OFF = Safe, ON = Friends can punch you!)">🛡️ Allow Punch: OFF</button>
+                        <button id="btn-cc-pvp" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.togglePvpConsent()" title="Survival only: choose whether online friends can punch &amp; hurt you (OFF = Safe, ON = Friends can punch you!)">🛡️ Allow Punch: OFF</button>
                         <button id="btn-cc-fly" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleFly()" title="Toggle Fly Mode in Creative (F or double-click Jump / Space)">🕊️ Fly</button>
                         <button id="btn-cc-night" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleNight()" title="Toggle Day / Night Sky (T — Hostiles only come out at Night!)">🌙 Night</button>
                         <button id="btn-cc-weather" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleWeather()" title="Toggle Rain / Snow Weather">☀️ Clear</button>
@@ -17717,7 +17717,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    🏋️ <strong>Tap, click or press SPACE to lift weights</strong>: every tap makes you stronger, and the stronger you are, the higher you jump • ▶ START: run down the road and jump over 25 giant things, each one is higher than the one before • Jump on the yellow stripe for a PERFECT jump: a combo pays more wins • 🏆 With wins you buy 100 kinds of gear, trainers, fans, shoes, hats, colours, trails and special skills • 🥚 Hatch 84 pets from 12 eggs; five same pets become a golden one, five golden ones a rainbow one • 🌀 Two ways to the next land: open its portal with wins (10,000,000 and more), or run to the end of the road and go through the portal, that is free! Sunny Garden, Candy Kitchen, Busy City, Dino Volcano, Outer Space • 👑 At the very end wait 1,000,000,000 💰 arcade coins • 🔥 Tap fast for a FEVER (strength ×2) and catch the golden fairy • Your trainers lift weights while you are away, and everything is saved • Keys: SPACE tap or jump, ENTER start, 1–5 shop, eggs, pets, goals, roads, ESC back, P pause
+                    🏋️ <strong>Tap, click or press SPACE to lift weights</strong>: every tap makes you stronger, and the stronger you are, the higher you jump • ▶ START: run down the road and jump over 25 giant things, each one is higher than the one before • Jump on the yellow stripe for a PERFECT jump: a combo pays more wins • 🏆 With wins you buy 100 kinds of gear, trainers, fans, shoes, hats, colours, trails and special skills • 🥚 Hatch 84 pets from 12 eggs; five same pets become a golden one, five golden ones a rainbow one • 🌀 Two ways to the next land: open its portal with wins (10,000,000 and more), or run to the end of the road and go through the portal, that is free! Sunny Garden, Candy Kitchen, Busy City, Dino Volcano, Outer Space • 👊 A giant boss waits behind every portal: Grumpkin, Wobblo, Crunchor, Lavodon and Voidor, each one is stronger than the one before. Tap ultra fast with two fingers (or press many keys) to beat them! • 👑 At the very end: 1,000,000,000 💰 arcade coins. You float in the middle of the arena, light breaks out of you like cracks, and you become a big mech 🤖. Then 🌟 REBIRTH: a new life in which everything counts double • 🔥 Tap fast for a FEVER (strength ×2) and catch the golden fairy • Your trainers lift weights while you are away, and everything is saved • Keys: SPACE tap or jump, ENTER start, 1–5 shop, eggs, pets, goals, roads, ESC back, P pause
                 </div>
             </div>
 
@@ -39785,9 +39785,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             return 1 - (0.45 + 0.30 * t) * (0.5 - 0.5 * Math.cos(turns * Math.PI * 2));
         }
         const PVZ_ZOMBOSS_LIFE = 5;       // Dr. Cube Zomboss: five times the health
+        const PVZ_GIANT = 1.6;            // ... and more again, because he is so big that all five rows can hit him (before only three)
+        const PVZ_GIANT_IN = 2.6, PVZ_GIANT_OUT = 2.8; // seconds: he walks in, he falls down
         const PVZ_SUN_LIFE = 8.0;
         const PVZ_WAVE_CLEAR_SUN = 0;
 
+        let pvzGiant = null; // Dr. Cube Zomboss while he falls down
         let pvzActive = false;
         let pvzPaused = false;
         let pvzRaf = null;
@@ -39927,7 +39930,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         const pvzInRow = (row, x0, x1) => pvzZombies.filter((z) => pvzSeen(z) && pvzZombieOccupiesRow(z, row) && z.x >= x0 && z.x <= x1);
         const pvzFirst = (list) => list.reduce((a, z) => (!a || z.x < a.x ? z : a), null);
         // All zombies in the 3×3 tiles around a tile (or a little more)
-        const pvzAround = (row, x, cols = 1.6, rows = 1) => pvzZombies.filter((z) => pvzSeen(z) && Math.max(0, Math.abs(z.row - row) - (z.kind === 'zomboss' ? 1 : 0)) <= rows && Math.abs(z.x - x) <= cols * PVZ_CELL_W + (z.kind === 'zomboss' ? 50 : 0));
+        const pvzAround = (row, x, cols = 1.6, rows = 1) => pvzZombies.filter((z) => pvzSeen(z) && (z.kind === 'zomboss' ? 0 : Math.abs(z.row - row)) <= rows && Math.abs(z.x - x) <= cols * PVZ_CELL_W + (z.kind === 'zomboss' ? 50 : 0));
         function pvzNeighbours(p, own) {
             const list = [];
             for (let r = p.row - 1; r <= p.row + 1; r++) for (let c = p.col - 1; c <= p.col + 1; c++) { const q = pvzGrid[r] && pvzGrid[r][c]; if (q && (own || q !== p)) list.push(q); }
@@ -41009,7 +41012,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
 
         function pvzZombieOccupiesRow(z, rowIdx) {
             if (z.dig) return false; // under the lawn nothing can reach it
-            if (z.kind === 'zomboss') return Math.abs(z.row - rowIdx) <= 1;
+            if (z.kind === 'zomboss') return true; // a giant: he is as high as the whole garden, so every row can hit him
             return z.row === rowIdx;
         }
 
@@ -41486,7 +41489,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             diver: ['Dives, and nothing can hit it down there.', 'Kelp, or shoot when it comes up.'], crab: ['Its shell grows back.', 'Hit it without a break.'], octo: ['Spits ink on your plants.', 'An Umbrella Leaf keeps them dry.'], lava: ['Fire hardly hurts it. Its last splash is hot.', 'Ice, ice, ice!'], miner: ['Digs under your garden.', 'A mine or trap brings it up.'], bomber: ['Runs with a powder keg.', 'Shoot it far away: its keg hits its friends.'], dino: ['Rides a dino and rams a plant.', 'A strong wall takes the hit.'], ptero: ['Flies and drops eggs.', 'Umbrella Leaf and Cactus Archer.'],
             shaman: ['Calls beaten zombies back.', 'Beat it first.'], knight: ['Gives golden shields to others.', 'Magnet Moss.'], jester: ['Catches your shots and throws some back.', 'Lobbers, or shoot when it rests.'], cannon: ['Shoots Imps far into your garden.', 'Pine Mortar or Jalapeño.'],
             boss_kraken: ['BOSS. Tentacles and black ink.', 'Umbrella Leaf.'], boss_magma: ['BOSS. Lava balls and rows of lava.', 'Ice hurts it twice as much.'], boss_trex: ['BOSS. Its roar scares your plants.', 'Walls do not help: it eats them. Shoot fast!'], boss_king: ['BOSS. Turns your garden like a puzzle cube and calls knights.', 'Strong plants in every row.'],
-            garg: ['BOSS. Smashes plants and throws an Imp.', 'Two Cherry Bombs.'], boss_warlord: ['BOSS. Blows a horn: everybody runs.', 'Break its golden shield first.'], boss_necro: ['BOSS. Shoots magic and calls zombies from the ground.', 'Keep the front free.'], boss_mecha: ['BOSS. A saw and rockets.', 'Umbrella Leaf against the rockets.'], zomboss: ['THE BIG BOSS. Rolls fire balls and ice balls, drops cubes and zombies. His balls also crush his own zombies!', 'Ice-Shroom puts out fire balls. Jalapeño melts ice balls. Save your Plant Food!'],
+            garg: ['BOSS. Smashes plants and throws an Imp.', 'Two Cherry Bombs.'], boss_warlord: ['BOSS. Blows a horn: everybody runs.', 'Break its golden shield first.'], boss_necro: ['BOSS. Shoots magic and calls zombies from the ground.', 'Keep the front free.'], boss_mecha: ['BOSS. A saw and rockets.', 'Umbrella Leaf against the rockets.'], zomboss: ['THE BIG BOSS. A giant robot, as high as the sky! He rolls fire balls and ice balls, drops cubes and zombies, and his rocket boot stamps on your plants. His balls also crush his own zombies!', 'Plants in every row can hit him. Ice-Shroom puts out fire balls. Jalapeño melts ice balls. Save your Plant Food!'],
             news: ['Reads behind its newspaper. Without it, it rages: it runs and eats as fast as lightning!', 'Have many shooters ready before the paper breaks. Ice slows it down.'], skeleton: ['Falls apart and stands up one more time.', 'Bombs beat it at once.'], skater: ['Very fast on its skateboard.', 'The first plant makes it fall off.'], parasol: ['Lobbed shots bounce off its umbrella.', 'Use straight shooters.'], lumber: ['Chops walls three times faster.', 'Do not use nuts, shoot it early.'], scarecrow: ['BOO! Scares one plant for a moment.', 'Keep more than one shooter.'], chef: ['Throws cream pies: the plant cannot see.', 'Mirror Mint sends pies back.'],
             pogo: ['Hops over plants, up to three times.', 'It cannot hop over a Tall-Nut.'], snowman: ['Its bite is ice cold.', 'It melts: fire hurts it twice as much.'], iceblock: ['Comes inside a block of ice. Cold does nothing.', 'Fire breaks the ice very fast.'], rocket: ['Flies over your first plants with a jetpack.', 'Cactus Archer, or guards at the back.'], thief: ['Steals Suns from the lawn.', 'Collect fast! You get all Sun back when you beat it.'], cowboy: ['Shoots corks, two at once.', 'A wall in front.'], statue: ['Made of stone: straight shots do only half.', 'Lobbers hit it twice as hard.'],
             granny: ['Slow, but cookies heal her.', 'Hit her hard and fast.'], golden: ['Runs away with gold.', 'Beat it: 40 coins and 2 Suns!'], pumpkin: ['Wears a thick pumpkin.', 'Lobbers and poison.'], witch: ['Flies over your plants on a broom.', 'Hit her and she lands.'], vampire: ['Gets healthy when it bites.', 'Do not let it reach a plant.'], clown: ['One last joke: plants near it laugh and stop.', 'Beat it far away.'], disco: ['Calls two dancers.', 'Beat it first.'], dancer: ['Dances with the Disco Cube.', 'Any shooter.'],
@@ -41514,7 +41517,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             if (kind === 'zomboss' && !pvzFoundSet().has(kind)) return `<span class="pvz-info-pic pvz-info-zombie pvz-unknown" aria-hidden="true">${pvzZombiePic(kind)}</span><div class="pvz-info-text"><h2>🔒 The last zombie of all</h2><p class="pvz-info-type">He waits at the very end. First you must beat all the others!</p>` + pvzFacts([['📍 Look here', pvzFirstMeet(kind)]]) + '<p>💡 <strong>Tip:</strong> Win the last level. Then his page opens, and your book is full.</p></div>';
             if (!pvzFoundSet().has(kind)) return `<span class="pvz-info-pic pvz-info-zombie pvz-unknown" aria-hidden="true">${pvzZombiePic(kind)}</span><div class="pvz-info-text"><h2>❓ Not found yet</h2><p class="pvz-info-type">You have not met this zombie. It is still a secret!</p>` + pvzFacts([['📍 Look here', pvzFirstMeet(kind)]]) + '<p>💡 <strong>Tip:</strong> Play there. When this zombie walks onto your lawn, its page opens.</p></div>';
             return `<span class="pvz-info-pic pvz-info-zombie" aria-hidden="true">${pvzZombiePic(kind)}</span><div class="pvz-info-text"><h2>${z.label}</h2><p class="pvz-info-type">${does}</p>` +
-                pvzFacts([['❤️ Health', kind === 'zomboss' ? z.hp * PVZ_ZOMBOSS_LIFE : z.hp + (z.shieldHp ? ` + ${z.shieldHp} 🛡️` : '')], ['👟 Speed', pvzPace(z)], ['🦷 Bite', pvzBiteWord(z)], ['💰 Coins', z.reward], ['📍 First seen', pvzFirstMeet(kind)]]) + `<p>💡 <strong>Tip:</strong> ${beat}</p></div>`;
+                pvzFacts([['❤️ Health', kind === 'zomboss' ? Math.round(z.hp * PVZ_ZOMBOSS_LIFE * PVZ_GIANT) : z.hp + (z.shieldHp ? ` + ${z.shieldHp} 🛡️` : '')], ['👟 Speed', pvzPace(z)], ['🦷 Bite', pvzBiteWord(z)], ['💰 Coins', z.reward], ['📍 First seen', pvzFirstMeet(kind)]]) + `<p>💡 <strong>Tip:</strong> ${beat}</p></div>`;
         }
         // ℹ️ The info button on a plant in the chooser: the card opens below. The cards in a battle have no info button
         const pvzInfoDot = (id) => `<span class="pvz-i" role="button" tabindex="0" aria-label="Info about ${PVZ_PLANTS[id].name}" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); event.preventDefault(); showPvzPlantInfo('${id}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.stopPropagation(); event.preventDefault(); showPvzPlantInfo('${id}'); }"></span>`;
@@ -42299,13 +42302,13 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             } else {
                 hpScale = Math.min(PVZ_HP_SCALE_CAP, 1 + (diff - 1) * 0.09);
             }
-            const maxHp = plan && kind === 'garg' ? PVZ_TITAN_LIFE : Math.round(cfg.hp * hpScale * pvzMightHp(kind) * (kind === 'zomboss' ? PVZ_ZOMBOSS_LIFE * (pvzLastFight() ? PVZ_LAST_BOSS : 1) : 1));
+            const maxHp = plan && kind === 'garg' ? PVZ_TITAN_LIFE : Math.round(cfg.hp * hpScale * pvzMightHp(kind) * (kind === 'zomboss' ? PVZ_ZOMBOSS_LIFE * PVZ_GIANT * (pvzLastFight() ? PVZ_LAST_BOSS : 1) : 1));
             const suds = rule === 'bubbly' && !cfg.isBoss;
             const shieldMax = (cfg.shieldHp ? Math.round(cfg.shieldHp * (plan ? plan.scale : Math.min(1.6, 1 + (diff - 1) * 0.08)) * pvzMightHp(kind)) : 0) + (suds ? Math.round(maxHp * PVZ_SUDS) : 0);
             const z = {
                 kind,
                 row,
-                x: kind === 'zomboss' ? 792 : (xOverride !== null ? xOverride : (892 + Math.random() * 18)),
+                x: kind === 'zomboss' ? 1060 : (xOverride !== null ? xOverride : (892 + Math.random() * 18)),
                 y: PVZ_LAWN_Y + row * PVZ_CELL_H + PVZ_CELL_H * 0.56,
                 hp: maxHp,
                 maxHp,
@@ -42349,6 +42352,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 jalaFuse: 0,
                 stepPhase: Math.random() * Math.PI * 2,
                 zbPhase: 1,
+                zbIn: kind === 'zomboss' ? PVZ_GIANT_IN : 0,
                 zbTargetRow: 2,
                 zbMoveTimer: 4.5,
                 zbAttackTimer: 12,
@@ -42453,6 +42457,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             pvzPeas = [];
             pvzZombieShots = [];
             pvzBossHazards = [];
+            pvzGiant = null;
             pvzFireLanes = [];
             pvzFogClearTimers = [0, 0, 0, 0, 0];
             pvzMist = [1, 1, 1, 1, 1];
@@ -42730,7 +42735,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             for (const g of [...pvzGraves]) if (Math.abs(g.row - plant.row) <= 1 && Math.abs(g.col - plant.col) <= 1) pvzHitGrave(g, 999);
             for (const z of pvzZombies) {
                 const zCol = (z.x - PVZ_LAWN_X) / PVZ_CELL_W;
-                const rowDist = z.kind === 'zomboss' ? Math.max(0, Math.abs(z.row - plant.row) - 1) : Math.abs(z.row - plant.row);
+                const rowDist = z.kind === 'zomboss' ? 0 : Math.abs(z.row - plant.row);
                 const colReach = z.kind === 'zomboss' ? 2.45 : 1.65;
                 if (rowDist <= 1 && Math.abs(zCol - (plant.col + 0.5)) <= colReach) {
                     pvzApplyExplosiveDamage(z);
@@ -42810,11 +42815,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             if (z.kind === 'zomboss') {
                 pvzShakeTimer = 1.2;
                 pvzLightningFlash = 1.0;
-                for (let k = 0; k < 5; k++) {
-                    const bx = z.x + (Math.random() - 0.5) * 110;
-                    const by = z.y + (Math.random() - 0.5) * 160;
-                    spawnPvzBurst(bx, by, k % 2 === 0 ? '#ef4444' : '#fde047', 24, 240);
-                }
+                pvzGiant = { z, left: PVZ_GIANT_OUT, next: 0 }; // he falls down; the level ends after that
                 pvzBossHazards = [];
                 pvzZombieShots = [];
                 for (const other of pvzZombies) {
@@ -42987,7 +42988,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                             : Math.max(2.7, 6.0 - diff * 0.30));
                     if (next.kind === 'football') pvzSpawnTimer += PVZ_STAR_GAP;
                 }
-            } else if (pvzZombies.length === 0) {
+            } else if (pvzZombies.length === 0 && !pvzGiant) {
                 const prevRank = pvzUnlockRank();
                 if (pvzVaseMode()) { if (!pvzVases.length) { pvzVaseWon(); return; } }
                 else if (pvzMode === 'levels') {
@@ -43446,7 +43447,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     let hitStar = false;
                     for (const z of pvzZombies) {
                         if (z.hp <= 0) continue;
-                        if (!z.under && !z.dig && Math.hypot(z.x - pea.x, (z.y - 8) - pea.y) < (z.kind === 'zomboss' ? 68 : 28)) {
+                        if (!z.under && !z.dig && (z.kind === 'zomboss' ? pea.x > z.x - 74 : Math.hypot(z.x - pea.x, (z.y - 8) - pea.y) < 28)) {
                             if (pvzJuggled(z, pea.y)) { hitStar = true; break; }
                             const dealt = pea.dmg * pvzStraight(z); if (z.shieldHp > 0) z.shieldHp = Math.max(0, z.shieldHp - dealt); else z.hp -= dealt;
                             z.hitFlash = 0.12; spawnPvzBurst(pea.x, pea.y, '#fde047', 5, 90); hitStar = true; break;
@@ -43571,7 +43572,17 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 }
             }
 
-            // 5c. Update Boss Hazards
+            // 5c. The beaten giant falls down
+            if (pvzGiant) {
+                const z = pvzGiant.z; pvzGiant.left -= step; pvzGiant.next -= step; z.fall = Math.min(1, 1 - pvzGiant.left / PVZ_GIANT_OUT);
+                if (pvzGiant.next <= 0) {
+                    const bx = Math.min(885, z.x - 130 + Math.random() * 220), by = 70 + z.fall * 230 + Math.random() * (370 - z.fall * 230); pvzGiant.next = 0.17; pvzGiant.bangs = (pvzGiant.bangs || 0) + 1;
+                    spawnPvzBurst(bx, by, pvzGiant.bangs % 2 ? '#ef4444' : '#fde047', 16, 230); PvzArt.burst('boom', bx, by); pvzShakeTimer = Math.max(pvzShakeTimer, 0.22); if (pvzGiant.bangs % 3 === 1) playSfx('explosion');
+                }
+                if (pvzGiant.left <= 0) pvzGiant = null;
+            }
+
+            // 5d. Update Boss Hazards
             for (let i = pvzBossHazards.length - 1; i >= 0; i--) {
                 const hz = pvzBossHazards[i];
                 if (['lavarow', 'tentacle', 'floorturn', 'plantturn'].includes(hz.type)) {
@@ -43651,7 +43662,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         pvzBossHazards.splice(i, 1);
                         pvzBossHazards.push({ type: 'impact_cube', x: cx, y: cy, life: 0.9, maxLife: 0.9 });
                     }
-                } else if (hz.type === 'impact_cube') {
+                } else if (hz.type === 'impact_cube' || hz.type === 'impact_foot') {
                     hz.life -= dt;
                     if (hz.life <= 0) pvzBossHazards.splice(i, 1);
                 } else if (hz.type === 'stomp') {
@@ -43669,6 +43680,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         pvzPopups.push({ x: cx, y: cy - 26, text: '🦶 TITAN STOMP!', color: '#fde047', life: 1.0 });
                         playSfx('explosion');
                         pvzBossHazards.splice(i, 1);
+                        if (hz.foot) pvzBossHazards.push({ type: 'impact_foot', row: hz.row, col: hz.col, life: 0.9, maxLife: 0.9 });
                     }
                 } else if (hz.type === 'missile') {
                     hz.t += step;
@@ -43782,6 +43794,9 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         z.zbLeanTimer = Math.max(0, z.zbLeanTimer - step);
                         z.x += (766 - z.x) * Math.min(1, step * 6);
                         if (z.zbLeanTimer <= 0) z.zbLeanType = '';
+                    } else if (z.zbIn > 0) { // three giant steps, and the ground shakes every time
+                        const steps = Math.ceil(z.zbIn / PVZ_GIANT_IN * 3); z.zbIn = Math.max(0, z.zbIn - step); z.x = 792 + 268 * z.zbIn / PVZ_GIANT_IN;
+                        if (Math.ceil(z.zbIn / PVZ_GIANT_IN * 3) !== steps) { pvzShakeTimer = Math.max(pvzShakeTimer, 0.45); playSfx('explosion'); spawnPvzBurst(Math.min(880, z.x + 10), 462, '#8d8577', 18, 170); }
                     } else {
                         z.x += (792 - z.x) * Math.min(1, step * 4);
                     }
@@ -43839,7 +43854,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                         const launchStomp = () => {
                             const tgt = pvzPickTargetTile(3, PVZ_COLS - 2);
                             const sr = Math.min(PVZ_ROWS - 2, tgt.row);
-                            pvzBossHazards.push({ type: 'stomp', row: sr, col: tgt.col, timer: 2.0, maxTimer: 2.0 });
+                            pvzBossHazards.push({ type: 'stomp', row: sr, col: tgt.col, timer: 2.0, maxTimer: 2.0, foot: true });
                             pvzPopups.push({ x: z.x - 45, y: z.y - 95, text: '🦶 TITAN FOOT STOMP!!', color: '#fde047', life: 1.15 });
                             playSfx('bonk');
                         };
@@ -44254,7 +44269,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         // While the game runs these parts are only moved, turned and stretched (drawImage). The light always comes from the upper left.
         // ==========================================
         const PvzArt = (() => {
-            const TAU = Math.PI * 2, SCALE = 2;
+            const TAU = Math.PI * 2, SCALE = 2, BIG = 1.3; // BIG: the parts of the giant have their real size already
 
             // ---------- Colours ('#rrggbb') ----------
             const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
@@ -44985,13 +45000,13 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 const [id, tint] = key.split('~'), i = id.indexOf(':'), name = i < 0 ? id : id.slice(0, i), kind = i < 0 ? '' : id.slice(i + 1);
                 const [x, y, x1, y1, paint] = PAINT[name];
                 s = { x, y, w: x1 - x, h: y1 - y, c: null, paint: (g) => { seed = 7; for (let k = 0; k < id.length; k++) seed = (seed * 31 + id.charCodeAt(k)) % 2147483647; paint(g, kind); } };
-                const m = sheet(s.w * SCALE, s.h * SCALE);
+                const size = name.startsWith('big.') ? BIG : SCALE, m = sheet(Math.ceil(s.w * size), Math.ceil(s.h * size));
                 if (m) {
                     if (tint) {
                         m.g.drawImage(part(id).c, 0, 0);
                         m.g.globalCompositeOperation = 'source-atop'; m.g.globalAlpha = TINT[tint][1]; m.g.fillStyle = TINT[tint][0];
-                        m.g.fillRect(0, 0, s.w * SCALE, s.h * SCALE);
-                    } else { m.g.scale(SCALE, SCALE); m.g.translate(-x, -y); s.paint(m.g); if (COATED.has(name)) coat(m, m.c.width, m.c.height); }
+                        m.g.fillRect(0, 0, m.c.width, m.c.height);
+                    } else { m.g.scale(size, size); m.g.translate(-x, -y); s.paint(m.g); if (COATED.has(name)) coat(m, m.c.width, m.c.height); }
                     s.c = m.c;
                 }
                 sprites.set(key, s);
@@ -45675,38 +45690,133 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 scorch: [-60, -28, 60, 28, (g) => { soft(g, 0, 0, 54, 24, '#140c06', 0.85); soft(g, 0, 0, 34, 14, '#0a0604', 0.7); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + rnd(-0.1, 0.1), k = rnd(0.7, 1.05); stroke(g, flat([Math.cos(a) * 26, Math.sin(a) * 11, Math.cos(a) * 52 * k, Math.sin(a) * 23 * k]), 'rgba(20,12,6,0.4)', 2.4); } specks(g, 40, 0, 0, 44, 18, '#7a5a3a', 0.5, 0.5, 1.6); }]
             });
 
+            // ----- Dr. Cube Zomboss is a giant, higher than the whole picture. Many small things (windows with zombies, ladders, doors) show how big he is -----
+            const HEAD = 2.1, big = (name) => { const [x, y, x1, y1, paint] = PAINT[name]; return [x * HEAD, y * HEAD, x1 * HEAD, y1 * HEAD, (g, kind) => { g.save(); g.scale(HEAD, HEAD); paint(g, kind); g.restore(); }]; };
+            const over = (part, more) => [...part.slice(0, 4), (g, kind) => { part[4](g, kind); more(g, kind); }];
+            const rivets = (g, x0, y0, x1, y1, n, r = 1.9) => { for (let i = 0; i <= n; i++) bolt(g, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, r); };
+            const ladder = (g, x, y0, y1, w, tilt = 0) => { for (const s of [0, w]) stroke(g, flat([x + s, y0, x + s + tilt, y1]), '#5f3f0c', 3); for (let y = y0 + 3; y <= y1; y += 7) { const k = (y - y0) / (y1 - y0) * tilt; stroke(g, flat([x + k, y, x + w + k, y]), '#5f3f0c', 2.6); stroke(g, flat([x + k, y, x + w + k, y]), '#f0cf6c', 1.3); } for (const s of [0, w]) stroke(g, flat([x + s, y0, x + s + tilt, y1]), '#e6bc4c', 1.6); };
+            const porthole = (g, x, y, r, who) => { // a round window; sometimes a zombie looks out
+                ball(g, x, y, r + 3, r + 3, '#8a96a1', null, 1.2); for (let i = 0; i < 8; i++) bolt(g, x + Math.cos(i * 0.785) * (r + 1.6), y + Math.sin(i * 0.785) * (r + 1.6), 0.9);
+                form(g, oval(x, y, r, r), rad(g, x - r * 0.2, y - r * 0.2, 0, x, y, r, ['#fff3b0', '#f2b23a', '#8a4a12']), '#14191e', who ? (q) => {
+                    form(q, blunt([x - r * 0.62, y - r * 0.42, x + r * 0.54, y - r * 0.5, x + r * 0.6, y + r, x - r * 0.64, y + r], 2), lin(q, 0, y - r, 0, y + r, ['#a9c070', '#5f7a38']), '#1d2a12', null, 0.9);
+                    for (const s of [-0.28, 0.24]) { form(q, oval(x + r * s, y - r * 0.05, r * 0.2, r * 0.23), '#fffdf0', '#1d2a12', null, 0.5); form(q, oval(x + r * (s - 0.06), y, r * 0.08, r * 0.1), '#1b0d06', null); } stroke(q, [x - r * 0.3, y + r * 0.45, x, y + r * 0.38, x + r * 0.32, y + r * 0.5], '#1b2210', 1);
+                } : null, 1);
+                shine(g, x - r * 0.4, y - r * 0.5, r * 0.36, r * 0.2, 0.8);
+            };
+            const words = (g, t, x, y, px, c, ink) => { g.save(); g.font = `900 ${px}px Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; if (ink) { g.lineWidth = px * 0.2; g.strokeStyle = ink; g.strokeText(t, x, y); } g.fillStyle = c; g.fillText(t, x, y); g.restore(); };
+            Object.assign(PAINT, {
+                'big.body': [-172, -178, 172, 158, (g) => {
+                    for (const s of [-1, 1]) { // exhaust pipes and the shoulder joints
+                        tube(g, [s * 88, -80, s * 97, -122, s * 112, -152], 31, 27, '#6b5a4a'); for (const [x, y] of [[94, -106], [100, -126]]) stroke(g, oval(s * x, y, 16, 5, s * 0.25), '#2b241d', 2.4); form(g, oval(s * 113, -154, 14, 6.4, s * 0.42), '#0b0d10', '#8a7a68', null, 2.4);
+                        ball(g, s * 140, -62, 30, 30, '#46525e', (q) => scratches(q, 26, s * 140, -62, 26, 26, 0.35), 2);
+                    }
+                    plate(g, [-146, -106, 146, -106, 134, -58, -134, -58], 16, '#4a5560'); rivets(g, -134, -98, 134, -98, 20);
+                    plate(g, [-126, -92, 126, -92, 98, 96, -98, 96], 32); rivets(g, -119, -78, -95, 82, 12); rivets(g, 119, -78, 95, 82, 12);
+                    form(g, blunt([-106, -80, 106, -80, 84, 72, -84, 72], 24), lin(g, -100, -80, 90, 72, ['#7c8995', '#505b66', '#303942']), '#14191e', (q) => {
+                        hairs(q, 110, 0, 0, 100, 74, 18, 0, 0.02, '#ffffff', 0.11, 0.7); specks(q, 150, 34, 46, 66, 28, '#8a4a22', 0.32, 0.6, 2.6); soft(q, 0, 22, 92, 74, '#0b0d10', 0.5);
+                        for (const x of [-56, 56]) { stroke(q, flat([x, -82, x * 0.84, 74]), 'rgba(8,11,15,0.6)', 2.6); stroke(q, flat([x + 2, -82, x * 0.84 + 2, 74]), 'rgba(255,255,255,0.16)', 1.2); } stroke(q, flat([-108, -34, 108, -34]), 'rgba(8,11,15,0.45)', 2);
+                    }, 2.2);
+                    for (const s of [-1, 1]) { for (const [y, r, who] of [[-56, 11, s < 0], [-10, 11, s > 0], [26, 9, false]]) porthole(g, s * (80 - (y + 56) * 0.13), y, r, who); for (let i = 0; i < 4; i++) form(g, box(s * 66 - 15, 46 + i * 6, 30, 3.6, 1.8), '#0b0e11', fade('#aab6c0', 0.55), null, 0.9); }
+                    form(g, box(-47, -77, 94, 19, 4), lin(g, 0, -77, 0, -58, ['#f6e7b8', '#d9b65a']), '#2b1c06', (q) => scratches(q, 14, 0, -67, 44, 8, 0.4), 1.4); words(g, 'MEGA CUBE 9000', 0, -67, 10.5, '#3a1408');
+                    ball(g, 0, 20, 52, 52, '#39434d', (q) => scratches(q, 50, 0, 20, 50, 50, 0.3), 2.4); for (let i = 0; i < 16; i++) bolt(g, Math.cos(i / 16 * TAU) * 45, 20 + Math.sin(i / 16 * TAU) * 45, 2.4); ball(g, 0, 20, 38, 38, '#14191e', null, 1.6);
+                    for (const s of [-1, 1]) { tube(g, [s * 46, 44, s * 74, 76, s * 64, 112], 9, 8, '#8f3a2c'); tube(g, [s * 40, 54, s * 60, 86, s * 50, 116], 7, 6, '#c8a04a'); }
+                    plate(g, [-92, 72, 92, 72, 84, 98, -84, 98], 7, '#46525e'); hazard(g, -84, 78, 168, 14, 14);
+                    plate(g, [-76, 96, 76, 96, 58, 138, -58, 138], 15, '#46525e'); for (const s of [-1, 1]) { ball(g, s * 56, 122, 27, 27, '#6b7782', (q) => scratches(q, 24, s * 56, 122, 24, 24, 0.4), 1.8); bolt(g, s * 56, 122, 8); } rivets(g, -26, 128, 26, 128, 5);
+                    form(g, box(-13, 102, 26, 20, 4), lin(g, 0, 102, 0, 122, ['#2a3a2a', '#0f1a10']), '#0f1317', (q) => stroke(q, [-12, 113, -6, 110, -2, 118, 3, 105, 8, 114, 13, 112], '#7fe08a', 1.6), 1.4);
+                }],
+                'big.leg': [-50, -28, 50, 152, (g, kind) => { // from the hip (0, 0) to the ankle (0, 130)
+                    for (const x of [-21, 21]) { form(g, box(x - 5.5, 20, 11, 112, 4), lin(g, x - 5, 0, x + 5, 0, METAL), '#0f1317', null, 1.5); form(g, box(x - 9, 14, 18, 46, 5), lin(g, x - 9, 0, x + 9, 0, ['#8a96a1', '#46525e', '#20272e']), '#0f1317', null, 1.5); }
+                    plate(g, [-37, -22, 37, -22, 29, 44, -31, 44], 13); rivets(g, -28, -13, 28, -13, 5); plate(g, [-31, 78, 29, 78, 38, 138, -40, 138], 11, '#525d68'); rivets(g, -25, 86, 24, 86, 5); hazard(g, -37, 122, 73, 10, 7);
+                    form(g, blunt([-25, 38, 23, 38, 24, 84, -26, 84], 7), '#14191e', '#07090b', null, 2); stickers(g, [-24, 39, 22, 39, 23, 83, -25, 83], 3, ['#7f9f45', '#b8432f', '#cfa738', '#83589e', '#46525e', '#cf7430', '#7f9f45'], 0, kind === 'l' ? 5 : -1);
+                    if (kind === 'l') ladder(g, -12, 88, 138, 15, -2); else porthole(g, 2, 12, 9, true);
+                }],
+                'big.foot': [-84, -68, 84, 16, (g, kind) => { // stands on the ground at (0, 0)
+                    soft(g, 0, 5, 80, 9, '#0a0d10', 0.75); plate(g, [-46, -62, 42, -62, 64, -12, -66, -12], 13, '#6b7782'); rivets(g, -38, -54, 34, -54, 6);
+                    form(g, box(-76, -18, 152, 22, 6), lin(g, 0, -18, 0, 4, ['#4a5560', '#20272e']), '#0f1317', null, 1.8); hazard(g, -72, -15, 144, 8, 14);
+                    for (let i = 0; i < 3; i++) { const x = -50 + i * 50; form(g, blunt([x - 21, -24, x + 17, -24, x + 22, 6, x - 25, 6], 8), lin(g, x - 18, -24, x + 18, 6, METAL), '#0f1317', (q) => scratches(q, 20, x, -9, 20, 13, 0.5), 1.8); }
+                    form(g, box(-11, -50, 20, 26, 3), lin(g, 0, -50, 0, -24, ['#8f3a2c', '#4a1a10']), '#14191e', (q) => { form(q, box(-7, -46, 12, 8, 1.5), '#ffe9a0', '#14191e', null, 0.8); }, 1.4); bolt(g, 6, -34, 1.5); soft(g, 20, -46, 7, 7, '#7fe08a', 0.8); ball(g, 20, -46, 2.6, 2.6, '#7fe08a', null, 0.6);
+                }],
+                'big.pod': [-64, -70, 66, 62, (g) => { // six rockets in a cube on the shoulder
+                    const P = '#8a3c2e', F = [-52, -44, 38, -44, 40, 52, -52, 52], T = [-38, -62, 54, -62, 38, -44, -52, -44], S = [38, -44, 54, -62, 55, 32, 40, 52];
+                    form(g, blunt([-52, -44, -38, -62, 54, -62, 55, 32, 40, 52, -52, 52], 8), dim(P, 0.5), '#0f1317', null, 2.4);
+                    form(g, blunt(T, 4), lin(g, 0, -62, 0, -44, [lit(P, 0.45), lit(P, 0.1)]), fade('#0f1317', 0.8), null, 1.2); form(g, blunt(S, 4), lin(g, 38, 0, 55, 0, [dim(P, 0.2), dim(P, 0.62)]), fade('#0f1317', 0.8), null, 1.2);
+                    form(g, blunt(F, 8), lin(g, -52, -44, 40, 52, [lit(P, 0.32), P, dim(P, 0.42)]), '#0f1317', (q) => scratches(q, 50, -6, 4, 44, 46, 0.4), 1.6);
+                    for (const y of [-20, 14]) for (const x of [-32, -6, 20]) { form(g, oval(x, y, 11.6, 11.6), '#0b0d10', '#c8a04a', null, 2.4); ball(g, x, y + 1, 8, 8, '#c8452f'); form(g, oval(x, y - 1, 2.6, 2.6), '#fff0b0', null); }
+                    hazard(g, -46, 34, 80, 10, 8); for (const [x, y] of [[-46, -38], [32, -38], [-46, 28], [34, 28]]) bolt(g, x, y, 2.2);
+                }],
+                'big.arm': [-34, -36, 34, 130, (g) => { // from the shoulder (0, 0) to the elbow (0, 104)
+                    tube(g, [0, 0, 3, 52, 0, 104], 37, 31, '#525d68'); for (let y = 26; y < 92; y += 9) stroke(g, [-17, y, 0, y + 3, 18, y - 1], '#14191e', 2.2); ball(g, 0, 0, 30, 30, '#8a96a1', (q) => scratches(q, 34, 0, 0, 26, 26, 0.45), 2.2); bolt(g, 0, 0, 9); for (let i = 0; i < 8; i++) bolt(g, Math.cos(i * 0.785) * 21, Math.sin(i * 0.785) * 21, 2.1);
+                    ball(g, 0, 104, 21, 21, '#6b7782', null, 2); bolt(g, 0, 104, 6);
+                }],
+                'big.fore': [-58, -24, 58, 188, (g) => { // from the elbow (0, 0) to the middle of the claw (0, 140)
+                    plate(g, [-22, 4, 22, 4, 32, 96, -32, 96], 11, '#8f3a2c'); rivets(g, -14, 14, 14, 14, 3); hazard(g, -29, 74, 58, 11, 6); stroke(g, flat([0, 24, 0, 68]), 'rgba(8,11,15,0.5)', 2.4); ball(g, 0, 104, 24, 17, '#46525e', null, 2); soft(g, 0, 112, 18, 12, '#ffb03a', 0.8); form(g, oval(0, 111, 11, 7), '#ffe9a0', '#4a2f08', null, 1.6);
+                    for (const s of [-1, 1]) form(g, [s * 14, 98, s * 40, 112, s * 48, 142, s * 20, 182, s * 20, 182, s * 27, 144, s * 18, 120], lin(g, s * 10, 100, s * 46, 176, METAL), '#0f1317', (q) => scratches(q, 16, s * 34, 138, 12, 34, 0.5), 1.8);
+                }],
+                'big.ring': [-37, -17, 37, 17, (g) => { form(g, oval(0, 0, 34, 13.5), lin(g, -34, 0, 34, 0, ['#9aa6b0', '#dfe6ec', '#6b7782', '#39434d', '#1b2127']), '#0b0e11', (q) => { soft(q, 0, 9, 34, 6, '#0b0e11', 0.8); }, 1.8); form(g, oval(0, -3, 24, 7), '#1b2127', null); }],
+                'big.core': big('boss.core'), 'big.rod': big('boss.rod'), 'big.dome': big('boss.dome'), 'big.mouth': big('boss.mouth'), 'big.jaw': over(big('boss.jaw'), (g) => rivets(g, -56, 30, 54, 30, 9, 1.8)),
+                'big.head': over(big('boss.head'), (g, spec) => { // steel corners, a cable and more cracks
+                    for (const [x, y, a, b] of [[-84, -80, 1, 1], [72, -82, -1, 1], [-82, 78, 1, -1], [72, 74, -1, -1]]) { form(g, blunt([x, y, x + a * 30, y, x + a * 30, y + b * 11, x + a * 11, y + b * 11, x + a * 11, y + b * 30, x, y + b * 30], 2.5), lin(g, x, y, x + a * 24, y + b * 24, METAL), '#0f1317', null, 1.4); for (const [p, q] of [[5.5, 5.5], [23, 5.5], [5.5, 23]]) bolt(g, x + a * p, y + b * q, 1.9); }
+                    rivets(g, -72, 3, 64, -1, 12, 1.5); tube(g, [88, -44, 97, -10, 86, 34], 6, 5, '#c8a04a'); tube(g, [94, -60, 103, -14, 90, 40], 5, 4, '#8f3a2c'); ladder(g, 78, 42, 72, 9, -1);
+                    if (spec[0] === '4') { for (const l of [[-80, 30, -58, 42, -66, 58, -48, 78], [10, -80, 22, -62, 12, -50, 30, -46]]) crack(g, l, 3.4); soft(g, -62, 56, 22, 20, '#0b0d10', 0.75); soft(g, 20, -60, 20, 16, '#0b0d10', 0.7); }
+                })
+            });
+            // A limb from one joint to the next; len = its length in the picture
+            const limb = (ctx, key, x0, y0, x1, y1, len, wide = 1) => put(ctx, key, x0, y0, wide, Math.hypot(x1 - x0, y1 - y0) / len, Math.atan2(x0 - x1, y1 - y0));
+            // Two limbs with an elbow; when the goal is too far the arm gets longer like a telescope
+            function reach(x0, y0, x1, y1, a, b, side) {
+                const d = Math.max(Math.abs(a - b) + 2, Math.hypot(x1 - x0, y1 - y0)), k = Math.max(1, d / (a + b - 2)), A = a * k, B = b * k, w = Math.atan2(y1 - y0, x1 - x0) + Math.acos(Math.max(-1, Math.min(1, (A * A + d * d - B * B) / (2 * A * d)))) * side;
+                return [x0 + Math.cos(w) * A, y0 + Math.sin(w) * A];
+            }
+            const ROW = (r) => PVZ_LAWN_Y + r * PVZ_CELL_H + PVZ_CELL_H * 0.52, GROUND = 481;
             function zomboss(ctx, z) {
-                const bob = Math.sin(z.stepPhase) * 4, phase = z.zbPhase || 1, charge = z.zbLeanTimer > 0, stride = Math.sin(z.stepPhase) * 8, now = pvzClock, ice = z.zbLeanType === 'ice', tint = z.hitFlash > 0 ? '~hit' : z.chillTimer > 0 ? '~ice' : '';
-                ctx.save();
-                ctx.translate(z.x, z.y);
-                put(ctx, 'shade', 0, 108, 2.7, 2);
-                ctx.translate(0, bob);
-                faint(ctx, phase === 3 ? 0.75 : 0.45, () => put(ctx, 'glow:' + CORE[phase].slice(1), 0, 10, 2.9 + Math.sin(now * 8) * 0.12, 3.6));
-                put(ctx, 'boss.arm', 59, 4, 0.94, 0.94, -0.12 - stride * 0.012);
-                for (const [x, s] of [[-28, 1], [28, -1]]) put(ctx, 'boss.leg', x + stride * s * 0.35, 48, 1, (62 + stride * s * 0.5 - bob) / 62);
-                put(ctx, 'boss.body' + tint, 0, 0);
-                put(ctx, 'boss.core:' + phase, 0, 12, 1 + Math.sin(now * 11) * 0.14 + (charge ? 0.15 : 0));
-                put(ctx, 'boss.pod' + tint, 58, -16, -1, 1); put(ctx, 'boss.pod' + tint, -58, -16);
-                put(ctx, 'boss.arm' + tint, -60, 4, 1, 1, 0.14 + stride * 0.012 + (charge ? 0.25 : 0));
-
-                // The head leans forward and opens its jaw while it charges fire or ice
-                ctx.save();
-                ctx.translate(charge ? -16 : 0, -66);
-                if (charge) ctx.rotate(-0.06);
-                for (const s of [-1, 1]) { const a = s * 0.36 + Math.sin(now * 3 + s) * 0.05; put(ctx, 'boss.rod', s * 34, -40, 1, 1, a); put(ctx, 'lamp:' + CORE[phase].slice(1), s * 34 + Math.sin(a) * 28, -40 - Math.cos(a) * 28, 1 + Math.sin(now * 9 + s) * 0.12); }
-                put(ctx, 'boss.dome' + (z.hitFlash > 0 ? '~hit' : ''), 0, -47);
-                put(ctx, 'boss.head:' + phase + (ice && charge ? '.ice' : '') + tint, 0, 0);
-                put(ctx, 'boss.mouth:' + (charge ? ice ? 'ice' : 'fire' : ''), 0, 11, 1, 0.75 + (charge ? 0.4 : 0));
-                if (charge) put(ctx, ice ? 'glow:bfeaff' : 'glow:ffb03a', -4, 24, 0.7 + Math.sin(now * 20) * 0.14);
-                put(ctx, 'boss.jaw' + tint, 0, 22 + (charge ? 15 + Math.sin(now * 14) * 1.5 : Math.sin(now * 2) * 0.8));
-                ctx.restore();
-                if (charge) {
-                    ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
-                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
-                    const critTxt = ice ? '🧊 CHARGING ICE! (1.35× CRIT)' : '🔥 CHARGING FIRE! (1.35× CRIT)';
-                    ctx.strokeText(critTxt, -14, -142); ctx.fillStyle = '#fde047'; ctx.fillText(critTxt, -14, -142);
+                const now = pvzClock, m = recall(z, { t: now, y: 66, k: 0, hand: 0, hx: 0, hy: 0, boot: 0 }), dt = clamp((now - m.t) * 5), phase = z.zbPhase || 1, glow = CORE[phase].slice(1), ice = z.chillTimer > 0 ? '~ice' : '', walk = z.zbIn > 0 ? z.zbIn / PVZ_GIANT_IN * 3 : 0, fall = z.fall || 0;
+                m.t = now;
+                const balls = z.still ? [] : pvzBossHazards.filter((h) => h.type === 'telegraph_boulder').sort((a, b) => Math.abs(a.row - z.row) - Math.abs(b.row - z.row)), spit = fall ? null : balls[0], toss = fall ? null : balls[1]; // one ball grows in his mouth, a second one in his claw
+                const near = (to, key, speed = 1) => { m[key] += (to - m[key]) * Math.min(1, dt * speed); return m[key]; };
+                const hy0 = near(walk > 0.1 ? 62 : spit ? ROW(spit.row) - 50 : z.y - 16 + Math.sin(now * 0.9) * 7, 'y', 0.9), open = near(spit ? 1 : 0, 'k', 1.6), hold = near(toss ? 1 : 0, 'hand', 1.4);
+                const low = clamp((hy0 - 110) / 220), sway = Math.sin(now * 0.8) * 5, breath = Math.sin(now * 1.6) * 2.6, rage = fall ? Math.sin(now * 70) * 5 * (1 - fall * 0.6) : 0, u = clamp((fall - 0.38) / 0.62), sink = u * u * 470;
+                const cx = z.x + rage, bx = cx + 12 - low * 12 + sway, by = 204 + low * 40 + breath + sink - (walk ? Math.abs(Math.sin(walk * PI)) * 10 : 0), hx = cx - 22 - low * 14 - open * 20 + sway * 1.3 - u * 60, hy = hy0 + sink * 1.15;
+                put(ctx, 'shade', cx, GROUND - 2, 6.4, 1.9);
+                faint(ctx, (phase > 2 ? 0.7 : 0.45) * (1 - u), () => put(ctx, 'glow:' + glow, bx, by + 20, 6.2 + Math.sin(now * 6) * 0.25, 6.6));
+                // Smoke out of both pipes, and fire when he is nearly beaten
+                for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const q = (now * 0.45 + i / 3 + s * 0.13 + 1) % 1; faint(ctx, 0.5 * (1 - q) * (1 - u), () => put(ctx, 'smoke', bx + s * (112 + q * 10) + q * 14, by - 158 - q * 64, 0.45 + q * 0.9)); }
+                // Legs: the boot on the left can fly off like a rocket and land on your plants
+                const gone = !z.still && pvzBossHazards.find((h) => h.foot || h.type === 'impact_foot'), off = gone && gone.type === 'stomp' ? 1 - gone.timer / (gone.maxTimer || 2) : gone ? 1 : 0; m.boot = gone ? 1 : Math.max(0, m.boot - dt * 0.6);
+                for (const [side, kind] of [[1, 'r'], [-1, 'l']]) {
+                    const lift = walk ? Math.max(0, Math.sin(walk * PI)) * (Math.floor(walk) % 2 === (side > 0 ? 1 : 0) ? 34 : 0) : 0, fx = cx + side * 63 + 3, fy = GROUND - lift, hipX = bx + side * 56, hipY = by + 122, boot = side < 0 ? (gone ? (off < 0.3 ? (off / 0.3) ** 2 * 560 : 999) : m.boot ** 2 * 500) : 0;
+                    limb(ctx, 'big.leg:' + kind, hipX, hipY, fx, Math.max(hipY + 30, fy - 52), 130, 1);
+                    if (boot > 0 && boot < 999) for (const d of [-26, 26]) put(ctx, 'flame', fx + d, fy - boot + 8, 1.9, -1.9 * (1 + Math.sin(now * 40 + d) * 0.15));
+                    if (boot < 999) put(ctx, 'big.foot:' + kind, fx, fy - boot);
                 }
+                const arm = (s) => { // the claw hangs down, or it holds a ball in front of its row
+                    const sx = bx + s * 140, sy = by - 62, grab = s < 0 ? hold : 0, swing = Math.sin(now * 0.8 + s) * 8, tx = sx + s * 20 + swing, ty = sy + 196 + u * 40, gx = tx + (cx - 168 - tx) * grab, gy = ty + ((toss ? m.hy = ROW(toss.row) : m.hy) - ty) * grab;
+                    const [ex, ey] = reach(sx, sy, gx, gy, 104, 128, s < 0 ? 1 : -1); limb(ctx, 'big.arm', sx, sy, ex, ey, 104, 1); limb(ctx, 'big.fore', ex, ey, gx, gy, 140, 1);
+                    if (toss && grab > 0.3) { const k = 0.2 + 0.8 * clamp(1 - toss.timer / toss.maxTimer); put(ctx, 'boulder:' + toss.sub, gx, gy, k * grab, undefined, now * 2); }
+                };
+                arm(1);
+                put(ctx, 'big.body' + ice, bx, by);
+                put(ctx, 'big.core:' + phase, bx, by + 20, 1 + Math.sin(now * 9) * 0.08 + open * 0.08);
+                if (z.hitFlash > 0) faint(ctx, 0.5, () => put(ctx, 'glow:fff6e0', bx, by + 20, 2.4));
+                if (phase > 2) for (const [x, y, k] of [[-96, 30, 1.5], [70, 66, 1.2], [-40, -84, 1.1]].slice(0, phase - 1)) put(ctx, 'flame', bx + x, by + y, k, k * (1 + Math.sin(now * 15 + x) * 0.16));
+                const high = hold > 0.25 && m.hy < 200, pod = () => put(ctx, 'big.pod' + ice, bx - 140, by - 104); // a claw that reaches up goes in front of the rockets
+                put(ctx, 'big.pod' + ice, bx + 140, by - 104, -1, 1); if (high) pod(); arm(-1); if (!high) pod();
+                // The neck is a long steel hose: it lets the head come down to every row
+                const nx = bx, ny = by - 100, tx = hx + 16, ty = hy - 20, top = Math.min(ny, ty) - 34 - low * 26, mx = (nx + tx) / 2 + 26 + low * 22;
+                for (let i = 0, n = 11; i <= n; i++) { const q = i / n, a = (1 - q) * (1 - q), b = 2 * q * (1 - q), c = q * q, dx = 2 * (1 - q) * (mx - nx) + 2 * q * (tx - mx), dy = 2 * (1 - q) * (top - ny) + 2 * q * (ty - top); put(ctx, 'big.ring', a * nx + b * mx + c * tx, a * ny + b * top + c * ty, 1 - q * 0.12, 1, Math.atan2(dx, -dy)); }
+                ctx.save();
+                ctx.translate(hx, hy); ctx.rotate(-0.05 * open + Math.sin(now * 0.8 + 1) * 0.02 - u * 0.7);
+                for (const s of [-1, 1]) { const a = s * 0.36 + Math.sin(now * 3 + s) * 0.05; put(ctx, 'big.rod', s * 34 * HEAD, -40 * HEAD, 1, 1, a); put(ctx, 'lamp:' + glow, (s * 34 + Math.sin(a) * 28) * HEAD, (-40 - Math.cos(a) * 28) * HEAD, (1 + Math.sin(now * 9 + s) * 0.12) * HEAD); }
+                if (!u) put(ctx, 'big.dome', 0, -47 * HEAD);
+                put(ctx, 'big.head:' + phase + (spit && spit.sub === 'ice' ? '.ice' : '') + ice, 0, 0);
+                put(ctx, 'big.mouth:' + (spit ? spit.sub : ''), 0, 11 * HEAD, 1, 0.75 + open * 0.55);
+                if (spit) { const k = clamp(1 - spit.timer / spit.maxTimer); put(ctx, spit.sub === 'ice' ? 'glow:bfeaff' : 'glow:ffb03a', -6, 50, 1.3 + k + Math.sin(now * 20) * 0.14); put(ctx, 'boulder:' + spit.sub, -8, 50, 0.25 + k * 0.72, undefined, now * 2); }
+                put(ctx, 'big.jaw' + ice, 0, (22 + open * 22 + Math.sin(now * (spit ? 14 : 2)) * (spit ? 0.8 : 0.5)) * HEAD);
                 ctx.restore();
+                if (u) { const fx = hx - 20 - u * 190, fy = hy0 - 100 - u * u * 420; for (const d of [-22, 0, 22]) put(ctx, 'flame', fx + d, fy + 14, 1.7, -2 * (1 + Math.sin(now * 40 + d) * 0.2)); put(ctx, 'big.dome', fx, fy, 1, 1, -u * 0.5); } // Dr. Cube flies away under his glass
+                if (spit) {
+                    ctx.font = '900 14px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+                    const text = spit.sub === 'ice' ? '🧊 CHARGING ICE! (1.35× CRIT)' : '🔥 CHARGING FIRE! (1.35× CRIT)'; ctx.strokeText(text, 768, Math.min(470, hy + 152)); ctx.fillStyle = '#fde047'; ctx.fillText(text, 768, Math.min(470, hy + 152));
+                }
             }
 
             function shot(ctx, s) { // something a plant has fired
@@ -45775,6 +45885,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                     put(ctx, 'shade', hz.x, y + 28, 1.2);
                     for (const [dy, a, k] of [[-12, 1.1, 1.3], [10, 1.75, 1.2], [0, 1.45, 1.6]]) put(ctx, hot ? 'flame' : 'flame:cold', hz.x + 6, y + dy, k, k * (1 + Math.sin(pvzClock * 16 + dy) * 0.14), a);
                     put(ctx, 'boulder:' + hz.sub, hz.x, y, 1, 1, hz.rot);
+                } else if (hz.type === 'van_drop') { if (hz.timer < 0.36) put(ctx, 'dropcube', PVZ_LAWN_X + (hz.col + 1) * PVZ_CELL_W, PVZ_LAWN_Y + (hz.row + 1) * PVZ_CELL_H - Math.max(0, hz.timer) / 0.36 * 560, 1.1); }
+                else if (hz.type === 'stomp' || hz.type === 'impact_foot') { // his rocket boot lands on the plants and flies back
+                    const x = PVZ_LAWN_X + (hz.col + 0.5) * PVZ_CELL_W, y = PVZ_LAWN_Y + (hz.row + 1) * PVZ_CELL_H + 46, back = hz.type === 'stomp' ? 0 : clamp(1 - hz.life / hz.maxLife * 2), high = hz.type === 'stomp' ? Math.max(0, hz.timer) / 0.34 * 560 : back * back * 620;
+                    if (hz.type === 'stomp' && (!hz.foot || hz.timer > 0.34)) return;
+                    if (back) for (const d of [-20, 20]) put(ctx, 'flame', x + d, y - high + 6, 1.6, -1.7 * (1 + Math.sin(pvzClock * 40 + d) * 0.15));
+                    put(ctx, 'big.foot:l', x, y - high, 0.84);
                 } else if (hz.type === 'impact_cube') faint(ctx, Math.max(0, hz.life / hz.maxLife), () => { const k = 1 + Math.max(0, hz.life / hz.maxLife - 0.85) * 1.4; put(ctx, 'dropcube', hz.x, hz.y, k); });
                 else if (hz.type === 'missile') {
                     const u = Math.max(0, Math.min(1, hz.t / hz.dur));
@@ -47303,8 +47419,8 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 try {
                     if (m && m.c.toDataURL) {
                         const z = { kind, row: 0, x: 0, y: 0, hp: 1, maxHp: 1, shieldHp: 1, shieldMax: 1, stepPhase: 0.7, chompTick: 0, vaultAnim: 0, hitFlash: 0, chillTimer: 0, hasteTimer: 0, smashTimer: 0, zbLeanTimer: 0, zbPhase: 1, actTimer: 1, ammo: 1, jalaFuse: 0 };
-                        const size = (CAST[kind] || [1])[0], k = kind === 'zomboss' ? 0.5 : kind === 'boss_trex' ? 0.72 : kind === 'boss_king' ? 0.72 : 1.3 / Math.max(1, size);
-                        m.g.translate(66 + (kind === 'cannon' ? 16 : 0), kind === 'zomboss' ? 74 : 132 - 34 * Math.max(1, size) * k); m.g.scale(k, k);
+                        const size = (CAST[kind] || [1])[0], k = kind === 'zomboss' ? 0.47 : kind === 'boss_trex' ? 0.72 : kind === 'boss_king' ? 0.72 : 1.3 / Math.max(1, size);
+                        if (kind === 'zomboss') Object.assign(z, { x: 792, y: 263, row: 2, still: true }); m.g.translate(kind === 'zomboss' ? 66 - 768 * k : 66 + (kind === 'cannon' ? 16 : 0), kind === 'zomboss' ? 57 : 132 - 34 * Math.max(1, size) * k); m.g.scale(k, k);
                         const mode = pvzMode; if (PVZ_ZOMBIES[kind].isPlantHead) pvzMode = 'zombotany1';
                         try { (kind === 'zomboss' ? zomboss : zombie)(m.g, z); } finally { pvzMode = mode; }
                         const url = m.c.toDataURL('image/png'); if (typeof url === 'string' && url.startsWith('data:image')) mugs[kind] = url;
@@ -47375,6 +47491,12 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             for (const fl of pvzFireLanes) PvzArt.fireLane(ctx, fl);
             for (const q of pvzPuddles) PvzArt.puddle(ctx, q);
 
+            // 2b. The giant stands behind the garden: warnings, plants and zombies are painted over him
+            const giant = pvzZombies.find((z) => z.kind === 'zomboss') || (pvzGiant && pvzGiant.z);
+            const glowRow = (hz) => { const k = 0.45 + 0.35 * Math.sin(pvzClock * 18); ctx.fillStyle = hz.sub === 'fire' ? `rgba(226, 98, 30, ${(0.28 + k * 0.28).toFixed(2)})` : `rgba(96, 178, 224, ${(0.28 + k * 0.28).toFixed(2)})`; ctx.fillRect(PVZ_LAWN_X, PVZ_LAWN_Y + hz.row * PVZ_CELL_H + 4, PVZ_COLS * PVZ_CELL_W, PVZ_CELL_H - 8); };
+            for (const hz of pvzBossHazards) if (hz.type === 'telegraph_boulder') glowRow(hz);
+            if (giant) drawPvzZomboss(ctx, giant);
+
             // 3. Boss Attack Ground Telegraphs
             const warn = (text, size, color, x, y) => {
                 ctx.font = `900 ${size}px Outfit, sans-serif`; ctx.textAlign = 'center';
@@ -47386,8 +47508,6 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 if (hz.type === 'lavarow' || hz.type === 'tentacle' || hz.type === 'floorturn' || hz.type === 'plantturn') PvzArt.omen(ctx, hz, pulse, warn);
                 else if (hz.type === 'telegraph_boulder') {
                     const gy = PVZ_LAWN_Y + hz.row * PVZ_CELL_H;
-                    ctx.fillStyle = hz.sub === 'fire' ? `rgba(226, 98, 30, ${(0.28 + pulse * 0.28).toFixed(2)})` : `rgba(96, 178, 224, ${(0.28 + pulse * 0.28).toFixed(2)})`;
-                    ctx.fillRect(PVZ_LAWN_X, gy + 4, PVZ_COLS * PVZ_CELL_W, PVZ_CELL_H - 8);
                     warn(hz.sub === 'fire' ? '🔥 FIREBALL! (❄️ ICE-SHROOM PUTS IT OUT!)' : '🧊 ICEBALL! (🌶️ JALAPEÑO MELTS IT!)', 16, '#ffffff', PVZ_LAWN_X + PVZ_COLS * PVZ_CELL_W * 0.48, gy + PVZ_CELL_H * 0.56);
                 } else if (hz.type === 'van_drop' || hz.type === 'stomp') {
                     const van = hz.type === 'van_drop', gx = PVZ_LAWN_X + hz.col * PVZ_CELL_W, gy = PVZ_LAWN_Y + hz.row * PVZ_CELL_H;
@@ -47475,7 +47595,6 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                     }
                 }
             }
-            if (zombossRef) drawPvzZomboss(ctx, zombossRef);
 
             // 6. Boss weapons, everything that flies, blasts
             for (const hz of pvzBossHazards) PvzArt.hazardShape(ctx, hz);
@@ -47635,6 +47754,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             pvzPeas = [{ row: 1, x: 460, y: PVZ_LAWN_Y + 1 * PVZ_CELL_H + 40, ice: false, fire: false, lob: false }, { row: 2, x: 510, y: PVZ_LAWN_Y + 2 * PVZ_CELL_H + 40, ice: true, fire: false, lob: false }];
             pvzZombieShots = [];
             pvzBossHazards = [];
+            pvzGiant = null;
             pvzFireLanes = [];
             pvzFx = [];
             pvzPuddles = [];
@@ -50985,7 +51105,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             'arcade-extra-games-h.js?v=24',
             'arcade-extra-games-i.js?v=29',
             'arcade-extra-games-j.js?v=5',
-            'arcade-extra-games-k.js?v=112',
+            'arcade-extra-games-k.js?v=113',
             'arcade-extra-games-l.js?v=13',
             'arcade-extra-games-m.js?v=6',
             'arcade-extra-games-n.js?v=20',
@@ -51020,7 +51140,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             'arcade-look3d-p.js?v=3',
             'arcade-look3d-q.js?v=2',
             'arcade-look3d-r.js?v=1',
-            'arcade-extra-games-zb.js?v=2',
+            'arcade-extra-games-zb.js?v=3',
             'arcade-extra-games-w.js?v=6',
             'arcade-mega-200-art.js?v=5',
             'arcade-mega-200-engines-a.js?v=5',

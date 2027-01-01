@@ -11810,6 +11810,8 @@ precision mediump float;
         let guestLocalSeq = 0;
         // 🥊 Consent-based Online PvP Punching: you can ONLY punch & hurt another player if THAT player turned Allow Punch ON!
         let pvpConsent = false;
+        // In Creative (or with God Mode or OP) nobody can hurt you, so there is no punch mode then: the button is away and a punch does nothing
+        const canBeHurt = () => mode === 'survival' && !godMode && !opMode, punchOn = () => Boolean(pvpConsent) && canBeHurt();
         let onlinePvpHits = [];
         let pendingGuestPvpHits = [];
         let pvpHitSeq = 0;
@@ -13518,7 +13520,7 @@ precision mediump float;
                 lastMobAttackedPlayer = aggressor;
             }
             if (isPvp) {
-                if (!pvpConsent) return; // Double-checked receiver consent guard!
+                if (!punchOn()) return; // Double-checked receiver consent guard!
             } else if (godMode || opMode || mode !== 'survival') {
                 return;
             }
@@ -19218,6 +19220,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             }
             const pvpBtnEl = document.getElementById('btn-cc-pvp');
             if (pvpBtnEl) {
+                pvpBtnEl.hidden = !canBeHurt();
                 pvpBtnEl.textContent = pvpConsent ? '🥊 Allow Punch: ON' : '🛡️ Allow Punch: OFF';
                 pvpBtnEl.setAttribute('aria-pressed', pvpConsent ? 'true' : 'false');
                 if (pvpBtnEl.style) {
@@ -23776,6 +23779,11 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
 
         function togglePvpConsent(forceVal) {
             const next = typeof forceVal === 'boolean' ? forceVal : !pvpConsent;
+            if (next && !canBeHurt()) {
+                addPopup('🛡️ Nobody can hurt you here!', '#4ade80');
+                announceStatus(mode === 'creative' ? '🛡️ There is no punch mode in Creative: nobody can get hurt.' : '🛡️ Nobody can hurt you now, so there is no punch mode.');
+                return false;
+            }
             pvpConsent = next;
             if (pvpConsent && hearts <= 0) hearts = MAX_HEARTS;
             playCraftSfx(pvpConsent ? 'craft' : 'place');
@@ -23831,7 +23839,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 processedPvpHitIds.delete(first);
             }
             // Receiver ALWAYS has final say: NEVER get hurt if pvpConsent is OFF!
-            if (!pvpConsent) return false;
+            if (!punchOn()) return false;
             const cleanDmg = Math.max(0.5, Math.min(10, Number(dmg) || 1.5));
             pvpHitsTaken++;
             damagePlayer(cleanDmg, `🥊 ${fromName || 'Friend'} punched you!`, false, true);
@@ -23847,7 +23855,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
         }
 
         function punchRemotePlayerByRay(ray) {
-            if (!onlineActive) return false;
+            if (!onlineActive || mode !== 'survival') return false; // in Creative you build: a friend in front of you is not in the way
             const hit = findRemotePlayerOnRay(ray, 5.4);
             if (!hit) return false;
             const rp = hit.rp;
@@ -31108,7 +31116,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             }
 
             const low = H - hudFoot; // on a phone the squares lie on the picture: everything at the bottom stands above them
-            const hearty = mode === 'survival' || (onlineActive && pvpConsent), heartEnd = hearty ? 190 : 0, heartLow = armor > 0 ? 80 : 58, mapLeft = W >= 420 ? W - 94 : W + 1;
+            const hearty = mode === 'survival', heartEnd = hearty ? 190 : 0, heartLow = armor > 0 ? 80 : 58, mapLeft = W >= 420 ? W - 94 : W + 1;
             // The signs at the top stand one below the other: beside the hearts and the little map, or below them when the picture is too narrow
             let signTop = 10;
             const signMost = hudDock.length && hudFoot && H < 340 ? Math.max(200, W - 316) : W - 24; // the widest sign
@@ -31131,7 +31139,6 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             let signLow = low - (xpShown ? 38 : 8);
             const signUp = (high = 22) => { signLow -= high + 4; return signLow + 4; };
             // Authentic Minecraft 10 Hearts + Hunger Drumsticks + Armor + Underwater Oxygen Bubbles!
-            // Also show Hearts in online PvP when Allow Punch is ON so sparring works cleanly in Creative too!
             if (hearty) {
                 hctx.save();
                 const hw = MAX_HEARTS * 16 + 14;
@@ -31675,10 +31682,10 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 for (const sk of Object.keys(remotePlayers)) {
                     const rp = remotePlayers[sk];
                     if (!rp || Number(sk) === onlineSlot) continue;
-                    const col = rp.pvpConsent ? '#fb7185' : tagCols[Number(sk) % tagCols.length];
+                    const col = rp.pvpConsent && mode === 'survival' ? '#fb7185' : tagCols[Number(sk) % tagCols.length];
                     const distM = Math.max(0, Math.round(Math.hypot(rp.x - player.x, rp.y - player.y, rp.z - player.z)));
                     const roleCrown = Number(sk) === 0 ? '👑 ' : '';
-                    const pvpTag = rp.pvpConsent ? ' 🥊' : ' 🛡️';
+                    const pvpTag = mode !== 'survival' ? '' : rp.pvpConsent ? ' 🥊' : ' 🛡️';
                     const label = `${roleCrown}${rp.name || 'Friend'} • ${distM}m${pvpTag}`;
                     const wx = rp.x, wy = rp.y + 2.55, wz = rp.z;
                     const cx = vpMat16[0] * wx + vpMat16[4] * wy + vpMat16[8] * wz + vpMat16[12];
@@ -34326,7 +34333,7 @@ announceStatus({
                         yaw: Number(player.yaw.toFixed(2)), pitch: Number(player.pitch.toFixed(2)),
                         name: myEntry.name || 'Host', avatar: myEntry.avatar || '😎', ridingMech: Boolean(ridingMech),
                         skin: packCompactSkin(false),
-                        pvpConsent: Boolean(pvpConsent)
+                        pvpConsent: punchOn()
                     };
                     for (const sk of Object.keys(remotePlayers)) {
                         const rp = remotePlayers[sk];
@@ -34448,7 +34455,7 @@ announceStatus({
                         yaw: Number(player.yaw.toFixed(2)), pitch: Number(player.pitch.toFixed(2)),
                         name: me.name || 'Guest', avatar: me.avatar || '🎮', ridingMech: Boolean(ridingMech),
                         skin: packCompactSkin(false),
-                        pvpConsent: Boolean(pvpConsent),
+                        pvpConsent: punchOn(),
                         pvpHits: pendingGuestPvpHits.slice(-24),
                         gifts: pendingGuestGifts.slice(-24),
                         things: freshThings(),
