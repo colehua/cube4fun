@@ -8,6 +8,9 @@
 (function (global) {
     'use strict';
 
+    // 🧊 A real 3D picture (arcade-look3d.js); without 3D a game draws its old one
+    const look3D = (id, ctx, state) => Boolean(global.Look3D && global.Look3D.draw(id, ctx, ctx.canvas.width, ctx.canvas.height, state)), skin3D = () => (global.CubeSkin && global.CubeSkin.isCustom() ? global.CubeSkin.getPalette() : null);
+
     function makeShared(id, canvasId) {
         const Extra = global.ExtraArcadeGames;
         const H_API = Extra && Extra.helpers;
@@ -211,11 +214,14 @@
             syncHud();
         }
         function draw(overlayTitle, overlaySub) {
+            const real3D = look3D('mintdetective', ctx, { live: active, coins, pos: coinPos, sel: selectedId, tilt: displayTilt, buttons: buttons(), solved: caseIdx });
+            if (!real3D) {
             const bg = ctx.createLinearGradient(0, 0, 0, H);
             bg.addColorStop(0, '#10172b'); bg.addColorStop(1, '#1e293b');
             ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
             // Top bar
             ctx.fillStyle = 'rgba(2,6,23,0.72)'; ctx.fillRect(0, 0, W, 46);
+            }
             ctx.textBaseline = 'middle';
             ctx.textAlign = 'left'; ctx.fillStyle = '#fde047'; ctx.font = '900 14px Outfit, sans-serif';
             ctx.fillText(`⚖️ MINT DETECTIVE • Case ${caseIdx + 1}/${CASES.length}`, 16, 23);
@@ -231,11 +237,13 @@
             ctx.fillText(`Weighings left: ${Math.max(0, weighMax - weighUsed)}`, W - 22, 68);
 
             // Coin tray (left panel)
-            ctx.fillStyle = 'rgba(15,23,42,0.68)'; rRect(18, 88, 372, 256, 16); ctx.fill();
-            ctx.strokeStyle = 'rgba(250,204,21,0.4)'; ctx.lineWidth = 2; ctx.stroke();
+            if (!real3D) {
+                ctx.fillStyle = 'rgba(15,23,42,0.68)'; rRect(18, 88, 372, 256, 16); ctx.fill();
+                ctx.strokeStyle = 'rgba(250,204,21,0.4)'; ctx.lineWidth = 2; ctx.stroke();
+            }
             ctx.textAlign = 'left'; ctx.fillStyle = '#fde68a'; ctx.font = '800 11px Outfit, sans-serif';
             ctx.fillText('🪙 SUSPECT COINS — tap: table → LEFT → RIGHT → table', 30, 106);
-            for (const c of coins) {
+            if (!real3D) for (const c of coins) {
                 const p = coinPos(c.id);
                 if (c.side !== 'table') {
                     ctx.beginPath(); ctx.arc(p.x, p.y, 22, 0, Math.PI * 2);
@@ -266,11 +274,14 @@
             ctx.fillText('Wrong accusations cost 25 points — 3 wrong fails the case!', 24, 402);
 
             // Balance scale (right panel)
-            ctx.fillStyle = 'rgba(15,23,42,0.68)'; rRect(400, 88, 366, 226, 16); ctx.fill();
-            ctx.strokeStyle = 'rgba(56,189,248,0.4)'; ctx.lineWidth = 2; ctx.stroke();
+            if (!real3D) {
+                ctx.fillStyle = 'rgba(15,23,42,0.68)'; rRect(400, 88, 366, 226, 16); ctx.fill();
+                ctx.strokeStyle = 'rgba(56,189,248,0.4)'; ctx.lineWidth = 2; ctx.stroke();
+            }
             ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.font = '800 11px Outfit, sans-serif';
             const lastRes = history.length ? history[history.length - 1].result : null;
             ctx.fillText(lastRes === 'left' ? '⬅️ LEFT PAN HEAVIER' : lastRes === 'right' ? 'RIGHT PAN HEAVIER ➡️' : lastRes === 'even' ? '⚖️ BALANCED EVEN' : '⚖️ LOAD BOTH PANS & WEIGH', 583, 106);
+            if (!real3D) {
             // Post + base
             ctx.fillStyle = '#64748b'; rRect(577, 158, 12, 138, 4); ctx.fill();
             ctx.fillStyle = '#94a3b8'; rRect(523, 294, 120, 14, 7); ctx.fill();
@@ -298,9 +309,12 @@
             }
             ctx.restore();
 
+            }
             // Weighing history
-            ctx.fillStyle = 'rgba(15,23,42,0.68)'; rRect(400, 322, 366, 64, 12); ctx.fill();
-            ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+            if (!real3D) {
+                ctx.fillStyle = 'rgba(15,23,42,0.68)'; rRect(400, 322, 366, 64, 12); ctx.fill();
+                ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+            }
             ctx.textAlign = 'left'; ctx.fillStyle = '#cbd5e1'; ctx.font = '800 10.5px Outfit, sans-serif';
             ctx.fillText('📜 Weighings:', 410, 334);
             if (!history.length) {
@@ -319,9 +333,11 @@
             }
             // Buttons
             for (const b of buttons()) {
-                ctx.fillStyle = 'rgba(15,23,42,0.95)'; rRect(b.x, b.y, b.w, b.h, 10); ctx.fill();
-                ctx.strokeStyle = b.col; ctx.lineWidth = 2; ctx.stroke();
-                ctx.textAlign = 'center'; ctx.fillStyle = b.col; ctx.font = '900 12px Outfit, sans-serif';
+                if (!real3D) {
+                    ctx.fillStyle = 'rgba(15,23,42,0.95)'; rRect(b.x, b.y, b.w, b.h, 10); ctx.fill();
+                    ctx.strokeStyle = b.col; ctx.lineWidth = 2; ctx.stroke();
+                }
+                ctx.textAlign = 'center'; ctx.fillStyle = real3D ? '#ffffff' : b.col; ctx.font = '900 12px Outfit, sans-serif';
                 ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 + 1);
             }
             // Flash banner
@@ -582,6 +598,8 @@
             syncHud();
         }
         function draw(overlayTitle, overlaySub) {
+            const real3D = look3D('untangle', ctx, { live: active, nodes, edges, crossed: crossedIdx, drag: dragId, done: nodes.length > 0 && crossedIdx.size === 0, play: PLAY });
+            if (!real3D) {
             const bg = ctx.createLinearGradient(0, 0, 0, H);
             bg.addColorStop(0, '#0b1026'); bg.addColorStop(1, '#1e1b4b');
             ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
@@ -590,13 +608,14 @@
             ctx.strokeStyle = 'rgba(56,189,248,0.22)'; ctx.lineWidth = 2;
             rRect(PLAY.x0, PLAY.y0, PLAY.x1 - PLAY.x0, PLAY.y1 - PLAY.y0, 18); ctx.stroke();
             ctx.fillStyle = 'rgba(2,6,23,0.78)'; ctx.fillRect(0, 0, W, 46);
+            }
             ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
             ctx.fillStyle = '#fde047'; ctx.font = '900 14px Outfit, sans-serif';
             ctx.fillText(`🕸️ UNTANGLE • Level ${levelIdx + 1}/${LEVELS}`, 16, 23);
             ctx.textAlign = 'right'; ctx.fillStyle = '#a5f3fc';
             ctx.fillText(`⏱ ${Math.ceil(timeLeft)}s  •  🏅 ${score}`, W - 16, 23);
             ctx.lineCap = 'round';
-            for (let i = 0; i < edges.length; i++) {
+            if (!real3D) for (let i = 0; i < edges.length; i++) {
                 const e = edges[i], a = nodes[e.a], b = nodes[e.b];
                 if (!a || !b) continue;
                 const crossed = crossedIdx.has(i);
@@ -605,7 +624,7 @@
                 ctx.lineWidth = crossed ? 4 : 3;
                 ctx.stroke();
             }
-            for (const n of nodes) {
+            if (!real3D) for (const n of nodes) {
                 const isDrag = dragId === n.id;
                 const r = isDrag ? 21 : 17;
                 ctx.beginPath(); ctx.arc(n.x + 2, n.y + 4, r, 0, Math.PI * 2);
@@ -620,7 +639,7 @@
                 ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.font = '900 13px Outfit, sans-serif';
                 ctx.fillText(String(n.id + 1), n.x, n.y + 1);
             }
-            ctx.textAlign = 'center'; ctx.fillStyle = '#94a3b8'; ctx.font = '700 11px Outfit, sans-serif';
+            ctx.textAlign = 'center'; ctx.fillStyle = real3D ? '#fff1cf' : '#94a3b8'; ctx.font = '700 11px Outfit, sans-serif';
             ctx.fillText('✋ Drag glowing nodes until NO lines cross (red = crossing)', W / 2, H - 8);
             if (levelSolved && !gameOver) {
                 const pulse = 1 + Math.sin(animT * 8) * 0.04;

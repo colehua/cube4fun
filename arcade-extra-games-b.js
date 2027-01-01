@@ -26,6 +26,10 @@
     // GAME 36: 🏒 CUBE AIR HOCKEY (NEON RINK TABLE!)
     // Silky hand-drag mallet with real velocity transfer & glowing neon sparks!
     // =========================================================================
+    // 🧊 A real 3D picture (arcade-look3d.js); without 3D a game draws its old one
+    const look3D = (id, ctx, state) => Boolean(global.Look3D && global.Look3D.draw(id, ctx, ctx.canvas.width, ctx.canvas.height, state)), skin3D = () => (global.CubeSkin && global.CubeSkin.isCustom() ? global.CubeSkin.getPalette() : null);
+    const edge3D = (on, ctx, text, x, y) => { if (!on) return; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(16, 20, 60, 0.85)'; ctx.strokeText(text, x, y); };
+
     (function initHockeyGame() {
         const canvas = document.getElementById('canvas-hockey');
         const ctx = canvas ? canvas.getContext('2d') : null;
@@ -748,6 +752,8 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#f472b6') {
+            const real3D = look3D('pinball', ctx, { bumpers: BUMPERS, walls: WALLS, flipL, flipR, ball, skin: skin3D() });
+            if (!real3D) {
             const g = ctx.createLinearGradient(0, 0, 0, H);
             g.addColorStop(0, '#1e1b4b'); g.addColorStop(1, '#090d1f');
             ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -798,8 +804,9 @@
                 }
             }
 
+            }
             // Bottom touch hint labels
-            ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = '800 12px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillStyle = real3D ? '#ffffff' : 'rgba(255,255,255,0.45)'; ctx.font = '800 12px Outfit, sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('◀ TAP LEFT FLIPPER', W * 0.25, H - 18);
             ctx.fillText('TAP RIGHT FLIPPER ▶', W * 0.75, H - 18);
 
@@ -1402,6 +1409,8 @@ if (!(global.CubeProps?.draw(ctx, 'bowlingball', ball.x, ball.y, ball.r * 2.1, {
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
+            const real3D = look3D('knife', ctx, { wheel: { x: WHEEL_X, y: WHEEL_Y, r: WHEEL_R }, bump: wheelShake, boss: stage % 4 === 0, angle: wheelAngle, stuck: stuckAngles, apples, flying: Boolean(flying), knifeY: flying ? flying.y : H - 82, left: knivesLeft, stage, skin: skin3D() });
+            if (!real3D) {
             const g = ctx.createLinearGradient(0, 0, 0, H);
             g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e293b');
             ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -1470,6 +1479,10 @@ if (!(global.CubeProps?.fit(ctx, 'knife', W / 2, ky + 6, 19, 74))) {
                 ctx.fillRect(22, H - 30 - i * 16, 22, 6);
             }
 
+            } else if (stage % 4 === 0) {
+                ctx.fillStyle = '#fde047'; ctx.font = '900 20px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                edge3D(true, ctx, `👑 BOSS STAGE ${stage}!`, W / 2, 62); ctx.fillText(`👑 BOSS STAGE ${stage}!`, W / 2, 62);
+            }
             ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of popups) {
                 ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeText(pp.text, pp.x, pp.y);
@@ -1767,6 +1780,8 @@ if (!(global.CubeProps?.fit(ctx, 'knife', W / 2, ky + 6, 19, 74))) {
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#facc15') {
+            const real3D = look3D('miner', ctx, { w: TILE_W, h: TILE_H, drillY: DRILL_Y, scroll: scrollY, x: drillX, vx: drillVx, rows, sparks, live: active, skin: skin3D() });
+            if (!real3D) {
             // Deep earth shaft backdrop (dark excavated tunnel behind dug blocks)
             ctx.fillStyle = '#1c1008';
             ctx.fillRect(0, 0, W, H);
@@ -1810,12 +1825,14 @@ if (!(global.CubeProps?.fit(ctx, 'knife', W / 2, ky + 6, 19, 74))) {
                 }
             }
 
+            }
             // Blast shockwave ring
             if (blastFlash > 0) {
                 ctx.strokeStyle = `rgba(251, 146, 60, ${blastFlash * 2})`; ctx.lineWidth = 6;
                 ctx.beginPath(); ctx.arc(drillX, DRILL_Y + 20, (0.5 - blastFlash) * 320, 0, Math.PI * 2); ctx.stroke();
             }
 
+            if (!real3D) {
             // Turbo Drill Rig Machine
             ctx.save();
             ctx.translate(drillX, DRILL_Y);
@@ -1832,6 +1849,7 @@ if (!(global.CubeProps?.fit(ctx, 'knife', W / 2, ky + 6, 19, 74))) {
                 ctx.fillStyle = sp.col; ctx.fillRect(sp.x - 2.5, sp.y - 2.5, 5, 5);
             }
 
+            }
             // Top Fuel Gauge & Blast Button Bar
             ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
             ctx.fillRect(0, 0, W, 48);

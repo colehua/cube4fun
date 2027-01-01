@@ -6,7 +6,11 @@
 (function (global) {
     'use strict';
     const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
-    const known = new Map(), hex = (c) => { if (typeof c !== 'string') return c; let v = known.get(c); if (!v) { const n = parseInt(c.slice(1, 7), 16); v = [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; known.set(c, v); } return v; }; // every colour is read only once
+    const known = new Map(), readColour = (c) => { // '#rrggbb', '#rgb', 'rgb(…)' and 'hsl(…)'
+        const m = /^(rgb|hsl)a?\(([^)]*)\)/.exec(c); if (!m) { const n = parseInt(c.length < 6 ? c.slice(1, 4).replace(/./g, '$&$&') : c.slice(1, 7), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+        const [p, q, r] = m[2].split(/[ ,/]+/).filter(Boolean).map(parseFloat); if (m[1] === 'rgb') return [p / 255, q / 255, r / 255];
+        const l = r / 100, a = q / 100 * Math.min(l, 1 - l), part = (n) => { const k = ((n + p / 30) % 12 + 12) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [part(0), part(8), part(4)];
+    }, hex = (c) => { if (typeof c !== 'string') return c; let v = known.get(c); if (!v) { if (known.size > 5000) known.clear(); known.set(c, v = readColour(c)); } return v; }; // every colour is read only once
     const CUBE = ['#f8fafc', '#ef4444', '#2563eb', '#22c55e', '#f97316', '#facc15'];
 
     // ---- Shapes. Every corner: place 3, direction 3, colour 3, own light 1. simple = for things that are far away: no cut edges, fewer corners

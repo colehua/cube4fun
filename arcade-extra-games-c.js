@@ -17,6 +17,9 @@
         drawOverlay, drawMiniCubie, registerGame, playAgain = () => false, againText = () => 'Tap or press START to play again!'
     } = Extra.helpers;
 
+    // 🧊 A real 3D picture (arcade-look3d.js); without 3D a game draws its old one
+    const look3D = (id, ctx, state) => Boolean(global.Look3D && global.Look3D.draw(id, ctx, ctx.canvas.width, ctx.canvas.height, state)), skin3D = () => (global.CubeSkin && global.CubeSkin.isCustom() ? global.CubeSkin.getPalette() : null);
+
     function pauseOthers(myId) {
         try {
             if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames(myId);
@@ -548,12 +551,15 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#38bdf8') {
+            const real3D = look3D('marbles', ctx, { live: active, me: myMarbles, rival: aiMarbles, mode, reveal: mode === 'reveal', right: revealCol === '#4ade80', hidden: onlineRole !== 'none' ? onlineHidden : rivalHidden, wager, aim: tossAim, going: tossing, x: marbleX, ai: aiTossX, skin: skin3D() });
+            if (!real3D) {
             // Warm sunset Korean Alleyway courtyard
             const bg = ctx.createLinearGradient(0, 0, 0, H);
             bg.addColorStop(0, '#7c2d12'); bg.addColorStop(0.45, '#b45309'); bg.addColorStop(1, '#451a03');
             ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, 60);
 
+            }
             // Marble pouches HUD
             ctx.fillStyle = '#4ade80'; ctx.font = '900 18px DynaPuff, sans-serif'; ctx.textAlign = 'left';
             ctx.fillText(`YOU: ${myMarbles} 🔮`, 20, 38);
@@ -562,6 +568,7 @@
             ctx.fillStyle = '#fb7185'; ctx.textAlign = 'right';
             ctx.fillText(`RIVAL: ${aiMarbles} 🔮`, W - 20, 38);
 
+            if (!real3D) {
             // Draw visual marble trays
             for (let i = 0; i < myMarbles; i++) {
                 ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
@@ -572,17 +579,20 @@
                 ctx.beginPath(); ctx.arc(W - 36 - (i % 10) * 20, 82 + Math.floor(i / 10) * 20, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             }
 
+            }
             if (mode === 'guess' || mode === 'reveal') {
-                drawMiniCubie(ctx, 180, 215, 58, { useSkin: true, body: '#065f46', stickers: ['#10b981', '#ffffff', '#34d399', '#047857'], lookX: 2.5 });
+                if (!real3D) {
+            drawMiniCubie(ctx, 180, 215, 58, { useSkin: true, body: '#065f46', stickers: ['#10b981', '#ffffff', '#34d399', '#047857'], lookX: 2.5 });
                 drawMiniCubie(ctx, W - 180, 215, 58, { body: '#1e293b', stickers: ['#f43f5e', '#facc15', '#38bdf8', '#a855f7'], lookX: -2.5 });
 
                 // Rival's closed hand mystery box
                 ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.roundRect(W / 2 - 120, 148, 240, 118, 18); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#ffffff'; ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
+            }
+            ctx.fillStyle = '#ffffff'; ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
                 if (mode === 'reveal') {
                     ctx.fillStyle = revealCol; ctx.font = '900 18px DynaPuff, sans-serif';
-                    ctx.fillText(revealMsg, W / 2, 214);
+                    if (real3D) ctx.fillText(revealMsg, W / 2, 196, 392); else ctx.fillText(revealMsg, W / 2, 214);
                 } else if (onlineRole !== 'none') {
                     const iHide = (onlineRole === 'host' && onlineTurn === 1) || (onlineRole === 'guest' && onlineTurn === 0);
                     const iGuess = !iHide;
@@ -610,28 +620,37 @@
                 for (let i = 0; i < wagers.length; i++) {
                     const bx = 172 + i * 96, by = 294;
                     const sel = wager === wagers[i];
-                    ctx.fillStyle = sel ? '#eab308' : '#1e293b'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
-                    ctx.beginPath(); ctx.roundRect(bx, by, 80, 40, 10); ctx.fill(); ctx.stroke();
+                    if (!real3D) {
+                        ctx.fillStyle = sel ? '#eab308' : '#1e293b'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+                        ctx.beginPath(); ctx.roundRect(bx, by, 80, 40, 10); ctx.fill(); ctx.stroke();
+                    }
                     ctx.fillStyle = sel ? '#0f172a' : '#ffffff'; ctx.font = '900 15px Outfit, sans-serif';
                     ctx.fillText(`Bet ${wagers[i]}`, bx + 40, by + 26);
                 }
 
                 // ODD / EVEN Call Buttons
-                ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.roundRect(108, 362, 232, 74, 16); ctx.fill(); ctx.stroke();
+                if (!real3D) {
+                    ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.roundRect(108, 362, 232, 74, 16); ctx.fill(); ctx.stroke();
+                }
                 ctx.fillStyle = '#ffffff'; ctx.font = '900 24px DynaPuff, sans-serif';
                 ctx.fillText('1️⃣ ODD (O)', 224, 407);
 
-                ctx.fillStyle = '#ec4899'; ctx.strokeStyle = '#fbcfe8'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.roundRect(380, 362, 232, 74, 16); ctx.fill(); ctx.stroke();
+                if (!real3D) {
+                    ctx.fillStyle = '#ec4899'; ctx.strokeStyle = '#fbcfe8'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.roundRect(380, 362, 232, 74, 16); ctx.fill(); ctx.stroke();
+                }
                 ctx.fillStyle = '#ffffff';
                 ctx.fillText('2️⃣ EVEN (E)', 496, 407);
             } else if (mode === 'toss') {
                 // Wall-Toss Bonus Round!
-                ctx.fillStyle = '#d97706'; ctx.fillRect(60, 175, 580, 120);
-                ctx.fillStyle = '#fde047'; ctx.fillRect(616, 168, 12, 134);
+                if (!real3D) {
+                    ctx.fillStyle = '#d97706'; ctx.fillRect(60, 175, 580, 120);
+                    ctx.fillStyle = '#fde047'; ctx.fillRect(616, 168, 12, 134);
+                }
                 ctx.fillStyle = '#ffffff'; ctx.font = '900 18px DynaPuff, sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText('🎯 BONUS WALL-TOSS! Land closest to the GOLD LINE!', W / 2, 152);
+                if (!real3D) {
                 // Rival marble marker
                 ctx.fillStyle = '#f43f5e'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.arc(aiTossX, 210, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -643,9 +662,11 @@
                 ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(140, 330, 440, 28, 14); ctx.fill();
                 ctx.fillStyle = '#22c55e'; ctx.fillRect(365, 330, 88, 28);
                 ctx.fillStyle = '#fde047'; ctx.fillRect(140 + tossAim * 428, 324, 12, 40);
-
-                ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.roundRect(210, 382, 300, 62, 16); ctx.fill(); ctx.stroke();
+                }
+                if (!real3D) {
+                    ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.roundRect(210, 382, 300, 62, 16); ctx.fill(); ctx.stroke();
+                }
                 ctx.fillStyle = '#ffffff'; ctx.font = '900 22px DynaPuff, sans-serif';
                 ctx.fillText('🔮 TAP / SPACE TO FLICK!', W / 2, 420);
             }

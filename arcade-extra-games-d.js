@@ -43,6 +43,10 @@
     // GAME 50: 🍉 SUIKA CUBE MERGE (PHYSICS JAR DROP & MERGE!)
     // Drop cube tiers into the glass jar — identical pairs merge into bigger cubes!
     // =========================================================================
+    // 🧊 A real 3D picture (arcade-look3d.js); without 3D a game draws its old one
+    const look3D = (id, ctx, state) => Boolean(global.Look3D && global.Look3D.draw(id, ctx, ctx.canvas.width, ctx.canvas.height, state)), skin3D = () => (global.CubeSkin && global.CubeSkin.isCustom() ? global.CubeSkin.getPalette() : null);
+    const edge3D = (on, ctx, text, x, y) => { if (!on) return; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(16, 20, 60, 0.85)'; ctx.strokeText(text, x, y); };
+
     (function initSuikaGame() {
         const canvas = document.getElementById('canvas-suika');
         const ctx = canvas ? canvas.getContext('2d') : null;
@@ -380,13 +384,16 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#f97316') {
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+            const amp3 = shakeT > 0 ? (shakeT / 0.45) * 9 : 0, now3 = performance.now(), r3 = TIERS[curTier].r + 2;
+            const real3D = look3D('suika', ctx, { left: JAR_L, right: JAR_R, bottom: JAR_B, line: LINE_Y, danger: dangerT, tiers: TIERS, balls, cur: curTier, next: nextTier, x: Math.max(JAR_L + r3, Math.min(JAR_R - r3, aimX)), shake: [Math.sin(now3 / 16) * amp3, Math.cos(now3 / 21) * amp3 * 0.6] });
+            if (!real3D) { ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H); }
             ctx.save();
             if (shakeT > 0) {
                 const amp = (shakeT / 0.45) * 9;
                 const nowMs = performance.now();
                 ctx.translate(Math.sin(nowMs / 16) * amp, Math.cos(nowMs / 21) * amp * 0.6);
             }
+            if (!real3D) {
             // Glass Jar walls
             ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
             ctx.fillRect(JAR_L, LINE_Y - 12, JAR_R - JAR_L, JAR_B - LINE_Y + 12);
@@ -429,6 +436,7 @@
                 ctx.fillText(t.label, b.x, b.y + b.r * 0.68);
             }
 
+            }
             // Delete-mode reticle: ring the cube under the finger/mouse
             if (active && deleteArmed && !overlayTitle) {
                 const target = ballAtPoint(aimX, aimY);
@@ -1133,6 +1141,8 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#38bdf8') {
+            const real3D = look3D('rhythm', ctx, { ox: OX, lane: LANE_W, hit: HIT_Y, cols: LANE_COLS, keys: LANE_KEYS, flash: laneFlash, notes });
+            if (!real3D) {
             ctx.fillStyle = '#090d1f'; ctx.fillRect(0, 0, W, H);
             for (let i = 0; i < 4; i++) {
                 const lx = OX + i * LANE_W;
@@ -1153,12 +1163,14 @@
                 ctx.beginPath(); ctx.roundRect(cx - 38, n.y - 16, 76, 32, 10); ctx.fill(); ctx.stroke();
             }
 
+            }
             if (combo >= 5) {
                 ctx.fillStyle = '#fde047'; ctx.font = '900 24px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                edge3D(real3D, ctx, `🔥 ${combo} COMBO (x${Math.min(4, 1 + Math.floor(combo / 10))})`, W / 2, 46);
                 ctx.fillText(`🔥 ${combo} COMBO (x${Math.min(4, 1 + Math.floor(combo / 10))})`, W / 2, 46);
             }
             ctx.font = '900 14px Outfit, sans-serif'; ctx.textAlign = 'center';
-            for (const pp of popups) { ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y); }
+            for (const pp of popups) { edge3D(real3D, ctx, pp.text, pp.x, pp.y); ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y); }
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }
 
@@ -1362,6 +1374,8 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#38bdf8') {
+            const real3D = look3D('asteroids', ctx, { ship, rocks, bullets, sparks, live: active, push: active && (keys.u || Boolean(ptrAim)), skin: skin3D() });
+            if (!real3D) {
             ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = 'rgba(255,255,255,0.4)';
             for (let i = 0; i < 40; i++) ctx.fillRect((i * 197) % W, (i * 131) % H, 2, 2);
@@ -1387,6 +1401,7 @@
                     global.CubeSkin.drawCube2D(ctx, -2, 0, 12, { grid: 2, radius: 2, lineWidth: 1.2 });
                 }
                 ctx.restore();
+            }
             }
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }
@@ -2452,6 +2467,8 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#facc15') {
+            const real3D = look3D('pacmaze', ctx, { n: N, cell: CELL, map: MAP, pellets, ghosts, me: pac, fright: frightT, live: active, skin: skin3D() });
+            if (!real3D) {
             ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, W, H);
             for (let r = 0; r < N; r++) {
                 for (let c = 0; c < N; c++) {
@@ -2484,6 +2501,7 @@
                 ctx.beginPath(); ctx.arc(pac.x + Math.cos(ang - 1.1) * CELL * 0.16, pac.y + Math.sin(ang - 1.1) * CELL * 0.16, 3, 0, Math.PI * 2); ctx.fill();
             }
 
+            }
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }
 
@@ -3082,6 +3100,8 @@ if (!(global.CubeProps?.draw(ctx, 'volleyball', ball.x, ball.y, ball.r * 2.1, { 
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#ec4899') {
+            const real3D = look3D('plinko', ctx, { slots: SLOTS, pegs, balls, aim: aimX, left: ballsLeft, skin: skin3D() });
+            if (!real3D) {
             ctx.fillStyle = '#090d1f'; ctx.fillRect(0, 0, W, H);
             ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.strokeRect(20, 20, W - 40, H - 36);
 
@@ -3115,8 +3135,12 @@ if (!(global.CubeProps?.draw(ctx, 'volleyball', ball.x, ball.y, ball.r * 2.1, { 
                     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 }
             }
+            } else {
+                ctx.fillStyle = '#ffffff'; ctx.font = '800 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`⚽ BALLS LEFT: ${ballsLeft} • TAP OR SPACE TO DROP!`, W / 2, 36);
+            }
             ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
-            for (const pp of popups) { ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y); }
+            for (const pp of popups) { edge3D(real3D, ctx, pp.text, pp.x, pp.y); ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y); }
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }
 
@@ -3631,8 +3655,12 @@ if (!(global.CubeProps?.draw(ctx, 'volleyball', ball.x, ball.y, ball.r * 2.1, { 
             return { x: ox + i * (tw + gap), y: 165, w: tw, h: th };
         }
 
+        let again3 = 0, last3 = []; // 🧊 while the colour flows, the 3D picture goes on
         function draw(overlayTitle = '', overlaySub = '', accent = '#22c55e') {
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+            const s3 = { rects: tubes.map((_, i) => getTubeRect(i)), tubes, pick: selected, palette: PALETTE, level, calm: !active }, real3D = tubes.length > 0 && look3D('colorsort', ctx, s3);
+            last3 = [overlayTitle, overlaySub, accent];
+            if (real3D && s3.more && !again3) again3 = requestAnimationFrame(() => { again3 = 0; if (isPanelActive('colorsort')) draw(...last3); });
+            if (!real3D) { ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H); }
             ctx.fillStyle = '#fde047'; ctx.font = '900 19px DynaPuff, sans-serif'; ctx.textAlign = 'left';
             ctx.fillText(`🧪 COLOR SORT LEVEL ${level} • Moves: ${moves}`, 20, 42);
 
@@ -3650,7 +3678,7 @@ if (!(global.CubeProps?.draw(ctx, 'volleyball', ball.x, ball.y, ball.r * 2.1, { 
             ctx.fillText('↩️ Undo', W - 173, 39);
             ctx.fillText('🔄 New', W - 68, 39);
 
-            for (let i = 0; i < tubes.length; i++) {
+            if (!real3D) for (let i = 0; i < tubes.length; i++) {
                 const rc = getTubeRect(i);
                 const lift = selected === i ? -22 : 0;
                 ctx.fillStyle = 'rgba(30, 41, 59, 0.75)';
@@ -3665,7 +3693,7 @@ if (!(global.CubeProps?.draw(ctx, 'volleyball', ball.x, ball.y, ball.r * 2.1, { 
                     ctx.beginPath(); ctx.roundRect(bx, by, rc.w - 12, 38, 8); ctx.fill(); ctx.stroke();
                 }
             }
-            ctx.fillStyle = '#94a3b8'; ctx.font = '700 14px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillStyle = real3D ? '#ffffff' : '#94a3b8'; ctx.font = '700 14px Outfit, sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('Tap one tube to lift its top Rubik color, then tap another tube to pour!', W / 2, H - 28);
             if (onlineRace) {
                 ctx.fillStyle = 'rgba(46, 16, 101, 0.88)'; ctx.fillRect(0, 92, W, 36);
@@ -3961,6 +3989,8 @@ if (!(global.CubeProps?.draw(ctx, 'volleyball', ball.x, ball.y, ball.r * 2.1, { 
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#f97316') {
+            const real3D = look3D('dragon', ctx, { me, foes, flames, orbs, shots: eShots, scroll, live: active, skin: skin3D() });
+            if (!real3D) {
             const sky = ctx.createLinearGradient(0, 0, 0, H);
             sky.addColorStop(0, '#1e1b4b'); sky.addColorStop(0.55, '#7c2d12'); sky.addColorStop(1, '#ea580c');
             ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
@@ -4003,6 +4033,7 @@ if (!(global.CubeProps?.draw(ctx, 'volleyball', ball.x, ball.y, ball.r * 2.1, { 
                 ctx.fillStyle = '#f59e0b';
                 ctx.beginPath(); ctx.moveTo(me.x - 10, me.y); ctx.lineTo(me.x - 32, me.y - 24 + flap); ctx.lineTo(me.x + 8, me.y - 12); ctx.closePath(); ctx.fill();
                 drawMiniCubie(ctx, me.x, me.y, 34, { useSkin: true, body: '#b45309', stickers: ['#facc15', '#f97316', '#ef4444', '#fde047'], stroke: '#fef08a', lookX: 2.5 });
+            }
             }
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }

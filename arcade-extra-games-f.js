@@ -164,6 +164,10 @@
     // GAME 1: ⚾ HOME RUN DERBY (baseball)
     // Night stadium batting! Fastballs, Curveballs, Changeups & Flaming Knuckleballs!
     // =========================================================================
+    // 🧊 A real 3D picture (arcade-look3d.js); without 3D a game draws its old one
+    const look3D = (id, ctx, state) => Boolean(global.Look3D && global.Look3D.draw(id, ctx, ctx.canvas.width, ctx.canvas.height, state)), skin3D = () => (global.CubeSkin && global.CubeSkin.isCustom() ? global.CubeSkin.getPalette() : null);
+    const edge3D = (on, ctx, text, x, y) => { if (!on) return; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(16, 20, 60, 0.85)'; ctx.strokeText(text, x, y); };
+
     (function initBaseballGame() {
         const ID = 'baseball';
         const canvas = document.getElementById('canvas-' + ID);
@@ -461,6 +465,9 @@
             ctx.save();
             if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
 
+            const swing3 = swingT > 0 ? clamp(1 - swingT / 0.28, 0, 1) : 0;
+            const real3D = look3D(ID, ctx, { board: [flight && flight.isHR ? `🚀 ${flight.shownDist} FT!` : 'CUBE STADIUM DERBY', `HR: ${hrs}   •   OUTS: ${outsLeft}   •   MAX: ${bestDist}ft`], crowd: crowdSeeds, pulse: crowdPulse, phase, phaseT, pitch: phase === 'pitch' ? pitch : null, flight: phase === 'flight' ? flight : null, sweet: phase === 'pitch' && pitch && Math.abs(pitch.z - 0.06) < 0.11, swing: swingT, angle: swingT > 0 ? lerp(-2.3, 1.35, Math.min(1, swing3 * 1.45)) : -2.15 + Math.sin(performance.now() * 0.006) * 0.08, skin: skin3D() });
+            if (!real3D) {
             // Night sky
             const sky = ctx.createLinearGradient(0, 0, 0, 215);
             sky.addColorStop(0, '#020617');
@@ -596,6 +603,7 @@
             }
             ctx.restore();
 
+            }
             // Pitch Type Badge
             if (pitch && (phase === 'windup' || phase === 'pitch')) {
                 rrect(ctx, 18, 16, 178, 44, 10);
@@ -613,6 +621,7 @@
                 ctx.fillText(`${pitch.mph} MPH`, 30, 52);
             }
 
+            if (!real3D) {
             // Incoming Pitch Ball + depth shadow
             if (phase === 'pitch' && pitch) {
                 // Ground shadow
@@ -712,6 +721,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
             ctx.stroke();
             ctx.restore();
 
+            }
             // Fireworks, sparks & popups
             updateAndDrawParticles(ctx, fireworks, 1 / 60, 120);
             updateAndDrawParticles(ctx, particles, 1 / 60, 320);
@@ -1861,6 +1871,8 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
             ctx.save();
             if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
 
+            const real3D = look3D(ID, ctx, { me: skier, y0: SKIER_Y, tracks, ramps, gates, hazards, snow: avalancheY, speed, live: active && !paused, skin: skin3D() });
+            if (!real3D) {
             // Alpine snow slope
             const snow = ctx.createLinearGradient(0, 0, 0, H);
             snow.addColorStop(0, '#e0f2fe');
@@ -1998,10 +2010,12 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                 ctx.fill();
             }
 
+            }
             // Danger label on avalanche
             ctx.fillStyle = '#0f172a';
             ctx.font = '900 13px DynaPuff, Outfit, sans-serif';
             ctx.textAlign = 'center';
+            if (real3D) { ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeText(`❄️ AVALANCHE — ${Math.max(0, Math.round((SKIER_Y - avalancheY) * 0.4))}m BEHIND!`, W / 2, Math.max(20, avalancheY - 12)); }
             ctx.fillText(`❄️ AVALANCHE — ${Math.max(0, Math.round((SKIER_Y - avalancheY) * 0.4))}m BEHIND!`, W / 2, Math.max(20, avalancheY - 12));
 
             updateAndDrawParticles(ctx, particles, 1 / 60, 40);
@@ -3394,7 +3408,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
         // 3 Sweeping Neon Grand Prix Circuits!
         const CIRCUITS = [
             {
-                name: 'Neon Monza',
+                name: 'Sunny Oval',
                 ctrl: [
                     [200, 92], [530, 92], [635, 165], [610, 265],
                     [465, 265], [440, 355], [565, 398], [210, 398],
@@ -3402,7 +3416,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                 ]
             },
             {
-                name: 'Tokyo Chicane',
+                name: 'Lantern Chicane',
                 ctrl: [
                     [165, 86], [565, 86], [638, 175], [545, 240],
                     [628, 345], [525, 405], [270, 385], [160, 402],
@@ -3410,7 +3424,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                 ]
             },
             {
-                name: 'Cyber Monaco',
+                name: 'Harbour Loop',
                 ctrl: [
                     [220, 84], [555, 102], [632, 200], [560, 375],
                     [390, 402], [320, 290], [215, 398], [94, 340],
@@ -3420,7 +3434,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
         ];
 
         const AI_STYLES = [
-            { name: 'Red Bull', col: '#ef4444', pace: 0.96 },
+            { name: 'Ruby Rocket', col: '#ef4444', pace: 0.96 },
             { name: 'Solar GT', col: '#facc15', pace: 0.92 },
             { name: 'Emerald', col: '#22c55e', pace: 0.89 },
             { name: 'Violet X', col: '#a855f7', pace: 0.85 },
@@ -3754,6 +3768,8 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
 
         function draw(overlayTitle, overlaySub, accent) {
             ctx.save();
+            const real3D = look3D(ID, ctx, { idx: gpIdx % CIRCUITS.length, track: trackPts, half: ROAD_HALF, pads: boostPads, cars: cars.map((c) => { const mine = onlineRole !== 'none' ? c.humanSlot === onlineSlot : !!c.isPlayer, own = mine ? skin3D() : null; return { x: c.x, y: c.y, ang: c.ang, mine, col: own ? own.primary : c.col, speed: active ? Math.abs(c.spd || 0) : 0, boost: (c.boostT || 0) > 0 }; }) });
+            if (!real3D) {
             // Deep neon grass infield
             ctx.fillStyle = '#064e3b';
             ctx.fillRect(0, 0, W, H);
@@ -3832,6 +3848,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                 ctx.restore();
             }
 
+            }
             const carPic = (c) => { // a real racing car from above
                 const mine = onlineRole !== 'none' ? (c.humanSlot === onlineSlot) : !!c.isPlayer;
                 const sk = (mine && global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
@@ -3844,7 +3861,7 @@ if (!(global.CubeProps?.draw(ctx, 'baseball', flight.bx, flight.by, flight.br * 
                 ctx.translate(c.x, c.y);
                 ctx.rotate(c.ang);
                 // Shadow
-if (!(carPic(c))) {
+if (!real3D && !(carPic(c))) {
                 ctx.fillStyle = 'rgba(0,0,0,0.4)';
                 rrect(ctx, -15, -7, 32, 18, 5);
                 ctx.fill();
@@ -4124,6 +4141,8 @@ if (!(carPic(c))) {
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 28 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
         function draw(ot, os, oc) {
+            const real3D = look3D(ID, ctx, { cx: CX, cy: CY, r: BR, sectors: SECTORS, darts: stuckDarts, aim: active && !paused ? { x: aimX, y: aimY, both: phase === 'aimY' } : null });
+            if (!real3D) {
             ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.arc(CX, CY, BR + 22, 0, Math.PI * 2); ctx.fill();
             for (let i = 0; i < 20; i++) {
@@ -4152,8 +4171,9 @@ if (!(carPic(c))) {
                     ctx.beginPath(); ctx.moveTo(CX - BR - 20, aimY); ctx.lineTo(CX + BR + 20, aimY); ctx.stroke();
                 }
             }
+            }
             ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
-            for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
+            for (const pp of pops) { edge3D(real3D, ctx, pp.txt, pp.x, pp.y); ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             ctx.textBaseline = 'alphabetic';
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#facc15');
         }
@@ -4318,6 +4338,8 @@ if (!(carPic(c))) {
         function draw(ot, os, oc) {
             ctx.save();
             if (shake > 0) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+            const real3D = look3D(ID, ctx, { logs, flying, side, chop: chopAnim, dizzy, live: active, skin: skin3D() });
+            if (!real3D) {
             const g = ctx.createLinearGradient(0, 0, 0, H);
             g.addColorStop(0, '#0f172a'); g.addColorStop(0.75, '#1e3a8a'); g.addColorStop(1, '#14532d');
             ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -4352,6 +4374,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
                 ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
                 if (!trunk(-38, -22, 76, 44, f.col)) { ctx.fillStyle = f.col; ctx.fillRect(-38, -22, 76, 44); } ctx.restore();
             }
+            }
             // Fury Bar (in a race: the time), in front of the tree
             ctx.fillStyle = '#1e293b'; ctx.fillRect(W / 2 - 140, 18, 280, 18);
             ctx.fillStyle = fury > 35 ? '#fb923c' : '#ef4444'; ctx.fillRect(W / 2 - 140, 18, 280 * (fury / 100), 18);
@@ -4359,15 +4382,16 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
             // Karate Cubie
             const px = W / 2 + side * 98 + (chopAnim > 0 ? -side * 22 : 0);
             ctx.save(); if (dizzy > 0) { ctx.translate(px, H - 70); ctx.rotate(Math.sin(performance.now() / 130) * 0.22); ctx.translate(-px, 70 - H); }
-            drawMiniCubie(ctx, px, H - 94, 48, { useSkin: true, body: '#ef4444', stickers: ['#ffffff', '#fde047', '#ef4444', '#1e293b'] }); ctx.restore();
+            if (!real3D) drawMiniCubie(ctx, px, H - 94, 48, { useSkin: true, body: '#ef4444', stickers: ['#ffffff', '#fde047', '#ef4444', '#1e293b'] }); ctx.restore();
             if (dizzy > 0) { // stars go around the head, and a ring shows how long
                 const now = performance.now() / 1000; ctx.save(); ctx.textAlign = 'center'; ctx.font = '22px sans-serif'; for (let k = 0; k < 5; k++) { const a = now * 5 + k * Math.PI * 0.4; ctx.globalAlpha = Math.sin(a) > 0 ? 1 : 0.55; ctx.fillText(k % 2 ? '💫' : '⭐', px + Math.cos(a) * 44, H - 132 + Math.sin(a) * 11); } ctx.globalAlpha = 1;
                 ctx.font = '900 26px Outfit, sans-serif'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(2,6,23,0.85)'; const t = `😵 DIZZY ${Math.ceil(dizzy)}`; ctx.strokeText(t, px, H - 160); ctx.fillStyle = '#fde047'; ctx.fillText(t, px, H - 160);
                 ctx.fillStyle = '#0f172a'; ctx.fillRect(px - 50, H - 152, 100, 7); ctx.fillStyle = '#facc15'; ctx.fillRect(px - 50, H - 152, 100 * dizzy / DIZZY, 7); ctx.restore();
             }
             ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.font = '900 18px Outfit, sans-serif'; ctx.textAlign = 'center';
+            if (real3D) ctx.fillStyle = 'rgba(255,255,255,0.92)'; edge3D(real3D, ctx, '◀ TAP LEFT', 120, H - 24); edge3D(real3D, ctx, 'TAP RIGHT ▶', W - 120, H - 24);
             ctx.fillText('◀ TAP LEFT', 120, H - 24); ctx.fillText('TAP RIGHT ▶', W - 120, H - 24);
-            for (const pp of pops) { ctx.fillStyle = pp.col; ctx.font = '900 18px Outfit, sans-serif'; ctx.fillText(pp.txt, pp.x, pp.y); }
+            for (const pp of pops) { ctx.fillStyle = pp.col; ctx.font = '900 18px Outfit, sans-serif'; edge3D(real3D, ctx, pp.txt, pp.x, pp.y); ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             ctx.restore();
             if (race) { drawRace(); if (race.over) [ot, os, oc] = raceEnd(); if (race.over) os += performance.now() - race.overAt > 1800 ? ' • Tap to play again!' : ''; }
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#fb923c');
@@ -4578,6 +4602,8 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 24 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
         function draw(ot, os, oc) {
+            const real3D = look3D(ID, ctx, { hx: HX, hy: HY, stones, cur, drag, sweep: sweepBoost });
+            if (!real3D) {
             ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = '#0c4a6e'; ctx.fillRect(0, 0, W, 24); ctx.fillRect(0, H - 24, W, 24);
             // Target House rings
@@ -4596,6 +4622,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
                 ctx.beginPath(); ctx.arc(s.x, s.y, s.r - 5, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#fde047'; ctx.fillRect(s.x - 5, s.y - 3, 10, 6);
             }
+            }
             if (onlineRole !== 'none') {
                 const hName = (onlineRoster[0] && onlineRoster[0].name) || 'Blue';
                 const gName = (onlineRoster[1] && onlineRoster[1].name) || 'Red';
@@ -4610,7 +4637,7 @@ if (!(global.CubeProps?.ready() && (global.CubeProps.bar(ctx, l.branch < 0 ? bx 
                 ctx.fillText(sweepBoost > 0 ? '🧹 SWEEPING ICE!!' : '🧹 TAP FAST TO SWEEP ICE!', W / 2, H - 36);
             }
             ctx.font = '900 17px Outfit, sans-serif'; ctx.textAlign = 'center';
-            for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
+            for (const pp of pops) { edge3D(real3D, ctx, pp.txt, pp.x, pp.y); ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#38bdf8');
         }
         function loop(ts) {

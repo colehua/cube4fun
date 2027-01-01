@@ -273,7 +273,7 @@
 
         const pattern = (name) => { if (patterns[name] === undefined) { const m = material(name); let p = null; try { p = m ? ctx.createPattern(m, 'repeat') : null; } catch (_) { p = null; } patterns[name] = p; } return patterns[name]; };
         function may() { // is light wanted for this drawing call?
-            if (level === 0 || quiet || beat < 2) return false; // while the page loads, more than 100 hidden games draw their first picture
+            if (level === 0 || quiet || beat < 2 || (global.Look3D && global.Look3D.busy)) return false; // while the page loads, more than 100 hidden games draw their first picture
             if (beat >= lookAgain) { lookAgain = beat + 20; hidden = canvas.offsetWidth === 0; }
             if (hidden) return false;
             if (frame !== beat) { frame = beat; work = 0; }

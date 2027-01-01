@@ -11,6 +11,9 @@
 (function (global) {
     'use strict';
 
+    // 🧊 A real 3D picture (arcade-look3d.js); without 3D a game draws its old one
+    const look3D = (id, ctx, state) => Boolean(global.Look3D && global.Look3D.draw(id, ctx, ctx.canvas.width, ctx.canvas.height, state)), skin3D = () => (global.CubeSkin && global.CubeSkin.isCustom() ? global.CubeSkin.getPalette() : null);
+
     function makeShared(id, canvasId) {
         const Extra = global.ExtraArcadeGames;
         const H_API = Extra && Extra.helpers;
@@ -511,6 +514,8 @@
         }
         function draw(overlayTitle, overlaySub) {
             const fl = FLOORS[floorIdx];
+            const real3D = look3D('shadowmaze', ctx, { live: active, level: fl, no: floorIdx, me: thief, guards, gems, got: gems.filter(g => g.got).length, ready: gems.every(g => g.got), smoke: smokeCloud, caught, ray: (x, y, a, d) => castRay(x, y, a, d, fl.walls), skin: skin3D() });
+            if (!real3D) {
             ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, W, H);
             // Subtle mansion floor tiles
             ctx.strokeStyle = 'rgba(148,163,184,0.06)'; ctx.lineWidth = 1;
@@ -584,6 +589,7 @@
             }
             ctx.font = '15px sans-serif'; ctx.fillText('🥷', thief.x, thief.y + 1);
 
+            }
             // Top strip
             ctx.fillStyle = 'rgba(12,18,38,0.92)'; ctx.fillRect(0, 0, W, 48);
             ctx.fillStyle = '#fde047'; ctx.font = '900 14px Outfit, sans-serif'; ctx.textAlign = 'left';

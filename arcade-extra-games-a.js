@@ -108,19 +108,23 @@
         const cv = ctx.canvas, seen = Math.min(1.4, Math.max(0.35, (cv && cv.clientWidth > 0 ? cv.clientWidth : w) / w)); // how big the picture is on the screen
         ctx.save();
         const box = layOut(ctx, w, h, String(title), String(sub || 'Tap screen or press START to play!'), seen), bx = (w - box.width) / 2, by = (h - box.high) / 2;
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.5)';
+        const sunny = Boolean(global.Look3D && global.Look3D.onTop && global.Look3D.onTop(ctx)), blue = sunny ? ctx.createLinearGradient(0, by, 0, by + box.high) : null; // over a 3D picture: a bright blue card
+        if (blue) { blue.addColorStop(0, '#2f8bff'); blue.addColorStop(1, '#1c57d6'); ctx.globalAlpha = 0.95; }
+        ctx.fillStyle = sunny ? 'rgba(10, 30, 80, 0.3)' : 'rgba(2, 6, 23, 0.5)';
         ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.93)';
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 3;
+        ctx.fillStyle = sunny ? blue : 'rgba(15, 23, 42, 0.93)';
+        ctx.strokeStyle = sunny ? '#ffffff' : accent;
+        ctx.lineWidth = sunny ? 6 : 3;
         ctx.beginPath();
         ctx.roundRect(bx, by, box.width, box.high, 20);
         ctx.fill();
         ctx.stroke();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = accent;
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = sunny ? '#ffe14a' : accent;
         ctx.font = `900 ${box.big}px DynaPuff, Outfit, sans-serif`;
+        if (sunny) { ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(8, 28, 90, 0.65)'; ctx.strokeText(title, w / 2, by + 20 + box.big / 2); }
         ctx.fillText(title, w / 2, by + 20 + box.big / 2);
         ctx.fillStyle = '#f1f5f9';
         ctx.font = `700 ${box.size}px DynaPuff, Outfit, sans-serif`;

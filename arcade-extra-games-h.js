@@ -18,6 +18,8 @@
         isPanelActive, isTypingTarget, getCanvasPoint,
         drawOverlay, drawMiniCubie, registerGame, playAgain = () => false, againText = () => 'Tap or press START to play again!'
     } = Extra.helpers;
+    // 🧊 A real 3D picture (arcade-look3d.js); without 3D a game draws its old one
+    const look3D = (id, ctx, state) => Boolean(global.Look3D && global.Look3D.draw(id, ctx, ctx.canvas.width, ctx.canvas.height, state));
 
     function pauseOthers(myId) {
         try {
@@ -523,7 +525,9 @@
             ctx.save();
             drawDarkBg(ctx, W, H, '#081224', '#0f172a', 'rgba(56,189,248,0.05)');
             fx.applyShake(ctx);
+            const at3 = (r, c) => (active && r >= 0 && c >= 0 ? { r, c } : null), real3D = look3D(ID, ctx, { cols, rows, cell: cellSz, ox, oy, stage, grid, hover: at3(hoverR, hoverC), cur: at3(curR, curC), lost: phase === 'lost', boom: exploded });
 
+            if (!real3D) {
             // Board frame
             const bw = cols * cellSz, bh = rows * cellSz;
             ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
@@ -609,6 +613,7 @@
                 }
             }
 
+            }
             // Right HUD Panel
             ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
@@ -1142,8 +1147,10 @@
             const tNow = performance.now() / 1000;
 
             // Column hover glow beam + preview disc (supports P1 Cyan & P2 Red in 2P!)
-            const twoP = is2P();
-            if (active && !paused && roundPhase === 'play' && (turn === 1 || twoP) && !falling) {
+            const twoP = is2P(), mine3 = active && !paused && roundPhase === 'play' && (turn === 1 || twoP) && !falling;
+            const real3D = look3D(ID, ctx, { cols: COLS, rows: ROWS, cell: CELL, bx: BX, by: BY, board, fall: falling ? { col: falling.col, y: falling.y, player: falling.player } : null, aim: mine3 ? { col: hoverCol, player: turn } : null, hover: hoverCol, win: winLine });
+            if (!real3D) {
+            if (mine3) {
                 const colX = BX + hoverCol * CELL;
                 ctx.fillStyle = turn === 1 ? 'rgba(34, 211, 238, 0.11)' : 'rgba(244, 63, 94, 0.13)';
                 rRect(ctx, colX + 3, BY - 52, CELL - 6, bh + 54, 10);
@@ -1217,6 +1224,8 @@
                 ctx.lineTo(BX + b[1] * CELL + CELL / 2, BY + b[0] * CELL + CELL / 2);
                 ctx.stroke();
                 ctx.restore();
+            }
+
             }
 
             // Right HUD Sidebar
@@ -2622,7 +2631,9 @@
             const twoP = is2P();
             const allPlayerMoves = (active && (turn === 1 || twoP) && !anim && phase === 'play') ? getAllMoves(board, turn, chainPiece) : [];
             const forcedJump = allPlayerMoves.length > 0 && allPlayerMoves[0].capR >= 0;
+            const real3D = look3D(ID, ctx, { n: N, cell: CELL, ox: OX, oy: OY, board, sel: selected, cur: active ? { r: curR, c: curC } : null, must: forcedJump ? allPlayerMoves.map((m) => ({ r: m.fr, c: m.fc })) : [], anim, moves: validMoves, king: isKing });
 
+            if (!real3D) {
             // Squares
             for (let r = 0; r < N; r++) {
                 for (let c = 0; c < N; c++) {
@@ -2680,6 +2691,7 @@
                 ctx.restore();
             }
 
+            }
             // Right HUD Panel
             ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
@@ -3579,7 +3591,8 @@
             drawDarkBg(ctx, W, H, '#04101e', '#0c1c30', 'rgba(34,211,238,0.05)');
             fx.applyShake(ctx);
 
-            const bw = COLS * CELL, bh = ROWS * CELL;
+            const bw = COLS * CELL, bh = ROWS * CELL, at3 = (r, c) => (active && r >= 0 && c >= 0 ? { r, c } : null);
+            const real3D = look3D(ID, ctx, { cols: COLS, rows: ROWS, cell: CELL, ox: OX, oy: OY, grid, mask: BASE_MASK, start: startRow, end: endRow, linked: phase === 'clear', hover: at3(hoverR, hoverC), cur: at3(curR, curC), pulse: flowPulse });
             // Top bar with surge timer
             ctx.textAlign = 'left';
             ctx.fillStyle = '#38bdf8';
@@ -3604,6 +3617,7 @@
             ctx.font = '900 12px Outfit, sans-serif';
             ctx.fillText(`⚡ SURGE COUNTDOWN: ${timeLeft.toFixed(1)}s`, barX + barW / 2, barY + 11.5);
 
+            if (!real3D) {
             // Board Frame
             ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
@@ -3648,6 +3662,7 @@
                 }
             }
 
+            }
             // Right side legend
             ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
@@ -4037,6 +4052,11 @@
             ctx.save();
             drawDarkBg(ctx, W, H, '#0a0f24', '#161233', 'rgba(168,85,247,0.055)');
             fx.applyShake(ctx);
+            const piece3 = dragging && tray[dragging.idx] ? tray[dragging.idx] : kbdSlot >= 0 ? tray[kbdSlot] : null, snap3 = !piece3 ? null : dragging && tray[dragging.idx] ? dragging.snap : canPlace(piece3, kbdR, kbdC) ? { r: kbdR, c: kbdC } : null, full3 = snap3 ? previewClears(piece3, snap3.r, snap3.c) : { fullR: [], fullC: [] };
+            const real3D = look3D(ID, ctx, {
+                n: N, cell: CELL, ox: OX, oy: OY, board, slots: SLOTS, flash: flashCells, rowsHot: [...full3.fullR], colsHot: [...full3.fullC], ghost: snap3 ? { ...snap3, cells: piece3.cells, col: piece3.col } : null, pick: dragging ? dragging.idx : kbdSlot,
+                tray: tray.map((p) => (p ? { cells: p.cells, cols: p.cols, rows: p.rows, col: p.col, fits: pieceFitsAnywhere(p) } : null)), drag: dragging && tray[dragging.idx] ? { i: dragging.idx, x: dragging.x, y: dragging.isTouch ? dragging.y - 58 : dragging.y, piece: tray[dragging.idx] } : null
+            });
 
             // Flanking Info Panels (left & right of 8x8 grid)
             ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
@@ -4079,6 +4099,7 @@
             ctx.fillText('Keys: 1-3 + Arrows', 617, 274);
             ctx.fillText('+ Space to drop', 617, 290);
 
+            if (!real3D) {
             // 8x8 Grid Housing
             const bw = N * CELL;
             ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
@@ -4167,6 +4188,7 @@
                 ctx.restore();
             }
 
+            }
             fx.draw(ctx);
             ctx.restore();
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent || '#a855f7');
@@ -4694,6 +4716,13 @@
             ctx.save();
             drawDarkBg(ctx, W, H, '#081020', '#111827', 'rgba(56,189,248,0.045)');
 
+            const tiles3 = [];
+            for (let r = 0; r < 6; r++) {
+                const text = r === curRow && !flipAnim ? curGuess : rows[r].letters, states = rows[r].states, turning = Boolean(flipAnim && flipAnim.row === r), shift = (r === shakeRow && shakeTimer > 0) ? Math.sin(shakeTimer * 48) * 7 : 0;
+                for (let c = 0; c < 5; c++) tiles3.push({ x: GRID_OX + c * (TILE_SZ + TILE_GAP) + shift, y: GRID_OY + r * (TILE_SZ + TILE_GAP), ch: text[c] || '', state: states ? states[c] : '', flipping: turning, flip: turning ? clamp((flipAnim.timer - c * 0.12) / 0.3, 0, 1) : 0, pop: r === curRow && c === popCol && popTimer > 0 ? 1 + Math.sin((popTimer / 0.14) * Math.PI) * 0.16 : 1 });
+            }
+            const real3D = look3D(ID, ctx, { x: GRID_OX, y: GRID_OY, size: TILE_SZ, gap: TILE_GAP, tiles: tiles3, keys: KEY_RECTS, state: keyStates, solved: wordsSolved });
+
             // Left Streak Card
             ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
@@ -4758,6 +4787,7 @@
                 font: '900 12px Outfit, sans-serif'
             });
 
+            if (!real3D) {
             // 6x5 Word Grid
             for (let r = 0; r < 6; r++) {
                 const rowShake = (r === shakeRow && shakeTimer > 0) ? Math.sin(shakeTimer * 48) * 7 : 0;
@@ -4807,6 +4837,7 @@
                 }
             }
 
+            }
             // Toast Pill
             if (toastTimer > 0 && toastMsg) {
                 ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
@@ -4821,7 +4852,7 @@
             }
 
             // On-Canvas Full QWERTY Keyboard
-            for (const kr of KEY_RECTS) {
+            if (!real3D) for (const kr of KEY_RECTS) {
                 const st = keyStates[kr.key];
                 const bg = st === 'green' ? '#16a34a' : st === 'yellow' ? '#ca8a04' : st === 'gray' ? '#1e293b' : '#334155';
                 const stroke = kr.key === 'ENTER' ? '#38bdf8' : kr.key === '⌫' ? '#f87171' : st ? 'rgba(255,255,255,0.22)' : 'rgba(148,163,184,0.35)';
@@ -5141,6 +5172,8 @@
             }
         }
         function draw(ot, os, oc) {
+            const real3D = look3D(ID, ctx, { x: GX, y: GY, cell: CS, grid, fixed, sel, keys: [1, 2, 3, 4, 5, 6].map((d) => ({ d, x: 505 + ((d - 1) % 2) * 86, y: 105 + Math.floor((d - 1) / 2) * 84, w: 72, h: 68 })) });
+            if (!real3D) {
             ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
             for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
                 const x = GX + c * CS, y = GY + r * CS;
@@ -5168,6 +5201,7 @@
                 ctx.beginPath(); ctx.roundRect(bx, by, 72, 68, 12); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = '#fde047'; ctx.font = '900 28px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText(String(d), bx + 36, by + 35);
+            }
             }
             ctx.textBaseline = 'alphabetic';
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#38bdf8');
@@ -5284,6 +5318,8 @@
         }
         function draw(ot, os, oc) {
             const a = ART[idx % ART.length];
+            const real3D = look3D(ID, ctx, { no: idx, x: GX, y: GY, cell: CS, state, col: a.col, rowsText: rowClues.map((q) => q || [0]), colsText: colClues.map((q) => q || [0]) });
+            if (!real3D) {
             ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = '#fde047'; ctx.font = '800 13px Outfit, sans-serif'; ctx.textAlign = 'right';
             for (let r = 0; r < 8; r++) ctx.fillText((rowClues[r] || [0]).join(' '), GX - 10, GY + r * CS + 25);
@@ -5298,6 +5334,7 @@
                 ctx.fillRect(x + 2, y + 2, CS - 4, CS - 4);
                 ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, CS, CS);
                 if (v === 2) { ctx.fillStyle = '#94a3b8'; ctx.font = '900 20px Outfit, sans-serif'; ctx.fillText('✕', x + CS / 2, y + 27); }
+            }
             }
             // Mode toggle button
             ctx.fillStyle = markMode ? '#ef4444' : '#0284c7';
@@ -5426,10 +5463,14 @@
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 30 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
         function draw(ot, os, oc) {
+            const real3D = look3D(ID, ctx, { cam: camY, blocks, hook: hook ? { ...hook, x: W / 2 + Math.sin(hook.ang) * 195 } : null, fall: falling });
+            if (!real3D) {
             const g = ctx.createLinearGradient(0, 0, 0, H);
             g.addColorStop(0, '#020617'); g.addColorStop(1, '#1e3a8a');
             ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+            }
             ctx.save(); ctx.translate(0, camY);
+            if (!real3D) {
             const floor3 = (x, y, w, h, col) => { // one floor of a house: painted wall, lit windows, a concrete edge
                 if (!global.CubeProps?.ready()) return false;
                 global.CubeProps.plate(ctx, x, y, w, h, col, 3);
@@ -5459,8 +5500,9 @@ if (!(floor3(falling.x, falling.y, falling.w, falling.h, falling.col))) {
                 ctx.beginPath(); ctx.roundRect(falling.x, falling.y, falling.w, falling.h, 5); ctx.fill(); ctx.stroke();
 }
             }
+            }
             ctx.font = '900 18px Outfit, sans-serif'; ctx.textAlign = 'center';
-            for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
+            for (const pp of pops) { if (real3D) { ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(12,24,64,0.85)'; ctx.strokeText(pp.txt, pp.x, pp.y); } ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             ctx.restore();
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#facc15');
         }

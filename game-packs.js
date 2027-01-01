@@ -12,6 +12,8 @@
         s: 'polarity shadowmaze beatmaker orbitsling railswitch alchemylab', t: 'mintdetective untangle boomerang', u: 'cubegarden', v: 'gobblox', w: 'obby', x: 'bonkdummy', y: 'smashfest', z: 'hideseek', za: 'tycoon', zb: 'jumper'
     };
     const NEEDS_3D = 'uvwxyz', ALSO = { circle: 'arcade-chat.js', hideseek: 'arcade-chat.js', tycoon: 'arcade-chat.js', jumper: 'book-art.js' }, packOf = {}; for (const k of Object.keys(WHERE)) for (const id of WHERE[k].split(' ')) packOf[id] = `${X}${k}.js`;
+    // Real 3D pictures of the flat games: a game opens without waiting, and its 3D picture comes a moment later
+    const LOOK = { a: 'breaker snake flappy space pong catch bubble dodge balloon tetris crush jump golf', b: 'mine connect4 checkers pipes blocks wordle sudoku nonogram tower', c: 'suika colorsort rhythm asteroids pacmaze plinko dragon pinball knife miner', d: 'angry jetpack fruit billiards climb laser whip brawl vampire sub', e: 'baseball ski f1 darts karate curling', f: 'sniper zombie heli wizard pirate ninja bomber turret alien', g: 'burger piano bossrush marbles shadowmaze mintdetective untangle' }, lookOf = {}; for (const k of Object.keys(LOOK)) for (const id of LOOK[k].split(' ')) lookOf[id] = `arcade-look3d-${k}.js`;
     const files = () => global.GAME_PACK_FILES || [], base = (f) => f.split('?')[0], state = {}; // state: file -> promise, then .ok = true
     const isMega = (id) => /^m_/.test(id) || id === 'mega200' || (Array.isArray(global.MEGA_200_GAMES) && global.MEGA_200_GAMES.some((g) => g && g.id === id));
     function needs(id) { // the files that a game needs, in the right order
@@ -19,6 +21,7 @@
         if (isMega(String(id))) list.push('arcade-mega-200-art.js', 'arcade-mega-200-engines-a.js', 'arcade-mega-200-engines-c.js', 'arcade-mega-200-engines-b.js'); else if (!own) return []; else { if (NEEDS_3D.includes(own.slice(X.length, X.length + 1))) list.push('arcade-mini3d.js'); if (ALSO[id]) list.push(ALSO[id]); if (own !== list[0]) list.push(own); }
         return list.filter((f) => files().some((q) => base(q) === f));
     }
+    const soon = (id) => (lookOf[id] && !has(lookOf[id]) ? loadAll(['arcade-mini3d.js', 'book-art.js', 'arcade-look3d.js', 'arcade-look3d-kit.js', lookOf[id]].filter((f) => files().some((q) => base(q) === f))).then(() => true, () => false) : Promise.resolve(Boolean(lookOf[id])));
     const has = (f) => Boolean(state[f] && state[f].ok), ready = (id) => needs(id).every(has);
     function load(f) {
         if (state[f]) return state[f].p; const s = state[f] = { ok: false }, src = files().find((q) => base(q) === f);
@@ -48,5 +51,5 @@
         try { await loadAll([`${X}a.js`, ...needs(wish)]); } catch (_) {}
         for (let round = 0; round < 3; round++) { let left = 0; for (const f of files().map(base)) if (!has(f)) { await rest(); try { await load(f); } catch (_) { left++; } } if (!left) break; await nap(4000); }
     }
-    global.GamePacks = { ready, needs, open, load, background, packOf, isOpen: () => Boolean(sign && !sign.hidden) };
+    global.GamePacks = { ready, needs, soon, lookOf, open, load, background, packOf, isOpen: () => Boolean(sign && !sign.hidden) };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -36,7 +36,7 @@
     <script src="arcade-face-net.js?v=1"></script>
     <script src="arcade-accounts.js?v=sync38"></script>
     <script src="arcade-world.js?v=1" defer></script>
-    <script src="arcade-studio-fx.js?v=11"></script>
+    <script src="arcade-studio-fx.js?v=12"></script>
     <script src="arcade-props.js?v=5"></script>
     <script src="arcade-hopper-world.js?v=1"></script>
     <script src="arcade-block3d.js?v=5"></script>
@@ -44,7 +44,7 @@
     <script src="arcade-realism-fx.js?v=5"></script>
     <script src="arcade-multiplayer.js?v=12"></script>
     <script src="arcade-likes-history.js?v=8"></script>
-    <script src="game-home.js?v=13"></script>
+    <script src="game-home.js?v=14"></script>
     <script src="arcade-admin.js?v=2" defer></script>
     <style>
         @media (prefers-reduced-motion: no-preference) {
@@ -10161,7 +10161,7 @@
                         <button type="button" class="games-picker-item" data-game-search="pirate pirate broadside pirate ships ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('pirate')"><span>🏴‍☠️ Pirate Broadside</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="ninja shadow dash blade shadow blade ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('ninja')"><span>🥷 Shadow Dash Blade</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="bomber cube bomberman bomberman ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('bomber')"><span>💣 Cube Bomberman</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="turret missile command missile defense ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('turret')"><span>🛸 Missile Command</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="turret sky shield missile rocket defense ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('turret')"><span>🛸 Sky Shield</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="brawler dungeon knight dungeon knight ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('brawler')"><span>⚔️ Dungeon Knight</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="gladiator colosseum arena colosseum ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('gladiator')"><span>🛡️ Colosseum Arena</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="alien ufo abduction ufo abduction ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('alien')"><span>👽 UFO Abduction</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
@@ -16423,11 +16423,11 @@
             </div>
 
             <!-- ============================================== -->
-            <!-- GAME 94: 🛸 MISSILE COMMAND -->
+            <!-- GAME 94: 🛸 SKY SHIELD -->
             <!-- ============================================== -->
             <div id="panel-turret" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🛸 Missile Command <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <h2 class="game-title-text">🛸 Sky Shield <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="turret-score">0</span></span>
                         <span>WAVE: <span id="turret-stat2">1</span></span>
@@ -16447,7 +16447,7 @@
                             </div>
                             <div class="switch-bezel-center">
                                 <button id="btn-turret-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('turret')" title="Pause / Resume (P)">⏸️ Pause</button>
-                                <button id="btn-turret-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('turret')" title="Start / Restart 🛸 Missile Command">
+                                <button id="btn-turret-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('turret')" title="Start / Restart 🛸 Sky Shield">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -16460,7 +16460,7 @@
                             </div>
                         </div>
                         <div class="fs-canvas-fit">
-                            <canvas id="canvas-turret" class="arcade-canvas" width="720" height="480" title="🛸 Missile Command"></canvas>
+                            <canvas id="canvas-turret" class="arcade-canvas" width="720" height="480" title="🛸 Sky Shield"></canvas>
                         </div>
                     </div>
                 </div>
@@ -19203,10 +19203,10 @@
 
     <!-- ARCADE SYNTHESIS & GAME ENGINE SCRIPT -->
     <script>window.OBBY_ROBOTS = 'obby-robots.js?v=1'; // the runs of the robots in the race of Cube Obby: they come when somebody races against a robot</script>
-    <script>window.BOOK_FILES = ['arcade-mini3d.js?v=5', 'book-art.js?v=2', 'book-stories.js?v=1', 'book-fun.js?v=1', 'book-library.js?v=1']; // the giant library: these files come when somebody opens the books</script>
+    <script>window.BOOK_FILES = ['arcade-mini3d.js?v=6', 'book-art.js?v=2', 'book-stories.js?v=1', 'book-fun.js?v=1', 'book-library.js?v=1']; // the giant library: these files come when somebody opens the books</script>
     <script src="cubecraft-books.js?v=9"></script>
     <script src="arcade-mega-200-catalog.js?v=4"></script>
-    <script src="game-packs.js?v=5"></script>
+    <script src="game-packs.js?v=6"></script>
     <script>if (window.GameHome) window.GameHome._start();</script>
     <script>
         // ==========================================
@@ -19769,7 +19769,7 @@
             if (gameId === 'runner' && typeof runnerActive !== 'undefined' && !runnerActive && typeof renderRunnerIdle === 'function') {
                 renderRunnerIdle();
             } else if (gameId === 'snake' && typeof snakeActive !== 'undefined' && !snakeActive && typeof drawSnake === 'function') {
-                drawSnake();
+                if (!look3DHold('snake', sCtx, paintSnake3D, '🐍 CUBE SNAKE', 'Tap the garden or press ▶ to play!')) drawSnake();
             } else if (gameId === 'breaker' && typeof breakerActive !== 'undefined' && !breakerActive && typeof renderBreakerIdle === 'function') {
                 renderBreakerIdle();
             } else if (gameId === 'space' && typeof spaceActive !== 'undefined' && !spaceActive && typeof renderSpaceIdle === 'function') {
@@ -19821,6 +19821,7 @@
             // The code of this game is not here yet: it loads now, then the game opens
             if (window.GamePacks && window.GAME_PACK_FILES && !window.GamePacks.ready(gameId)) { window.GamePacks.open(gameId, (id) => window.switchGame(id)); return; }
             if (window.GameHome) window.GameHome.leave(gameId);
+            if (window.GamePacks && window.GamePacks.soon) window.GamePacks.soon(gameId); // its 3D picture
             currentActiveGameId = gameId || 'runner';
             document.querySelectorAll('.game-tab-btn').forEach(b => {
                 b.classList.remove('active');
@@ -20170,7 +20171,7 @@
             { id: 'pirate', label: '🏴‍☠️ Pirate Broadside' },
             { id: 'ninja', label: '🥷 Shadow Dash Blade' },
             { id: 'bomber', label: '💣 Cube Bomberman' },
-            { id: 'turret', label: '🛸 Missile Command' },
+            { id: 'turret', label: '🛸 Sky Shield' },
             { id: 'brawler', label: '⚔️ Dungeon Knight' },
             { id: 'gladiator', label: '🛡️ Colosseum Arena' },
             { id: 'alien', label: '👽 UFO Abduction' },
@@ -27196,6 +27197,45 @@
         if (window.CubeProps) { Object.assign(Prop, window.CubeProps); window.CubeProps.load(); }
         const propsReady = () => Boolean(window.CubeProps && window.CubeProps.ready());
 
+        // 🧊 Real 3D pictures for the flat games (arcade-look3d.js). Without 3D a game draws its old picture.
+        const look3D = (id, ctx, state) => Boolean(window.Look3D && ctx && window.Look3D.draw(id, ctx, ctx.canvas.width, ctx.canvas.height, state));
+        const look3DSkin = () => ((window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null);
+        const look3DPop = (ctx, p) => window.Look3D.plain(() => window.Look3D.kit.pop(ctx, p.text, p.x, p.y, p.color));
+        // Two games draw inside their rules: with a 3D picture they get this pen, and it draws nothing
+        const look3DNothing = new Proxy({ valueOf: () => 0, toString: () => '' }, { get: (o, k) => (k in o ? o[k] : typeof k === 'symbol' ? undefined : (o[k] = () => look3DNothing)), set: () => true });
+        const look3DPen = (id, ctx) => (window.Look3D && window.Look3D.on(id) ? look3DNothing : ctx);
+        // A card ("Tap to play", "Paused", "You lose") over a 3D picture. The picture goes on moving behind the card.
+        let look3DCard = null, look3DBusy = false;
+        function look3DAgain() {
+            const q = look3DCard;
+            if (!q || look3DBusy || !window.Look3D || !window.Look3D.on(q.id)) return false;
+            look3DBusy = true;
+            window.Look3D.quiet(true);
+            try {
+                if (q.paint() === false) return false;
+                window.Look3D.plain(() => window.Look3D.kit.card(q.ctx, q.ctx.canvas.width, q.ctx.canvas.height, q.title, q.sub));
+            } finally { look3DBusy = false; window.Look3D.quiet(false); }
+            return true;
+        }
+        function look3DHold(id, ctx, paint, title, sub) { look3DCard = { id, ctx, paint, title, sub }; return look3DAgain(); }
+        function look3DGo(id) { if (!look3DBusy && look3DCard && look3DCard.id === id) look3DCard = null; } // the game runs: no card
+        (function look3DCards() {
+            const t = performance.now(), panel = look3DCard && !document.hidden ? document.getElementById(`panel-${look3DCard.id}`) : null;
+            if (panel && panel.classList.contains('active')) look3DAgain();
+            setTimeout(look3DCards, Math.min(1000, Math.max(50, (performance.now() - t) * 5)));
+        })();
+        // How many steps of 1/60 second a game must do now: the same speed on every screen, also when the computer is slow
+        const stepClock = {};
+        function stepsNow(id) {
+            const now = performance.now(), q = stepClock[id] || (stepClock[id] = { at: now, left: 0 }), gap = now - q.at;
+            q.at = now;
+            if (!(gap > 0.5) || gap > 400 || (gap > 12 && gap < 22)) return 1;
+            q.left = Math.min(4, q.left + gap / (1000 / 60));
+            const n = Math.floor(q.left + 0.02);
+            q.left = Math.max(0, q.left - n);
+            return n;
+        }
+
         // ==========================================
         // 3. GAME 1: CUBE RUNNER 3D (3-LANE HIGHWAY DASH)
         // ==========================================
@@ -30551,6 +30591,7 @@ if (!(mechOk)) {
         let snakeActive = false;
         let snakePaused = false;
         let snakeInterval = null;
+        let snakeOld = null, snakeStepAt = 0, snakeGliding = false; // for the 3D picture: where every piece was one step before
         let snakeBest = parseInt(localStorage.getItem('cube_snake_best') || '3', 10);
         document.getElementById('snake-best').textContent = snakeBest;
 
@@ -30626,6 +30667,8 @@ if (!(mechOk)) {
         function startSnakeGame() {
             getAudioContext();
             snakeActive = true;
+            snakeOld = null;
+            look3DGo('snake');
             snakePaused = false;
             snake = [{x: 10, y: 10}, {x: 9, y: 10}, {x: 8, y: 10}];
             snakeDir = 'RIGHT';
@@ -30653,6 +30696,7 @@ if (!(mechOk)) {
                     btn.classList.add('paused');
                     btn.innerHTML = '▶️ Resume';
                 }
+                if (look3DHold('snake', sCtx, paintSnake3D, '⏸️ PAUSED', 'Tap Resume or press P to go on!')) return;
                 sCtx.fillStyle = 'rgba(2, 6, 23, 0.78)';
                 sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
                 sCtx.font = '24px "DynaPuff", cursive';
@@ -30664,6 +30708,7 @@ if (!(mechOk)) {
                 sCtx.fillText('Click Resume or press P to continue playing', snakeCanvas.width / 2, snakeCanvas.height / 2 + 25);
             } else {
                 playSfx('resume');
+                look3DGo('snake');
                 if (btn) {
                     btn.classList.remove('paused');
                     btn.innerHTML = '⏸️ Pause';
@@ -30697,6 +30742,9 @@ if (!(mechOk)) {
                 }
             }
 
+            snakeOld = snake.slice();
+            snakeStepAt = performance.now();
+            snakeGlide();
             snake.unshift(head);
 
             // Food check
@@ -30721,7 +30769,19 @@ if (!(mechOk)) {
         }
 
         let snakeLawn = null;
+        const paintSnake3D = () => look3D('snake', sCtx, { grid, snake, food: snakeFood, old: snakeOld, part: snakeActive ? (performance.now() - snakeStepAt) / 110 : 1, skin: look3DSkin() });
+        function snakeGlide() { // pictures between two steps
+            if (snakeGliding || !window.Look3D || !window.Look3D.on('snake')) return;
+            snakeGliding = true;
+            const go = () => {
+                if (!snakeActive || snakePaused) { snakeGliding = false; return; }
+                drawSnake();
+                requestAnimationFrame(go);
+            };
+            requestAnimationFrame(go);
+        }
         function drawSnake() {
+            if (paintSnake3D()) return;
             sCtx.fillStyle = '#020617';
             sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
             if (propsReady()) { // a mown lawn, so you see every step
@@ -30780,6 +30840,7 @@ if (!(mechOk)) {
             snakePaused = false;
             clearInterval(snakeInterval);
             playSfx('crash');
+            if (!look3DHold('snake', sCtx, paintSnake3D, '💥 CRASH! GAME OVER', `Length: ${snake.length}  •  Record: ${snakeBest}  •  Tap to play again!`)) {
             sCtx.fillStyle = 'rgba(0, 0, 0, 0.8)';
             sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
             sCtx.font = '22px "DynaPuff", cursive';
@@ -30789,6 +30850,7 @@ if (!(mechOk)) {
             sCtx.font = '15px "Outfit", sans-serif';
             sCtx.fillStyle = '#ffffff';
             sCtx.fillText(`Final Length: ${snake.length}  |  Record: ${snakeBest}`, snakeCanvas.width / 2, snakeCanvas.height / 2 + 25);
+            }
             document.getElementById('btn-snake-start').textContent = '▶ Play Again';
             const pauseBtn = document.getElementById('btn-snake-pause');
             if (pauseBtn) {
@@ -30840,9 +30902,15 @@ if (!(mechOk)) {
             }
         }
 
+        function paintBreaker3D() {
+            for (let c = 0; c < brickCols; c++) for (let r = 0; r < brickRows; r++) { bricks[c][r].x = c * (brickW + brickPadding) + brickOffsetLeft; bricks[c][r].y = r * (brickH + brickPadding) + brickOffsetTop; }
+            return look3D('breaker', bCtx, { bricks, brickW, brickH, paddle: { x: paddleX, w: paddleWidth, h: paddleHeight }, ball: { x: ballX, y: ballY, r: ballRadius }, drops: breakerDrops, skin: look3DSkin() });
+        }
+
         function renderBreakerIdle() {
             if (!bCtx || !bCanvas) return;
             initBricks();
+            if (look3DHold('breaker', bCtx, paintBreaker3D, '🧱 CUBE BRICK BREAKER', 'Tap the screen or press ▶ to play! Catch the falling coins!')) return;
             bCtx.fillStyle = '#020617';
             bCtx.fillRect(0, 0, bCanvas.width, bCanvas.height);
             for (let c = 0; c < brickCols; c++) {
@@ -30905,6 +30973,7 @@ if (!(mechOk)) {
             getAudioContext();
             const upg = (typeof getArcadeUpgrades === 'function') ? getArcadeUpgrades() : {};
             breakerActive = true;
+            look3DGo('breaker');
             breakerPaused = false;
             breakerScore = 0;
             paddleWidth = 90 + (upg.dash || 0) * 10;
@@ -30944,6 +31013,7 @@ if (!(mechOk)) {
                     btn.classList.add('paused');
                     btn.innerHTML = '▶️ Resume';
                 }
+                if (look3DHold('breaker', bCtx, paintBreaker3D, '⏸️ PAUSED', 'Tap the wall or press P to go on!')) return;
                 bCtx.fillStyle = 'rgba(2, 6, 23, 0.78)';
                 bCtx.fillRect(0, 0, bCanvas.width, bCanvas.height);
                 bCtx.font = '24px "DynaPuff", cursive';
@@ -30955,6 +31025,7 @@ if (!(mechOk)) {
                 bCtx.fillText('Click Resume or press P to continue playing', bCanvas.width / 2, bCanvas.height / 2 + 25);
             } else {
                 playSfx('resume');
+                look3DGo('breaker');
                 if (btn) {
                     btn.classList.remove('paused');
                     btn.innerHTML = '⏸️ Pause';
@@ -30999,8 +31070,17 @@ if (!(mechOk)) {
             if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveBreakerPaddle(24);
         });
 
+        const breakerPen = bCtx; // the real pen of the brick game
         function breakerLoop() {
+            for (let n = stepsNow('breaker'); n > 0 && breakerActive && !breakerPaused; n--) breakerStep();
             if (!breakerActive || breakerPaused) return;
+            paintBreaker3D();
+            breakerAnimId = requestAnimationFrame(breakerLoop);
+        }
+
+        function breakerStep() {
+            if (!breakerActive || breakerPaused) return;
+            const bCtx = look3DPen('breaker', breakerPen);
             bCtx.fillStyle = '#020617';
             bCtx.fillRect(0, 0, bCanvas.width, bCanvas.height);
             const upg = (typeof getArcadeUpgrades === 'function') ? getArcadeUpgrades() : {};
@@ -31152,13 +31232,12 @@ if (!(mechOk)) {
 
             ballX += ballDx;
             ballY += ballDy;
-
-            breakerAnimId = requestAnimationFrame(breakerLoop);
         }
 
         function gameOverBreaker() {
             breakerActive = false;
             breakerPaused = false;
+            if (!look3DHold('breaker', bCtx, paintBreaker3D, '💥 GAME OVER!', `Score: ${breakerScore}  •  Best: ${breakerBest}  •  Tap to play again!`)) {
             bCtx.fillStyle = 'rgba(0, 0, 0, 0.8)';
             bCtx.fillRect(0, 0, bCanvas.width, bCanvas.height);
             bCtx.font = '24px "DynaPuff", cursive';
@@ -31168,6 +31247,7 @@ if (!(mechOk)) {
             bCtx.font = '15px "Outfit", sans-serif';
             bCtx.fillStyle = '#ffffff';
             bCtx.fillText(`Final Score: ${breakerScore}  |  Best: ${breakerBest}`, bCanvas.width / 2, bCanvas.height / 2 + 25);
+            }
             document.getElementById('btn-breaker-start').textContent = '▶ Play Again';
             const pauseBtn = document.getElementById('btn-breaker-pause');
             if (pauseBtn) {
@@ -31216,8 +31296,14 @@ if (!(mechOk)) {
             el.textContent = spaceShields <= 0 ? '💥' : '🛡️'.repeat(spaceShields);
         }
 
+        function paintSpace3D() {
+            const c = getSpaceSkinColors(), up = (typeof getArcadeUpgrades === 'function') ? getArcadeUpgrades() : {};
+            return look3D('space', spCtx, { x: playerShipX, y: playerShipY, lasers: spaceLasers, foes: rogueCubies, drops: spaceDrops, bits: spaceParticles, ship: { body: c.body, wing: c.wing }, hot: (up.blaster || 0) >= 3 });
+        }
+
         function renderSpaceIdle() {
             if (!spCtx || !spCanvas) return;
+            if (look3DHold('space', spCtx, paintSpace3D, '🚀 SPACE SCRAMBLE', 'Tap the screen or press ▶ to play! Shoot the cube monsters!')) return;
             spCtx.clearRect(0, 0, spCanvas.width, spCanvas.height);
             spCtx.fillStyle = '#020617';
             spCtx.fillRect(0, 0, spCanvas.width, spCanvas.height);
@@ -31272,6 +31358,7 @@ if (!(mechOk)) {
             getAudioContext();
             const upg = (typeof getArcadeUpgrades === 'function') ? getArcadeUpgrades() : {};
             spaceActive = true;
+            look3DGo('space');
             spacePaused = false;
             spaceScore = 0;
             spaceShields = 3 + Math.ceil((upg.shield || 0) / 2);
@@ -31303,6 +31390,7 @@ if (!(mechOk)) {
                     btn.classList.add('paused');
                     btn.innerHTML = '▶️ Resume';
                 }
+                if (look3DHold('space', spCtx, paintSpace3D, '⏸️ PAUSED', 'Tap Resume or press P to go on!')) return;
                 spCtx.fillStyle = 'rgba(2, 6, 23, 0.78)';
                 spCtx.fillRect(0, 0, spCanvas.width, spCanvas.height);
                 spCtx.font = '24px "DynaPuff", cursive';
@@ -31314,6 +31402,7 @@ if (!(mechOk)) {
                 spCtx.fillText('Click Resume or press P to continue playing', spCanvas.width / 2, spCanvas.height / 2 + 25);
             } else {
                 playSfx('resume');
+                look3DGo('space');
                 if (btn) {
                     btn.classList.remove('paused');
                     btn.innerHTML = '⏸️ Pause';
@@ -31382,8 +31471,17 @@ if (!(mechOk)) {
             if (e.code === 'Space') { e.preventDefault(); shootSpaceLaser(); }
         });
 
+        const spacePen = spCtx; // the real pen of the space game
         function spaceLoop() {
+            for (let n = stepsNow('space'); n > 0 && spaceActive && !spacePaused; n--) spaceStep();
             if (!spaceActive || spacePaused) return;
+            paintSpace3D();
+            spaceAnimId = requestAnimationFrame(spaceLoop);
+        }
+
+        function spaceStep() {
+            if (!spaceActive || spacePaused) return;
+            const spCtx = look3DPen('space', spacePen);
             spaceFrame++;
             spCtx.fillStyle = '#020617';
             spCtx.fillRect(0, 0, spCanvas.width, spCanvas.height);
@@ -31553,14 +31651,13 @@ if (!(mechOk)) {
             spCtx.fillRect(-3, -18, 6, 8);
             }
             spCtx.restore();
-
-            spaceAnimId = requestAnimationFrame(spaceLoop);
         }
 
         function gameOverSpace() {
             spaceActive = false;
             spacePaused = false;
             playSfx('crash');
+            if (!look3DHold('space', spCtx, paintSpace3D, '💥 SHIELDS DESTROYED!', `Score: ${spaceScore}  •  Best: ${spaceBest}  •  Tap to play again!`)) {
             spCtx.fillStyle = 'rgba(0, 0, 0, 0.8)';
             spCtx.fillRect(0, 0, spCanvas.width, spCanvas.height);
             spCtx.font = '24px "DynaPuff", cursive';
@@ -31570,6 +31667,7 @@ if (!(mechOk)) {
             spCtx.font = '15px "Outfit", sans-serif';
             spCtx.fillStyle = '#ffffff';
             spCtx.fillText(`Final Score: ${spaceScore}  |  Best: ${spaceBest}`, spCanvas.width / 2, spCanvas.height / 2 + 25);
+            }
             document.getElementById('btn-space-start').textContent = '▶ Play Again';
             const pauseBtn = document.getElementById('btn-space-pause');
             if (pauseBtn) {
@@ -33171,10 +33269,22 @@ if (!(mechOk)) {
             }
         }
 
+        function paintFlappy3D(idle) {
+            const size = idle ? 44 : 30, rot = idle ? Math.sin(performance.now() / 400) * 0.1 : flappyReady ? Math.sin(flappyFrame * 0.09) * 0.1 : Math.min(0.45, Math.max(-0.42, flappyVy * 0.08));
+            return look3D('flappy', fCtx, {
+                floor: 20, scroll: flappyScrollX, moving: flappyActive && !flappyPaused, list: idle ? [] : flappyObstacles, coins: idle ? [] : flappyCoins, bits: idle ? [] : flappyParticles,
+                me: { x: idle ? flappyCanvas.width / 2 : 130, y: idle ? 84 + Math.sin(performance.now() / 300) * 9 : flappyY + 15, size, rot, boost: flappyWingBoost, skin: look3DSkin() ? look3DSkin().stickers9 : null },
+                shield: idle ? 0 : flappyInvulnTimer > 0 ? 2 : flappyShieldCharges > 0 ? 1 : 0
+            });
+        }
+
         function drawFlappy() {
             if (!fCtx) return;
             const w = flappyCanvas.width;
             const h = flappyCanvas.height;
+            look3DGo('flappy');
+            const real3D = paintFlappy3D(false);
+            if (!real3D) {
 
             drawFlappyBackdrop(w, h);
 
@@ -33290,8 +33400,11 @@ if (!(mechOk)) {
             }
             fCtx.restore();
 
+            }
+
             // Draw floating score/coin popups
             for (let pop of flappyPopups) {
+                if (real3D) { if (pop.life > 0) look3DPop(fCtx, pop); continue; }
                 fCtx.save();
                 fCtx.globalAlpha = Math.max(0, pop.life);
                 fCtx.font = 'bold 17px "DynaPuff", cursive';
@@ -33332,6 +33445,7 @@ if (!(mechOk)) {
 
         function renderFlappyIdle() {
             if (!fCtx) return;
+            if (look3DHold('flappy', fCtx, () => paintFlappy3D(true), '🪂 FLAPPY CUBIE', 'Press ▶ START, then tap the screen to fly!')) return;
             const w = flappyCanvas.width;
             const h = flappyCanvas.height;
 
@@ -33408,7 +33522,7 @@ if (!(mechOk)) {
 
             // Draw interactive Game Over screen directly on canvas
             if (fCtx) {
-                fCtx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+                fCtx.fillStyle = 'rgba(2, 6, 23, 0.62)';
                 fCtx.fillRect(0, 0, flappyCanvas.width, flappyCanvas.height);
 
                 fCtx.font = '28px "DynaPuff", cursive';
@@ -34117,6 +34231,9 @@ if (!(mechOk)) {
         function drawPongScene(overlayTitle, overlaySub) {
             if (!pongCtx || !pongCanvas) return;
             const w = pongCanvas.width, h = pongCanvas.height;
+            if (overlayTitle && !look3DBusy) { if (look3DHold('pong', pongCtx, () => drawPongScene(), overlayTitle, overlaySub)) return; } else look3DGo('pong');
+            const real3D = (!window.Cube3D || window.Cube3D.isEnabled('pong')) && look3D('pong', pongCtx, { padW: PONG_PADDLE_W, padH: PONG_PADDLE_H, left: { x: 24, y: pongPlayerY }, right: { x: w - 24 - PONG_PADDLE_W, y: pongAiY }, ball: pongBall, scores: [pongPlayerScore, pongAiScore], skin: look3DSkin() });
+            if (!real3D) {
             const C3 = window.Cube3D;
             const use3D = Boolean(C3 && C3.isEnabled('pong'));
             pongCtx.fillStyle = '#040b1d';
@@ -34216,9 +34333,11 @@ if (!(mechOk)) {
             pongCtx.fillStyle = 'rgba(255, 0, 127, 0.25)';
             pongCtx.fillText(String(pongAiScore), w * 0.75, 62);
 
+            }
             // Floating popups
             for (let i = pongPopups.length - 1; i >= 0; i--) {
                 const p = pongPopups[i];
+                if (real3D) { look3DPop(pongCtx, p); continue; }
                 pongCtx.font = 'bold 20px "DynaPuff", cursive';
                 pongCtx.fillStyle = p.color;
                 pongCtx.fillText(p.text, p.x, p.y);
@@ -34604,6 +34723,9 @@ if (!(mechOk)) {
         function drawCatchScene(overlayTitle, overlaySub) {
             if (!catchCtx || !catchCanvas) return;
             const w = catchCanvas.width, h = catchCanvas.height;
+            if (overlayTitle && !look3DBusy) { if (look3DHold('catch', catchCtx, () => drawCatchScene(), overlayTitle, overlaySub)) return; } else look3DGo('catch');
+            const real3D = look3D('catch', catchCtx, { x: catchBasketX, top: h - 42, w: CATCH_BASKET_W, magnet: catchMagnetTimer > 0, items: catchItems, skin: look3DSkin() });
+            if (!real3D) {
             const bg = catchCtx.createLinearGradient(0, 0, 0, h);
             bg.addColorStop(0, '#071330');
             bg.addColorStop(1, '#111827');
@@ -34698,10 +34820,12 @@ if (!(mechOk)) {
                 }
             }
 
+            }
             // Popups
             catchCtx.textAlign = 'center';
             for (let i = 0; i < catchPopups.length; i++) {
                 const p = catchPopups[i];
+                if (real3D) { look3DPop(catchCtx, p); continue; }
                 catchCtx.font = 'bold 18px "DynaPuff", cursive';
                 catchCtx.fillStyle = p.color;
                 catchCtx.fillText(p.text, p.x, p.y);
@@ -36640,6 +36764,14 @@ if (!(mechOk)) {
         function drawBubbleScene(overlayTitle, overlaySub) {
             if (!bubbleCtx || !bubbleCanvas) return;
             const w = bubbleCanvas.width, h = bubbleCanvas.height;
+            if (overlayTitle && !look3DBusy) { if (look3DHold('bubble', bubbleCtx, () => drawBubbleScene(), overlayTitle, overlaySub)) return; } else look3DGo('bubble');
+            const cells = [];
+            for (let r = 0; r < BUB_ROWS; r++) for (let c = 0; c < ((r % 2 === 1) ? BUB_COLS - 1 : BUB_COLS); c++) if (bubbleGrid[r] && bubbleGrid[r][c] >= 0) cells.push({ ...bubbleCellPos(r, c), c: bubbleGrid[r][c] });
+            const real3D = look3D('bubble', bubbleCtx, {
+                colors: BUB_COLORS, grid: cells, r: BUB_R - 0.5, danger: 28 + (BUB_ROWS - 1) * BUB_ROW_H - 6, shot: bubbleShot ? { x: bubbleShot.x, y: bubbleShot.y, c: bubbleShot.color } : null, fall: bubbleFalling.map((q) => ({ x: q.x, y: q.y, c: q.color })),
+                aim: bubbleActive && !bubblePaused && !bubbleShot ? bubbleAimAngle : null, turn: bubbleAimAngle, cur: bubbleCurColor, next: bubbleNextColor, pulse: bubbleSwitchPulse
+            });
+            if (!real3D) {
             bubbleCtx.fillStyle = '#040b1d';
             bubbleCtx.fillRect(0, 0, w, h);
 
@@ -36717,13 +36849,15 @@ if (!(mechOk)) {
             bubbleCtx.fillText('NEXT', 250, 386);
             drawMiniBubble(bubbleCtx, 250, 408, bubbleNextColor, 13);
 
+            }
+
             // Clickable In-Canvas "🔄 SWITCH" pill button on right of cannon
             {
                 const sb = BUB_SWITCH_BTN;
                 const r = 12;
                 bubbleCtx.save();
-                bubbleCtx.fillStyle = bubbleSwitchPulse > 0 ? '#0369a1' : '#1e293b';
-                bubbleCtx.strokeStyle = bubbleSwitchPulse > 0 ? '#fde047' : '#38bdf8';
+                bubbleCtx.fillStyle = real3D ? (bubbleSwitchPulse > 0 ? '#ff9a1f' : '#1c6fe0') : bubbleSwitchPulse > 0 ? '#0369a1' : '#1e293b';
+                bubbleCtx.strokeStyle = real3D ? '#ffffff' : bubbleSwitchPulse > 0 ? '#fde047' : '#38bdf8';
                 bubbleCtx.lineWidth = 2.5;
                 bubbleCtx.beginPath();
                 if (typeof bubbleCtx.roundRect === 'function') {
@@ -36744,6 +36878,7 @@ if (!(mechOk)) {
             // Popups
             for (let i = 0; i < bubblePopups.length; i++) {
                 const p = bubblePopups[i];
+                if (real3D) { look3DPop(bubbleCtx, p); continue; }
                 bubbleCtx.font = 'bold 18px "DynaPuff", cursive';
                 bubbleCtx.fillStyle = p.color;
                 bubbleCtx.fillText(p.text, p.x, p.y);
@@ -37448,6 +37583,9 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         function drawDodgeScene(overlayTitle, overlaySub) {
             if (!dodgeCtx || !dodgeCanvas) return;
             const w = dodgeCanvas.width, h = dodgeCanvas.height;
+            if (overlayTitle && !look3DBusy) { if (look3DHold('dodge', dodgeCtx, () => drawDodgeScene(), overlayTitle, overlaySub)) return; } else look3DGo('dodge');
+            const real3D = look3D('dodge', dodgeCtx, { me: { x: dodgePlayer.x, y: dodgePlayer.y, r: dodgePlayer.r, shield: dodgePlayer.shield, trail: dodgePlayer.trail, blink: dodgePlayer.invuln > 0 && Math.floor(dodgeFrame / 4) % 2 === 0 }, rocks: dodgeMeteors, goods: dodgePickups, warn: dodgeWarnings, ring: dodgeEmpRing, skin: look3DSkin() });
+            if (!real3D) {
             dodgeCtx.fillStyle = '#03081a';
             dodgeCtx.fillRect(0, 0, w, h);
 
@@ -37573,10 +37711,12 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             }
             dodgeCtx.restore();
 
+            }
             // Popups
             dodgeCtx.textAlign = 'center';
             for (let i = 0; i < dodgePopups.length; i++) {
                 const p = dodgePopups[i];
+                if (real3D) { look3DPop(dodgeCtx, p); continue; }
                 dodgeCtx.font = 'bold 18px "DynaPuff", cursive';
                 dodgeCtx.fillStyle = p.color;
                 dodgeCtx.fillText(p.text, p.x, p.y);
@@ -37920,6 +38060,9 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         function drawBalloonScene(overlayTitle, overlaySub) {
             if (!balloonCtx || !balloonCanvas) return;
             const w = balloonCanvas.width, h = balloonCanvas.height;
+            if (overlayTitle && !look3DBusy) { if (look3DHold('balloon', balloonCtx, () => drawBalloonScene(), overlayTitle, overlaySub)) return; } else look3DGo('balloon');
+            const real3D = look3D('balloon', balloonCtx, { slow: balloonSlowMo > 0, items: balloonItems.map((q) => ({ x: q.x + Math.sin(balloonFrame * 0.06 + q.wobblePhase) * 8, y: q.y, r: q.r, phase: q.wobblePhase, kind: q.kind, color: q.color })), bits: balloonSparks });
+            if (!real3D) {
             const grad = balloonCtx.createLinearGradient(0, 0, 0, h);
             grad.addColorStop(0, balloonSlowMo > 0 ? '#1e1b4b' : '#0c4a6e');
             grad.addColorStop(1, balloonSlowMo > 0 ? '#312e81' : '#020617');
@@ -37985,6 +38128,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
                 }
             }
 
+            }
             // Swipe trail
             if (balloonTrail.length > 1) {
                 balloonCtx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
@@ -37997,7 +38141,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             }
 
             // Sparks & popups
-            for (let i = 0; i < balloonSparks.length; i++) {
+            if (!real3D) for (let i = 0; i < balloonSparks.length; i++) {
                 const sp = balloonSparks[i];
                 balloonCtx.fillStyle = sp.color;
                 balloonCtx.fillRect(sp.x - 3, sp.y - 3, 6, 6);
@@ -38296,6 +38440,11 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
         function drawTetrisScene(overlayTitle, overlaySub) {
             if (!tetrisCtx || !tetrisCanvas) return;
             const w = tetrisCanvas.width, h = tetrisCanvas.height;
+            if (overlayTitle && !look3DBusy) { if (look3DHold('tetris', tetrisCtx, () => drawTetrisScene(), overlayTitle, overlaySub)) return; } else look3DGo('tetris');
+            let ghostY = tetrisPiece ? tetrisPiece.y : 0;
+            if (tetrisPiece) while (ghostY < TET_ROWS && !tetrisCollides(tetrisPiece.m, tetrisPiece.x, ghostY + 1)) ghostY++;
+            const real3D = look3D('tetris', tetrisCtx, { cell: TET_CELL, cols: TET_COLS, rows: TET_ROWS, ox: TET_OX, oy: TET_OY, board: tetrisBoard, piece: tetrisPiece, ghost: ghostY, next: tetrisNext, score: tetrisScore, lines: tetrisLines, level: tetrisLevel });
+            if (!real3D) {
             tetrisCtx.fillStyle = '#020617';
             tetrisCtx.fillRect(0, 0, w, h);
 
@@ -38379,6 +38528,7 @@ if (!(drawDunkNet(hx, hy, rr, sway))) {
             tetrisCtx.font = 'bold 11px "Outfit", sans-serif';
             tetrisCtx.fillText('4 LINES = +25 💰!', sx + 86, TET_OY + 300);
 
+            }
             if (overlayTitle) {
                 tetrisCtx.fillStyle = 'rgba(2, 6, 23, 0.85)';
                 tetrisCtx.fillRect(28, h * 0.30, w - 56, h * 0.36);
@@ -47704,6 +47854,10 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             if (!crushCtx || !crushCanvas) return;
             const ctx = crushCtx;
             const W = crushCanvas.width, H = crushCanvas.height;
+            if (overlayTitle && !look3DBusy) { if (look3DHold('crush', crushCtx, () => drawCrushScene(), overlayTitle, overlaySub)) return; } else look3DGo('crush');
+            const real3D = look3D('crush', crushCtx, { n: CRUSH_N, cell: CRUSH_CELL, pad: CRUSH_PAD, board: crushBoard, colors: CRUSH_COLORS.map((q) => q.fill), sel: crushSel, bits: crushParticles });
+            if (real3D) for (const row of crushBoard) for (const q of row || []) if (q && q.yOff < 0) q.yOff = Math.min(0, q.yOff + 14); // the sweets fall
+            if (!real3D) {
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(0, 0, W, H);
 
@@ -47754,10 +47908,11 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 }
             }
             ctx.restore();
+            }
             for (let i = crushParticles.length - 1; i >= 0; i--) {
                 const pt = crushParticles[i];
                 pt.x += pt.vx; pt.y += pt.vy; pt.life--;
-                ctx.fillStyle = pt.color; ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
+                if (!real3D) { ctx.fillStyle = pt.color; ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6); }
                 if (pt.life <= 0) crushParticles.splice(i, 1);
             }
             ctx.font = '900 18px Outfit, sans-serif'; ctx.textAlign = 'center';
@@ -48331,6 +48486,9 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             if (!jumpCtx || !jumpCanvas) return;
             const ctx = jumpCtx;
             const W = jumpCanvas.width, H = jumpCanvas.height;
+            if (overlayTitle && !look3DBusy) { if (look3DHold('jump', jumpCtx, () => drawJumpScene(), overlayTitle, overlaySub)) return; } else look3DGo('jump');
+            const real3D = look3D('jump', jumpCtx, { cam: jumpCamY, lands: jumpPlatforms, coins: jumpCoins, foes: jumpEnemies, shots: jumpBullets, bits: jumpParticles, me: { x: jumpPlayer.x, y: jumpPlayer.y, vx: jumpPlayer.vx, vy: jumpPlayer.vy, jet: jumpPlayer.jet, skin: look3DSkin() ? look3DSkin().stickers9 : null }, dying: jumpDying ? jumpDyingTimer || 0.01 : 0, aim: jumpShootAnim > 0 && !jumpDying ? jumpAimAngle : null });
+            if (!real3D) {
             const grad = ctx.createLinearGradient(0, 0, 0, H);
             grad.addColorStop(0, '#0284c7'); grad.addColorStop(0.55, '#38bdf8'); grad.addColorStop(1, '#e0f2fe');
             ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
@@ -48481,6 +48639,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 }
             }
 
+            }
             // Popups
             ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (let i = jumpPopups.length - 1; i >= 0; i--) {
@@ -48755,11 +48914,25 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             }
         }
 
+        function golfAim(hole) { // the dots of the aim line (the last part you must guess yourself) and the power 0..1
+            const none = { way: [], power: 0 };
+            if (!golfDrag || golfStrokes) return none;
+            const dx = golfDrag.sx - golfDrag.cx, dy = golfDrag.sy - golfDrag.cy, dist = Math.min(130, Math.hypot(dx, dy)), ang = Math.atan2(dy, dx);
+            if (dist < 10) return none;
+            const g = { x: golfBall.x, y: golfBall.y, vx: Math.cos(ang) * dist * GOLF_POWER, vy: Math.sin(ang) * dist * GOLF_POWER }, gates = golfMovers.map((m) => ({ ...m })), way = [];
+            for (let i = 0; i < 600; i++) { golfMoveGates(gates); if (golfStep(g, gates, hole)) break; way.push([g.x, g.y]); }
+            return { way: way.slice(0, Math.floor(way.length * 0.62)).filter((_, i) => i % 3 === 0 && i > 0), power: dist / 130 };
+        }
+
         function drawGolfScene(overlayTitle = '', overlaySub = '') {
             if (!golfCtx || !golfCanvas) return;
             const ctx = golfCtx;
             const W = golfCanvas.width, H = golfCanvas.height;
             const hole = GOLF_HOLES[golfHoleIdx % GOLF_HOLES.length];
+            if (golfLost && golfLostWait <= 0 && !overlayTitle && !look3DBusy) { overlayTitle = '💥 YOU LOSE!'; overlaySub = `Only one shot! Score: ${golfScore}. Tap to try hole ${golfHoleIdx % GOLF_HOLES.length + 1} again.`; }
+            if (overlayTitle && !look3DBusy) { if (look3DHold('golf', golfCtx, () => drawGolfScene(), overlayTitle, overlaySub)) return; } else look3DGo('golf');
+            const aim3D = window.Look3D && window.Look3D.on('golf') ? golfAim(hole) : null, real3D = Boolean(aim3D) && look3D('golf', golfCtx, { no: golfHoleIdx, hole, movers: golfMovers, stars: golfStars, ball: golfBall, way: aim3D.way, power: aim3D.power, sunk: golfNextTimer > 0, skin: look3DSkin() });
+            if (!real3D) {
 
             // Outer wooden frame
             ctx.fillStyle = '#78350f'; ctx.fillRect(0, 0, W, H);
@@ -48843,6 +49016,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
                 }
             }
 
+            }
             ctx.font = '900 18px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (let i = golfPopups.length - 1; i >= 0; i--) {
                 const pp = golfPopups[i];
@@ -50715,15 +50889,15 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
     <!-- The games: their code loads after the home screen, see game-packs.js -->
     <script>
         window.GAME_PACK_FILES = [
-            'arcade-extra-games-a.js?v=40',
-            'arcade-extra-games-b.js?v=21',
-            'arcade-extra-games-c.js?v=23',
-            'arcade-extra-games-d.js?v=32',
-            'arcade-extra-games-e.js?v=24',
-            'arcade-extra-games-f.js?v=26',
-            'arcade-extra-games-g.js?v=21',
-            'arcade-extra-games-h.js?v=23',
-            'arcade-extra-games-i.js?v=28',
+            'arcade-extra-games-a.js?v=41',
+            'arcade-extra-games-b.js?v=22',
+            'arcade-extra-games-c.js?v=24',
+            'arcade-extra-games-d.js?v=33',
+            'arcade-extra-games-e.js?v=25',
+            'arcade-extra-games-f.js?v=27',
+            'arcade-extra-games-g.js?v=22',
+            'arcade-extra-games-h.js?v=24',
+            'arcade-extra-games-i.js?v=29',
             'arcade-extra-games-j.js?v=5',
             'arcade-extra-games-k.js?v=111',
             'arcade-extra-games-l.js?v=13',
@@ -50733,17 +50907,26 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             'arcade-extra-games-p.js?v=8',
             'arcade-extra-games-q.js?v=10',
             'arcade-extra-games-r.js?v=8',
-            'arcade-extra-games-s.js?v=6',
-            'arcade-extra-games-t.js?v=3',
-            'arcade-mini3d.js?v=5',
+            'arcade-extra-games-s.js?v=7',
+            'arcade-extra-games-t.js?v=4',
+            'arcade-mini3d.js?v=6',
             'arcade-extra-games-u.js?v=5',
             'arcade-extra-games-v.js?v=3',
             'arcade-extra-games-x.js?v=3',
             'arcade-extra-games-y.js?v=2',
-            'arcade-chat.js?v=3',
+            'arcade-chat.js?v=4',
             'arcade-extra-games-z.js?v=10',
             'arcade-extra-games-za.js?v=5',
             'book-art.js?v=2',
+            'arcade-look3d.js?v=1',
+            'arcade-look3d-kit.js?v=1',
+            'arcade-look3d-a.js?v=1',
+            'arcade-look3d-b.js?v=1',
+            'arcade-look3d-c.js?v=1',
+            'arcade-look3d-d.js?v=1',
+            'arcade-look3d-e.js?v=1',
+            'arcade-look3d-f.js?v=1',
+            'arcade-look3d-g.js?v=1',
             'arcade-extra-games-zb.js?v=2',
             'arcade-extra-games-w.js?v=6',
             'arcade-mega-200-art.js?v=1',

@@ -3,6 +3,7 @@
 (function (global) {
     'use strict';
     const doc = global.document, V = '2', NEWER = { hideseek: 3, cubecraft: 3, hopper: 3, holeio: 4, circle: 3, obby: 3 }; // NEWER: pictures that changed after the others
+    for (const k of 'breaker snake flappy space pong catch bubble dodge balloon tetris crush jump golf mine connect4 checkers pipes blocks wordle sudoku nonogram tower suika colorsort rhythm asteroids pacmaze plinko dragon pinball knife miner angry jetpack fruit billiards climb laser whip brawl vampire sub baseball ski f1 darts karate curling sniper zombie heli wizard pirate ninja bomber turret alien burger piano bossrush marbles shadowmaze mintdetective untangle'.split(' ')) NEWER[k] = 3; // the games in real 3D: a picture from the real game
     const pictureOf = (id) => `media/games/${id}.webp?v=${NEWER[id] || V}`;
     const START_LIST = ['cubecraft', 'pvz', 'battle', 'holeio', 'slither', 'runner', 'cinema', 'obby', 'circle', 'crush', 'hopper', 'rope', 'golf', 'parking', 'mazeescape', 'suika', 'tetris', 'racer'];
     const CHIPS = [ // short names for the groups; the words are looked for in the group titles

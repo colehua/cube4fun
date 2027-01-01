@@ -4,7 +4,7 @@
 // 3. zombie     — 🧟 Zombie Mall Horde      4. heli      — 🚁 Gunship Rescue
 // 5. wizard     — 🧙 Spellcaster Duel       6. pirate    — 🏴‍☠️ Pirate Broadside
 // 7. ninja      — 🥷 Shadow Dash Blade      8. bomber    — 💣 Cube Bomberman
-// 9. turret     — 🛸 Missile Command       10. brawler   — ⚔️ Dungeon Knight
+// 9. turret     — 🛸 Sky Shield       10. brawler   — ⚔️ Dungeon Knight
 // 11. gladiator — 🛡️ Colosseum Arena       12. alien     — 👽 UFO Abduction
 // =========================================================================
 (function (global) {
@@ -719,6 +719,10 @@
     // GAME 2: 🔭 ROOFTOP TARGET SNIPER (`sniper`)
     // Scoped sharpshooter range with breath sway, windage arrow & headshot streaks!
     // =========================================================================
+    // 🧊 A real 3D picture (arcade-look3d.js); without 3D a game draws its old one
+    const look3D = (id, ctx, state) => Boolean(global.Look3D && global.Look3D.draw(id, ctx, ctx.canvas.width, ctx.canvas.height, state)), skin3D = () => (global.CubeSkin && global.CubeSkin.isCustom() ? global.CubeSkin.getPalette() : null);
+    const edge3D = (on, ctx, text, x, y) => { if (!on) return; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(16, 20, 60, 0.85)'; ctx.strokeText(text, x, y); };
+
     (function initSniperGame() {
         const ID = 'sniper';
         const canvas = document.getElementById('canvas-' + ID);
@@ -1018,6 +1022,8 @@
             ctx.save();
             ctx.translate(sh.x, sh.y);
 
+            const real3D = look3D(ID, ctx, { targets, roofs });
+            if (!real3D) {
             // Dawn Rooftop Horizon
             const sky = ctx.createLinearGradient(0, 0, 0, H);
             sky.addColorStop(0, '#0f172a');
@@ -1086,6 +1092,7 @@
                 ctx.fillRect(rf.x, rf.y, rf.w, 10);
             }
 
+            }
             fx.draw(ctx);
 
             // Sniper Scope Vignette Overlay centered on (aimX+swayX, aimY+swayY)
@@ -1094,7 +1101,7 @@
             ctx.beginPath();
             ctx.rect(-20, -20, W + 40, H + 40);
             ctx.arc(cx, cy, R, 0, Math.PI * 2, true);
-            ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+            ctx.fillStyle = real3D ? 'rgba(12, 24, 70, 0.46)' : 'rgba(2, 6, 23, 0.72)';
             ctx.fill();
 
             // Scope Ring & Mil-Dot Crosshair
@@ -1662,6 +1669,8 @@
             ctx.save();
             ctx.translate(sh.x, sh.y);
 
+            const real3D = look3D(ID, ctx, { me: player, pillars: PILLARS, crates, guns: WEAPONS, rails, bullets, spits: eSpits, foes: zombies, live: active && !paused, skin: skin3D() });
+            if (!real3D) {
             // Mall checkered tile atrium
             ctx.fillStyle = '#1e293b';
             ctx.fillRect(0, 0, W, H);
@@ -1767,6 +1776,7 @@
                 ctx.fillStyle = '#22c55e'; ctx.fillRect(player.x - 20, player.y + 21, 40 * clamp(player.hp / player.maxHp, 0, 1), 5);
             }
 
+            }
             fx.draw(ctx);
             ctx.restore();
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
@@ -2202,6 +2212,8 @@
             ctx.save();
             ctx.translate(sh.x, sh.y);
 
+            const real3D = look3D(ID, ctx, { cam: camX, me: heli, land: terrainY, pad: [PAD_X, PAD_Y], ledges, cubies, turrets, drones, bullets, bombs, shots: eShots, skin: skin3D() });
+            if (!real3D) {
             // Sunset Canyon Sky
             const sky = ctx.createLinearGradient(0, 0, 0, H);
             sky.addColorStop(0, '#1e1b4b');
@@ -2359,6 +2371,7 @@ if (!(heliPic())) {
 
             ctx.restore(); // end world camX
 
+            }
             // Top Canyon Mini-Radar Strip!
             const rx = 160, ry = 10, rw = 400, rh = 24;
             ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
@@ -2383,6 +2396,7 @@ if (!(heliPic())) {
             // Return arrow if cabin full!
             if (heli && heli.cabin > 0 && heli.x > 260) {
                 ctx.fillStyle = '#4ade80'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'left';
+                edge3D(real3D, ctx, `◀ FLY LEFT TO HELIPAD (${heli.cabin} ABOARD!)`, 14, 54);
                 ctx.fillText(`◀ FLY LEFT TO HELIPAD (${heli.cabin} ABOARD!)`, 14, 54);
             }
 
@@ -2798,6 +2812,8 @@ if (!(heliPic())) {
             ctx.save();
             ctx.translate(sh.x, sh.y);
 
+            const real3D = look3D(ID, ctx, { cx: CX, cy: CY, r: ARENA_R, me: wiz, gems, foes, spells, bolts: eBolts, live: active && !paused, skin: skin3D() });
+            if (!real3D) {
             // Obsidian Arcane Chamber
             const bg = ctx.createRadialGradient(CX, CY, 30, CX, CY, 380);
             bg.addColorStop(0, '#1e1b4b');
@@ -2887,6 +2903,7 @@ if (!(heliPic())) {
                 ctx.closePath(); ctx.fill(); ctx.stroke();
             }
 
+            }
             // Bottom Interactive Spell HUD Buttons
             function drawSpellBtn(b, label, col, cd, maxCd) {
                 const ready = cd <= 0;
@@ -3376,6 +3393,8 @@ if (!(heliPic())) {
             ctx.save();
             ctx.translate(sh.x, sh.y);
 
+            const real3D = look3D(ID, ctx, { me: ship, islands: ISLANDS, wakes, loot, kraken, foes, balls, shots: eBalls, live: active && !paused, skin: skin3D() });
+            if (!real3D) {
             // Shimmering Turquoise Caribbean Sea
             const sea = ctx.createLinearGradient(0, 0, 0, H);
             sea.addColorStop(0, '#0369a1');
@@ -3471,6 +3490,7 @@ if (!(heliPic())) {
                 ctx.beginPath(); ctx.arc(b.x, b.y, 5.5, 0, Math.PI * 2); ctx.fill();
             }
 
+            }
             fx.draw(ctx);
             ctx.restore();
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
@@ -3894,6 +3914,9 @@ if (!(heliPic())) {
             ctx.save();
             ctx.translate(sh.x, sh.y);
 
+            const dash3 = aim.on && ninja ? getDashEnd(aim.tx, aim.ty) : null;
+            const real3D = look3D(ID, ctx, { me: ninja, petals, lasers: lasers.map((l) => ({ x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2, st: laserState(l) })), scrolls, ghosts, slashes, foes: guards, stars: shurikens, aim: dash3 ? { x: dash3.x, y: dash3.y, hit: guards.filter((g) => segCircleDist(ninja.x, ninja.y, dash3.x, dash3.y, g.x, g.y) <= g.r + 18) } : null, live: active && !paused, skin: skin3D() });
+            if (!real3D) {
             // Moonlit Japanese Dojo Courtyard
             const bg = ctx.createLinearGradient(0, 0, 0, H);
             bg.addColorStop(0, '#0f172a');
@@ -4018,6 +4041,7 @@ if (!(heliPic())) {
                 }
             }
 
+            }
             fx.draw(ctx);
             ctx.restore();
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
@@ -4561,6 +4585,9 @@ if (!(heliPic())) {
             ctx.save();
             ctx.translate(sh.x, sh.y);
 
+            const own3 = skin3D(), blink3 = !me || me.alive === false || (me.invuln > 0 && Math.floor(me.invuln * 14) % 2 !== 0);
+            const real3D = look3D(ID, ctx, { ox: OX, oy: OY, cell: CELL, rows: ROWS, cols: COLS, grid, stage, ups: powerups, bombs, flames, people: [...bots.filter((b) => b.alive !== false).map((b) => ({ x: b.x, y: b.y, size: 30, shield: b.shield > 0, stickers: onlineRole === 'guest' && b.humanSlot === onlineSlot && own3 ? own3.stickers4 : [b.col, '#fde047', b.col, '#ffffff'] })), ...(blink3 ? [] : [{ x: me.x, y: me.y, size: 31, shield: me.shield > 0, stickers: onlineRole !== 'guest' && own3 ? own3.stickers4 : ['#38bdf8', '#facc15', '#22c55e', '#ef4444'] }])] });
+            if (!real3D) {
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(-16, -16, W + 32, H + 32);
 
@@ -4633,15 +4660,16 @@ if (!(global.CubeProps?.draw(ctx, 'bomb', 0, 0, 44, { colors: [b.timer < 0.6 ? '
                 ctx.restore();
             }
 
+            }
             // Smart AI Cube Bots + Online Friends
             for (const bot of bots) {
                 if (bot.alive === false) continue;
                 const isMe = onlineRole === 'guest' && bot.humanSlot === onlineSlot;
-                drawMiniCubie(ctx, bot.x, bot.y, bot.humanSlot > 0 ? 34 : 32, {
+                if (!real3D) drawMiniCubie(ctx, bot.x, bot.y, bot.humanSlot > 0 ? 34 : 32, {
                     useSkin: isMe,
                     body: '#0f172a', stickers: [bot.col, '#fde047', bot.col, '#ffffff'], stroke: isMe ? '#38bdf8' : (bot.humanSlot > 0 ? '#facc15' : bot.col)
                 });
-                if (bot.shield > 0) {
+                if (!real3D && bot.shield > 0) {
                     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
                     ctx.beginPath(); ctx.arc(bot.x, bot.y, 21, 0, Math.PI * 2); ctx.stroke();
                 }
@@ -4649,19 +4677,19 @@ if (!(global.CubeProps?.draw(ctx, 'bomb', 0, 0, 44, { colors: [b.timer < 0.6 ? '
                     const lbl = isMe ? 'YOU' : ('👥 ' + bot.name);
                     const tw = Math.max(36, lbl.length * 6.5 + 10);
                     ctx.fillStyle = isMe ? '#0284c7' : '#d97706';
-                    rr(ctx, bot.x - tw / 2, bot.y - 32, tw, 13, 6); ctx.fill();
+                    rr(ctx, bot.x - tw / 2, bot.y - (real3D ? 45 : 32), tw, 13, 6); ctx.fill();
                     ctx.fillStyle = '#ffffff'; ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(lbl, bot.x, bot.y - 22);
+                    ctx.fillText(lbl, bot.x, bot.y - (real3D ? 35 : 22));
                 }
             }
 
             // Player Bomber Cubie
             if (me && me.alive !== false && (me.invuln <= 0 || Math.floor(me.invuln * 14) % 2 === 0)) {
-                drawMiniCubie(ctx, me.x, me.y, 34, {
+                if (!real3D) drawMiniCubie(ctx, me.x, me.y, 34, {
                     useSkin: onlineRole !== 'guest',
                     body: '#0f172a', stickers: ['#38bdf8', '#facc15', '#22c55e', '#ef4444'], stroke: '#f8fafc'
                 });
-                if (me.shield > 0) {
+                if (!real3D && me.shield > 0) {
                     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
                     ctx.beginPath(); ctx.arc(me.x, me.y, 21, 0, Math.PI * 2); ctx.stroke();
                 }
@@ -4671,14 +4699,15 @@ if (!(global.CubeProps?.draw(ctx, 'bomb', 0, 0, 44, { colors: [b.timer < 0.6 ? '
                     const lbl = isMe ? 'YOU' : ('👥 ' + hName);
                     const tw = Math.max(36, lbl.length * 6.5 + 10);
                     ctx.fillStyle = isMe ? '#0284c7' : '#d97706';
-                    rr(ctx, me.x - tw / 2, me.y - 32, tw, 13, 6); ctx.fill();
+                    rr(ctx, me.x - tw / 2, me.y - (real3D ? 45 : 32), tw, 13, 6); ctx.fill();
                     ctx.fillStyle = '#ffffff'; ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(lbl, me.x, me.y - 22);
+                    ctx.fillText(lbl, me.x, me.y - (real3D ? 35 : 22));
                 }
             }
 
             // Tiny Hint Footer
             ctx.fillStyle = '#94a3b8'; ctx.font = '700 12px Outfit, sans-serif'; ctx.textAlign = 'center';
+            if (real3D) { edge3D(real3D, ctx, 'WASD / Arrows / Tap tile to Move • Space or Tap your Cubie to Drop Bomb!', W / 2, 18); ctx.fillStyle = '#ffffff'; }
             ctx.fillText('WASD / Arrows / Tap tile to Move • Space or Tap your Cubie to Drop Bomb!', W / 2, 18);
 
             fx.draw(ctx);
@@ -4830,7 +4859,7 @@ if (!(global.CubeProps?.draw(ctx, 'bomb', 0, 0, 44, { colors: [b.timer < 0.6 ? '
     })();
 
     // =========================================================================
-    // GAME 9: 🛸 MISSILE COMMAND (`turret`)
+    // GAME 9: 🛸 SKY SHIELD (`turret`)
     // Defend 5 glowing neon Cube Cities from meteors, split-warheads & UFO bombers!
     // Click/Space fires flak interceptors creating chain-reaction shockwaves!
     // =========================================================================
@@ -4960,7 +4989,7 @@ if (!(global.CubeProps?.draw(ctx, 'bomb', 0, 0, 44, { colors: [b.timer < 0.6 ? '
             if (paused) {
                 if (raf) cancelAnimationFrame(raf);
                 safeSfx('pause');
-                draw('⏸️ MISSILE COMMAND PAUSED', 'Press P or Resume to protect the Cube Cities!', '#38bdf8');
+                draw('⏸️ SKY SHIELD PAUSED', 'Press P or Resume to protect the Cube Cities!', '#38bdf8');
             } else {
                 safeSfx('resume');
                 lastTs = performance.now();
@@ -5109,6 +5138,8 @@ if (!(global.CubeProps?.draw(ctx, 'bomb', 0, 0, 44, { colors: [b.timer < 0.6 ? '
             ctx.save();
             ctx.translate(sh.x, sh.y);
 
+            const real3D = look3D(ID, ctx, { gy: GROUND_Y, cities, silos: SILO_POS, ammo, threats, ufos, rockets: missiles, blasts, cross });
+            if (!real3D) {
             // Retro Neon Starry Night Sky
             const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
             sky.addColorStop(0, '#020617');
@@ -5213,6 +5244,7 @@ if (!(global.CubeProps?.draw(ctx, 'missile', m.x, m.y, 30, { angle: Math.atan2(m
             ctx.moveTo(cross.x, cross.y - 18); ctx.lineTo(cross.x, cross.y + 18);
             ctx.stroke();
 
+            }
             fx.draw(ctx);
             ctx.restore();
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
@@ -5231,7 +5263,7 @@ if (!(global.CubeProps?.draw(ctx, 'missile', m.x, m.y, 30, { angle: Math.atan2(m
         function renderIdle() {
             resetState();
             updateHud();
-            draw('🛸 MISSILE COMMAND!', 'Click/Tap the sky (or Aim + Space) to fire Flak Interceptors • Chain-explode Meteors & UFOs!', '#38bdf8');
+            draw('🛸 SKY SHIELD!', 'Click/Tap the sky (or Aim + Space) to fire Flak Interceptors • Chain-explode Meteors & UFOs!', '#38bdf8');
         }
 
         canvas.addEventListener('pointermove', (e) => {
@@ -5901,6 +5933,8 @@ if (!(global.CubeProps?.draw(ctx, 'missile', m.x, m.y, 30, { angle: Math.atan2(m
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 28 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
         function draw(ot, os, oc) {
+            const real3D = look3D(ID, ctx, { ufo, targets, jets, rockets: missiles, blink: inv > 0 && Math.floor(inv * 16) % 2 === 0, live: active && !paused });
+            if (!real3D) {
             const g = ctx.createLinearGradient(0, 0, 0, H);
             g.addColorStop(0, '#020617'); g.addColorStop(0.75, '#0f172a'); g.addColorStop(1, '#14532d');
             ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -5931,8 +5965,9 @@ if (!(global.CubeProps?.draw(ctx, 'saucer', ufo.x, ufo.y, 96, { colors: ['#38bdf
                 ctx.beginPath(); ctx.ellipse(ufo.x, ufo.y + 4, 34, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 }
             }
+            }
             ctx.font = '900 15px Outfit, sans-serif';
-            for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
+            for (const pp of pops) { edge3D(real3D, ctx, pp.txt, pp.x, pp.y); ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#4ade80');
         }
         function loop(ts) {

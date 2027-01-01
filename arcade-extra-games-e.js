@@ -112,6 +112,10 @@
     // =========================================================================
     // GAME 2: 🥊 CUBE SMASH ARENA (PLATFORM FIGHTER WITH KNOCKBACK %!)
     // =========================================================================
+    // 🧊 A real 3D picture (arcade-look3d.js); without 3D a game draws its old one
+    const look3D = (id, ctx, state) => Boolean(global.Look3D && global.Look3D.draw(id, ctx, ctx.canvas.width, ctx.canvas.height, state)), skin3D = () => (global.CubeSkin && global.CubeSkin.isCustom() ? global.CubeSkin.getPalette() : null);
+    const edge3D = (on, ctx, text, x, y) => { if (!on) return; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(16, 20, 60, 0.85)'; ctx.strokeText(text, x, y); };
+
     (function initBrawlGame() {
         const ID = 'brawl';
         const canvas = document.getElementById('canvas-' + ID);
@@ -497,6 +501,8 @@
             ctx.save();
             if (shakeT > 0) ctx.translate(rand(-8, 8) * shakeT * 2.5, rand(-8, 8) * shakeT * 2.5);
 
+            const real3D = look3D(ID, ctx, { lands: PLATFORMS, orb: smashOrb, beams, fighters: player ? [player, ...enemies] : enemies, parts: particles, skin: skin3D() });
+            if (!real3D) {
             // Sky arena backdrop
             const bg = ctx.createLinearGradient(0, 0, 0, H);
             bg.addColorStop(0, '#0f172a'); bg.addColorStop(0.55, '#1e1b4b'); bg.addColorStop(1, '#312e81');
@@ -548,6 +554,7 @@
                 ctx.fillRect(0, b.y - bh * 0.25, W, bh * 0.5);
             }
 
+            }
             // Fighters
             const allF = player ? [player, ...enemies] : enemies;
             for (const f of allF) {
@@ -558,7 +565,7 @@
                     ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3 + f.charge * 4;
                     ctx.beginPath(); ctx.arc(f.x, f.y, f.size * 0.72 + f.charge * 10, 0, Math.PI * 2); ctx.stroke();
                 }
-                drawMiniCubie(ctx, f.x, f.y, f.size, {
+                if (!real3D) drawMiniCubie(ctx, f.x, f.y, f.size, {
                     useSkin: !!f.isPlayer,
                     stickers: f.stickers,
                     lookX: f.facing * 2.5,
@@ -566,7 +573,7 @@
                     stroke: f.isPlayer ? '#fde047' : '#ffffff'
                 });
                 // Punch hitbox arc
-                if (f.atkT > 0) {
+                if (!real3D && f.atkT > 0) {
                     ctx.fillStyle = f.isPlayer ? 'rgba(250, 204, 21, 0.72)' : 'rgba(251, 113, 133, 0.72)';
                     ctx.beginPath();
                     ctx.arc(f.x + f.facing * (f.size * 0.65), f.y, 18, 0, Math.PI * 2);
@@ -575,12 +582,13 @@
                 // Floating % above head
                 ctx.fillStyle = f.pct > 120 ? '#ef4444' : f.pct > 60 ? '#facc15' : '#ffffff';
                 ctx.font = '900 12px Outfit, sans-serif'; ctx.textAlign = 'center';
+                edge3D(real3D, ctx, `${Math.floor(f.pct)}%`, f.x, f.y - f.size * 0.68);
                 ctx.fillText(`${Math.floor(f.pct)}%`, f.x, f.y - f.size * 0.68);
                 ctx.restore();
             }
 
             // Particles & Popups
-            for (const p of particles) {
+            if (!real3D) for (const p of particles) {
                 ctx.fillStyle = p.col; ctx.globalAlpha = clamp(p.life * 1.6, 0, 1);
                 ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
             }
@@ -1090,7 +1098,9 @@
             ctx.fillRect(0, 0, W, H);
             const camX = (p ? p.x : 0) - W / 2;
             const camY = (p ? p.y : 0) - H / 2;
+            const real3D = look3D(ID, ctx, { camX, camY, me: p, aura: 54 + weapons.aura * 14, gems, foes: enemies, booms, bolts, orbit: p ? Array.from({ length: weapons.orbit }, (_, i) => { const a = orbitAng + (i * Math.PI * 2) / weapons.orbit, r = 64 + weapons.orbit * 5; return { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r }; }) : [], parts: particles, live: active, skin: skin3D() });
 
+            if (!real3D) {
             // Scrolling neon cyber grid
             const gs = 48;
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
@@ -1100,9 +1110,11 @@
             for (let x = ox; x < W; x += gs) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
             for (let y = oy; y < H; y += gs) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
+            }
             ctx.save();
             ctx.translate(-camX, -camY);
 
+            if (!real3D) {
             if (p) {
                 // Fire Aura ring
                 const auraR = 54 + weapons.aura * 14;
@@ -1151,8 +1163,10 @@
                 }
             }
 
+            }
             // Orbital Blades & Player
             if (p) {
+                if (!real3D) {
                 const orbitR = 64 + weapons.orbit * 5;
                 for (let i = 0; i < weapons.orbit; i++) {
                     const a = orbitAng + (i * Math.PI * 2) / weapons.orbit;
@@ -1165,13 +1179,14 @@
                     stickers: p.hurtCd > 0.3 ? ['#ef4444', '#ffffff', '#ef4444', '#ffffff'] : ['#22c55e', '#3b82f6', '#facc15', '#ef4444'],
                     stroke: '#ffffff'
                 });
+                }
                 // Player HP bar under feet
                 ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.fillRect(p.x - 22, p.y + 20, 44, 6);
                 ctx.fillStyle = p.hp > 35 ? '#4ade80' : '#ef4444';
                 ctx.fillRect(p.x - 22, p.y + 20, 44 * clamp(p.hp / p.maxHp, 0, 1), 6);
             }
 
-            for (const pt of particles) {
+            if (!real3D) for (const pt of particles) {
                 ctx.fillStyle = pt.col; ctx.globalAlpha = clamp(pt.life * 2.5, 0, 1);
                 ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
             }
@@ -1449,8 +1464,10 @@
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 28 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
         function draw(ot, os, oc) {
+            const real3D = look3D(ID, ctx, { gy: GROUND_Y, sx: SLING_X, sy: SLING_Y, drag, bird, extras, blocks, foes: pigs, parts, live: active, stage, skin: skin3D() });
             ctx.save();
             if (shake > 0) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+            if (!real3D) {
             const g = ctx.createLinearGradient(0, 0, 0, H);
             g.addColorStop(0, '#0ea5e9'); g.addColorStop(0.75, '#7dd3fc'); g.addColorStop(1, '#15803d');
             ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -1480,8 +1497,9 @@
             if (bird) drawMiniCubie(ctx, bird.x, bird.y, bird.r * 2, { useSkin: true, body: bird.col, stickers: ['#ef4444', '#fde047', '#ffffff', bird.col], model: 'bird', colors: [bird.col], grow: 1.25 });
             for (const ex of extras) drawMiniCubie(ctx, ex.x, ex.y, ex.r * 2, { useSkin: true, body: ex.col, stickers: ['#38bdf8', '#ffffff', '#0284c7', '#fde047'], model: 'bird', colors: [ex.col], grow: 1.25 });
             for (const pt of parts) { ctx.fillStyle = pt.col; ctx.fillRect(pt.x, pt.y, pt.r, pt.r); }
+            }
             ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
-            for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
+            for (const pp of pops) { edge3D(real3D, ctx, pp.txt, pp.x, pp.y); ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             ctx.restore();
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#ef4444');
         }
@@ -1639,6 +1657,8 @@
             updateHud();
         }
         function draw(ot, os, oc) {
+            const real3D = look3D(ID, ctx, { dist, me: { x: p.x, y: p.y, vy: p.vy, inv }, coins, zappers, missiles, bullets, mech, hold: hold && active, skin: skin3D() });
+            if (!real3D) {
             ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, W, 34); ctx.fillRect(0, H - 34, W, 34);
             ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
@@ -1672,6 +1692,7 @@
                     ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(p.x - 27, p.y + 12); ctx.lineTo(p.x - 18, p.y + 12 + len); ctx.lineTo(p.x - 9, p.y + 12); ctx.fill();
                 }
                 drawMiniCubie(ctx, p.x, p.y, mech ? 44 : 34, { model: mech ? 'robot' : undefined, grow: 1.35, colors: ['#ffc21a', '#2f6fe0'], useSkin: true, body: mech ? '#facc15' : '#0284c7', stickers: ['#38bdf8', '#fde047', '#ef4444', '#ffffff'] });
+            }
             }
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#38bdf8');
         }
@@ -1827,6 +1848,8 @@
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 30 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
         function draw(ot, os, oc) {
+            const real3D = look3D(ID, ctx, { freeze: freezeT, stains, halves, items, juice, big: BIG, live: active });
+            if (!real3D) {
             ctx.fillStyle = freezeT > 0 ? '#0c4a6e' : '#1c1917'; ctx.fillRect(0, 0, W, H);
             for (let y = 0; y < H; y += 60) { ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
             for (const st of stains) { ctx.globalAlpha = Math.min(0.42, st.life * 0.3); ctx.fillStyle = st.col; for (const [a, b, q] of st.drops) { ctx.beginPath(); ctx.arc(st.x + a, st.y + b, q, 0, Math.PI * 2); ctx.fill(); } }
@@ -1840,13 +1863,14 @@
                 ctx.fillText(it.ico, it.x, it.y + 2);
             }
             for (const j of juice) { ctx.globalAlpha = Math.min(1, j.life * 3); ctx.fillStyle = j.col; ctx.beginPath(); ctx.arc(j.x, j.y, j.r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(j.x - j.r * 0.3, j.y - j.r * 0.3, j.r * 0.3, 0, Math.PI * 2); ctx.fill(); }
+            }
             ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic';
             if (trail.length > 1) { // the blade: thin at the end, bright in the middle
                 ctx.lineCap = 'round';
                 for (const [w, c] of [[13, 'rgba(56,189,248,0.35)'], [7, 'rgba(186,230,253,0.85)'], [3, '#ffffff']]) for (let i = 1; i < trail.length; i++) { ctx.strokeStyle = c; ctx.lineWidth = w * (0.15 + 0.85 * i / trail.length); ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke(); }
             }
             ctx.font = '900 17px Outfit, sans-serif';
-            for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
+            for (const pp of pops) { edge3D(real3D, ctx, pp.txt, pp.x, pp.y); ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#22c55e');
         }
         function loop(ts) {
@@ -1994,6 +2018,8 @@
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 26 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
         function draw(ot, os, oc) {
+            const cue3 = balls[0], real3D = look3D(ID, ctx, { table: { x: TX, y: TY, w: TW, h: TH }, pockets: POCKETS, balls, cue: drag && cue3 && !isMoving() ? { x: cue3.x, y: cue3.y, dx: drag.x, dy: drag.y } : null });
+            if (!real3D) {
             ctx.fillStyle = '#451a03'; ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = '#065f46'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 14;
             ctx.beginPath(); ctx.roundRect(TX, TY, TW, TH, 16); ctx.fill(); ctx.stroke();
@@ -2011,8 +2037,9 @@
                     ctx.fillText(String(b.num), b.x, b.y + 0.5);
                 }
             }
+            }
             ctx.textBaseline = 'alphabetic'; ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
-            for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
+            for (const pp of pops) { edge3D(real3D, ctx, pp.txt, pp.x, pp.y); ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#10b981');
         }
         function loop(ts) {
@@ -2257,21 +2284,27 @@
         function draw(ot, os, oc) {
             ctx.save();
             if (shake > 0) ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+            const skin3 = skin3D(), seen3 = (q) => q.hp > 0 && !(q.inv > 0 && Math.floor(q.inv * 16) % 2 === 0), plain3 = ['#fde047', '#ef4444', '#ffffff', '#3b82f6'];
+            const real3D = look3D(ID, ctx, { buoys, boats: [...bots.filter(seen3).map((q) => { const me = onlineRole === 'guest' && q.humanSlot === onlineSlot; return { key: q, x: q.x, y: q.y, r: q.r, boost: q.boostT > 0, col: me ? '#38bdf8' : q.col, stickers: me && skin3 ? skin3.stickers4 : plain3 }; }), ...(seen3(p) ? [{ key: p, x: p.x, y: p.y, r: 22, boost: p.boostT > 0, col: '#38bdf8', stickers: skin3 && onlineRole !== 'guest' ? skin3.stickers4 : ['#00f0ff', '#fde047', '#22c55e', '#ffffff'] }] : [])] });
+            if (!real3D) {
             ctx.fillStyle = '#0369a1'; ctx.fillRect(0, 0, W, H);
             ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 10; ctx.strokeRect(18, 18, W - 36, H - 36);
             // Center whirlpool
             ctx.fillStyle = '#082f49'; ctx.beginPath(); ctx.arc(W / 2, H / 2, 34, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(W / 2, H / 2, 50, performance.now() * 0.005, performance.now() * 0.005 + 4.5); ctx.stroke();
             for (const bu of buoys) { if (global.CubeProps?.draw(ctx, 'barrel', bu.x, bu.y, 34, { colors: ['#ffc21a'] })) continue; ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(bu.x, bu.y, 11, 0, Math.PI * 2); ctx.fill(); }
+            }
             for (const b of bots) {
                 if (b.hp <= 0) continue;
                 if (b.inv > 0 && Math.floor(b.inv * 16) % 2 === 0) continue;
                 const isMe = onlineRole === 'guest' && b.humanSlot === onlineSlot;
+                if (!real3D) {
                 ctx.fillStyle = b.boostT > 0 ? '#fde047' : (isMe ? '#38bdf8' : b.col);
                 if (!(global.CubeProps?.draw(ctx, 'ringboat', b.x, b.y, (b.r + 6) * 2.2, { colors: [ctx.fillStyle], angle: Math.sin(performance.now() * 0.001 + b.x * 0.01) * 0.3 }))) {
                 ctx.beginPath(); ctx.arc(b.x, b.y, b.r + (b.humanSlot > 0 ? 4 : 3), 0, Math.PI * 2); ctx.fill();
                 }
                 drawMiniCubie(ctx, b.x, b.y, b.humanSlot > 0 ? 28 : 26, { useSkin: isMe, body: b.col, stickers: ['#fde047', '#ef4444', '#ffffff', '#0f172a'] });
+                }
                 if (b.humanSlot > 0) {
                     const lbl = isMe ? `YOU ${'❤️'.repeat(Math.max(0, b.hp))}` : `👥 ${b.name}`;
                     ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center';
@@ -2282,10 +2315,12 @@
                 }
             }
             if (p.hp > 0 && !(p.inv > 0 && Math.floor(p.inv * 16) % 2 === 0)) {
+                if (!real3D) {
                 ctx.fillStyle = p.boostT > 0 ? '#fde047' : '#38bdf8'; if (!(global.CubeProps?.draw(ctx, 'ringboat', p.x, p.y, 62, { colors: [ctx.fillStyle] }))) {
 ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
 }
                 drawMiniCubie(ctx, p.x, p.y, 28, { useSkin: onlineRole !== 'guest', body: '#0284c7', stickers: ['#00f0ff', '#fde047', '#22c55e', '#ffffff'] });
+                }
                 if (onlineRole !== 'none') {
                     const isMe = onlineRole === 'host';
                     const hName = (onlineRoster[0] && onlineRoster[0].name) ? String(onlineRoster[0].name).slice(0, 10) : 'Host';
@@ -2298,7 +2333,7 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
                 }
             }
             ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
-            for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
+            for (const pp of pops) { edge3D(real3D, ctx, pp.txt, pp.x, pp.y); ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             ctx.restore();
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#06b6d4');
         }
@@ -2506,7 +2541,8 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
             updateHud();
         }
         function draw(ot, os, oc) {
-            const camX = car.x - 210;
+            const camX = car.x - 210, real3D = look3D(ID, ctx, { cam: camX, car, hill: hillY, items, gas: gas && active, skin: skin3D() });
+            if (!real3D) {
             const g = ctx.createLinearGradient(0, 0, 0, H);
             g.addColorStop(0, '#0f172a'); g.addColorStop(0.65, '#312e81'); g.addColorStop(1, '#1e293b');
             ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -2535,6 +2571,10 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
             ctx.font = '900 17px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             ctx.restore();
+            } else {
+                ctx.font = '900 17px Outfit, sans-serif'; ctx.textAlign = 'center';
+                for (const pp of pops) { edge3D(true, ctx, pp.txt, pp.x - camX, pp.y); ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x - camX, pp.y); }
+            }
             // On-canvas pedals
             ctx.fillStyle = brake ? '#ef4444' : 'rgba(239,68,68,0.6)'; ctx.beginPath(); ctx.roundRect(18, H - 62, 110, 44, 12); ctx.fill();
             ctx.fillStyle = '#fff'; ctx.font = '900 14px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('◀ BRAKE', 73, H - 35);
@@ -2672,6 +2712,8 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
             updateHud();
         }
         function draw(ot, os, oc) {
+            const real3D = look3D(ID, ctx, { rows: ROWS, cols: COLS, cell: CS, gx: GX, gy: GY, grid, emit, goal: tgt, solved: solvedWait > 0, beam: beamPts });
+            if (!real3D) {
             ctx.fillStyle = '#090d1e'; ctx.fillRect(0, 0, W, H);
             for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
                 const x = GX + c * CS, y = GY + r * CS, cell = grid[r] ? grid[r][c] : 0;
@@ -2704,6 +2746,7 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
                 for (let i = 1; i < beamPts.length; i++) ctx.lineTo(beamPts[i].x, beamPts[i].y);
                 ctx.stroke(); ctx.globalAlpha = 1;
                 ctx.strokeStyle = '#f9a8d4'; ctx.lineWidth = 3; ctx.stroke();
+            }
             }
             ctx.textBaseline = 'alphabetic';
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#ec4899');
@@ -3217,7 +3260,8 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
             updateHud();
         }
         function draw(ot, os, oc) {
-            const camX = p.x - 210;
+            const camX = p.x - 210, real3D = look3D(ID, ctx, { cam: camX, me: p, anchors, on: anchor, rings, skin: skin3D() });
+            if (!real3D) {
             const g = ctx.createLinearGradient(0, 0, 0, H);
             g.addColorStop(0, '#020617'); g.addColorStop(1, '#1e1b4b');
             ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -3246,6 +3290,10 @@ ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
             ctx.font = '900 17px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             ctx.restore();
+            } else {
+                ctx.font = '900 17px Outfit, sans-serif'; ctx.textAlign = 'center';
+                for (const pp of pops) { edge3D(true, ctx, pp.txt, pp.x - camX, pp.y); ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x - camX, pp.y); }
+            }
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#60a5fa');
         }
         function loop(ts) {

@@ -19,6 +19,9 @@
         drawOverlay, drawMiniCubie, registerGame, playAgain = () => false, againText = () => 'Tap or press START to play again!'
     } = Extra.helpers;
 
+    // 🧊 A real 3D picture (arcade-look3d.js); without 3D a game draws its old one
+    const look3D = (id, ctx, state) => Boolean(global.Look3D && global.Look3D.draw(id, ctx, ctx.canvas.width, ctx.canvas.height, state)), skin3D = () => (global.CubeSkin && global.CubeSkin.isCustom() ? global.CubeSkin.getPalette() : null);
+
     function pauseOthers(myId) {
         try {
             if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames(myId);
@@ -538,6 +541,13 @@
         }
 
         function draw(overlayTitle, overlaySub, accent) {
+            // 🧊 the 3D kitchen shows everything but the flying words
+            ctx.save();
+            if (shakeT > 0) ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+            const real3D = look3D(ID, ctx, { live: active, order, stack, falling, served: servedAnim, x: trayX, vx: trayVx, bounce: trayBounce, left: PLAY_L, right: PLAY_R, counter: COUNTER_Y, high: ITEMS, skin: skin3D() });
+            if (real3D) { drawParticles(ctx, particles); drawPopups(ctx, popups); }
+            ctx.restore();
+            if (real3D) { if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent); return; }
             ctx.save();
             // Diner background
             const bg = ctx.createLinearGradient(0, 0, 0, H);
@@ -4299,6 +4309,13 @@
         }
 
         function draw(overlayTitle, overlaySub, accent) {
+            // 🧊 the 3D stage shows everything but the flying words
+            ctx.save();
+            if (shakeT > 0) ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+            const real3D = look3D(ID, ctx, { live: active, x: BOARD_X, lane: LANE_W, hit: HIT_Y, th: TILE_H, tiles, flash: laneFlash, eq: eqBars, cols: LANE_COLS, keys: LANE_KEYS, mult: getMultiplier(), combo, song: SONGS[songIdx].name, bpm, shield: Boolean(feverShield) });
+            if (real3D) { drawParticles(ctx, particles); drawPopups(ctx, popups); }
+            ctx.restore();
+            if (real3D) { if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent); return; }
             const mult = getMultiplier();
             const fever = mult >= 4;
 
@@ -6157,6 +6174,12 @@
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 28 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
         function draw(ot, os, oc) {
+            // 🧊 the 3D arena shows everything but the title card
+            ctx.save();
+            if (shake > 0) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+            const real3D = look3D(ID, ctx, { live: active, me: p, boss, no: bossIdx, shots: pShots, bolts: bShots, pops, load: p.superCharge, skin: skin3D() });
+            ctx.restore();
+            if (real3D) { if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#f43f5e'); return; }
             ctx.save();
             if (shake > 0) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
             ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, W, H);
