@@ -32,13 +32,13 @@
 
 > town_2 | 2! STAND BACK! I will save it with MY FACE!
 
-> town_2_v1 | *MEOWWW...* | *BOING!* | *...WWWOEM!*
+> town_2_v1 | *MEOWWW!* | *BOING!* | *MEOWWWWW!*
 
 > town_1_v1 | 1! He bounced it back ONTO the roof! | 3: Give him a moment.
 
 > town_2_v2 | 2: I meant to do that. | *BOING!* | 2: And that.
 
-> town_2_v3 | *BOING!* | 2: And th... | *BOING!*
+> town_2_v3 | *BOING!* | 2: And that, too. | *BOING!*
 
 > town_3 | 3: This cat is having the best day of its life.
 
@@ -75,7 +75,7 @@
 
 > dune_pull | 1: I am pulling your cape. | 1: I pull very hard. | 1: In one hour you will feel it.
 
-> dune_pop | *PLOPP!* | 0! WHEEEEE! | 1: There. One hour.
+> dune_pop | *POP!* | 0! WHEEEEE! | 1: There. One hour.
 
 > dune_needles | 1: You look like a hedgehog. | 0: I am a very SOFT hedgehog.
 
@@ -106,7 +106,7 @@
 
 > gulp_2 | 2! AAAH! I am not dirt! I had a BATH on Sunday!
 
-> gulp_3 | 3! IT HAS MY COUSIN! | *SLURP!* | 3! IT HAS MY OTHER COUS...
+> gulp_3 | 3! IT HAS MY COUSIN! | *SLURP!* | 3! NOW IT HAS MY OTHER COUSIN!
 
 > gulp_3_v1 | *SLURP!*
 
@@ -122,7 +122,7 @@
 
 > chase_0 | 0: SPECIAL PROGRAM: EXTRA STRONG. | *CLICK.*
 
-> chase_1_v1 | 1? Oh dear. | *SLUUUUUUURP!* | 1! TELL MY TABLECLOTH I LOVE IIIIIT!
+> chase_1_v1 | 1? Oh dear. | *SLUUUUUUURP!* | 1! TELL MY TABLECLOTH THAT I LOVE IT!
 
 # Chapter 5: Inside the Bag
 > inside | *PLOP!* | 4: Where am I? | 0: In the bag.

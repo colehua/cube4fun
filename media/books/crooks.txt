@@ -14,8 +14,8 @@
 > king_1_v1 | 1: You are wearing a crown RIGHT NOW, Sire.
 > king_0_v1 | 0! THIS IS MY CRYING CROWN! | *BOO HOO!*
 
-> king_v1 | 0! CALL OUR BEST DETECTIVE! | 1: On holiday. | 0! OUR SECOND BEST!
-> king_v2 | 1: Also on holiday. | 0: WHO IS LEFT?
+> king_v1 | 0! CALL OUR BEST DETECTIVE! | 1: On vacation. | 0! OUR SECOND BEST!
+> king_v2 | 1: Also on vacation. | 0: WHO IS LEFT?
 
 > dot_0 | *TA-DAAA!* | 0! Officer Dot! Reporting for duty!
 > dot | 0: Officer Dot, first day! | 0: It was on SALE.
@@ -35,12 +35,12 @@
 > hide_1 | 1: I am Slink. The boss. | 1: I am as silent as a shadow. | *SQUEAK!*
 > hide_1_v1 | 1: That was my SHOE.
 
-> hide_2 | 2: I am Creak. My knees make noises. | 2: They do NOT! | *KRIIIK!*
+> hide_2 | 2: I am Creak. They say that my knees make noises. | 2: They do NOT! | *CREEEAK!*
 
 > hide_3 | 3: Mmf mmf mmmf!
 > hide_5 | 5: I am Twice! I am Twice! | 5: Do not! Do not!
 
-> hide_4 | 4: I am Tiny. My mum has a sense of humour. | 4: I do not get the joke.
+> hide_4 | 4: I am Tiny. My mom has a sense of humour. | 4: I do not get the joke.
 > hide_0 | 0: And I am Bob. | 0: I only came to ask for the toilet. That was three years ago.
 
 > hide_v3 | 1: The perfect crime! Now show me the CROWN! | 2: I thought Mumble had it. | 3: Mmf?!
@@ -55,7 +55,7 @@
 > donuts_1 | 1? Stay calm. You are a master criminal. | *TEAKETTLE NOISE!*
 > donuts_3 | 3: Mmmf mmf! | 2: He says they are really good.
 
-> donuts_2 | *KRIIIK!* | 2: Wait. If WE do not have the crown...
+> donuts_2 | *CREEEAK!* | 2: Wait. If WE do not have the crown...
 > donuts_v1 | 2! ...then WHO DOES?! | *DUN DUN DUUUN!*
 
 # Chapter 3: On the Trail
@@ -70,7 +70,7 @@
 > crowdshop_0 | 0: A bush came by. It bought two rolls. | 0: It paid with a button.
 > crowdshop_1 | 1: A bush. With money. | 1: Did it look suspicious?
 
-> crowdshop_0_v1 | 0: It had twelve feet! | 0: And it said "excuse me".
+> crowdshop_0_v1 | 0: It had twelve feet! | 0: And it said "excuse me."
 > crowdshop_1_v1 | 1! Then it is a POLITE bush! The worst kind!
 
 > crowdshop | 0: Every night a box of donuts is gone! And there is always a note!
@@ -97,10 +97,10 @@
 > chase_0_v3 | 0: Good morning. | 7: Good morning.
 > chase_v3 | 0! WAIT A MINUTE! | *ZOOOOM!*
 
-> coaster | *TAK! TAK! TAK!* | 1! You are under arrest! | 0: All right! Can we finish the ride first?
+> coaster | *CLACK! CLACK! CLACK!* | 1! You are under arrest! | 0: All right! Can we finish the ride first?
 
-> coaster_1 | 1: Is this thing very high? | *TAK. TAK. TAK.*
-> coaster_0 | 0: Only until we go d...
+> coaster_1 | 1: Is this thing very high? | *CLACK. CLACK. CLACK.*
+> coaster_0 | 0: Only until we go DOWN.
 
 > coaster_v1 | *WHOOOOOSH!* | 0! AAAAAAAAH! | 1! AAAAAAAAAAH!
 > coaster_v2 | -! BLUUUUUUUB!
@@ -122,7 +122,7 @@
 > interrogate_1_v2 | 1! TALK! We will be here ALL NIGHT!
 > interrogate_0_v1 | 0: Oh, how nice! Shall I make tea?
 
-> tea | 1: This is the best tea of my life. | 0: The secret is love. | 0: And teabags.
+> tea | 1: This is the best tea of my life. | 0: The secret is love. | 0: And tea bags.
 
 > tea_0 | 0: We climbed in. The pillow was EMPTY. Only the donuts were there. | 0: We are very bad crooks. But we are very good at donuts.
 > tea_1 | 1! *GASP!* So somebody was there BEFORE you!
@@ -156,15 +156,15 @@
 > spoons_v1 | 4: It was the wrong drawer! The wrong drawer!
 
 > spoons_3 | 3: I found a worm. | 3: I named him Kevin.
-> spoons_2 | 2: Are we going the right way? | *KRIIIK!* | 2: My knee says left.
+> spoons_2 | 2: Are we going the right way? | *CREEEAK!* | 2: My knee says left.
 
 > spoons_1 | 1! NEVER listen to a knee!
-> spoons_v2 | *TOK!* | 1: That is not stone. | 2! TREASURE!
+> spoons_v2 | *THUNK!* | 1: That is not stone. | 2! TREASURE!
 
 > spoons_v3 | 3: Kevin found a door.
 
 > spoons_1_v1 | -: Sniff... sniff... | *BOO HOO...* | 1: Everybody be scary. On three.
-> spoons_2_v1 | 2: One. Two. | *KRIIIK!* | 2: Sorry.
+> spoons_2_v1 | 2: One. Two. | *CREEEAK!* | 2: Sorry.
 
 # Chapter 7: The One Under the Castle
 > cellar | *CREEEEAK!* | 0: Please do not hurt me! | 0! The Tuesday crown! On a very small robot!
@@ -172,7 +172,7 @@
 > cellar_0 | 0: I am Bolt. I only wanted to see how it feels. | 0: It feels heavy. And dark.
 > bolt | 2: Who made you, little one? | 0: The King. When he was bored.
 
-> bolt_0 | 0: He wanted to finish me "tomorrow". | 0: That was four hundred and six days ago.
+> bolt_0 | 0: He wanted to finish me "tomorrow." | 0: That was four hundred and six days ago.
 > bolt_2 | 2: Oh. | 2? Do NOT get dust in your eye.
 
 > cellar_0_v1 | 0: I thought: when I wear his crown, he will SEE me. | 0: But then I could not see HIM. It fell over my eyes.
@@ -186,7 +186,7 @@
 > bolt_0_v1 | 0: It is soft. | 0: Are you the good guys?
 > bolt_2_v2 | 2: Us? HA! We are the most DANGEROUS... | 2: ... | 2! Oh, BOTHER. Yes. Fine. We are.
 
-> bolt_3 | 3: So we give the crown BACK? | *KRIIIK!* | 3: Even my knee is surprised.
+> bolt_3 | 3: So we give the crown BACK? | *CREEEAK!* | 3: Even my knee is surprised.
 > bolt_2_v3 | 2! First we get Bob! Then we do the most illegal thing EVER! Something GOOD!
 
 # Chapter 8: The Wrong Kind of Break-In
@@ -219,14 +219,14 @@
 > plan | 1: We break in. We pass forty guards. And we steal... NOTHING! | 4: That is so illegal that it is LEGAL!
 
 > plan_1 | 1: Twice tells the guards a joke. Bob makes tea. Tiny holds the rope.
-> plan_2 | 2: And what do I do? | 1: You do NOT bend your knees. | *KRIIIK!*
+> plan_2 | 2: And what do I do? | 1: You do NOT bend your knees. | *CREEEAK!*
 
 > plan_2_v1 | 2: Starting now.
 
 > king_1_v2 | Eleven o'clock. | 2: Why did the cube go to school? | 1: Why?
 > king_1_v3 | 2! To get to the other SIDE! The other SIDE! | 1! HA HA HA! He said it TWICE!
 
-> plan_2_v2 | In the attic... | *KRIIIK! KRIIIK!* | 2? Quiet, knee! Quiet!
+> plan_2_v2 | In the attic... | *CREEEAK! CREEEAK!* | 2? Quiet, knee! Quiet!
 > king_1_v4 | 1: What was that? | 2: Mice. More tea? | 1: Mice with KNEES?
 
 > king_1_v5 | 1: ...Yes please. Two sugars.
@@ -239,7 +239,7 @@
 > rope_v1 | *WHEEE...* | *AAAAH!* | *BOING!*
 > rope_v2 | 1! NOOOOO!
 
-> king_0_v3 | *TIK!* | 0: WHY IS IT SNOWING DONUT?
+> king_0_v3 | *TAP!* | 0: WHY IS IT SNOWING DONUT?
 
 > king_0_v4 | 0: ...
 > rope_0_v1 | 0: Good morning! | 1! MUMBLE! You can TALK?! | 0! Oops. The ROPE!
@@ -263,7 +263,7 @@
 > meet_0 | 0: ... | *POP... POP... pop.*
 
 > meet_0_v1 | 0: I WROTE IT DOWN. "FINISH BOLT!" | 0: I PUT THE PAPER IN MY TUESDAY CROWN. SO THAT I WOULD NOT FORGET.
-> meet_1_v1 | 1: There is a little yellow paper in the crown! | 1! It is TRUE! | 1: You also wrote "buy milk".
+> meet_1_v1 | 1: There is a little yellow paper in the crown! | 1! It is TRUE! | 1: You also wrote "buy milk."
 
 > meet_v1 | 0: I LOST THE MOST IMPORTANT THING IN MY CASTLE. AND IT WAS NOT THE CROWN. | *HUG!* | *CLONK!*
 
@@ -274,7 +274,7 @@
 > family_v1 | 2: And we want to PAY.
 
 > family_6 | 6: Kevin wants a donut too. | *WIGGLE!*
-> family_4 | *KRIIIK!* | 4: And my knee says thank you.
+> family_4 | *CREEEAK!* | 4: And my knee says thank you.
 
 > end | 0: Hee hee! | 1: Shh! Shh! | 2: I can SEE you!
 

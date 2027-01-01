@@ -1,7 +1,7 @@
 = GRUNK THE MIGHTY | How a small piglin became a big monster, and what happened next
 
 # Chapter 1: The Smallest Piglin
-> small | 1: Good morning, Grunk! Where are you? | 0: Under your elbow, Mum. | 0: Like yesterday.
+> small | 1: Good morning, Grunk! Where are you? | 0: Under your elbow, Mom. | 0: Like yesterday.
 
 > small_v1 | 3: Is there a gap in our line? | 0: The gap is ME. | 4: The gap can talk!
 
@@ -29,7 +29,7 @@
 # Chapter 3: Mighty
 > crown_s0_v3 | 0: It is much too big. It is a scarf. | *POP!* | 0! My FOOT!
 
-> monster | *POP! POP! POP!* | 0! WHAT IS HAPPENING?! | 1! MUM! THE CAVE IS FULL OF GRUNK!
+> monster | *POP! POP! POP!* | 0! WHAT IS HAPPENING?! | 1! MOM! THE CAVE IS FULL OF GRUNK!
 
 > monster_v1 | 0: I CAN HOLD A COW IN ONE HAND. | 0: COMFORTABLY.
 
@@ -52,7 +52,7 @@
 
 > throne_v5 | 3: You are not big enough yet. | 3: There is a green world above. It has never heard of you! | 0: THAT IS RUDE.
 
-> portal | 0: I GO UP NOW. | 1: Bye, Sir! | 2: No hurry, Sir!
+> portal | 0: I AM GOING UP NOW. | 1: Bye, Sir! | 2: No hurry, Sir!
 
 # Chapter 5: The Village
 > village | *DING! DONG!* | 0: NICE BELL. MINE NOW. | 1! THE BELL IS GONE!
@@ -72,7 +72,7 @@
 # Chapter 6: Carrots
 > garden | 1: Help me plant new ones, or go on being horrible. | 1: I have only one spare shovel. Please decide.
 
-> garden_v1 | 2: You are MIGHTY! Do not listen to her! | 0: I ONLY LOOK AT THE SHOVEL.
+> garden_v1 | 2: You are MIGHTY! Do not listen to her! | 0: I AM ONLY LOOKING AT THE SHOVEL.
 
 > garden_v2 | *WHUMP!* | 1: Smaller! | 3: Hello! I am Kevin. I was in a mine.
 
@@ -82,7 +82,7 @@
 
 > garden_v5 | 1: But then they do not laugh WITH you either. | 0: OH.
 
-> garden_v6 | 0: I COME BACK TOMORROW. THE SEEDS NEED WATER. | 1: Bring your own bucket.
+> garden_v6 | 0: I WILL COME BACK TOMORROW. THE SEEDS NEED WATER. | 1: Bring your own bucket.
 
 > garden_v7 | *SPLOOOOSH!* | 1: That is a LAKE! | 0: IT HAS FISH. IS THAT GOOD?
 
@@ -97,7 +97,7 @@
 
 > help_shake_0 | 0: THE TREE CAME WITH THEM.
 
-> help_plant | *PLOMP.* | 0: THERE. | 1: The other way round, Grunk.
+> help_plant | *PLOP.* | 0: THERE. | 1: The other way round, Grunk.
 
 > help_cow | 2! MY COW IS ON THE ROOF! | 0: HOW DID SHE GET THERE? | 2: She does not want to talk about it.
 
@@ -111,7 +111,7 @@
 
 > help_apple_1 | 1: Now smell this flower. | 1: It is a very good one.
 
-> help_sneeze | *AAAATCHOOOOO!* | 2! MY HAT! | 1! MY CHICKEN!
+> help_sneeze | *AAAACHOOOOO!* | 2! MY HAT! | 1! MY CHICKEN!
 
 > help_roof | 0: I FOUND YOUR ROOF. | 2: Oh! I thought it was just a sunny day.
 
@@ -153,7 +153,7 @@
 
 > reach | 1! GRUNK! You are standing on my carrots AGAIN! | 2! HE DOES NOT KNOW YOU!
 
-> reach_v1 | 1: That is all right. I tell you again. | 1: I am Poppy. You are Grunk. | 1: You make PERFECT holes.
+> reach_v1 | 1: That is all right. I will tell you again. | 1: I am Poppy. You are Grunk. | 1: You make PERFECT holes.
 
 > reach_v2 | 0? Perfect... | 0? I know that word! | 2! WHERE DID YOU HIDE THAT?!
 
@@ -166,20 +166,20 @@
 
 > shrink_v1 | 2: This is very embarrassing.
 
-> shrink_v2 | 2! I FIND ANOTHER! Somebody always wants to be big! | 1! It rolls away! | 1! The gap is too small!
+> shrink_v2 | 2! I WILL FIND ANOTHER! Somebody always wants to be big! | 1! It is rolling away! | 1! The gap is too small!
 
 > shrink_v3 | 0: Too small? | 0: For ME?
 
 > well | 0: You waited nine hundred years for somebody small enough. | 0: Well. Here I am. | 2: Oh no.
 
-> well_v1 | 0! EEEEEEEEEP! | *KLING!* | 1! The stars fly out!
+> well_v1 | 0! EEEEEEEEEP! | *CLINK!* | 1! The stars are flying out!
 
-> well_v2 | 0: MARIGOLD! My mum is called Marigold! | 0: I have to go home. | 1: I know. The carrots are ready on Sunday.
+> well_v2 | 0: MARIGOLD! My mom is called Marigold! | 0: I have to go home. | 1: I know. The carrots are ready on Sunday.
 
 # Chapter 11: The Gap in the Line
-> home | 0: Good morning... Where are you? | 1: Under your elbow, Mum. | 0! GRUNK!
+> home | 0: Good morning... Where are you? | 1: Under your elbow, Mom. | 0! GRUNK!
 
-> home_v1 | 1: Mum? You can put me down now. | 0: After lunch.
+> home_v1 | 1: Mom? You can put me down now. | 0: After lunch.
 
 > bridge | 0: I broke your bridge. I am sorry. | 1: ... | 1: I have a shovel.
 

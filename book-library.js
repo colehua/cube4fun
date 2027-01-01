@@ -25,7 +25,7 @@
     }
     // how much free room the words need above the people (part of the height)
     function airOf(talk, W, H) {
-        if (!talk.length) return 0.04; const f = max(10.5, min(23, W / 27)), high = talk.map(([t, n]) => { const size = t === 'bang' ? f * 1.6 : t === 'box' ? f * 0.82 : f, line = (t === 'bang' ? 0.62 : 0.46) * W - size * (t === 'think' ? 2.5 : 1.44), rows = max(1, ceil(n * size * 0.56 / max(40, line))); return rows * size * 1.18 + size * (t === 'think' ? 1.9 : 0.75); });
+        if (!talk.length) return 0.04; const f = max(10.5, min(23, W / 27)), read = talk.filter((q) => q[0] !== 'bang'), high = talk.map((q) => { const [t, n] = q, k = read.length > 1 && q === read[0] ? 1.14 : 1, size = (t === 'bang' ? f * 1.6 : t === 'box' ? f * 0.82 : f) * k, line = (t === 'bang' ? 0.62 : 0.46) * W - size * (t === 'think' ? 2.5 : 1.44), rows = max(1, ceil(n * size * 0.56 / max(40, line))); return rows * size * 1.18 + size * (t === 'think' ? 1.9 : 0.75); });
         const sum = high.reduce((a, b) => a + b, 0), need = talk.length === 1 ? high[0] * 0.92 : max(max(...high), sum * (W > 420 ? 0.58 : 0.7)); return min(0.52, max(0.05, (need + 8) / H));
     }
     function paint(box, tools) {
@@ -109,7 +109,7 @@
     const Cap = (s) => s.replace(/^[a-z]/, (c) => c.toUpperCase());
     const SHELVES = [], byShelf = new Map(), put = (s) => { SHELVES.push(s); byShelf.set(s.id, s); };
     // a shelf: { id, type, icon, name, about, colours, count, make(i) -> { title, sub, cover, pages(), count? (pages to solve), theme?, pic? } }
-    for (const w of S.WORLDS) put({ id: w.id, type: w.type, icon: w.icon, name: w.name, about: w.about, colours: w.colours, count: S.COUNT, make: (i) => { const s = S.story(w, i, true); return { title: s.title, sub: s.sub, cover: storyCover(s), pages: () => storyPages(w, i) }; } });
+    for (const w of S.WORLDS) put({ id: w.id, type: w.type, icon: w.icon, name: w.name, about: w.about, colours: w.colours, keys: w.keys || '', count: S.COUNT, make: (i) => { const s = S.story(w, i, true); return { title: s.title, sub: s.sub, cover: storyCover(s), pages: () => storyPages(w, i) }; } });
     for (const s of F.SHELVES) put(s); { const rank = (s) => TYPES.findIndex((t) => t[0] === s.type); SHELVES.sort((a, b) => rank(a) - rank(b)); }
     let comics = false; function withComics(t) { // the ten comics that were here first: they stand at the very front
         if (comics) return; comics = true; const s = { id: 'comics', type: 'game', icon: '💥', name: 'CCubeCraft Comics', about: 'Ten big comics with painted pictures.', colours: ['#166534', '#f59e0b'], count: t.BOOKS.length, make: (i) => { const b = t.BOOKS[i]; return { comic: b.id, title: b.title, sub: b.about, img: `media/books/${b.id}-${b.cover}.webp?v=1`, color: b.color }; } }; if (t.BOOKS[0]) s.pic = `media/books/${t.BOOKS[0].id}-${t.BOOKS[0].cover}.webp?v=1`; SHELVES.unshift(s); byShelf.set(s.id, s); number();

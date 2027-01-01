@@ -1,7 +1,7 @@
 = FIZZ DOES NOT GO BOOM | The creeper who was afraid of loud noises
 
-# Chapter 1: Ssssorry
-> fizz | 0: Hello! I am Fizz. | 0: Creepers go BOOM. | 0: I go "excuse me".
+# Chapter 1: Sorry
+> fizz | 0: Hello! I am Fizz. | 0: Creepers go BOOM. | 0: I go "excuse me."
 
 > fizz_v1 | 0: It is so LOUD! | 0: Somebody could get hurt. | 0: For example me.
 
@@ -22,7 +22,7 @@
 
 > exam_v4 | 0! Number four! Fizz! | 2: Hello. | 1: Oh no. It has a friendly face.
 
-> exam_v5 | 1: Sssssss... | 0: Yes! YES! | 1: ...ssssorry. I cannot do this to you.
+> exam_v5 | 1: Sssssss... | 0: Yes! YES! | 1: Sorry. I cannot do this to you.
 
 > daisy | *PIP!* | 0: Oops. A daisy. | 1: It is on my nose.
 
@@ -56,7 +56,7 @@
 
 > sheep_s0_v3 | 1: Why do you look at me? | 1! ME?! Everybody runs away from me! | 2: Then they are already running. Good start.
 
-> sheep_s0_v4 | 0: I come with you. | 0: If you need somebody who misses, I am your man.
+> sheep_s0_v4 | 0: I will come with you. | 0: If you need somebody who misses, I am your man.
 
 # Chapter 5: Pumpkin Hollow
 > hollow | 0: Good afternoon! | -! CREEEEEPER! | *SLAM! SLAM!*
@@ -65,7 +65,7 @@
 
 > bakerhide | 0: I only want to warn you! | 1! That is what a creeper WOULD say! | 0: Do we say that?
 
-> hollow_v2 | 1: I send them a letter! With an arrow! | *SPLASH!* | 1: It is in the duck pond.
+> hollow_v2 | 1: I will send them a letter! With an arrow! | *SPLASH!* | 1: It is in the duck pond.
 
 > hollow_v3 | 2: Quack. Nice handwriting.
 
@@ -73,7 +73,7 @@
 
 > child | 1: Are you a real creeper? | 0: Yes. But not a good one. | 1: I am Timbo. I am not a good knight.
 
-> child_v1 | 1: I sneeze when I am brave. | 1! ATCHOO! | 0: Bless you. That was very brave.
+> child_v1 | 1: I sneeze when I am brave. | 1! ACHOO! | 0: Bless you. That was very brave.
 
 > child_v2 | *PIP! PIP!* | 0: Sorry! Flowers come out when I am embarrassed. | 1! Do that AGAIN!
 
@@ -82,9 +82,9 @@
 
 > plan_v1 | 2: And what do they LIKE? | 1: Good question. | 3: Nobody ever asked.
 
-> plan_v2 | 3: They lived in the flower valley. Then it burned. | 3: They look for something. They forgot what. | 0: Flowers!
+> plan_v2 | 3: They lived in the flower valley. Then it burned. | 3: They are looking for something. They forgot what. | 0: Flowers!
 
-> plan_v3 | 1: Flowers! | 2! ATCHOO! | 3: He agrees.
+> plan_v3 | 1: Flowers! | 2! ACHOO! | 3: He agrees.
 
 > plan_v4 | 0: But I can only make ONE! We need a whole VALLEY! | 3: Then you need a bigger pip.
 
@@ -141,7 +141,7 @@
 
 > ravagers_v1 | 2: Did anybody bring a snack?
 
-> brave | 0! I am a KNIGHT! ATCHOO! | 3: He is VERY brave tonight.
+> brave | 0! I am a KNIGHT! ACHOO! | 3: He is VERY brave tonight.
 
 > brave_v1 | 1: I aim at the first one... | *DONG!* | 1: That was the bell.
 
@@ -153,7 +153,7 @@
 
 > brave_v3 | 3: Now would be good. | 2? What is it for? | 2? What is it for?
 
-> brave_v4 | 0: I am still here! ATCHOO! | 1: Me too. Hold my hand. It came off. | 2? Oh.
+> brave_v4 | 0: I am still here! ACHOO! | 1: Me too. Hold my hand. It came off. | 2? Oh.
 
 > brave_v5 | 2? It is for THEM.
 
@@ -175,9 +175,9 @@
 > boom_v2 | 0: Did it hurt anybody? | -: Only my ears! | -: I have no ears. It was magnificent.
 
 # Chapter 11: Ten Points
-> party | 1: I shouted at you through the letter box. | 1: Here. The bigger half of my best bread. | 2: Thank you!
+> party | 1: I shouted at you through the mail slot. | 1: Here. The bigger half of my best bread. | 2: Thank you!
 
-> party_v1 | 0! ATCHOO! | 3: Will you dance with me? | 4: Only if you do not shoot.
+> party_v1 | 0! ACHOO! | 3: Will you dance with me? | 4: Only if you do not shoot.
 
 > party_v2 | 2: Pip!
 

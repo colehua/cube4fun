@@ -28,7 +28,7 @@
 
 > meet_1 | 1: You are under... | 1: Bob, what is the word for landing on a flower bed? | 2: Parking.
 
-> meet_0 | 0: THE FLOWERS SAID "OUCH". | 0: I SAID SORRY. | 0: THEY ARE FINE NOW. WE ARE FRIENDS.
+> meet_0 | 0: THE FLOWERS SAID "OUCH." | 0: I SAID SORRY. | 0: THEY ARE FINE NOW. WE ARE FRIENDS.
 
 > meet_0_v1 | 0: ON MY PLANET WE HAVE NO DONUTS. | 0: ONLY SOUP. | 0: SOUP ON MONDAY. SOUP ON TUESDAY. SOUP ON... SOUPDAY.
 
@@ -67,9 +67,9 @@
 
 > station_1 | 1: How do we fix your ship? | 0: I NEED ONE THOUSAND FRESH DONUTS. | 0: BY SUNRISE.
 
-> station_1_v1 | 0: OR I STAY HERE FOR EVER.
+> station_1_v1 | 0: OR I STAY HERE FOREVER.
 
-> station_2 | 2! For EVER? | 2: He can sleep in my room! | 2: He can have the top bed!
+> station_2 | 2! FOREVER? | 2: He can sleep in my room! | 2: He can have the top bed!
 
 > station_0_v2 | 0: MY MOTHER WILL WORRY. | 0: SHE HAS EIGHT EYES. | 0: SHE CAN CRY A LOT.
 
@@ -172,7 +172,7 @@
 
 > ship_2_v2 | 2: I stay. | 2: But I give you my recipe. | 2: The secret is love.
 
-> ship_2_v3 | 0: AND TEABAGS? | 2: And teabags.
+> ship_2_v3 | 0: AND TEA BAGS? | 2: And tea bags.
 
 > bye | *HMMMMMM!* | 1: Goodbye, Zorp! | 2! Write to us!
 

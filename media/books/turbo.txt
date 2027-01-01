@@ -50,9 +50,9 @@
 
 > sign_0 | 0: Do you have a number under one?
 
-> sign_3 | 3: I will write "ZERO COMMA SOMETHING".
+> sign_3 | 3: I will write "ZERO POINT SOMETHING."
 
-> sign_2 | 2: Write "LAST PLACE". | 2: That saves time on Sunday.
+> sign_2 | 2: Write "LAST PLACE." | 2: That saves time on Sunday.
 
 > night | 0: I was very brave today. | 1: Yes. | 0: I think I was TOO brave.
 
@@ -98,7 +98,7 @@
 
 > ballpar_1 | *POP! POP!* | 1: Oops. They are very crispy.
 
-> ballpar_0 | 0: I do not like where this goes. | 0! DOWN! IT GOES DOWN!
+> ballpar_0 | 0: I do not like where this is going. | 0! DOWN! IT GOES DOWN!
 
 > balland | *PLOP!* | 2: There is a turtle on my back. | 0: Good afternoon.
 
@@ -117,7 +117,7 @@
 
 > fire_0 | 0! MY TAIL IS WARM!
 
-> fire_1 | 1: He is so happy. | 1: Listen how he sings!
+> fire_1 | 1: He is so happy. | 1: Listen to him sing!
 
 > tree | 0: Frog? I am in the tree. | 1: Then you did it! | 1: You wanted to go to the tree!
 
@@ -138,7 +138,7 @@
 
 > start_4 | 4: This is Polly for Bird News! | 4: It will be a short show.
 
-> start_3 | 3: The rules: run to the big flag. | 3: No rockets. | 3: I look at YOU, Frog.
+> start_3 | 3: The rules: run to the big flag. | 3: No rockets. | 3: I am looking at YOU, Frog.
 
 > start_1 | 1: What? Me? | 1? I will hide the rocket.
 
@@ -148,7 +148,7 @@
 
 > line_0 | 0: One step. And then one step. | 0: That is my whole plan.
 
-> go | 2! READY... STEADY... GO! | *WHOOOSH!* | 0: Off I go!
+> go | 2! ON YOUR MARK... GET SET... GO! | *WHOOOSH!* | 0: Off I go!
 
 > go_2 | 2: You are still here. | 2: "Go" means GO, Turbo!
 
@@ -171,7 +171,7 @@
 
 > walk_1 | 1: Zip is behind that hill. | 1: And he EATS!
 
-> rain | *DRIP. DROP.* | 1: It rains! Shall we stop? | 0: What is "stop"?
+> rain | *DRIP. DROP.* | 1: It is raining! Shall we stop? | 0: What is "stop"?
 
 > rain_0 | 0: I have a roof on my back. | 0: I never get wet!
 
@@ -202,7 +202,7 @@
 
 > kevin | 0! HELLO, KEVIN!
 
-> finish | 4! THEY COME! THEY COME! | 3: Who is first? | 0: Nearly there...
+> finish | 4! THEY ARE COMING! THEY ARE COMING! | 3: Who is first? | 0: Nearly there...
 
 > finish_0 | 0! ONE... MORE... STEP!
 
@@ -220,7 +220,7 @@
 
 > party_3 | 3: Best race ever. | 3: I needed only one page.
 
-> party_1 | 1: Next year I bring a bigger rocket! | -! NO!
+> party_1 | 1: Next year I will bring a bigger rocket! | -! NO!
 
 > hill | 1: What do we do now? | 0: We look. | 1: How long?
 

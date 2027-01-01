@@ -1,7 +1,7 @@
 = MUDGRUMP AND THE BIG WASH | The dirtiest hero of all time
 
 # Chapter 1: A Nice Dirty Day
-> swamp | 0: I am a MONSTER. | 1: No, you are not. | 2: You are a puddle with eyebrows.
+> swamp | 0: I am Grub. I am a MONSTER. | 1: No, you are not. | 2: You are a puddle with eyebrows.
 
 > swamp_0 | 0! GRRRR! | 0: Was that scary? | 0: Tell me the truth.
 
@@ -9,7 +9,7 @@
 
 > swamp_0_v1 | 0: Today I will scare the TOWN! | 0: I practised in the mirror. | 0: The mirror got dirty.
 
-> swamp_2 | 2: Take a jumper. | 0: Monsters do not wear jum... | 0: Which colour?
+> swamp_2 | 2: Take a sweater. | 0: Monsters do not wear SWEATERS! | 0: Which colour?
 
 > town | *SPLODGE! SPLODGE!* | 0! GRAAAH! FEAR ME! | 1! AAAAH!
 
@@ -50,11 +50,11 @@
 
 > fang_hop_0 | 0: They are jumping on me. | 0: Is that a good sign?
 
-> fang_hop_1 | 1: You are the worst monster I ever had. | 1: Now watch ME.
+> fang_hop_1 | 1: You are the worst monster I have ever had. | 1: Now watch ME.
 
 > fang_howl | *AROOOOOOOO!* | 0: Oooh. Now THAT is scary.
 
-> fang_howl_1 | 1: You see? | 1: Nobody in this forest is as brave as...
+> fang_howl_1 | 1: You see? | 1: Nobody in this forest is as brave as I am.
 
 > fang_hen | 2: Bawk. | 1! EEEEEEK! | 1! A CHICKEN!
 
@@ -93,7 +93,7 @@
 
 > prof_1 | 1: He washed my sandwich. | 1: It tastes of roses.
 
-> toomuch | Lunch time | *FOAM! FOAM! FOAM!* | 1! IT IS EVERYWHERE!
+> toomuch | Lunchtime | *FOAM! FOAM! FOAM!* | 1! IT IS EVERYWHERE!
 
 > toomuch_v1 | 2! STOP! WE ARE CLEAN NOW! | 0! CLEAN IS NEVER CLEAN ENOUGH!
 
@@ -134,7 +134,7 @@
 
 > tiny_1_v1 | 1: It was a dirty sandwich.
 
-> tiny_v2 | 0: I am cold. | 1: Here. A flannel. | 0: It has ducks on it.
+> tiny_v2 | 0: I am cold. | 1: Here. A washcloth. | 0: It has ducks on it.
 
 > tiny_v3 | 1: It is my best one. | 0: ... | 0: I like the ducks.
 
@@ -151,7 +151,7 @@
 
 > tiny_0_v3 | 0: You know what stops soap? | 0: DIRT.
 
-> tiny_0_v4 | 0: Put me back in the swamp. | 0! QUICK! | 0: And I keep the flannel.
+> tiny_0_v4 | 0: Put me back in the swamp. | 0! QUICK! | 0: And I keep the washcloth.
 
 > swamp_2_v1 | *PLOP!* | 2: He is growing! | 1: He is REALLY growing!
 
@@ -182,7 +182,7 @@
 
 > party_0 | 0: And I found something out too. | 0: Being scary is not so nice. | 0: Being HUGGED is nice.
 
-> party_2 | 2! GROUP HUG! | *SQUELCH!* | 2: My mum will scream.
+> party_2 | 2! GROUP HUG! | *SQUELCH!* | 2: My mom will scream.
 
 > party_3 | 3: Now THAT will be scary.
 

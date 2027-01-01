@@ -5,7 +5,7 @@
 
 > hive_0 | 0: I am Buzz. The boss. | 0: I have a plan for everything. | 0: Plan one: breakfast.
 
-> hive_1 | 1! IamZizi! Iamfast! | 1! Donejustfinisheditallwhatisnext?
+> hive_1 | 1! I am Zizi! I am very fast! | 1! Done! I just finished it all! What is next?
 
 > hive_2 | 2: And I am Norbert. | 2: I am afraid of heights. | 2: I am a BEE.
 
@@ -15,13 +15,13 @@
 
 > empty | Next morning... | *GAAAASP!* | 1! THE HONEY!
 
-> empty_v1 | 0! IT IS GONE! | 2: Who ate my breakfast? And my lunch? And my 2031?
+> empty_v1 | 0! IT IS GONE! | 2: Who ate my breakfast? And my lunch? And my whole WINTER?
 
 > empty_0 | 0! This is a CRIME! | 0! Somebody put on some serious music!
 
 > empty_2 | 2: Hm hm hmmm... | 0: Not THAT serious.
 
-> empty_1 | 1! Iwilllookeverywhere! | *ZOOM! ZOOM! ZOOM!* | 1! Notthere! Notthere! I found a spoon!
+> empty_1 | 1! I will look everywhere! | *ZOOM! ZOOM! ZOOM!* | 1! Not there! Not there! I found a spoon!
 
 > empty_2_v1 | 2: I will look under this leaf. | 2: Nothing. I need a nap.
 
@@ -34,13 +34,13 @@
 
 > trail_3_v1 | 3: It... | 10 minutes later | 3: ...was...
 
-> trail_3_v2 | Lunch time | 3: ...dark.
+> trail_3_v2 | Lunchtime | 3: ...dark.
 
 > trail_0 | 0! THAT IS ALL?! | 0! We waited until LUNCH!
 
 > trail_3_v3 | 3: And it snored. | 3: You left before the good part.
 
-> trail_1 | 1! Asnoringthief! WHO SNORES? | 1! Something BIG! Something with a BIG NOSE!
+> trail_1 | 1! A snoring thief! WHO SNORES? | 1! Something BIG! Something with a BIG NOSE!
 
 > trail_2 | 2: Please do not say bear. | 2: Please do not say bear. | *CRACK!*
 
@@ -50,15 +50,15 @@
 
 > bear_v1 | 2! HE HAS A POT! IT IS OUR HONEY!
 
-> bear_0 | 0: Dis is dot honey. Dis is TEA. | 0: I have a COLD. | *A-A-ACHOOOO!*
+> bear_0 | 0: This is not honey. This is TEA. | 0: I have a COLD. | *A-A-ACHOOOO!*
 
 > bear_1 | *WHOOSH!* | 1! I AM FLYING BACKWARDS! | 2: I am covered in bear.
 
-> bear_0_v1 | 0: I have dot smelled honey for a week. | 0: I have dot smelled ADYTHING.
+> bear_0_v1 | 0: I have not smelled honey for a week. | 0: I have not smelled ANYTHING.
 
 > bear_1_v1 | 1: A bear with no nose cannot find honey. | 1: He is innocent. | 1: And very wet.
 
-> bear_2 | 2! Getwellsoonbear! | 0: Thag you. | 0: You are dice bees.
+> bear_2 | 2! Get well soon, bear! | 0: Thank you. | 0: You are nice bees.
 
 # Chapter 3: The Frog Choir
 > pond | *LA LA RIBBIT!* | 1! WELCOME TO OUR CONCERT! | 0! RIBBIT!
@@ -80,19 +80,19 @@
 # Chapter 4: The Flower Plan
 > flower_plan | 0! I have a new plan! | 0: Nobody ever looks at a FLOWER.
 
-> flower_plan_1 | 1! Ilookatflowers! | 1! Alldaylong!
+> flower_plan_1 | 1! I look at flowers! | 1! All day long!
 
 > flower_plan_2 | 2: I sleep in flowers. | 2: Does that help?
 
-> flower_dress | *TA-DAAA!* | 0! We are FLOWERS! | 1: Myheaditches.
+> flower_dress | *TA-DAAA!* | 0! We are FLOWERS! | 1: My head itches.
 
 > flower_dress_2 | 2: I am a tulip. | 2: I feel pretty.
 
 > flower_dress_v1 | 0: Now we stand still. | 0: The thief walks by. | 0! And we CATCH him!
 
-> flower_dress_1 | 1: Howlong? | 1! OHNO! FLOWERSDONOTTALK!
+> flower_dress_1 | 1: How long? | 1! OH NO! FLOWERS DO NOT TALK!
 
-> flower_goat | *CLOP. CLOP. CLOP.* | 0? Big feet. A big nose. | 1? ITISHIM!
+> flower_goat | *CLOP. CLOP. CLOP.* | 0? Big feet. A big nose. | 1? IT IS HIM!
 
 > flower_goat_3 | 3: Mmmm. | 3: Breakfast.
 
@@ -104,7 +104,7 @@
 
 > flower_munch_3 | 3? This flower can shout. | 3? The best ones do.
 
-> flower_chase | 0! FLY! | 1! Iamflyingalready! | 3! COME BACK, SALAD!
+> flower_chase | 0! FLY! | 1! I am flying already! | 3! COME BACK, SALAD!
 
 > flower_chase_2 | 2! I cannot run! | 2! TULIPS HAVE NO LEGS!
 
@@ -116,7 +116,7 @@
 
 > flower_talk_3 | 3: I only eat flowers. | 3: And socks. | 3: And one time a gate.
 
-> flower_talk_1 | 1? Agate? | 1! AWHOLEGATE!
+> flower_talk_1 | 1? A gate? | 1! A WHOLE GATE!
 
 > flower_talk_v1 | 3: But at night something flies over my hill. | 3: It hums. And it wears a HAT.
 
@@ -133,15 +133,15 @@
 > flower_end_2 | 2: Can I stay a tulip? | 0: No, Norbert.
 
 # Chapter 5: The Trap
-> night | 0: Tonight we hide here. | 1: Wecatchthethief! | 0: Where is Norbert?
+> night | 0: Tonight we hide here. | 1: We will catch the thief! | 0: Where is Norbert?
 
-> night_v1 | 1: Hewenttobed. Hesaidheissotired.
+> night_v1 | 1: He went to bed. He said he is so tired.
 
 > night_0 | 0: Shhh. Somebody is coming. | *ZZZZZ...* | 0: He snores! It is HIM!
 
-> night_1 | *HM HM HMMM...* | 1! HESINGS! | 1: Verybadly.
+> night_1 | *HM HM HMMM...* | 1! HE SINGS! | 1: Very badly.
 
-> sleep | *TA-DAAA!* | 1! NORBERT?! | 2! NORBERT?!?
+> sleep | *TA-DAAA!* | 1! NORBERT?! | 2! NORBERT?!
 
 > sleep_v1 | 0: Zzzz... good evening, madam... zzzz...
 
@@ -149,9 +149,9 @@
 
 > sleep_1 | 1: He is SLEEPWALKING. | 2: Sleepflying. | 1: And he is not afraid of heights!
 
-> sleep_2 | 2: Shouldwewakehim? | 1: You must NEVER wake a sleepwalker. | 1: They fall down.
+> sleep_2 | 2: Should we wake him? | 1: You must NEVER wake a sleepwalker. | 1: They fall down.
 
-> sleep_0_v1 | *HONK!* | 1: That was a frog. | 0: Huh? Where am...
+> sleep_0_v1 | *HONK!* | 1: That was a frog. | 0: Huh? Where am I?
 
 > sleep_0_v2 | 0! WHY IS THE GROUND SO FAR AWAY?!
 
@@ -162,7 +162,7 @@
 > sleep_1_v1 | 1: Norbert. Where did you take the honey? | 0: I thought it was a dream. A nice one.
 
 # Chapter 6: The Best Thief in the Forest
-> bear_v2 | 1: Every night Norbert brought you honey! | 0: He put it in by tea! | 0: I thought it was a FAIRY.
+> bear_v2 | 1: Every night Norbert brought you honey! | 0: He put it in my tea! | 0: I thought it was a FAIRY.
 
 > bear_v3 | 1: It was Norbert. | 0: A very round fairy.
 
@@ -180,9 +180,9 @@
 
 > empty_2_v3 | 2: I did that? | 2: ME? | 2! HOW HIGH WAS IT?
 
-> empty_2_v4 | 1: Donottellhim!
+> empty_2_v4 | 1: Do not tell him!
 
-> empty_1_v1 | 1! Veryveryvery HIGH! | *THUD!* | 1: Oops.
+> empty_1_v1 | 1! Very, very, very HIGH! | *THUD!* | 1: Oops.
 
 > feast | 3: New rule! Honey is for EVERYBODY! | 0! YUM! | 1! LAAAA!
 
@@ -192,9 +192,9 @@
 
 > feast_4 | 4: Now I can practise! | 4: One step up. | *THUD!*
 
-> feast_4_v1 | 4: Tomorrow two.
+> feast_4_v1 | 4: Tomorrow I will climb two.
 
-> night_v2 | 0: Good night, Norbert! | *HM HM HMMM...* | 1: Hetookmypillow.
+> night_v2 | 0: Good night, Norbert! | *HM HM HMMM...* | 1: He took my pillow.
 THE END
 %hive 0.246,0.622 0.519,0.432 0.771,0.645
 %hive_0 0.5,0.571 - -

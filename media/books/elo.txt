@@ -5,7 +5,7 @@
 
 > elo_v1 | 0: Another boot.
 
-> boots | 0: For two hundred years I say hello. | 0: I have four hundred boots. | 0: None of them match.
+> boots | 0: For two hundred years I have said hello. | 0: I have four hundred boots. | 0: None of them match.
 
 > elo_v2 | 0: So I talk to Greta. | 0: She is a block of grass. | 0: A block does not run away.
 
@@ -52,13 +52,13 @@
 
 > boat_shore_0 | 0: Then we take the boat. | 0: You are three metres tall. | 0: Can you fold?
 
-> boat_fold | 1: My knees are next to my ears. | 0: You look cosy.
+> boat_fold | 1: My knees are next to my ears. | 0: You look cozy.
 
 > boat_fold_1 | 1: Greta is seasick. | 1: I can tell. She is very green.
 
 > boat_fold_0 | 0: Do not breathe too much. | 0: We are a very low boat.
 
-> boat_turtle | 2: Hello. | 1? Hel... hello. How ARE you? | 2: Wet.
+> boat_turtle | 2: Hello. | 1? Oh! Hello. How ARE you? | 2: Wet.
 
 > boat_turtle_1 | 1! SOMEBODY ANSWERED ME! | 1! He said WET!
 
@@ -129,7 +129,7 @@
 
 > papa | 1: You forgot your pencil. | 0! MIRA! | 1! PAPA!
 
-> papa_v1 | 0: You came all this way? | 1: With eleven eyes and a sandwich. | 2? I am not needed any more.
+> papa_v1 | 0: You came all this way? | 1: With eleven eyes and a sandwich. | 2? I am not needed anymore.
 
 > crowd_v2 | 1: What is that sound? | 2: I think they are HAPPY. | 0: Oh. I forgot that one.
 
@@ -138,14 +138,14 @@
 
 > dragon_v1 | 1: Hello is easier with two... | 1? But my mouth is dry as sand. | 2? Then I go first.
 
-> hello | 1: Hel... | 1: Hel... | 0: You can do it, Elo!
+> hello | 1: Um... | 1: Um... | 0: You can do it, Elo!
 
 > hello_v1 | 1! HELLO! | *HELLO! HELLO! Hello...*
 
 > eye | 1: How are you? | 0: ... | 0! WHAT DID YOU ASK ME?!
 
 # Chapter 9: What the Dragon Said
-> eye_v1 | 1: How are you. | 1: I practised it for two hundred years. | 0: NOBODY ASKS THAT.
+> eye_v1 | 1: HOW ARE YOU? | 1: I practised it for two hundred years. | 0: NOBODY ASKS THAT.
 
 > eye_v2 | 0: THEY COME WITH SWORDS. THEY SHOUT. | 0: EVERY SOUND WAS A FIGHT. | 0: SO I WANTED IT QUIET.
 
@@ -160,7 +160,7 @@
 > gift_s0_v1 | 0: Oh no.
 
 # Chapter 10: The Song
-> gift_s0_v2 | *ATCHOOOOO!* | 0! HA HA HA! It was PURPLE! | 1: Excuse me.
+> gift_s0_v2 | *ACHOOOOO!* | 0! HA HA HA! It was PURPLE! | 1: Excuse me.
 
 > greta_purple | 0! GRETA! You are PURPLE! | 1: It washes off. I think.
 
@@ -179,13 +179,13 @@
 > eye_v5 | 0: LOUDER, PLEASE. | *CLICK!* | 1: The way home is open!
 
 # Chapter 11: Hello
-> wayhome | 2: You stay here now? | 0: Two places have my heart. That is hard. | 1: YOU HAVE LONG LEGS. VISIT BOTH.
+> wayhome | 2: Are you staying here now? | 0: Two places have my heart. That is hard. | 1: YOU HAVE LONG LEGS. VISIT BOTH.
 
-> wayhome_v1 | 1: BRING ME THE NEWS. | 1: AND MORE GRASS. | 3: And I bring back his map!
+> wayhome_v1 | 1: BRING ME THE NEWS. | 1: AND MORE GRASS. | 3: And I will bring back his map!
 
-> lighthouse | 1: The last map is ready. | 0: It does not say "Beware of the dragon". | 0: It says "Say hello first".
+> lighthouse | 1: The last map is ready. | 0: It does not say "Beware of the dragon." | 0: It says "Say hello first."
 
-> boots_v1 | 0: I bring back all the boots. | -: That one is mine! Come in for soup! | 0! SOUP!
+> boots_v1 | 0: I am bringing back all the boots. | -: That one is mine! Come in for soup! | 0! SOUP!
 
 > dragongarden | 1: THIS ONE IS CALLED GRETA. | 1: THIS ONE IS GRETA TWO. | 0: And that one?
 

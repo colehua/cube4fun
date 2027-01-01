@@ -17,7 +17,7 @@
 
 > forest_0_v2 | 0: Everybody here is tall. | 0: The trees are tall. | 0: The GRASS is tall.
 
-> measure | 2: Stand still! I am measuring! | 1: How much is it? | 2! ONE BANANA!
+> measure | 2: Stand still! I am measuring! | 1: How tall is he? | 2! ONE BANANA!
 
 > measure_v1 | 0: That is not even a number.
 
@@ -53,7 +53,7 @@
 
 > rain_v1 | 2: I am wet. I am wet.
 
-> rain_0 | 1 hour | 0: Am I taller? | 2 hours
+> rain_0 | 1 hour later | 0: Am I taller? | 2 hours later
 
 > rain_0_v1 | 0: Am I taller NOW?
 
@@ -98,7 +98,7 @@
 
 > tower_lean | *CREEEEAK...* | 0! LEFT! GO LEFT! | 2! THE OTHER LEFT!
 
-> tower_fall | *AAATCHOOO!* | 0! WHOOOOA! | 3! SORRYYYY!
+> tower_fall | *AAACHOOO!* | 0! WHOOOOA! | 3! SORRYYYY!
 
 > tower_pile | *CRASH! OINK! MOO!* | 0: Is everybody all right?
 
@@ -110,12 +110,12 @@
 
 > tower_after_2 | 2: New measure! | 2! ONE BANANA AND A BUMP!
 
-> tower_after_0 | 0: The bump does not count. | 2! DOES IT AMOUNT?
+> tower_after_0 | 0: The bump does not count. | 2! A BUMP ON A STUMP!
 
 > tower_after_4 | 4: Same time tomorrow? | 3! NO!
 
 # Chapter 5: Plan Four. Do Not Try This.
-> rocket | 0: I am not small any more. | 0! I AM A ROCKET! | 1! WHERE DID YOU GET THOSE?!
+> rocket | 0: I am not small anymore. | 0! I AM A ROCKET! | 1! WHERE DID YOU GET THOSE?!
 
 > rocket_v1 | 2! FIVE! FOUR! NINE! BANANA!
 
@@ -125,7 +125,7 @@
 
 > rocket_2_v1 | *FZZZ...* | 2: Boring.
 
-> rocket_0 | 0: Maybe they are wet. | 0: From the ra... | *KA-WHOOOOOOSH!*
+> rocket_0 | 0: Maybe they are wet. | 0: From the rain. | *KA-WHOOOOOOSH!*
 
 > rocket_v2 | 0! AAAAAAAAAH! | 1! HE IS FLYING! | 2! HE TOUCHED THE SPOON!
 
@@ -141,7 +141,7 @@
 
 > tree_1 | 1: What is the squirrel saying? | 0: I cannot repeat it.
 
-> tree_1_v1 | 1: Jump! I catch you! | 0: Promise? | 1: Promise!
+> tree_1_v1 | 1: Jump! I will catch you! | 0: Promise? | 1: Promise!
 
 > tree_1_v2 | *BONK!*
 
