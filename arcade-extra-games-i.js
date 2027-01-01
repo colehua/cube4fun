@@ -1156,6 +1156,14 @@
         }
 
         function draw(overlayTitle, overlaySub, accent) {
+            // 🧊 the 3D bar shows everything but the flying words
+            ctx.save();
+            if (shakeT > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+            const wanted = new Set(); for (const s of seats) if (s && s.happyT <= 0) for (const w of s.wants) wanted.add(w);
+            const real3D = look3D(ID, ctx, { live: active, clock, seats, dishes: DISHES, belt: BELT, bell: BELL_BTN, bellCd, served, detail: true, flow: Array.from({ length: 28 }, (_, i) => beltPoint((i / 28 + beltOffset) % 1)), plates: plates.map((pl) => { const p = beltPoint(pl.t); return { x: p.x + (pl.shake > 0 ? Math.sin(clock * 65) * 5 : 0), y: p.y, dish: pl.dish, want: wanted.has(pl.dish) }; }), flying: flying.map((f) => ({ x: lerp(f.sx, f.tx, f.t), y: lerp(f.sy, f.ty, f.t), t: f.t, dish: f.dish })) });
+            if (real3D) { drawParticles(ctx, particles); drawPopups(ctx, popups); }
+            ctx.restore();
+            if (real3D) { if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent); return; }
             ctx.save();
             if (shakeT > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
 
@@ -1475,7 +1483,8 @@
         let dayTimer = 0, dayDur = 9.5, fastMode = false;
         let daySold = 0, dayRev = 0, dayMissed = 0, dayCost = 0, totalCups = 0;
         let walkers = [], spawnWalkT = 0, particles = [], popups = [], raindrops = [];
-        let clock = 0, buttons = [];
+        let clock = 0, buttons = [], days = [], bright = false; // days: the sales of every day; bright: the 3D picture is on
+        const col = (dark, light) => (bright ? light : dark);
 
         for (let i = 0; i < 45; i++) {
             raindrops.push({ x: Math.random() * 425, y: Math.random() * H, len: 10 + Math.random() * 10 });
@@ -1498,9 +1507,14 @@
             setElText(ID + '-best', '$' + best);
         }
 
+        function grandma() { // without lemons and without money nobody is stuck: Grandma brings some
+            if (lemons > 0 || cash >= 6) return false;
+            lemons = 8; spawnPopup(popups, 210, 130, '👵 Grandma brings you 8 lemons!', '#fde047', 17); playChord([523, 659, 784], 0.25, 'triangle', 0.12); updateHud(); return true;
+        }
+
         function startDaySim() {
             if (phase !== 'PREP') return;
-            if (lemons <= 0) {
+            if (lemons <= 0 && !grandma()) {
                 spawnPopup(popups, 220, 260, 'Buy Lemons first!', '#f87171', 18);
                 playTone(170, 0.16, 'sawtooth', 0.12);
                 return;
@@ -1545,7 +1559,7 @@
             walkers = [];
             if (melted > 0) spawnPopup(popups, 220, 310, `💧 ${melted} ice melted overnight`, '#38bdf8', 13);
             setElText(ID + '-status', `☀️ Day ${day} Forecast: ${weather.name} — ${weather.hint}`);
-            updateHud();
+            updateHud(); grandma();
         }
 
         function spawnWalker() {
@@ -1646,7 +1660,7 @@
                 }
 
                 if (dayTimer >= dayDur && walkers.length === 0) {
-                    phase = 'REPORT';
+                    phase = 'REPORT'; days.push({ rev: dayRev, id: weather.id });
                     const coins = Math.min(12, Math.floor(daySold / 4));
                     if (coins > 0) safeCoins(coins, `🍋 Day ${day} Sales!`, ID, true);
                     playChord([523, 659, 784], 0.3, 'triangle', 0.12);
@@ -1662,20 +1676,25 @@
         function addBtn(id, x, y, w, h, label, sub, fill, stroke, enabled, onClick) {
             buttons.push({ id, x, y, w, h, enabled, onClick });
             ctx.save();
+            if (bright) {
+                ctx.fillStyle = 'rgba(44, 20, 6, 0.55)'; rRect(ctx, x, y + 3, w, h, 10); ctx.fill(); ctx.fillStyle = enabled ? fill : '#c9ad80'; rRect(ctx, x, y, w, h - 1, 10); ctx.fill();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.22)'; rRect(ctx, x + 3, y + 3, w - 6, h * 0.42, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)'; ctx.lineWidth = 1.6; rRect(ctx, x + 0.8, y + 0.8, w - 1.6, h - 2.6, 9); ctx.stroke();
+            } else {
             ctx.fillStyle = enabled ? fill : '#1e293b';
             ctx.strokeStyle = enabled ? stroke : '#475569';
             ctx.lineWidth = 2;
             rRect(ctx, x, y, w, h, 10);
             ctx.fill(); ctx.stroke();
+            }
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillStyle = enabled ? '#ffffff' : '#64748b';
-            ctx.font = sub ? '900 12px Outfit, sans-serif' : '900 13px Outfit, sans-serif';
-            ctx.fillText(label, x + w / 2, sub ? y + h * 0.36 : y + h / 2);
+            ctx.fillStyle = enabled ? '#ffffff' : col('#64748b', '#7a5f38');
+            ctx.font = sub ? '900 13px Outfit, sans-serif' : '900 13.5px Outfit, sans-serif';
+            ctx.fillText(label, x + w / 2, sub ? y + h * 0.36 : y + h / 2, w - 10);
             if (sub) {
-                ctx.font = '700 10px Outfit, sans-serif';
-                ctx.fillStyle = enabled ? '#fde047' : '#64748b';
-                ctx.fillText(sub, x + w / 2, y + h * 0.72);
+                ctx.font = '800 11.5px Outfit, sans-serif';
+                ctx.fillStyle = enabled ? '#fff3a8' : col('#64748b', '#7a5f38');
+                ctx.fillText(sub, x + w / 2, y + h * 0.74, w - 10);
             }
             ctx.restore();
         }
@@ -1851,50 +1870,61 @@
             }
         }
 
+        function drawDays(y, h) { // a column for every day, in the colour of its weather
+            const list = days.slice(-14), most = Math.max(10, ...list.map((d) => d.rev)), x = 434, w = (W - x - 14) / 14;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = col('#94a3b8', '#ffe9bf'); ctx.font = '800 11.5px Outfit, sans-serif'; ctx.fillText('SALES OF EVERY DAY', x + w * 7, y);
+            list.forEach((d, i) => {
+                const k = Math.max(3, (h - 26) * d.rev / most); ctx.fillStyle = { heat: '#fb923c', sunny: '#fde047', cloudy: '#dbe4ee', rain: '#60a5fa' }[d.id] || '#fde047'; rRect(ctx, x + i * w + 2, y + h - 14 - k, w - 4, k, 3); ctx.fill();
+                ctx.fillStyle = col('#cbd5e1', '#ffffff'); ctx.font = '800 9.5px Outfit, sans-serif'; ctx.fillText(String(days.length - list.length + i + 1), x + (i + 0.5) * w, y + h - 3);
+            });
+        }
+
         function drawDashboard() {
             buttons = [];
             const px = 420, pw = W - px;
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(px, 0, pw, H);
-            ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+            if (bright) { // wooden boards
+                const g = ctx.createLinearGradient(px, 0, W, H); g.addColorStop(0, '#b87a42'); g.addColorStop(1, '#8c552a'); ctx.fillStyle = g; ctx.fillRect(px, 0, pw, H);
+                ctx.fillStyle = 'rgba(60, 28, 8, 0.28)'; for (let y = 60; y < H; y += 60) ctx.fillRect(px, y, pw, 2); ctx.fillStyle = 'rgba(255, 230, 180, 0.10)'; for (let y = 2; y < H; y += 60) ctx.fillRect(px, y, pw, 3);
+            } else { ctx.fillStyle = '#0f172a'; ctx.fillRect(px, 0, pw, H); }
+            ctx.strokeStyle = col('#334155', '#5a3a18'); ctx.lineWidth = 3;
             ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
 
             // Cash & Stock Header
-            ctx.fillStyle = '#1e293b';
+            ctx.fillStyle = col('#1e293b', '#fff6dd');
             rRect(ctx, px + 12, 12, pw - 24, 72, 12); ctx.fill();
             ctx.textAlign = 'left';
-            ctx.fillStyle = '#4ade80';
+            ctx.fillStyle = col('#4ade80', '#15803d');
             ctx.font = '900 22px Outfit, sans-serif';
             ctx.fillText(`$${cash.toFixed(2)}`, px + 24, 42);
-            ctx.fillStyle = '#94a3b8';
+            ctx.fillStyle = col('#94a3b8', '#7a5a34');
             ctx.font = '700 11px Outfit, sans-serif';
             ctx.fillText(`Rep ⭐${Math.round(reputation)}%`, px + 24, 66);
 
             ctx.textAlign = 'right';
-            ctx.fillStyle = '#fde047';
+            ctx.fillStyle = col('#fde047', '#b45309');
             ctx.font = '900 14px Outfit, sans-serif';
             ctx.fillText(`🍋 ${lemons}`, W - 24, 38);
-            ctx.fillStyle = '#38bdf8';
+            ctx.fillStyle = col('#38bdf8', '#0369a1');
             ctx.fillText(`🧊 ${ice}`, W - 24, 64);
 
             if (phase === 'PREP') {
                 // Weather tip
-                ctx.fillStyle = '#cbd5e1';
+                ctx.fillStyle = col('#cbd5e1', '#ffffff');
                 ctx.font = '700 11px Outfit, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(weather.hint, px + pw / 2, 102);
 
                 // Price setter
-                ctx.fillStyle = '#94a3b8';
+                ctx.fillStyle = col('#94a3b8', '#ffe9bf');
                 ctx.font = '800 11px Outfit, sans-serif';
                 ctx.fillText('CUP PRICE', px + pw / 2, 124);
                 addBtn('p_minus', px + 16, 134, 58, 36, '− $0.25', null, '#334155', '#64748b', price > 0.5, () => {
                     price = Math.max(0.5, Math.round((price - 0.25) * 100) / 100);
                     playTone(360, 0.06, 'triangle', 0.1);
                 });
-                ctx.fillStyle = '#1e293b';
+                ctx.fillStyle = col('#1e293b', '#fff6dd');
                 rRect(ctx, px + 82, 134, pw - 164, 36, 10); ctx.fill();
-                ctx.fillStyle = '#fde047';
+                ctx.fillStyle = col('#fde047', '#b45309');
                 ctx.font = '900 18px Outfit, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(`$${price.toFixed(2)}`, px + pw / 2, 157);
@@ -1904,7 +1934,7 @@
                 });
 
                 // Buy Supplies
-                ctx.fillStyle = '#94a3b8';
+                ctx.fillStyle = col('#94a3b8', '#ffe9bf');
                 ctx.font = '800 11px Outfit, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('BUY SUPPLIES (Ice melts overnight!)', px + pw / 2, 190);
@@ -1923,7 +1953,7 @@
                 });
 
                 // Upgrades
-                ctx.fillStyle = '#94a3b8';
+                ctx.fillStyle = col('#94a3b8', '#ffe9bf');
                 ctx.font = '800 11px Outfit, sans-serif';
                 ctx.fillText('STAND UPGRADES', px + pw / 2, 308);
                 for (let i = 0; i < UPGRADES.length; i++) {
@@ -1949,58 +1979,59 @@
                 // OPEN DAY button
                 addBtn('open_day', px + 14, H - 54, pw - 28, 44, '▶ OPEN DAY!', 'Start selling (Space)', '#16a34a', '#86efac', true, startDaySim);
             } else if (phase === 'SIM') {
-                ctx.fillStyle = '#e2e8f0';
+                ctx.fillStyle = col('#e2e8f0', '#ffffff');
                 ctx.font = '900 16px Outfit, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('🏪 STAND OPEN!', px + pw / 2, 130);
 
-                ctx.fillStyle = '#1e293b';
+                ctx.fillStyle = col('#1e293b', '#fff6dd');
                 rRect(ctx, px + 16, 150, pw - 32, 130, 12); ctx.fill();
                 ctx.font = '800 14px Outfit, sans-serif';
-                ctx.fillStyle = '#4ade80';
+                ctx.fillStyle = col('#4ade80', '#15803d');
                 ctx.fillText(`Cups Sold: ${daySold}`, px + pw / 2, 182);
-                ctx.fillStyle = '#fde047';
+                ctx.fillStyle = col('#fde047', '#b45309');
                 ctx.fillText(`Today's Sales: $${dayRev.toFixed(2)}`, px + pw / 2, 214);
-                ctx.fillStyle = '#fb923c';
+                ctx.fillStyle = col('#fb923c', '#c2410c');
                 ctx.fillText(`Walked Away: ${dayMissed}`, px + pw / 2, 246);
 
                 addBtn('speed', px + 16, 304, pw - 32, 46, fastMode ? '⚡ 2× SPEED: ON' : '🐢 1× SPEED (Tap for 2×)', null, fastMode ? '#d97706' : '#334155', '#fde047', true, () => {
                     fastMode = !fastMode;
                     playTone(fastMode ? 760 : 420, 0.08, 'triangle', 0.1);
                 });
+                if (days.length) drawDays(376, 92);
             } else if (phase === 'REPORT') {
-                ctx.fillStyle = '#fde047';
+                ctx.fillStyle = col('#fde047', '#ffe24a');
                 ctx.font = '900 18px DynaPuff, Outfit, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(`📊 DAY ${day} REPORT`, px + pw / 2, 122);
 
                 const profit = dayRev - dayCost;
-                ctx.fillStyle = '#1e293b';
+                ctx.fillStyle = col('#1e293b', '#fff6dd');
                 rRect(ctx, px + 16, 142, pw - 32, 178, 12); ctx.fill();
                 ctx.font = '800 14px Outfit, sans-serif';
-                ctx.fillStyle = '#e2e8f0';
+                ctx.fillStyle = col('#e2e8f0', '#5a3a18');
                 ctx.fillText(`Cups Sold: ${daySold}`, px + pw / 2, 174);
-                ctx.fillStyle = '#4ade80';
+                ctx.fillStyle = col('#4ade80', '#15803d');
                 ctx.fillText(`Revenue: +$${dayRev.toFixed(2)}`, px + pw / 2, 204);
-                ctx.fillStyle = '#f87171';
+                ctx.fillStyle = col('#f87171', '#c92c2c');
                 ctx.fillText(`Supplies: -$${dayCost.toFixed(2)}`, px + pw / 2, 234);
-                ctx.fillStyle = profit >= 0 ? '#fde047' : '#f87171';
+                ctx.fillStyle = profit >= 0 ? col('#fde047', '#b45309') : col('#f87171', '#c92c2c');
                 ctx.font = '900 17px Outfit, sans-serif';
                 ctx.fillText(`Net Profit: ${profit >= 0 ? '+' : ''}$${profit.toFixed(2)}`, px + pw / 2, 272);
-                ctx.fillStyle = '#94a3b8';
+                ctx.fillStyle = col('#94a3b8', '#7a5a34');
                 ctx.font = '700 11px Outfit, sans-serif';
                 ctx.fillText(`Walked away: ${dayMissed} • Ice left melts`, px + pw / 2, 302);
 
                 addBtn('next_day', px + 16, 354, pw - 32, 52, day >= 14 && !endless ? '🏆 FINISH DAY 14!' : `☀️ START DAY ${day + 1}`, 'Press Space or Click', '#2563eb', '#93c5fd', true, nextMorning);
             } else if (phase === 'VICTORY') {
-                ctx.fillStyle = '#fde047';
+                ctx.fillStyle = col('#fde047', '#ffe24a');
                 ctx.font = '900 20px DynaPuff, Outfit, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('🏆 TYCOON VICTORY!', px + pw / 2, 134);
-                ctx.fillStyle = '#4ade80';
+                ctx.fillStyle = col('#4ade80', '#b8ffc9');
                 ctx.font = '900 24px Outfit, sans-serif';
                 ctx.fillText(`$${cash.toFixed(2)}`, px + pw / 2, 176);
-                ctx.fillStyle = '#cbd5e1';
+                ctx.fillStyle = col('#cbd5e1', '#ffffff');
                 ctx.font = '700 13px Outfit, sans-serif';
                 ctx.fillText(`You beat the $${targetCash} goal`, px + pw / 2, 212);
                 ctx.fillText(`and served ${totalCups} happy Cubies!`, px + pw / 2, 234);
@@ -2015,7 +2046,8 @@
         }
 
         function draw(overlayTitle, overlaySub, accent) {
-            drawStandScene();
+            const real3D = look3D(ID, ctx, { live: active, weather, owned, price, lemons, walkers, sim: phase === 'SIM', part: clamp(dayTimer / dayDur, 0, 1), drops: raindrops, day, endless, goal: targetCash, skin: skin3D() });
+            bright = real3D; if (!real3D) drawStandScene();
             drawDashboard();
             drawParticles(ctx, particles);
             drawPopups(ctx, popups);
@@ -2042,7 +2074,7 @@
             owned = { neon: false, blender: false, mega: false };
             weather = rollWeather();
             phase = 'PREP'; dayCost = 0; totalCups = 0; fastMode = false;
-            walkers = []; particles = []; popups = [];
+            walkers = []; particles = []; popups = []; days = [];
             setPauseBtn(ID, false);
             setElText(ID + '-status', '🍋 Check the weather, set your price & supplies, then hit ▶ OPEN DAY! Beat $500 by Day 14!');
             updateHud();
@@ -2138,7 +2170,7 @@
         let timeLeft = 75, selectedSeed = 0, sprinklerCharge = 0, sprinklerAnim = 0;
         let plots = [], orders = [], flyingCrops = [], particles = [], popups = [];
         let dragging = false, clock = 0, truckOffset = 0, truckAnim = 0;
-        let cursorIdx = 0;
+        let cursorIdx = 0, byKeys = false; // byKeys: the arrow keys choose a bed, so it gets a blue frame
 
         function makeOrder(slotIdx) {
             const tier = Math.min(4, Math.floor(ordersFilled / 2));
@@ -2353,6 +2385,8 @@
         }
 
         function draw(overlayTitle, overlaySub, accent) {
+            const real3D = look3D(ID, ctx, { live: active, crops: CROPS, seed: selectedSeed, charge: sprinklerCharge, spray: sprinklerAnim, button: SPRINKLER_BTN, plots, cell: CELL, mid: [GRID_X + 190, GRID_Y + 190], cursor: byKeys ? cursorIdx : -1, orders, time: timeLeft, drive: truckOffset, right: 456, flying: flyingCrops.map((f) => ({ x: lerp(f.sx, f.tx, f.t), y: lerp(f.sy, f.ty, f.t), t: f.t, icon: f.icon })) });
+            if (real3D) { drawParticles(ctx, particles); drawPopups(ctx, popups); if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent); return; }
             // Bright sunny meadow backdrop
             const bg = ctx.createLinearGradient(0, 0, 0, H);
             bg.addColorStop(0, '#166534');
@@ -2428,6 +2462,7 @@
                     ctx.beginPath(); ctx.moveTo(p.x + 12, fy); ctx.lineTo(p.x + CELL - 12, fy); ctx.stroke();
                 }
 
+                if (byKeys && p.idx === cursorIdx) { ctx.strokeStyle = '#4fd0ff'; ctx.lineWidth = 5; rRect(ctx, p.x - 4, p.y - 4, CELL + 8, CELL + 8, 16); ctx.stroke(); }
                 if (p.state === 'EMPTY') {
                     ctx.fillStyle = 'rgba(255,255,255,0.22)';
                     ctx.font = '800 11px Outfit, sans-serif';
@@ -2641,7 +2676,7 @@
             e.preventDefault();
             if (!active) { start(); return; }
             if (paused) { togglePause(); return; }
-            dragging = true;
+            dragging = true; byKeys = false;
             const pt = getCanvasPoint(canvas, e);
 
             // Seed buttons
@@ -2682,10 +2717,10 @@
                 else interactPlot(plots[cursorIdx], false);
             }
             if (active && !paused) {
-                if (e.key === 'ArrowRight') { e.preventDefault(); cursorIdx = (cursorIdx + 1) % 16; }
-                if (e.key === 'ArrowLeft') { e.preventDefault(); cursorIdx = (cursorIdx + 15) % 16; }
-                if (e.key === 'ArrowDown') { e.preventDefault(); cursorIdx = (cursorIdx + 4) % 16; }
-                if (e.key === 'ArrowUp') { e.preventDefault(); cursorIdx = (cursorIdx + 12) % 16; }
+                if (e.key === 'ArrowRight') { e.preventDefault(); byKeys = true; cursorIdx = (cursorIdx + 1) % 16; }
+                if (e.key === 'ArrowLeft') { e.preventDefault(); byKeys = true; cursorIdx = (cursorIdx + 15) % 16; }
+                if (e.key === 'ArrowDown') { e.preventDefault(); byKeys = true; cursorIdx = (cursorIdx + 4) % 16; }
+                if (e.key === 'ArrowUp') { e.preventDefault(); byKeys = true; cursorIdx = (cursorIdx + 12) % 16; }
             }
         });
 

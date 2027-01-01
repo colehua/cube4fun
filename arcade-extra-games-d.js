@@ -2748,6 +2748,8 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#facc15') {
+            const real3D = look3D('volleyball', ctx, { live: active, sand: SAND_Y, net: NET_X, top: NET_TOP, me, ai, ball, mine: myPts, theirs: aiPts, two: is2P(), skin: skin3D() });
+            if (!real3D) {
             const sky = ctx.createLinearGradient(0, 0, 0, SAND_Y);
             sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.7, '#38bdf8'); sky.addColorStop(1, '#bae6fd');
             ctx.fillStyle = sky; ctx.fillRect(0, 0, W, SAND_Y);
@@ -2784,6 +2786,7 @@ if (!(global.CubeProps?.draw(ctx, 'volleyball', ball.x, ball.y, ball.r * 2.1, { 
             ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r * 0.55, 0, Math.PI); ctx.fill();
 }
 
+            }
             if (banner.life > 0) {
                 ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.beginPath(); ctx.roundRect(W / 2 - 190, 18, 380, 38, 12); ctx.fill();
                 ctx.fillStyle = '#fde047'; ctx.font = '900 17px DynaPuff, sans-serif'; ctx.textAlign = 'center';

@@ -711,11 +711,27 @@
             { name: 'Bassline Drop', rows: { 0: [0, 8], 1: [4, 12], 4: [0, 6, 10, 14] } }
         ];
         let challengeIdx = 0;
+        const MY_KEY = 'cube_beatmaker_mine', counted = new Set(); // your own beat stays; every pad gives its points once in a run
+        const PARTS = [[[0, 4, 8, 12], [0, 6, 8, 14], [0, 3, 8, 11], [0, 7, 10], [0, 2, 8, 10]], [[4, 12], [4, 12, 15], [4, 7, 12], [12], [4, 10, 12]], [[2, 6, 10, 14], [0, 4, 8, 12], [0, 3, 6, 8, 11, 14], [0, 2, 4, 6, 8, 10, 12, 14]], [[0, 3, 8, 11], [0, 6, 8, 14], [4, 12], [0, 8]], [[0, 6, 10, 14], [2, 10], [1, 5, 9, 13], [0, 8]], [[12], [0, 8], [15], [7, 15]]];
+        const WORDS = [['Jelly', 'Robot', 'Midnight', 'Turbo', 'Bubble', 'Cosmic', 'Banana', 'Thunder', 'Penguin', 'Rainbow'], ['Bounce', 'Stomp', 'Shuffle', 'Groove', 'Jump', 'Parade', 'Boogie', 'Swing']];
+        const pick = (list) => list[Math.floor(Math.random() * list.length)];
+        function newGroove(n) { // after the six first grooves there is always a new one, with more and more tracks
+            const order = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5), rows = {};
+            for (const r of order.slice(0, Math.min(6, 3 + Math.floor((n - 6) / 2)))) rows[r] = pick(PARTS[r]);
+            return { name: `${pick(WORDS[0])} ${pick(WORDS[1])}`, rows };
+        }
+        function keepMine() { if (!challengeMode) try { localStorage.setItem(MY_KEY, JSON.stringify({ bpm, rows: grid.map((row) => row.join('')) })); } catch (_) {} }
+        function loadMine() {
+            let o = null; try { o = JSON.parse(localStorage.getItem(MY_KEY) || 'null'); } catch (_) {}
+            if (!o || !Array.isArray(o.rows) || o.rows.length !== TRACKS.length || !o.rows.every((q) => /^[01]{16}$/.test(q)) || !o.rows.some((q) => q.includes('1'))) return false;
+            bpm = Math.min(180, Math.max(70, Math.round(Number(o.bpm) || 120))); grid = o.rows.map((q) => [...q].map(Number)); challengeMode = false; targetGrid = null;
+            syncHud('🎵 Your own beat is back! Change it, or start the 🎯 DJ Challenge!'); return true;
+        }
         function startChallenge() {
             challengeMode = true;
-            const g = CHALLENGE_GROOVES[challengeIdx % CHALLENGE_GROOVES.length];
+            const g = CHALLENGE_GROOVES[challengeIdx] || newGroove(challengeIdx);
+            bpm = challengeIdx < CHALLENGE_GROOVES.length ? 115 : 95 + Math.floor(Math.random() * 10) * 5;
             challengeIdx++;
-            bpm = 115;
             grid = TRACKS.map(() => new Array(16).fill(0));
             targetGrid = TRACKS.map(() => new Array(16).fill(0));
             for (const rKey of Object.keys(g.rows)) {
@@ -779,6 +795,8 @@
             }
         }
         function draw(overlayTitle, overlaySub) {
+            const real3D = look3D('beatmaker', ctx, { live: active, playing, tracks: TRACKS, grid, target: challengeMode ? targetGrid : null, step, part: Math.min(1, stepAcc * bpm * 4 / 60), bars, buttons: uiButtons(), bpm, g: GRID, skin: skin3D() });
+            if (!real3D) {
             ctx.fillStyle = '#0b1022'; ctx.fillRect(0, 0, W, H);
             // Visualizer strip
             for (let i = 0; i < 16; i++) {
@@ -824,6 +842,7 @@
                 ctx.fillStyle = '#ffffff'; ctx.font = '900 12px Outfit, sans-serif';
                 ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2);
             }
+            }
             if (overlayTitle) H_API.drawOverlay(ctx, W, H, overlayTitle, overlaySub, '#c084fc');
         }
         function loop(ts) {
@@ -836,9 +855,9 @@
             H_API.safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers();
-            active = true; paused = false; playing = true; step = 0; stepAcc = 0;
+            active = true; paused = false; playing = true; step = 0; stepAcc = 0; score = 0; counted.clear();
             setPauseBtn(false);
-            loadPreset(0);
+            if (!loadMine()) loadPreset(0);
             lastTs = performance.now();
             raf = requestAnimationFrame(loop);
         }
@@ -851,8 +870,8 @@
         function togglePad(r, c) {
             if (r < 0 || r >= TRACKS.length || c < 0 || c >= 16) return false;
             grid[r][c] = grid[r][c] ? 0 : 1;
-            if (grid[r][c]) { TRACKS[r].play(c); score += 5; if (score > best) best = H_API.saveBestScore(BEST_KEY, score, 'beatmaker-best'); }
-            checkChallengeMatch();
+            if (grid[r][c]) { TRACKS[r].play(c); if (!counted.has(r * 16 + c)) { counted.add(r * 16 + c); score += 5; } if (score > best) best = H_API.saveBestScore(BEST_KEY, score, 'beatmaker-best'); }
+            keepMine(); checkChallengeMatch();
             syncHud();
             draw();
             return true;
@@ -873,6 +892,7 @@
                     else if (b.id === 'p2') loadPreset(2);
                     else if (b.id === 'chal') startChallenge();
                     else if (b.id === 'clr') { grid = TRACKS.map(() => new Array(16).fill(0)); challengeMode = false; targetGrid = null; }
+                    if (/^(bpm|p\d)/.test(b.id)) keepMine();
                     syncHud(); draw(); return;
                 }
             }

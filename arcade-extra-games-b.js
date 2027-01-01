@@ -1991,7 +1991,8 @@ if (!(global.CubeProps?.fit(ctx, 'knife', W / 2, ky + 6, 19, 74))) {
             totalCrafted += gain;
             cubeScale = 1.18;
             safeSfx(mult >= 5 ? 'bonus' : 'score');
-            popups.push({ x: px || CUBE_X + (Math.random() - 0.5) * 50, y: py || CUBE_Y - 30, text: `+${gain}${mult > 1 ? ` x${mult}` : ''}`, color: mult >= 5 ? '#fde047' : '#38bdf8', life: 34 });
+            if (popups.length > 12) popups.shift();
+            popups.push({ x: (px || CUBE_X) + (Math.random() - 0.5) * 70, y: (py || CUBE_Y - 20) - 12 - Math.random() * 34, text: `+${gain}${mult > 1 ? ` x${mult}` : ''}`, color: mult >= 5 ? '#fde047' : '#38bdf8', life: 34 });
             for (let i = 0; i < 6; i++) {
                 const a = Math.random() * Math.PI * 2;
                 sparks.push({ x: CUBE_X, y: CUBE_Y, vx: Math.cos(a) * (3 + Math.random() * 4), vy: Math.sin(a) * (3 + Math.random() * 4), col: ['#ef4444', '#facc15', '#38bdf8', '#4ade80'][i % 4], life: 22 });
@@ -2046,7 +2047,7 @@ if (!(global.CubeProps?.fit(ctx, 'knife', W / 2, ky + 6, 19, 74))) {
             // Milestone unified coin rewards!
             if (totalCrafted >= nextCoinMilestone) {
                 const g = safeCoins(3, 'Cube Tycoon Milestone!', 'clicker', true);
-                popups.push({ x: CUBE_X, y: 80, text: `🏆 MILESTONE! +${g || 3} 💰`, color: '#fde047', life: 48 });
+                popups.push({ x: CUBE_X, y: CUBE_Y + 118, text: `🏆 MILESTONE! +${g || 3} 💰`, color: '#fde047', life: 48 });
                 nextCoinMilestone = Math.floor(nextCoinMilestone * 2.1);
             }
 
@@ -2089,6 +2090,8 @@ if (!(global.CubeProps?.fit(ctx, 'knife', W / 2, ky + 6, 19, 74))) {
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
+            const real3D = look3D('clicker', ctx, { live: active, cubes, mult: getMult(), fever, scale: cubeScale, rot, x: CUBE_X, y: CUBE_Y, flyer, sparks, sec: perSec * getMult(), shop: { x: SHOP_X, w: SHOP_W, list: upgrades.map((u) => ({ name: u.name, desc: u.desc, owned: u.owned, cost: getCost(u), can: cubes >= getCost(u) })) }, skin: skin3D() });
+            if (!real3D) {
             const g = ctx.createLinearGradient(0, 0, W, H);
             g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e1b4b');
             ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -2146,6 +2149,7 @@ if (!(global.CubeProps?.fit(ctx, 'knife', W / 2, ky + 6, 19, 74))) {
             }
 
             for (const sp of sparks) { ctx.fillStyle = sp.col; ctx.fillRect(sp.x - 3, sp.y - 3, 6, 6); }
+            }
             ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of popups) {
                 ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeText(pp.text, pp.x, pp.y);
@@ -2196,7 +2200,7 @@ if (!(global.CubeProps?.fit(ctx, 'knife', W / 2, ky + 6, 19, 74))) {
                             cubes -= cost; u.owned++;
                             perClick += u.addClick; perSec += u.addSec;
                             safeSfx('upgrade');
-                            popups.push({ x: SHOP_X + SHOP_W / 2, y: by + 20, text: `✅ ${u.name}!`, color: '#4ade80', life: 36 });
+                            popups.push({ x: CUBE_X, y: CUBE_Y - 96, text: `✅ ${u.name}!`, color: '#4ade80', life: 36 });
                             updateHud();
                         } else {
                             safeSfx('bonk');
@@ -2210,8 +2214,8 @@ if (!(global.CubeProps?.fit(ctx, 'knife', W / 2, ky + 6, 19, 74))) {
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('clicker') || isTypingTarget(e)) return;
             if (e.key === ' ') {
-                e.preventDefault();
-                if (!active) startClickerGame(); else tapGiantCube();
+                e.preventDefault(); if (e.repeat) return; // a key that is held down is one tap
+                if (!active) startClickerGame(); else if (paused) togglePauseClicker(); else tapGiantCube();
             }
         });
 

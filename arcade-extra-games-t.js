@@ -989,6 +989,13 @@
             if (vanillaAimTimer > 0) vanillaAimTimer -= dt;
         }
 
+        function aimPath() { // the way of the next throw: for the 3D picture
+            const dx = aimX - HAND.x, dy = Math.min(-20, aimY - HAND.y), ang = Math.atan2(dy, dx || 0.001), power = clamp(Math.hypot(dx, dy) / 300, 0.62, 1.22);
+            const b = { ux: Math.cos(ang), uy: Math.sin(ang), maxDist: 330 * power + 45, curve: 0.55 * (dx >= 0 ? 1 : -1), t: 0 }, path = [];
+            for (let i = 0; i <= 24; i++) { b.t = i / 26; path.push(boomPos(b)); }
+            return { path, power: power / 1.22 };
+        }
+
         function drawAimGuide() {
             const dx = aimX - HAND.x;
             const dy = Math.min(-20, aimY - HAND.y);
@@ -1137,7 +1144,10 @@
         }
 
         function draw() {
+            const aimed = aiming && !boom && active && !gameOver && !paused, way = aimed ? aimPath() : { path: [], power: 0 };
+            const real3D = look3D('boomerang', ctx, { live: active && !gameOver, hand: HAND, boom, aiming: aimed, ax: aimX, ay: aimY, path: way.path, power: way.power, balloons, kinds: BALLOON_KINDS, bits: particles, joy: flashT > 0 && combo >= 2 ? 1 : 0, skin: skin3D() });
             // Evening festival sky
+            if (!real3D) {
             const sky = ctx.createLinearGradient(0, 0, 0, H);
             sky.addColorStop(0, '#1e1b4b');
             sky.addColorStop(0.45, '#6d28d9');
@@ -1222,6 +1232,7 @@
             if (boom) drawBoomerang(boom);
             if (aiming && !boom && active && !gameOver && !paused) drawAimGuide();
 
+            }
             // floating score texts
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             for (const f of floaters) {
