@@ -184,6 +184,8 @@
         cube_obby_best: '0',
         cube_obby_stage_best: '0', // the last stage that is open
         cube_obby_win_best: '0',
+        cube_obby_fast_ms: '0', // the fastest time from stage 1 to the end, in milliseconds
+        cube_total_prize_best: '0', // 1 = the prize of the giant goal of all players is paid
         cube_smashfest_level_best: '0', // the last level that is open
         cube_smashfest_stars: '', // one digit for every level
         cube_bonk_own: '', // Bonk the Dummy: the gadgets that were bought
@@ -3375,6 +3377,8 @@
                 const ld = l[k] || '';
                 const cd = c[k] || '';
                 merged[k] = (ld || cd) ? (ld >= cd ? ld : cd) : null;
+            } else if (k === 'cube_obby_fast_ms') { // a time: the smaller one is the better one, 0 = none yet
+                const a = parseInt(l[k] || '0', 10) || 0, b = parseInt(c[k] || '0', 10) || 0; merged[k] = String(a > 0 && b > 0 ? Math.min(a, b) : Math.max(a, b));
             } else if (k.endsWith('_best') || k === 'cube_pvz_level') {
                 const ln = parseInt(l[k] || '0', 10) || 0;
                 const cn = parseInt(c[k] || '0', 10) || 0;
@@ -4562,6 +4566,7 @@
             cloudSynced: !!acc.cloudSynced,
             lastPlayedAt: Number(acc.lastPlayedAt || acc.createdAt || 0) || 0,
             coins: CubeCoins.num(getCoinsFromData(d)),
+            digits: CubeCoins.digits(getCoinsFromData(d)) || '0', // the same, exact
             xp: parseInt(d.cube_arcade_xp || '0', 10) || 0,
             runnerBest: parseInt(d.cube_runner_best || '0', 10) || 0,
             vaultBest: parseInt(d.cube_rocket_vault_best || '0', 10) || 0
@@ -4611,6 +4616,15 @@
             cloudState = 'offline';
             return { ok: false, offline: true, accounts: cloudDirectoryCache.slice() };
         }
+    }
+
+    // All coins of all players of the world: every account once (this device knows its own players best), and you, when you play without an account
+    async function totalCoins(options) {
+        const res = await listCloudAccounts(options || {}), list = mergeAndFilterAccounts('', res.accounts), guest = !getActiveAccountKey();
+        let total = '0';
+        for (let i = 0; i < list.length; i++) total = CubeCoins.sum(total, list[i].digits, 0);
+        if (guest) total = CubeCoins.sum(total, CubeCoins.digits(safeGet('cube_arcade_coins')) || '0', 0);
+        return { total: total, players: list.length + (guest ? 1 : 0), offline: !res.ok };
     }
 
     function mergeAndFilterAccounts(rawQuery, cloudAccounts) {
@@ -4877,6 +4891,7 @@
         refreshSessionConflictUI: renderSessionConflictUI,
         onSessionConflict: onSessionConflict,
         getActiveAccount: getActiveAccount,
+        totalCoins: totalCoins,
         getActiveAccountKey: getActiveAccountKey,
         accountHasPassword: accountHasPassword,
         accountHasFaceScan: accountHasFaceScan,

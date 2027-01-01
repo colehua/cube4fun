@@ -5,7 +5,7 @@
 // Range streams & cross-origin APIs (Firebase, WCA, YouTube, Fonts).
 // =========================================================================
 
-const CACHE_NAME = 'cube4fun-app-v273';
+const CACHE_NAME = 'cube4fun-app-v274';
 
 const APP_SHELL_URLS = [
     './',
@@ -82,6 +82,8 @@ const APP_SHELL_URLS = [
     './arcade-extra-games-y.js',
     './arcade-mini3d.js',
     './arcade-chat.js',
+    './arcade-world.js',
+    './obby-robots.js',
     './arcade-extra-games-z.js',
     './arcade-extra-games-za.js',
     './book-art.js',
@@ -124,7 +126,7 @@ async function keepFile(req, res) {
     for (const old of await cache.keys()) if (new URL(old.url).pathname === path && old.url !== req.url) await cache.delete(old); // the version before goes
 }
 // Game packs that the page loads itself: no second download at the start of an update, when an older copy can stand in offline
-const isPack = (url) => /arcade-(extra-games|mega-200)|cubecraft-books|arcade-mini3d|book-(art|stories|fun|library)/.test(url);
+const isPack = (url) => /arcade-(extra-games|mega-200)|cubecraft-books|arcade-mini3d|book-(art|stories|fun|library)|obby-robots/.test(url);
 
 self.addEventListener('install', (event) => {
     event.waitUntil(

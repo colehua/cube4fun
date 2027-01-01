@@ -377,6 +377,7 @@
     function recordPlay(rawId, opts) {
         const id = resolveGameId(rawId);
         if (!id) return null;
+        try { if (global.GameHome && global.GameHome.count) global.GameHome.count(id, 'play'); } catch (_) {} // for the popular games on the home screen
         const o = opts || {};
         const now = Number.isFinite(o.now) ? Math.floor(o.now) : Date.now();
         const store = readHistoryStore();

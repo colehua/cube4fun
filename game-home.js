@@ -4,7 +4,7 @@
     'use strict';
     const doc = global.document, V = '2', NEWER = { hideseek: 3, cubecraft: 3, hopper: 3, holeio: 4, circle: 3, obby: 3 }; // NEWER: pictures that changed after the others
     const pictureOf = (id) => `media/games/${id}.webp?v=${NEWER[id] || V}`;
-    const POPULAR = ['cubecraft', 'pvz', 'battle', 'holeio', 'slither', 'runner', 'cinema', 'obby', 'circle', 'crush', 'hopper', 'rope', 'golf', 'parking', 'mazeescape', 'suika', 'tetris', 'racer'];
+    const START_LIST = ['cubecraft', 'pvz', 'battle', 'holeio', 'slither', 'runner', 'cinema', 'obby', 'circle', 'crush', 'hopper', 'rope', 'golf', 'parking', 'mazeescape', 'suika', 'tetris', 'racer'];
     const CHIPS = [ // short names for the groups; the words are looked for in the group titles
         ['all', '🎮 All', null], ['action', '💥 Action', /smash|boss|action|shooter/i], ['sports', '🏆 Sports', /sport|racing|aim/i], ['puzzle', '🧩 Puzzle', /puzzle|brain|board|speedcubing/i],
         ['adventure', '💎 Adventure & Party', /adventure|treasure|viral|party/i], ['squid', '🦑 Squid Game', /squid/i], ['cards', '🃏 Cards', /cards/i], ['new', '✨ New', null], ['liked', '❤️ Liked', null]
@@ -52,6 +52,7 @@
 .gh-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font-size: 0.9rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .gh-tag { position: absolute; z-index: 2; top: 7px; right: 7px; padding: 3px 8px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 0.68rem; font-weight: 700; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
 .gh-tag.heart { right: auto; left: 7px; background: rgba(15, 23, 42, 0.8); padding: 3px 6px; }
+.gh-tag.rank { top: auto; right: auto; left: 7px; bottom: 7px; background: rgba(15, 23, 42, 0.84); font-size: 0.8rem; }
 .gh-none { padding: 44px 16px; text-align: center; font-size: 1.1rem; } .gh-none b { display: block; font-size: 3rem; }
 #btn-game-home { flex: 0 0 auto; min-height: 38px; padding: 0 14px; border-radius: 11px; border: 0; background: #facc15; color: #1c1917; font: 700 0.92rem 'DynaPuff', cursive; cursor: pointer; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .gh-pic { transition: none; } }
@@ -86,30 +87,83 @@
     const playedIds = () => { try { return (lib().getHistory() || []).map((h) => h.id); } catch (_) { return []; } };
     const byId = (ids) => ids.map((id) => all().find((g) => g.id === id)).filter(Boolean);
 
+    // ---- 🔥 the popular games: the ones that people open and play the most
+    // One opening counts 1, and every two minutes of play count 1 more. All devices add to the same numbers.
+    // Only the game and a number leave this device: no name, no words, nothing about you.
+    const KEEP = 'cube4fun_game_counts_v1', PAUSE = { open: 3e5, play: 12e4 }, MOST_A_DAY = 400, ROW = 18, tally = { all: {}, mine: {}, last: {}, at: 0, day: 0, today: 0, past: false }; // all = everybody, mine = not sent yet
+    const number = (v, most) => { const n = Math.floor(Number(v)); return n > 0 ? Math.min(n, most) : 0; }; // a broken number is a zero
+    const isGame = (id) => all().some((g) => g.id === id), total = (id) => number(tally.all[id], 1e9) + number(tally.mine[id], 1e5);
+    const store = () => { try { return global.localStorage || null; } catch (_) { return null; } };
+    const keep = () => { try { store().setItem(KEEP, JSON.stringify(tally)); } catch (_) {} };
+    function remember() { // what this device knew the last time
+        let old = null; try { old = JSON.parse(store().getItem(KEEP)); } catch (_) {} if (!old || typeof old !== 'object') return;
+        for (const part of ['all', 'mine', 'last']) if (old[part] && typeof old[part] === 'object') for (const id of Object.keys(old[part])) { const n = number(old[part][id], part === 'last' ? Date.now() : 1e9); if (n) tally[part][id] = n; }
+        for (const k of ['at', 'day', 'today']) tally[k] = number(old[k], Date.now()); tally.past = old.past === true;
+    }
+    const online = () => { // the preview on a computer and test robots add nothing to the numbers of the people
+        const at = global.location || {}, app = global.Capacitor && typeof global.Capacitor.isNativePlatform === 'function' && global.Capacitor.isNativePlatform(); if (app || typeof global.fetch !== 'function' || (global.navigator && (global.navigator.webdriver || global.navigator.onLine === false))) return ''; // the app for phones sends nothing
+        const home = at.protocol === 'https:' && !/^(localhost$|127\.|10\.|192\.168\.|\[)/.test(at.hostname || ''); return home ? 'all' : 'read';
+    };
+    const DATA = () => `projects/${encodeURIComponent((global.CUBE_FIREBASE_CONFIG || {}).projectId || 'cube4fun-eefe2')}/databases/(default)/documents`, CLOUD = 'https://firestore.googleapis.com/v1/';
+    const popular = () => { // most counts first; games without a number stand behind them in the order of the start list
+        const place = (id) => { const i = START_LIST.indexOf(id); return i < 0 ? 999 : i; };
+        return all().map((g, i) => [total(g.id), place(g.id), i, g]).filter((x) => x[0] > 0 || x[1] < 999).sort((a, b) => b[0] - a[0] || a[1] - b[1] || a[2] - b[2]).slice(0, ROW).map((x) => x[3]);
+    };
+    let sending = false, sendJob = 0;
+    function tick(id, kind) { // kind: open or play
+        if (!PAUSE[kind] || !isGame(id)) return false; const now = Date.now(), key = `${kind} ${id}`, day = Math.floor(now / 864e5);
+        for (const k of Object.keys(tally.last)) if (!(now - tally.last[k] < 3e5 && now >= tally.last[k])) delete tally.last[k];
+        if (tally.last[key] && now - tally.last[key] < PAUSE[kind]) return false; if (tally.day !== day) { tally.day = day; tally.today = 0; } if (tally.today >= MOST_A_DAY) return false; // nobody can push a game up alone
+        tally.last[key] = now; tally.today++; tally.mine[id] = number(tally.mine[id], 1e5) + 1; keep(); if (!sendJob) sendJob = setTimeout(send, 15000); return true;
+    }
+    function send() { // the server adds up, so the numbers of all devices fit together. What does not get there stays here for the next time
+        clearTimeout(sendJob); sendJob = 0; const ids = Object.keys(tally.mine).filter((id) => isGame(id) && number(tally.mine[id], 1e5)); if (sending || !ids.length || online() !== 'all') return Promise.resolve(false);
+        const out = ids.map((id) => number(tally.mine[id], 500)); sending = true; tally.mine = {}; keep();
+        return global.fetch(`${CLOUD}${DATA()}:commit`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{ transform: { document: `${DATA()}/arcade_rooms/game_counts`, fieldTransforms: ids.map((id, i) => ({ fieldPath: `n.\`${id}\``, increment: { integerValue: String(out[i]) } })) } }] }) })
+            .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+            .then((d) => { const now = (((d || {}).writeResults || [])[0] || {}).transformResults || []; ids.forEach((id, i) => { const v = now[i] || {}; tally.all[id] = number(v.integerValue === undefined ? v.doubleValue : v.integerValue, 1e9) || number(tally.all[id], 1e9) + out[i]; }); keep(); return true; })
+            .catch(() => { ids.forEach((id, i) => { tally.mine[id] = number(tally.mine[id], 1e5) + out[i]; }); keep(); return false; }).then((ok) => { sending = false; return ok; });
+    }
+    function learn() { // the numbers of everybody, not more often than every five minutes
+        const now = Date.now(); if (!online() || (now >= tally.at && now - tally.at < 3e5)) return Promise.resolve(false);
+        return global.fetch(`${CLOUD}${DATA()}/arcade_rooms/game_counts`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : r.status === 404 ? {} : Promise.reject(new Error(String(r.status)))))
+            .then((d) => { const f = ((((d || {}).fields || {}).n || {}).mapValue || {}).fields || {}, next = {}; for (const id of Object.keys(f)) { const v = f[id] || {}, n = number(v.integerValue === undefined ? v.doubleValue : v.integerValue, 1e9); if (n && isGame(id)) next[id] = n; } tally.all = next; tally.at = Date.now(); keep(); freshPopular(); return true; }).catch(() => false);
+    }
+    function startCounting() {
+        remember(); if (!tally.past) { tally.past = true; try { for (const h of lib().getHistory() || []) if (isGame(h.id)) tally.mine[h.id] = number(tally.mine[h.id], 1e5) + number(h.plays, 25); } catch (_) {} keep(); } // the games that were played here before count, too
+        if (doc.addEventListener) { doc.addEventListener('play', (e) => { if (e.target && e.target.id === 'cube-comedy-video') tick('cinema', 'play'); }, true); doc.addEventListener('visibilitychange', () => { if (doc.visibilityState === 'hidden') send(); }); }
+        setTimeout(() => { send().then(learn); }, 1500);
+    }
+
     // ---- search: every word must fit; when nothing fits, small spelling mistakes are allowed
     const near = (a, b) => { // number of typing mistakes between two words
         if (Math.abs(a.length - b.length) > 2) return 9; let row = Array.from({ length: b.length + 1 }, (_, i) => i);
         for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length];
     };
     function search(text) {
-        const q = plain(text), parts = q.split(' ').filter(Boolean); if (!parts.length) return String(text || '').trim() ? [] : all().slice();
-        const score = (g) => { const k = ` ${g.key}`; const other = q.length > 3 && Object.keys(MEANS).some((m) => MEANS[m] === g.id && m.startsWith(q)); return (other ? 90 : 0) + (g.key === q ? 100 : 0) + (g.key.startsWith(q) ? 50 : 0) + parts.reduce((s, w) => s + (k.includes(` ${w}`) ? 20 : k.includes(w) ? 9 : 0), 0) + (POPULAR.includes(g.id) ? 2 : 0); };
+        const q = plain(text), parts = q.split(' ').filter(Boolean); if (!parts.length) return String(text || '').trim() ? [] : all().slice(); const hot = new Set(popular().map((g) => g.id));
+        const score = (g) => { const k = ` ${g.key}`; const other = q.length > 3 && Object.keys(MEANS).some((m) => MEANS[m] === g.id && m.startsWith(q)); return (other ? 90 : 0) + (g.key === q ? 100 : 0) + (g.key.startsWith(q) ? 50 : 0) + parts.reduce((s, w) => s + (k.includes(` ${w}`) ? 20 : k.includes(w) ? 9 : 0), 0) + (hot.has(g.id) ? 2 : 0); };
         let hit = all().filter((g) => { const tight = g.hay.replace(/ /g, ''); return parts.every((w) => g.hay.includes(w)) || (q.length > 3 && Object.keys(MEANS).some((m) => MEANS[m] === g.id && m.startsWith(q))) || (q.length > 3 && tight.includes(q.replace(/ /g, ''))); });
         if (!hit.length) hit = all().filter((g) => { const W = g.hay.split(' '); return parts.every((w) => w.length > 2 && W.some((x) => near(w, x) <= (w.length > 5 ? 2 : 1))); });
         return hit.map((g, i) => [score(g), i, g]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[2]);
     }
 
     // ---- drawing
-    function app(g, liked) {
+    const short = (n) => (n < 1000 ? String(n) : `${(n < 1e6 ? n / 1e3 : n / 1e6).toFixed(1).replace('.0', '')}${n < 1e6 ? 'K' : 'M'}`);
+    function app(g, liked, rank) {
         const b = el('button', 'gh-app'); b.type = 'button'; b.setAttribute('data-home-game', g.id); b.setAttribute('aria-label', `Play ${g.name}`); b.onclick = () => open(g.id);
         const p = el('span', 'gh-pic'), hue = [...g.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7); p.style.background = `linear-gradient(145deg, hsl(${hue} 82% 58%), hsl(${(hue + 48) % 360} 78% 34%))`;
         p.append(el('b', '', g.icon)); if (g.pic) { const img = el('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.onerror = () => img.remove(); img.src = g.id === 'cinema' ? 'cube-fun17-temple-run-poster.jpg' : pictureOf(g.id); p.append(img); } else p.classList.add('gh-icon');
-        if (g.fresh) p.append(el('span', 'gh-tag', 'NEW')); if (liked) p.append(el('span', 'gh-tag heart', '❤️'));
+        if (g.fresh) p.append(el('span', 'gh-tag', 'NEW')); if (liked) p.append(el('span', 'gh-tag heart', '❤️')); if (rank !== undefined && total(g.id)) p.append(el('span', 'gh-tag rank', `${['🥇', '🥈', '🥉'][rank] || '▶'} ${short(total(g.id))}`));
         b.append(p, el('span', 'gh-name', g.name)); return b;
     }
-    function part(box, title, list, row, note) {
+    function part(box, title, list, row, note, ranks) {
         if (!list.length) return; const liked = new Set(likedIds()), h = el('h2', 'gh-h', title); if (note) h.append(el('small', '', note));
-        const g = el('div', row ? 'gh-row' : 'gh-grid'); for (const x of list) g.append(app(x, liked.has(x.id))); box.append(h, g);
+        const g = el('div', row ? 'gh-row' : 'gh-grid'); list.forEach((x, i) => g.append(app(x, liked.has(x.id), ranks ? i : undefined))); if (ranks) g.setAttribute('data-popular', ''); box.append(h, g);
+    }
+    const popularRow = (box) => part(box, '🔥 Popular', popular(), true, 'people open and play these the most', true);
+    function freshPopular() { // new numbers came: only this row changes, and only if you are not looking through it
+        const row = root && isHome() && root.querySelector('[data-popular]'); if (!row || row.scrollLeft > 8 || row.contains(doc.activeElement)) return; const liked = new Set(likedIds()); row.textContent = ''; popular().forEach((g, i) => row.append(app(g, liked.has(g.id), i)));
     }
     // ---- the story books: a button beside the search field and a shelf with the four covers
     const library = () => global.CubeCraftBooks || null;
@@ -132,12 +186,12 @@
         for (const c of root.querySelectorAll('.gh-chip')) c.setAttribute('aria-pressed', String(!words && c.getAttribute('data-group') === group));
         root.querySelector('.gh-clear').hidden = !words;
         const nothing = (icon, text) => { const n = el('div', 'gh-none'); n.append(el('b', '', icon), el('span', '', text)); box.append(n); };
-        if (words) { const hit = search(words), read = isBookWord(words); if (read) shelf(box); if (read && !hit.length) { inBooks(box); return; } if (hit.length) part(box, `🔍 “${words}”`, hit, false, count(hit.length)); else { nothing('🧐', `No game found for “${words}”. Try another word!`); part(box, '🔥 Popular', byId(POPULAR), true); } inBooks(box); return; }
+        if (words) { const hit = search(words), read = isBookWord(words); if (read) shelf(box); if (read && !hit.length) { inBooks(box); return; } if (hit.length) part(box, `🔍 “${words}”`, hit, false, count(hit.length)); else { nothing('🧐', `No game found for “${words}”. Try another word!`); popularRow(box); } inBooks(box); return; }
         if (group === 'liked') { const l = byId(likedIds()); if (l.length) part(box, '❤️ Your liked games', l, false, count(l.length)); else nothing('🤍', 'Press the heart in a game and you will find it here.'); return; }
         if (group === 'new') { const l = all().filter((g) => g.fresh); if (l.length) part(box, '✨ New games', l, false, count(l.length)); else nothing('🛠️', 'New games are being built. Look here again soon!'); return; }
         const chip = CHIPS.find((c) => c[0] === group);
         if (chip && chip[2]) { const l = all().filter((g) => chip[2].test(g.title)); part(box, chip[1], l, false, count(l.length)); return; }
-        shelf(box); part(box, '▶️ Keep playing', byId(playedIds()).slice(0, 12), true); part(box, '🔥 Popular', byId(POPULAR), true); part(box, '❤️ Liked', byId(likedIds()).slice(0, 18), true);
+        shelf(box); part(box, '▶️ Keep playing', byId(playedIds()).slice(0, 12), true); popularRow(box); part(box, '❤️ Liked', byId(likedIds()).slice(0, 18), true);
         const titles = [...new Set(all().map((g) => g.title))]; for (const t of titles) { const l = all().filter((g) => g.title === t); part(box, t, l, false, count(l.length)); }
     }
     function build() {
@@ -159,6 +213,7 @@
     const isHome = () => Boolean(doc.body && doc.body.classList.contains('at-game-home'));
     const note = (state, how) => { try { global.history[how](state, '', state.game ? `?game=${encodeURIComponent(state.game)}` : global.location.pathname); } catch (_) {} };
     function leave(id) { // switchGame calls this for every game that opens
+        tick(id || 'runner', 'open');
         if (!isHome()) { const st = global.history && global.history.state; if (st && st.game && id && st.game !== id) note({ game: id, fromHome: st.fromHome }, 'replaceState'); return; }
         homeY = global.scrollY || 0; doc.body.classList.remove('at-game-home'); note({ game: id || 'runner', fromHome: true }, 'pushState'); try { global.scrollTo(0, 0); } catch (_) {}
     }
@@ -168,12 +223,12 @@
         if (isHome()) return; try { global.pauseAllActiveGames('game-home'); } catch (_) {}
         const vid = doc.getElementById('cube-comedy-video'); if (vid && !vid.paused) vid.pause();
         for (const p of doc.querySelectorAll('.game-panel.active')) p.classList.remove('active');
-        doc.body.classList.add('at-game-home'); draw(); if (!fromBack) { const st = global.history && global.history.state; if (st && st.fromHome) global.history.back(); else note({ home: true }, 'pushState'); } try { global.scrollTo(0, homeY); } catch (_) {}
+        doc.body.classList.add('at-game-home'); draw(); send().then(learn); if (!fromBack) { const st = global.history && global.history.state; if (st && st.fromHome) global.history.back(); else note({ home: true }, 'pushState'); } try { global.scrollTo(0, homeY); } catch (_) {}
     }
     let started = false;
     function start() {
         if (started) return; started = true;
-        const css = el('style'); css.textContent = CSS; doc.head.append(css);
+        const css = el('style'); css.textContent = CSS; doc.head.append(css); startCounting();
         if (!build()) { doc.body.classList.remove('at-game-home'); return; }
         if (isHome()) for (const p of doc.querySelectorAll('.game-panel.active')) p.classList.remove('active');
         global.addEventListener('popstate', (e) => { const id = (e.state && e.state.game) || new URLSearchParams(global.location.search).get('game'); if (id) { if (isHome()) { homeY = global.scrollY || 0; doc.body.classList.remove('at-game-home'); } global.switchGame(id); } else show(true); });
@@ -181,6 +236,6 @@
         global.addEventListener('keydown', (e) => { const t = e.target, s = doc.getElementById('game-home-search'); if (!isHome() || !(t === doc.body || root.contains(t)) || doc.querySelector('dialog[open]')) return; if (t !== s) e.stopImmediatePropagation(); if (t === doc.body && s && e.key && e.key.length === 1 && /[\p{L}\p{N}]/u.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) s.focus(); }, true);
         global.addEventListener('pageshow', () => { const f = doc.getElementById('game-home-search'); if (f && !words) f.value = ''; if (isHome()) draw(); });
     }
-    global.GameHome = { picture: pictureOf, show: () => show(false), leave, search, list: all, isHome, draw, _start: start };
+    global.GameHome = { picture: pictureOf, show: () => show(false), leave, search, list: all, isHome, draw, count: tick, popular: () => popular().map((g) => ({ id: g.id, count: total(g.id) })), _start: start, _send: send, _learn: learn };
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })(typeof window !== 'undefined' ? window : globalThis);
