@@ -7747,7 +7747,18 @@ try {
     assert.deepEqual([...pvzRun('pvzMist')], [1, 1, 1, 1, 1], 'The mist must roll back in until it is solid again');
     pvzRun("pvzStage = 'day'; for (let i = 0; i < 40; i++) updatePvz(0.05);");
     assert.ok(!pvzPicture().includes('#a7b7c4'), 'Other stages must have no mist');
-    pass(`Plants vs Cubes mist is solid (${hiddenKinds} zombie kinds × 5 rows leave no trace in the picture; Fire Pea & Jalapeño blow one row free, then it rolls back in)`);
+    // The last boss must be painted in every phase of the last fight: one broken picture would stop the battle
+    pvzRun("pvzMode = 'levels'; pvzLevel = 100; pvzLevelUnlocked = 100; pvzWave = pvzLevelWaves; pvzStage = 'zomboss'; pvzWaveQueue = []; pvzZombies = []; spawnPvzZombie('zomboss', 2);");
+    for (const phase of [1, 2, 3, 4]) for (const way of ['', 'fire', 'ice']) for (const state of ['', 'hitFlash', 'chillTimer']) {
+        pvzRun(`{ const z = pvzZombies[0]; Object.assign(z, { zbPhase: ${phase}, zbLeanTimer: ${way ? 1 : 0}, zbLeanType: '${way}', hitFlash: 0, chillTimer: 0 }); if ('${state}') z['${state}'] = 1; }`);
+        assert.ok(pvzPicture().length > 1000, `The last boss in phase ${phase} ${way} ${state}`);
+    }
+    { // and if a picture ever breaks, the battle still goes on
+        const beats = []; pvzBox.requestAnimationFrame = (f) => beats.push(f); pvzRun('pvzActive = true; pvzPaused = false; pvzZombies = [{ get kind() { throw new Error("broken on purpose"); } }]');
+        const old = pvzBox.console; pvzBox.console = { ...console, warn() {} }; try { pvzRun('{ const keep = updatePvz; updatePvz = () => {}; try { pvzLoop(5000); } finally { updatePvz = keep; } }'); } finally { pvzBox.console = old; }
+        assert.equal(beats.length, 1, 'The next picture is ordered even when this one failed'); pvzPens.length = 0; Object.assign(pvzPen, { globalAlpha: 1 }); pvzRun('pvzActive = false; pvzZombies = []');
+    }
+    pass(`Plants vs Cubes mist is solid (${hiddenKinds} zombie kinds × 5 rows leave no trace in the picture; Fire Pea & Jalapeño blow one row free, then it rolls back in); the last boss is painted in all four phases and a broken picture never stops a battle`);
 } catch (err) {
     fail('Plants vs Cubes solid mist check', err);
 }
