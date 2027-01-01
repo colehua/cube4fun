@@ -867,6 +867,7 @@
 
     function syncMega(megaGameId) {
         if (typeof document === 'undefined' || !megaGameId) return;
+        if (nativeIds.has('mega200')) { syncToggleBtn('mega200'); return; } // real 3D pictures (arcade-look3d-m.js to -p.js)
         const btn = document.getElementById('btn-3d-mega200');
         const panel = document.getElementById('panel-mega200');
         if (!btn || !panel) return;

@@ -2086,7 +2086,8 @@
         function buildStateObj() {
             const W = canvas ? canvas.width : 780, H = canvas ? canvas.height : 480;
             return {
-                W, H, game: currentGame, keys, ptr,
+                W, H, game: currentGame, keys, ptr, rules: E[currentGame.engine],
+                get live() { return active && !paused; },
                 get score() { return score; },
                 get elapsed() { return elapsed; },
                 sfx: playSfx,
@@ -2158,6 +2159,7 @@
             if (global.Cube3D && typeof global.Cube3D.syncMega === 'function') {
                 global.Cube3D.syncMega(g.id);
             }
+            if (!quiet && global.GamePacks && global.GamePacks.soon) global.GamePacks.soon(g.id); // its 3D picture, also after Prev, Next and Random
             if (!quiet) render();
             return true;
         }
@@ -2193,8 +2195,9 @@
         function render() {
             if (!ctx || !canvas || !currentGame) return;
             const W = canvas.width, H = canvas.height;
-            const ART = global.MEGA_200_ART; // painted places and figures (arcade-mega-200-art.js)
-            if (!(ART && ART.back(ctx, currentGame.id, W, H))) {
+            const ART = global.MEGA_200_ART, L3 = global.Look3D; // painted places and figures (arcade-mega-200-art.js)
+            const deep = Boolean(state && L3 && L3.draw && L3.draw(currentGame.id, ctx, W, H, state)); // 🧊 real 3D (arcade-look3d-m.js, -n.js, -o.js, -p.js)
+            if (!deep && !(ART && ART.back(ctx, currentGame.id, W, H))) {
             const grd = ctx.createLinearGradient(0, 0, 0, H);
             grd.addColorStop(0, currentGame.bg1 || '#0f172a');
             grd.addColorStop(1, currentGame.bg2 || '#1e293b');
@@ -2206,7 +2209,7 @@
             }
 
             const eng = E[currentGame.engine];
-            if (eng && eng.render && state && !(ART && ART.draw(ctx, state, eng))) eng.render(ctx, state);
+            if (!deep && eng && eng.render && state && !(ART && ART.draw(ctx, state, eng))) eng.render(ctx, state);
 
             for (const p of parts) {
                 ctx.save(); ctx.globalAlpha = Math.max(0, p.life / 0.45);

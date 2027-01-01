@@ -40,11 +40,11 @@
     <script src="arcade-props.js?v=5"></script>
     <script src="arcade-hopper-world.js?v=1"></script>
     <script src="arcade-block3d.js?v=5"></script>
-    <script src="arcade-3d-fx.js?v=10"></script>
+    <script src="arcade-3d-fx.js?v=11"></script>
     <script src="arcade-realism-fx.js?v=5"></script>
     <script src="arcade-multiplayer.js?v=12"></script>
     <script src="arcade-likes-history.js?v=8"></script>
-    <script src="game-home.js?v=14"></script>
+    <script src="game-home.js?v=15"></script>
     <script src="arcade-admin.js?v=2" defer></script>
     <style>
         @media (prefers-reduced-motion: no-preference) {
@@ -13839,20 +13839,20 @@
                     </div>
                 </div>
                 <div id="mega200-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🎮 Mega Arcade 200! Play 200 distinct handcrafted games across 25 genres!
+                    🎮 64 quick games in one place, all in real 3D!
                 </div>
                 <div class="cc-toolbar" style="margin-bottom: 7px;">
-                    <button type="button" class="cc-tool-btn" onclick="MegaArcade200.prevGame()" title="Previous Mega-200 Game">◀ Prev Game</button>
-                    <button id="btn-mega200-random" type="button" class="cc-tool-btn" onclick="MegaArcade200.randomGame()" style="border-color:#a855f7;" title="Jump to a Random Curated Game">🎲 Random Game (56)</button>
-                    <button type="button" class="cc-tool-btn" onclick="MegaArcade200.nextGame()" title="Next Mega-200 Game">Next Game ▶</button>
-                    <button type="button" class="cc-tool-btn" onclick="openGamesPickerDialog()" style="border-color:#38bdf8;" title="Search all 200 Unique Games">☰ All 200</button>
+                    <button type="button" class="cc-tool-btn" onclick="MegaArcade200.prevGame()" title="The game before">◀ Prev Game</button>
+                    <button id="btn-mega200-random" type="button" class="cc-tool-btn" onclick="MegaArcade200.randomGame()" style="border-color:#a855f7;" title="Jump to a random game">🎲 Random Game</button>
+                    <button type="button" class="cc-tool-btn" onclick="MegaArcade200.nextGame()" title="The next game">Next Game ▶</button>
+                    <button type="button" class="cc-tool-btn" onclick="openGamesPickerDialog()" style="border-color:#38bdf8;" title="Search all games">☰ All Games</button>
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span id="mega200-bezel-label" class="switch-bezel-label">MEGA ARCADE 200 ENGINE</span>
+                                <span id="mega200-bezel-label" class="switch-bezel-label">MEGA ARCADE</span>
                             </div>
                             <div class="switch-bezel-center">
                                 <button id="btn-mega200-pause" type="button" class="deck-pause-btn" onclick="MegaArcade200.togglePause()" title="Pause / Resume (P)">⏸️ Pause</button>
@@ -13869,7 +13869,7 @@
                             </div>
                         </div>
                         <div class="fs-canvas-fit" style="--fs-ar: 1.625;">
-                            <canvas id="canvas-mega200" class="arcade-canvas" width="780" height="480" title="Mega Arcade 200"></canvas>
+                            <canvas id="canvas-mega200" class="arcade-canvas" width="780" height="480" title="Mega Arcade"></canvas>
                         </div>
                     </div>
                 </div>
@@ -19206,7 +19206,7 @@
     <script>window.BOOK_FILES = ['arcade-mini3d.js?v=6', 'book-art.js?v=2', 'book-stories.js?v=1', 'book-fun.js?v=1', 'book-library.js?v=1']; // the giant library: these files come when somebody opens the books</script>
     <script src="cubecraft-books.js?v=9"></script>
     <script src="arcade-mega-200-catalog.js?v=4"></script>
-    <script src="game-packs.js?v=6"></script>
+    <script src="game-packs.js?v=7"></script>
     <script>if (window.GameHome) window.GameHome._start();</script>
     <script>
         // ==========================================
@@ -50918,7 +50918,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             'arcade-extra-games-z.js?v=10',
             'arcade-extra-games-za.js?v=5',
             'book-art.js?v=2',
-            'arcade-look3d.js?v=1',
+            'arcade-look3d.js?v=2',
             'arcade-look3d-kit.js?v=1',
             'arcade-look3d-a.js?v=1',
             'arcade-look3d-b.js?v=1',
@@ -50927,12 +50927,16 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             'arcade-look3d-e.js?v=1',
             'arcade-look3d-f.js?v=1',
             'arcade-look3d-g.js?v=1',
+            'arcade-look3d-m.js?v=1',
+            'arcade-look3d-n.js?v=1',
+            'arcade-look3d-o.js?v=1',
+            'arcade-look3d-p.js?v=1',
             'arcade-extra-games-zb.js?v=2',
             'arcade-extra-games-w.js?v=6',
-            'arcade-mega-200-art.js?v=1',
+            'arcade-mega-200-art.js?v=2',
             'arcade-mega-200-engines-a.js?v=3',
             'arcade-mega-200-engines-c.js?v=1',
-            'arcade-mega-200-engines-b.js?v=10'
+            'arcade-mega-200-engines-b.js?v=11'
         ];
         // The first picture comes first; the packs follow
         (function () {

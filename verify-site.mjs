@@ -2737,7 +2737,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=111') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=12') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync38') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=10'), 'games.html must load bumped CCubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=111') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=12') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync38') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=11'), 'games.html must load bumped CCubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
         assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync38'), `${accPage} must stay synced on arcade-accounts.js?v=11sync23`);
     }
@@ -7082,7 +7082,7 @@ try {
 try {
     const ghNew = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
     const megaNew = fs.readFileSync(path.join(ROOT, 'arcade-mega-200-engines-b.js'), 'utf8');
-    assert.ok(ghNew.includes('arcade-mega-200-engines-b.js?v=10'), 'games.html must load bumped arcade-mega-200-engines-b.js?v=10');
+    assert.ok(ghNew.includes('arcade-mega-200-engines-b.js?v=11'), 'games.html must load bumped arcade-mega-200-engines-b.js?v=11');
     for (const [name, src] of [['games.html', ghNew], ['arcade-mega-200-engines-b.js', megaNew]]) {
         const over4 = [...src.matchAll(/data-new-days="(\d+)"/g)].filter(m => Number(m[1]) > 4);
         assert.equal(over4.length, 0, `${name} must never have data-new-days > 4 (found ${over4.length})`);
@@ -11286,8 +11286,8 @@ try {
     fail('Popular games', err);
 }
 
-// 112. 🧊 Games in real 3D: the real script of the page plays every game with the 3D pictures on a strict pretend graphics card, and without one. The picture never changes the game
-try {
+// ---- what the blocks 112 and 113 share: the real script of the page with a strict 2D pen and a strict pretend graphics card, which find every wrong call
+function deepPages() {
     const html112 = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'), packs112 = fs.readFileSync(path.join(ROOT, 'game-packs.js'), 'utf8'), sizes112 = {};
     for (const m of html112.matchAll(/<canvas\b[^>]*>/g)) { const id = /\bid="([^"]+)"/.exec(m[0]), w = /\bwidth="(\d+)"/.exec(m[0]), h = /\bheight="(\d+)"/.exec(m[0]); if (id) sizes112[id[1]] = [w ? +w[1] : 300, h ? +h[1] : 150]; }
     const LOOK112 = vm.runInNewContext('(' + packs112.match(/const LOOK = (\{[^}]*\})/)[1] + ')'), WHERE112 = {}; for (const m of packs112.match(/const WHERE = \{([\s\S]*?)\}/)[1].matchAll(/(\w+): '([^']*)'/g)) for (const id of m[2].split(' ')) WHERE112[id] = m[1];
@@ -11307,7 +11307,7 @@ try {
             drawArraysInstanced(mode, first, n, k) { if (mode !== K.TRIANGLES || first || n % 3 || !(n > 0) || !(k > 0)) bad(`draw ${n} ${k}`); count.draws++; count.tris += n / 3 * k; names.forEach((q, i) => { const a = at[i]; if (!a || !a.on || !a.b || a.b.dead || !a.b.d) bad('no data for ' + q); else if ((a.each ? k - 1 : n - 1) * a.s + a.o + a.n > a.b.d) bad('reads behind the end of ' + q); }); } };
         return gl;
     }
-    function page112({ gl = true, packs = '', store = {}, only = null } = {}) {
+    function page112({ gl = true, packs = '', store = {}, only = null, more = [] } = {}) { // more: files that come after the packs
         let clock = 1000; const bad = [], errors = [], timers = [], frames = [], els = new Map(), listen = {}, count = { bad: [], draws: 0, tris: 0 }, pens = new Map();
         const any = () => { const f = function () { return q; }, q = new Proxy(f, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : k === 'length' ? 0 : k === Symbol.iterator ? [][Symbol.iterator].bind([]) : q), set: () => true, apply: () => q, construct: () => q }); return q; };
         const list = () => { const q = new Set(); return { add: (...a) => a.forEach((k) => q.add(k)), remove: (...a) => a.forEach((k) => q.delete(k)), toggle: (k, v) => { const on = v === undefined ? !q.has(k) : v; if (on) q.add(k); else q.delete(k); return on; }, contains: (k) => q.has(k), [Symbol.iterator]: () => q[Symbol.iterator](), get length() { return q.size; } }; };
@@ -11322,11 +11322,17 @@ try {
             requestAnimationFrame: (f) => { frames.push(f); return frames.length; }, cancelAnimationFrame() {}, setTimeout: (f, ms = 0) => { timers.push({ f, at: clock + ms }); return timers.length; }, clearTimeout: (n) => { if (timers[n - 1]) timers[n - 1].f = null; }, setInterval: (f, ms) => { timers.push({ f, at: clock + ms, every: Math.max(1, ms) }); return timers.length; }, clearInterval: (n) => { if (timers[n - 1]) timers[n - 1].f = null; }, addEventListener(t, f) { (listen[t] ||= []).push(f); }, removeEventListener() {}, dispatchEvent: () => true, matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }), getComputedStyle: () => ({ getPropertyValue: () => '' }), innerWidth: 1200, innerHeight: 800, devicePixelRatio: 1, scrollTo() {}, alert() {}, confirm: () => false, prompt: () => null, fetch: () => new Promise(() => {}), Image: function () { return el('img'); }, Audio: function () { return el('audio'); }, IntersectionObserver: none, ResizeObserver: none, MutationObserver: none, CustomEvent: function () {}, Event: function () {}, KeyboardEvent: function () {}, HTMLElement: function () {}, HTMLMediaElement: function () {}, HTMLVideoElement: function () {}, HTMLImageElement: function () {}, HTMLCanvasElement: function () {}, URLSearchParams, URL, TextEncoder, crypto: { getRandomValues: (a) => a, randomUUID: () => 'x' }, screen: { width: 1200, height: 800, orientation: { addEventListener() {} } } };
         w.window = w; w.self = w; w.globalThis = w; vm.createContext(w); const run = (code, name = 'run') => vm.runInContext(code, w, { filename: name }), read = (f) => run(fs.readFileSync(path.join(ROOT, f), 'utf8'), f);
         run('{ let s = 7; Math.random = () => ((s = (s * 16807) % 2147483647) / 2147483647); window.__dice = { get: () => s, set: (v) => { s = v; } }; }'); (only || ['arcade-3d-fx.js', ...files112]).forEach(read); if (only) return { run, errors, bad, count }; run('{ const old = Look3D.draw; window.__s = {}; Look3D.draw = (...a) => { __s[a[0]] = a[4]; const s = __dice.get(), r = old(...a); __dice.set(s); return r; }; }'); // the pictures have their own dice here; __s: what the robots see
-        for (const code of inline112) run(code, 'games.html'); for (const k of packs ? [...new Set(['a', ...packs.split(' ')])] : []) read(`arcade-extra-games-${k}.js`);
+        for (const code of inline112) run(code, 'games.html'); for (const k of packs ? [...new Set(['a', ...packs.split(' ')])] : []) read(`arcade-extra-games-${k}.js`); if (more.length) { if (!packs) read('arcade-extra-games-a.js'); more.forEach(read); }
         const safe = (f) => { try { f(clock); } catch (e) { const t = String(e && e.stack).split('\n').slice(0, 3).join(' | ').slice(0, 400); if (!/GamePacks|reading 'background'/.test(t) && !errors.includes(t)) errors.push(t); } }, ev = (type, e, more) => ({ type, pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1, isPrimary: true, repeat: false, target: e, currentTarget: e, preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() {}, ...more });
         return { w, run, count, bad, errors, store, pen: (id) => pens.get(`canvas-${id}`), now: () => clock, step(sec, each, ms = 1000 / 60) { const end = clock + sec * 1000; while (clock < end - 0.01) { clock += ms; for (let i = 0; i < timers.length; i++) { const t = timers[i]; if (t.f && t.at <= clock) { const f = t.f; if (t.every) t.at += t.every; else t.f = null; safe(f); } } for (const f of frames.splice(0)) safe(f); if (each) each(clock); } },
-            tap(id, x, y, only) { const e = get(`canvas-${id}`); for (const t of only ? [only] : ['pointermove', 'pointerdown', 'pointerup']) for (const f of [...(e.on[t] || []), ...(listen[t] || [])]) f(ev(t, e, { clientX: x, clientY: y, offsetX: x, offsetY: y })); }, key(code, k = code) { for (const t of ['keydown', 'keyup']) for (const f of listen[t] || []) f(ev(t, doc.body, { code, key: k })); } };
+            tap(id, x, y, only) { const e = get(`canvas-${id}`); for (const t of only ? [only] : ['pointermove', 'pointerdown', 'pointerup']) for (const f of [...(e.on[t] || []), ...(listen[t] || [])]) f(ev(t, e, { clientX: x, clientY: y, offsetX: x, offsetY: y })); }, key(code, k = code) { for (const t of ['keydown', 'keyup']) for (const f of listen[t] || []) f(ev(t, doc.body, { code, key: k })); }, hold(code, v) { const t = v ? 'keydown' : 'keyup'; for (const f of listen[t] || []) f(ev(t, doc.body, { code, key: code })); } };
     }
+    return { html112, packs112, LOOK112, WHERE112, files112, page112 };
+}
+
+// 112. 🧊 Games in real 3D: the real script of the page plays every game with the 3D pictures on a strict pretend graphics card, and without one. The picture never changes the game
+try {
+    const { html112, packs112, LOOK112, WHERE112, files112, page112 } = deepPages(); for (const k of Object.keys(LOOK112)) if (k > 'l') delete LOOK112[k]; // m to p = the catalog, block 113
     const every = (s) => { let n = -1; return (t) => { const k = Math.floor(t / s); if (k === n) return false; n = k; return true; }; }, R = (n, r) => Math.floor(r() * n);
     const BASE = { // start, a small robot (code in the page), what must be the same with and without 3D, pause, end
         snake: ['startSnakeGame()', `{ const h = snake[0], f = snakeFood, free = (d) => { const q = { x: h.x + (d === 'RIGHT') - (d === 'LEFT'), y: h.y + (d === 'DOWN') - (d === 'UP') }; return q.x >= 0 && q.y >= 0 && q.x < 28 && q.y < 20 && !snake.some((o) => o.x === q.x && o.y === q.y); }, d = [f.x > h.x ? 'RIGHT' : f.x < h.x ? 'LEFT' : '', f.y > h.y ? 'DOWN' : f.y < h.y ? 'UP' : '', 'UP', 'DOWN', 'LEFT', 'RIGHT'].filter(Boolean).find(free); if (d) setSnakeDir(d); }`, 'JSON.stringify([snake, snakeFood])', 'togglePauseSnake()', 'gameOverSnake()'],
@@ -11388,6 +11394,118 @@ try {
     pass(`Games in real 3D: ${ids112.length} games played by robots on a strict graphics card: no wrong call, no broken picture, the picture never changes the game, and without 3D the old pictures come`);
 } catch (err) {
     fail('Games in real 3D', err);
+}
+
+// 113. 🧊 The 64 games of the catalog in real 3D: robots play every game with the 3D pictures on the strict graphics card, and then the same game without 3D. Nothing in the game may be different
+try {
+    const { html112, packs112, LOOK112, page112 } = deepPages(), PART = Object.entries(LOOK112).filter(([k]) => k > 'l'), ids113 = PART.flatMap(([, v]) => v.split(' ')), wrong113 = [], seen113 = {}, heavy113 = [], MEGA = ['arcade-mega-200-catalog.js', 'arcade-mega-200-art.js', 'arcade-mega-200-engines-a.js', 'arcade-mega-200-engines-c.js', 'arcade-mega-200-engines-b.js'];
+    const { PI, sin, cos, floor, ceil, hypot, atan2, max, min, abs } = Math, STEP = 32, FPS = 1000 / STEP; // whole milliseconds: both runs count exactly the same time
+    const every = (t, s) => t % s < 1 / FPS - 1e-6, near = (l, x, y) => [...l].sort((a, b) => hypot(a.x - x, a.y - y) - hypot(b.x - x, b.y - y))[0], steer = (a, x, y, dead = 8) => { a.hold('ArrowLeft', x < -dead); a.hold('ArrowRight', x > dead); a.hold('ArrowUp', y < -dead); a.hold('ArrowDown', y > dead); };
+    const BOT = {
+        orbit_strike: (S, t, r, a) => { const e = near(S.enemies, S.p.x, S.p.y); if (e) a.move(e.x, e.y); if (every(t, 0.2)) a.down(e ? e.x : 400, e ? e.y : 100); },
+        police_pursuit: (S, t, r, a) => { const g = S.objs.filter((o) => o.kind === 'gate' && !o.hit && o.y < S.car.y).sort((p, q) => q.y - p.y)[0]; a.move(g ? g.x : S.W / 2, S.car.y); steer(a, (g ? g.x : S.W / 2) - S.car.x, 0); },
+        ninja_wall: (S, t, r, a) => { const g = S.plats.filter((p) => p.y < S.p.y - 10).sort((p, q) => q.y - p.y)[0]; steer(a, (g ? g.x + g.w / 2 : 390) - S.p.x, 0); if (every(t, 0.3)) a.key('Space'); },
+        samurai_dash: (S, t, r, a) => { const e = near(S.enemies, S.p.x, S.p.y); if (e) a.move(e.x, e.y); if (every(t, 0.35) && e) a.down(e.x, e.y); },
+        planet_orbit: (S, t, r, a) => { const e = near(S.enemies, 390, 240); if (!every(t, 0.4)) return; if (S.gold >= 25 && S.towers.length < 6) { const k = S.towers.length * 2.1 - 1; a.tap(390 + cos(k) * 118, 240 + sin(k) * 118); } else if (e) a.tap(e.x, e.y); },
+        mars_lander: (S, t, r, a) => { const p = S.p; steer(a, S.pad.x - p.x - p.vx * 0.5, 0); a.hold('Space', p.vy > 60 || (p.y > S.pad.y - 120 && p.vy > 40)); a.hold('ArrowUp', false); },
+        geo_wave: (S, t, r, a) => { const g = S.gates.filter((q) => q.x > 130).sort((p, q) => p.x - q.x)[0]; const up = g && S.y > g.gapY; if (up) a.down(300, 200); else a.up(300, 200); a.hold('Space', Boolean(up)); },
+        warp_tube: (S, t, r, a) => { const o = S.gates.filter((g) => g.orb && g.r < 175).sort((p, q) => q.r - p.r)[0]; if (o) a.move(390 + cos(o.a) * 175, 240 + sin(o.a) * 175); else a.hold('ArrowLeft', floor(t) % 2 === 0); },
+        code_bot: (S, t, r, a) => { if (every(t, 0.5)) a.key(['ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowRight'][floor(t * 2) % 5]); if (every(t, 4)) a.key('Enter'); },
+        laser_mirror: (S, t, r, a) => { if (every(t, 0.4)) a.tap(S.ox + (r() * 7) * S.cell, S.oy + r() * 5 * S.cell); },
+        haunt_freeze: (S, t, r, a) => { const l = S.loot.find((q) => !q.got) || S.exit; steer(a, l.x - S.p.x, l.y - S.p.y); a.hold('Space', floor(t * 1.3) % 3 === 0); },
+        sand_fall: (S, t, r, a) => { if (every(t, 2)) a.tap(100 + 195 * floor(r() * 4), 462); a.down(S.spoutX * 10 + sin(t * 2) * 160, 220 + 60 * sin(t)); a.move(S.spoutX * 10 + sin(t * 2) * 160, 220 + 60 * sin(t)); },
+        fossil_brush: (S, t, r, a) => { const k = floor(t / 0.13); a.down(390 + 350 * sin(k * 0.21), 250 + 190 * sin(k * 0.137 + 1)); a.move(390 + 350 * sin(k * 0.21), 250 + 190 * sin(k * 0.137 + 1)); },
+        sub_sonar: (S, t, r, a) => { const c = near(S.chests, S.sub.x, S.sub.y); if (c) steer(a, c.x - S.sub.x, c.y - S.sub.y); if (every(t, 1.2)) a.key('Space'); },
+        constellation: (S, t, r, a) => { if (every(t, 0.3)) { const E = S.pat.edges, c = S.cur, f = c < 0 ? S.pat.pts[0] : (() => { const e = E.find(([p, q]) => (p === c || q === c) && !S.used.has(p < q ? `${p}-${q}` : `${q}-${p}`)); return e ? S.pat.pts[e[0] === c ? e[1] : e[0]] : S.pat.pts[0]; })(); a.tap(f[0], f[1]); } },
+        tether_smash: (S, t, r, a) => { a.move(390 + 250 * cos(t * 3.1), 240 + 150 * sin(t * 2.7)); },
+        whale_splash: (S, t, r, a) => { const g = S.objs.filter((o) => o.good && o.x > S.p.x - 20).sort((p, q) => p.x - q.x)[0]; a.move(S.p.x, g ? g.y : 240); steer(a, 0, (g ? g.y : 240) - S.p.y); if (every(t, 1.1)) a.key('Space'); },
+        ski_jump: (S, t, r, a) => { const g = near(S.items.filter((o) => o.good), S.p.x, S.p.y); if (g) { a.move(g.x, g.y); steer(a, g.x - S.p.x, g.y - S.p.y); } },
+        spotlight_step: (S, t, r, a) => { a.move(S.spot.x, S.spot.y); steer(a, S.spot.x - S.p.x, S.spot.y - S.p.y); },
+    };
+    for (const k of ['lights_out', 'color_flood', 'slide_15', 'knight_tour']) BOT[k] = (S, t, r, a) => { const n = S.n, z = min(S.W - 80, S.H - 110), x0 = (S.W - z) / 2, c = z / n; if (!every(t, 0.45)) return; if (k === 'color_flood') a.tap(S.W / 2 - 165 + 60 * floor(r() * 6), S.H - 52); else if (k === 'knight_tour') { const l = []; for (const [p, q] of [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]) { const R0 = S.kr + p, C = S.kc + q; if (S.grid[R0] && S.grid[R0][C] === 0) l.push([R0, C]); } const m = l[floor(r() * l.length)]; if (m) a.tap(x0 + (m[1] + 0.5) * c, 36 + (m[0] + 0.5) * c); } else a.tap(x0 + r() * z, 36 + r() * z); };
+    // robots for the other games: simple, but they really play
+    const pick = (r, l) => l[floor(r() * l.length)], W4 = (i) => 98 + i * 195;
+    Object.assign(BOT, {
+        math_blitz: (S, t, r, a) => { if (!every(t, 0.7)) return; let v; try { v = Function('return ' + S.q.text.replace(/×/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/=.*$/, ''))(); } catch (e) { v = NaN; } let i = S.q.opts.findIndex((o) => +o === v); if (i < 0 || r() < 0.2) i = floor(r() * 4); a.tap(S.W / 2 - 100 + (i % 2) * 200, 265 + floor(i / 2) * 86); },
+        odd_cube: (S, t, r, a) => { if (!every(t, 0.6)) return; const o = S.odd, z = 340, c = z / o.n, ok = r() < 0.9; a.tap((S.W - z) / 2 + ((ok ? o.c : floor(r() * o.n)) + 0.5) * c, 70 + ((ok ? o.r : floor(r() * o.n)) + 0.5) * c); },
+        stroop_clash: (S, t, r, a) => { if (!every(t, 0.7)) return; const k = r() < 0.85 ? S.colors.indexOf(S.stroop.inkColor) : floor(r() * 6); a.tap(S.W / 2 - 170 + (k % 3) * 170, 272 + floor(k / 3) * 82); },
+        pattern_recall: (S, t, r, a) => { if (S.pat.showT > 0 || !every(t, 0.25)) return; const k = [...S.pat.targets].find((i) => !S.pat.picked.has(i)), q = k === undefined || r() < 0.06 ? floor(r() * 16) : k; a.tap(240 + (q % 4 + 0.5) * 75, 90 + (floor(q / 4) + 0.5) * 75); },
+        binary_vault: (S, t, r, a) => { if (!every(t, 0.35)) return; const i = S.bits.findIndex((b, k) => +b !== ((S.binTarget >> (4 - k)) & 1)); if (i >= 0) a.tap(S.W / 2 - 186 + i * 95, 275); },
+        highlow_vault: (S, t, r, a) => { if (every(t, 1.3)) a.tap(S.W / 2 + (S.curCard < 7 ? -105 : 105), 336); },
+        f1_lights: (S, t, r, a) => { if (S.f1.state === 'go' && every(t, 0.35)) a.tap(390, 240); },
+        blackjack_21: (S, t, r, a) => { if (every(t, 1.3)) a.tap(S.W / 2 + (S.rules.handSum(S.pHand) < 16 ? -95 : 95), 373); },
+        yahtzee_rush: (S, t, r, a) => { if (!every(t, 0.9)) return; const k = r(); if (k < 0.4) a.tap(S.W / 2 - 187 + floor(r() * 5) * 95, 193); else a.tap(S.W / 2 + (S.rolls > 0 ? -100 : 100), 350); },
+        reversi_ai: (S, t, r, a) => { if (S.turn !== 1 || S.over > 0 || !every(t, 0.5)) return; const m = pick(r, S.rules.moves(S, 'reversi', 1)); if (m) a.tap(222 + (m[1] + 0.5) * 336 / S.n, 66 + (m[0] + 0.5) * 336 / S.n); },
+        ttt_4x4: (S, t, r, a) => { if (S.turn !== 1 || S.over > 0 || !every(t, 0.5)) return; const m = pick(r, S.rules.moves(S, 'ttt4', 1)); if (m) a.tap(222 + (m[1] + 0.5) * 84, 66 + (m[0] + 0.5) * 84); },
+        pyramid_13: (S, t, r, a) => { if (!every(t, 0.6)) return; const at = (i) => a.tap(S.W / 2 - 230 + (i % 6) * 94, 167 + floor(i / 6) * 145), C = S.cards; if (S.sel >= 0) { const j = C.findIndex((v, i) => i !== S.sel && v && v + C[S.sel] === 13); at(j < 0 ? S.sel : j); } else { const i = C.findIndex((v, k) => v === 13 || (v && C.some((q, m) => m !== k && q && q + v === 13))); if (i >= 0) at(i); } },
+        card_war: (S, t, r, a) => { if (every(t, 1.6)) a.tap(S.W / 2 - 140 + S.pChoices.indexOf(max(...S.pChoices)) * 140, 330); },
+        firewall_sort: (S, t, r, a) => { const v = S.packets.filter((p) => p.virus).sort((p, q) => q.x - p.x)[0]; if (v && every(t, 0.3)) a.tap(v.x, v.y); },
+        wave_tuner: (S, t, r, a) => { steer(a, (S.tFreq - S.freq) * 30, -(S.tAmp - S.amp)); },
+        reactor_cool: (S, t, r, a) => { if (every(t, 0.3)) { const i = S.cores.indexOf(max(...S.cores)); a.tap(165 + i * 145, 415); } },
+        origami_fold: (S, t, r, a) => { if (!every(t, 0.2)) return; for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) if (Boolean(S.right[y][x]) !== Boolean(S.left[y][3 - x])) return a.tap(S.ox + (4.5 + x) * S.cell, S.oy + (y + 0.5) * S.cell); },
+        penalty_keeper: (S, t, r, a) => { const b = S.balls.slice().sort((p, q) => q.y - p.y)[0]; if (b) a.move(b.x, 400); if (every(t, 1)) a.tap(b ? b.x : 390, 400); },
+        orbit_deflect: (S, t, r, a) => { const b = near(S.balls, 390, 240); if (b) a.move(b.x, b.y); },
+        vault_lockpick: (S, t, r, a) => { const d = atan2(sin(S.ang - S.targetA), cos(S.ang - S.targetA)); if (abs(d) < 0.12 && every(t, 0.1)) a.tap(390, 240); },
+        hammer_bell: (S, t, r, a) => { if (S.meter > 0.78 && S.meter < 0.94 && every(t, 0.6)) a.tap(390, 240); },
+        qix_slicer: (S, t, r, a) => { const k = floor(t / 0.9) % 4; steer(a, [1, 0, -1, 0][k] * 50, [0, 1, 0, -1][k] * 50); },
+        paint_turf: (S, t, r, a) => { a.down(390 + 340 * sin(t * 0.9), 240 + 200 * cos(t * 1.3)); a.move(390 + 340 * sin(t * 0.9), 240 + 200 * cos(t * 1.3)); },
+        gravity_water: (S, t, r, a) => { if (every(t, 0.9)) a.tap(145 + 165 * (S.water > 60 ? 3 : floor(r() * 4)), 382); },
+        circuit_logic: (S, t, r, a) => { if (every(t, 0.5)) a.tap(105, [110, 200, 290, 380][floor(r() * 4)]); },
+        frog_tongue: (S, t, r, a) => { const f = near(S.targets.filter((q) => !q.bad), 390, 400); if (f && every(t, 0.5)) a.tap(f.x, f.y); },
+        gear_works: (S, t, r, a) => { if (every(t, 0.5)) { const g = pick(r, S.gears); a.tap(g.x, g.y); } },
+        domino_chain: (S, t, r, a) => { if (every(t, 0.5)) a.tap(390, 240); },
+        unicycle_wire: (S, t, r, a) => { steer(a, -S.tilt * 90, 0); },
+        tramp_flip: (S, t, r, a) => { steer(a, 390 - S.p.x, 0); a.hold('Space', floor(t * 2) % 3 === 0); },
+        flock_herd: (S, t, r, a) => { const w = S.sheep.slice().sort((p, q) => p.x - q.x)[0]; if (w) a.move(w.x - 50, w.y + (w.y - 240) * 0.3); },
+        paper_toss: (S, t, r, a) => { if (!S.paper && every(t, 0.8)) a.tap(390 - S.wind * 0.35, 120); },
+        balloon_keep: (S, t, r, a) => { const b = S.balloons.slice().sort((p, q) => q.y - p.y)[0]; if (b && b.y > 210 && every(t, 0.22)) a.tap(b.x, b.y + 6); },
+        penguin_dive: (S, t, r, a) => { const h = (x) => 330 + sin(0.0062 * x) * 62 + sin(0.0141 * x + 1.3) * 26 * min(1, x / 900); a.hold('Space', h(S.x + 30) > h(S.x)); },
+        rope_swinger: (S, t, r, a) => { const h = S.hooks.find((q) => q.x > S.x + 20); a.hold('Space', Boolean(S.on ? S.vx > -50 && S.y > 90 && S.x < S.on.x + 70 : h && h.x - S.x < 190)); },
+        chameleon: (S, t, r, a) => { const w = S.walls.find((q) => q.x - S.scroll + q.w > 200); if (w && w.c !== S.me && every(t, 0.25)) a.tap(W4(w.c), 440); else if (every(t, 2.6)) a.tap(300, 200); },
+        draw_ramp: (S, t, r, a) => { if (S.ball || S.won > 0 || !every(t, 1.4)) return; const f = S.from, c = S.cup, n = 26; a.down(f.x - 26, f.y + 26); for (let i = 1; i <= n; i++) { const k = i / n; a.move(f.x - 26 + (c.x - f.x + 20) * k, f.y + 26 + (c.y - 30 - f.y - 26) * (1 - (1 - k) * (1 - k))); } a.up(c.x - 6, c.y - 30); a.tap(290, 455); },
+        airport: (S, t, r, a) => { const f = S.fly.find((q) => !q.land && !q.way.length && q.x > 20 && q.x < 760 && q.y > 20 && q.y < 460); if (!f || !every(t, 0.6)) return; const e = f.kind === 'heli' ? [[600, 170]] : [[160, 330], [520, 330]]; a.down(f.x, f.y); let x = f.x, y = f.y; for (const [p, q] of e) { const n = ceil(hypot(p - x, q - y) / 14); for (let i = 1; i <= n; i++) a.move(x + (p - x) * i / n, y + (q - y) * i / n); x = p; y = q; } a.up(x, y); },
+        traffic_cop: (S, t, r, a) => { if (every(t, 3.4)) a.key('Space'); },
+        scoop_tower: (S, t, r, a) => { const f = S.fall.filter((q) => !q.bad && !q.lost).sort((p, q) => q.y - p.y)[0], b = S.fall.find((q) => q.bad && abs(q.x - S.x) < 60 && q.y > 250); a.move(b ? S.x + (b.x > S.x ? -150 : 150) : f ? f.x : 390, 440); },
+        elevator_boss: (S, t, r, a) => { if (!every(t, 0.5) || S.door > 0) return; const go = S.in.length ? S.in[0].to : S.wait.length ? S.wait.slice().sort((p, q) => p.mood - q.mood)[0].f : 0; a.tap(390, 440 - 30 - go * 72); },
+    });
+    { // the list of 3D games is the list of the catalog, and a game asks only for its own files, in the right order
+        const w = {}; w.window = w; vm.createContext(w); vm.runInContext(fs.readFileSync(path.join(ROOT, MEGA[0]), 'utf8'), w); assert.equal(ids113.length, 64); assert.equal([...w.MEGA_200_GAMES].map((g) => g.id).sort().join(), ids113.map((id) => 'm_' + id).sort().join(), 'Every game of the catalog has a 3D picture'); for (const id of ids113) assert.equal(typeof BOT[id], 'function', 'A robot plays ' + id);
+        for (const [k, v] of PART) {
+            const asked = [], box = { GAME_PACK_FILES: vm.runInNewContext(html112.match(/window\.GAME_PACK_FILES = (\[[\s\S]*?\])/)[1]), setTimeout, clearTimeout, location: { search: '' }, document: { body: { classList: { contains: () => false } }, createElement: () => ({ style: {}, remove() {}, setAttribute() {} }), head: { appendChild(e) { asked.push(e.src.split('?')[0]); setTimeout(e.onload, 0); } } } }; box.window = box; vm.createContext(box); vm.runInContext(packs112, box); assert.equal(await box.GamePacks.soon('m_' + v.split(' ').pop()), true);
+            assert.equal(asked.join(), ['arcade-mini3d.js', 'book-art.js', 'arcade-look3d.js', 'arcade-look3d-kit.js', 'arcade-look3d-m.js', ...(k === 'm' ? [] : [`arcade-look3d-${k}.js`])].join()); const p = page112({ only: asked }); for (const id of v.split(' ')) assert.equal(p.run(`Look3D.has('m_${id}')`), true, id + ' has its 3D picture with these files'); assert.deepEqual([...p.errors, ...p.bad], []);
+            const src = fs.readFileSync(path.join(ROOT, `arcade-look3d-${k}.js`), 'utf8'); for (const id of v.split(' ')) assert.ok(src.includes(`game('${id}'`), `${id} stands in part ${k}`); assert.ok(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes(`arcade-look3d-${k}.js`), 'sw.js knows part ' + k);
+        }
+    }
+    const DIGEST = `(() => { const seen = new Set(), f = (v, d) => { if (typeof v === 'number') return Number.isFinite(v) ? Math.round(v * 100) / 100 : String(v); if (v === null || typeof v !== 'object') return typeof v === 'function' ? 0 : v; if (d > 4 || seen.has(v)) return 0; seen.add(v); if (v instanceof Set || v instanceof Map) return [...v].map((q) => f(q, d + 1)); if (Array.isArray(v) || ArrayBuffer.isView(v)) return [...v].slice(0, 300).map((q) => f(q, d + 1)); const o = {}; for (const k of Object.keys(v)) if (!['game', 'keys', 'ptr', 'rules', 'live', 'ctx', 'had', 'seen', 'goAt'].includes(k)) o[k] = f(v[k], d + 1); return o; }; return JSON.stringify([MegaArcade200.getDebugState().score, f(__s['ID'], 0)]); })()`;
+    for (const gl of [true, false]) {
+        const p = page112({ gl, more: MEGA }); assert.deepEqual(p.errors, [], 'The page starts with the catalog'); assert.equal(p.run('Look3D.ready'), gl);
+        // the rules of a game have their own dice: pictures, coins and the clocks of the page can never change the numbers of the game
+        p.run(`{ const H = ExtraArcadeGames.helpers, pay = H.safeCoins; H.safeCoins = (...a) => { const s = __dice.get(); try { return pay(...a); } finally { __dice.set(s); } }; let inside = 0, mine = 1; window.__rules = (v) => { mine = v; }; for (const e of new Set(Object.values(MEGA_200_ENGINES))) for (const k of Object.keys(e)) { const f = e[k]; if (typeof f !== 'function' || k === 'render') continue; e[k] = function (...a) { if (inside) return f.apply(this, a); const s = __dice.get(); __dice.set(mine); inside++; try { return f.apply(this, a); } finally { inside--; mine = __dice.get(); __dice.set(s); } }; } } window.__soon = []; window.GamePacks = { soon: (id) => { __soon.push(id); return Promise.resolve(true); }, ready: () => true, open() {} };`);
+        const held = new Set(), a = { down: (x, y) => p.tap('mega200', x, y, 'pointerdown'), move: (x, y) => p.tap('mega200', x, y, 'pointermove'), up: (x, y) => p.tap('mega200', x, y, 'pointerup'), tap: (x, y) => { a.down(x, y); a.up(x, y); }, key: (code) => p.key(code), hold: (code, v) => { if (held.has(code) === Boolean(v)) return; if (v) held.add(code); else held.delete(code); p.hold(code, Boolean(v)); } }, free = () => { for (const c of [...held]) a.hold(c, false); a.move(390, 240); a.up(390, 240); };
+        for (const [n, name] of ids113.entries()) {
+            const id = 'm_' + name; try {
+                const from = p.count.draws; free(); p.run(`__rules(${1000 + n * 977}); switchGame('${id}')`); p.step(0.1, null, STEP); const c0 = p.pen('mega200').n.calls; assert.ok(c0 > 0); if (gl) assert.ok(p.count.draws > from, id + ': the first picture is in 3D already'); else assert.equal(p.count.draws, from);
+                const play = (sec, robot) => { let k = 0, big = 0, last = p.count.tris; p.step(sec, () => { const S = p.w.__s[id]; k++; big = max(big, p.count.tris - last); last = p.count.tris; if (!p.run('MegaArcade200.getDebugState().active')) { free(); p.run('MegaArcade200.start()'); return; } if (S) robot(S, k / FPS); }, STEP); return big; };
+                let s = 11 + n, r = () => ((s = (s * 16807) % 2147483647) / 2147483647); p.run(`__rules(${5000 + n * 31}); MegaArcade200.start()`); const tris = play(9, (S, t) => BOT[name](S, t, r, a)), now = p.run(DIGEST.replace('ID', id)); assert.ok(p.pen('mega200').n.calls > c0 + 50, id + ' goes on painting'); assert.ok(now.length > 20);
+                if (gl) { seen113[id] = now; heavy113.push([tris, name]); assert.ok(p.count.draws > from + 200, id + ' is really drawn in 3D'); } else assert.equal(now, seen113[id], id + ': the 3D picture does not change the game');
+                if (gl) { // a wild player, the pause, the button, the end
+                    const codes = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Enter', 'Digit1', 'Digit2', 'Digit3', 'Digit4']; play(6, (S, t) => { const q = r(); if (q < 0.25) a.tap(r() * 780, r() * 480); else if (q < 0.4) a.down(r() * 780, r() * 480); else if (q < 0.5) a.up(r() * 780, r() * 480); else if (q < 0.7) a.move(r() * 780, r() * 480); else if (q < 0.85) a.hold(codes[floor(r() * 9)], r() < 0.5); else if (q < 0.95) a.key(codes[floor(r() * codes.length)]); });
+                    free(); if (!p.run('MegaArcade200.getDebugState().active')) p.run('MegaArcade200.start()'); p.run('MegaArcade200.togglePause()'); p.step(0.2, null, STEP); p.run('MegaArcade200.togglePause()'); assert.equal(p.run(`Look3D.has('${id}')`), true, `${id} has no broken picture ${p.errors.join(' | ')}`);
+                    p.run("Cube3D.toggle('mega200')"); const m = p.count.draws, c1 = p.pen('mega200').n.calls; p.step(0.2, null, STEP); assert.equal(p.count.draws, m, id + ': the button shows the flat picture'); assert.ok(p.pen('mega200').n.calls > c1 + 10); p.run("Cube3D.toggle('mega200')"); p.step(0.1, null, STEP); assert.ok(p.count.draws > m, id + ': 3D comes back'); p.run(`if (!MegaArcade200.getDebugState().active) MegaArcade200.start()`); p.step(0.1, null, STEP); p.run(`__s['${id}'].gameOver('The end')`); p.step(0.3, null, STEP);
+                }
+                assert.deepEqual([...p.count.bad, ...p.bad.slice(0, 4), ...p.errors], []);
+            } catch (e) { wrong113.push(`${name}${gl ? '' : ' without 3D'}: ${String(e.message).slice(0, 420)}`); p.count.bad.length = p.bad.length = p.errors.length = 0; }
+        }
+        if (gl) { // Next, Previous and Random ask for the 3D picture too; the graphics card goes away in the middle: the old picture comes and the game goes on
+            for (const go of ['nextGame', 'prevGame', 'randomGame']) { p.run(`__soon.length = 0; MegaArcade200.${go}()`); assert.equal(p.run('__soon.includes(MegaArcade200.current().id)'), true, go + ' asks for the 3D picture'); } p.run("switchGame('m_orbit_strike'); MegaArcade200.start()"); p.step(0.32, null, STEP); p.count.lost = true; const c0 = p.pen('mega200').n.calls; p.step(0.48, null, STEP); assert.ok(p.pen('mega200').n.calls > c0 + 20); assert.deepEqual(p.errors, []);
+        }
+    }
+    heavy113.sort((x, y) => y[0] - x[0]); if (process.env.SHOW113) console.log(heavy113.slice(0, 12).map(([t, n]) => `${n} ${Math.round(t / 1000)}k`).join(', ')); assert.ok(heavy113[0][0] < 180000, `Too many triangles: ${heavy113[0]}`);
+    const art113 = fs.readFileSync(path.join(ROOT, MEGA[1]), 'utf8'), home113 = fs.readFileSync(path.join(ROOT, 'game-home.js'), 'utf8'); assert.ok(!/chips\(|PAYS 3 TO 2/.test(art113), 'No casino things on the card tables'); assert.equal([.../for \(const k of '([^']+)'\.split\(' '\)\) NEWER\['m_' \+ k\] = 3;/.exec(home113)[1].split(' ')].sort().join(), [...ids113].sort().join(), 'Every catalog game has a new card picture'); for (const id of ids113) { const size = fs.statSync(path.join(ROOT, `media/games/m_${id}.webp`)).size; assert.ok(size > 3000 && size < 40960, `${id}: card picture ${size}`); }
+    const panel113 = html112.slice(html112.indexOf('<div id="panel-mega200"'), html112.indexOf('<div id="panel-cubecraft"')); assert.ok(panel113.length > 500 && !/200 distinct|\(56\)|All 200|200 ENGINE/.test(panel113), 'The panel tells the truth about the number of games'); assert.deepEqual(wrong113, []);
+    pass(`Catalog in real 3D: ${ids113.length} games played by robots on a strict graphics card: no wrong call, no broken picture, the same game with and without 3D, one button for all`);
+} catch (err) {
+    fail('Catalog in real 3D', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

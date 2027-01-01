@@ -60,12 +60,12 @@ void main() {
     const LIGHT = { top: { sun: [-0.45, 0.8, 0.3], up: [0, 1, 0] }, side: { sun: [-0.42, 0.72, 0.55], up: [0, 0, 1] } }, ONE = [1, 1, 1];
     const clock = () => (global.performance && performance.now ? performance.now() : 0); let now = null, slow = 0, last = 0, beat = 0, asked = false, detail = 1, calm = 0, tired = 0, still = false, busy = 0, over = null; const L = {
         mesh, box, block, ball, thing, actor,
-        // x, y = the place in the game. z = height over the table (or towards you on a stage). size, sx, sy, sz = how big; turn = like ctx.rotate; yaw, lean, roll = more turns; m = an own turn [9 numbers]
+        // x, y = the place in the game. z = height over the table (or towards you on a stage). size, sx, sy, sz = how big; turn = like ctx.rotate; yaw, lean, roll = more turns; m = an own turn [9 numbers], shadow = false or a simpler shape that throws the shadow (a shape can also bring one along: m.cast)
         put(m, x, y, o = {}) {
             if (!m || !now) return L; const side = now.side, k = o.size === undefined ? 1 : o.size, kx = k * (o.sx || 1), ky = k * (o.sy || 1), kz = k * (o.sz || 1); let R = o.m;
             if (!R) { const a = -(o.turn || 0), w = o.yaw || 0, e = o.lean || 0, r = o.roll || 0; if (!w && !e && !r) { const c = cos(a), s = sin(a); R = side ? [c, -s, 0, s, c, 0, 0, 0, 1] : [c, 0, s, 0, 1, 0, -s, 0, c]; } else R = side ? mul(turnZ(a + r), mul(turnY(w), turnX(e))) : mul(turnY(a + w), mul(turnX(e), turnZ(r))); }
             const X = x, Y = side ? -y : o.z || 0, Z = side ? o.z || 0 : y, t = o.tint ? colour(o.tint) : ONE, glass = o.alpha !== undefined && o.alpha < 0.995, list = glass ? now.glass : now.solid; let l = list.get(m); if (!l) list.set(m, l = []); m.used = count;
-            l.push(R[0] * kx, R[1] * ky, R[2] * kz, X, R[3] * kx, R[4] * ky, R[5] * kz, Y, R[6] * kx, R[7] * ky, R[8] * kz, Z, t[0], t[1], t[2], o.glow || 0, o.gloss === undefined ? 0.28 : o.gloss, glass ? max(0, o.alpha) : 1, o.shadow === false ? 0 : 1, 0); if (o.shadow !== false && !glass) { let s = now.cast.get(m); if (!s) now.cast.set(m, s = []); for (let i = l.length - FLOATS; i < l.length; i++) s.push(l[i]); } return L;
+            l.push(R[0] * kx, R[1] * ky, R[2] * kz, X, R[3] * kx, R[4] * ky, R[5] * kz, Y, R[6] * kx, R[7] * ky, R[8] * kz, Z, t[0], t[1], t[2], o.glow || 0, o.gloss === undefined ? 0.28 : o.gloss, glass ? max(0, o.alpha) : 1, o.shadow === false ? 0 : 1, 0); if (o.shadow !== false && !glass) { const q = o.shadow && o.shadow.buf ? o.shadow : m.cast || m; q.used = count; let s = now.cast.get(q); if (!s) now.cast.set(q, s = []); for (let i = l.length - FLOATS; i < l.length; i++) s.push(l[i]); } return L;
         },
         at(x, y, z = 0) { const k = now.D / max(1, now.D - z); return [now.ex + (x - now.ex) * k, now.ey + (y - now.ey) * k, k]; }, // where a point of the 3D world is in the flat picture: for words and sparks
         end() {
@@ -105,13 +105,15 @@ void main() {
     }
     // ---- the games: Look3D.game('snake', (L, ctx, W, H, s, t) => { … }) paints one picture. L.start({ view … }) begins the 3D part; without 3D the game draws its old flat picture
     // Every game with such a picture gets the button 🧊 3D / 🖼️ 2D of the older 3D games, with the same setting
-    const painters = {}, asks = {}, want = (id) => { const C = global.Cube3D; return !(C && C.isEnabled) || C.isEnabled(id); }, set = (id, v) => { if (global.Cube3D && global.Cube3D.setEnabled) global.Cube3D.setEnabled(id, v); };
+    // The games of the catalog (m_…) share one stage, so they share one button too
+    const painters = {}, asks = {}, mounted = {}, keyOf = (id) => (/^m_/.test(id) ? 'mega200' : id), want = (id) => { const C = global.Cube3D; return !(C && C.isEnabled) || C.isEnabled(keyOf(id)); }, set = (id, v) => { if (global.Cube3D && global.Cube3D.setEnabled) global.Cube3D.setEnabled(keyOf(id), v); };
     function again(id) { // the button: a game that waits for a tap paints itself only after a pause
         const g = global.ExtraArcadeGames && global.ExtraArcadeGames.registry && global.ExtraArcadeGames.registry[id], t = clock(), runs = () => g && g.isActive && g.isActive();
         if (!runs()) { if (typeof global.paintIdleGame === 'function') global.paintIdleGame(id); return; }
         setTimeout(() => { if (!(asks[id] > t) && runs() && !g.isPaused()) { g.togglePause(); g.togglePause(); } }, 120);
     }
-    const game = (id, fn) => { if (!painters[id] && global.Cube3D && global.Cube3D.mountToggle) { try { global.Cube3D.mountToggle(id, () => again(id)); } catch (_) {} } painters[id] = fn; }, has = (id) => Boolean(painters[id]), on = (id) => has(id) && tired < 7000 && want(id) && wake();
+    const game = (id, fn) => { const k = keyOf(id); if (!mounted[k] && global.Cube3D && global.Cube3D.mountToggle) { mounted[k] = true; try { global.Cube3D.mountToggle(k, () => { if (k === id) again(id); }); } catch (_) {} } painters[id] = fn; }, // the catalog paints all the time, so it needs no help after the button
+         has = (id) => Boolean(painters[id]), on = (id) => has(id) && tired < 7000 && want(id) && wake();
 
     function draw(id, ctx, W, H, s = {}) {
         asks[id] = clock(); if (!on(id)) { if (over === ctx) over = null; return false; } const t = (global.performance && performance.now ? performance.now() : Date.now()) / 1000, kit = { ...L, start: (o) => { const q = begin(ctx, W, H, o); if (!q) throw 0; return q; } };
