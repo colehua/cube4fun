@@ -2049,7 +2049,8 @@
         const GAMES = global.MEGA_200_GAMES || [];
         const CATS = global.MEGA_200_CATEGORIES || [];
         const byId = Object.create(null);
-        GAMES.forEach((g, idx) => { g._idx = idx; byId[g.id] = g; });
+        GAMES.forEach((g, idx) => { g._idx = idx; byId[g.id] = g; if (E[g.engine] && E[g.engine].signs && global.MEGA_200_ART) global.MEGA_200_ART.add(g.id, E[g.engine].place); }); // the games of arcade-mega-200-engines-d.js bring their own places
+        const bestKey = (g) => (g.v ? g.id + ':' + g.v : g.id); // a game with new rules starts a new list of records
 
         const canvas = typeof document !== 'undefined' ? document.getElementById('canvas-mega200') : null;
         const ctx = canvas ? canvas.getContext('2d') : null;
@@ -2057,7 +2058,7 @@
         const H_API = Extra && Extra.helpers;
 
         let currentGame = GAMES[0] || null;
-        let active = false, paused = false, overMsg = '', score = 0, elapsed = 0, lastCoinStep = 0;
+        let active = false, paused = false, overMsg = '', score = 0, elapsed = 0, lastCoinStep = 0, fresh = false, overAt = -1e9, record = 0; // fresh = a new best score, overAt = when the last game ended, record = the longest jump in metres
         let parts = [], pops = [];
         let state = null;
         const keys = Object.create(null);
@@ -2103,6 +2104,7 @@
                     }
                     syncHeader();
                 },
+                mark(name, value) { record = saveMegaBest(bestKey(currentGame) + ':' + name, Math.round(value * 10)) / 10; }, // a second record, kept as tenths
                 addPopup(text, col, px, py) { pops.push({ x: px || W / 2, y: py || H / 2 - 30, text, col: col || '#fde047', life: 1.0 }); },
                 burst(x, y, col, n = 10) {
                     for (let i = 0; i < n; i++) {
@@ -2116,7 +2118,7 @@
                 },
                 gameOver(reason) {
                     active = false; overMsg = reason || 'Game Over!';
-                    const best = saveMegaBest(currentGame.id, score);
+                    const old = parseInt(readAllBests()[bestKey(currentGame)] || '0', 10) || 0, best = saveMegaBest(bestKey(currentGame), score); fresh = score > old && score > 0; overAt = performance.now();
                     const be = document.getElementById('mega200-best'); if (be) be.textContent = String(best);
                     if (score >= 40 && H_API) H_API.safeCoins(Math.min(25, Math.max(2, Math.floor(score / 40))), currentGame.name + ' Finish!', currentGame.id, false);
                     if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('warning');
@@ -2137,7 +2139,7 @@
             setT('mega200-status', `${g.icon} ${g.desc}`);
             setT('mega200-controls', `🎮 Controls: ${g.controls} • Press START or Click Canvas to Play!`);
             setT('mega200-bezel-label', `MEGA ARCADE #${124 + g._idx} • ${g.name.toUpperCase()}`);
-            const best = parseInt(readAllBests()[g.id] || '0', 10) || 0;
+            const best = parseInt(readAllBests()[bestKey(g)] || '0', 10) || 0;
             setT('mega200-best', Math.max(best, Math.floor(score)));
         }
 
@@ -2145,7 +2147,7 @@
             const g = byId[gameId];
             if (!g) return false;
             currentGame = g;
-            active = false; paused = false; overMsg = ''; score = 0; elapsed = 0; lastCoinStep = 0;
+            active = false; paused = false; overMsg = ''; score = 0; elapsed = 0; lastCoinStep = 0; record = 0; overAt = -1e9;
             parts = []; pops = [];
             state = buildStateObj();
             const eng = E[g.engine];
@@ -2172,7 +2174,7 @@
             if (H_API) H_API.safeAudio();
             if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames('mega200');
             if (Extra) Extra.pauseAll('mega200');
-            active = true; paused = false; overMsg = ''; score = 0; elapsed = 0; lastCoinStep = 0;
+            active = true; paused = false; overMsg = ''; score = 0; elapsed = 0; lastCoinStep = 0; record = 0;
             parts = []; pops = [];
             state = buildStateObj();
             const eng = E[currentGame.engine];
@@ -2223,7 +2225,7 @@
             }
 
             if (!active && H_API) {
-                if (overMsg) H_API.drawOverlay(ctx, W, H, `${currentGame.icon} ${overMsg}`, `Final Score: ${Math.floor(score)} • Click or Press START to Play Again!`, currentGame.accent);
+                if (overMsg) H_API.drawOverlay(ctx, W, H, `${currentGame.icon} ${overMsg}`, `${fresh ? '🏆 NEW BEST: ' : 'Final Score: '}${Math.floor(score)}${record ? ` • 🏅 Your longest ever: ${record} m` : ''} • Click or Press START to Play Again!`, currentGame.accent);
                 else H_API.drawOverlay(ctx, W, H, `${currentGame.icon} ${currentGame.name.toUpperCase()}`, `${currentGame.desc}`, currentGame.accent);
             } else if (paused && H_API) {
                 H_API.drawOverlay(ctx, W, H, '⏸️ PAUSED', 'Press P or Resume to continue playing!', '#38bdf8');
@@ -2278,7 +2280,7 @@
             canvas.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
                 const pt = getPt(e); ptr.x = pt.x; ptr.y = pt.y; ptr.down = true; ptr.moved = true;
-                if (!active) { start(); return; }
+                if (!active) { if (performance.now() - overAt > 700) start(); return; } // a last quick tap does not start a new game by accident
                 if (paused) { togglePause(); return; }
                 const eng = E[currentGame.engine];
                 if (eng && eng.onPointerDown) eng.onPointerDown(pt.x, pt.y, e.button, state);
@@ -2307,7 +2309,7 @@
                 if (!H_API || !H_API.isPanelActive('mega200') || H_API.isTypingTarget(e)) return;
                 if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
                 if (e.code === 'KeyP') { togglePause(); return; }
-                if (!active && (e.code === 'Space' || e.code === 'Enter')) { start(); return; }
+                if (!active && (e.code === 'Space' || e.code === 'Enter')) { if (performance.now() - overAt > 700) start(); return; }
                 keys[e.code] = true;
                 if (active && !paused && currentGame && !e.repeat) {
                     const eng = E[currentGame.engine];
