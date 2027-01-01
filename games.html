@@ -34,7 +34,7 @@
     <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-face-net.js?v=1"></script>
-    <script src="arcade-accounts.js?v=sync38"></script>
+    <script src="arcade-accounts.js?v=sync39"></script>
     <script src="arcade-world.js?v=1" defer></script>
     <script src="arcade-studio-fx.js?v=12"></script>
     <script src="arcade-props.js?v=5"></script>
@@ -44,7 +44,8 @@
     <script src="arcade-realism-fx.js?v=5"></script>
     <script src="arcade-multiplayer.js?v=12"></script>
     <script src="arcade-likes-history.js?v=8"></script>
-    <script src="game-home.js?v=17"></script>
+    <script src="arcade-stars.js?v=1"></script>
+    <script src="game-home.js?v=18"></script>
     <script src="arcade-admin.js?v=2" defer></script>
     <style>
         @media (prefers-reduced-motion: no-preference) {
@@ -2755,6 +2756,11 @@
             body.switch-fullscreen-mode #panel-reflex .reflex-cell { border-radius: 10px; font-size: 1.2rem !important; }
             body.switch-fullscreen-mode #panel-blitz .blitz-card { padding: 4px 10px !important; }
             body.switch-fullscreen-mode #panel-blitz .blitz-move-display { font-size: 2.1em; min-height: 46px; margin: 8px 0; }
+            body.switch-fullscreen-mode #panel-pairs .pairs-grid.in-3d { grid-template-columns: repeat(4, min(19vw, 15.4dvh, 165px)) !important; gap: 10px !important; }
+            body.switch-fullscreen-mode #panel-whack .whack-grid.in-3d { grid-template-columns: repeat(3, min(25vw, 20.8dvh, 205px)) !important; gap: 12px !important; }
+            body.switch-fullscreen-mode #panel-reflex .reflex-grid.in-3d { grid-template-columns: repeat(4, min(19vw, calc((var(--see-h, 100dvh) - 138px) / 4), 165px)) !important; }
+            body.switch-fullscreen-mode #panel-blitz .blitz-stage.in-3d { aspect-ratio: auto; height: min(30dvh, 120px); width: calc(min(30dvh, 120px) * 2.8); margin: 0 auto 6px; }
+            body.switch-fullscreen-mode #panel-blitz .blitz-stage.in-3d .blitz-move-display { min-height: 0; margin: 0; }
             body.switch-fullscreen-mode #panel-blitz .blitz-timer-bar { margin-bottom: 10px; }
             body.switch-fullscreen-mode #panel-blitz .blitz-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
             body.switch-fullscreen-mode #panel-blitz .blitz-opt-btn { padding: 8px 6px; font-size: 0.85em; min-height: 56px; }
@@ -3260,6 +3266,8 @@
             justify-content: center;
         }
 
+        .blitz-stage.in-3d { aspect-ratio: 520 / 186; margin: 2px 0 14px; }
+        .blitz-stage.in-3d .blitz-move-display { min-height: 0; height: 100%; margin: 0; }
         .blitz-timer-bar {
             width: 100%;
             height: 12px;
@@ -3278,7 +3286,7 @@
 
         .blitz-options {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
         }
 
@@ -3299,6 +3307,10 @@
             color: #030712;
             transform: translateY(-2px);
             box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+        }
+        @media (max-width: 500px) {
+            .blitz-card { padding: 16px 10px; }
+            .blitz-opt-btn { padding: 10px 6px; font-size: 1em; min-height: 82px; }
         }
 
         /* PRIMARY ACTION BUTTONS */
@@ -10977,7 +10989,7 @@
                         <div id="simon-status" style="font-family: 'DynaPuff', cursive; font-size: 1.1em; color: #38bdf8; min-height: 28px; margin: 2px 0 6px 0; text-align: center;">
                             Press Start to memorize the pattern!
                         </div>
-                        <div class="simon-grid">
+                        <div class="simon-grid" id="simon-grid-box">
                             <button class="simon-cube-btn" style="background: #ffffff; color: #000;" onclick="handleSimonInput(0)" id="simon-btn-0">WHITE<br>U</button>
                             <button class="simon-cube-btn" style="background: #FAED27; color: #000;" onclick="handleSimonInput(1)" id="simon-btn-1">YELLOW<br>D</button>
                             <button class="simon-cube-btn" style="background: #22c55e; color: #000;" onclick="handleSimonInput(2)" id="simon-btn-2">GREEN<br>F</button>
@@ -11074,9 +11086,9 @@
                         </div>
                         <div class="blitz-card" style="margin: 0; box-shadow: none; border: none; background: transparent;">
                             <div style="font-size: 0.9em; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.5px;">
-                                Solve the Scramble Move:
+                                <span id="blitz-says">Solve the Scramble Move:</span>
                             </div>
-                            <div id="blitz-display" class="blitz-move-display">READY?</div>
+                            <div class="blitz-stage" id="blitz-stage"><div id="blitz-display" class="blitz-move-display">READY?</div></div>
                             <div class="blitz-timer-bar">
                                 <div id="blitz-timer-fill" class="blitz-timer-fill"></div>
                             </div>
@@ -19205,8 +19217,8 @@
     <script>window.OBBY_ROBOTS = 'obby-robots.js?v=1'; // the runs of the robots in the race of Cube Obby: they come when somebody races against a robot</script>
     <script>window.BOOK_FILES = ['arcade-mini3d.js?v=6', 'book-art.js?v=2', 'book-stories.js?v=1', 'book-fun.js?v=1', 'book-library.js?v=1']; // the giant library: these files come when somebody opens the books</script>
     <script src="cubecraft-books.js?v=9"></script>
-    <script src="arcade-mega-200-catalog.js?v=6"></script>
-    <script src="game-packs.js?v=9"></script>
+    <script src="arcade-mega-200-catalog.js?v=7"></script>
+    <script src="game-packs.js?v=10"></script>
     <script>if (window.GameHome) window.GameHome._start();</script>
     <script>
         // ==========================================
@@ -19766,6 +19778,7 @@
 
         // A game paints its first picture when it opens. Hidden games paint nothing: that saves time and memory
         function paintIdleGame(gameId) {
+            if (typeof LookBoards !== 'undefined') LookBoards.wake(gameId); // the button games: a 3D picture lies over the real buttons
             if (gameId === 'runner' && typeof runnerActive !== 'undefined' && !runnerActive && typeof renderRunnerIdle === 'function') {
                 renderRunnerIdle();
             } else if (gameId === 'snake' && typeof snakeActive !== 'undefined' && !snakeActive && typeof drawSnake === 'function') {
@@ -20704,6 +20717,13 @@
             toastTimer = setTimeout(() => {
                 t.style.display = 'none';
             }, 3200);
+        }
+
+        function boardCoins(id, amount, label, cell) { // the button games: in 3D the coins rise where you tapped
+            const seen = Boolean(window.LookBoards && window.LookBoards.on(id));
+            const earned = addArcadeCoins(amount, label, { silentToast: seen || id === 'blitz' });
+            if (seen) window.LookBoards.pay(id, earned, cell);
+            return earned;
         }
 
         function showFloatingCoinToast(amount, label) {
@@ -31887,7 +31907,7 @@ if (!(mechOk)) {
                         if (combined > biggestMerge) biggestMerge = combined;
                         playSfx('merge');
                         if (combined >= 64) {
-                            addArcadeCoins(Math.max(1, Math.round(combined / 32)), `${combined} Cube!`);
+                            boardCoins('2048', Math.max(1, Math.round(combined / 32)), `${combined} Cube!`);
                         }
                         if (combined === 2048 && !won2048ThisRun) {
                             won2048ThisRun = true;
@@ -32078,6 +32098,17 @@ if (!(mechOk)) {
         let simonActive = false;
         let simonPaused = false;
         let simonSavedStatus = '';
+        let simonRun = 0; // every round has its own number: the clocks of an old round stop by themselves
+        function simonLater(ms, fn) { // waits this long in play time (a pause stops the clock)
+            const run = simonRun;
+            let left = ms;
+            const tick = setInterval(() => {
+                if (run !== simonRun) { clearInterval(tick); return; }
+                if (simonPaused) return;
+                left -= 50;
+                if (left <= 0) { clearInterval(tick); fn(); }
+            }, 50);
+        }
         let simonBest = parseInt(localStorage.getItem('cube_simon_best') || '0', 10);
         document.getElementById('simon-best').textContent = simonBest;
 
@@ -32121,7 +32152,8 @@ if (!(mechOk)) {
         }
 
         function nextSimonRound() {
-            if (!simonActive || simonPaused) return;
+            if (!simonActive) return;
+            const run = ++simonRun;
             simonPlayerStep = 0;
             simonAcceptingInput = false;
             simonSequence.push(Math.floor(Math.random() * 6));
@@ -32137,18 +32169,17 @@ if (!(mechOk)) {
             document.getElementById('simon-status').textContent = '👀 Watch carefully...';
             let idx = 0;
             const interval = setInterval(() => {
+                if (run !== simonRun) { clearInterval(interval); return; }
                 if (simonPaused) return;
                 if (idx < simonSequence.length) {
                     flashSimonBtn(simonSequence[idx]);
                     idx++;
                 } else {
                     clearInterval(interval);
-                    setTimeout(() => {
-                        if (!simonPaused) {
-                            simonAcceptingInput = true;
-                            document.getElementById('simon-status').textContent = '👉 Your turn! Repeat the pattern!';
-                        }
-                    }, 350);
+                    simonLater(350, () => {
+                        simonAcceptingInput = true;
+                        document.getElementById('simon-status').textContent = '👉 Your turn! Repeat the pattern!';
+                    });
                 }
             }, 650);
         }
@@ -32173,13 +32204,14 @@ if (!(mechOk)) {
                     simonAcceptingInput = false;
                     document.getElementById('simon-status').textContent = '✨ NICE JOB! Next round incoming...';
                     playSfx('score');
-                    addArcadeCoins(simonSequence.length * 2, 'Memory Match!');
-                    setTimeout(nextSimonRound, 900);
+                    boardCoins('simon', simonSequence.length * 2, 'Memory Match!', btnIndex);
+                    simonLater(900, nextSimonRound);
                 }
             } else {
                 simonAcceptingInput = false;
                 simonActive = false;
                 simonPaused = false;
+                simonRun++;
                 playSfx('crash');
                 document.getElementById('simon-status').innerHTML = '❌ WRONG COLOR! Game over. Press Start to retry!';
                 document.getElementById('btn-simon-start').textContent = '▶ Play Again';
@@ -32203,6 +32235,7 @@ if (!(mechOk)) {
         let reflexElapsedBeforePause = 0;
         let reflexSegmentStartTime = 0;
         let activeReflexTarget = -1;
+        const reflexHitAt = new Array(16).fill(-1e9), reflexMissAt = new Array(16).fill(-1e9);
         let lastReflexInputTime = 0;
         let reflexBest = parseFloat(localStorage.getItem('cube_reflex_best') || '0.00');
         const reflexBestEl = document.getElementById('reflex-best');
@@ -32339,6 +32372,7 @@ if (!(mechOk)) {
                     // Count hit for starting target
                     reflexHits = 1;
                     playSfx('score');
+                    reflexHitAt[index] = now;
                     document.getElementById('reflex-hits').textContent = '1';
                     const cell = document.getElementById('reflex-cell-' + index);
                     if (cell) {
@@ -32356,8 +32390,9 @@ if (!(mechOk)) {
             const cell = document.getElementById('reflex-cell-' + index);
             if (index === activeReflexTarget) {
                 reflexHits++;
+                reflexHitAt[index] = now;
                 playSfx('score');
-                addArcadeCoins(1, 'Target Hit');
+                boardCoins('reflex', 1, 'Target Hit', index);
                 document.getElementById('reflex-hits').textContent = reflexHits;
                 if (cell) {
                     cell.classList.remove('hit-success');
@@ -32367,6 +32402,7 @@ if (!(mechOk)) {
                 pickNextReflexTarget();
             } else {
                 playSfx('crash');
+                reflexMissAt[index] = now;
                 if (cell) {
                     cell.classList.remove('hit-miss');
                     void cell.offsetWidth;
@@ -32416,17 +32452,38 @@ if (!(mechOk)) {
         const blitzMoves = [
             { move: 'R', prompt: 'Turn RIGHT face clockwise (away from you)' },
             { move: "R'", prompt: 'Turn RIGHT face counter-clockwise (towards you)' },
-            { move: 'U', prompt: 'Turn TOP face clockwise (left to right)' },
-            { move: "U'", prompt: 'Turn TOP face counter-clockwise (right to left)' },
+            { move: 'U', prompt: 'Turn TOP face clockwise (right to left)' },
+            { move: "U'", prompt: 'Turn TOP face counter-clockwise (left to right)' },
             { move: 'F', prompt: 'Turn FRONT face clockwise' },
             { move: "F'", prompt: 'Turn FRONT face counter-clockwise' },
             { move: 'L', prompt: 'Turn LEFT face clockwise (towards you)' },
             { move: "L'", prompt: 'Turn LEFT face counter-clockwise (away from you)' },
-            { move: 'D', prompt: 'Turn BOTTOM face clockwise' },
-            { move: "D'", prompt: 'Turn BOTTOM face counter-clockwise' },
+            { move: 'D', prompt: 'Turn BOTTOM face clockwise (left to right)' },
+            { move: "D'", prompt: 'Turn BOTTOM face counter-clockwise (right to left)' },
             { move: 'R2', prompt: 'Turn RIGHT face 180 degrees' },
-            { move: 'U2', prompt: 'Turn TOP face 180 degrees' }
+            { move: 'U2', prompt: 'Turn TOP face 180 degrees' },
+            { move: 'F2', prompt: 'Turn FRONT face 180 degrees' },
+            { move: 'L2', prompt: 'Turn LEFT face 180 degrees' },
+            { move: 'B', prompt: 'Turn BACK face clockwise (seen from behind)' },
+            { move: "B'", prompt: 'Turn BACK face counter-clockwise (seen from behind)' }
         ];
+        const blitzHard = [ // they come after eight right answers in a row
+            { move: 'M', prompt: 'Turn the MIDDLE layer towards you' },
+            { move: "M'", prompt: 'Turn the MIDDLE layer away from you' },
+            { move: 'r', prompt: 'Turn the TWO RIGHT layers away from you' },
+            { move: 'u', prompt: 'Turn the TWO TOP layers clockwise' },
+            { move: 'x', prompt: 'Turn the WHOLE cube like R' },
+            { move: 'y', prompt: 'Turn the WHOLE cube like U' },
+            { move: 'z', prompt: 'Turn the WHOLE cube like F' }
+        ];
+        let blitzAnswered = false, blitzCount = 0, blitzOver = '', blitzSayT = 0;
+        function blitzSay(text) {
+            const el = document.getElementById('blitz-says');
+            if (!el) return;
+            el.textContent = text;
+            clearTimeout(blitzSayT);
+            blitzSayT = setTimeout(() => { el.textContent = 'Solve the Scramble Move:'; }, 1200);
+        }
 
         let blitzActive = false;
         let blitzPaused = false;
@@ -32447,6 +32504,7 @@ if (!(mechOk)) {
             getAudioContext();
             blitzActive = true;
             blitzPaused = false;
+            blitzOver = '';
             blitzScore = 0;
             blitzStreak = 0;
             document.getElementById('blitz-score').textContent = '0';
@@ -32481,9 +32539,9 @@ if (!(mechOk)) {
                     btn.classList.remove('paused');
                     btn.innerHTML = '⏸️ Pause';
                 }
+                if (blitzAnswered) { nextBlitzQuestion(); return; } // the pause came between two questions
                 displayEl.textContent = currentBlitzMove;
-                blitzQuestionStartTime = performance.now();
-                blitzCurrentQuestionDuration = blitzRemainingDuration;
+                blitzQuestionStartTime = performance.now() - (blitzCurrentQuestionDuration - blitzRemainingDuration); // the bar goes on where it stopped (a pause gives no extra points)
 
                 function resumeCountdown(now) {
                     if (!blitzActive || blitzPaused) return;
@@ -32503,14 +32561,17 @@ if (!(mechOk)) {
 
         function nextBlitzQuestion() {
             if (!blitzActive || blitzPaused) return;
-            const q = blitzMoves[Math.floor(Math.random() * blitzMoves.length)];
+            const list = blitzStreak >= 8 ? [...blitzMoves, ...blitzHard] : blitzMoves, last = currentBlitzMove;
+            let q = list[Math.floor(Math.random() * list.length)];
+            while (q.move === last) q = list[Math.floor(Math.random() * list.length)];
             currentBlitzMove = q.move;
+            blitzAnswered = false;
             document.getElementById('blitz-display').textContent = q.move;
 
             // Generate options
             const options = [q.prompt];
             while (options.length < 4) {
-                const cand = blitzMoves[Math.floor(Math.random() * blitzMoves.length)].prompt;
+                const cand = list[Math.floor(Math.random() * list.length)].prompt;
                 if (!options.includes(cand)) options.push(cand);
             }
             options.sort(() => Math.random() - 0.5);
@@ -32543,14 +32604,16 @@ if (!(mechOk)) {
         }
 
         function submitBlitzAnswer(idx) {
-            if (!blitzActive || blitzPaused) return;
+            if (!blitzActive || blitzPaused || blitzAnswered) return;
+            blitzAnswered = true;
             if (blitzTimerAnim) cancelAnimationFrame(blitzTimerAnim);
 
             if (idx === blitzCorrectIndex) {
+                blitzCount++;
                 playSfx('score');
                 blitzScore += Math.floor(100 * blitzTimeRemaining) + 50;
                 blitzStreak++;
-                addArcadeCoins(2 + Math.floor(blitzStreak / 3), 'Notation Blitz');
+                blitzSay(`✨ Right! +${boardCoins('blitz', 2 + Math.floor(blitzStreak / 3), 'Notation Blitz')} 💰`); // no message over the fourth answer
                 document.getElementById('blitz-score').textContent = blitzScore;
                 document.getElementById('blitz-streak').textContent = blitzStreak;
                 if (blitzScore > blitzBest) {
@@ -32568,8 +32631,10 @@ if (!(mechOk)) {
         function gameOverBlitz(reason) {
             blitzActive = false;
             blitzPaused = false;
+            blitzOver = reason;
             playSfx('crash');
-            document.getElementById('blitz-display').textContent = '💥 ' + reason;
+            const right = [...blitzMoves, ...blitzHard].find((q) => q.move === currentBlitzMove);
+            document.getElementById('blitz-display').textContent = '💥 ' + reason + (right ? ` ${right.move} = ${right.prompt}` : '');
             document.getElementById('blitz-timer-fill').style.width = '0%';
             document.getElementById('btn-blitz-start').textContent = '▶ Play Again';
             const pauseBtn = document.getElementById('btn-blitz-pause');
@@ -32655,11 +32720,8 @@ if (!(mechOk)) {
                     btn.innerHTML = '▶️ Resume';
                 }
                 document.getElementById('whack-status').innerHTML = '<span style="color: #FAED27;">⏸️ WHACK-A-CUBIE PAUSED</span>';
-                // Hide all holes temporarily
-                for (let i = 0; i < 9; i++) {
-                    const holeEl = document.getElementById('whack-hole-' + i);
-                    if (holeEl) holeEl.classList.remove('up');
-                }
+                // Everybody goes back into the hole; new ones come after the pause
+                for (let i = 0; i < 9; i++) resetWhackHole(i);
             } else {
                 playSfx('resume');
                 whackStartTime = performance.now();
@@ -32743,12 +32805,12 @@ if (!(mechOk)) {
                 whackScore += 10 + whackStreak * 2;
                 whackStreak++;
                 playSfx('bonk');
-                addArcadeCoins(1, 'Whacked Cubie');
+                boardCoins('whack', 1, 'Whacked Cubie', idx);
             } else if (state.type === 'gold') {
                 whackScore += 50 + whackStreak * 5;
                 whackStreak += 2;
                 playSfx('bonus');
-                addArcadeCoins(8, 'Golden Cubie!');
+                boardCoins('whack', 8, 'Golden Cubie!', idx);
             } else if (state.type === 'bomb') {
                 whackScore = Math.max(0, whackScore - 30);
                 whackStreak = 0;
@@ -33697,11 +33759,16 @@ if (!(mechOk)) {
             { id: 7, icon: '⏱️', name: 'TIMER', color: '#06b6d4' },
             { id: 8, icon: '🏆', name: 'TROPHY', color: '#fde047' }
         ];
+        // from the second game on, eight of all these pictures are mixed
+        const pairsMore = ['🚀', '🍩', '🦆', '🎸', '🍕', '🌈', '🪐', '🌵', '👑', '🍭', '🍄', '🍓', '🌻', '🛸', '🍉', '🎈', '🔔', '🍔', '🧁', '🔑', '🐧', '🐸', '🐙', '🦖'].map((icon, i) => ({ id: 9 + i, icon, name: icon, color: ['#38bdf8', '#f472b6', '#facc15', '#4ade80', '#a78bfa', '#fb923c'][i % 6] }));
+        let pairsRun = 0, pairsFresh = true; // fresh = no card is turned over yet: the clock waits
 
         function startPairsGame() {
             getAudioContext();
             pairsActive = true;
             pairsPaused = false;
+            pairsFresh = true;
+            if (pairsBox) pairsBox.style.opacity = '1';
             pairsMatches = 0;
             pairsMoves = 0;
             pairsElapsed = 0;
@@ -33721,7 +33788,8 @@ if (!(mechOk)) {
             }
 
             // Build shuffled deck of 16 cards (8 pairs)
-            const deck = [...pairsDeck, ...pairsDeck];
+            const pick = pairsRun++ ? [...pairsDeck, ...pairsMore].map((q) => [Math.random(), q]).sort((a, b) => a[0] - b[0]).slice(0, 8).map((q) => q[1]) : pairsDeck;
+            const deck = [...pick, ...pick];
             deck.sort(() => Math.random() - 0.5);
 
             pairsCards = deck.map((item, index) => ({
@@ -33736,7 +33804,7 @@ if (!(mechOk)) {
 
             if (pairsTimer) clearInterval(pairsTimer);
             pairsTimer = setInterval(() => {
-                if (!pairsPaused && pairsActive) {
+                if (!pairsPaused && pairsActive && !pairsFresh) {
                     pairsElapsed++;
                     const m = Math.floor(pairsElapsed / 60).toString().padStart(2, '0');
                     const s = (pairsElapsed % 60).toString().padStart(2, '0');
@@ -33776,7 +33844,7 @@ if (!(mechOk)) {
         }
 
         function togglePausePairs() {
-            if (!pairsActive) return;
+            if (!pairsActive || (pairsFresh && !pairsPaused)) return; // nothing to stop yet
             pairsPaused = !pairsPaused;
             const btn = document.getElementById('btn-pairs-pause');
             if (pairsPaused) {
@@ -33807,6 +33875,7 @@ if (!(mechOk)) {
             if (!cardEl || cardEl.classList.contains('flipped')) return;
 
             // Flip card
+            pairsFresh = false;
             cardEl.classList.add('flipped');
             playSfx('score');
             pairsFlipped.push({ idx: idx, card: card });
@@ -33826,7 +33895,7 @@ if (!(mechOk)) {
                     pairsMatches++;
                     document.getElementById('pairs-matches').textContent = pairsMatches;
                     playSfx('pair_match');
-                    addArcadeCoins(5, 'Pair Matched');
+                    boardCoins('pairs', 5, 'Pair Matched', idx);
 
                     const el1 = document.getElementById('pair-card-' + c1.idx);
                     const el2 = document.getElementById('pair-card-' + c2.idx);
@@ -33843,7 +33912,9 @@ if (!(mechOk)) {
                 } else {
                     // Miss
                     playSfx('pair_miss');
+                    const run = pairsRun;
                     setTimeout(() => {
+                        if (run !== pairsRun) return; // a new game has begun
                         const el1 = document.getElementById('pair-card-' + c1.idx);
                         const el2 = document.getElementById('pair-card-' + c2.idx);
                         if (el1) el1.classList.remove('flipped');
@@ -33873,6 +33944,18 @@ if (!(mechOk)) {
                 document.getElementById('pairs-best').textContent = pairsBest;
             }
         }
+
+        // ---- What the 3D pictures of the button games show (arcade-look3d-h.js). The rules and the buttons do not know the pictures
+        const boardHas = (selector, name) => Array.from(document.querySelectorAll(selector), (e) => e.classList.contains(name));
+        window.BoardState = {
+            2048: () => ({ grid: grid2048, live: game2048Active, paused: game2048Paused }),
+            pairs: () => ({ cards: pairsCards, open: boardHas('#pairs-grid-box .pair-card', 'flipped'), live: pairsActive, paused: pairsPaused }),
+            whack: () => ({ holes: whackHoleStates, whacked: boardHas('#whack-grid-box .whack-hole', 'whacked'), live: whackActive, paused: whackPaused, over: !whackActive && whackScore > 0, score: whackScore }),
+            simon: () => ({ flash: boardHas('#simon-grid-box .simon-cube-btn', 'flash'), turn: simonAcceptingInput, step: simonPlayerStep, round: simonSequence.length, live: simonActive, paused: simonPaused, over: !simonActive && simonSequence.length > 0, want: simonSequence[simonPlayerStep] }),
+            reflex: () => { const now = performance.now(); return { target: reflexActive ? activeReflexTarget : -1, good: reflexHitAt.map((q) => now - q < 130), bad: reflexMissAt.map((q) => now - q < 200), keys: reflexNotations, hits: reflexHits, live: reflexActive, paused: reflexPaused, over: !reflexActive && reflexHits > 0 }; },
+            blitz: () => ({ move: currentBlitzMove, count: blitzCount, live: blitzActive, paused: blitzPaused, over: blitzActive ? '' : blitzOver })
+        };
+        if (window.LookBoards) window.LookBoards.wake();
 
         // Hold-to-glide steering helper for Brick Breaker & Space Scramble Switch buttons
         function initHoldSteering() {
@@ -50899,7 +50982,7 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             'arcade-extra-games-h.js?v=24',
             'arcade-extra-games-i.js?v=29',
             'arcade-extra-games-j.js?v=5',
-            'arcade-extra-games-k.js?v=111',
+            'arcade-extra-games-k.js?v=112',
             'arcade-extra-games-l.js?v=13',
             'arcade-extra-games-m.js?v=6',
             'arcade-extra-games-n.js?v=20',
@@ -50927,18 +51010,19 @@ for (const [x, tx, ty, w, k] of [[-5, -15, -43, 6, 0.24], [5, 15, -43, 6, 0.24],
             'arcade-look3d-e.js?v=1',
             'arcade-look3d-f.js?v=1',
             'arcade-look3d-g.js?v=1',
+            'arcade-look3d-h.js?v=1',
             'arcade-look3d-m.js?v=3',
-            'arcade-look3d-n.js?v=2',
+            'arcade-look3d-n.js?v=3',
             'arcade-look3d-o.js?v=3',
             'arcade-look3d-p.js?v=3',
             'arcade-look3d-q.js?v=2',
             'arcade-look3d-r.js?v=1',
             'arcade-extra-games-zb.js?v=2',
             'arcade-extra-games-w.js?v=6',
-            'arcade-mega-200-art.js?v=4',
-            'arcade-mega-200-engines-a.js?v=4',
+            'arcade-mega-200-art.js?v=5',
+            'arcade-mega-200-engines-a.js?v=5',
             'arcade-mega-200-engines-c.js?v=1',
-            'arcade-mega-200-engines-d.js?v=2',
+            'arcade-mega-200-engines-d.js?v=3',
             'arcade-mega-200-engines-b.js?v=13'
         ];
         // The first picture comes first; the packs follow

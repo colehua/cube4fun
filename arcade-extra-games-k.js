@@ -6842,6 +6842,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
         return { inFort, VENT, inVent, ventMaze, ventNext, ventSpot, VAULT, inVault, isBankChest, vaultBlock, build, keeps, inOldPark, GROUND, WALL, ARRIVAL: { x: 0.5, y: 41.001, z: 8.5 }, CHESTS };
     })();
 
+    const landHook = { tell: null }; // (dimension, x, y, z, block): friends hear about every changed block
     function createInfiniteWorld(seedVal, dim = 'overworld') {
         const seed = (typeof seedVal === 'number' && !Number.isNaN(seedVal)) ? seedVal : 2026;
         const dimension = (dim === 'nether' || dim === 'end' || dim === 'cube') ? dim : 'overworld';
@@ -7544,10 +7545,12 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             return true;
         }
 
+        let hauntedNear = null; // where the first castle was called: friends and the save need the same place
         function enableHauntedCastles(nearX = 0, nearZ = 0) {
             if (dimension !== 'overworld') return hauntedCastles;
             hauntedCastlesEnabled = true;
             if (hauntedCastles.length === 0) {
+                nearX = Math.round(nearX); nearZ = Math.round(nearZ); hauntedNear = [nearX, nearZ];
                 const isSafeSpot = (cx0, cz0) => {
                     if (Math.hypot(cx0, cz0) < 38) return false;
                     if (Math.hypot(cx0 - nearX, cz0 - nearZ) < 38) return false;
@@ -8441,7 +8444,10 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
                     if (val !== undefined && vox[idxVal] !== CubeLand.WALL) vox[idxVal] = val;
                 }
             }
-            for (const [x, y, z, trunk] of nests) if (getL(x, y, z) === 198 && !LOG_BLOCK_IDS.has(vox[trunk]) && !edits.has(eKey(baseX + x, y, baseZ + z))) setL(x, y, z, 0); // somebody cut this tree down
+            for (const [x, y, z, trunk] of nests) { // no nest without its tree (somebody cut it down), and none that sticks in a hill: the ground next to it can come after the nest
+                const sunk = getL(x, y - 1, z) !== 0 && !edits.has(eKey(baseX + x, y - 1, baseZ + z));
+                if (getL(x, y, z) === 198 && (sunk || !LOG_BLOCK_IDS.has(vox[trunk])) && !edits.has(eKey(baseX + x, y, baseZ + z))) setL(x, y, z, 0);
+            }
             chunks.set(cKey(cx, cz), chunk);
             const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
             for (const [dx, dz] of dirs) {
@@ -8713,7 +8719,9 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
 
         const loosePlants = []; // plants that have just lost their ground: [x, y, z, block]
         function set(wx, wy, wz, id) {
+            const was = landHook.tell && wy >= 0 && wy < CH ? getChunk(floorDiv(wx, CS), floorDiv(wz, CS), true).vox[(wy * CS + mod(wz, CS)) * CS + mod(wx, CS)] : id;
             if (!setRaw(wx, wy, wz, id)) return false;
+            if (was !== id) landHook.tell(dimension, wx, wy, wz, id);
             const k = eKey(wx, wy, wz);
             if (id === 8 || id === 25) fluidLevels.set(k, 0); // Player-placed liquid is a source block (level 0)
             else fluidLevels.delete(k);
@@ -9033,7 +9041,7 @@ const socks = Array.isArray(o.socks) ? o.socks[Number(look) || 0] : o.socks || 0
             seed, dimension, chunks, edits, blockDirs, craters, fluidLevels, fluidQueue,
             godOreSpots, enableGodOre, markGodOreMined, getRemainingGodOre, rainbowChestSpot, villages, horseCages,
             oceanZones, hauntedCastles, enableHauntedCastles, disableHauntedCastles,
-            isHauntedCastlesEnabled: () => hauntedCastlesEnabled,
+            isHauntedCastlesEnabled: () => hauntedCastlesEnabled, getHauntedNear: () => (hauntedCastles.length ? hauntedNear : null),
             getWildMechTrail: () => wildMechTrail,
             setWildMechTrail, stampWildTrailInChunk,
             isGodOreEnabled: () => godOreEnabled,
@@ -12177,6 +12185,119 @@ precision mediump float;
                 if (pendingGuestEdits.length > 80) pendingGuestEdits.shift();
             }
         }
+        // 🌍🤝 ONE WORLD FOR ALL FRIENDS. Every changed block, crater and chest stands in a list with a number until every friend has answered with this number: nothing gets lost on a slow line.
+        // Who comes in gets the whole changed land in parcels first (near land before far land). The same small writing also keeps very big builds in the saved worlds.
+        const SIGN64 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_', NUM64 = Object.fromEntries([...SIGN64].map((c, i) => [c, i])), CELLS = CH * CS * CS;
+        const LAND_OF = { o: 'overworld', n: 'nether', e: 'end', c: 'cube' }, worldOf = (d) => (d === dimension[0] ? world : worlds[LAND_OF[d]] || null);
+        // one block = 5 signs: 3 for the place in its chunk, 2 for the kind
+        function writeBlock(by, d, x, y, z, id) {
+            if (!(y >= 0 && y < CH && id >= 0 && id < 4096) || !Number.isInteger(x) || !Number.isInteger(z)) return;
+            const cx = Math.floor(x / CS), cz = Math.floor(z / CS), n = (y * CS + z - cz * CS) * CS + x - cx * CS, k = `${d}:${cx},${cz}`;
+            by.set(k, (by.get(k) || '') + SIGN64[n >> 12] + SIGN64[(n >> 6) & 63] + SIGN64[n & 63] + SIGN64[id >> 6] + SIGN64[id & 63]);
+        }
+        const joinBlocks = (by) => [...by].map(([k, s]) => `${k}|${s}`).join(';');
+        function readBlocks(text, fn) { // broken text is left out
+            for (const part of String(text || '').split(';')) {
+                const [head, s] = part.split('|'), m = /^([onec]):(-?\d{1,7}),(-?\d{1,7})$/.exec(head); if (!m || !s) continue;
+                for (let i = 0; i + 4 < s.length; i += 5) {
+                    const n = NUM64[s[i]] * 4096 + NUM64[s[i + 1]] * 64 + NUM64[s[i + 2]], id = NUM64[s[i + 3]] * 64 + NUM64[s[i + 4]];
+                    if (n >= 0 && n < CELLS && (id === 0 || BLOCKS[id])) fn(m[1], m[2] * CS + n % CS, Math.floor(n / (CS * CS)), m[3] * CS + Math.floor(n / CS) % CS, id);
+                }
+            }
+        }
+        const packEdits = (list, d) => { const by = new Map(); for (const [k, id] of list) writeBlock(by, d, ...k.split(',').map(Number), id); return joinBlocks(by); };
+
+        const net = {};
+        function netReset() { // me = the name of this round: numbers of an older round do not count
+            Object.assign(net, { me: Math.random().toString(36).slice(2, 9), log: new Map(), seq: 0, got: {}, acks: {}, quiet: false, from: onlineSlot, since: elapsed, gone: 0, turn: 0, land: null, key: '', want: 0, all: 0, fresh: new Set(), stuck: false, old: false, booms: new Map() });
+            landHook.tell = onlineActive ? netBlock : null;
+        }
+        function netNote(key, value) { // the newest change of a place takes the seat of the older one
+            if (!onlineActive || net.quiet) return;
+            net.log.delete(key); net.log.set(key, [++net.seq, value]);
+            if (net.log.size > 60000) { const k = net.log.keys().next().value; net.gone = net.log.get(k)[0]; net.log.delete(k); }
+        }
+        function netBlock(dim, x, y, z, id) { netNote(`${dim[0]}:${x},${y},${z}`, id); }
+        const netCrater = (c) => netNote(`*${net.seq}`, ['*', dimension[0], c.cx, c.cy, c.cz, c.rx, c.ry, c.rz, c.breakBedrock ? 1 : 0, net.from]);
+        const chestText = (slots) => slots.map((s) => (s ? [s.id, s.qty] : 0));
+        function netChest(x, y, z) { const k = chestKeyAt(x, y, z); if (chestStore[k]) netNote(`#${k}`, ['#', k, chestText(chestStore[k])]); }
+        function netPack(base) { // the changes after number base, in order: [base, last number, parts]
+            const parts = []; let by = new Map(), n = 0, last = base;
+            const flush = () => { if (by.size) parts.push(joinBlocks(by)); by = new Map(); };
+            for (const [key, [seq, v]] of net.log) {
+                if (seq <= base) continue;
+                if (n >= 1400) break;
+                if (Array.isArray(v)) { flush(); parts.push(v); n += 30; } else { const m = /^(.):(-?\d+),(-?\d+),(-?\d+)$/.exec(key); writeBlock(by, m[1], Number(m[2]), Number(m[3]), Number(m[4]), v); n++; }
+                last = seq;
+            }
+            flush(); return [base, last, parts, net.me];
+        }
+        function netForget(upTo) { for (const [key, [seq]] of net.log) { if (seq > upTo) break; net.log.delete(key); net.gone = seq; } } // everybody has these
+        function netPart(p, whole) { // one part: blocks, a crater or a chest. whole = it belongs to the land from before the join
+            const mine = (key) => net.log.has(key) || (whole && net.fresh.has(key)), seen = (key) => { if (!whole && net.want < net.all) net.fresh.add(key); };
+            if (typeof p === 'string') {
+                const old = new Set();
+                readBlocks(p, (d, x, y, z, id) => {
+                    const w = worldOf(d), key = `${d}:${x},${y},${z}`; if (onlineRole === 'guest') { if (mine(key)) return; seen(key); } if (!w) return;
+                    if (whole || !w.isChunkLoadedAt(x, z)) { w.edits.set(`${x},${y},${z}`, id); old.add(`${Math.floor(x / CS)},${Math.floor(z / CS)}`); netNote(key, id); } else if (w.get(x, y, z) !== id) w.set(x, y, z, id);
+                    if (id === 172 || id === 173) pressurePlates.add(`${x},${y},${z}`);
+                });
+                for (const k of old) { const ch = world.getChunk(...k.split(',').map(Number), false); if (ch) ch.stale = true; } // this land is made again
+            } else if (Array.isArray(p) && p[0] === '*' && p.length > 8) {
+                const [, d, cx, cy, cz, rx, ry, rz] = p, w = worldOf(d); if (!w || ![cx, cy, cz].every(Number.isInteger) || ![rx, ry, rz].every((r) => r > 0 && r <= 160) || (!whole && p[9] === onlineSlot)) return;
+                if (whole || w !== world) { w.craters.push({ cx, cy, cz, rx, ry, rz, breakBedrock: Boolean(p[8]) }); for (const ch of w.chunks.values()) if (Math.abs(ch.cx * CS + 8 - cx) < rx + 9 && Math.abs(ch.cz * CS + 8 - cz) < rz + 9) ch.stale = true; } else { carveMegaCrater(cx, cy, cz, rx, ry, rz, 1, { instant: false, breakBedrock: Boolean(p[8]) }); playCraftSfx('boom'); }
+            } else if (Array.isArray(p) && p[0] === '#' && /^(overworld|nether|end|cube):-?\d+,-?\d+,-?\d+$/.test(p[1]) && Array.isArray(p[2])) {
+                const key = `#${p[1]}`; if (onlineRole === 'guest') { if (mine(key)) return; seen(key); }
+                const slots = new Array(CHEST_SLOTS).fill(null); p[2].slice(0, CHEST_SLOTS).forEach((s, i) => { if (Array.isArray(s) && ITEMS[s[0]] && s[1] > 0) slots[i] = { id: s[0], qty: Math.min(CHEST_STACK_MAX, Math.floor(s[1])) }; });
+                chestStore[p[1]] = slots; if (onlineRole === 'host') netNote(key, ['#', p[1], chestText(slots)]); if (openChestPos && chestKeyAt(openChestPos.x, openChestPos.y, openChestPos.z) === p[1]) { chestSelectedSlot = null; renderChestDialog(); }
+            }
+        }
+        const netMeet = (msg, slot) => { if (Array.isArray(msg) && (!net.got[slot] || net.got[slot][0] !== msg[3])) net.got[slot] = [msg[3], 0]; }; // a new round: count from 0
+        function netTake(msg, slot) { // the changes of a friend. net.got = the last number that I have from everybody
+            if (!Array.isArray(msg) || !Array.isArray(msg[2])) return; netMeet(msg, slot); const had = net.got[slot]; if (!(msg[1] > had[1]) || !(msg[0] <= had[1])) return;
+            net.quiet = onlineRole === 'guest'; net.from = slot; // the host passes everything on to the others
+            try { for (const p of msg[2]) netPart(p, false); } finally { net.quiet = false; net.from = onlineSlot; }
+            world.loosePlants.length = 0; had[1] = msg[1];
+        }
+        // ---- the host: what has every friend already?
+        function netHeard(slot, have) { if (Array.isArray(have)) net.acks[slot] = have[0] === net.me ? { seq: Number(have[1]) || 0, key: String(have[2] || ''), want: Number(have[3]) || 0 } : { seq: 0, key: '', want: 0 }; }
+        const netFriends = () => onlineRoster.filter((r) => r && r.slot).map((r) => String(r.slot)), oldFriend = (s) => !net.acks[s] && (remotePlayers[s] || elapsed - net.since > 20); // an old page of the site knows nothing about numbers
+        function netHostPart() {
+            const list = netFriends().filter((s) => !oldFriend(s)), acks = list.map((s) => net.acks[s] || { seq: 0, key: '', want: 0 }), here = `${world.seed}:${dimension}:`, late = acks.some((a) => a.seq < net.gone);
+            if (!net.land || !net.land.key.startsWith(here) || (late && net.land.at < net.gone)) net.land = { key: here + net.turn++, at: net.seq, list: landParcels() }; // somebody missed a part: the whole land once more
+            const base = acks.length ? Math.min(...acks.map((a) => (a.seq < net.gone ? net.land.at : a.seq))) : net.seq, key = net.land.key; netForget(base);
+            const n = Math.min(...acks.map((a) => (a.key === key ? a.want : 0))), all = net.land.list.length;
+            return { net: netPack(base), have: net.got, land: n < all ? [key, n, all, net.land.list[n], net.land.at] : [key, all, all, [], net.land.at] };
+        }
+        function landParcels() {
+            const by = new Map(), d = dimension[0], near = (k) => { const [cx, cz] = k.slice(2).split(',').map(Number); return Math.hypot(cx * CS + 8 - player.x, cz * CS + 8 - player.z); }, list = [world.craters.map((c) => ['*', d, c.cx, c.cy, c.cz, c.rx, c.ry, c.rz, c.breakBedrock ? 1 : 0, -1])]; let size = 0;
+            const put = (part, n) => { if (size + n > 6000) { list.push([]); size = 0; } list[list.length - 1].push(part); size += n; };
+            for (const [k, id] of world.edits) writeBlock(by, d, ...k.split(',').map(Number), id);
+            for (const k of [...by.keys()].sort((a, b) => near(a) - near(b))) { const s = by.get(k); for (let i = 0; i < s.length; i += 5000) { const t = `${k}|${s.slice(i, i + 5000)}`; put(t, t.length); } }
+            for (const [k, slots] of Object.entries(chestStore)) if (k.startsWith(`${dimension}:`)) { const c = ['#', k, chestText(slots)]; put(c, JSON.stringify(c).length); }
+            return list;
+        }
+        // ---- the friend: one parcel after the other
+        function netFriendPart() { const a = net.acks[0] ? net.acks[0].seq : 0, h = net.got[0] || ['', 0]; netForget(a); return { net: netPack(a), have: [h[0], h[1], net.key, net.want] }; }
+        function netLand(l, hostP) {
+            if (!Array.isArray(l) || !String(l[0]).startsWith(`${world.seed}:${dimension}:`) || !Array.isArray(l[3])) return;
+            if (net.key !== l[0]) { Object.assign(net, { key: l[0], want: 0, all: l[2], fresh: new Set() }); if (net.got[0]) net.got[0][1] = Math.max(net.got[0][1], Number(l[4]) || 0); } // all older changes stand in this land
+            if (l[1] === net.want && l[1] < l[2]) {
+                net.quiet = true; try { for (const p of l[3]) netPart(p, true); } finally { net.quiet = false; }
+                if (++net.want >= l[2]) { net.fresh.clear(); net.stuck = true; if (l[2] > 1 || l[3].length) addPopup('🌍 THE WHOLE WORLD OF YOUR FRIEND IS HERE!', '#4ade80'); }
+            }
+            if (net.stuck && hostP) { const ch = world.getChunk(Math.floor(player.x / CS), Math.floor(player.z / CS), false); if (ch && !ch.stale) { net.stuck = false; if (!ridingMech && playerCollides(player.x, player.y, player.z)) onlineSpawnedNearHost = false; } } // somebody has built where you stand: you get a new place beside the host
+        }
+        // 🧨 TNT of a friend: you see it and hear it, but only the one who lit it breaks the blocks (they come in the list above)
+        const packTnts = () => primedTnts.slice(0, 16).map((t) => [Number(t.x.toFixed(1)), Number(t.y.toFixed(1)), Number(t.z.toFixed(1)), Number((t.fuse || 0).toFixed(2)), t.far ? t.who : onlineSlot]);
+        function takeTnts(list, from) {
+            for (const [k, at] of net.booms) if (elapsed - at > 4) net.booms.delete(k);
+            for (const t of list.slice(0, 16)) {
+                if (!Array.isArray(t) || !t.slice(0, 4).every(Number.isFinite) || t[4] === onlineSlot || (from && t[4] !== from)) continue;
+                const key = `${t[0]},${t[2]}`, known = primedTnts.find((q) => q.key === key); if (known) { known.y = t[1]; continue; } if (net.booms.has(key) || primedTnts.length > 60) continue;
+                primedTnts.push({ x: t[0], y: t[1], z: t[2], fuse: t[3], maxFuse: 2.6, far: true, who: Number(t[4]) || 0, key });
+            }
+        }
         let mechLaserExplodeMode = 'auto'; // 'auto' (Mech decides!) | 'on' (always explode) | 'off' (never explode)
         let lastLaserExploded = false;
         let lastMissileBlocksBlasted = 0;
@@ -12814,6 +12935,7 @@ precision mediump float;
         const ENDER_EYE_POP_CHANCE = 0.10; // 👁️💥 10% (10 out of 100) per throw the Eye POPS mid-air & is gone forever; 90% it survives & can be thrown again!
         let enderEyePopForced = null, enderEyePops = 0, enderEyeSurvived = 0; // forced=null -> real 10% luck roll (tests can force)
         let primedTnts = []; // { x, y, z, fuse, maxFuse }
+        netReset();
         const popups = [];
         const breakParts = [];
         const keys = Object.create(null);
@@ -13003,6 +13125,7 @@ precision mediump float;
             const slots = ensureChestSlots(x, y, z);
             for (const s of slots) if (s) dropThing(s.id, s.qty, x + 0.5, y + 0.4, z + 0.5, { keep: true });
             slots.fill(null); // a new chest on this place starts empty
+            netChest(x, y, z);
         }
 
         function moveThing(t, dt) { // returns true when it just came to rest
@@ -15804,6 +15927,7 @@ precision mediump float;
             }
             const moved = want - left;
             if (moved > 0 && mode !== 'creative' && !opMode) consumeItem(id, moved);
+            if (moved > 0) netChest(x, y, z);
             return moved;
         }
         function takeFromChest(x, y, z, slotIdx, n = 1, targetHotbarSlot = null) {
@@ -15814,6 +15938,7 @@ precision mediump float;
             const taken = Math.min(n, s.qty);
             s.qty -= taken;
             if (s.qty <= 0) slots[slotIdx] = null;
+            netChest(x, y, z);
             addItem(itemId, taken);
             if (dimension === 'cube' && CubeLand.isBankChest(x, y, z)) bankStole(itemId, taken);
             // Put taken chest items right into the chosen bottom Hotbar square (works in BOTH Survival & Creative!)
@@ -16366,7 +16491,7 @@ precision mediump float;
                 const bid = ch.vox[idx];
                 if (bid !== 0 && bid !== 8 && bid !== 153 && bid !== 194 && bid !== 155 && bid !== 156 && bid !== 163) {
                     ch.vox[idx] = 0;
-                    world.edits.set(`${bx},${by},${bz}`, 0);
+                    world.edits.set(`${bx},${by},${bz}`, 0); netBlock(dimension, bx, by, bz, 0);
                     ch.dirty = true;
                     cutDirty.add(`${ccx},${ccz}`);
                     cutCount++;
@@ -16481,14 +16606,14 @@ precision mediump float;
                                     if (bid === 22) { igniteTNT(bx, by, bz, 0.22, true); continue; }
                                     if (d <= rad) {
                                         ch.vox[idx] = 0;
-                                        world.edits.set(`${bx},${by},${bz}`, 0);
+                                        world.edits.set(`${bx},${by},${bz}`, 0); netBlock(dimension, bx, by, bz, 0);
                                         cut++;
                                         blocksMined++;
                                         touched = true;
                                     } else if (((bx * 13 + by * 7 + bz * 17) & 3) !== 0) {
                                         const rIdx = Math.abs(bx * 7 + by * 11 + bz * 5) % ruinBlocks.length;
                                         ch.vox[idx] = ruinBlocks[rIdx];
-                                        world.edits.set(`${bx},${by},${bz}`, ruinBlocks[rIdx]);
+                                        world.edits.set(`${bx},${by},${bz}`, ruinBlocks[rIdx]); netBlock(dimension, bx, by, bz, ruinBlocks[rIdx]);
                                         touched = true;
                                     }
                                 }
@@ -16778,6 +16903,7 @@ precision mediump float;
                 world.craters.push({ cx, cy, cz, rx: Rx, ry: Ry, rz: Rz, breakBedrock });
                 if (world.craters.length > 32) world.craters.shift();
             }
+            netCrater({ cx, cy, cz, rx: Rx, ry: Ry, rz: Rz, breakBedrock });
             const impCx = Math.floor(cx / CS), impCz = Math.floor(cz / CS);
             const minCx = Math.floor((cx - outerR) / CS), maxCx = Math.floor((cx + outerR) / CS);
             const minCz = Math.floor((cz - outerR) / CS), maxCz = Math.floor((cz + outerR) / CS);
@@ -17527,7 +17653,7 @@ precision mediump float;
                             const bid = ch.vox[idx];
                             if (bid !== 0 && bid !== 8 && bid !== 21 && bid !== 153 && bid !== 194 && bid !== 154 && bid !== 155 && bid !== 156 && bid !== 163) {
                                 ch.vox[idx] = 0;
-                                world.edits.set(`${bx},${by},${bz}`, 0);
+                                world.edits.set(`${bx},${by},${bz}`, 0); netBlock(dimension, bx, by, bz, 0);
                                 ch.dirty = true;
                                 dSet.add(`${ccx},${ccz}`);
                             }
@@ -20076,20 +20202,14 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 localStorage.setItem(SAVE_WORLDS_KEY, JSON.stringify(store));
                 return true;
             } catch (_) {
-                // Graceful storage quota protection if someone creates dozens of heavily edited worlds!
-                try {
-                    const slim = {
-                        activeId: store.activeId,
-                        worlds: store.worlds.map(w => Object.assign({}, w, {
-                            edits: Array.isArray(w.edits) ? w.edits.slice(-1500) : [],
-                            netherEdits: Array.isArray(w.netherEdits) ? w.netherEdits.slice(-600) : [],
-                            endEdits: Array.isArray(w.endEdits) ? w.endEdits.slice(-600) : [],
-                            cubeEdits: Array.isArray(w.cubeEdits) ? w.cubeEdits.slice(-600) : []
-                        }))
-                    };
-                    localStorage.setItem(SAVE_WORLDS_KEY, JSON.stringify(slim));
-                    return true;
-                } catch (_2) { return false; }
+                // The storage is full. First everything in the small writing, without the second copy of this world: nothing is lost
+                const small = (w) => { const more = Object.assign({}, w.more), out = Object.assign({}, w, { more }); for (const [d, k] of [['o', 'edits'], ['n', 'netherEdits'], ['e', 'endEdits'], ['c', 'cubeEdits']]) { const t = Array.isArray(w[k]) ? packEdits(w[k], d) : ''; if (t) more[d] = more[d] ? `${more[d]};${t}` : t; out[k] = []; } return out; };
+                try { localStorage.removeItem(SAVE_KEY); localStorage.setItem(SAVE_WORLDS_KEY, JSON.stringify({ activeId: store.activeId, worlds: store.worlds.map(small) })); return 'small'; } catch (_s) { /* still too much */ }
+                for (const most of [60000, 24000, 8000]) { // 5 signs are one block: step by step every land keeps fewer of its older blocks
+                    const cut = (w) => { const o = small(w); for (const d of Object.keys(o.more)) o.more[d] = String(o.more[d]).slice(-most); return o; };
+                    try { localStorage.setItem(SAVE_WORLDS_KEY, JSON.stringify({ activeId: store.activeId, worlds: store.worlds.map(cut) })); return 'cut'; } catch (_2) { /* still too much */ }
+                }
+                return false;
             }
         }
 
@@ -20100,13 +20220,15 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             const netherEdits = worlds.nether ? Array.from(worlds.nether.edits.entries()).slice(-2000) : [];
             const endEdits = worlds.end ? Array.from(worlds.end.edits.entries()).slice(-2000) : [];
             const cubeEdits = worlds.cube ? Array.from(worlds.cube.edits.entries()).slice(-2000) : [];
+            const more = {}; // a very big build has more blocks: the older ones stand here in the small writing
+            for (const [d, w, n] of [['o', ow, 5000], ['n', worlds.nether, 2000], ['e', worlds.end, 2000], ['c', worlds.cube, 2000]]) if (w && w.edits.size > n) more[d] = packEdits(Array.from(w.edits.entries()).slice(-90000, -n), d);
             const godOreMined = ow && Array.isArray(ow.godOreSpots) ? ow.godOreSpots.map(s => Boolean(s.mined)) : [];
             const here = dimension === 'overworld' ? player : overworldSpot(ow); // a loaded world always starts in the Overworld
             return {
                 id: currentWorldId,
                 name: currentWorldName,
                 seed: ow.seed,
-                edits: editArr,
+                edits: editArr, more, blocks: ow.edits.size,
                 pistonDirs: ow && ow.blockDirs ? Array.from(ow.blockDirs.entries()).slice(-500) : [],
                 pistonState: Array.from(pistonState.entries()).slice(-500),
                 craters: ow && Array.isArray(ow.craters) ? ow.craters.slice(-24) : [],
@@ -20124,7 +20246,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 mechBreedReadyAt,
                 animalBreedCount,
                 babyAnimalBornCount,
-                hauntedMode,
+                hauntedMode, hauntedNear: ow.getHauntedNear(),
                 codeRules: Object.assign({}, codeRules),
                 gen: 2, oldLand: ow.getOldLand(), // 2 = the land has bamboo and real mushrooms
                 starterKitTaken: starterKitGrantedWorldKey === starterWorldKey(),
@@ -20176,11 +20298,10 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 if (idx >= 0) store.worlds[idx] = snap;
                 else store.worlds.unshift(snap);
                 store.activeId = snap.id;
-                writeWorldsStore(store);
-                try { localStorage.setItem(SAVE_KEY, JSON.stringify(snap)); } catch (_) {}
+                if (writeWorldsStore(store) === true) try { localStorage.setItem(SAVE_KEY, JSON.stringify(snap)); } catch (_) {}
                 if (!silent) {
                     addPopup(`💾 SAVED "${snap.name}"!`, '#4ade80');
-                    announceStatus(`💾 Saved world "${snap.name}" (${snap.edits.length} edited blocks)!`);
+                    announceStatus(`💾 Saved world "${snap.name}" (${snap.blocks} edited blocks)!`);
                     if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
                 }
                 return snap;
@@ -20225,8 +20346,9 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             redstoneTrapdoorState.clear();
             activeFires.clear();
             woodBurnProgress.clear();
-            if (Array.isArray(d.edits)) {
-                for (const [k, v] of d.edits) {
+            const more = d.more && typeof d.more === 'object' ? d.more : {}, allOf = (l, list) => { const out = []; readBlocks(more[l], (_, x, y, z, id) => out.push([`${x},${y},${z}`, id])); return Array.isArray(list) ? out.concat(list) : out; };
+            {
+                for (const [k, v] of allOf('o', d.edits)) {
                     world.edits.set(k, v);
                     if (v === 172 || v === 173) pressurePlates.add(k);
                     if (v === 176) {
@@ -20284,19 +20406,22 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             // Haunted castles are NOT generated in normal or god mode;
             // they are ONLY generated when hauntedMode is explicitly enabled.
             if (hauntedMode && worlds.overworld && typeof worlds.overworld.enableHauntedCastles === 'function') {
-                worlds.overworld.enableHauntedCastles(d.p ? d.p.x : 0.5, d.p ? d.p.z : 0.5);
+                worlds.overworld.enableHauntedCastles(...(Array.isArray(d.hauntedNear) ? d.hauntedNear : [d.p ? d.p.x : 0.5, d.p ? d.p.z : 0.5]));
             }
-            if (Array.isArray(d.netherEdits) && d.netherEdits.length > 0) {
+            const netherBlocks = allOf('n', d.netherEdits);
+            if (netherBlocks.length > 0) {
                 worlds.nether = createInfiniteWorld(d.seed + 666, 'nether');
-                for (const [k, v] of d.netherEdits) worlds.nether.edits.set(k, v);
+                for (const [k, v] of netherBlocks) worlds.nether.edits.set(k, v);
             }
-            if (Array.isArray(d.endEdits) && d.endEdits.length > 0) {
+            const endBlocks = allOf('e', d.endEdits);
+            if (endBlocks.length > 0) {
                 worlds.end = createInfiniteWorld(d.seed + 999, 'end');
-                for (const [k, v] of d.endEdits) worlds.end.edits.set(k, v);
+                for (const [k, v] of endBlocks) worlds.end.edits.set(k, v);
             }
-            if (Array.isArray(d.cubeEdits) && d.cubeEdits.length > 0) {
+            const cubeBlocks = allOf('c', d.cubeEdits);
+            if (cubeBlocks.length > 0) {
                 worlds.cube = createInfiniteWorld(d.seed + 333, 'cube');
-                for (const [k, v] of d.cubeEdits) if (d.cubeLand === 3 || (d.cubeLand === 2 && CubeLand.inOldPark(...String(k).split(',').map(Number))) || CubeLand.keeps(...String(k).split(',').map(Number), v)) worlds.cube.edits.set(k, v);
+                for (const [k, v] of cubeBlocks) if (d.cubeLand === 3 || (d.cubeLand === 2 && CubeLand.inOldPark(...String(k).split(',').map(Number))) || CubeLand.keeps(...String(k).split(',').map(Number), v)) worlds.cube.edits.set(k, v);
             }
 
             world.ensureAround(d.p ? d.p.x : 0.5, d.p ? d.p.z : 0.5, gl, 25);
@@ -20560,7 +20685,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 const mTag = w.mode === 'creative' ? '🎨 Creative' : '⚔️ Survival';
                 const gTag = w.godMode ? ' • ⚡ God' : '';
                 const dInfo = DIFFICULTIES[w.difficulty] || DIFFICULTIES.normal;
-                const editsCnt = Array.isArray(w.edits) ? w.edits.length : 0;
+                const editsCnt = w.blocks || (Array.isArray(w.edits) ? w.edits.length : 0);
                 const dateStr = w.updatedAt ? new Date(w.updatedAt).toLocaleDateString() : 'Saved';
                 const isRenaming = renamingWorldId === w.id;
                 const titleBlock = isRenaming
@@ -22929,7 +23054,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                         const dist = Math.hypot(dx, dy, dz);
                         if (dist > R) continue;
                         const bx = cx + dx, by = cy + dy, bz = cz + dz;
-                        if (by <= 0 || by >= CH - 1) continue;
+                        if (tnt.far || by <= 0 || by >= CH - 1) continue;
                         const id = world.get(bx, by, bz);
                         if (id === 0 || id === 8 || id === 16 || id === 21 || id === 120 || id === 153 || id === 194 || id === 154 || id === 155 || id === 156 || id === 163) continue; // Bedrock, Obsidian, Crying Obsidian, Portals & God Ore are 100% Blast-Proof!
                         if (id === 22) {
@@ -22958,7 +23083,8 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             // Blast nearby mobs!
             for (let i = mobs.length - 1; i >= 0; i--) {
                 const m = mobs[i];
-                if (Math.hypot(m.x - tnt.x, m.y - tnt.y, m.z - tnt.z) < 5.5) {
+                if (!tnt.far && Math.hypot(m.x - tnt.x, m.y - tnt.y, m.z - tnt.z) < 5.5) {
+                    if (isOnlineGuest()) { if (m._nid) queueGuestMobAction('hit', m._nid, 12); continue; } // the animals live at the host
                     m.hp -= 12;
                     if (m.hp <= 0) {
                         if (isHostileMob(m)) { H_API.safeCoins(10, 'TNT Blasted Hostile!', 'cubecraft', false); awardXP(10); }
@@ -22975,6 +23101,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
             }
             spawnBreakParticles('#fb923c', 22);
             spawnBreakParticles('#f8fafc', 12);
+            if (tnt.far) { addPopup('💥 KABOOM!', '#fb923c'); return; }
             addPopup(`💥 KABOOM! ${blown} blocks blasted!`, '#fb923c');
             announceStatus(`💥 TNT exploded! Blasted ${blown} blocks (Bedrock survived untouched)!`);
             syncHUD();
@@ -27530,6 +27657,7 @@ llama: { hp: 8, speed: 1.0, food: ['wheat', 'b_132'], drops: [['raw_meat', 1]] }
                 }
                 if (t.fuse <= 0) {
                     primedTnts.splice(i, 1);
+                    if (t.far) net.booms.set(t.key, elapsed);
                     detonateTNT(t);
                 }
             }
@@ -33037,6 +33165,7 @@ announceStatus({
             isPaused: () => paused,
             renderIdle: () => { syncViewportSize(); world.ensureAround(player.x, player.z, gl, 25); render3D(); renderHUD(); },
             reloadBest: () => H_API.setElText('cubecraft-best', H_API.readBestScore(BEST_KEY)),
+            _testWorld() { return world; }, _testNet() { return net; }, _testCarve(...a) { return carveMegaCrater(...a); },
             _testMove(x, y, z, yaw, pitch) {
                 if (typeof x === 'number') player.x = x;
                 if (typeof y === 'number') player.y = y;
@@ -34114,6 +34243,7 @@ announceStatus({
                             }
                         }
                     }
+                    netReset();
                     guestAppliedSeq = 0;
                     guestAppliedCraters = 0;
                     pendingGuestEdits = [];
@@ -34167,6 +34297,7 @@ announceStatus({
                     for (const list of Object.values(thingsOf)) for (const t of list) t.gid = '';
                     onlineActive = false;
                     onlineRole = 'none';
+                    netReset(); primedTnts = primedTnts.filter((t) => !t.far);
                     onlineSpawnedNearHost = false;
                     remotePlayers = Object.create(null);
                     onlineEditLog = [];
@@ -34208,6 +34339,7 @@ announceStatus({
                             pvpConsent: Boolean(rp.pvpConsent)
                         };
                     }
+                    const old = netFriends().some(oldFriend);
                     return {
                         seed: world.seed,
                         mode,
@@ -34220,16 +34352,17 @@ announceStatus({
                         codeRules: Object.assign({}, codeRules),
                         oldLand: worlds.overworld ? worlds.overworld.getOldLand() : [],
                         godMode,
-                        hauntedMode,
+                        hauntedMode, hauntedAt: worlds.overworld ? worlds.overworld.getHauntedNear() : null,
                         opMode,
                         players: playersOut,
                         mobs: packOnlineMobs(),
-                        tnts: primedTnts.slice(0, 12).map(t => [Number(t.x.toFixed(1)), Number(t.y.toFixed(1)), Number(t.z.toFixed(1)), Number((t.fuse || 0).toFixed(2))]),
+                        tnts: packTnts(),
                         pvpHits: onlinePvpHits.slice(-24),
                         gifts: onlineGifts.slice(-24),
                         things: freshThings(),
-                        edits: onlineEditLog.slice(-60),
-                        craters: Array.isArray(world.craters) ? world.craters.slice(-12) : []
+                        edits: old ? onlineEditLog.slice(-60) : [], // only for a friend with an old page
+                        craters: old && Array.isArray(world.craters) ? world.craters.slice(-12) : [],
+                        ...netHostPart()
                     };
                 },
                 applyGuestInput(inp, slot) {
@@ -34261,6 +34394,9 @@ announceStatus({
                         applyGuestMobActions(inp.mobActions);
                     }
                     receiveThings(inp.things);
+                    netHeard(key, inp.have);
+                    netTake(inp.net, s);
+                    if (Array.isArray(inp.tnts)) takeTnts(inp.tnts, s);
                     if (Array.isArray(inp.pvpHits)) {
                         for (const hit of inp.pvpHits) {
                             if (!Array.isArray(hit) || hit.length < 5) continue;
@@ -34317,7 +34453,9 @@ announceStatus({
                         gifts: pendingGuestGifts.slice(-24),
                         things: freshThings(),
                         mobActions: pendingGuestMobActions.slice(-24),
-                        edits: editsOut
+                        tnts: packTnts().filter((t) => t[4] === onlineSlot),
+                        edits: net.old ? editsOut : [], // only for a host with an old page
+                        ...netFriendPart()
                     };
                 },
                 applyHostState(st, mySlot) {
@@ -34350,6 +34488,9 @@ announceStatus({
                         onlineSpawnedNearHost = false;
                         hudDirty = true;
                     }
+                    // 2b) What the host has from me, and the land that was built before I came (it must stand before I look for a place beside the host)
+                    net.old = !Array.isArray(st.net); // a host with an old page of the site
+                    if (!net.old) { netMeet(st.net, 0); if (st.have) { netHeard(0, st.have[onlineSlot]); if (net.acks[0]) netForget(net.acks[0].seq); } netLand(st.land, st.players && st.players['0']); }
                     // 3) Sync Survival/Creative & Difficulty first, then spawn Guest right in front of Host before awakening God/Haunted worlds!
                     if (typeof st.mode === 'string' && (st.mode === 'survival' || st.mode === 'creative') && st.mode !== mode) {
                         global.CubeCraftActions.setMode(st.mode, true);
@@ -34367,6 +34508,7 @@ announceStatus({
                         toggleGodMode(st.godMode, true);
                         hudDirty = true;
                     }
+                    if (st.hauntedMode === true && Array.isArray(st.hauntedAt) && worlds.overworld) { const at = worlds.overworld.getHauntedNear(); if (String(at) !== String(st.hauntedAt)) { if (at) worlds.overworld.disableHauntedCastles(); worlds.overworld.enableHauntedCastles(...st.hauntedAt.map(Number)); } }
                     if (typeof st.hauntedMode === 'boolean' && st.hauntedMode !== hauntedMode) {
                         toggleHauntedMode(st.hauntedMode, true);
                         hudDirty = true;
@@ -34411,7 +34553,7 @@ announceStatus({
                         applyOnlineMobs(st.mobs);
                     }
                     if (Array.isArray(st.tnts)) {
-                        primedTnts = st.tnts.map(t => ({ x: t[0], y: t[1], z: t[2], fuse: t[3] }));
+                        if (net.old) primedTnts = st.tnts.map(t => ({ x: t[0], y: t[1], z: t[2], fuse: t[3] })); else takeTnts(st.tnts, 0);
                     }
                     if (Array.isArray(st.pvpHits)) {
                         for (const hit of st.pvpHits) {
@@ -34424,7 +34566,8 @@ announceStatus({
                             receiveOnlineGift(gift);
                         }
                     }
-                    if (Array.isArray(st.edits)) {
+                    if (!net.old) netTake(st.net, 0);
+                    if (net.old && Array.isArray(st.edits)) {
                         for (const ed of st.edits) {
                             if (!Array.isArray(ed) || ed.length < 5) continue;
                             const [seq, bx, by, bz, bid] = ed;
@@ -34434,7 +34577,7 @@ announceStatus({
                         }
                         world.loosePlants.length = 0;
                     }
-                    if (Array.isArray(st.craters) && st.craters.length > guestAppliedCraters) {
+                    if (net.old && Array.isArray(st.craters) && st.craters.length > guestAppliedCraters) {
                         for (let ci = guestAppliedCraters; ci < st.craters.length; ci++) {
                             const cr = st.craters[ci];
                             if (cr && typeof cr.cx === 'number') carveMegaCrater(cr.cx, cr.cy, cr.cz, cr.rx, cr.ry, cr.rz, 1, { instant: false, breakBedrock: Boolean(cr.breakBedrock) });

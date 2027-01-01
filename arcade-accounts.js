@@ -323,6 +323,7 @@
         cube_battle_guns: '{}',
         cube_logbalance_best: '0',
         cube_mega200_bests: '{}',
+        cube_game_stars: '{}',
         cube_gm2_orbit_best: '0',
         cube_gm2_prism_best: '0',
         cube_gm2_stack3d_best: '0',
@@ -3300,6 +3301,7 @@
 
         merged.cube_arcade_coin_ledger = mergeCoinLedgers(l.cube_arcade_coin_ledger, c.cube_arcade_coin_ledger);
         merged.cube_mega200_bests = mergeCoinLedgers(l.cube_mega200_bests, c.cube_mega200_bests);
+        merged.cube_game_stars = mergeCoinLedgers(l.cube_game_stars, c.cube_game_stars);
         merged.cube_arcade_upgrades = mergeArcadeUpgrades(l.cube_arcade_upgrades, c.cube_arcade_upgrades);
         merged.cube_arcade_liked_games = mergeLikedGames(l.cube_arcade_liked_games, c.cube_arcade_liked_games);
         merged.cube_arcade_play_history = mergePlayHistory(l.cube_arcade_play_history, c.cube_arcade_play_history);
@@ -3323,7 +3325,7 @@
 
         for (let i = 0; i < PROFILE_KEYS.length; i++) {
             const k = PROFILE_KEYS[i];
-            if (k === 'cube_arcade_coins' || k === 'cube_arcade_xp' || k === 'cube_arcade_coin_ledger' || k === 'cube_mega200_bests' || k === 'cube_battle_guns' ||
+            if (k === 'cube_arcade_coins' || k === 'cube_arcade_xp' || k === 'cube_arcade_coin_ledger' || k === 'cube_mega200_bests' || k === 'cube_game_stars' || k === 'cube_battle_guns' ||
                 k === 'cube_arcade_upgrades' || k === 'cube_arcade_admin_pw_hash' || k === 'cube_arcade_liked_games' || k === 'cube_arcade_play_history' ||
                 k === 'cube_cinema_quiz_claimed' || k === 'cube_cinema_watched' ||
                 k === 'cube_hopper_unlocked_skins' || k === 'cube_hopper_skin') {
