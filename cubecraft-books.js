@@ -1,4 +1,4 @@
-// 📚 The story books of CCubeCraft: comics full of word bubbles. Swipe to turn a page, or use the buttons and the arrow keys.
+// 📚 The books: ten comics full of word bubbles, and the reader for the giant library (book-library.js, loaded when somebody opens the books). Swipe to turn a page, or use the buttons and the arrow keys.
 // The words are in media/books/<book>.txt: "= title | subtitle", "# chapter", "@picture", and one page per line ("/" = new paragraph).
 // Every page is a comic page with one or two pictures. The bubbles are inside the picture, next to the one who speaks; thoughts are clouds.
 // A real comic page has lines "> picture | words | 2: person 2 says it | 1! shouts it | 0? thinks it | *BOOM!*", one line per panel, an empty line between two pages.
@@ -22,6 +22,13 @@
     const el = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
     const texts = {}; // the pages of the books that are loaded
     let dlg = null, stage = null, bar = null, count = null, head = null, book = null, pages = [], at = 0, busy = false, drag = null, back = null;
+    let lib = null, coming = null; // the giant library
+    // The files of the library come only when somebody opens the books (window.BOOK_FILES in the page)
+    function bring() {
+        if (lib) return Promise.resolve(lib); if (coming) return coming; const files = global.BOOK_FILES || []; if (!files.length || !doc.head || !doc.head.appendChild) return Promise.resolve(null);
+        const one = (src) => new Promise((ok, no) => { if (/mini3d/.test(src) && global.Mini3D) { ok(); return; } const e = doc.createElement('script'); e.src = src; e.async = false; e.onload = () => ok(); e.onerror = () => { e.remove(); no(new Error(src)); }; doc.head.appendChild(e); });
+        return (coming = Promise.all(files.map(one)).then(() => (lib = global.BookLibrary || null)).catch(() => { coming = null; return null; }));
+    }
 
     function words(line) { // the words of one comic panel
         const said = line.match(/^(\d+|-)([:!?])\s*(.+)$/); if (said) return { t: said[2] === '!' ? 'shout' : said[2] === '?' ? 'think' : 'say', who: said[1] === '-' ? -1 : Number(said[1]), text: said[3] };
@@ -64,10 +71,10 @@
 
     const CSS = `
 #cubecraft-books-dialog { inline-size: min(960px, 100vw); max-inline-size: 100vw; block-size: min(760px, 100dvh); max-block-size: 100dvh; margin: auto; padding: 0; border: 3px solid #92400e; border-radius: 18px; background: linear-gradient(180deg, #3b2414, #1c110a); color: #fef3c7; overflow: hidden; font-family: 'Outfit', sans-serif; }
-#cubecraft-books-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#cubecraft-books-dialog[open] { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
 #cubecraft-books-dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
 .cb-head, .cb-foot { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
-.cb-head h1 { flex: 1; margin: 0; font: 800 1.15rem 'DynaPuff', cursive; color: #fde68a; -webkit-text-stroke: 0; text-shadow: none; text-align: start; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb-head h1 { flex: 1; margin: 0; font: 800 clamp(0.86rem, 3.9vw, 1.15rem) / 1.15 'DynaPuff', cursive; color: #fde68a; -webkit-text-stroke: 0; text-shadow: none; text-align: start; min-inline-size: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-wrap: balance; }
 .cb-btn { min-block-size: 46px; min-inline-size: 46px; padding: 6px 14px; border-radius: 12px; border: 2px solid #f59e0b; background: #78350f; color: #fff7ed; font: 800 1rem 'Outfit', sans-serif; cursor: pointer; }
 .cb-btn:disabled { opacity: 0.35; cursor: default; }
 .cb-foot input { flex: 1; min-inline-size: 0; accent-color: #f59e0b; min-block-size: 40px; }
@@ -82,6 +89,7 @@
 .cb-stage { position: relative; perspective: 1800px; touch-action: none; margin: 0 10px; overflow: hidden; cursor: grab; user-select: none; -webkit-user-select: none; }
 .cb-page { position: absolute; inset: 0; background: linear-gradient(90deg, #d9c7a0 0, #f7ecd2 26px, #fbf3df 60%, #f3e6c8 100%); color: #3b2414; border-radius: 6px 14px 14px 6px; transform-origin: left center; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: safe center; padding: clamp(16px, 4vw, 44px) clamp(22px, 6vw, 70px); overflow: hidden auto; box-shadow: 0 0 24px rgba(0, 0, 0, 0.4); }
 .cb-page.cb-turning { z-index: 2; will-change: transform; }
+.cb-page.cb-wait { visibility: hidden; }
 .cb-page p { inline-size: 100%; max-inline-size: 34em; margin: 0 0 0.7em; font: 500 clamp(1.15rem, 3.1vmin + 0.35rem, 1.75rem) / 1.5 Georgia, 'Times New Roman', serif; color: #3b2414; }
 .cb-page.cb-comic { background: #fff; padding: 8px; gap: 10px; container-type: size; }
 .cb-panel { --f: 16px; position: relative; flex: none; aspect-ratio: 4 / 3; inline-size: min(100cqw, calc((100cqh - 10px * (var(--n) - 1)) / var(--n) * 4 / 3)); border: 4px solid #111; border-radius: 4px; overflow: hidden; background: #ffe9a8; box-sizing: border-box; }
@@ -110,7 +118,7 @@
         dlg = el('dialog'); dlg.id = 'cubecraft-books-dialog'; dlg.setAttribute('aria-labelledby', 'cb-title'); doc.body.append(dlg);
         for (const type of ['keydown', 'keyup']) dlg.addEventListener(type, (ev) => { ev.stopPropagation(); if (type === 'keydown') key(ev); });
         dlg.addEventListener('cancel', (ev) => { if (book) { ev.preventDefault(); shelf(); } }); // Escape: first back to the shelf
-        dlg.addEventListener('close', () => { drag = null; if (back && back.focus) try { back.focus({ preventScroll: true }); } catch (_) { /* gone */ } });
+        dlg.addEventListener('close', () => { drag = null; if (lib && lib.shown) lib.shown(null, tools); if (back && back.focus) try { back.focus({ preventScroll: true }); } catch (_) { /* gone */ } });
     }
     const button = (text, label, fn) => { const b = el('button', 'cb-btn', text); b.type = 'button'; b.setAttribute('aria-label', label); b.title = label; b.addEventListener('click', fn); return b; };
     function top(title, ...left) {
@@ -118,16 +126,21 @@
         head.append(...left, h, button('✕', 'Close the books', close)); return head;
     }
     function shelf() {
-        book = null; busy = false; drag = null; const was = places(), box = el('div', 'cb-shelf');
+        book = null; busy = false; drag = null; drop(); if (lib && lib.shown) lib.shown(null, tools); if (lib && lib.home) { lib.home(tools); return; }
+        if ((global.BOOK_FILES || []).length) { const wait = el('div', 'cb-shelf', '📚 The library opens...'); dlg.replaceChildren(top('📚 The Giant Library'), wait); bring().then((l) => { if (!book && dlg.open && wait.parentNode) { if (l) l.home(tools); else small(); } }); return; }
+        small();
+    }
+    function small() { // the ten comics alone: the library did not come
+        const was = places(), box = el('div', 'cb-shelf');
         for (const b of BOOKS) {
             const c = el('button', 'cb-book'); c.type = 'button'; c.style.setProperty('--c', b.color); c.append(picture(b.id, b.cover), el('strong', '', b.title), el('span', '', b.about), el('em', '', was[b.id] > 0 ? `📖 Go on at page ${was[b.id] + 1}` : '✨ Start to read')); c.addEventListener('click', () => read(b.id)); box.append(c);
         }
-        dlg.replaceChildren(top('📚 CCubeCraft Books'), box);
+        dlg.replaceChildren(top('📚 Story Books'), box);
     }
     function read(id) {
-        book = BOOKS.find((b) => b.id === id); const mine = book;
+        drop(); book = BOOKS.find((b) => b.id === id) || (lib && lib.book(id)); if (!book) { shelf(); return Promise.resolve(); } const mine = book;
         const note = el('div', 'cb-shelf', '📖 The book opens...'); dlg.replaceChildren(top(book.title, button('📚', 'All books', shelf)), note);
-        return load(id).then((list) => {
+        return (book.lib ? Promise.resolve().then(() => lib.pages(book)) : load(id)).then((list) => {
             if (book !== mine) return;
             pages = list; at = Math.max(0, Math.min(pages.length - 1, Math.floor(Number(places()[id])) || 0)); busy = false;
             stage = el('div', 'cb-stage'); stage.setAttribute('aria-live', 'polite');
@@ -178,9 +191,13 @@
         return box;
     }
     function tails(page) { // puts the bubbles in their places. Works only when the page is on the screen
-        if (!page || !doc.createElementNS) return; const NS = 'http://www.w3.org/2000/svg', make = (n, o) => { const e = doc.createElementNS(NS, n); for (const k of Object.keys(o)) e.setAttribute(k, o[k]); return e; };
-        for (const box of page.children || []) {
-            if (!box.items || !box.items.length || !box.clientWidth) continue; const W = box.clientWidth, H = box.clientHeight, heads = box.heads.map((h) => [h[0] * W, h[1] * H]); let done = null;
+        if (page && page.fromLib) { lib.ready(page, tools); return; } if (!page || !doc.createElementNS) return;
+        for (const box of page.children || []) bubbles(box);
+    }
+    function bubbles(box) {
+        const NS = 'http://www.w3.org/2000/svg', make = (n, o) => { const e = doc.createElementNS(NS, n); for (const k of Object.keys(o)) e.setAttribute(k, o[k]); return e; };
+        {
+            if (!box.items || !box.items.length || !box.clientWidth) return; const W = box.clientWidth, H = box.clientHeight, heads = box.heads.map((h) => [h[0] * W, h[1] * H]); let done = null;
             for (const f of [1, 0.92, 0.84, 0.76, 0.68]) { // smaller letters only when there is no room
                 box.style.setProperty('--f', `${Math.max(10.5, Math.min(23, W / 27) * f).toFixed(1)}px`);
                 const got = place(W, H, box.items.map((t) => ({ w: t.e.offsetWidth + 2, h: t.e.offsetHeight + 2, head: t.head ? heads[box.heads.indexOf(t.head)] : null, off: t.off, note: t.note })), heads); if (!done || got.bad < done.bad) done = { ...got, f }; if (got.bad < 1) break;
@@ -193,7 +210,8 @@
         }
     }
     function sheet(i) { // one page of the book
-        const p = pages[i], box = el('div', `cb-page cb-${p.kind}`); box.style.setProperty('--c', book.color);
+        const p = pages[i]; if (p.lib) { const had = kept.get(i); if (had) return had; const e = lib.sheet(p, i, tools); e.fromLib = true; kept.set(i, e); return e; }
+        const box = el('div', `cb-page cb-${p.kind}`); box.style.setProperty('--c', book.color);
         if (p.kind === 'cover') box.append(picture(book.id, book.cover), el('h2', '', p.title), el('p', '', p.sub), el('p', '', '👆 Swipe to turn the page'));
         else if (p.kind === 'chapter') box.append(el('h2', '', p.title));
         else if (p.kind === 'picture') box.append(picture(book.id, p.name, `Picture from the story ${book.title}`));
@@ -202,23 +220,31 @@
         return box;
     }
     function go(i) {
-        at = Math.max(0, Math.min(pages.length - 1, i)); const now = sheet(at); stage.replaceChildren(now); tails(now); count.textContent = `${at + 1} / ${pages.length}`; bar.value = String(at + 1); keep();
+        at = Math.max(0, Math.min(pages.length - 1, i)); const now = sheet(at); if (now.fromLib) flat(now); stage.replaceChildren(now); tails(now); if (now.fromLib) after(now); count.textContent = `${at + 1} / ${pages.length}`; bar.style.visibility = book.way ? 'hidden' : ''; bar.value = String(at + 1); keep();
         for (const n of [1, 2]) { const p = pages[at + n]; if (p && p.kind === 'picture') picture(book.id, p.name); else if (p && p.panels) for (const q of p.panels) picture(book.id, q.pic); } // load the next picture early
+    }
+    // library: throw away the pages that are far, and paint the next one while nobody waits for it
+    const kept = new Map(); let soon = 0;
+    const flat = (e) => { e.classList.remove('cb-turning', 'cb-wait'); e.style.transform = e.style.filter = ''; };
+    function drop(from = -9, to = -9) { for (const [k, e] of kept) if (k < from || k > to) { kept.delete(k); if (e.end) e.end(); } global.clearTimeout && global.clearTimeout(soon); }
+    function after(now) {
+        if (now.next) drop(at, at); else drop(at - 1, at + 1); const mine = book, i = at + 1; if (lib.shown) lib.shown(now, tools); if (now.next) return;
+        soon = global.setTimeout(() => { if (book !== mine || busy || drag || at !== i - 1 || !pages[i] || kept.has(i)) return; const e = sheet(i); e.classList.add('cb-wait'); stage.append(e); tails(e); }, 260);
     }
     // A turn: the page swings around the back of the book. how far = 0 (flat) to 1 (turned)
     function lift(dir) {
-        const to = at + dir; if (to < 0 || to >= pages.length) return null;
-        const moving = sheet(dir > 0 ? at : to), under = sheet(dir > 0 ? to : at); moving.classList.add('cb-turning'); stage.replaceChildren(under, moving); tails(under); tails(moving);
-        return { dir, to, moving, far: 0 };
+        const here = kept.get(at), own = here && here.next ? here.next(dir) : at + dir; if (own === null || own === undefined || own < 0 || own >= pages.length || own === at) { if (here && here.nudge && dir > 0) here.nudge(); return null; } const to = own;
+        const moving = sheet(dir > 0 ? at : to), under = sheet(dir > 0 ? to : at); if (moving.fromLib) flat(moving); if (under.fromLib) flat(under); moving.classList.add('cb-turning'); stage.replaceChildren(under, moving); if (lib && lib.shown && moving.fromLib) lib.shown(null, tools); tails(under); tails(moving);
+        return { dir, to, moving, far: 0, here };
     }
     const bend = (t, far) => { t.far = far; const open = t.dir > 0 ? far : 1 - far; t.moving.style.transform = `rotateY(${(-open * 178).toFixed(1)}deg)`; t.moving.style.filter = `brightness(${(1 - 0.35 * Math.sin(Math.min(1, open) * Math.PI)).toFixed(2)})`; };
     function finish(t, done) {
         busy = true; const calm = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches, from = t.far, to = done ? 1 : 0, ms = calm ? 1 : 90 + 330 * Math.abs(to - from), mine = book, t0 = global.performance.now();
-        const step = () => { if (book !== mine || !stage) { busy = false; return; } const u = Math.min(1, (global.performance.now() - t0) / ms), e = u * u * (3 - 2 * u); bend(t, from + (to - from) * e); if (u < 1) global.requestAnimationFrame(step); else { busy = false; go(done ? t.to : at); } };
+        const step = () => { if (book !== mine || !stage) { busy = false; return; } const u = Math.min(1, (global.performance.now() - t0) / ms), e = u * u * (3 - 2 * u); bend(t, from + (to - from) * e); if (u < 1) global.requestAnimationFrame(step); else { busy = false; if (done && t.here && t.here.left) t.here.left(t.dir); go(done ? t.to : at); } };
         step();
     }
     function turn(dir) { if (busy || drag || !book || !pages.length) return false; const t = lift(dir); if (!t) return false; bend(t, 0); finish(t, true); return true; }
-    function down(ev) { if (busy || drag || (ev.target.closest && ev.target.closest('button'))) return; drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: null, at: global.performance.now(), box: ev.target.closest ? ev.target.closest('.cb-page') : null, top: 0 }; drag.top = drag.box ? drag.box.scrollTop : 0; try { stage.setPointerCapture(ev.pointerId); } catch (_) { /* a test or an old browser */ } }
+    function down(ev) { if (busy || drag || (ev.target.closest && (ev.target.closest('button') || (book && book.lib && ev.target.closest('.cl-play, input, textarea, a'))))) return; drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: null, at: global.performance.now(), box: ev.target.closest ? ev.target.closest('.cb-page') : null, top: 0 }; drag.top = drag.box ? drag.box.scrollTop : 0; try { stage.setPointerCapture(ev.pointerId); } catch (_) { /* a test or an old browser */ } }
     function move(ev) {
         if (!drag || ev.pointerId !== drag.id) return; const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y, wide = stage.clientWidth || 600;
         if (!drag.t) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { if (drag.box) drag.box.scrollTop = drag.top - dy; return; } if (Math.abs(dx) < 10) return; drag.t = lift(dx < 0 ? 1 : -1); if (!drag.t) { drag = null; return; } }
@@ -230,11 +256,13 @@
         if (ev.type === 'pointerup' && Math.abs(dx) < 8 && Math.abs(ev.clientY - d.y) < 8) { const r = stage.getBoundingClientRect(), x = (ev.clientX - r.left) / (r.width || 1); if (x > 0.72) turn(1); else if (x < 0.28) turn(-1); } // a tap at the side
     }
     function key(ev) {
-        if (!book || (ev.target && ev.target.type === 'range')) return;
+        if (!book || (ev.target && (ev.target.type === 'range' || ev.target.tagName === 'INPUT'))) return; const e = kept.get(at); if (e && e.keys && !ev.ctrlKey && !ev.metaKey && !ev.altKey && e.keys(ev)) { ev.preventDefault(); return; }
         if (ev.key === 'ArrowRight' || ev.key === 'PageDown') { ev.preventDefault(); turn(1); } else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); turn(-1); }
     }
-    if (global.addEventListener) global.addEventListener('resize', () => { if (book && stage && !busy && !drag) tails(stage.children[0]); });
-    function open(id) { build(); back = doc.activeElement; if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } if (id && BOOKS.some((b) => b.id === id)) read(id); else shelf(); return true; }
-    function close() { if (dlg && dlg.open) dlg.close(); book = null; }
-    global.CubeCraftBooks = { open, close, isOpen: () => Boolean(dlg && dlg.open), BOOKS, _parse: parse, _place: place, _tail: tail, _cloud: cloud, _state: () => ({ at, count: pages.length, busy, book: book && book.id }), _turn: turn, _read: read, _down: down, _move: move, _up: up };
+    if (global.addEventListener) global.addEventListener('resize', () => { if (book && stage && !busy && !drag) for (const e of [...stage.children]) tails(e); if (!book && lib && lib.resize && dlg && dlg.open) lib.resize(tools); });
+    const tools = { el, button, top, picture, places, bubbles, read, shelf, turn, BOOKS, get dlg() { return dlg; }, get book() { return book; }, get at() { return at; }, get busy() { return busy || Boolean(drag); }, go: (i) => { if (!busy) go(i); } };
+    function open(id) { build(); back = doc.activeElement; if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } if (id && BOOKS.some((b) => b.id === id)) { bring(); read(id); } else if (id && (global.BOOK_FILES || []).length) { shelf(); bring().then((l) => { if (l && !book && l.book(id)) read(id); }); } else shelf(); return true; }
+    function find(words) { open(); return bring().then((l) => { if (!l || !l.look || book) return false; l.look(words); shelf(); return true; }); }
+    function close() { if (lib && lib.shown) lib.shown(null, tools); drop(); if (dlg && dlg.open) dlg.close(); book = null; }
+    global.CubeCraftBooks = { open, find, close, isOpen: () => Boolean(dlg && dlg.open), BOOKS, _parse: parse, _place: place, _tail: tail, _cloud: cloud, _state: () => ({ at, count: pages.length, busy, book: book && book.id }), _turn: turn, _read: read, _down: down, _move: move, _up: up, _bring: bring, _tools: () => tools, _kept: () => kept };
 })(typeof window !== 'undefined' ? window : globalThis);

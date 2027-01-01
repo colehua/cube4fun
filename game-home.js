@@ -3,6 +3,7 @@
 (function (global) {
     'use strict';
     const doc = global.document, V = '2', NEWER = { hideseek: 3, cubecraft: 3, hopper: 3, holeio: 4, circle: 3, obby: 3 }; // NEWER: pictures that changed after the others
+    const pictureOf = (id) => `media/games/${id}.webp?v=${NEWER[id] || V}`;
     const POPULAR = ['cubecraft', 'pvz', 'battle', 'holeio', 'slither', 'runner', 'cinema', 'obby', 'circle', 'crush', 'hopper', 'rope', 'golf', 'parking', 'mazeescape', 'suika', 'tetris', 'racer'];
     const CHIPS = [ // short names for the groups; the words are looked for in the group titles
         ['all', '🎮 All', null], ['action', '💥 Action', /smash|boss|action|shooter/i], ['sports', '🏆 Sports', /sport|racing|aim/i], ['puzzle', '🧩 Puzzle', /puzzle|brain|board|speedcubing/i],
@@ -19,6 +20,7 @@
 .gh-books, #btn-game-books { flex: 0 0 auto; border: 0; background: linear-gradient(180deg, #fb923c, #c2410c); color: #fff; font: 700 1.05rem 'DynaPuff', cursive; cursor: pointer; white-space: nowrap; }
 .gh-books { min-height: 54px; padding: 0 18px; border-radius: 18px; box-shadow: 0 6px 18px rgba(194, 65, 12, 0.5), inset 0 0 0 2px rgba(255, 255, 255, 0.35); }
 #btn-game-books { min-height: 38px; padding: 0 14px; border-radius: 11px; font-size: 0.92rem; }
+.gh-inbooks { display: block; margin: 14px auto; min-height: 48px; padding: 8px 20px; border-radius: 14px; white-space: normal; }
 .gh-books:focus-visible, #btn-game-books:focus-visible { outline: 4px solid #facc15; outline-offset: 2px; }
 .gh-row .gh-book { flex-basis: clamp(168px, 23vw, 230px); }
 .gh-search:focus-within { box-shadow: 0 6px 22px rgba(2, 6, 23, 0.55), inset 0 0 0 4px #facc15; }
@@ -101,7 +103,7 @@
     function app(g, liked) {
         const b = el('button', 'gh-app'); b.type = 'button'; b.setAttribute('data-home-game', g.id); b.setAttribute('aria-label', `Play ${g.name}`); b.onclick = () => open(g.id);
         const p = el('span', 'gh-pic'), hue = [...g.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7); p.style.background = `linear-gradient(145deg, hsl(${hue} 82% 58%), hsl(${(hue + 48) % 360} 78% 34%))`;
-        p.append(el('b', '', g.icon)); if (g.pic) { const img = el('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.onerror = () => img.remove(); img.src = g.id === 'cinema' ? 'cube-fun17-temple-run-poster.jpg' : `media/games/${g.id}.webp?v=${NEWER[g.id] || V}`; p.append(img); } else p.classList.add('gh-icon');
+        p.append(el('b', '', g.icon)); if (g.pic) { const img = el('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.onerror = () => img.remove(); img.src = g.id === 'cinema' ? 'cube-fun17-temple-run-poster.jpg' : pictureOf(g.id); p.append(img); } else p.classList.add('gh-icon');
         if (g.fresh) p.append(el('span', 'gh-tag', 'NEW')); if (liked) p.append(el('span', 'gh-tag heart', '❤️'));
         b.append(p, el('span', 'gh-name', g.name)); return b;
     }
@@ -113,7 +115,8 @@
     const library = () => global.CubeCraftBooks || null;
     const isBookWord = (t) => plain(t).split(' ').some((w) => w.length > 2 && ['books', 'story', 'stories', 'storybooks', 'reading', 'library'].some((b) => b.startsWith(w))) || (plain(t).length > 3 && library() && library().BOOKS.some((b) => plain(b.title).includes(plain(t))));
     function shelf(box) {
-        if (!library()) return; const h = el('h2', 'gh-h', '📚 Story books'); h.append(el('small', '', 'swipe to turn a page')); const row = el('div', 'gh-row');
+        if (!library()) return; const h = el('h2', 'gh-h', '📚 The giant library'); h.append(el('small', '', 'more than 2,000 books')); const row = el('div', 'gh-row');
+        { const b = el('button', 'gh-app gh-book gh-library'); b.type = 'button'; b.setAttribute('data-home-library', ''); b.setAttribute('aria-label', 'Open the giant library with more than 2,000 books'); b.onclick = () => library().open(); const p = el('span', 'gh-pic'), img = el('img'); p.style.background = 'linear-gradient(160deg, #7c2d12, #f59e0b)'; img.alt = ''; img.decoding = 'async'; img.onerror = () => img.remove(); img.src = 'media/books/library.webp?v=1'; p.append(el('b', '', '📚'), img); b.append(p, el('span', 'gh-name', 'All 2,000 books')); row.append(b); }
         for (const s of library().BOOKS) {
             const b = el('button', 'gh-app gh-book'); b.type = 'button'; b.setAttribute('data-home-book', s.id); b.setAttribute('aria-label', `Read the book ${s.title}`); b.onclick = () => library().open(s.id);
             const p = el('span', 'gh-pic'), img = el('img'); p.style.background = s.color; img.alt = ''; img.decoding = 'async'; img.onerror = () => img.remove(); img.src = `media/books/${s.id}-${s.cover}.webp?v=1`; p.append(el('b', '', '📖'), img); b.append(p, el('span', 'gh-name', s.title)); row.append(b);
@@ -121,12 +124,15 @@
         box.append(h, row);
     }
     const count = (n) => `${n} ${n === 1 ? 'game' : 'games'}`;
+    function inBooks(box) { // the same words, but in the library
+        const t = words.trim(); if (!library() || !library().find || t.length < 3) return; const b = el('button', 'gh-books gh-inbooks', `📚 Look for “${t}” in 2,000 books`); b.type = 'button'; b.onclick = () => library().find(t); box.append(b);
+    }
     function draw() {
         const box = root && root.querySelector('.gh-body'); if (!box) return; box.textContent = '';
         for (const c of root.querySelectorAll('.gh-chip')) c.setAttribute('aria-pressed', String(!words && c.getAttribute('data-group') === group));
         root.querySelector('.gh-clear').hidden = !words;
         const nothing = (icon, text) => { const n = el('div', 'gh-none'); n.append(el('b', '', icon), el('span', '', text)); box.append(n); };
-        if (words) { const hit = search(words), read = isBookWord(words); if (read) shelf(box); if (read && !hit.length) return; if (hit.length) part(box, `🔍 “${words}”`, hit, false, count(hit.length)); else { nothing('🧐', `No game found for “${words}”. Try another word!`); part(box, '🔥 Popular', byId(POPULAR), true); } return; }
+        if (words) { const hit = search(words), read = isBookWord(words); if (read) shelf(box); if (read && !hit.length) { inBooks(box); return; } if (hit.length) part(box, `🔍 “${words}”`, hit, false, count(hit.length)); else { nothing('🧐', `No game found for “${words}”. Try another word!`); part(box, '🔥 Popular', byId(POPULAR), true); } inBooks(box); return; }
         if (group === 'liked') { const l = byId(likedIds()); if (l.length) part(box, '❤️ Your liked games', l, false, count(l.length)); else nothing('🤍', 'Press the heart in a game and you will find it here.'); return; }
         if (group === 'new') { const l = all().filter((g) => g.fresh); if (l.length) part(box, '✨ New games', l, false, count(l.length)); else nothing('🛠️', 'New games are being built. Look here again soon!'); return; }
         const chip = CHIPS.find((c) => c[0] === group);
@@ -175,6 +181,6 @@
         global.addEventListener('keydown', (e) => { const t = e.target, s = doc.getElementById('game-home-search'); if (!isHome() || !(t === doc.body || root.contains(t)) || doc.querySelector('dialog[open]')) return; if (t !== s) e.stopImmediatePropagation(); if (t === doc.body && s && e.key && e.key.length === 1 && /[\p{L}\p{N}]/u.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) s.focus(); }, true);
         global.addEventListener('pageshow', () => { const f = doc.getElementById('game-home-search'); if (f && !words) f.value = ''; if (isHome()) draw(); });
     }
-    global.GameHome = { show: () => show(false), leave, search, list: all, isHome, draw, _start: start };
+    global.GameHome = { picture: pictureOf, show: () => show(false), leave, search, list: all, isHome, draw, _start: start };
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })(typeof window !== 'undefined' ? window : globalThis);

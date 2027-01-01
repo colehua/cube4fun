@@ -285,6 +285,10 @@
         cube_tycoon_worlds: '', // Cube Tycoon: all worlds with their names, factories, cash, stars and gear; perks and codes
         cube_jumper_best: '0',
         cube_jumper_save: '', // Cube Jumper: strength, wins, gear, pets, roads
+        cube_craft_books: '', // the giant library: the page where you are in every book
+        cube_books_done: '', // puzzles and tricks that are solved
+        cube_books_way: '', // books where you choose the way: ends that you found, and your bag
+        cube_books_mine: '', // your own stories
         cube_gobblox_gun_best: '0', // the cube gun of Gobblox Escape, 1 = bought
         cube_cubegarden_best: '0',
         cube_boomerang_best: '0',
@@ -3349,6 +3353,11 @@
                     const size = (s) => (Number(s.s) || 0) * 67 + (Number(s.n) || 0), time = (s) => Number(s.t) || 0, [newer, older] = time(a) >= time(b) ? [a, b] : [b, a], both = (q) => [...new Set([a, b].flatMap((s) => (Array.isArray(s[q]) ? s[q] : [])))];
                     merged[k] = JSON.stringify({ ...(size(newer) >= size(older) || (Number(newer.z) || 0) > time(older) ? newer : older), k: both('k'), d: both('d') });
                 } else merged[k] = a ? l[k] : b ? c[k] : '';
+            } else if (/^cube_(craft_books|books_(done|way|mine))$/.test(k)) { // the library: the page that is farther, every solved puzzle, every end that was found, every own story
+                const open = (s) => { try { const o = JSON.parse(s || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (_) { return null; } }, a = open(l[k]), b = open(c[k]), list = (v) => (Array.isArray(v) ? v : []);
+                const bits = (p, q) => { p = String(p || ''); q = String(q || ''); return Array.from({ length: Math.max(p.length, q.length) }, (_, i) => ((parseInt(p[i], 16) || 0) | (parseInt(q[i], 16) || 0)).toString(16)).join(''); };
+                const one = (p, q) => (k === 'cube_craft_books' ? Math.max(Number(p) || 0, Number(q) || 0) : k === 'cube_books_done' ? bits(p, q) : k === 'cube_books_mine' ? p || q : { ...(list(p && p.trail).length >= list(q && q.trail).length ? p : q), ends: [...new Set([...list(p && p.ends), ...list(q && q.ends)])] });
+                if (a && b) { const o = { ...b }; for (const id of Object.keys(a)) o[id] = id in b ? one(a[id], b[id]) : a[id]; merged[k] = JSON.stringify(o); } else merged[k] = a ? l[k] : b ? c[k] : '';
             } else if (k === 'cube_jumper_save') { // the cubie that came farther stays: golden starts, the very end, open roads, things jumped over, all wins; then the newer one
                 const open = (s) => { try { const o = JSON.parse(s || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (_) { return null; } }, a = open(l[k]), b = open(c[k]), far = (o) => ['gold', 'end', 'open', 'far', 'all', 'last'].map((q) => Number(o[q]) || 0);
                 if (a && b) { const p = far(a), q = far(b), i = p.findIndex((v, n) => v !== q[n]); merged[k] = i < 0 || p[i] > q[i] ? l[k] : c[k]; } else merged[k] = a ? l[k] : b ? c[k] : '';
