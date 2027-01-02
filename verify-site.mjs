@@ -10429,18 +10429,18 @@ try {
 }
 
 // 88.-90. Cube Tycoon (🏭): the prices, every plate and the parkour; one player; friends over a bad line
-const tycoonPage = (o = {}) => hidePage({ ...o, game: 'arcade-extra-games-za.js' }), tycoonSave = (store) => { const d = JSON.parse(store.cube_tycoon_worlds || '{"w":{}}'), q = d.w[d.a]; return q ? q.s : null; };
+const tycoonPage = (o = {}) => hidePage({ ...o, files: ['arcade-mini3d.js', 'arcade-chat.js', 'book-art.js', 'arcade-extra-games-za.js'] }), tycoonSave = (store) => { const d = JSON.parse(store.cube_tycoon_worlds || '{"w":{}}'), q = d.w[d.a]; return q ? q.s : null; };
 
 try {
-    const p = tycoonPage({ seed: 3 }), C = p.C, { LIST, COUNT, KEY } = C, none = () => new Array(COUNT).fill(false); assert.equal(COUNT, 67); assert.equal(new Set(LIST.map((q) => q.key)).size, 67); assert.equal(new Set(LIST.map((q) => q.name)).size, 67, 'Every thing has its own name'); assert.equal(LIST[0].cost, 0, 'The first dropper is free');
+    const p = tycoonPage({ seed: 3 }), C = p.C, { LIST, COUNT, ALL, BYLAND, KEY } = C, none = () => new Array(ALL).fill(false); assert.equal(COUNT, 67); assert.equal(ALL, 1068); assert.equal(LIST.length, 1068); assert.equal(new Set(LIST.map((q) => q.key)).size, 1068); assert.equal(new Set(LIST.map((q) => q.name)).size, 1068, 'Every thing has its own name'); assert.equal(LIST[0].cost, 0, 'The first dropper is free');
     // the prices: in every order you can always go on, and you never wait too long
     const rnd = dice(9), orders = { 'in order': (l) => l[0], 'the cheapest first': (l) => l.slice().sort((a, b) => a.cost - b.cost)[0], 'by chance': (l) => l[Math.floor(rnd() * l.length)] }, times = [];
-    for (const [name, pick] of Object.entries(orders)) for (const stars of [0, 1, 4]) { const own = none(); let t = 0, cash = 0, most = 0; while (own.some((q) => !q)) { const l = LIST.filter((q) => C.open(own, q)); assert.ok(l.length, `${name}: nothing to buy`); const q = pick(l), e = C.earns(own, stars).all * 1.15, wait = Math.max(5, (q.cost - cash) / Math.max(1e-9, e)); t += wait; cash += wait * e - q.cost; own[q.id] = true; most = Math.max(most, wait); } assert.ok(most < 420 && t < 3600 / (1 + stars * 0.2), `${name}, ${stars} stars: ${Math.round(t)} s, longest wait ${Math.round(most)} s`); if (name === 'in order') times.push(Math.round(t / 60)); }
-    for (const v of [0, 7, 999, 1000, 15300, 2.5e6, 7e9, 3e12, 4e15, 5e18, 1e24]) assert.match(C.money(v), /^\$[0-9.]+[A-Za-z]{0,2}$/, String(v)); assert.equal(C.maskOf(C.unmask(C.maskOf(LIST.map((q) => q.id < 40)))), C.maskOf(LIST.map((q) => q.id < 40)));
+    for (const [name, pick] of Object.entries(orders)) for (const stars of [0, 1, 4]) { const own = none(); let t = 0, cash = 0, most = 0; while (BYLAND[0].some((q) => !own[q.id])) { const l = BYLAND[0].filter((q) => C.open(own, q)); assert.ok(l.length, `${name}: nothing to buy`); const q = pick(l), e = C.earns(own, stars).all * 1.15, wait = Math.max(5, (q.cost - cash) / Math.max(1e-9, e)); t += wait; cash += wait * e - q.cost; own[q.id] = true; most = Math.max(most, wait); } assert.ok(most < 420 && t < 3800 / (1 + stars * 0.2), `${name}, ${stars} stars: ${Math.round(t)} s, longest wait ${Math.round(most)} s`); if (name === 'in order') times.push(Math.round(t / 60)); }
+    for (const v of [0, 7, 999, 1000, 15300, 2.5e6, 7e9, 3e12, 4e15, 5e18, 1e24, 1e42]) assert.match(C.money(v), /^\$[0-9.]+[A-Za-z]{0,2}$/, String(v)); assert.equal(C.maskOf(C.unmask(C.maskOf(LIST.map((q) => q.id < 40)))), C.maskOf(LIST.map((q) => q.id < 40)));
     // every plate at every step: room to stand, a way there and a way back
-    const T = C.newTown(); [0, 1, 2, 3].forEach((n) => C.claim(T, C.addBoss(T, n, { name: 'P' + n }), n)); let ways = 0; for (const [n, pick] of [[1, orders['in order']], [2, orders['by chance']]]) { const q = T.people[n], own = none(), W = T.W, out = C.toWorld(n, 0, 17); C.setOwn(T, q, own.slice(), true); for (;;) { const l = LIST.filter((v) => C.open(own, v)), A = C.nodeAt(W, out[0], 0, out[1]); for (const at of [...l.map((v) => C.padOf(n, v)), ...C.plates(q).map((f) => C.plateAt(n, f)), ...(own[KEY.desk.id] ? [C.deskAt(n)] : [])]) { const B = C.nodeAt(W, at[0], at[1], at[2], 1), what = `factory ${n} with ${own.filter(Boolean).length} things, plate at ${C.toLocal(n, at[0], at[2]).map((v) => v.toFixed(1))}`; assert.ok(C.free(W, at[0], at[1], at[2], at[1] + 1.5), `${what}: no room`); assert.ok(B >= 0 && Math.abs(C.heightOf(W, B) - at[1]) < 0.3 && C.route(W, A, B, 1e9), `${what}: no way`); assert.ok(C.route(W, B, A, 1e9), `${what}: no way back`); ways++; } if (!l.length) break; own[pick(l).id] = true; C.setOwn(T, q, own.slice(), true); } }
+    const T = C.newTown(); [0, 1, 2, 3].forEach((n) => C.claim(T, C.addBoss(T, n, { name: 'P' + n }), n)); let ways = 0; for (const [n, pick] of [[1, orders['in order']], [2, orders['by chance']]]) { const q = T.people[n], own = none(), W = T.W, out = C.toWorld(n, 0, 17); C.setOwn(T, q, own.slice(), true); for (;;) { const l = BYLAND[0].filter((v) => C.open(own, v)), A = C.nodeAt(W, out[0], 0, out[1]); for (const at of [...l.map((v) => C.padOf(n, v)), ...C.plates(q).map((f) => C.plateAt(n, f)), ...(own[KEY.desk.id] ? [C.deskAt(n)] : [])]) { const B = C.nodeAt(W, at[0], at[1], at[2], 1), what = `factory ${n} with ${own.filter(Boolean).length} things, plate at ${C.toLocal(n, at[0], at[2]).map((v) => v.toFixed(1))}`; assert.ok(C.free(W, at[0], at[1], at[2], at[1] + 1.5), `${what}: no room`); assert.ok(B >= 0 && Math.abs(C.heightOf(W, B) - at[1]) < 0.3 && C.route(W, A, B, 1e9), `${what}: no way`); assert.ok(C.route(W, B, A, 1e9), `${what}: no way back`); ways++; } if (!l.length) break; own[pick(l).id] = true; C.setOwn(T, q, own.slice(), true); } }
     // the picture of a factory: right numbers, and light enough for a slow computer
-    const M = p.w.Mini3D, all = [0, 0]; for (const key of ['base', ...LIST.map((q) => q.key)]) [false, true].forEach((simple, i) => { const b = M.builder(simple); C.make(0, key, { c: '#3b82f6', c2: '#1d4ed8' }).draw(b); all[i] += b.data.length / 10; assert.ok(b.data.length && b.data.every(Number.isFinite), key); }); assert.ok(all[0] < 150000 && all[1] < 72000, `Light: ${all}`);
+    const M = p.w.Mini3D, all = [0, 0]; for (const key of ['base', ...BYLAND[0].map((q) => q.key)]) [false, true].forEach((simple, i) => { const b = M.builder(simple); C.make(0, key, { c: '#3b82f6', c2: '#1d4ed8' }).draw(b); all[i] += b.data.length / 10; assert.ok(b.data.length && b.data.every(Number.isFinite), key); }); assert.ok(all[0] < 155000 && all[1] < 76000, `Light: ${all}`);
     // the parkour: normal legs reach the treasure
     p.store.cube_tycoon_opts = '{"bots":0}'; const X = p.T; X.opts.bots = 0; p.reg.tycoon.start(); const tick = () => { p.clock.t += 100 / 3; X.tick(1 / 30); }, me = X.T.people[0], P = [...C.CLIMB, [C.CHEST[0], C.TOP, C.CHEST[2] + 1.7]], a0 = Math.atan2(P[0][0] - C.TOWER[0], P[0][2] - C.TOWER[1]); let k = 0, n = 0; Object.assign(me, { x: P[0][0] + Math.sin(a0) * 3, z: P[0][2] + Math.cos(a0) * 3, y: 0 });
     while (k < P.length && n++ < 1800) { const c = P[k], dx = c[0] - me.x, dz = c[2] - me.z, d = Math.hypot(dx, dz); if (d < 0.75 && Math.abs(me.y - c[1]) < 0.05 && me.on) { k++; continue; } if (me.y < c[1] - 2.2) k = 0; X.C.yaw = Math.atan2(-dx, -dz); X.C.held.w = 1; if (me.on && (C.floorAt(X.T.W, me.x + dx / d * 0.33, me.z + dz / d * 0.33, me.y + 0.1) < me.y - 0.3 || (k === 0 && d < 2.4))) X.C.jump = true; tick(); } assert.equal(k, P.length, 'The parkour can be climbed'); delete X.C.held.w; tick(); const cash = me.cash; X.push = true; tick(); assert.ok(me.cash > cash, 'The treasure'); assert.equal(p.gone.bad.join('; '), '');
@@ -10461,7 +10461,7 @@ try {
     own(30); X.order('home'); run(0.3); assert.ok(C.toLocal(2, me().x, me().z)[1] > 12 && me().y < 0.3, 'At home'); at(-3.2, 0.2, 12.4); run(0.2); press('e'); assert.ok(me().door); press('e'); assert.ok(!me().door); put(0, 0, 9); X.T.rain.at = X.T.clock + 0.1; assert.ok(run(3, () => X.T.rain.list.length > 5), 'Golden cubes fall'); { const c = X.T.events.length; run(12); assert.ok(Object.keys(X.T.rain.got).length > 0 && c === 0, 'The magnet takes gold'); }
     own(67); at(1.8, 10.2, 6.6); run(0.2); assert.match(act(), /REBIRTH/); press('e'); assert.equal(X.card, 'star'); X.order('reborn'); run(0.3); assert.equal(`${me().stars} ${me().count} ${Math.round(me().cash)}`, '1 0 0'); assert.equal(Object.keys(me().perks).length, 3, 'Perks stay');
     // saved, and money while you are away (2 hours at most)
-    own(30); X.store(); const s1 = tycoonSave(store); reg.togglePause(); assert.ok(reg.isPaused()); reg.togglePause(); reg.stop(); assert.ok(!reg.isActive()); clock.t += 10 * 3600e3; make(store); reg.renderIdle(); assert.match(p.ui(), /30 of 67 things, 1 ⭐/); reg.start(); assert.equal(me().count, 30); assert.ok(Math.abs(me().pot - s1.p - me().income * 2 * 1.25 * 7200 * 0.25) < 2); run(12, () => X.town);
+    own(30); X.store(); const s1 = tycoonSave(store); reg.togglePause(); assert.ok(reg.isPaused()); reg.togglePause(); reg.stop(); assert.ok(!reg.isActive()); clock.t += 10 * 3600e3; make(store); reg.renderIdle(); assert.match(p.ui(), /30 of 1,068 things, 1 ⭐/); reg.start(); assert.equal(me().count, 30); assert.ok(Math.abs(me().pot - s1.p - me().income * 2 * 1.25 * 7200 * 0.25) < 2); run(12, () => X.town);
     // a login in the middle of a game brings the stored factory, a logout an empty one; nothing big gets overwritten
     star(1); { const d = JSON.parse(store.cube_tycoon_worlds); d.w[d.a].s = { v: 1, o: C.maskOf(C.LIST.map((q) => q.id < 41)), c: 77, p: 0, s: 3, g: ['jet'], k: [], d: [], n: 41, t: clock.t }; store.cube_tycoon_worlds = JSON.stringify(d); } reg.reloadBest(); assert.equal(`${me().count} ${me().stars}`, '41 3'); assert.equal(X.T.made[1].items.size, 41); run(6); assert.equal(tycoonSave(store).n, 41); delete store.cube_tycoon_worlds; reg.reloadBest(); assert.equal(me().count + me().stars, 0); run(6); assert.equal(store.cube_tycoon_worlds, undefined);
     own(12); X.order('card:more'); X.order('zero'); assert.equal(me().count, 12, 'The first tap only asks'); X.order('zero'); assert.equal(me().count, 0); assert.ok(tycoonSave(store).z > 0); X.order('close');
@@ -10471,8 +10471,8 @@ try {
     // robot neighbours build, too, but people choose their factory first
     make({}); reg.start(); assert.equal(X.T.people.length, 4); run(15); assert.ok(X.T.people.slice(1).every((q) => q.plot < 0), 'People first'); star(3); assert.equal(me().plot, 3); assert.ok(run(70, () => X.T.people.slice(1).every((q) => q.plot >= 0 && q.count > 0)), 'Robots have factories'); const b = X.T.people[1]; assert.ok(run(25, () => { put(b.x + 0.8, b.y, b.z); X.tick(0.001); if (!/HIGH FIVE/.test(act())) return false; X.push = true; X.tick(0.001); return X.T.clock < me().boost; }), 'High five'); X.chat.send('hello robots'); const n = X.chat.log.length; assert.ok(run(6, () => X.chat.log.length > n), 'A robot answers');
     // the website: page, packs, picture, accounts
-    const html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); for (const id of ['panel-tycoon', 'tycoon-stage', 'canvas-tycoon', 'tycoon-ui', 'tycoon-score', 'tycoon-stat2', 'tycoon-stat3', 'tycoon-best', 'tycoon-status', 'btn-tycoon-pause', 'btn-tycoon-start']) assert.equal(html.split(`id="${id}"`).length, 2, id); assert.ok(html.includes("switchGame('tycoon')") && html.includes("pickGameFromDialog('tycoon')") && html.indexOf("'arcade-chat.js?v=") < html.indexOf("'arcade-extra-games-za.js?v=")); assert.ok(fs.statSync(path.join(ROOT, 'media/games/tycoon.webp')).size < 40960); assert.ok(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'./arcade-extra-games-za.js'"));
-    { const g = { GAME_PACK_FILES: ['a', 'z', 'za'].map((k) => `arcade-extra-games-${k}.js?v=1`).concat('arcade-mini3d.js?v=1', 'arcade-chat.js?v=4'), document: { createElement: () => ({ style: {} }) } }; g.window = g; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'game-packs.js'), 'utf8'), g); assert.equal(g.GamePacks.needs('tycoon').join(), 'arcade-extra-games-a.js,arcade-mini3d.js,arcade-chat.js,arcade-extra-games-za.js'); assert.equal(g.GamePacks.needs('hideseek').join(), 'arcade-extra-games-a.js,arcade-mini3d.js,arcade-chat.js,arcade-extra-games-z.js'); }
+    const html = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8'); for (const id of ['panel-tycoon', 'tycoon-stage', 'canvas-tycoon', 'tycoon-ui', 'tycoon-score', 'tycoon-stat2', 'tycoon-stat3', 'tycoon-best', 'tycoon-status', 'btn-tycoon-pause', 'btn-tycoon-start']) assert.equal(html.split(`id="${id}"`).length, 2, id); assert.ok(html.includes("switchGame('tycoon')") && html.includes("pickGameFromDialog('tycoon')") && html.indexOf("'arcade-chat.js?v=") < html.indexOf("'arcade-extra-games-za.js?v=") && html.indexOf("'book-art.js?v=") < html.indexOf("'arcade-extra-games-za.js?v=")); assert.ok(fs.statSync(path.join(ROOT, 'media/games/tycoon.webp')).size < 40960); assert.ok(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').includes("'./arcade-extra-games-za.js'"));
+    { const g = { GAME_PACK_FILES: ['a', 'z', 'za'].map((k) => `arcade-extra-games-${k}.js?v=1`).concat('arcade-mini3d.js?v=1', 'arcade-chat.js?v=4', 'book-art.js?v=2'), document: { createElement: () => ({ style: {} }) } }; g.window = g; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'game-packs.js'), 'utf8'), g); assert.equal(g.GamePacks.needs('tycoon').join(), 'arcade-extra-games-a.js,arcade-mini3d.js,arcade-chat.js,book-art.js,arcade-extra-games-za.js'); assert.equal(g.GamePacks.needs('hideseek').join(), 'arcade-extra-games-a.js,arcade-mini3d.js,arcade-chat.js,arcade-extra-games-z.js'); }
     const acc = fs.readFileSync(path.join(ROOT, 'arcade-accounts.js'), 'utf8'); assert.ok(acc.includes("cube_tycoon_save: ''") && acc.includes("cube_tycoon_best: '0'")); const m = acc.match(/k === 'cube_tycoon_save'\) \{[^\n]*\n([\s\S]*?)\n            \} else if/)[1], merge = (u, v) => new Function('here', 'cloud', `const l = { k: here }, c = { k: cloud }, merged = {}, k = 'k'; ${m} return merged.k;`)(u && JSON.stringify(u), v && JSON.stringify(v)), big = { n: 40, s: 1, t: 5, k: ['auto'], d: ['TWISTY'] }, small = { n: 3, s: 0, t: 9, k: ['two'], d: [] };
     assert.equal(merge(big, small), JSON.stringify({ n: 40, s: 1, t: 5, k: ['auto', 'two'], d: ['TWISTY'] }), 'The big factory stays'); assert.equal(merge(small, big), JSON.stringify({ n: 40, s: 1, t: 5, k: ['two', 'auto'], d: ['TWISTY'] })); assert.equal(JSON.parse(merge(big, { ...small, z: 8 })).n, 3, 'Started again from zero on purpose'); assert.equal(JSON.parse(merge(big, { n: 40, s: 1, t: 7, c: 9 })).c, 9, 'The same size: the newer one'); assert.equal(merge('', small), JSON.stringify(small)); assert.equal(merge('', ''), '');
     pass('Cube Tycoon alone: factory, desk, gear, perks, codes, laser door, golden cubes, rebirth, saving, cash while away, login in the middle of a game, robots, page and account rules');
@@ -11910,6 +11910,138 @@ try {
     pass(`Button games in real 3D: robots play 2048, pairs, whack, colour memory, reflex and notation blitz; the picture lies over the real buttons on every screen and never changes the game; colour memory goes on after every pause; the cube does what the sentence says (${heavy.join(', ')})`);
 } catch (err) {
     fail('Button games in real 3D', err);
+}
+
+// 118. 🌀 Cube Tycoon: Portal and 20 themed lands (1,000+ more green pads, 240 new cubes, travel, treasures, rebirth, friends across lands)
+try {
+    const clock = { t: 1e7 }, DT = 1 / 30, store = { cube_tycoon_opts: '{"bots":2}' };
+    const p = tycoonPage({ store, clock, seed: 21 }), { T: X, C, w: W } = p, M = W.Mini3D, reg = p.reg.tycoon;
+    const me = () => X.T.people.find((q) => q.slot === X.me);
+    const run = (s, f) => { for (let i = 0; i < s / DT; i++) { clock.t += 1000 * DT; X.tick(DT); if (i % 30 === 0) X.draw(); if (f && f()) return true; } return !f; };
+    const put = (x, y, z) => Object.assign(me(), { x, y, z, vx: 0, vy: 0, vz: 0, on: true });
+
+    // 1. Data & 240 new cubes & all 20 lands geometry + budgets
+    assert.equal(C.MANY, 20); assert.equal(C.PER, 50); assert.equal(C.ALL, 1068);
+    assert.equal(C.BYLAND.length, 21); assert.equal(C.BYLAND[0].length, 68);
+    for (let l = 1; l <= 20; l++) {
+        assert.equal(C.BYLAND[l].length, 50, `land ${l} count`);
+        for (let i = 0; i < 12; i++) {
+            const b = M.builder(); C.landCube(b, C.LANDS[l].d[i][2], 0.35, 2, C.LANDS[l].c[0]);
+            assert.ok(b.data.length > 0 && b.data.every(Number.isFinite), `cube L${l}d${i}`);
+        }
+        const def = C.landDef(l), Lw = C.newWorld(0, def);
+        assert.ok(C.rainPlaces(Lw, 7).length >= 12, `land ${l} rain`);
+        const bf = M.builder(true);
+        for (const key of [`L${l}base`, ...C.BYLAND[l].map((q) => q.key)]) {
+            const part = C.make(0, key, { c: '#3b82f6', c2: '#1d4ed8' });
+            part.draw(bf);
+            for (const m of part.moves || []) {
+                const mb = M.builder(true); m.draw(mb);
+                assert.ok(mb.data.length > 0 && mb.data.every(Number.isFinite), `move ${m.id}`);
+            }
+        }
+        assert.ok(bf.data.length > 0 && bf.data.length / 30 < 35000 && bf.data.every(Number.isFinite), `land ${l} far tris: ${bf.data.length / 30}`);
+    }
+
+    // 2. Walkability across all 4 floor plans (lands 1..4) and mirrored (lands 5..8)
+    let landRoutes = 0;
+    for (let l = 1; l <= 8; l++) {
+        const T2 = C.newTown(), q = C.addBoss(T2, 0, { name: 'Walk' }); C.claim(T2, q, l % 4);
+        q.own.fill(true, 0, C.BYLAND[l][0].id); C.goTo(T2, q, l);
+        const F = C.sceneOf(T2, q), W2 = F.W, [gx, gz] = C.toWorld(q.plot, 0, 12.2), A = C.nodeAt(W2, gx, 0.25, gz, 2);
+        assert.ok(A >= 0, `land ${l} start node`);
+        for (;;) {
+            const pads = C.padsOf(q);
+            for (const v of pads) {
+                const [px, py, pz] = C.padOf(q.plot, v), B = C.nodeAt(W2, px, py, pz, 1);
+                assert.ok(C.free(W2, px, py, pz, py + C.TALL) && B >= 0 && C.route(W2, A, B, 5000), `land ${l} pad ${v.key}`);
+                landRoutes++;
+            }
+            if (!pads.length) break;
+            for (const v of pads) { q.cash = v.cost + 1e9; assert.ok(C.buy(F, q, v), `land ${l} buy ${v.key}`); }
+        }
+        for (const [tag, pt] of [['ring', C.plateAt(q.plot, 0, l)], ['desk', C.deskAt(q.plot, l)], ['gift', C.giftAt(q.plot, l)], ['portal', C.gateAt(q.plot, l)]]) {
+            const B = C.nodeAt(W2, pt[0], pt[1], pt[2], 1);
+            assert.ok(C.free(W2, pt[0], pt[1], pt[2], pt[1] + C.TALL) && B >= 0 && C.route(W2, A, B, 5000), `land ${l} ${tag}`);
+        }
+    }
+
+    // 3. Full 1,068-item economy proof
+    {
+        const T3 = C.newTown(), q = C.addBoss(T3, 0, { name: 'Rich' }); C.claim(T3, q, 0);
+        let bought = 0, maxW = 0;
+        while (bought < C.ALL) {
+            const avail = C.LIST.filter((v) => !q.own[v.id] && C.open(q.own, v)).sort((a, b) => a.cost - b.cost);
+            assert.ok(avail.length > 0, `economy stuck at ${bought}`);
+            const pick = avail[0];
+            if (q.land !== pick.land) assert.ok(C.goTo(T3, q, pick.land), `goTo ${pick.land}`);
+            const F = C.sceneOf(T3, q), r = C.rate(T3, q);
+            if (q.cash + q.pot < pick.cost) {
+                const need = pick.cost - (q.cash + q.pot), w = r > 0 ? Math.ceil(need / r) + 1 : 2;
+                maxW = Math.max(maxW, w); q.pot += (r > 0 ? r * w : pick.cost); C.collect(F, q);
+            } else C.collect(F, q);
+            assert.ok(C.buy(F, q, pick), `buy ${pick.key}`);
+            bought++;
+        }
+        assert.equal(bought, 1068); assert.ok(maxW < 300 && Number.isFinite(C.rate(T3, q)), `maxWait=${maxW}`);
+    }
+
+    // 4. Live game flow: buy Portal, open Lands card, travel to Land 1, build, desk, treasure cooldown, unlock Land 2, bots, rebirth, WebGL buffer cleanup
+    reg.start(); assert.ok(run(12, () => X.town), 'town built');
+    const [sx, sz] = C.toWorld(0, 0, 10); put(sx, 0.2, sz); run(0.3); assert.equal(me().plot, 0);
+    // Buy town up to u3 + Portal
+    C.setOwn(X.T, me(), C.LIST.map((q) => q.id < C.COUNT), true);
+    assert.ok(!C.landOpen(me().own, 1), 'Land 1 locked without portal');
+    me().cash = C.PORTAL.cost + 100; put(...C.padOf(0, C.PORTAL)); run(0.3);
+    assert.ok(me().own[C.PORTAL.id], 'Portal bought'); assert.ok(C.landOpen(me().own, 1) && !C.landOpen(me().own, 2), 'Land 1 open, Land 2 locked');
+    // Key L opens Lands card
+    p.key('l'); p.key('l', true); run(0.1); assert.equal(X.card, 'lands'); assert.match(p.ui(), /Candy Valley/);
+    // Travel to Land 1
+    X.order('go:1'); assert.ok(run(12, () => X.farTown && me().land === 1 && !me().trip), 'Arrived in Land 1');
+    // Build 30 items in Land 1 -> unlocks Land 2!
+    const l1 = C.BYLAND[1];
+    for (let i = 0; i < 30; i++) { me().cash = l1[i].cost + 1e9; assert.ok(C.buy(X.cur(), me(), l1[i]), `L1 buy ${i}`); }
+    assert.ok(C.landOpen(me().own, 2), 'Land 2 unlocked at 30/50');
+    // Land 1 desk + treasure gift cooldown
+    for (let i = 30; i < 50; i++) { me().cash = l1[i].cost + 1e9; C.buy(X.cur(), me(), l1[i]); }
+    assert.equal(me().sums[1].n, 50);
+    put(...C.deskAt(0, 1)); run(0.2); const s0 = me().solved; for (let i = 0; i < 6; i++) { X.push = true; run(0.08); } assert.equal(me().solved, s0 + 1, 'Land desk solves cubes');
+    put(...C.giftAt(0, 1)); run(0.2); const gCash = me().cash; X.push = true; run(0.2); assert.ok(me().cash > gCash && me().gifts[1] > 0, 'Land treasure collected');
+    const gCash2 = me().cash; X.push = true; run(0.2); assert.equal(me().cash, gCash2, 'Land treasure respects cooldown');
+    // Bots also grow in Land 1 while player visits
+    run(10); assert.ok(X.T.people.some((q) => q.bot && q.sums[1].n > 0), 'Bots build in visited land');
+    // Save/load preserves land items + rebirth keeps portal and all lands!
+    X.store(); const saved = tycoonSave(store); assert.ok(saved.n === 118 && saved.o.includes('*'), `saved mask=${saved.o}`);
+    X.order('go:0'); assert.ok(run(3, () => me().land === 0 && !me().trip), 'Returned to town');
+    assert.ok(C.rebirth(X.T, me())); assert.equal(me().count, 0); assert.ok(me().own[C.PORTAL.id] && me().sums[1].n === 50 && me().total === 51, 'Rebirth keeps portal + lands');
+    // Fly across several lands and confirm WebGL buffers stay bounded (no leak)
+    const liveBufs = [];
+    for (const dest of [1, 2, 1, 2, 0]) {
+        X.order('go:' + dest); assert.ok(run(12, () => me().land === dest && !me().trip && (!dest || X.farTown)), `trip to ${dest}`);
+        run(0.5); liveBufs.push(p.gone.live);
+    }
+    assert.ok(liveBufs[3] <= liveBufs[1] + 25, `No WebGL leak across lands: ${liveBufs}`);
+    assert.equal(p.gone.bad.join('; '), '');
+
+    // 5. Online friends in different lands sync row[22] cleanly
+    {
+        const s0 = {}, s1 = {}, P = [s0, s1].map((st, i) => tycoonPage({ store: st, clock, seed: 61 + i })), [h, g] = P;
+        const roster = [{ slot: 0, name: 'Host', clientId: 'h' }, { slot: 1, name: 'Guest', clientId: 'g' }];
+        P.forEach((q, i) => { q.T.opts.bots = 0; q.w.adapter.onStartMatch({ role: i ? 'guest' : 'host', mySlot: i, code: 'LND', roster, myName: roster[i].name }); });
+        const step = (s) => { for (let i = 0; i < s * 30; i++) { clock.t += 100 / 3; P.forEach((q) => q.T.tick(1 / 30)); if (i % 3 === 0) { const st = JSON.parse(JSON.stringify(h.w.adapter.packHostState())); g.w.adapter.applyHostState(st, 1); h.w.adapter.applyGuestInput(JSON.parse(JSON.stringify(g.w.adapter.packGuestInput(1))), 1); } } };
+        const meOf = (q) => q.T.T.people.find((u) => u.slot === q.T.me);
+        step(1); C.claim(h.T.T, meOf(h), 0); const [x1, z1] = C.toWorld(1, 0, 10); Object.assign(meOf(g), { x: x1, y: 0.2, z: z1 }); step(2);
+        assert.equal(meOf(g).plot, 1, 'Guest claimed plot');
+        C.setOwn(g.T.T, meOf(g), C.LIST.map((v) => v.id <= C.PORTAL.id), true);
+        g.T.order('go:1'); step(6);
+        assert.equal(meOf(g).land, 1, 'Guest in Land 1');
+        assert.equal(h.T.T.people.find((u) => u.slot === 1).land, 1, 'Host sees guest in Land 1');
+        assert.equal(meOf(h).land, 0, 'Host stays in Town');
+        for (const q of P) { assert.equal(q.gone.bad.join('; '), ''); q.w.adapter.onStopMatch(); }
+    }
+    pass(`Cube Tycoon 20 Lands: 1,068 items, 240 new cubes, 20 worlds, ${landRoutes} land plate routes, travel, desk, treasure cooldown, rebirth, buffer check and online multi-land sync`);
+} catch (err) {
+    fail('Cube Tycoon: 20 lands', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
